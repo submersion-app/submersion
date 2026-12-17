@@ -77,12 +77,18 @@ class DuplicateRemovalResult {
     required this.skippedMixes,
     required this.failed,
     required this.operationId,
+    this.failedDives = 0,
     this.diveIds = const [],
   });
 
   final int merged;
   final int skippedMixes;
+
+  /// Cylinder groups whose merge failed: one dive can hold two.
   final int failed;
+
+  /// Dives with at least one group whose merge failed.
+  final int failedDives;
 
   /// The change log operation the whole run filed under; reverting it undoes
   /// every merge. Null with no database to log to.
@@ -310,6 +316,7 @@ class DuplicateCylinderService {
   }) async {
     var skippedMixes = 0;
     var failed = 0;
+    final failedDives = <String>{};
     String? operationId;
     final resolved = <String>[];
     final touched = <String>{};
@@ -345,6 +352,7 @@ class DuplicateCylinderService {
             touched.add(p.diveId);
           } catch (error, stackTrace) {
             failed++;
+            failedDives.add(p.diveId);
             _log.warning(
               'Could not merge duplicate cylinders on dive ${p.diveId}',
               error: error,
@@ -379,6 +387,7 @@ class DuplicateCylinderService {
       merged: touched.length,
       skippedMixes: skippedMixes,
       failed: failed,
+      failedDives: failedDives.length,
       operationId: operationId,
       diveIds: touched.toList(),
     );

@@ -9,6 +9,8 @@ import 'package:submersion/features/data_quality/data/services/duplicate_cylinde
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/data/services/teric_serial_repair_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
 import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/global_test_defaults.dart';
@@ -36,8 +38,37 @@ class _Merges extends Fake implements DuplicateCylinderService {
     merged: 0,
     skippedMixes: 0,
     failed: 1,
+    failedDives: 1,
     operationId: null,
   );
+}
+
+/// A registry whose reads fail after the first, as a database locked part
+/// way through a run would.
+class _FlakyRegistry extends TransmitterRepository {
+  var reads = 0;
+
+  @override
+  Future<List<Transmitter>> getForDiver(String? diverId) async {
+    if (++reads > 1) throw StateError('database is locked');
+    return super.getForDiver(diverId);
+  }
+}
+
+/// The open findings, plus one for a dive deleted after the findings were
+/// read, as a sync applying a remote delete mid-run leaves it.
+class _WithGoneDive extends QualityFindingsRepository {
+  _WithGoneDive(this.gone);
+  final QualityFinding gone;
+
+  @override
+  Future<List<QualityFinding>> getFindings({
+    QualityStatus? status,
+    String? diveId,
+  }) async => [
+    ...await super.getFindings(status: status, diveId: diveId),
+    gone,
+  ];
 }
 
 /// Correcting the transmitter serials a Shearwater Teric stored reversed,
@@ -66,7 +97,7 @@ void main() {
     String id,
     String diveId, {
     required String serial,
-    required String computerId,
+    required String? computerId,
     double o2 = 32,
     int order = 0,
   }) => db
@@ -95,20 +126,24 @@ void main() {
         ),
       );
 
-  Future<void> insertItem(String id, {required String serial, String? name}) =>
-      db
-          .into(db.equipment)
-          .insert(
-            EquipmentCompanion.insert(
-              id: id,
-              diverId: const Value('me'),
-              name: name ?? 'Transmitter $serial',
-              type: 'transmitter',
-              serialNumber: Value(serial),
-              createdAt: 0,
-              updatedAt: 0,
-            ),
-          );
+  Future<void> insertItem(
+    String id, {
+    required String serial,
+    String? name,
+    String? diverId = 'me',
+  }) => db
+      .into(db.equipment)
+      .insert(
+        EquipmentCompanion.insert(
+          id: id,
+          diverId: Value(diverId),
+          name: name ?? 'Transmitter $serial',
+          type: 'transmitter',
+          serialNumber: Value(serial),
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
 
   Future<void> insertEntry(
     String id, {
@@ -116,7 +151,7 @@ void main() {
     required String label,
     required bool configured,
     String? itemId,
-    String diverId = 'me',
+    String? diverId = 'me',
   }) => db
       .into(db.transmitters)
       .insert(
@@ -577,6 +612,194 @@ void main() {
       db.equipment,
     )..where((e) => e.id.equals('item-old'))).getSingle();
     expect(item.serialNumber, wrong);
+  });
+
+  test('an item the diver made, which a download\'s placeholder linked by '
+      'its serial, takes the corrected serial and stays linked', () async {
+    await insertItem('item-mine', serial: wrong, name: 'Rear tank');
+    await insertEntry(
+      autoTransmitterRowId('me', wrong),
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: false,
+      itemId: 'item-mine',
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.rekeyedEntries, 1);
+    final entry = (await entries()).single;
+    expect(entry.id, autoTransmitterRowId('me', right));
+    expect(entry.transmitterEquipmentId, 'item-mine');
+    final items = await (db.select(
+      db.equipment,
+    )..where((e) => e.type.equals('transmitter'))).get();
+    expect({for (final i in items) i.id: i.serialNumber}, {'item-mine': right});
+    expect(items.single.name, 'Rear tank');
+  });
+
+  test('a diver-less placeholder never folds into another diver\'s item, '
+      'and is not removed with nothing in its place', () async {
+    // d9 has no diver; "me" set up the transmitter labelled 180777.
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'd9',
+            diveDateTime: 3000,
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await insertPrimarySource('d9', 'teric');
+    await insertTank('t9', 'd9', serial: wrong, computerId: 'teric');
+    await seed([
+      finding('d1', {'t1': right}),
+      finding('d2', {'t2': right}),
+      finding('d9', {'t9': right}),
+    ]);
+    await insertItem('item-me', serial: right, name: 'Swift GPS - Eric');
+    await insertEntry(
+      'entry-me',
+      serial: right,
+      label: 'Swift GPS - Eric',
+      configured: true,
+      itemId: 'item-me',
+    );
+    final looseItem = transmitterGearSeedId(null, wrong);
+    await insertItem(looseItem, serial: wrong, diverId: null);
+    await insertEntry(
+      autoTransmitterRowId(null, wrong),
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: false,
+      itemId: looseItem,
+      diverId: null,
+    );
+
+    await service.repairAll();
+
+    expect(await serialsOf('d9'), {'t9': right});
+    final mine = await (db.select(
+      db.equipment,
+    )..where((e) => e.id.equals('item-me'))).getSingle();
+    expect(mine.serialNumber, right);
+    expect(mine.name, 'Swift GPS - Eric');
+    // The diver-less placeholder keeps an entry and its own item.
+    final loose = [
+      for (final e in await entries())
+        if (e.diverId == null) e,
+    ];
+    expect(loose, hasLength(1));
+    expect(loose.single.transmitterEquipmentId, isNotNull);
+    expect(
+      await (db.select(
+        db.equipment,
+      )..where((e) => e.id.equals(loose.single.transmitterEquipmentId!))).get(),
+      hasLength(1),
+    );
+    expect({
+      for (final e in await entries()) e.id: e.diverId,
+    }, containsPair('entry-me', 'me'));
+  });
+
+  test('a planned dive on the reversed serial is no download reading it: the '
+      'entry moves and the plan follows', () async {
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'plan',
+            diverId: const Value('me'),
+            diveDateTime: 4000,
+            isPlanned: const Value(true),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await insertTank('pt', 'plan', serial: wrong, computerId: null);
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.conflicts, 0);
+    expect(result.rekeyedEntries, 1);
+    expect((await entries()).single.transmitterSerial, right);
+    expect(await serialsOf('plan'), {'pt': right});
+  });
+
+  test('a registry that cannot be read once the cylinders are corrected '
+      'leaves its entries to review and keeps the Undo', () async {
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+
+    final result = await TericSerialRepairService(
+      findings: findings,
+      transmitters: _FlakyRegistry(),
+      nameFor: (serial) => 'Transmitter $serial',
+    ).repairAll();
+
+    expect(result.correctedDives, 2);
+    expect(result.conflicts, 1);
+    expect(result.operationIds, isNotEmpty);
+    expect(await serialsOf('d2'), {'t2': right});
+    expect((await entries()).single.transmitterSerial, wrong);
+  });
+
+  test('a placeholder named in another language the app speaks is renamed '
+      'too', () async {
+    // A re-parse names placeholders in the platform language (German here),
+    // while this run names them in the app's (English).
+    await insertItem('item-old', serial: wrong, name: 'Sender $wrong');
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Sender $wrong',
+      configured: true,
+      itemId: 'item-old',
+    );
+
+    await service.repairAll();
+
+    expect((await entries()).single.label, 'Transmitter $right');
+    final item = await (db.select(
+      db.equipment,
+    )..where((e) => e.id.equals('item-old'))).getSingle();
+    expect(item.name, 'Transmitter $right');
+  });
+
+  test('a finding whose dive went away mid-run moves no diver-less '
+      'entry', () async {
+    final looseItem = transmitterGearSeedId(null, wrong);
+    await insertItem(looseItem, serial: wrong, diverId: null);
+    await insertEntry(
+      autoTransmitterRowId(null, wrong),
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: false,
+      itemId: looseItem,
+      diverId: null,
+    );
+
+    final result = await TericSerialRepairService(
+      findings: _WithGoneDive(finding('gone', {'tg': right})),
+      nameFor: (serial) => 'Transmitter $serial',
+    ).repairAll();
+
+    expect(result.rekeyedEntries, 0);
+    expect(
+      {for (final e in await entries()) e.id: e.transmitterSerial},
+      {autoTransmitterRowId(null, wrong): wrong},
+    );
   });
 
   test('nothing open is nothing to do', () async {

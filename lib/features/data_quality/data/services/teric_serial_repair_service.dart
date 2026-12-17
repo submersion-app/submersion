@@ -23,6 +23,7 @@ import 'package:submersion/features/transmitters/data/repositories/transmitter_r
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_key_adoption.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 const _log = LoggerService('TericSerialRepairService');
@@ -100,7 +101,8 @@ Future<bool> undoTericSerialRepair(
 ///    removed when the corrected serial already has one; one they did set up
 ///    is a conflict, left for them. So is an entry whose serial another
 ///    download still reads: that may be a real transmitter with that label,
-///    and the entries of pairs that undo each other across dives.
+///    and the entries of pairs that undo each other across dives. A planned
+///    dive's cylinder copied the entry's serial, so it follows the entry.
 /// 3. Cylinders that now share a serial on a dive merge, as Remove duplicate
 ///    cylinders would. Rows on different gases stay, for the diver to say
 ///    which gas it held.
@@ -163,15 +165,22 @@ class TericSerialRepairService {
 
   /// Answers every open Teric serial finding in the library.
   Future<TericSerialRepairResult> repairAll() async {
-    final open = [
+    final found = [
       for (final f in await _findings.getFindings(status: QualityStatus.open))
         if (f.detectorId == tericSerialOrderDetectorId) f,
     ];
-    if (open.isEmpty) return const TericSerialRepairResult();
+    if (found.isEmpty) return const TericSerialRepairResult();
 
     // Tank -> serial it should carry, and reversed -> corrected per diver:
     // one diver's Teric says nothing about another diver's transmitters.
-    final diverOf = await _diversOf(open.map((f) => f.diveId));
+    final diverOf = await _diversOf(found.map((f) => f.diveId));
+    // A finding whose dive has gone since the read names no diver, which
+    // would file its pairs with the diver-less dives'. The dive's deletion
+    // takes the finding with it.
+    final open = [
+      for (final f in found)
+        if (diverOf.containsKey(f.diveId)) f,
+    ];
     final corrections = <String, ({String diveId, String serial})>{};
     final serialsByDiver = <String?, Map<String, String>>{};
     for (final f in open) {
@@ -226,6 +235,7 @@ class TericSerialRepairService {
     final operationIds = <String>[];
     final touched = <String>{};
     final correctedTanks = <String>{};
+    final plans = <String>{};
     var rekeyed = 0;
     await ChangeLogScope.run(
       _database ?? DatabaseService.instance.databaseOrNull,
@@ -249,13 +259,19 @@ class TericSerialRepairService {
         });
         for (final MapEntry(key: diverId, value: serials)
             in serialsByDiver.entries) {
-          final (:done, :clashes) = await _rekeyRegistry(diverId, serials);
+          final (:done, :clashes, plans: moved) = await _rekeyRegistry(
+            diverId,
+            serials,
+          );
           rekeyed += done;
           conflicts += clashes;
+          plans.addAll(moved);
         }
       },
     );
-    if (touched.isNotEmpty) SyncEventBus.notifyLocalChange();
+    if (touched.isNotEmpty || plans.isNotEmpty) {
+      SyncEventBus.notifyLocalChange();
+    }
 
     // The serials are in already: a merge step that fails leaves the
     // duplicate rows to their twin finding rather than losing the Undo.
@@ -295,7 +311,11 @@ class TericSerialRepairService {
         stackTrace: stackTrace,
       );
     }
-    final dives = {...touched, for (final f in open) f.diveId}.toList();
+    final dives = {
+      ...touched,
+      ...plans,
+      for (final f in open) f.diveId,
+    }.toList();
     scheduleQualityScan(dives);
     scheduleSensorSummaryRefresh(dives, force: true);
     scheduleDerivedMetricsRefresh(dives, force: true);
@@ -306,7 +326,7 @@ class TericSerialRepairService {
       conflicts: conflicts,
       mergedDives: merge.merged,
       skippedMixes: merge.skippedMixes,
-      failedMerges: merge.failed,
+      failedMerges: merge.failedDives,
       operationIds: operationIds,
       diveIds: dives,
     );
@@ -362,19 +382,33 @@ class TericSerialRepairService {
 
   /// Moves [diverId]'s registry entries off the reversed serials in
   /// [serials]. Counts the entries that now go by the corrected serial and
-  /// the clashes left for the diver.
-  Future<({int done, int clashes})> _rekeyRegistry(
+  /// the clashes left for the diver, and names the planned dives whose
+  /// cylinders followed a moved entry. Never throws: the cylinders are
+  /// corrected already, so an entry it cannot read or move is left for the
+  /// diver, as a clash is, and the run keeps its Undo.
+  Future<({int done, int clashes, Set<String> plans})> _rekeyRegistry(
     String? diverId,
     Map<String, String> serials,
   ) async {
     var done = 0;
     var clashes = 0;
+    final plans = <String>{};
     // Exactly this diver's entries: getForDiver(null) reads every diver's.
     Future<List<Transmitter>> entriesNow() async => [
       for (final e in await _transmitters.getForDiver(diverId))
         if (e.diverId == diverId) e,
     ];
-    final ids = [for (final e in await entriesNow()) e.id];
+    final List<Transmitter> initial;
+    try {
+      initial = await entriesNow();
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not read the transmitter entries to re-key',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return (done: 0, clashes: serials.length, plans: plans);
+    }
     final readElsewhere = <String, Future<bool>>{};
     // Pairs that undo each other (one Teric's 770718 is 180777, another's
     // 180777 is 770718) name two transmitters, and the registry cannot say
@@ -384,23 +418,24 @@ class TericSerialRepairService {
       for (final MapEntry(key: from, value: to) in serials.entries)
         if (serials.containsKey(to)) ...{from, to},
     };
-    for (final id in ids) {
-      // Read afresh: an earlier entry's takeover or removal changes the rows
-      // this one is judged against.
-      final entries = await entriesNow();
-      final entry = entries.where((e) => e.id == id).firstOrNull;
-      if (entry == null) continue;
-      final from = normalizeTransmitterSerial(entry.transmitterSerial);
-      final to = from == null ? null : serials[from];
-      if (from == null || to == null) continue;
-      final holder = entries
-          .where(
-            (e) =>
-                e.id != entry.id &&
-                normalizeTransmitterSerial(e.transmitterSerial) == to,
-          )
-          .firstOrNull;
+    for (final first in initial) {
+      // Only an entry on a reversed serial moves. A move writes a corrected
+      // serial, which is a reversed one only in a pair that undoes another,
+      // and those stay; so the first read says which entries to visit.
+      if (!serials.containsKey(
+        normalizeTransmitterSerial(first.transmitterSerial),
+      )) {
+        continue;
+      }
       try {
+        // Read afresh: an earlier entry's takeover or removal changes the
+        // rows this one is judged against.
+        final entries = await entriesNow();
+        final entry = entries.where((e) => e.id == first.id).firstOrNull;
+        if (entry == null) continue;
+        final from = normalizeTransmitterSerial(entry.transmitterSerial);
+        final to = from == null ? null : serials[from];
+        if (from == null || to == null) continue;
         // Another download reads a transmitter labelled [from]: the entry
         // may be that one rather than the Teric's reversed [to], and the
         // raw bytes cannot say which. Left for the diver, as is an entry
@@ -410,92 +445,191 @@ class TericSerialRepairService {
           clashes++;
           continue;
         }
-        if (holder != null && holder.isConfigured && !entry.isConfigured) {
-          // The diver set up the corrected serial already; the reversed
-          // entry is only a download's placeholder.
-          await _transmitters.delete(entry.id);
-          await _foldPlaceholderItem(
-            entry.transmitterEquipmentId,
-            diverId: diverId,
-            from: from,
-            intoId: holder.transmitterEquipmentId,
-          );
-          done++;
-          continue;
-        }
-        if (holder == null &&
-            !entry.isConfigured &&
-            entry.id == autoTransmitterRowId(diverId, from)) {
-          await _moveDownloadedPlaceholder(entry, diverId, from, to);
-          done++;
-          continue;
-        }
-        final saved = await saveTransmitterKey(
-          entry.copyWith(
-            transmitterSerial: to,
-            label: entry.label == _nameFor(from) ? _nameFor(to) : entry.label,
-          ),
-          isNew: false,
-          repository: _transmitters,
-        );
-        await _rekeyItem(saved.transmitterEquipmentId, from, to);
+        final holder = entries
+            .where(
+              (e) =>
+                  e.id != entry.id &&
+                  normalizeTransmitterSerial(e.transmitterSerial) == to,
+            )
+            .firstOrNull;
+        await _moveEntry(entry, holder, diverId, from, to);
         done++;
+        plans.addAll(await _followPlans(diverId, from, to));
       } on TransmitterConflictException {
         clashes++;
       } catch (error, stackTrace) {
         clashes++;
         _log.warning(
-          'Could not re-key the transmitter entry ${entry.id}',
+          'Could not re-key the transmitter entry ${first.id}',
           error: error,
           stackTrace: stackTrace,
         );
       }
     }
-    return (done: done, clashes: clashes);
+    return (done: done, clashes: clashes, plans: plans);
   }
 
-  /// Whether a tank on one of [diverId]'s dives still carries [from] once
-  /// the flagged ones are corrected: then a download the Teric check did
-  /// not flag reads a transmitter labelled [from], and an entry under it is
-  /// not the repair's to move.
+  /// Moves [entry] off the reversed [from] onto the corrected [to], which
+  /// [holder] holds already when not null. Throws
+  /// [TransmitterConflictException] when [holder] cannot give it up.
+  Future<void> _moveEntry(
+    Transmitter entry,
+    Transmitter? holder,
+    String? diverId,
+    String from,
+    String to,
+  ) async {
+    if (holder != null && holder.isConfigured && !entry.isConfigured) {
+      // The diver set up the corrected serial already; the reversed entry
+      // is only a download's placeholder.
+      await _transmitters.delete(entry.id);
+      await _foldPlaceholderItem(
+        entry.transmitterEquipmentId,
+        diverId: diverId,
+        from: from,
+        intoId: holder.transmitterEquipmentId,
+      );
+      return;
+    }
+    if (holder == null &&
+        !entry.isConfigured &&
+        entry.id == autoTransmitterRowId(diverId, from) &&
+        await _moveDownloadedPlaceholder(entry, diverId, from, to)) {
+      return;
+    }
+    final saved = await saveTransmitterKey(
+      entry.copyWith(
+        transmitterSerial: to,
+        label: _isPlaceholderName(entry.label, from)
+            ? _nameFor(to)
+            : entry.label,
+      ),
+      isNew: false,
+      repository: _transmitters,
+    );
+    await _rekeyItem(saved.transmitterEquipmentId, from, to);
+  }
+
+  /// Whether a tank on one of [diverId]'s logged dives still carries [from]
+  /// once the flagged ones are corrected: then a download the Teric check
+  /// did not flag reads a transmitter labelled [from], and an entry under it
+  /// is not the repair's to move. A plan's serial was copied from the
+  /// registry, not read by a download, so it is no such evidence.
   Future<bool> _carriedElsewhere(String? diverId, String from) async {
+    final query = _tanksOn(diverId, from, planned: false)..limit(1);
+    return (await query.get()).isNotEmpty;
+  }
+
+  /// Gives the cylinders of [diverId]'s planned dives that carry [from] the
+  /// serial [to], now that the entry they were copied from goes by it.
+  /// Returns the plans changed. Best-effort: the entry moved, and a plan
+  /// left on [from] only names a transmitter the registry no longer has.
+  Future<Set<String>> _followPlans(
+    String? diverId,
+    String from,
+    String to,
+  ) async {
+    final plans = <String>{};
+    try {
+      final rows = await _tanksOn(diverId, from, planned: true).get();
+      if (rows.isEmpty) return plans;
+      final sync = SyncRepository(database: _database);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      for (final row in rows) {
+        final tank = row.readTable(_db.diveTanks);
+        await (_db.update(
+          _db.diveTanks,
+        )..where((t) => t.id.equals(tank.id))).write(
+          DiveTanksCompanion(
+            transmitterSerial: Value(to),
+            hlc: Value(await sync.issueRowClock()),
+          ),
+        );
+        await sync.markRecordPending(
+          entityType: 'diveTanks',
+          recordId: tank.id,
+          localUpdatedAt: now,
+        );
+        plans.add(tank.diveId);
+      }
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not give the planned cylinders the corrected serial',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    return plans;
+  }
+
+  /// [diverId]'s tanks carrying [from], on planned dives or on logged ones.
+  JoinedSelectStatement<HasResultSet, dynamic> _tanksOn(
+    String? diverId,
+    String from, {
+    required bool planned,
+  }) {
     final tanks = _db.diveTanks;
     final dives = _db.dives;
-    final query =
-        _db.select(tanks).join([
-            innerJoin(dives, dives.id.equalsExp(tanks.diveId)),
-          ])
-          ..where(
-            tanks.transmitterSerial.trim().equals(from) &
-                (diverId == null
-                    ? dives.diverId.isNull()
-                    : dives.diverId.equals(diverId)),
-          )
-          ..limit(1);
-    return (await query.get()).isNotEmpty;
+    return _db.select(tanks).join([
+      innerJoin(dives, dives.id.equalsExp(tanks.diveId)),
+    ])..where(
+      tanks.transmitterSerial.trim().equals(from) &
+          dives.isPlanned.equals(planned) &
+          (diverId == null
+              ? dives.diverId.isNull()
+              : dives.diverId.equals(diverId)),
+    );
   }
 
   /// Moves a download's placeholder for the reversed [from] to the ids the
   /// corrected [to] derives, so a peer that downloads [to] with the fixed
   /// parser lands on the same row and item rather than minting a second of
   /// each. The placeholder's item folds into the new one when the download
-  /// minted it; an item the diver made keeps its own entry in Equipment.
-  Future<void> _moveDownloadedPlaceholder(
+  /// minted it; an item the diver made takes [to] first, so the new entry
+  /// links it. False, with nothing changed, when another entry the
+  /// registrar reads names [to] already: a diver-less library's registrar
+  /// reads every diver's, and would register nothing.
+  Future<bool> _moveDownloadedPlaceholder(
     Transmitter entry,
     String? diverId,
     String from,
     String to,
   ) async {
-    await _transmitters.delete(entry.id);
+    final others = await _transmitters.getForDiver(diverId);
+    if (others.any(
+      (e) =>
+          e.id != entry.id &&
+          normalizeTransmitterSerial(e.transmitterSerial) == to,
+    )) {
+      return false;
+    }
+    final itemId = entry.transmitterEquipmentId;
+    final minted =
+        itemId != null &&
+        isDownloadedTransmitterItem(itemId, diverId: diverId, serial: from);
+    if (!minted) await _rekeyItem(itemId, from, to);
     await TransmitterAutoRegistrar(
       nameFor: _nameFor,
     ).registerNewSerials([to], diverId: diverId);
-    await _foldPlaceholderItem(
-      entry.transmitterEquipmentId,
-      diverId: diverId,
-      from: from,
-      intoId: await _transmitters.itemIdForSerial(to, diverId: diverId),
+    final moved = await _transmitters.getById(
+      autoTransmitterRowId(diverId, to),
     );
+    if (moved == null ||
+        moved.diverId != diverId ||
+        normalizeTransmitterSerial(moved.transmitterSerial) != to) {
+      // Nothing registered for [to]: the entry is renamed in place instead.
+      return false;
+    }
+    await _transmitters.delete(entry.id);
+    if (minted) {
+      await _foldPlaceholderItem(
+        itemId,
+        diverId: diverId,
+        from: from,
+        intoId: moved.transmitterEquipmentId,
+      );
+    }
+    return true;
   }
 
   /// Folds [itemId] into [intoId] when a download minted it for the
@@ -525,6 +659,18 @@ class TericSerialRepairService {
     }
   }
 
+  /// Whether [name] is the placeholder a download or a re-parse gave
+  /// [serial]. A download names it in the app's language and a re-parse or
+  /// file import in the platform's, so any language the app speaks counts.
+  bool _isPlaceholderName(String? name, String serial) =>
+      name != null &&
+      (name == _nameFor(serial) ||
+          AppLocalizations.supportedLocales.any(
+            (locale) =>
+                lookupAppLocalizations(locale).transmitters_serial(serial) ==
+                name,
+          ));
+
   /// Gives the transmitter item [itemId] the serial [to] when it carries
   /// the reversed [from], and its placeholder name with it. An item the
   /// diver gave another serial keeps it.
@@ -537,7 +683,7 @@ class TericSerialRepairService {
     await _equipment.updateEquipment(
       item.copyWith(
         serialNumber: to,
-        name: item.name == _nameFor(from) ? _nameFor(to) : item.name,
+        name: _isPlaceholderName(item.name, from) ? _nameFor(to) : item.name,
       ),
     );
   }

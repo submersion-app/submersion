@@ -229,10 +229,15 @@ void main() {
 
     await tester.runAsync(() async {
       final first = runCorrectTericSerials(context, ref);
-      await runCorrectTericSerials(context, ref);
-      expect(findings.reads, 1);
-      findings.gate.complete();
-      await first;
+      try {
+        await runCorrectTericSerials(context, ref);
+        expect(findings.reads, 1);
+      } finally {
+        // Released even when the expectation fails: a run left waiting
+        // keeps the guard set for every later test in this isolate.
+        if (!findings.gate.isCompleted) findings.gate.complete();
+        await first;
+      }
     });
     await tester.pump();
 
