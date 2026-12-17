@@ -39,6 +39,7 @@ import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart'
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
+import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 
 part 'gps_track_detail_page_editing.dart';
@@ -47,9 +48,17 @@ part 'gps_track_detail_page_editing.dart';
 /// in place (issue #4527): its name and trim are held in one sitting and
 /// written by one Save.
 class GpsTrackDetailPage extends ConsumerStatefulWidget {
-  const GpsTrackDetailPage({super.key, required this.trackId});
+  const GpsTrackDetailPage({
+    super.key,
+    required this.trackId,
+    this.openUnlocked = false,
+  });
 
   final String trackId;
+
+  /// Opens the track already unlocked, as `?mode=edit` asks (a hold on
+  /// its list row, issue #5732).
+  final bool openUnlocked;
 
   @override
   ConsumerState<GpsTrackDetailPage> createState() => _GpsTrackDetailPageState();
@@ -74,8 +83,22 @@ final trackEditModeProvider = StateProvider.autoDispose<TrackEditMode>(
 class _GpsTrackDetailPageState extends ConsumerState<GpsTrackDetailPage>
     with
         RecordEditHost<GpsTrackDetailPage, GpsTrack>,
+        RecordOpenUnlocked<GpsTrackDetailPage, GpsTrack>,
         _GpsTrackDetailPageEditing {
   final MapController _mapController = MapController();
+
+  @override
+  bool openUnlockedOf(GpsTrackDetailPage widget) => widget.openUnlocked;
+
+  @override
+  VoidCallback? get onOpenedSittingEnded => null;
+
+  @override
+  void onEditChanged() {
+    noteOpenedSittingEnded();
+    super.onEditChanged();
+  }
+
   final _log = LoggerService.forClass(GpsTrackDetailPage);
 
   /// The split point the scrubber shows, applied only when the diver
@@ -305,6 +328,7 @@ class _GpsTrackDetailPageState extends ConsumerState<GpsTrackDetailPage>
     final stored = trackAsync.value;
 
     if (stored != null) {
+      openUnlockedOnce(stored);
       final shown = shownRecord(stored);
       return editScaffold(
         record: stored,

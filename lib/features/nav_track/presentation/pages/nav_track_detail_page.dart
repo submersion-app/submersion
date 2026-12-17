@@ -44,6 +44,7 @@ import 'package:submersion/shared/widgets/record_editing/record_card_fade.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
+import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 
@@ -60,9 +61,14 @@ class NavTrackDetailPage extends ConsumerStatefulWidget {
     super.key,
     required this.trackId,
     this.fileActions = const NavTrackFileActions(),
+    this.openUnlocked = false,
   });
 
   final String trackId;
+
+  /// Opens the track already unlocked, as `?mode=edit` asks (a hold on
+  /// its list row, issue #5732).
+  final bool openUnlocked;
 
   /// Update from file and Export CSV, with their file picker and export,
   /// which a test replaces.
@@ -75,8 +81,21 @@ class NavTrackDetailPage extends ConsumerStatefulWidget {
 class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
     with
         RecordEditHost<NavTrackDetailPage, NavTrack>,
+        RecordOpenUnlocked<NavTrackDetailPage, NavTrack>,
         _NavTrackDetailPageEditing {
   String get trackId => widget.trackId;
+
+  @override
+  bool openUnlockedOf(NavTrackDetailPage widget) => widget.openUnlocked;
+
+  @override
+  VoidCallback? get onOpenedSittingEnded => null;
+
+  @override
+  void onEditChanged() {
+    noteOpenedSittingEnded();
+    super.onEditChanged();
+  }
 
   /// The route's statistics, kept while its samples stay the same list: a
   /// sitting rebuilds the page on every change, and the samples never
@@ -270,6 +289,7 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
             body: Center(child: Text(l10n.navTrack_common_trackNotFound)),
           );
         }
+        openUnlockedOnce(stored);
         // No title in the toolbar row (#4022): a long track name no longer
         // competes with four icons/menu items for space on a narrow window.
         // It instead opens the body as its own emphasized card, the same

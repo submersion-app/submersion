@@ -12570,6 +12570,8 @@
   "settings_appearance_showProfilePanel_subtitle": "デフォルトで表の上にダイブプロファイルのグラフを表示",
   "settings_appearance_trendGaps": "傾向グラフの空白期間を詰める",
   "settings_appearance_trendGaps_subtitle": "ダイビングの長いブランクを細い斜線の帯で表示",
+  "settings_appearance_hapticFeedback": "触覚フィードバック",
+  "settings_appearance_hapticFeedback_subtitle": "短い振動で操作を確認し、リストの端を知らせます",
   "settings_appearance_countryFlags_title": "国旗",
   "settings_appearance_countryFlags_subtitle_sites": "各サイトの場所の横に小さな国旗を表示",
   "settings_appearance_countryFlags_subtitle_dives": "各ダイブのサイトの場所の横に小さな国旗を表示",

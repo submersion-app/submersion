@@ -30,6 +30,7 @@ import 'package:submersion/shared/providers/entity_table_config_providers.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
@@ -238,6 +239,80 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Trip 50'), findsOneWidget);
+  });
+
+  group('hold to edit (#5732)', () {
+    Future<GoRouter> pumpRouted(
+      WidgetTester tester, {
+      String? selectedId,
+    }) async {
+      final overrides = await _buildPhoneOverrides(
+        trips: [_makeTrip(id: 'r1', name: 'Held Trip')],
+      );
+      final router = GoRouter(
+        initialLocation: '/trips',
+        routes: [
+          GoRoute(
+            path: '/trips',
+            builder: (_, _) => Scaffold(
+              body: TripListContent(showAppBar: false, selectedId: selectedId),
+            ),
+            routes: [
+              GoRoute(
+                path: ':tripId',
+                builder: (_, state) =>
+                    Text('trip:${state.pathParameters['tripId']}'),
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        testAppRouter(router: router, overrides: overrides),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    Future<void> holdFull(WidgetTester tester) async {
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('Held Trip')),
+      );
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(HoldToEdit.fillTime);
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('holding a trip opens it for editing', (tester) async {
+      await pumpRouted(tester);
+
+      await holdFull(tester);
+
+      final page = find.text('trip:r1');
+      expect(page, findsOneWidget);
+      expect(
+        GoRouterState.of(tester.element(page)).uri.queryParameters['mode'],
+        'edit',
+      );
+    });
+
+    testWidgets('the trip open in the pane has no hold', (tester) async {
+      await pumpRouted(tester, selectedId: 'r1');
+
+      await holdFull(tester);
+
+      // No ring and no editor: the hold ends as the tap it was before,
+      // which opens the trip for reading.
+      final page = find.text('trip:r1');
+      expect(page, findsOneWidget);
+      expect(
+        GoRouterState.of(tester.element(page)).uri.queryParameters['mode'],
+        isNull,
+      );
+    });
   });
 
   // A list built again after the diver left it comes back to the record they

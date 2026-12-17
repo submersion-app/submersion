@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -723,20 +726,25 @@ class _CertificationListContentState
 
     Widget buildTile(Certification cert) => KeyboardListItem(
       navigationKey: cert.id,
-      child: CertificationListTile(
-        certification: cert,
-        isSelected: widget.selectedId == cert.id || highlightedId == cert.id,
-        onTap: () => _handleRowTap(cert),
-        isSelectionMode: _isSelectionMode,
-        isChecked: _selectedIds.contains(cert.id),
-        onCheckChanged: (_) => _selection.toggle(cert.id),
+      child: HoldToEdit(
+        onEdit: _isSelectionMode || cert.id == widget.selectedId
+            ? null
+            : () => openForEdit(context, ref, '/certifications/${cert.id}'),
+        child: CertificationListTile(
+          certification: cert,
+          isSelected: widget.selectedId == cert.id || highlightedId == cert.id,
+          onTap: () => _handleRowTap(cert),
+          isSelectionMode: _isSelectionMode,
+          isChecked: _selectedIds.contains(cert.id),
+          onCheckChanged: (_) => _selection.toggle(cert.id),
+        ),
       ),
     );
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         await ref.read(certificationListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final c in ordered) c.id],
         currentKey: widget.selectedId ?? highlightedId,

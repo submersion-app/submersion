@@ -12131,6 +12131,8 @@
   "diveLog_detail_reparseProfilePreserved": "פרטי המקור רועננו. צלילה זו אוחדה מצלילות אחרות, ולכן הפרופיל שלה נותר ללא שינוי.",
   "settings_appearance_trendGaps": "כיווץ פערים בתרשימי מגמה",
   "settings_appearance_trendGaps_subtitle": "הצגת הפסקות ארוכות בצלילה כרצועה מקווקוות צרה",
+  "settings_appearance_hapticFeedback": "משוב רטט",
+  "settings_appearance_hapticFeedback_subtitle": "רטטים קצרים מאשרים פעולות ומסמנים את סוף הרשימה",
   "settings_appearance_countryFlags_title": "דגלי מדינות",
   "settings_appearance_countryFlags_subtitle_sites": "הצגת דגל קטן ליד מיקום כל אתר",
   "settings_appearance_countryFlags_subtitle_dives": "הצגת דגל קטן ליד מיקום האתר של כל צלילה",

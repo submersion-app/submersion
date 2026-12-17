@@ -49,7 +49,10 @@ import 'package:submersion/features/species_id/presentation/widgets/find_species
 import 'package:submersion/features/trips/presentation/helpers/new_trip_from_selection.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_bulk_action.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -804,6 +807,8 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       _deletedDives = deletedDives;
 
       if (mounted) {
+        // Done, with an Undo: confirmed under the finger (issue #5715).
+        if (deletedDives.dives.isNotEmpty) AppHaptics.of(context).confirm();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(
@@ -2432,7 +2437,18 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         isHighlighted: isMasterSelected || isHighlighted,
         onTap: () => _handleRowTap(dive.id, visibleDives),
       );
-      return KeyboardListItem(navigationKey: dive.id, child: item);
+      return KeyboardListItem(
+        navigationKey: dive.id,
+        child: HoldToEdit(
+          onEdit:
+              _isSelectionMode ||
+                  // The pane, not the map, holds a sitting for it.
+                  (!widget.isMapMode && dive.id == widget.selectedId)
+              ? null
+              : () => openForEdit(context, ref, '/dives/${dive.id}'),
+          child: item,
+        ),
+      );
     }
 
     Widget sliverForEntries(List<DiveListEntry> entries) {
@@ -2443,7 +2459,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     }
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(paginatedDiveListProvider.notifier).refresh(),
+      onRefresh: AppHaptics.of(context).refreshing(
+        () => ref.read(paginatedDiveListProvider.notifier).refresh(),
+      ),
       child: Column(
         children: [
           Expanded(

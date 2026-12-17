@@ -239,6 +239,16 @@ class RecordEditController<T> extends ChangeNotifier {
     onStart?.call(session);
   }
 
+  /// Unlocks the page through [unlock], the page's own unlock as its scope
+  /// offers it ([RecordEditScope.cardUnlock]), and opens [cardId]'s editor,
+  /// as a card held on a locked page asks (issue #5746). The unlock starts
+  /// the sitting at once, so the card opens in the same call; an unlock
+  /// that refuses opens nothing.
+  void unlockAndOpen(String cardId, VoidCallback unlock) {
+    if (!isUnlocked) unlock();
+    if (isUnlocked) openCard(cardId);
+  }
+
   /// Ends the sitting and discards whatever it held. Refused while a save
   /// is running: the write would carry on with nothing tracking it, and a
   /// new sitting could start underneath it. The save ends the sitting
@@ -642,13 +652,31 @@ class RecordEditScope<T> extends InheritedNotifier<RecordEditController<T>> {
     super.key,
     required RecordEditController<T> controller,
     required super.child,
+    this.cardUnlock,
   }) : super(notifier: controller);
+
+  /// The page's own unlock, for a card held on the locked page (issue
+  /// #5746): null where the page's lock would not unlock it now, such as a
+  /// page that joined its record's sitting, a page that offers no editing,
+  /// a new record's page, or a record not yet read.
+  final VoidCallback? cardUnlock;
 
   /// The controller of the nearest scope for [T], or null when the page
   /// offers no editing. Rebuilds the caller when the controller changes.
   static RecordEditController<T>? maybeOf<T>(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<RecordEditScope<T>>()
       ?.notifier;
+
+  /// The nearest scope's [cardUnlock] for [T]. Rebuilds the caller when the
+  /// controller changes, or the unlock comes or goes.
+  static VoidCallback? cardUnlockOf<T>(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<RecordEditScope<T>>()
+      ?.cardUnlock;
+
+  @override
+  bool updateShouldNotify(RecordEditScope<T> oldWidget) =>
+      super.updateShouldNotify(oldWidget) ||
+      (cardUnlock == null) != (oldWidget.cardUnlock == null);
 
   /// The controller of the nearest scope for [T], for a widget built only on
   /// a page that offers editing. Rebuilds the caller when it changes.

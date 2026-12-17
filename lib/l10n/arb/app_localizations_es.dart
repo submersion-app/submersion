@@ -43315,6 +43315,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrar las pausas largas sin bucear como una banda rayada estrecha';
 
   @override
+  String get settings_appearance_hapticFeedback => 'Respuesta háptica';
+
+  @override
+  String get settings_appearance_hapticFeedback_subtitle =>
+      'Vibraciones breves confirman acciones y marcan el final de una lista';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Banderas de países';
 
   @override

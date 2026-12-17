@@ -8,6 +8,9 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set.dart
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_bar.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_set_tile.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
 /// Content widget for the equipment set list, used in master-detail layout.
@@ -126,9 +129,9 @@ class EquipmentSetListContent extends ConsumerWidget {
     }
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.read(equipmentSetListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final s in sets) s.id],
         currentKey: selectedId,
@@ -149,10 +152,19 @@ class EquipmentSetListContent extends ConsumerWidget {
             final isSelected = selectedId == set.id;
             return KeyboardListItem(
               navigationKey: set.id,
-              child: EquipmentSetTile(
-                set: set,
-                isSelected: isSelected,
-                onTap: () => open(set.id),
+              child: HoldToEdit(
+                onEdit: isSelected
+                    ? null
+                    : () => openForEdit(
+                        context,
+                        ref,
+                        '/equipment/sets/${set.id}',
+                      ),
+                child: EquipmentSetTile(
+                  set: set,
+                  isSelected: isSelected,
+                  onTap: () => open(set.id),
+                ),
               ),
             );
           },
