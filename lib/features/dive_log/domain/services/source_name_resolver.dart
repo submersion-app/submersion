@@ -77,16 +77,18 @@ String? tankSourceName({
 /// stored under, changes nothing shown.
 ///
 /// Empty on a dive with fewer than two sources, where there is nothing to
-/// tell apart, and for a cylinder no computer is named on. A computer none of
-/// [sources] is goes unnamed.
+/// tell apart, and for a cylinder stored under no computer, which is the
+/// whole dive's. A computer none of [sources] is goes unnamed, and two
+/// computers that read the same are named by serial, as [tankSourceName]
+/// names two such sources by file.
 List<String> tankRecorderNames({
   required String? computerId,
   required List<String>? sharedComputerIds,
   required List<DiveDataSource> sources,
   required SourceNameLabels labels,
 }) {
-  if (sources.length < 2) return const [];
-  final recorders = {?computerId, ...?sharedComputerIds};
+  if (sources.length < 2 || computerId == null) return const [];
+  final recorders = {computerId, ...?sharedComputerIds};
   final named = <String>{};
   final names = <String>[];
   for (final source in [
@@ -95,7 +97,12 @@ List<String> tankRecorderNames({
   ]) {
     final computer = source.computerId;
     if (computer == null || !recorders.contains(computer)) continue;
-    if (named.add(computer)) names.add(resolveSourceName(source, labels));
+    if (!named.add(computer)) continue;
+    final name = resolveSourceName(source, labels);
+    final shared = sources.any(
+      (s) => s.computerId != computer && resolveSourceName(s, labels) == name,
+    );
+    names.add(shared ? source.computerSerial ?? name : name);
   }
   return names;
 }

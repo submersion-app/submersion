@@ -323,6 +323,38 @@ void main() {
       );
     });
 
+    test('a cylinder stored under no computer is not named by its sharers', () {
+      // A null owner is the whole dive's cylinder, so naming only the
+      // sharers would say they alone recorded it.
+      expect(
+        names(
+          [perdix.copyWith(isPrimary: true), petrel],
+          sharedComputerIds: const ['petrel'],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('two computers of one name are told apart by serial', () {
+      final a = _source(
+        id: 'src-a',
+        computerId: 'a',
+        computerModel: 'Perdix 2',
+        computerSerial: '1111',
+      );
+      final b = _source(
+        id: 'src-b',
+        computerId: 'b',
+        computerModel: 'Perdix 2',
+        computerSerial: '2222',
+        isPrimary: false,
+      );
+      expect(names([a, b], computerId: 'a', sharedComputerIds: const ['b']), [
+        '1111',
+        '2222',
+      ]);
+    });
+
     test('nothing for a cylinder no computer is named on', () {
       expect(names([perdix.copyWith(isPrimary: true), petrel]), isEmpty);
     });
