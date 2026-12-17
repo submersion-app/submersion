@@ -29179,6 +29179,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Social handle';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Name suffix';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Dive time before this log';
 

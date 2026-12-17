@@ -8333,6 +8333,7 @@
   "settings_conflict_field_cardLastDive": "Ultima immersione (dalla scheda)",
   "settings_conflict_field_cardReceivedAt": "Scheda ricevuta",
   "settings_conflict_field_socialHandle": "Nome utente social",
+  "settings_conflict_field_nameSuffix": "Suffisso del nome",
   "settings_conflict_field_priorDiveTimeSeconds": "Tempo di immersione prima di questo logbook",
   "settings_conflict_field_problemSolvingMinutes": "Tempo per risolvere problemi",
   "settings_conflict_field_provider": "Fornitore",

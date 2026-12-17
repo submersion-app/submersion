@@ -182,6 +182,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // buddy read selects the whole row.
     await _assertBuddyCountryColumns();
 
+    // v447: buddies.name_suffix (issue #5795). Every buddy read selects the
+    // whole row.
+    await _assertBuddyNameSuffixColumn();
+
     // v373: dive_centers.logo (issue #4460). Every center read selects the
     // whole row.
     await _assertDiveCenterLogoColumn();

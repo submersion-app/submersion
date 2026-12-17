@@ -8615,6 +8615,7 @@
   "settings_conflict_field_cardLastDive": "آخر غطسة (من بطاقته)",
   "settings_conflict_field_cardReceivedAt": "تاريخ استلام البطاقة",
   "settings_conflict_field_socialHandle": "اسم المستخدم على مواقع التواصل",
+  "settings_conflict_field_nameSuffix": "لاحقة الاسم",
   "settings_conflict_field_priorDiveTimeSeconds": "وقت الغوص قبل هذا السجل",
   "settings_conflict_field_problemSolvingMinutes": "وقت حل المشكلات",
   "settings_conflict_field_provider": "مقدم الخدمة",

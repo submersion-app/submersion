@@ -29598,6 +29598,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Social-Media-Name';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Namenszusatz';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tauchzeit vor diesem Logbuch';
 

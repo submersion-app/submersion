@@ -8652,6 +8652,7 @@
   "settings_conflict_field_cardLastDive": "最終ダイブ（相手のカードより）",
   "settings_conflict_field_cardReceivedAt": "カードの受信日時",
   "settings_conflict_field_socialHandle": "SNSのハンドル",
+  "settings_conflict_field_nameSuffix": "名前の補足",
   "settings_conflict_field_priorDiveTimeSeconds": "このログ以前の潜水時間",
   "settings_conflict_field_problemSolvingMinutes": "問題対処の時間",
   "settings_conflict_field_provider": "プロバイダー",

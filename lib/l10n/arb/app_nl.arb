@@ -8615,6 +8615,7 @@
   "settings_conflict_field_cardLastDive": "Laatste duik (volgens kaart)",
   "settings_conflict_field_cardReceivedAt": "Kaart ontvangen",
   "settings_conflict_field_socialHandle": "Socialemedianaam",
+  "settings_conflict_field_nameSuffix": "Naamtoevoeging",
   "settings_conflict_field_priorDiveTimeSeconds": "Duiktijd voor dit logboek",
   "settings_conflict_field_problemSolvingMinutes": "Tijd om problemen op te lossen",
   "settings_conflict_field_provider": "Aanbieder",

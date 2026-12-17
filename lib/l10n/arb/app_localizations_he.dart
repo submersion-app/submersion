@@ -28937,6 +28937,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'שם משתמש ברשתות חברתיות';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'תוספת לשם';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'זמן צלילה לפני היומן הזה';
 

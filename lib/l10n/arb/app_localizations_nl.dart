@@ -29477,6 +29477,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Socialemedianaam';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Naamtoevoeging';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Duiktijd voor dit logboek';
 

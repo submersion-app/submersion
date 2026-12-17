@@ -27950,6 +27950,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_socialHandle => '社交账号';
 
   @override
+  String get settings_conflict_field_nameSuffix => '名称后缀';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds => '本日志之前的潜水时间';
 
   @override

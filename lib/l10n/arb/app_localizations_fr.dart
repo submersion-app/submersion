@@ -29715,6 +29715,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pseudo sur les réseaux sociaux';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Complément du nom';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Temps de plongée avant ce carnet';
 

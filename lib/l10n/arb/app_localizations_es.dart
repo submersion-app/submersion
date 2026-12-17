@@ -29658,6 +29658,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Usuario en redes sociales';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Sufijo del nombre';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tiempo de buceo antes de este registro';
 

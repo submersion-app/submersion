@@ -29661,6 +29661,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Nome utente social';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Suffisso del nome';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tempo di immersione prima di questo logbook';
 

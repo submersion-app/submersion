@@ -8333,6 +8333,7 @@
   "settings_conflict_field_cardLastDive": "Utolsó merülés (a kártyája szerint)",
   "settings_conflict_field_cardReceivedAt": "Kártya fogadva",
   "settings_conflict_field_socialHandle": "Közösségimédia-név",
+  "settings_conflict_field_nameSuffix": "Névkiegészítés",
   "settings_conflict_field_priorDiveTimeSeconds": "Merülési idő a napló előtt",
   "settings_conflict_field_problemSolvingMinutes": "Problémamegoldási idő",
   "settings_conflict_field_provider": "Szolgáltató",

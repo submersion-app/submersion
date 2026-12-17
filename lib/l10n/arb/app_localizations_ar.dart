@@ -30065,6 +30065,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسم المستخدم على مواقع التواصل';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'لاحقة الاسم';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'وقت الغوص قبل هذا السجل';
 

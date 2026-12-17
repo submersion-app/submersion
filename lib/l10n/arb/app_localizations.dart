@@ -46494,6 +46494,12 @@ abstract class AppLocalizations {
   /// **'Social handle'**
   String get settings_conflict_field_socialHandle;
 
+  /// No description provided for @settings_conflict_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Name suffix'**
+  String get settings_conflict_field_nameSuffix;
+
   /// No description provided for @settings_conflict_field_priorDiveTimeSeconds.
   ///
   /// In en, this message translates to:

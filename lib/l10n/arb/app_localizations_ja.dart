@@ -28380,6 +28380,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'SNSのハンドル';
 
   @override
+  String get settings_conflict_field_nameSuffix => '名前の補足';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds => 'このログ以前の潜水時間';
 
   @override

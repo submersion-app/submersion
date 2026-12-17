@@ -8767,6 +8767,7 @@
   "settings_conflict_field_cardLastDive": "最近一次潜水（来自名片）",
   "settings_conflict_field_cardReceivedAt": "名片接收时间",
   "settings_conflict_field_socialHandle": "社交账号",
+  "settings_conflict_field_nameSuffix": "名称后缀",
   "settings_conflict_field_priorDiveTimeSeconds": "本日志之前的潜水时间",
   "settings_conflict_field_problemSolvingMinutes": "问题处理时间",
   "settings_conflict_field_provider": "服务商",

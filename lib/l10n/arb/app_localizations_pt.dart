@@ -29634,6 +29634,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Nome nas redes sociais';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Sufixo do nome';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tempo de mergulho antes deste registro';
 

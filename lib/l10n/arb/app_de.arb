@@ -8772,6 +8772,7 @@
   "settings_conflict_field_cardLastDive": "Letzter Tauchgang (laut Karte)",
   "settings_conflict_field_cardReceivedAt": "Karte empfangen",
   "settings_conflict_field_socialHandle": "Social-Media-Name",
+  "settings_conflict_field_nameSuffix": "Namenszusatz",
   "settings_conflict_field_priorDiveTimeSeconds": "Tauchzeit vor diesem Logbuch",
   "settings_conflict_field_problemSolvingMinutes": "Zeit zur Problemlösung",
   "settings_conflict_field_provider": "Anbieter",

@@ -29507,6 +29507,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Közösségimédia-név';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Névkiegészítés';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Merülési idő a napló előtt';
 

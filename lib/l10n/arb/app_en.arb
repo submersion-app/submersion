@@ -17855,6 +17855,7 @@
   "settings_conflict_field_cardLastDive": "Last dive (from their card)",
   "settings_conflict_field_cardReceivedAt": "Card received",
   "settings_conflict_field_socialHandle": "Social handle",
+  "settings_conflict_field_nameSuffix": "Name suffix",
   "settings_conflict_field_priorDiveTimeSeconds": "Dive time before this log",
   "settings_conflict_field_problemSolvingMinutes": "Problem-solving time",
   "settings_conflict_field_provider": "Provider",

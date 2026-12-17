@@ -242,6 +242,7 @@ class BuddyRepository {
         country: buddy.country,
         code: buddy.countryCode,
       );
+      final suffix = domain.Buddy.normalizeNameSuffix(buddy.nameSuffix);
       await _db
           .into(_db.buddies)
           .insert(
@@ -252,6 +253,7 @@ class BuddyRepository {
               diverId: Value(buddy.diverId),
               linkedDiverId: Value(buddy.linkedDiverId),
               name: Value(buddy.name),
+              nameSuffix: Value(suffix),
               email: Value(buddy.email),
               phone: Value(buddy.phone),
               photoPath: Value(buddy.photoPath),
@@ -274,6 +276,8 @@ class BuddyRepository {
       _log.info('Created buddy with id: $id');
       return buddy.copyWith(
         id: id,
+        nameSuffix: suffix,
+        clearNameSuffix: suffix == null,
         country: country.country.value,
         countryCode: country.countryCode.value,
         clearCountry: country.country.value == null,
@@ -391,6 +395,7 @@ class BuddyRepository {
           diverId: Value(buddy.diverId),
           linkedDiverId: Value(buddy.linkedDiverId),
           name: Value(buddy.name),
+          nameSuffix: Value(domain.Buddy.normalizeNameSuffix(buddy.nameSuffix)),
           email: Value(buddy.email),
           phone: Value(buddy.phone),
           photoPath: Value(buddy.photoPath),
@@ -1389,6 +1394,7 @@ class BuddyRepository {
       diverId: row.diverId,
       linkedDiverId: row.linkedDiverId,
       name: row.name,
+      nameSuffix: row.nameSuffix,
       email: row.email,
       phone: row.phone,
       country: row.country,
