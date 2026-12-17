@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/core/theme/contrast_ratio.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
@@ -387,8 +389,11 @@ void main() {
           ),
         ],
       );
-      expect(find.textContaining('20-30'), findsWidgets);
-      expect(find.textContaining('40-50'), findsNothing);
+      // The band edges are labelled, the deepest with the unit.
+      expect(find.text('20'), findsOneWidget);
+      expect(find.text('30m'), findsOneWidget);
+      expect(find.text('40'), findsNothing);
+      expect(find.text('50m'), findsNothing);
       // Each band carries its count, and the header names the busiest.
       expect(find.text('8'), findsOneWidget);
       expect(find.textContaining('Most: 10-20'), findsOneWidget);
@@ -442,6 +447,89 @@ void main() {
       );
       expect(find.text('4512'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    // Issue #5817: a log reaching 110 m gave each of its eleven bands a
+    // label as wide as its bar, and "100-110m" was cut off on a desktop
+    // panel and every label on a phone.
+    for (final (name, width, unit) in [
+      ('phone', 160.0, DepthUnit.meters),
+      ('desktop', 450.0, DepthUnit.meters),
+      ('phone in feet', 160.0, DepthUnit.feet),
+    ]) {
+      testWidgets('a deep log labels its bands whole on a $name', (
+        tester,
+      ) async {
+        await pumpPanel(
+          tester,
+          const DepthMixPanel(),
+          width: width,
+          settings: AppSettings(depthUnit: unit),
+          overrides: [
+            diveStatisticsProvider.overrideWith(
+              (ref) async => _stats(
+                depths: [
+                  for (var i = 0; i < 11; i++)
+                    DepthRangeStat(
+                      label: '${i * 10}-${i * 10 + 10}',
+                      minDepth: i * 10,
+                      maxDepth: i * 10 + 10,
+                      count: i == 9 ? 1 : 12 - i,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+        final bars = find.byType(HomeBars);
+        final barsRect = tester.getRect(bars);
+        final labels = find.descendant(
+          of: bars,
+          matching: find.byType(RichText),
+        );
+        expect(labels, findsWidgets);
+        final rects = <Rect>[];
+        for (final element in labels.evaluate()) {
+          final paragraph = element.renderObject! as RenderParagraph;
+          expect(paragraph.didExceedMaxLines, isFalse);
+          final rect = paragraph.localToGlobal(Offset.zero) & paragraph.size;
+          expect(rect.left, greaterThanOrEqualTo(barsRect.left - 0.5));
+          expect(rect.right, lessThanOrEqualTo(barsRect.right + 0.5));
+          rects.add(rect);
+        }
+        // No two labels on one row overlap.
+        for (var i = 0; i < rects.length; i++) {
+          for (var j = i + 1; j < rects.length; j++) {
+            if ((rects[i].top - rects[j].top).abs() > 1) continue;
+            expect(rects[i].overlaps(rects[j]), isFalse);
+          }
+        }
+        expect(find.text('0'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    test('band edges read in the diver\'s unit, an open end unlabelled', () {
+      final bands = [
+        DepthRangeStat(label: '0-10', minDepth: 0, maxDepth: 10, count: 1),
+        DepthRangeStat(label: '10-20', minDepth: 10, maxDepth: 20, count: 1),
+      ];
+      const metres = UnitFormatter(AppSettings());
+      const feet = UnitFormatter(AppSettings(depthUnit: DepthUnit.feet));
+      expect(depthBandEdgeLabels(bands, metres), ['0', '10', '20']);
+      expect(depthBandEdgeLabels(bands, feet), ['0', '33', '66']);
+      final open = [
+        ...bands,
+        DepthRangeStat(
+          label: '20m+',
+          minDepth: 20,
+          maxDepth: 20,
+          count: 1,
+          openEnded: true,
+        ),
+      ];
+      expect(depthBandEdgeLabels(open, metres), ['0', '10', '20', '']);
+      expect(depthBandEdgeLabels(const [], metres), isEmpty);
     });
 
     testWidgets('labels bands in feet for an imperial diver', (tester) async {

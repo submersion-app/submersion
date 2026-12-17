@@ -134,9 +134,16 @@ class _CsvExportDialogState extends State<CsvExportDialog> {
                 children: [
                   Icon(Icons.table_chart, color: colorScheme.primary),
                   const SizedBox(width: 12),
-                  Text(
-                    context.l10n.transfer_csvExport_dialogTitle,
-                    style: theme.textTheme.titleLarge,
+                  // Shrinks a translation too long for a narrow dialog (#5811).
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        context.l10n.transfer_csvExport_dialogTitle,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
                   ),
                 ],
               ),

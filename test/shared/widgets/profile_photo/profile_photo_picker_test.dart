@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 
 import '../../../helpers/test_app.dart';
@@ -337,5 +339,62 @@ void main() {
       findsOneWidget,
     );
     expect(error, isNull);
+  });
+
+  testWidgets('the crop dialog takes the mask the caller asks for (#5813)', (
+    tester,
+  ) async {
+    final source = img.Image(width: 800, height: 600);
+    img.fill(source, color: img.ColorRgb8(30, 140, 90));
+    final bytes = Uint8List.fromList(img.encodeJpg(source, quality: 90));
+
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => pickProfilePhoto(
+              context: context,
+              hasPhoto: false,
+              allowContacts: false,
+              cropMask: const ProfilePhotoCropMask.roundedSquare(
+                cornerFraction: 0.16,
+              ),
+              pickImageOverride: (source) async =>
+                  (bytes: bytes, name: 'pick.jpg'),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final libraryOption = find.text('Choose File').evaluate().isNotEmpty
+        ? find.text('Choose File')
+        : find.text('Choose from Library');
+    await tester.tap(libraryOption);
+    for (var i = 0; i < 25; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+
+    final mask = find.byKey(profilePhotoCropMaskKey);
+    final side = tester.getSize(mask).width;
+    final path = tester
+        .widget<ClipPath>(mask)
+        .clipper!
+        .getClip(Size.square(side));
+    // Inside the rounded square, outside the circle a default crop draws.
+    expect(path.contains(Offset(side * 0.1, side * 0.1)), isTrue);
+
+    await tester.tap(find.text('Cancel'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   });
 }
