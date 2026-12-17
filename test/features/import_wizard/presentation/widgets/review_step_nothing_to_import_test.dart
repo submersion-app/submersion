@@ -71,7 +71,11 @@ class _FakeAdapter implements ImportSourceAdapter {
 const _diveCount = 3;
 
 ImportBundle _allSkipped(ImportSourceType type) => ImportBundle(
-  source: ImportSourceInfo(type: type, displayName: 'Teric'),
+  source: ImportSourceInfo(
+    type: type,
+    displayName: 'Teric',
+    savesDownloadPosition: type == ImportSourceType.diveComputer,
+  ),
   groups: {
     ImportEntityType.dives: EntityGroup(
       items: [
