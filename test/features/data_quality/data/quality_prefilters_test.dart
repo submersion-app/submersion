@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
@@ -113,6 +115,41 @@ void main() {
     expect(candidates['unknown_transmitter'], {'real'});
   });
 
+  // Issue #5782: only a stored Teric download can show a reversed serial,
+  // so a library scan decompresses no other computer's raw bytes.
+  test('Teric serial candidates carry a serial and a stored Teric '
+      'download', () async {
+    final db = DatabaseService.instance.database;
+    for (final (id, serial, model, raw) in [
+      ('teric', '770718', 'Teric', true),
+      ('teric-no-raw', '770718', 'Shearwater Teric', false),
+      ('teric-no-serial', null, 'Teric', true),
+      ('perdix', '180777', 'Perdix 2', true),
+    ]) {
+      await diveRepo.createDive(
+        domain.Dive(
+          id: id,
+          dateTime: DateTime.utc(2026, 6, 1),
+          tanks: [domain.DiveTank(id: 't-$id', transmitterSerial: serial)],
+        ),
+      );
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion.insert(
+              id: 's-$id',
+              diveId: id,
+              computerModel: Value(model),
+              rawData: Value(raw ? Uint8List.fromList([1, 2, 3]) : null),
+              importedAt: DateTime.utc(2026, 6, 1),
+              createdAt: DateTime.utc(2026, 6, 1),
+            ),
+          );
+    }
+    final candidates = await prefilters.candidatesByDetector();
+    expect(candidates['teric_serial_order'], {'teric'});
+  });
+
   // Issue #4714: a mix stored 100 times too high needs no profile to flag.
   test('impossible gas mix candidates hold a mix no gas can have', () async {
     for (final (id, o2, he) in [
@@ -148,9 +185,9 @@ void main() {
     });
   });
 
-  test('registry contains all 17 detectors with unique ids', () {
+  test('registry contains all 18 detectors with unique ids', () {
     final ids = kQualityDetectors.map((d) => d.id).toList();
-    expect(ids.toSet(), hasLength(17));
+    expect(ids.toSet(), hasLength(18));
     expect(
       ids.toSet(),
       containsAll({
@@ -171,6 +208,7 @@ void main() {
         'shared_gear_overlap',
         'transmitter_role',
         'transmitter_gear_serial_mismatch',
+        'teric_serial_order',
       }),
     );
     // Each bump is what raises the "new checks are available" banner, so an

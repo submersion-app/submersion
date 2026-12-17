@@ -1,0 +1,380 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
+import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/data/services/teric_serial_repair_service.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+
+import '../../../../core/database/change_log/change_log_support.dart';
+import '../../../../helpers/global_test_defaults.dart';
+import '../../../../helpers/test_database.dart';
+
+/// Correcting the transmitter serials a Shearwater Teric stored reversed,
+/// across the library (issue #5782): the cylinders, the registry entries
+/// and their items, then the cylinders that turn out to be one.
+void main() {
+  late AppDatabase db;
+  late QualityFindingsRepository findings;
+  late TericSerialRepairService service;
+
+  const wrong = '770718';
+  const right = '180777';
+
+  Future<void> insertComputer(String id) => db
+      .into(db.diveComputers)
+      .insert(
+        DiveComputersCompanion.insert(
+          id: id,
+          name: id,
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
+
+  Future<void> insertTank(
+    String id,
+    String diveId, {
+    required String serial,
+    required String computerId,
+    double o2 = 32,
+    int order = 0,
+  }) => db
+      .into(db.diveTanks)
+      .insert(
+        DiveTanksCompanion.insert(
+          id: id,
+          diveId: diveId,
+          o2Percent: Value(o2),
+          tankOrder: Value(order),
+          transmitterSerial: Value(serial),
+          computerId: Value(computerId),
+        ),
+      );
+
+  Future<void> insertPrimarySource(String diveId, String computerId) => db
+      .into(db.diveDataSources)
+      .insert(
+        DiveDataSourcesCompanion.insert(
+          id: 'src-$diveId',
+          diveId: diveId,
+          computerId: Value(computerId),
+          isPrimary: const Value(true),
+          importedAt: DateTime.utc(2026, 6, 1),
+          createdAt: DateTime.utc(2026, 6, 1),
+        ),
+      );
+
+  Future<void> insertItem(String id, {required String serial, String? name}) =>
+      db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              diverId: const Value('me'),
+              name: name ?? 'Transmitter $serial',
+              type: 'transmitter',
+              serialNumber: Value(serial),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+
+  Future<void> insertEntry(
+    String id, {
+    required String serial,
+    required String label,
+    required bool configured,
+    String? itemId,
+  }) => db
+      .into(db.transmitters)
+      .insert(
+        TransmittersCompanion.insert(
+          id: id,
+          diverId: const Value('me'),
+          transmitterSerial: Value(serial),
+          label: label,
+          tankRole: 'backGas',
+          transmitterEquipmentId: Value(itemId),
+          isConfigured: Value(configured),
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
+
+  QualityFinding finding(String diveId, Map<String, String> tanks) =>
+      QualityFinding(
+        id: qualityFindingId(
+          diveId: diveId,
+          detectorId: 'teric_serial_order',
+          discriminator: '',
+        ),
+        diveId: diveId,
+        computerId: 'teric',
+        detectorId: 'teric_serial_order',
+        detectorVersion: 1,
+        category: QualityCategory.tank,
+        severity: QualitySeverity.warning,
+        status: QualityStatus.open,
+        params: {
+          'tanks': tanks,
+          'serials': {wrong: right},
+        },
+        createdAt: DateTime.utc(2026, 12, 15),
+        updatedAt: DateTime.utc(2026, 12, 15),
+      );
+
+  Future<void> seed(List<QualityFinding> produced) => findings.applyScanResults(
+    scopeDiveIds: {for (final f in produced) f.diveId},
+    ranDetectorIds: {'teric_serial_order'},
+    produced: produced,
+  );
+
+  Future<Map<String, String?>> serialsOf(String diveId) async => {
+    for (final t in await (db.select(
+      db.diveTanks,
+    )..where((t) => t.diveId.equals(diveId))).get())
+      t.id: t.transmitterSerial,
+  };
+
+  Future<List<TransmitterRow>> entries() => (db.select(
+    db.transmitters,
+  )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    QualityScanScheduler.enabled = false;
+    findings = QualityFindingsRepository();
+    service = TericSerialRepairService(
+      findings: findings,
+      nameFor: (serial) => 'Transmitter $serial',
+    );
+    await insertDiver(db, 'me');
+    await insertComputer('teric');
+    await insertComputer('perdix');
+    // d1: a Perdix 2 and a Teric consolidated, both on the transmitter
+    // labelled 180777; the Teric's row says 770718.
+    await insertDive(db, 'd1', diverId: 'me');
+    await insertPrimarySource('d1', 'perdix');
+    await insertTank('p1', 'd1', serial: right, computerId: 'perdix');
+    await insertTank('t1', 'd1', serial: wrong, computerId: 'teric', order: 1);
+    // d2: the Teric alone.
+    await insertDive(db, 'd2', diverId: 'me');
+    await insertPrimarySource('d2', 'teric');
+    await insertTank('t2', 'd2', serial: wrong, computerId: 'teric');
+    await seed([
+      finding('d1', {'t1': right}),
+      finding('d2', {'t2': right}),
+    ]);
+  });
+
+  tearDown(() async {
+    applyGlobalTestDefaults();
+    await tearDownTestDatabase();
+  });
+
+  test('corrects every dive, re-keys the entry and its item, and merges the '
+      'cylinder the two computers shared', () async {
+    await insertItem('item-old', serial: wrong, name: 'Swift GPS - Eric');
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+      itemId: 'item-old',
+    );
+
+    final result = await service.repairAll();
+
+    expect(await serialsOf('d2'), {'t2': right});
+    // The Perdix's row is the primary source's, so it stays.
+    expect(await serialsOf('d1'), {'p1': right});
+    expect(result.correctedDives, 2);
+    expect(result.rekeyedEntries, 1);
+    expect(result.conflicts, 0);
+    expect(result.mergedDives, 1);
+    expect(result.skippedMixes, 0);
+
+    final entry = (await entries()).single;
+    expect(entry.id, 'entry-old');
+    expect(entry.transmitterSerial, right);
+    expect(entry.label, 'Swift GPS - Eric');
+    final item = await (db.select(
+      db.equipment,
+    )..where((e) => e.id.equals('item-old'))).getSingle();
+    expect(item.serialNumber, right);
+    expect(item.name, 'Swift GPS - Eric');
+
+    for (final f in await findings.getFindings()) {
+      expect(f.status, QualityStatus.resolved, reason: f.diveId);
+    }
+  });
+
+  test('a placeholder name follows the corrected serial', () async {
+    await insertItem('item-old', serial: wrong);
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: true,
+      itemId: 'item-old',
+    );
+
+    await service.repairAll();
+
+    expect((await entries()).single.label, 'Transmitter $right');
+    final item = await (db.select(
+      db.equipment,
+    )..where((e) => e.id.equals('item-old'))).getSingle();
+    expect(item.name, 'Transmitter $right');
+  });
+
+  test('cylinders on different gases get the serial but are left for the '
+      'diver to merge', () async {
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('t1'))).write(
+      const DiveTanksCompanion(o2Percent: Value(31)),
+    );
+
+    final result = await service.repairAll();
+
+    expect(await serialsOf('d1'), {'p1': right, 't1': right});
+    expect(result.mergedDives, 0);
+    expect(result.skippedMixes, 1);
+  });
+
+  test('an entry the diver set up for the corrected serial already is a '
+      'conflict: the reversed one stays for them to sort out', () async {
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+    await insertEntry(
+      'entry-right',
+      serial: right,
+      label: 'From the Perdix',
+      configured: true,
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.conflicts, 1);
+    expect(result.rekeyedEntries, 0);
+    expect(
+      {for (final e in await entries()) e.id: e.transmitterSerial},
+      {'entry-old': wrong, 'entry-right': right},
+    );
+    // The cylinders are corrected either way.
+    expect(await serialsOf('d2'), {'t2': right});
+  });
+
+  test('a downloaded placeholder for the corrected serial is taken over by '
+      'the entry the diver set up', () async {
+    await insertItem('item-old', serial: wrong, name: 'Swift GPS - Eric');
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+      itemId: 'item-old',
+    );
+    final placeholderItem = transmitterGearSeedId('me', right);
+    final placeholderRow = autoTransmitterRowId('me', right);
+    await insertItem(placeholderItem, serial: right);
+    await insertEntry(
+      placeholderRow,
+      serial: right,
+      label: 'Transmitter $right',
+      configured: false,
+      itemId: placeholderItem,
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.rekeyedEntries, 1);
+    expect(result.conflicts, 0);
+    final entry = (await entries()).single;
+    // The derived id stays, so a peer downloading 180777 lands on it.
+    expect(entry.id, placeholderRow);
+    expect(entry.label, 'Swift GPS - Eric');
+    expect(entry.transmitterSerial, right);
+    expect(entry.transmitterEquipmentId, 'item-old');
+  });
+
+  test('a reversed placeholder the diver never set up goes when the '
+      'corrected serial has an entry', () async {
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: false,
+    );
+    await insertEntry(
+      'entry-right',
+      serial: right,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.rekeyedEntries, 1);
+    expect(result.conflicts, 0);
+    expect([for (final e in await entries()) e.id], ['entry-right']);
+  });
+
+  test('a tank edited since the scan is left alone', () async {
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('t2'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('123456')),
+    );
+
+    final result = await service.repairAll();
+
+    expect(await serialsOf('d2'), {'t2': '123456'});
+    expect(result.correctedDives, 1);
+  });
+
+  test('one Undo puts every cylinder, entry and item back', () async {
+    await insertItem('item-old', serial: wrong, name: 'Swift GPS - Eric');
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+      itemId: 'item-old',
+    );
+
+    final result = await service.repairAll();
+    expect(result.operationIds, isNotEmpty);
+
+    final whole = await undoTericSerialRepair(
+      result,
+      revert: ChangeLogRevertService(afterDiveWrites: (_) {}),
+    );
+
+    expect(whole, isTrue);
+    expect(await serialsOf('d1'), {'p1': right, 't1': wrong});
+    expect(await serialsOf('d2'), {'t2': wrong});
+    expect((await entries()).single.transmitterSerial, wrong);
+    final item = await (db.select(
+      db.equipment,
+    )..where((e) => e.id.equals('item-old'))).getSingle();
+    expect(item.serialNumber, wrong);
+  });
+
+  test('nothing open is nothing to do', () async {
+    await findings.resolveAll([
+      for (final f in await findings.getFindings()) f.id,
+    ]);
+
+    final result = await service.repairAll();
+
+    expect(result.correctedDives, 0);
+    expect(result.operationIds, isEmpty);
+    expect(await serialsOf('d2'), {'t2': wrong});
+  });
+}

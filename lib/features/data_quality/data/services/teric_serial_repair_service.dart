@@ -1,0 +1,336 @@
+import 'package:drift/drift.dart';
+
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
+import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
+import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
+import 'package:submersion/features/data_quality/data/services/duplicate_cylinder_service.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/data/services/transmitter_key_adoption.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+const _log = LoggerService('TericSerialRepairService');
+
+/// The detector whose findings this repair answers.
+const String tericSerialOrderDetectorId = 'teric_serial_order';
+
+/// What correcting the Teric serials did, for its summary and its Undo.
+class TericSerialRepairResult {
+  const TericSerialRepairResult({
+    this.correctedDives = 0,
+    this.rekeyedEntries = 0,
+    this.conflicts = 0,
+    this.mergedDives = 0,
+    this.skippedMixes = 0,
+    this.operationIds = const [],
+    this.diveIds = const [],
+  });
+
+  /// Dives at least one of whose cylinders now carries the corrected serial.
+  final int correctedDives;
+
+  /// Registry entries that now go by the corrected serial: re-keyed, folded
+  /// into the downloaded entry they took over, or a reversed placeholder
+  /// removed because the corrected serial has an entry.
+  final int rekeyedEntries;
+
+  /// Reversed entries left as they were because the diver has set up another
+  /// entry for the corrected serial: theirs to sort out on the Transmitters
+  /// page.
+  final int conflicts;
+
+  /// Dives where two cylinders turned out to be one and were merged.
+  final int mergedDives;
+
+  /// Cylinder groups left unmerged because their gases disagree: their twin
+  /// finding asks the diver which gas it held.
+  final int skippedMixes;
+
+  /// The change log operations the run filed under, in order. Undo reverts
+  /// them last first ([undoTericSerialRepair]).
+  final List<String> operationIds;
+
+  /// Every dive the run changed, to rescan after an Undo.
+  final List<String> diveIds;
+}
+
+/// Reverts everything [result] did: the merges, then the serials, entries
+/// and items. True when every operation came back whole.
+Future<bool> undoTericSerialRepair(
+  TericSerialRepairResult result, {
+  ChangeLogRevertService? revert,
+}) async {
+  var whole = true;
+  for (final id in result.operationIds.reversed) {
+    whole = await undoChangeLogOperation(id, revert: revert) && whole;
+  }
+  return whole;
+}
+
+/// Corrects the transmitter serials a Shearwater Teric stored reversed, on
+/// every dive the Teric serial check flagged (issue #5782):
+///
+/// 1. Each flagged cylinder takes the serial printed on its transmitter,
+///    unless it was edited since the scan.
+/// 2. Each registry entry for a reversed serial goes by the corrected one,
+///    as an edit of its serial on the Transmitters page would: it takes over
+///    a downloaded entry the diver never set up, and its own transmitter
+///    item takes the serial too. A reversed entry the diver never set up is
+///    removed when the corrected serial already has one; one they did set up
+///    is a conflict, left for them.
+/// 3. Cylinders that now share a serial on a dive merge, as Remove duplicate
+///    cylinders would. Rows on different gases stay, for the diver to say
+///    which gas it held.
+///
+/// Steps 1 and 2 are one change log operation, step 3 another (the merge
+/// opens its own so the pressure series it moves are recorded), and
+/// [undoTericSerialRepair] reverts both.
+class TericSerialRepairService {
+  TericSerialRepairService({
+    AppDatabase? database,
+    QualityFindingsRepository? findings,
+    TransmitterRepository? transmitters,
+    EquipmentRepository? equipment,
+    DuplicateCylinderService? duplicates,
+    String Function(String serial)? nameFor,
+  }) : _database = database,
+       _findings = findings ?? QualityFindingsRepository(),
+       _transmitters = transmitters ?? TransmitterRepository(),
+       _equipment = equipment ?? EquipmentRepository(),
+       _duplicates =
+           duplicates ??
+           DuplicateCylinderService(database: database, findings: findings),
+       _nameFor =
+           nameFor ??
+           ((serial) => l10nForLocaleTag('system').transmitters_serial(serial));
+
+  final AppDatabase? _database;
+  final QualityFindingsRepository _findings;
+  final TransmitterRepository _transmitters;
+  final EquipmentRepository _equipment;
+  final DuplicateCylinderService _duplicates;
+  final String Function(String serial) _nameFor;
+
+  AppDatabase get _db => _database ?? DatabaseService.instance.database;
+
+  /// Answers every open Teric serial finding in the library.
+  Future<TericSerialRepairResult> repairAll() async {
+    final open = [
+      for (final f in await _findings.getFindings(status: QualityStatus.open))
+        if (f.detectorId == tericSerialOrderDetectorId) f,
+    ];
+    if (open.isEmpty) return const TericSerialRepairResult();
+
+    // Tank -> serial it should carry, and reversed -> corrected per diver.
+    final corrections = <String, ({String diveId, String serial})>{};
+    final serials = <String, String>{};
+    for (final f in open) {
+      final tanks = f.params['tanks'];
+      if (tanks is Map) {
+        for (final MapEntry(:key, :value) in tanks.entries) {
+          if (key is String && value is String) {
+            corrections[key] = (diveId: f.diveId, serial: value);
+          }
+        }
+      }
+      final pairs = f.params['serials'];
+      if (pairs is Map) {
+        for (final MapEntry(:key, :value) in pairs.entries) {
+          final from = normalizeTransmitterSerial(key as String?);
+          final to = normalizeTransmitterSerial(value as String?);
+          if (from != null && to != null) serials[from] = to;
+        }
+      }
+    }
+
+    final operationIds = <String>[];
+    final touched = <String>{};
+    final correctedTanks = <String>{};
+    var rekeyed = 0;
+    var conflicts = 0;
+    await ChangeLogScope.run(
+      DatabaseService.instance.databaseOrNull,
+      source: ChangeLogSource.manual,
+      label: ChangeLogLabels.qualityRepair,
+      body: () async {
+        final id = ChangeLogScope.currentOperationId;
+        if (id != null) operationIds.add(id);
+        await _db.transaction(() async {
+          for (final MapEntry(key: tankId, :value) in corrections.entries) {
+            if (await _correctTank(
+              tankId,
+              value.diveId,
+              value.serial,
+              serials,
+            )) {
+              touched.add(value.diveId);
+              correctedTanks.add(tankId);
+            }
+          }
+        });
+        for (final diverId in await _diversOf(open.map((f) => f.diveId))) {
+          final (:done, :clashes) = await _rekeyRegistry(diverId, serials);
+          rekeyed += done;
+          conflicts += clashes;
+        }
+      },
+    );
+    if (touched.isNotEmpty) SyncEventBus.notifyLocalChange();
+
+    final merge = await _duplicates.removeAll(
+      await _duplicates.previewSerialGroups(
+        touched.toList(),
+        tankIds: correctedTanks,
+      ),
+    );
+    if (merge.operationId != null && merge.merged > 0) {
+      operationIds.add(merge.operationId!);
+    }
+
+    try {
+      await _findings.resolveAll([for (final f in open) f.id]);
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not resolve the Teric serial findings',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    final dives = {...touched, for (final f in open) f.diveId}.toList();
+    scheduleQualityScan(dives);
+    scheduleSensorSummaryRefresh(dives, force: true);
+    scheduleDerivedMetricsRefresh(dives, force: true);
+
+    return TericSerialRepairResult(
+      correctedDives: touched.length,
+      rekeyedEntries: rekeyed,
+      conflicts: conflicts,
+      mergedDives: merge.merged,
+      skippedMixes: merge.skippedMixes,
+      operationIds: operationIds,
+      diveIds: dives,
+    );
+  }
+
+  /// Gives [tankId] on [diveId] the serial [corrected], when it still
+  /// carries the reversed serial the scan saw. False when it has gone or was
+  /// edited since.
+  Future<bool> _correctTank(
+    String tankId,
+    String diveId,
+    String corrected,
+    Map<String, String> serials,
+  ) async {
+    final row =
+        await (_db.select(_db.diveTanks)
+              ..where((t) => t.id.equals(tankId) & t.diveId.equals(diveId)))
+            .getSingleOrNull();
+    final stored = normalizeTransmitterSerial(row?.transmitterSerial);
+    if (row == null || stored == null || serials[stored] != corrected) {
+      return false;
+    }
+    final sync = SyncRepository(database: _database);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await (_db.update(_db.diveTanks)..where((t) => t.id.equals(tankId))).write(
+      DiveTanksCompanion(
+        transmitterSerial: Value(corrected),
+        hlc: Value(await sync.issueRowClock()),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'diveTanks',
+      recordId: tankId,
+      localUpdatedAt: now,
+    );
+    return true;
+  }
+
+  Future<Set<String?>> _diversOf(Iterable<String> diveIds) async {
+    final ids = diveIds.toSet().toList();
+    final rows = await (_db.select(
+      _db.dives,
+    )..where((d) => d.id.isIn(ids))).get();
+    return {for (final r in rows) r.diverId};
+  }
+
+  /// Moves [diverId]'s registry entries off the reversed serials in
+  /// [serials]. Counts the entries that now go by the corrected serial and
+  /// the clashes left for the diver.
+  Future<({int done, int clashes})> _rekeyRegistry(
+    String? diverId,
+    Map<String, String> serials,
+  ) async {
+    var done = 0;
+    var clashes = 0;
+    final entries = await _transmitters.getForDiver(diverId);
+    for (final entry in entries) {
+      final from = normalizeTransmitterSerial(entry.transmitterSerial);
+      final to = from == null ? null : serials[from];
+      if (from == null || to == null) continue;
+      final holder = entries
+          .where(
+            (e) =>
+                e.id != entry.id &&
+                normalizeTransmitterSerial(e.transmitterSerial) == to,
+          )
+          .firstOrNull;
+      try {
+        if (holder != null && holder.isConfigured && !entry.isConfigured) {
+          // The diver set up the corrected serial already; the reversed
+          // entry is only a download's placeholder.
+          await _transmitters.delete(entry.id);
+          done++;
+          continue;
+        }
+        final saved = await saveTransmitterKey(
+          entry.copyWith(
+            transmitterSerial: to,
+            label: entry.label == _nameFor(from) ? _nameFor(to) : entry.label,
+          ),
+          isNew: false,
+          repository: _transmitters,
+        );
+        await _rekeyItem(saved.transmitterEquipmentId, from, to);
+        done++;
+      } on TransmitterConflictException {
+        clashes++;
+      } catch (error, stackTrace) {
+        clashes++;
+        _log.warning(
+          'Could not re-key the transmitter entry ${entry.id}',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+    }
+    return (done: done, clashes: clashes);
+  }
+
+  /// Gives the transmitter item [itemId] the serial [to] when it carries
+  /// the reversed [from], and its placeholder name with it. An item the
+  /// diver gave another serial keeps it.
+  Future<void> _rekeyItem(String? itemId, String from, String to) async {
+    if (itemId == null) return;
+    final item = await _equipment.getEquipmentById(itemId);
+    if (item == null || normalizeTransmitterSerial(item.serialNumber) != from) {
+      return;
+    }
+    await _equipment.updateEquipment(
+      item.copyWith(
+        serialNumber: to,
+        name: item.name == _nameFor(from) ? _nameFor(to) : item.name,
+      ),
+    );
+  }
+}

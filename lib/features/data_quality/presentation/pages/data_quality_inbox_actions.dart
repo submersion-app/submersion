@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/text/join_sentences.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/data_quality/data/services/duplicate_cylinder_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/data/services/teric_serial_repair_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/dive_identity_label.dart';
@@ -179,6 +181,63 @@ void _showRemovalResult(
               label: l10n.dataQuality_action_undo,
               onPressed: () => unawaited(() async {
                 final whole = await undoChangeLogOperation(operationId);
+                // The revert brings the rows back; a rescan reopens what
+                // they still raise.
+                rescanDives(result.diveIds);
+                if (!whole) _undoIncomplete(messenger, l10n);
+              }()),
+            ),
+    ),
+  );
+}
+
+/// What correcting the Teric serials did, in one message (issue #5782).
+String tericSerialRepairSummary(
+  AppLocalizations l10n,
+  TericSerialRepairResult result,
+) => joinSentences([
+  l10n.dataQuality_tericSerials_done(result.correctedDives),
+  if (result.mergedDives > 0)
+    l10n.dataQuality_tericSerials_merged(result.mergedDives),
+  if (result.skippedMixes > 0)
+    l10n.dataQuality_bulk_skippedMixes(result.skippedMixes),
+  if (result.conflicts > 0)
+    l10n.dataQuality_tericSerials_conflicts(result.conflicts),
+], l10n.localeName);
+
+/// Corrects the reversed Teric serials on every flagged dive, with one Undo
+/// for all of it (issue #5782).
+Future<void> runCorrectTericSerials(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final TericSerialRepairResult result;
+  try {
+    result = await TericSerialRepairService(
+      findings: ref.read(qualityFindingsRepositoryProvider),
+    ).repairAll();
+  } catch (e) {
+    _repairFailed(messenger, l10n, e);
+    return;
+  }
+  final changed =
+      result.correctedDives > 0 ||
+      result.rekeyedEntries > 0 ||
+      result.mergedDives > 0;
+  messenger.showSnackBar(
+    SnackBar(
+      duration: inboxDestructiveUndoWindow,
+      persist: false,
+      content: Text(
+        changed
+            ? tericSerialRepairSummary(l10n, result)
+            : l10n.dataQuality_repair_noChange,
+      ),
+      action: !changed || result.operationIds.isEmpty
+          ? null
+          : SnackBarAction(
+              label: l10n.dataQuality_action_undo,
+              onPressed: () => unawaited(() async {
+                final whole = await undoTericSerialRepair(result);
                 // The revert brings the rows back; a rescan reopens what
                 // they still raise.
                 rescanDives(result.diveIds);

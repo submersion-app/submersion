@@ -64297,6 +64297,62 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_detector_teric_serial_order =>
+      'رقم تسلسلي معكوس من Teric';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'خزّن Teric الأرقام التسلسلية لأجهزة الإرسال بأزواج أرقام معكوسة: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored هو $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '، ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'تصحيح الأرقام التسلسلية لـ Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      many: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      few: 'صُحّحت الأرقام التسلسلية في $count غطسات',
+      two: 'صُحّحت الأرقام التسلسلية في غطستين',
+      one: 'صُحّحت الأرقام التسلسلية في غطسة واحدة',
+      zero: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      many: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      few: 'دُمجت الأسطوانات المكررة في $count غطسات',
+      two: 'دُمجت الأسطوانات المكررة في غطستين',
+      one: 'دُمجت الأسطوانات المكررة في غطسة واحدة',
+      zero: 'دُمجت الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'إدخالات أجهزة الإرسال التي تحتاج إلى مراجعة: $count';
+  }
+
+  @override
   String get dataQuality_repairLabel_useAsBailout => 'استخدام كغاز طوارئ';
 
   @override

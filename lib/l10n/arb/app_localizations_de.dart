@@ -63178,6 +63178,54 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Vertauschte Teric-Seriennummer';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Der Teric hat Sender-Seriennummern mit vertauschten Ziffernpaaren gespeichert: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored ist $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric-Seriennummern korrigieren';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seriennummern bei $count Tauchgängen korrigiert',
+      one: 'Seriennummern bei 1 Tauchgang korrigiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Doppelte Flaschen bei $count Tauchgängen zusammengeführt',
+      one: 'Doppelte Flaschen bei 1 Tauchgang zusammengeführt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Zu prüfende Sender-Einträge: $count';
+  }
+
+  @override
   String get dataQuality_repairLabel_useAsBailout => 'Als Bailout verwenden';
 
   @override

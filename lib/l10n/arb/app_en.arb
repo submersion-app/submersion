@@ -37823,6 +37823,51 @@
       "serial": { "type": "String" }
     }
   },
+  "dataQuality_detector_teric_serial_order": "Reversed Teric serial",
+  "dataQuality_msg_tericSerialOrder": "The Teric stored transmitter serials with their digit pairs reversed: {pairs}",
+  "@dataQuality_msg_tericSerialOrder": {
+    "description": "A Teric serial finding: the stored serials and the serials printed on the transmitters, as dataQuality_msg_tericSerialPair pieces joined by the locale's list separator (issue #5782).",
+    "placeholders": {
+      "pairs": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialPair": "{stored} is {corrected}",
+  "@dataQuality_msg_tericSerialPair": {
+    "description": "One stored serial and the serial it really is, in a Teric serial finding.",
+    "placeholders": {
+      "stored": { "type": "String" },
+      "corrected": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialListSeparator": ", ",
+  "@dataQuality_msg_tericSerialListSeparator": {
+    "description": "Joins the dataQuality_msg_tericSerialPair pieces of one Teric serial finding, space included where the language puts one."
+  },
+  "dataQuality_repairLabel_correctTericSerials": "Correct Teric serials",
+  "@dataQuality_repairLabel_correctTericSerials": {
+    "description": "Repair button: corrects the reversed Teric serials on every flagged dive."
+  },
+  "dataQuality_tericSerials_done": "{count, plural, =1{Serials corrected on 1 dive} other{Serials corrected on {count} dives}}",
+  "@dataQuality_tericSerials_done": {
+    "description": "Summary after correcting Teric serials: how many dives changed.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_merged": "{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}",
+  "@dataQuality_tericSerials_merged": {
+    "description": "Added to the Teric serial summary: dives where two cylinders turned out to be one and were merged.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_conflicts": "Transmitter entries to review: {count}",
+  "@dataQuality_tericSerials_conflicts": {
+    "description": "Added to the Teric serial summary: registry entries left for the diver because another set-up entry already has the corrected serial.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "dataQuality_repairLabel_useAsBailout": "Use as bailout",
   "dataQuality_useAsBailout_title": "Make this cylinder the bailout?",
   "dataQuality_useAsBailout_merge": "Removes the duplicate Bailout cylinder (switches move to Cylinder {tankNumber})",

@@ -52,6 +52,18 @@ class QualityPrefilters {
       '(SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
       "AND LTRIM(TRIM(t.transmitter_serial), '0') <> '')",
     );
+    // A serial on a dive with a stored Shearwater Teric download (#5782):
+    // only that download's raw bytes can show the serial is reversed, so
+    // the scan decompresses no other computer's.
+    final withTericSerials = await ids(
+      'SELECT d.id AS id FROM dives d WHERE EXISTS '
+      '(SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
+      "AND LTRIM(TRIM(t.transmitter_serial), '0') <> '') "
+      'AND EXISTS (SELECT 1 FROM dive_data_sources s WHERE s.dive_id = d.id '
+      'AND s.raw_data IS NOT NULL '
+      "AND search_fold(COALESCE(s.computer_model, '') || ' ' || "
+      "COALESCE(s.descriptor_product, '')) LIKE '%teric%')",
+    );
     // A cylinder whose mix no gas can have, as GasMix.isPossible reads it
     // (#4714), by the launch repair's own query so the two cannot drift.
     final impossibleMixes = await TankGasMixRepository(
@@ -119,6 +131,7 @@ class QualityPrefilters {
       'shared_gear_overlap': sharedGear,
       'transmitter_role': withPressures,
       'transmitter_gear_serial_mismatch': withTransmitterSerials,
+      'teric_serial_order': withTericSerials,
     };
   }
 }

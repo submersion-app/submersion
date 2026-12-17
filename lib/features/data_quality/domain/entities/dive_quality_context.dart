@@ -77,6 +77,7 @@ class DiveQualityContext {
     this.knownTransmitterSerials = const {},
     this.mismatchedTransmitterSerials = const {},
     this.sharedGearOverlaps = const [],
+    this.tericSerialCorrections = const {},
   });
 
   /// The dive, with its [domain.Dive.profile] empty on nearly every context:
@@ -148,4 +149,11 @@ class DiveQualityContext {
   /// this one (issue #2853). Empty for a dive without a profile and in a
   /// library with fewer than two profiles.
   final List<SharedGearOverlap> sharedGearOverlaps;
+
+  /// For each Shearwater Teric on the dive whose stored download is a log of
+  /// version 16 or newer, the transmitter serials the old parser stored
+  /// reversed, mapped to the serial printed on the transmitter (issue
+  /// #5782). Keyed by computer id, '' for a source naming none. Read off
+  /// the source's raw bytes by `tericSerialCorrections`.
+  final Map<String, Map<String, String>> tericSerialCorrections;
 }

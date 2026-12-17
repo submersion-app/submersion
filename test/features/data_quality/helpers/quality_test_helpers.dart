@@ -51,6 +51,7 @@ DiveQualityContext makeContext({
   // as a reason to withhold itself (#1720).
   bool? carriesDiverData = false,
   List<SharedGearOverlap> sharedGearOverlaps = const [],
+  Map<String, Map<String, String>> tericSerialCorrections = const {},
 }) => DiveQualityContext(
   dive: dive,
   now: now ?? DateTime.utc(2026, 7, 17, 12),
@@ -68,6 +69,7 @@ DiveQualityContext makeContext({
   knownTransmitterSerials: knownTransmitterSerials,
   mismatchedTransmitterSerials: mismatchedTransmitterSerials,
   sharedGearOverlaps: sharedGearOverlaps,
+  tericSerialCorrections: tericSerialCorrections,
 );
 
 /// Descend to [depth] at t=0..60, hold, surface in the last minute.

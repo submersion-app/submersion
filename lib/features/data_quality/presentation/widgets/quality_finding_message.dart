@@ -81,6 +81,7 @@ String detectorTitle(AppLocalizations l10n, String detectorId) =>
       'unknown_transmitter' => l10n.dataQuality_detector_unknown_transmitter,
       'transmitter_gear_serial_mismatch' =>
         l10n.dataQuality_detector_transmitter_gear_serial_mismatch,
+      'teric_serial_order' => l10n.dataQuality_detector_teric_serial_order,
       'source_conflict' => l10n.dataQuality_detector_source_conflict,
       'shared_gear_overlap' => l10n.dataQuality_detector_shared_gear_overlap,
       _ => detectorId,
@@ -238,6 +239,15 @@ QualityFindingMessage buildFindingMessage(
     case 'transmitter_gear_serial_mismatch':
       detail = l10n.dataQuality_msg_transmitterGearSerialMismatch(
         (p['serial'] as String?) ?? '',
+      );
+    case 'teric_serial_order':
+      final serials = p['serials'];
+      detail = l10n.dataQuality_msg_tericSerialOrder(
+        [
+          if (serials is Map)
+            for (final MapEntry(:key, :value) in serials.entries)
+              l10n.dataQuality_msg_tericSerialPair('$key', '$value'),
+        ].join(l10n.dataQuality_msg_tericSerialListSeparator),
       );
     case 'missing_gas_switch':
       detail = _missingSwitchDetail(l10n, p, fmt);

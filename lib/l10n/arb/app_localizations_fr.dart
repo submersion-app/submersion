@@ -63433,6 +63433,54 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Numéro de série Teric inversé';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Le Teric a enregistré les numéros de série des émetteurs avec les paires de chiffres inversées : $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored est $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Corriger les numéros de série Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Numéros de série corrigés sur $count plongées',
+      one: 'Numéros de série corrigés sur $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Blocs en double fusionnés sur $count plongées',
+      one: 'Blocs en double fusionnés sur $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Entrées d\'émetteur à vérifier : $count';
+  }
+
+  @override
   String get dataQuality_repairLabel_useAsBailout => 'Utiliser comme bailout';
 
   @override
