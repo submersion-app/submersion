@@ -355,6 +355,26 @@ void main() {
       ]);
     });
 
+    test('two computers of one name and no serial are told apart by file', () {
+      final a = _source(
+        id: 'src-a',
+        computerId: 'a',
+        computerModel: 'Perdix 2',
+        sourceFileName: 'perdix-a.xml',
+      );
+      final b = _source(
+        id: 'src-b',
+        computerId: 'b',
+        computerModel: 'Perdix 2',
+        sourceFileName: 'perdix-b.xml',
+        isPrimary: false,
+      );
+      expect(names([a, b], computerId: 'a', sharedComputerIds: const ['b']), [
+        'perdix-a.xml',
+        'perdix-b.xml',
+      ]);
+    });
+
     test('nothing for a cylinder no computer is named on', () {
       expect(names([perdix.copyWith(isPrimary: true), petrel]), isEmpty);
     });

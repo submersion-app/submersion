@@ -293,15 +293,15 @@ class _UnlinkedTankTile extends ConsumerWidget {
         ref.watch(diveDataSourcesProvider(tank.diveId)).value ??
         const <DiveDataSource>[];
     final labels = sourceNameLabelsFor(context);
-    // A cylinder two computers recorded names both, primary first (issue
-    // #5804); any other row is named by the source it came from.
+    // A cylinder names every computer that recorded it, primary first (issue
+    // #5804); a row of no computer is named by the source it came from.
     final recorders = tankRecorderNames(
       computerId: tank.computerId,
       sharedComputerIds: tank.sharedComputerIds,
       sources: sources,
       labels: labels,
     );
-    final computers = recorders.length > 1
+    final computers = recorders.isNotEmpty
         ? recorders
         : [
             ?tankSourceName(
