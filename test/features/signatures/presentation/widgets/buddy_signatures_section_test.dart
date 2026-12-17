@@ -85,6 +85,13 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(
+      // The card's label leads its merged node, ahead of the texts in it.
+      find.bySemanticsLabel(
+        RegExp(r'^Reef Buddy \(Egypt\) signature, not signed'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('offers Request while the buddy has not signed', (tester) async {

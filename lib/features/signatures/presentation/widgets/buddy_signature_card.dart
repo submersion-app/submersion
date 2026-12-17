@@ -42,8 +42,12 @@ class BuddySignatureCard extends ConsumerWidget {
       child: Semantics(
         button: hasSigned,
         label: hasSigned
-            ? context.l10n.signatures_buddyCard_signedSemantics(buddy.name)
-            : context.l10n.signatures_buddyCard_notSignedSemantics(buddy.name),
+            ? context.l10n.signatures_buddyCard_signedSemantics(
+                buddy.labelWithSuffix,
+              )
+            : context.l10n.signatures_buddyCard_notSignedSemantics(
+                buddy.labelWithSuffix,
+              ),
         child: InkWell(
           onTap: hasSigned ? onViewSignature : null,
           borderRadius: BorderRadius.circular(12),
