@@ -54,6 +54,16 @@ void main() {
     expect(contrastRatio(onDark, darkFill), greaterThanOrEqualTo(4.5));
   });
 
+  test('falls back to the full endpoint when no step short of it clears', () {
+    // A mid grey near where black and white contrast equally: even 95 per
+    // cent of the way to black reads at about 4.46:1, so only black itself
+    // (about 4.6:1) clears.
+    const fill = Color(0xFF767676);
+    final shown = legibleHueOn(const Color(0xFF777777), fill, minContrast: 4.5);
+    expect(shown, const Color(0xFF000000));
+    expect(contrastRatio(shown, fill), greaterThanOrEqualTo(4.5));
+  });
+
   test('honours a lower threshold by moving less', () {
     const seed = Color(0xFF004990);
     final at3 = legibleHueOn(seed, darkFill, minContrast: 3);
