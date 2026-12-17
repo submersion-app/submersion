@@ -1,0 +1,196 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart'
+    hide SyncStatus;
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+
+import '../../../../helpers/fake_cloud_storage_provider.dart';
+import '../../../../helpers/test_database.dart';
+
+/// Issue #5812: Home showed "Synced" while a long pull was still importing.
+///
+/// refreshState() recomputed the status from the database and wrote it back
+/// as idle, without asking whether a sync was running. The launch path and
+/// every visit to Cloud Sync call it, and once it had reset the status the
+/// running sync never set it back: its progress ticks write only progress and
+/// message. Cloud Sync kept showing "Importing library" while the Home chip,
+/// reading the status, said "Synced".
+///
+/// Stands in for a long pull: reports an import tick, then waits for [finish].
+class _HeldSyncService extends Fake implements SyncService {
+  final started = Completer<void>();
+  final finish = Completer<SyncResult>();
+  SyncProgressCallback? _onProgress;
+
+  @override
+  void setProgressCallback(SyncProgressCallback? callback) {
+    _onProgress = callback;
+  }
+
+  @override
+  Future<bool> isSyncAvailable() async => true;
+
+  @override
+  Future<SyncResult> performSync() {
+    _onProgress?.call(
+      const SyncProgress(
+        phase: SyncPhase.importing,
+        progress: 0.4,
+        message: 'Importing library',
+      ),
+    );
+    started.complete();
+    return finish.future;
+  }
+}
+
+/// Fails the conflict query once [failing] is set, so a test can make a
+/// refresh fail while a sync runs.
+class _FlakySyncRepository extends SyncRepository {
+  bool failing = false;
+
+  @override
+  Future<int> getConflictCount() {
+    if (failing) return Future.error(StateError('database busy'));
+    return super.getConflictCount();
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
+  tearDown(() {
+    DatabaseService.instance.resetForTesting();
+  });
+
+  Future<ProviderContainer> makeContainer(
+    _HeldSyncService service, {
+    SyncRepository? repository,
+  }) async {
+    final container = ProviderContainer(
+      overrides: [
+        localeProvider.overrideWithValue('en'),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        cloudStorageProviderProvider.overrideWithValue(
+          FakeCloudStorageProvider(),
+        ),
+        syncServiceProvider.overrideWithValue(service),
+        if (repository != null)
+          syncRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    // Teardowns run last-registered first: the held sync is released before
+    // the container goes. A failed expectation must not leave it holding the
+    // process-wide sync coordinator, which would wedge the next test.
+    addTearDown(() {
+      if (!service.finish.isCompleted) {
+        service.finish.complete(
+          const SyncResult(status: SyncResultStatus.success),
+        );
+      }
+    });
+    await container.read(syncStateProvider.notifier).refreshState();
+    return container;
+  }
+
+  test('a refresh during a sync leaves it reading as syncing', () async {
+    final service = _HeldSyncService();
+    final container = await makeContainer(service);
+    final notifier = container.read(syncStateProvider.notifier);
+
+    final sync = notifier.performSync();
+    await service.started.future;
+    expect(container.read(syncStateProvider).status, SyncStatus.syncing);
+
+    // What a visit to Cloud Sync, or the launch path, does mid-pull.
+    await notifier.refreshState();
+
+    final state = container.read(syncStateProvider);
+    expect(state.status, SyncStatus.syncing);
+    expect(container.read(isSyncingProvider), isTrue);
+    expect(state.message, 'Importing library');
+    expect(state.progress, 0.4);
+
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    await sync;
+  });
+
+  test('a refresh during a sync still updates the counts', () async {
+    final service = _HeldSyncService();
+    final container = await makeContainer(service);
+    final notifier = container.read(syncStateProvider.notifier);
+    expect(container.read(syncStateProvider).pendingChanges, 0);
+
+    final sync = notifier.performSync();
+    await service.started.future;
+    await SyncRepository().markRecordPending(
+      entityType: 'dives',
+      recordId: 'dive-1',
+      localUpdatedAt: 1000,
+    );
+
+    await notifier.refreshState();
+
+    final state = container.read(syncStateProvider);
+    expect(state.pendingChanges, 1);
+    expect(state.isAuthenticated, isTrue);
+    expect(state.status, SyncStatus.syncing);
+
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    await sync;
+  });
+
+  test('a failed refresh during a sync does not end it as an error', () async {
+    final service = _HeldSyncService();
+    final repository = _FlakySyncRepository();
+    final container = await makeContainer(service, repository: repository);
+    final notifier = container.read(syncStateProvider.notifier);
+
+    final sync = notifier.performSync();
+    await service.started.future;
+    repository.failing = true;
+
+    await notifier.refreshState();
+
+    final state = container.read(syncStateProvider);
+    expect(state.status, SyncStatus.syncing);
+    expect(state.message, 'Importing library');
+
+    repository.failing = false;
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    await sync;
+  });
+
+  test('the sync still settles to idle once it finishes', () async {
+    final service = _HeldSyncService();
+    final container = await makeContainer(service);
+    final notifier = container.read(syncStateProvider.notifier);
+
+    final sync = notifier.performSync();
+    await service.started.future;
+    await notifier.refreshState();
+
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    await sync;
+
+    final state = container.read(syncStateProvider);
+    expect(state.status, SyncStatus.idle);
+    expect(state.message, isNull);
+    expect(container.read(isSyncingProvider), isFalse);
+  });
+}

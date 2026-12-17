@@ -1135,7 +1135,16 @@ class SyncNotifier extends StateNotifier<SyncState> {
     });
   }
 
-  /// Refresh the sync state from the database
+  /// Refresh the sync state from the database.
+  ///
+  /// While a sync is running the status and message are that sync's: this
+  /// updates only the counts then (issue #5812). The launch path and every
+  /// visit to Cloud Sync call this, and a reset to idle mid-pull was never
+  /// undone, because progress ticks write only progress and message: Home
+  /// showed "Synced" over an import still in progress. Checked when the
+  /// result lands, not when the queries start, since a sync can begin while
+  /// they run. Keyed on the status, not [_syncInFlight]: the sync's own
+  /// post-run settle calls this inside the flight to land idle.
   Future<void> refreshState() async {
     try {
       // Scope the displayed "last synced" to the active backend: after a
@@ -1154,6 +1163,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       final isAvailable = await _syncService.isSyncAvailable();
 
       if (!mounted) return;
+      final syncing = state.status == SyncStatus.syncing;
       state = state.copyWith(
         lastSync: lastSync,
         // A backend this device never synced with has no time of its own;
@@ -1162,11 +1172,21 @@ class SyncNotifier extends StateNotifier<SyncState> {
         pendingChanges: pendingCount,
         conflicts: conflictCount,
         isAuthenticated: isAvailable,
-        status: conflictCount > 0 ? SyncStatus.hasConflicts : SyncStatus.idle,
-        message: null,
+        status: syncing
+            ? SyncStatus.syncing
+            : conflictCount > 0
+            ? SyncStatus.hasConflicts
+            : SyncStatus.idle,
+        message: syncing ? state.message : null,
       );
     } catch (e) {
       if (!mounted) return;
+      // A failed status query must not end a running sync as an error; the
+      // sync reports its own outcome.
+      if (state.status == SyncStatus.syncing) {
+        _log.error('Failed to refresh sync state during a sync', error: e);
+        return;
+      }
       state = state.copyWith(
         status: SyncStatus.error,
         message: _l10n.settings_cloudSync_message_loadStateFailed(e),
