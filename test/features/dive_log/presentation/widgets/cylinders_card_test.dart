@@ -961,6 +961,34 @@ void main() {
       expect(badges, ['Petrel 2', 'Perdix 2']);
     });
 
+    testWidgets('rows from two files that name no computer are badged by '
+        'file, as the trip gaps name them (#5804)', (tester) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            _makeTank(id: 'tank-a').copyWith(sourceId: 'src-a'),
+            _makeTank(id: 'tank-b').copyWith(sourceId: 'src-b'),
+            // A cylinder added by hand names no source and stays unbadged.
+            _makeTank(id: 'tank-manual'),
+          ]),
+          dataSources: [
+            _makeSource(
+              id: 'src-a',
+              isPrimary: true,
+            ).copyWith(sourceFileName: 'a.uddf'),
+            _makeSource(id: 'src-b').copyWith(sourceFileName: 'b.uddf'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final badges = tester
+          .widgetList<FieldAttributionBadge>(find.byType(FieldAttributionBadge))
+          .map((b) => b.sourceName)
+          .toList();
+      expect(badges, ['a.uddf', 'b.uddf']);
+    });
+
     group('on a narrow card', () {
       // A phone, or half of a paired row on a wide pane. The test font sets
       // every glyph a full em wide, so this width exaggerates the squeeze;

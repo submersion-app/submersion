@@ -207,12 +207,23 @@ class CylindersCard extends ConsumerWidget {
           cylinderSac: sacByTankId[entry.value.id],
           cursorLine: cursorLines[entry.value.id],
           series: seriesByTank[entry.value.id],
-          sourceNames: tankRecorderNames(
-            computerId: entry.value.computerId,
-            sharedComputerIds: entry.value.sharedComputerIds,
-            sources: dataSources,
-            labels: sourceLabels,
-          ),
+          sourceNames: [
+            ...tankRecorderNames(
+              computerId: entry.value.computerId,
+              sharedComputerIds: entry.value.sharedComputerIds,
+              sources: dataSources,
+              labels: sourceLabels,
+            ),
+            // A row of a source that names no computer is named by that
+            // source, as the trip gaps name it (issue #2716).
+            if (entry.value.computerId == null && entry.value.sourceId != null)
+              ?tankSourceName(
+                computerId: null,
+                sourceId: entry.value.sourceId,
+                sources: dataSources,
+                labels: sourceLabels,
+              ),
+          ],
           knownSerials: knownSerials,
           slotLabel: slotLabels[entry.value.tripCylinderId],
           showRole: showRoles,
