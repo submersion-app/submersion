@@ -42,7 +42,10 @@ class _BuddyCandidatePickerSheetState extends State<BuddyCandidatePickerSheet> {
       ..sort((a, b) => collator.compare(a.name, b.name));
     final shown = [
       for (final c in sorted)
-        if (key.isEmpty || foldForSearch(legacyNameKey(c.name)).contains(key))
+        // The suffix shown beside the name is searched too (issue #5795).
+        if (key.isEmpty ||
+            foldForSearch(legacyNameKey(c.name)).contains(key) ||
+            foldForSearch(c.nameSuffix ?? '').contains(key))
           c,
     ];
     return ConstrainedBox(

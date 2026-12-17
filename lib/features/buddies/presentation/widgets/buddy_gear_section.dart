@@ -162,7 +162,8 @@ class BuddyGearSection extends ConsumerWidget {
 
     // Only worth saying when it tells the rows apart.
     final namePlaces = rows.map((r) => r.gear.place.id).toSet().length > 1;
-    final title = l10n.buddies_gear_title(buddy.name);
+    // With the suffix, as the page header shows it (issue #5795).
+    final title = l10n.buddies_gear_title(buddy.labelWithSuffix);
 
     final content = <Widget>[
       if (editing != null)
