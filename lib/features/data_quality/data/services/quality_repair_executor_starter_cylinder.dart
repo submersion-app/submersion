@@ -33,9 +33,7 @@ extension StarterCylinderRepair on QualityRepairExecutor {
           _db.diveTanks,
         )..where((t) => t.id.equals(tankId))).getSingleOrNull();
         if (row == null) return null;
-        await deleteStarterCylinders(_db, SyncRepository(database: _db), [
-          tankId,
-        ]);
+        await deleteStarterCylinders(_db, [tankId]);
         return row;
       });
       if (removed == null) return const RepairResult.noChange();

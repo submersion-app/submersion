@@ -198,11 +198,7 @@ class DiveConsolidationService {
         : await _tankSeries.getSeriesForDive(targetDiveId);
     final operationId = await _inEntry(ChangeLogLabels.merge, () async {
       // Before the attribution below gives the placeholder a source.
-      await deleteStarterCylinders(
-        _db,
-        _sync,
-        await unclaimedStarterIdsOfFold(plan),
-      );
+      await deleteStarterCylinders(_db, await unclaimedStarterIdsOfFold(plan));
       await _diveRepo.backfillPrimaryDataSource(targetDiveId);
       // Read before the attribution below, which gives a cylinder the diver
       // added by hand the target's only source too.

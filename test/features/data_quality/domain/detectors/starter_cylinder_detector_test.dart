@@ -18,7 +18,8 @@ const _starter = StarterCylinder(
   startPressure: 200,
 );
 
-/// The new-dive form's cylinder, never edited, attributed by a merge.
+/// The new-dive form's cylinder, never edited, attributed to the dive's
+/// source by a merge.
 const _placeholder = domain.DiveTank(
   id: 'placeholder',
   volume: 24,
@@ -27,7 +28,7 @@ const _placeholder = domain.DiveTank(
   endPressure: 50,
   material: TankMaterial.steel,
   presetName: 'D12',
-  computerId: 'perdix',
+  sourceId: 'source',
 );
 
 domain.DiveTank _read(String id, {required int index, double o2 = 21}) =>

@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/computer_recorded_tank.dart';
 
 /// The cylinder the new-dive form starts every dive with (`newSittingTank`),
 /// as the diver's default tank settings describe it: the default preset's
@@ -66,9 +67,10 @@ bool sameCylinderGas(GasMix a, GasMix b) {
 /// logged it), no name, gear, regulator, trip slot or passport, and every
 /// value the form's default.
 ///
-/// Its computer and source do not count: a merge attributes a cylinder the
-/// diver added by hand to the dive's only source, and stamps the computer on
-/// it, without the diver doing anything.
+/// Its source does not count: a merge attributes a cylinder the diver added
+/// by hand to the dive's only source without the diver doing anything. A
+/// computer does: a merge stamps one only on a cylinder a reading recorded
+/// ([isComputerRecordedTank]), a download from before v200 included.
 ///
 /// The hand-set marks alone cannot say this: a Save marks only a value it
 /// changed on a stored cylinder, so a cylinder typed in when the dive was
@@ -78,6 +80,7 @@ bool isUntouchedStarterCylinder(DiveTank tank, StarterCylinder starter) {
   final unmarked = marks == null || marks.isEmpty || marks == '[]';
   final name = tank.name;
   return unmarked &&
+      !isComputerRecordedTank(tank) &&
       tank.sourceTankIndex == null &&
       tank.transmitterSerial == null &&
       (tank.sharedComputerIds?.isEmpty ?? true) &&
@@ -129,11 +132,11 @@ List<DiveTank> unclaimedStarterCylinders(
   ];
 }
 
-/// Whether a dive computer read [tank]: it carries the index of the
-/// computer's cylinder it holds, a transmitter, or other computers that
-/// logged it too. A cylinder downloaded before v200 has no index and does
-/// not count.
+/// Whether a dive computer read [tank]: a computer recorded it
+/// ([isComputerRecordedTank], which a download from before v200 meets by
+/// its computer alone), a transmitter reported it, or other computers
+/// logged it too.
 bool isComputerReadCylinder(DiveTank tank) =>
-    (tank.sourceTankIndex ?? -1) >= 0 ||
+    isComputerRecordedTank(tank) ||
     tank.transmitterSerial != null ||
     (tank.sharedComputerIds?.isNotEmpty ?? false);

@@ -49,10 +49,7 @@ void main() {
     });
 
     test('a merge attributing it to the dive\'s source touches nothing', () {
-      final tank = _placeholder().copyWith(
-        computerId: 'perdix',
-        sourceId: 'source',
-      );
+      final tank = _placeholder().copyWith(sourceId: 'source');
       expect(isUntouchedStarterCylinder(tank, _starter), isTrue);
     });
 
@@ -65,6 +62,7 @@ void main() {
       'role': (t) => t.copyWith(role: TankRole.diluent),
       'name': (t) => t.copyWith(name: 'Twinset'),
       'hand-set marks': (t) => t.copyWith(handSetFields: '["volume"]'),
+      'computer': (t) => t.copyWith(computerId: 'perdix'),
       'source index': (t) => t.copyWith(sourceTankIndex: 0),
       'computers that logged it': (t) =>
           t.copyWith(sharedComputerIds: const ['teric']),
@@ -85,6 +83,17 @@ void main() {
         );
       });
     }
+  });
+
+  group('isComputerReadCylinder', () {
+    test('a download from before v200 counts by its computer alone', () {
+      const legacy = DiveTank(id: 'l', computerId: 'perdix');
+      expect(isComputerReadCylinder(legacy), isTrue);
+    });
+
+    test('a cylinder added by hand does not', () {
+      expect(isComputerReadCylinder(_placeholder()), isFalse);
+    });
   });
 
   group('sameCylinderGas', () {

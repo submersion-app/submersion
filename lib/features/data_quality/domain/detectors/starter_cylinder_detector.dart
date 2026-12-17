@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_log/domain/services/starter_cylinder.da
 /// Nothing is removed on a scan: the finding offers the removal, so the
 /// diver confirms it. A dive whose computers left no cylinder of their own
 /// is never flagged, nor one without the diver's default tank settings.
+/// A cylinder that names a computer is that computer's, never a
+/// placeholder.
 class StarterCylinderDetector extends QualityDetector {
   const StarterCylinderDetector();
 

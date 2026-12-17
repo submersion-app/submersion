@@ -1,7 +1,7 @@
-import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
@@ -50,26 +50,19 @@ Future<StarterCylinder?> readStarterCylinder(
   }
 }
 
-/// Deletes the cylinder rows [tankIds] as `updateDive` deletes a cylinder
-/// the diver removed, tombstones included: the row, and the gas switches
-/// SQLite cascades with it without Drift seeing a write. Records nothing in
-/// the removed-cylinder list: a starter cylinder is no computer's, so no
-/// re-parse would read it back. Call it inside the merge's transaction.
+/// Deletes the cylinder rows [tankIds] the way the dive page removes a
+/// cylinder (`DiveChildRowRepository.deleteTank`): its pressure series and
+/// the gas switches SQLite cascades with it are tombstoned, and a profile
+/// event naming it loses the link. Records nothing in the removed-cylinder
+/// list: a starter cylinder is no computer's, so no re-parse would read it
+/// back. Call it inside the merge's transaction.
 Future<void> deleteStarterCylinders(
   AppDatabase db,
-  SyncRepository sync,
   Iterable<String> tankIds,
 ) async {
+  final rows = DiveChildRowRepository(database: db);
   for (final tankId in tankIds) {
-    final cascadedSwitches = await (db.select(
-      db.gasSwitches,
-    )..where((t) => t.tankId.equals(tankId))).get();
-    await (db.delete(db.diveTanks)..where((t) => t.id.equals(tankId))).go();
-    await sync.logDeletion(entityType: 'diveTanks', recordId: tankId);
-    await sync.logDeletions(
-      entityType: 'gasSwitches',
-      recordIds: cascadedSwitches.map((s) => s.id),
-    );
+    await rows.deleteTank(tankId);
   }
 }
 
@@ -99,9 +92,7 @@ Future<int> removeUnclaimedStarterCylinders(
   final db = DatabaseService.instance.database;
   final ids = await _withoutGasSwitches(db, [for (final t in drop) t.id]);
   if (ids.isEmpty) return 0;
-  await db.transaction(
-    () => deleteStarterCylinders(db, SyncRepository(database: db), ids),
-  );
+  await db.transaction(() => deleteStarterCylinders(db, ids));
   _log.info('Removed ${ids.length} untouched starter cylinder(s) of $diveId');
   return ids.length;
 }
