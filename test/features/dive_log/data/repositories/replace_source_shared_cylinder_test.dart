@@ -335,4 +335,43 @@ void main() {
       rows.singleWhere((t) => t.transmitterSerial != null).id,
     ]);
   });
+
+  test('of two cylinders of a shared gas, the one whose pressures agree '
+      'takes the shared row', () async {
+    final diveId = await combinedDive(
+      const [
+        TankData(
+          index: 0,
+          o2Percent: 50,
+          role: 'bailout',
+          startPressure: 200,
+          endPressure: 120,
+        ),
+      ],
+      sharedOn: {0},
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(
+        index: 0,
+        o2Percent: 50,
+        role: 'bailout',
+        startPressure: 210,
+        endPressure: 205,
+      ),
+      TankData(
+        index: 1,
+        o2Percent: 50,
+        role: 'bailout',
+        startPressure: 200,
+        endPressure: 120,
+      ),
+    ]);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2));
+    final added = rows.singleWhere((t) => t.computerId == petrel);
+    expect(added.sourceTankIndex, 0);
+    expect(added.startPressure, 210);
+  });
 }

@@ -84,11 +84,17 @@ typedef SharedTankCandidate = ({
   double hePercent,
   String? role,
   String? transmitterSerial,
+  double? startPressure,
+  double? endPressure,
 });
 
 /// The same-gas tolerance a combine merges cylinders by
 /// (DiveConsolidationBuilder.gasTolerancePct).
 const double _sharedGasTolerancePct = 0.5;
+
+/// How far apart two reported pressures of one cylinder may be, as the
+/// combine compares them (DiveConsolidationBuilder._pressureToleranceBar).
+const double _sharedPressureToleranceBar = 5.0;
 
 /// Which stored cylinder of another computer takes each of [parsed], the
 /// cylinders of [computerId]'s reading that have no row of their own, when
@@ -105,8 +111,9 @@ const double _sharedGasTolerancePct = 0.5;
 /// The transmitter decides first, as it did for the combine: a row on the
 /// reading's transmitter pairs whatever mix each computer was set to, and a
 /// row on another transmitter never pairs. Otherwise a row pairs on the
-/// same mix, its own role first, then any role of the same breathing-gas
-/// kind (a diver may have changed the role since). Each row takes at most
+/// same mix where each start and end pressure both sides report agrees, as
+/// the combine required, its own role first, then any role of the same
+/// breathing-gas kind (a diver may have changed the role since). Each row takes at most
 /// one cylinder, claimed in [parsed] order, and rows in [taken] take none.
 Map<int, DiveTank> matchSharedTanks(
   List<DiveTank> stored,
@@ -156,9 +163,16 @@ Map<int, DiveTank> matchSharedTanks(
     }
   }
 
-  // By mix, where no transmitter tells the cylinders apart.
+  bool agree(double? a, double? b) =>
+      a == null || b == null || (a - b).abs() <= _sharedPressureToleranceBar;
+
+  // By mix, where no transmitter tells the cylinders apart and no pressure
+  // both sides report says they differ.
   bool byMix(DiveTank row, SharedTankCandidate tank) =>
-      sameTransmitter(row, tank) == null && sameMix(row, tank);
+      sameTransmitter(row, tank) == null &&
+      sameMix(row, tank) &&
+      agree(row.startPressure, tank.startPressure) &&
+      agree(row.endPressure, tank.endPressure);
 
   pass((row, tank) => sameTransmitter(row, tank) ?? false);
   pass(

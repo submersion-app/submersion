@@ -2350,6 +2350,8 @@ class DiveComputerRepository {
                     hePercent: tank.hePercent,
                     role: tank.role,
                     transmitterSerial: tank.transmitterSerial,
+                    startPressure: tank.startPressure,
+                    endPressure: tank.endPressure,
                   ),
             ],
             computerId: computerId,
