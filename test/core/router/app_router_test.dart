@@ -1767,7 +1767,7 @@ void main() {
       test('$location opens $name, not a buddy', () {
         final match = router.configuration.findMatch(Uri.parse(location));
         expect(match.isError, isFalse);
-        expect((match.last.route as GoRoute).name, name);
+        expect(match.last.route.name, name);
       });
     }
   });
