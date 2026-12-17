@@ -61,6 +61,7 @@ extension _BuddyMergeSave on _BuddyMergeFormState {
       diverId: diverId,
       linkedDiverId: linkedDiverId,
       name: _nameController.text.trim(),
+      nameSuffix: Buddy.normalizeNameSuffix(_nameSuffixController.text),
       email: _orNone(_emailController),
       phone: _orNone(_phoneController),
       photoPath: _merge.mergedPhotoPath,

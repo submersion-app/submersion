@@ -32,6 +32,7 @@ extension _BuddyMergeFields on _BuddyMergeFormState {
     final currentIndex = _merge.fieldIndices[key] ?? 0;
     final current = candidates[currentIndex];
     final controller = switch (key) {
+      'nameSuffix' => _nameSuffixController,
       'email' => _emailController,
       'phone' => _phoneController,
       'country' => _countryController,
@@ -94,6 +95,21 @@ extension _BuddyMergeFields on _BuddyMergeFormState {
               validator: (value) => value == null || value.trim().isEmpty
                   ? l10n.buddies_validation_nameRequired
                   : null,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _nameSuffixController,
+              decoration: _cycled(
+                key: 'nameSuffix',
+                decoration: InputDecoration(
+                  labelText: l10n.buddies_field_nameSuffix,
+                  prefixIcon: const Icon(Icons.label_outline),
+                ),
+              ),
+              textCapitalization: TextCapitalization.words,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(buddyNameSuffixMaxLength),
+              ],
             ),
             const SizedBox(height: 16),
             TextFormField(

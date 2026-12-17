@@ -49,6 +49,7 @@ void main() {
     String? phone,
     String? country,
     String? socialHandle,
+    String? nameSuffix,
     String notes = '',
     String? linkedDiverId,
   }) => BuddyRepository().createBuddy(
@@ -56,6 +57,7 @@ void main() {
       id: '',
       diverId: ownerId,
       name: name,
+      nameSuffix: nameSuffix,
       email: email,
       phone: phone,
       country: country,
@@ -239,6 +241,36 @@ void main() {
       () => BuddyRepository().getBuddyById(buddies.last.id),
     );
     expect(left, isNull);
+  });
+
+  testWidgets('the merged buddy saves the chosen name suffix (issue #5795)', (
+    tester,
+  ) async {
+    final buddies = await tester.runAsync(
+      () async => [
+        await buddy('Marco'),
+        await buddy('Marco', nameSuffix: 'Egypt'),
+      ],
+    );
+    final results = <Object?>[];
+    await pumpMerge(tester, buddies!, results: results);
+
+    await drive(
+      tester,
+      () => tester.tap(find.text(l.common_action_save)),
+      () => confirmMerge().evaluate().isNotEmpty,
+    );
+    await drive(
+      tester,
+      () => tester.tap(confirmMerge()),
+      () => results.isNotEmpty,
+    );
+    await tester.pumpAndSettle();
+
+    final survivor = await tester.runAsync(
+      () => BuddyRepository().getBuddyById(buddies.first.id),
+    );
+    expect(survivor!.nameSuffix, 'Egypt');
   });
 
   testWidgets('different linked profiles are refused', (tester) async {

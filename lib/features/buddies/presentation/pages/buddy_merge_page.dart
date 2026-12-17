@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:submersion/core/geography/country_code_save.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -7,6 +8,8 @@ import 'package:submersion/features/buddies/data/repositories/buddy_profile_link
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_card_merge.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_edit_fields.dart'
+    show buddyNameSuffixMaxLength;
 import 'package:submersion/features/buddies/presentation/pages/buddy_merge_form_controller.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_country_providers.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_profile_link_providers.dart';
@@ -122,6 +125,7 @@ class BuddyMergeForm extends ConsumerStatefulWidget {
 class _BuddyMergeFormState extends ConsumerState<BuddyMergeForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _nameSuffixController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _socialController = TextEditingController();
@@ -166,6 +170,7 @@ class _BuddyMergeFormState extends ConsumerState<BuddyMergeForm> {
     _merge.initialize(
       buddies: widget.buddies,
       nameController: _nameController,
+      nameSuffixController: _nameSuffixController,
       emailController: _emailController,
       phoneController: _phoneController,
       countryController: _countryController,
@@ -174,6 +179,7 @@ class _BuddyMergeFormState extends ConsumerState<BuddyMergeForm> {
     _excludedFromRankings = _merge.mergedExcludedFromRankings;
     for (final controller in [
       _nameController,
+      _nameSuffixController,
       _emailController,
       _phoneController,
       _socialController,
@@ -187,6 +193,7 @@ class _BuddyMergeFormState extends ConsumerState<BuddyMergeForm> {
   @override
   void dispose() {
     _nameController.dispose();
+    _nameSuffixController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _socialController.dispose();
