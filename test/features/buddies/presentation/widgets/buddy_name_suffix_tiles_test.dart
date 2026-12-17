@@ -102,6 +102,47 @@ void main() {
     );
   });
 
+  group('a detailed row titled by another field', () {
+    const emailTitle = EntityCardViewConfig<BuddyField>(
+      slots: [
+        EntityCardSlotConfig(slotId: 'title', field: BuddyField.email),
+        EntityCardSlotConfig(slotId: 'subtitle', field: BuddyField.phone),
+        EntityCardSlotConfig(slotId: 'stat1', field: BuddyField.diveCount),
+        EntityCardSlotConfig(slotId: 'stat2', field: BuddyField.lastDive),
+      ],
+    );
+    bool titleReads(WidgetTester tester, String text) => tester
+        .widgetList<RichText>(find.byType(RichText))
+        .any((w) => w.text.toPlainText() == text);
+
+    testWidgets('never suffixes a value that only equals the name', (
+      tester,
+    ) async {
+      final odd = BuddyWithDiveCount(
+        buddy: buddy.copyWith(email: 'Test Buddy'),
+        diveCount: 3,
+      );
+      await pump(
+        tester,
+        BuddyListTile(entry: odd, onTap: () {}),
+        cardConfig: emailTitle,
+      );
+
+      expect(titleReads(tester, 'Test Buddy (Egypt)'), isFalse);
+      expect(titleReads(tester, 'Test Buddy'), isTrue);
+    });
+
+    testWidgets('suffixes the name it falls back to', (tester) async {
+      await pump(
+        tester,
+        BuddyListTile(entry: entry, onTap: () {}),
+        cardConfig: emailTitle,
+      );
+
+      expect(titleReads(tester, 'Test Buddy (Egypt)'), isTrue);
+    });
+  });
+
   testWidgets('a compact row titled by another field shows that field', (
     tester,
   ) async {

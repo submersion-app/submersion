@@ -95,10 +95,14 @@ class BuddyListTile extends ConsumerWidget {
     }
 
     final titleField = resolveCardSlot(slots, 'title', BuddyField.buddyName);
-    // The name slot draws the suffix muted after the name (issue #5795).
-    final showsName = titleField == BuddyField.buddyName;
-    final title = (showsName ? null : slotText(titleField)) ?? buddy.name;
-    final suffixSpan = showsName || title == buddy.name
+    // The name draws its suffix muted after it (issue #5795), whether the
+    // title slot shows the name or falls back to it when its value is empty.
+    // Another slot's value is shown as it is.
+    final slotTitle = titleField == BuddyField.buddyName
+        ? null
+        : slotText(titleField);
+    final title = slotTitle ?? buddy.name;
+    final suffixSpan = slotTitle == null
         ? buddyNameSuffixSpan(context, buddy.nameSuffix)
         : null;
     final subtitleField = resolveCardSlot(slots, 'subtitle', BuddyField.email);
