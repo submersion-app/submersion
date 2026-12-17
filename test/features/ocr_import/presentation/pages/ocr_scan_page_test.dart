@@ -126,6 +126,9 @@ void main() {
           sitesProvider.overrideWith((ref) async => []),
         ],
         child: MaterialApp.router(
+          // The assertions read English labels, so the host's locale must
+          // not pick another translation.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
