@@ -373,16 +373,41 @@ void main() {
   });
 
   test('the signature fallback trusts no permissive format', () {
-    // TGA has no magic number, and its probe accepts arbitrary bytes. A
-    // named file that is not a real image stays undecodable.
+    // TGA has no magic number and its probe accepts loose bytes, so the
+    // generic probe reads a TGA that the fallback must not: arbitrary bytes
+    // named .jpg would otherwise be stored as a garbage picture.
+    final image = img.Image(width: 8, height: 8);
+    img.fill(image, color: img.ColorRgb8(200, 40, 40));
+    final tga = Uint8List.fromList(img.encodeTga(image));
+    expect(
+      img.decodeImage(tga),
+      isNotNull,
+      reason:
+          'the generic probe reads it, so only the fallback list can '
+          'refuse it',
+    );
+
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(
-        bytes: Uint8List.fromList(List.filled(64, 0)),
+        bytes: tga,
         spec: ImageEncodeSpec.avatar,
         declaredName: 'card.jpg',
       ),
     );
 
     expect(result.outcome, ImageEncodeOutcome.undecodable);
+  });
+
+  test('the fallback skips the format the name already tried', () {
+    // A corrupt card.jpg fails in the JPEG decoder; the fallback must not
+    // decode it as JPEG a second time, but still tries every other format.
+    final image = img.Image(width: 16, height: 16);
+    img.fill(image, color: img.ColorRgb8(10, 120, 200));
+    final jpeg = Uint8List.fromList(img.encodeJpg(image));
+    final png = Uint8List.fromList(img.encodePng(image));
+
+    expect(decodeImageBySignature(jpeg), isNotNull);
+    expect(decodeImageBySignature(jpeg, skip: img.ImageFormat.jpg), isNull);
+    expect(decodeImageBySignature(png, skip: img.ImageFormat.jpg), isNotNull);
   });
 }
