@@ -257,6 +257,52 @@ void main() {
       expect(await storedGases('hand'), [21, 32]);
     });
 
+    test('drops a placeholder the hand-logged dive brings into the '
+        'reading', () async {
+      await seedDive('hand', tanks: [placeholder(), oxygen()]);
+      await seedPerdix();
+
+      await service.apply(targetDiveId: 'perdix', secondaryDiveIds: ['hand']);
+
+      expect(await storedGases('perdix'), [50, 18, 99]);
+    });
+
+    test('the removed placeholder leaves the transmitter pairing '
+        'certain', () async {
+      await seedDive(
+        'hand',
+        tanks: [
+          const DiveTank(
+            id: 'twelve',
+            volume: 12,
+            startPressure: 210,
+            endPressure: 70,
+          ),
+          placeholder(order: 1),
+        ],
+      );
+      await seedDive(
+        'perdix',
+        computerId: 'perdix-computer',
+        tanks: const [
+          DiveTank(
+            id: 'air',
+            gasMix: GasMix(),
+            sourceTankIndex: 0,
+            transmitterSerial: 'TX-1',
+          ),
+        ],
+      );
+
+      await service.apply(targetDiveId: 'hand', secondaryDiveIds: ['perdix']);
+
+      final rows = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.diveId.equals('hand'))).get();
+      expect(rows.map((r) => r.id), ['twelve']);
+      expect(rows.single.transmitterSerial, 'TX-1');
+    });
+
     test('keeps the placeholder a computer cylinder merged into', () async {
       await seedDive('hand', tanks: [placeholder()]);
       await seedDive(

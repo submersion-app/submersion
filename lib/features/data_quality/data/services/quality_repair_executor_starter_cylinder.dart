@@ -33,8 +33,12 @@ extension StarterCylinderRepair on QualityRepairExecutor {
           _db.diveTanks,
         )..where((t) => t.id.equals(tankId))).getSingleOrNull();
         if (row == null) return null;
+        // The delete clears the profile events that name the cylinder.
+        final events = await (_db.select(
+          _db.diveProfileEvents,
+        )..where((e) => e.tankId.equals(tankId))).get();
         await deleteStarterCylinders(_db, [tankId]);
-        return row;
+        return (row: row, eventIds: [for (final e in events) e.id]);
       });
       if (removed == null) return const RepairResult.noChange();
       SyncEventBus.notifyLocalChange();
@@ -45,18 +49,35 @@ extension StarterCylinderRepair on QualityRepairExecutor {
           await _db
               .into(_db.diveTanks)
               .insertOnConflictUpdate(
-                removed
+                removed.row
                     .toCompanion(false)
                     .copyWith(hlc: Value(await sync.issueRowClock())),
               );
           // The delete logged a tombstone; left in place it would ride the
           // next changeset beside the restored row and delete it on peers.
           await sync.removeDeletion(entityType: 'diveTanks', recordId: tankId);
+          final now = DateTime.now().millisecondsSinceEpoch;
           await sync.markRecordPending(
             entityType: 'diveTanks',
             recordId: tankId,
-            localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+            localUpdatedAt: now,
           );
+          // The events the delete unlinked name the cylinder again.
+          for (final eventId in removed.eventIds) {
+            await (_db.update(
+              _db.diveProfileEvents,
+            )..where((e) => e.id.equals(eventId))).write(
+              DiveProfileEventsCompanion(
+                tankId: Value(tankId),
+                hlc: Value(await sync.issueRowClock()),
+              ),
+            );
+            await sync.markRecordPending(
+              entityType: 'diveProfileEvents',
+              recordId: eventId,
+              localUpdatedAt: now,
+            );
+          }
         });
         SyncEventBus.notifyLocalChange();
         QualityRepairExecutor._rescan([diveId]);

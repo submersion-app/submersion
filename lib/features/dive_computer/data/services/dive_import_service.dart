@@ -1127,13 +1127,6 @@ class DiveImportService {
     int? descriptorModel,
     String? libdivecomputerVersion,
   }) async {
-    // Remove the existing profile + source row so importProfile won't
-    // short-circuit on the "already exists" check.
-    final wasPrimary = await _repository.clearSourceAndProfiles(
-      diveId: existingDiveId,
-      computerId: computerId,
-    );
-
     final profilePoints = _parser.parseProfile(dive);
     final events = _convertEvents(dive.events);
     var gasSwitches = _parser.parseGasSwitches(dive);
@@ -1188,19 +1181,17 @@ class DiveImportService {
     // The new-dive form's cylinder the diver never touched is a placeholder:
     // one whose gas this reading does not hold goes before importProfile
     // could pair it with the reading's first cylinder by its place (#5798).
-    // Best effort: a cleanup that fails must not fail the download.
-    try {
-      await removeUnclaimedStarterCylinders(existingDiveId, [
-        for (final tank in tanks)
-          GasMix(o2: tank.o2Percent, he: tank.hePercent),
-      ], dives: _diveRepository);
-    } catch (e, st) {
-      _log.warning(
-        'Removing an untouched default cylinder failed',
-        error: e,
-        stackTrace: st,
-      );
-    }
+    // Before the clear below, which takes the switches that keep one.
+    await removeUnclaimedStarterCylinders(existingDiveId, [
+      for (final tank in tanks) GasMix(o2: tank.o2Percent, he: tank.hePercent),
+    ], dives: _diveRepository);
+
+    // Remove the existing profile + source row so importProfile won't
+    // short-circuit on the "already exists" check.
+    final wasPrimary = await _repository.clearSourceAndProfiles(
+      diveId: existingDiveId,
+      computerId: computerId,
+    );
 
     // Re-import onto the dive the duplicate check found, named by its id. A
     // time match missed a dive the diver had moved since (Fix dive times, a

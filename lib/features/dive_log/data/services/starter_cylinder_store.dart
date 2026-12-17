@@ -72,9 +72,10 @@ Future<void> deleteStarterCylinders(
 /// would otherwise stand beside the computer's cylinders and feed every
 /// calculation. Returns how many it removed.
 ///
-/// Called before a computer's reading is merged into a dive that already
-/// exists, so the merge cannot pair a placeholder with one of the computer's
-/// cylinders by its place in the list.
+/// Called before a computer's reading replaces its earlier one on a dive
+/// that already exists, so the merge cannot pair a placeholder with one of
+/// the computer's cylinders by its place in the list. Best effort: a failure
+/// is logged and removes nothing, so it never fails the download.
 Future<int> removeUnclaimedStarterCylinders(
   String diveId,
   Iterable<GasMix> recorded, {
@@ -82,41 +83,67 @@ Future<int> removeUnclaimedStarterCylinders(
 }) async {
   final gases = recorded.toList();
   if (gases.isEmpty) return 0;
-  final dive = await (dives ?? DiveRepository()).getDiveById(diveId);
-  if (dive == null) return 0;
-  final drop = unclaimedStarterCylinders(
-    dive.tanks,
-    gases,
-    await readStarterCylinder(dive.diverId),
-  );
-  final db = DatabaseService.instance.database;
-  final ids = await _withoutGasSwitches(db, [for (final t in drop) t.id]);
-  if (ids.isEmpty) return 0;
-  await db.transaction(() => deleteStarterCylinders(db, ids));
-  _log.info('Removed ${ids.length} untouched starter cylinder(s) of $diveId');
-  return ids.length;
+  try {
+    final dive = await (dives ?? DiveRepository()).getDiveById(diveId);
+    if (dive == null) return 0;
+    final drop = unclaimedStarterCylinders(
+      dive.tanks,
+      gases,
+      await readStarterCylinder(dive.diverId),
+    );
+    final db = DatabaseService.instance.database;
+    final ids = await _withoutGasSwitches(db, [for (final t in drop) t.id]);
+    if (ids.isEmpty) return 0;
+    await db.transaction(() => deleteStarterCylinders(db, ids));
+    _log.info('Removed ${ids.length} untouched starter cylinder(s) of $diveId');
+    return ids.length;
+  } catch (e, st) {
+    _log.warning(
+      'Removing an untouched default cylinder failed',
+      error: e,
+      stackTrace: st,
+    );
+    return 0;
+  }
 }
 
-/// The target's untouched starter cylinders that no secondary cylinder of
-/// [plan] merged into (issue #5798), when a secondary brings a dive
-/// computer's cylinders: folding two hand-logged dives together removes
-/// nothing.
-Future<List<String>> unclaimedStarterIdsOfFold(
+/// The untouched starter cylinders a fold of [plan] leaves out (issue
+/// #5798): the target's that no secondary cylinder merged into, and a
+/// secondary's that merges into none of the target's, each only when
+/// another dive of the fold brings a dive computer's cylinders. Folding
+/// hand-logged dives together removes nothing.
+Future<Set<String>> unclaimedStarterIdsOfFold(
   DiveConsolidationPlan plan,
 ) async {
-  final computerRead = plan.secondaries.any(
-    (s) => s.tanks.any(isComputerReadCylinder),
-  );
-  if (!computerRead) return const [];
-  final starter = await readStarterCylinder(plan.primary.diverId);
-  if (starter == null) return const [];
+  final folded = [plan.primary, ...plan.secondaries];
+  final computerRead = {
+    for (final dive in folded)
+      if (dive.tanks.any(isComputerReadCylinder)) dive.id,
+  };
   final claimed = plan.tankMerges.values.toSet();
-  return _withoutGasSwitches(DatabaseService.instance.database, [
-    for (final tank in plan.primary.tanks)
-      if (!claimed.contains(tank.id) &&
-          isUntouchedStarterCylinder(tank, starter))
-        tank.id,
-  ]);
+  final starters = <String, StarterCylinder?>{};
+  final ids = <String>[];
+  for (final dive in folded) {
+    if (!computerRead.any((id) => id != dive.id)) continue;
+    final key = dive.diverId ?? '';
+    final starter = starters.containsKey(key)
+        ? starters[key]
+        : starters[key] = await readStarterCylinder(dive.diverId);
+    if (starter == null) continue;
+    final onTarget = dive.id == plan.primary.id;
+    for (final tank in dive.tanks) {
+      final merged = onTarget
+          ? claimed.contains(tank.id)
+          : plan.tankMerges.containsKey(tank.id);
+      if (!merged && isUntouchedStarterCylinder(tank, starter)) {
+        ids.add(tank.id);
+      }
+    }
+  }
+  return (await _withoutGasSwitches(
+    DatabaseService.instance.database,
+    ids,
+  )).toSet();
 }
 
 /// [tankIds] less every cylinder a gas switch names: a diver who recorded a

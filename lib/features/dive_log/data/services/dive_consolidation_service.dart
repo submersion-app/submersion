@@ -86,10 +86,10 @@ class DiveConsolidationService {
   /// time. With a mode, a secondary that does not is placed by that mode
   /// (#552); see [DiveConsolidationBuilder.build].
   ///
-  /// When a secondary brings a dive computer's cylinders, a cylinder of the
-  /// target that the new-dive form added and the diver never touched, and
-  /// that none of the secondaries' cylinders merged into, is a placeholder
-  /// and goes (issue #5798).
+  /// When another dive of the fold brings a dive computer's cylinders, a
+  /// cylinder the new-dive form added and the diver never touched, merged
+  /// with none of the other dive's, is a placeholder and goes (issue
+  /// #5798), the target's and a secondary's alike.
   Future<DiveConsolidationOutcome> apply({
     required String targetDiveId,
     required List<String> secondaryDiveIds,
@@ -198,7 +198,12 @@ class DiveConsolidationService {
         : await _tankSeries.getSeriesForDive(targetDiveId);
     final operationId = await _inEntry(ChangeLogLabels.merge, () async {
       // Before the attribution below gives the placeholder a source.
-      await deleteStarterCylinders(_db, await unclaimedStarterIdsOfFold(plan));
+      final starterIds = await unclaimedStarterIdsOfFold(plan);
+      await deleteStarterCylinders(_db, starterIds);
+      final keptTankRows = [
+        for (final r in snapshot.tankRows)
+          if (!starterIds.contains(r.id)) r,
+      ];
       await _diveRepo.backfillPrimaryDataSource(targetDiveId);
       // Read before the attribution below, which gives a cylinder the diver
       // added by hand the target's only source too.
@@ -507,6 +512,7 @@ class DiveConsolidationService {
             snapshot.tankRows.where((r) => r.diveId == secondary.id).toList()
               ..sort((a, b) => a.tankOrder.compareTo(b.tankOrder));
         for (final tank in secTanks) {
+          if (starterIds.contains(tank.id)) continue;
           final mergeInto = plan.tankMerges[tank.id];
           if (mergeInto != null) {
             tankIdMap[tank.id] = mergeInto;
@@ -523,7 +529,7 @@ class DiveConsolidationService {
               _sync,
               merged: tank,
               targetTankId: mergeInto,
-              tankRows: snapshot.tankRows,
+              tankRows: keptTankRows,
               now: now,
             );
           } else {

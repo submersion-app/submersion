@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive, DiveTank;
 import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
@@ -134,6 +135,37 @@ void main() {
       db.deletionLog,
     )..where((t) => t.recordId.equals('placeholder'))).get();
     expect(tombstones, isEmpty);
+  });
+
+  test('undo names the cylinder on the profile event again', () async {
+    await diveWith([placeholder(), bailout]);
+    await db
+        .into(db.diveProfileEvents)
+        .insert(
+          DiveProfileEventsCompanion.insert(
+            id: 'e1',
+            diveId: 'd1',
+            timestamp: 600,
+            eventType: 'bookmark',
+            tankId: const Value('placeholder'),
+            createdAt: 1,
+          ),
+        );
+    final finding = await seedFinding();
+
+    final result = await executor.removeStarterCylinder(
+      diveId: 'd1',
+      tankId: 'placeholder',
+      findingId: finding.id,
+    );
+    Future<String?> linked() async => (await (db.select(
+      db.diveProfileEvents,
+    )..where((e) => e.id.equals('e1'))).getSingle()).tankId;
+    expect(await linked(), isNull);
+
+    await result.undo!();
+
+    expect(await linked(), 'placeholder');
   });
 
   test('a cylinder edited since the scan stays', () async {
