@@ -26,8 +26,9 @@ typedef _Pick = ({Future<void> reached, Future<Uint8List?> photo});
 /// photos editor does.
 Future<_Pick> _pump(
   WidgetTester tester,
-  Future<({Uint8List bytes, String name})?> Function(ImageSource) pick,
-) async {
+  Future<({Uint8List bytes, String name})?> Function(ImageSource) pick, {
+  Future<({Uint8List bytes, String name})?> Function()? pickFile,
+}) async {
   final reached = Completer<void>();
   final photo = Completer<Uint8List?>();
   await tester.pumpWidget(
@@ -44,6 +45,7 @@ Future<_Pick> _pump(
                   reached.complete();
                   return pick(source);
                 },
+                pickFileOverride: pickFile,
               ),
             ),
             child: const Text('pick'),
@@ -56,12 +58,17 @@ Future<_Pick> _pump(
   return (reached: reached.future, photo: photo.future);
 }
 
-/// Opens the source sheet, chooses Gallery, and waits for the encode, which
-/// runs on a real isolate: what the pick returned.
-Future<Uint8List?> _pickFromGallery(WidgetTester tester, _Pick pick) async {
+/// Opens the source sheet, chooses [option] (Gallery unless named), and
+/// waits for the encode, which runs on a real isolate: what the pick
+/// returned.
+Future<Uint8List?> _pickFromGallery(
+  WidgetTester tester,
+  _Pick pick, {
+  String option = 'Choose from Gallery',
+}) async {
   await tester.tap(find.text('pick'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Choose from Gallery'));
+  await tester.tap(find.text(option));
   await tester.pump();
 
   // The pick's own steps run in the test's fake zone and its encode on a
@@ -162,6 +169,10 @@ void main() {
           find.text(l.certifications_edit_photo_chooseFromGallery),
           findsNothing,
         );
+        expect(
+          find.text(l.certifications_edit_photo_chooseFromFiles),
+          findsNothing,
+        );
         expect(sources, [ImageSource.gallery]);
         expect(await pick.photo, isNull);
         expect(tester.takeException(), isNull);
@@ -238,5 +249,97 @@ void main() {
     expect(await pick.photo, isNull);
     expect(find.text(l.common_photo_pickFailed), findsOneWidget);
     expect(find.textContaining('picker exploded'), findsNothing);
+  });
+
+  // Issue #5790: the gallery is the system photo picker on Android, which
+  // cannot reach Downloads, Drive or a USB folder; iOS's cannot reach Files.
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('on ${platform.name} Choose from Files opens the file '
+        'browser and stores the picked image', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        final sources = <ImageSource>[];
+        var filePicks = 0;
+        final pick = await _pump(
+          tester,
+          (source) async {
+            sources.add(source);
+            return null;
+          },
+          pickFile: () async {
+            filePicks++;
+            return (bytes: _jpeg(2400, 1500), name: 'card-scan.jpg');
+          },
+        );
+
+        final photo = await _pickFromGallery(
+          tester,
+          pick,
+          option: l.certifications_edit_photo_chooseFromFiles,
+        );
+
+        expect(filePicks, 1);
+        expect(sources, isEmpty, reason: 'image_picker is never opened');
+        final decoded = img.decodeImage(photo!)!;
+        expect(decoded.width, 2000);
+        expect(decoded.height, 1250);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
+  testWidgets('a picked file that is not an image says so', (tester) async {
+    final pick = await _pump(
+      tester,
+      (source) async => null,
+      pickFile: () async =>
+          (bytes: Uint8List.fromList('%PDF-1.7'.codeUnits), name: 'card.pdf'),
+    );
+
+    final photo = await _pickFromGallery(
+      tester,
+      pick,
+      option: l.certifications_edit_photo_chooseFromFiles,
+    );
+
+    expect(photo, isNull);
+    expect(find.text(l.profilePhoto_error_undecodable), findsOneWidget);
+  });
+
+  testWidgets('a cancelled file pick returns no photo', (tester) async {
+    final pick = await _pump(
+      tester,
+      (source) async => null,
+      pickFile: () async => null,
+    );
+
+    final photo = await _pickFromGallery(
+      tester,
+      pick,
+      option: l.certifications_edit_photo_chooseFromFiles,
+    );
+
+    expect(photo, isNull);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a file browser that fails says so, never as a camera '
+      'problem', (tester) async {
+    final pick = await _pump(
+      tester,
+      (source) async => null,
+      pickFile: () async =>
+          throw PlatformException(code: 'unknown_path', message: 'x'),
+    );
+
+    await tester.tap(find.text('pick'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.certifications_edit_photo_chooseFromFiles));
+    await tester.pumpAndSettle();
+
+    expect(await pick.photo, isNull);
+    expect(find.text(l.common_photo_pickFailed), findsOneWidget);
+    expect(find.text(l.common_camera_unavailable), findsNothing);
   });
 }

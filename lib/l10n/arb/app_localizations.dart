@@ -5813,6 +5813,24 @@ abstract class AppLocalizations {
   /// **'Enter buddy name'**
   String get buddies_field_nameHint;
 
+  /// No description provided for @buddies_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix'**
+  String get buddies_field_nameSuffix;
+
+  /// No description provided for @buddies_field_nameSuffix_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells buddies with the same name apart'**
+  String get buddies_field_nameSuffix_hint;
+
+  /// Offer in the buddy editor to move a bracketed hint at the end of the name into the name suffix field.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{suffix}\" to suffix'**
+  String buddies_edit_moveToSuffix(String suffix);
+
   /// No description provided for @buddies_field_excludedFromRankings.
   ///
   /// In en, this message translates to:
@@ -7769,6 +7787,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Gallery'**
   String get certifications_edit_photo_chooseFromGallery;
+
+  /// No description provided for @certifications_edit_photo_chooseFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get certifications_edit_photo_chooseFromFiles;
 
   /// No description provided for @certifications_edit_photo_removeTooltip.
   ///
@@ -15494,6 +15518,12 @@ abstract class AppLocalizations {
   /// **'Choose Photo'**
   String get ocrImport_scanPage_pickPhoto;
 
+  /// No description provided for @ocrImport_scanPage_pickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get ocrImport_scanPage_pickFile;
+
   /// No description provided for @ocrImport_scanPage_takePhoto.
   ///
   /// In en, this message translates to:
@@ -17299,6 +17329,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} missing'**
   String diveLog_numbering_missingCount(Object count);
+
+  /// No description provided for @diveLog_numbering_missingDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dive #{number}'**
+  String diveLog_numbering_missingDive(Object number);
+
+  /// No description provided for @diveLog_numbering_missingDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dives #{start}-{end}'**
+  String diveLog_numbering_missingDives(Object start, Object end);
+
+  /// No description provided for @diveLog_numbering_moreGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more gap} other{{count} more gaps}}'**
+  String diveLog_numbering_moreGaps(int count);
 
   /// No description provided for @diveLog_numbering_renumberAll.
   ///
@@ -46494,6 +46542,12 @@ abstract class AppLocalizations {
   /// **'Social handle'**
   String get settings_conflict_field_socialHandle;
 
+  /// No description provided for @settings_conflict_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Name suffix'**
+  String get settings_conflict_field_nameSuffix;
+
   /// No description provided for @settings_conflict_field_priorDiveTimeSeconds.
   ///
   /// In en, this message translates to:
@@ -54538,7 +54592,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_category_geographic_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Countries & regions'**
+  /// **'Countries, regions & waters'**
   String get insights_category_geographic_subtitle;
 
   /// No description provided for @insights_category_geographic_title.
@@ -56412,6 +56466,40 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dives Per Trip'**
   String get insights_geographic_trips_title;
+
+  /// No description provided for @insights_geographic_waters_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives at a site with a body of water'**
+  String get insights_geographic_waters_empty;
+
+  /// No description provided for @insights_geographic_waters_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load body of water data'**
+  String get insights_geographic_waters_error;
+
+  /// No description provided for @insights_geographic_waters_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives by body of water'**
+  String get insights_geographic_waters_subtitle;
+
+  /// No description provided for @insights_geographic_waters_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bodies of water. Top: {topName} with {topCount} dives'**
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  );
+
+  /// No description provided for @insights_geographic_waters_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodies of Water'**
+  String get insights_geographic_waters_title;
 
   /// No description provided for @insights_listContent_selectedSuffix.
   ///
@@ -97780,6 +97868,12 @@ abstract class AppLocalizations {
   /// **'Choose from Library'**
   String get profilePhoto_source_library;
 
+  /// No description provided for @profilePhoto_source_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get profilePhoto_source_files;
+
   /// No description provided for @profilePhoto_source_file.
   ///
   /// In en, this message translates to:
@@ -101387,6 +101481,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get query_siteTypes_name;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Body of water'**
+  String get query_sites_bodyOfWater;
 
   /// Field label in the query builder
   ///

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -232,7 +233,7 @@ class BuddySummaryWidget extends ConsumerWidget {
                     context,
                   ).colorScheme.primaryContainer,
                 ),
-                title: Text(buddy.name),
+                title: BuddyName.of(buddy, maxLines: null),
                 subtitle:
                     buddyCertificationLineL10n(
                           buddy,

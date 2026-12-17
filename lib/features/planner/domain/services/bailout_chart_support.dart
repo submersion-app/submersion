@@ -114,6 +114,10 @@ worstCaseCeilingTrace({
     }
   }
 
+  // The problem-solving hold at the failure depth comes first (#5628).
+  final holdSeconds = points[worstIndex].holdSeconds;
+  if (holdSeconds > 0) sampleLeg(depth, depth, holdSeconds);
+
   for (final stop in points[worstIndex].schedule.stops) {
     final legSeconds = policy.ascentSeconds(
       fromDepth: depth,
@@ -174,7 +178,8 @@ List<PlanStop> unfoldedOcStops(
       sameMixTanks(bailoutTanks, fO2: fO2, fHe: fHe).firstOrNull?.id;
 
   final stops = <PlanStop>[];
-  var arrival = point.runtimeSeconds;
+  // The ascent starts after the problem-solving hold (#5628).
+  var arrival = point.ascentStartRuntimeSeconds;
   var depth = point.depthMeters;
   var phase = AscentPhase.toFirstStop;
   for (final stop in point.schedule.stops) {
@@ -230,6 +235,24 @@ List<PlanBreathingStretch> ocTravelStretches(
   var time = point.runtimeSeconds;
   var depth = point.depthMeters;
   var phase = AscentPhase.toFirstStop;
+  // The problem-solving hold at the failure depth (#5628), breathed on the
+  // gas eligible there: the switch onto the bailout happens where the loop
+  // fails, not where the ascent starts.
+  if (point.holdSeconds > 0) {
+    final gas = bailoutPlan.gasForDepth(depth);
+    stretches.add((
+      startSeconds: time,
+      startDepthMeters: depth,
+      tankId: sameMixTanks(
+        bailoutTanks,
+        fO2: gas.fO2,
+        fHe: gas.fHe,
+      ).firstOrNull?.id,
+      fO2: gas.fO2,
+      fHe: gas.fHe,
+    ));
+    time += point.holdSeconds;
+  }
   void travel(double toDepth, AscentPhase legPhase) {
     final seconds = policy.ascentSeconds(
       fromDepth: depth,

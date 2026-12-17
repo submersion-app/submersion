@@ -3791,6 +3791,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get buddies_field_nameHint => 'Inserisci nome compagno';
 
   @override
+  String get buddies_field_nameSuffix => 'Suffisso';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Distingue i compagni con lo stesso nome';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Sposta \"$suffix\" nel suffisso';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Escludi dalle classifiche dei compagni';
 
@@ -5099,6 +5111,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get certifications_edit_photo_chooseFromGallery =>
       'Scegli dalla galleria';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'Scegli dai file';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9895,6 +9910,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Scegli foto';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Scegli file';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Scatta foto';
 
   @override
@@ -11044,6 +11062,27 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count mancanti';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Immersione mancante #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Immersioni mancanti #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'altre $count lacune',
+      one: '$count altra lacuna',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -29661,6 +29700,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Nome utente social';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Suffisso del nome';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tempo di immersione prima di questo logbook';
 
@@ -34539,7 +34581,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_category_gas_title => 'Consumo aria';
 
   @override
-  String get insights_category_geographic_subtitle => 'Paesi e regioni';
+  String get insights_category_geographic_subtitle =>
+      'Paesi, regioni e specchi d\'acqua';
 
   @override
   String get insights_category_geographic_title => 'Geografiche';
@@ -35781,6 +35824,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Immersioni per viaggio';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Nessuna immersione in un sito con specchio d\'acqua';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Impossibile caricare i dati degli specchi d\'acqua';
+
+  @override
+  String get insights_geographic_waters_subtitle =>
+      'Immersioni per specchio d\'acqua';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count specchi d\'acqua. In testa: $topName con $topCount immersioni';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Specchi d\'acqua';
 
   @override
   String get insights_listContent_selectedSuffix => ', selezionato';
@@ -62738,6 +62805,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profilePhoto_source_library => 'Scegli dalla libreria';
 
   @override
+  String get profilePhoto_source_files => 'Scegli dai file';
+
+  @override
   String get profilePhoto_source_file => 'Scegli file';
 
   @override
@@ -64983,6 +65053,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Nome';
+
+  @override
+  String get query_sites_bodyOfWater => 'Specchio d\'acqua';
 
   @override
   String get query_sites_city => 'Città';

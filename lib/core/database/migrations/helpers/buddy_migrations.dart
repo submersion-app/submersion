@@ -309,4 +309,10 @@ extension BuddyMigrations on AppDatabase {
     await _addColumnIfMissing('buddies', 'country', 'TEXT');
     await _addColumnIfMissing('buddies', 'country_code', 'TEXT');
   }
+
+  /// v447: buddies.name_suffix (issue #5795). Nullable, so an older peer
+  /// omits it. Safe from both the v447 rung and the beforeOpen backstop.
+  Future<void> _assertBuddyNameSuffixColumn() async {
+    await _addColumnIfMissing('buddies', 'name_suffix', 'TEXT');
+  }
 }
