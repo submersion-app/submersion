@@ -3874,6 +3874,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get buddies_field_nameHint => 'أدخل اسم الرفيق';
 
   @override
+  String get buddies_field_nameSuffix => 'لاحقة';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'يميّز بين الرفاق الذين يحملون الاسم نفسه';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'نقل \"$suffix\" إلى اللاحقة';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'استبعاد من تصنيفات الرفاق';
 
   @override
@@ -5212,6 +5224,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_chooseFromGallery => 'اختيار من المعرض';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'اختيار من الملفات';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -10053,6 +10068,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'اختيار صورة';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'اختيار ملف';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'التقاط صورة';
 
   @override
@@ -11223,6 +11241,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count مفقودة';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'غوصة مفقودة #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'غوصات مفقودة #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فجوة أخرى',
+      many: '$count فجوة أخرى',
+      few: '$count فجوات أخرى',
+      two: 'فجوتان أخريان',
+      one: 'فجوة أخرى واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -30065,6 +30107,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسم المستخدم على مواقع التواصل';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'لاحقة الاسم';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'وقت الغوص قبل هذا السجل';
 
@@ -34913,7 +34958,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_category_gas_title => 'استهلاك الهواء';
 
   @override
-  String get insights_category_geographic_subtitle => 'الدول والمناطق';
+  String get insights_category_geographic_subtitle =>
+      'الدول والمناطق والمسطحات المائية';
 
   @override
   String get insights_category_geographic_title => 'جغرافي';
@@ -36189,6 +36235,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'الغوصات لكل رحلة';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'لا توجد غطسات في موقع له مسطح مائي';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'فشل تحميل بيانات المسطحات المائية';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'الغطسات حسب المسطح المائي';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count مسطحات مائية. الأعلى: $topName بـ $topCount غطسات';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'المسطحات المائية';
 
   @override
   String get insights_listContent_selectedSuffix => '، محدد';
@@ -63697,6 +63766,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePhoto_source_library => 'الاختيار من المكتبة';
 
   @override
+  String get profilePhoto_source_files => 'الاختيار من الملفات';
+
+  @override
   String get profilePhoto_source_file => 'اختيار ملف';
 
   @override
@@ -65979,6 +66051,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'الاسم';
+
+  @override
+  String get query_sites_bodyOfWater => 'المسطح المائي';
 
   @override
   String get query_sites_city => 'المدينة';

@@ -317,6 +317,7 @@ class _DiveCenterMapContentState extends ConsumerState<DiveCenterMapContent>
       subtitle: subtitle.isNotEmpty ? subtitle : null,
       leading: DiveCenterAvatar(
         logo: center.logo,
+        shape: DiveCenterAvatarShape.roundedSquare,
         iconColor: colorScheme.primary,
         iconSize: 24,
       ),

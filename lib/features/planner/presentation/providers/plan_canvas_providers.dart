@@ -304,6 +304,18 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
   // travel between stops into the stop (#3138), so it is not read from there.
   stretches.addAll(bailout.ocTravel);
 
+  // The problem-solving hold at the failure depth (#5628): flat until the
+  // ascent starts, not a diagonal from the failure to the first stop.
+  final worst = bailout.worstCase;
+  if (worst.holdSeconds > 0) {
+    profile.add(
+      CanvasPoint(
+        worst.ascentStartRuntimeSeconds.toDouble(),
+        worst.depthMeters,
+      ),
+    );
+  }
+
   final tableMinutes = scheduleMinutes(
     bailout.worstCaseRows,
     ascentStartSeconds: bailout.worstCase.runtimeSeconds,
@@ -354,12 +366,7 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
     // time to surface FROM that point, so it has to be added onto where
     // that point already sits on the timeline.
     profile.add(
-      CanvasPoint(
-        (bailout.worstCase.runtimeSeconds +
-                bailout.worstCase.schedule.ttsSeconds)
-            .toDouble(),
-        0,
-      ),
+      CanvasPoint((worst.runtimeSeconds + worst.ttsSeconds).toDouble(), 0),
     );
   }
 

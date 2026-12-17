@@ -84,6 +84,19 @@ void main() {
     expect(find.text('Cal'), findsNothing);
   });
 
+  testWidgets('search matches a buddy\'s name suffix (issue #5795)', (
+    tester,
+  ) async {
+    await db.customStatement(
+      "UPDATE buddies SET name_suffix = 'Dahab' WHERE id = 'cal'",
+    );
+    await open(tester, 'd1');
+    await tester.enterText(find.byType(TextField), 'dah');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cal'), findsOneWidget);
+    expect(find.text('Bea'), findsNothing);
+  });
+
   testWidgets('searching for me still finds Me', (tester) async {
     await open(tester, 'd1');
     await tester.enterText(find.byType(TextField), 'me');

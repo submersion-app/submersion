@@ -33,9 +33,10 @@ const char *libdc_get_version(void) {
 // Whether a backend delivers dives oldest-first. Upstream libdivecomputer is
 // newest-first throughout; the fork reverses only the shearwater_petrel.c
 // profile loop (issue #480). A family added to that list must have its
-// driver's foreach loop reversed too.
-static int family_delivers_oldest_first(dc_family_t family) {
-    return family == DC_FAMILY_SHEARWATER_PETREL;
+// driver's foreach loop reversed too. The download cutoff (issue #5820)
+// reads this to decide whether a download may stop at the cutoff.
+int libdc_family_delivers_oldest_first(unsigned int family) {
+    return family == (unsigned int)DC_FAMILY_SHEARWATER_PETREL;
 }
 
 // Copies a descriptor's identity into info, with its raw transport bitmask.
@@ -44,8 +45,8 @@ static void fill_info(libdc_descriptor_info_t *info, dc_descriptor_t *desc) {
     info->product = dc_descriptor_get_product(desc);
     info->model = dc_descriptor_get_model(desc);
     info->transports = dc_descriptor_get_transports(desc);
-    info->delivers_oldest_first =
-        family_delivers_oldest_first(dc_descriptor_get_type(desc));
+    info->delivers_oldest_first = libdc_family_delivers_oldest_first(
+        (unsigned int)dc_descriptor_get_type(desc));
 }
 
 // Internal iterator state.

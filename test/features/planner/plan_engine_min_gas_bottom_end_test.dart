@@ -94,8 +94,9 @@ void main() {
     test('problem-solving gas is its own figure on the bottom cylinder', () {
       final usage = _back(engine.compute(_plan()));
 
-      // 2 minutes at 30 m on bottom SAC x the buddy factor: 15 x 2 x 2 x 4.
-      final expected = 15.0 * 2.0 * 2 * env.pressureAtDepth(30);
+      // 2 minutes at 30 m on the stressed SAC (15 x 2.5, as rock bottom
+      // charges them, #5628) x the buddy factor: 37.5 x 2 x 2 x 4.
+      final expected = 15.0 * 2.5 * 2.0 * 2 * env.pressureAtDepth(30);
       expect(usage.problemSolvingLiters, closeTo(expected, 1e-6));
       expect(usage.problemSolvingPressure, isNotNull);
       expect(usage.problemSolvingPressure!, greaterThan(0));

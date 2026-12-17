@@ -30,6 +30,14 @@ DiveFilterState regionDivesFilter(
     _site('country', StringValue(country)),
 ]);
 
+/// The dives behind one row of the Insights body of water card (#5580).
+/// Bodies of water are counted across countries, so only the body of
+/// water narrows the [scope].
+DiveFilterState bodyOfWaterDivesFilter(
+  DiveFilterState scope,
+  String bodyOfWater,
+) => _withConditions(scope, [_site('bodyOfWater', StringValue(bodyOfWater))]);
+
 /// The dives behind one cell of the Time patterns calendar-days card
 /// (#3127): the Insights filter [scope], narrowed to dives logged on
 /// [month] / [day] in any year.

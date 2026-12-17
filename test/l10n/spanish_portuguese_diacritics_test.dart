@@ -61,6 +61,10 @@ void main() {
         'the adjective perdida, lost, and the noun pérdida, a loss',
         keys: {'diveLab_chip_loseTank', 'diveLab_handoff_note_lostTankKept'},
       ),
+      'salto': _Homograph(
+        'the noun salto, a gap in the dive numbers, and the past tense saltó',
+        keys: {'diveLog_numbering_moreGaps'},
+      ),
       'fallo': _Homograph(
         'the noun fallo, and the past tense falló',
         keys: {
