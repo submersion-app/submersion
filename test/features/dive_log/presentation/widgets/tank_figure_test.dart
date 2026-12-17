@@ -419,6 +419,24 @@ void main() {
       });
     }
 
+    testWidgets('the now label uses tabular digits', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          _figure(
+            now: 130,
+            nowLabel: 'Now 130 bar',
+            nowLabelReserve: 'Now 200 bar',
+          ),
+        ),
+      );
+
+      final now = tester.widget<Text>(find.text('Now 130 bar'));
+      expect(
+        now.style?.fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
+    });
+
     testWidgets('grows with a wider label', (tester) async {
       await tester.pumpWidget(_host(_figure(usedLabel: 'Used 0 bar')));
       final short = await measured(tester, _figure(usedLabel: 'Used 0 bar'));

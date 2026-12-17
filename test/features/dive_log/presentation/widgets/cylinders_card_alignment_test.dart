@@ -67,6 +67,7 @@ Future<void> _pump(
   required double width,
   Locale locale = const Locale('en'),
   double textScale = 1,
+  List<DiveProfilePoint> profile = const [],
 }) async {
   tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
@@ -103,6 +104,7 @@ Future<void> _pump(
                   bottomTime: const Duration(minutes: 60),
                   diveMode: DiveMode.ccr,
                   tanks: tanks,
+                  profile: profile,
                 ),
                 units: const UnitFormatter(_settings),
                 settings: _settings,
@@ -190,16 +192,51 @@ void main() {
       expect(widths[2], lessThan(widths[0]), reason: '$widths');
     });
 
-    testWidgets('one cylinder still sits beside its details', (tester) async {
+    testWidgets('one cylinder takes only its own figure\'s width', (
+      tester,
+    ) async {
       await _pump(tester, [_ccrTanks.first], width: 900);
 
       expect(tester.takeException(), isNull);
-      final figure = tester.getRect(find.byType(TankFigure));
-      // The figure's own width plus the gap: a lone row gains no room.
+      // The figure's column is exactly the figure: a lone row gains no room.
+      final column = find
+          .ancestor(of: find.byType(TankFigure), matching: find.byType(Align))
+          .first;
       expect(
-        tester.getTopLeft(find.text('Bailout A')).dx,
-        lessThan(figure.right + 12 + 20 + 6 + 1),
+        tester.getSize(column).width,
+        tester.getSize(find.byType(TankFigure)).width,
       );
+    });
+
+    testWidgets('counts a Hydrotank water label in the shared width', (
+      tester,
+    ) async {
+      // An Avelo Hydrotank with its gas remaining shows its estimated water
+      // under the figure (issue #4664); the pony's row lines up with it.
+      await _pump(
+        tester,
+        [
+          const DiveTank(
+            id: 'hydro',
+            volume: 10,
+            startPressure: 200,
+            endPressure: 185,
+            gasMix: GasMix(o2: 21),
+            role: TankRole.hydrotank,
+          ),
+          _tank('p', 'Pony', volume: 3, start: 200, end: 170),
+        ],
+        width: 900,
+        profile: const [
+          DiveProfilePoint(timestamp: 0, depth: 0, aveloGasRemaining: 100),
+          DiveProfilePoint(timestamp: 600, depth: 10, aveloGasRemaining: 80),
+        ],
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('tank-water-label-hydro')), findsOneWidget);
+      final starts = _titleStarts(tester, ['Hydrotank', 'Pony']);
+      expect(starts.toSet(), hasLength(1), reason: '$starts');
     });
   });
 }

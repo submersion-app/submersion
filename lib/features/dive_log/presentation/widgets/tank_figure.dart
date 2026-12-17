@@ -337,7 +337,14 @@ _LabelStyles _labelStyles(BuildContext context) {
   return (
     base: base,
     used: base.copyWith(color: colors.onSurface, fontWeight: FontWeight.w700),
-    now: base.copyWith(color: colors.primary, fontWeight: FontWeight.w700),
+    // Tabular digits, so the label at any pressure up to the peak is no
+    // wider than its reserve at the peak: the figure, and the card's shared
+    // column, keep their width while the cursor moves (issue #5805).
+    now: base.copyWith(
+      color: colors.primary,
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
   );
 }
 
