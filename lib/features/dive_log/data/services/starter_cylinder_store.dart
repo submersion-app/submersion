@@ -95,7 +95,10 @@ Future<int> removeUnclaimedStarterCylinders(
     // sync landing while the download is parsed cannot have a cylinder it
     // just edited removed on what an earlier read said.
     final removed = await db.transaction(() async {
-      final dive = await (dives ?? DiveRepository()).getDiveById(diveId);
+      final dive =
+          (await (dives ?? DiveRepository()).getDivesByIdsWithoutSamples([
+            diveId,
+          ])).firstOrNull;
       if (dive == null) return 0;
       final drop = unclaimedStarterCylinders(
         dive.tanks,
@@ -153,15 +156,24 @@ Future<Set<String>?> diverSwitchedTankIds(String diveId) async {
 ///
 /// The cylinders are read again from the database rather than taken from
 /// the plan, which was built before the merge's transaction opened: called
-/// inside it, a cylinder edited since is judged as it now stands.
+/// inside it, a cylinder edited since is judged as it now stands. Read
+/// without the dives' samples, which the check never looks at and which
+/// would hold the transaction for their decode.
 Future<Set<String>> unclaimedStarterIdsOfFold(
   DiveConsolidationPlan plan, {
   DiveRepository? dives,
 }) async {
-  final repo = dives ?? DiveRepository();
+  final planned = [plan.primary, ...plan.secondaries];
+  final current = {
+    for (final dive
+        in await (dives ?? DiveRepository()).getDivesByIdsWithoutSamples([
+          for (final d in planned) d.id,
+        ]))
+      dive.id: dive,
+  };
   final folded = [
-    for (final planned in [plan.primary, ...plan.secondaries])
-      await repo.getDiveById(planned.id) ?? planned.copyWith(tanks: const []),
+    for (final dive in planned)
+      current[dive.id] ?? dive.copyWith(tanks: const []),
   ];
   final computerRead = {
     for (final dive in folded)

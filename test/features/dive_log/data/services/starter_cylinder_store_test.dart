@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' hide Dive, DiveTank;
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -106,6 +107,16 @@ void main() {
   });
 
   group('removeUnclaimedStarterCylinders', () {
+    test('reads the cylinders without decoding the profile', () async {
+      await seedDive('hand', tanks: [placeholder(), oxygen()]);
+
+      final removed = await removeUnclaimedStarterCylinders('hand', const [
+        GasMix(o2: 50),
+      ], dives: _NoSampleDecode());
+
+      expect(removed, 1);
+    });
+
     test('removes the placeholder the computer recorded no gas for', () async {
       await seedDive('hand', tanks: [placeholder(), oxygen()]);
 
@@ -346,6 +357,22 @@ void main() {
       expect(await unclaimedStarterIdsOfFold(plan), isEmpty);
     });
 
+    test('a fold reads the cylinders without decoding profiles', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+      await seedPerdix();
+      final plan = DiveConsolidationPlan(
+        primary: (await dives.getDiveById('hand'))!,
+        secondaries: [(await dives.getDiveById('perdix'))!],
+        offsetsSeconds: const {'hand': 0, 'perdix': 0},
+        tankMerges: const {},
+        previewSeries: const {},
+      );
+
+      expect(await unclaimedStarterIdsOfFold(plan, dives: _NoSampleDecode()), {
+        'placeholder',
+      });
+    });
+
     test('keeps the placeholder a computer cylinder merged into', () async {
       await seedDive('hand', tanks: [placeholder()]);
       await seedDive(
@@ -361,4 +388,28 @@ void main() {
       expect(await storedGases('hand'), [21]);
     });
   });
+}
+
+/// A repository whose sample-decoding single-dive read fails: the starter
+/// checks run inside a write transaction and must read cylinders only.
+class _NoSampleDecode implements DiveRepository {
+  final _real = DiveRepository();
+
+  @override
+  Future<Dive?> getDiveById(String id) =>
+      throw StateError('decoded every sample of $id');
+
+  @override
+  Future<List<Dive>> getDivesByIdsWithoutSamples(
+    List<String> ids, {
+    bool offUiIsolate = false,
+    int chunkSize = kSeriesIdChunkSize,
+  }) => _real.getDivesByIdsWithoutSamples(
+    ids,
+    offUiIsolate: offUiIsolate,
+    chunkSize: chunkSize,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

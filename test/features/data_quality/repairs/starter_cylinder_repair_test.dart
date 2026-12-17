@@ -8,6 +8,7 @@ import 'package:submersion/features/data_quality/data/services/quality_repair_ex
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
@@ -174,6 +175,23 @@ void main() {
     expect(await linked(), 'placeholder');
   });
 
+  test('reads the cylinders without decoding the profile', () async {
+    await diveWith([placeholder(), bailout]);
+    final finding = await seedFinding();
+
+    final result =
+        await QualityRepairExecutor(
+          diveRepository: _NoSampleDecode(),
+        ).removeStarterCylinder(
+          diveId: 'd1',
+          tankId: 'placeholder',
+          findingId: finding.id,
+        );
+
+    expect(result.changed, isTrue);
+    expect(await tankIds(), ['ean50']);
+  });
+
   test('a cylinder edited since the scan stays', () async {
     await diveWith([placeholder().copyWith(endPressure: 80), bailout]);
     final finding = await seedFinding();
@@ -187,4 +205,28 @@ void main() {
     expect(result.changed, isFalse);
     expect(await tankIds(), containsAll(['placeholder', 'ean50']));
   });
+}
+
+/// A repository whose sample-decoding single-dive read fails: the starter
+/// checks run inside a write transaction and must read cylinders only.
+class _NoSampleDecode implements DiveRepository {
+  final _real = DiveRepository();
+
+  @override
+  Future<Dive?> getDiveById(String id) =>
+      throw StateError('decoded every sample of $id');
+
+  @override
+  Future<List<Dive>> getDivesByIdsWithoutSamples(
+    List<String> ids, {
+    bool offUiIsolate = false,
+    int chunkSize = kSeriesIdChunkSize,
+  }) => _real.getDivesByIdsWithoutSamples(
+    ids,
+    offUiIsolate: offUiIsolate,
+    chunkSize: chunkSize,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

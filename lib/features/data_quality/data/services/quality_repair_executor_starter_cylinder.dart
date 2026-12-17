@@ -18,7 +18,10 @@ extension StarterCylinderRepair on QualityRepairExecutor {
     label: ChangeLogLabels.qualityRepair,
     body: () async {
       final removed = await _db.transaction(() async {
-        final dive = await _diveRepo.getDiveById(diveId);
+        // Without its samples: only the cylinders are judged here.
+        final dive = (await _diveRepo.getDivesByIdsWithoutSamples([
+          diveId,
+        ])).firstOrNull;
         if (dive == null) return null;
         final unclaimed = unclaimedStarterCylinders(dive.tanks, [
           for (final tank in dive.tanks)
