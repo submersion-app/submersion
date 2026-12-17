@@ -163,6 +163,13 @@ class HomeBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One label per edge: a list one short (a label per bar) would
+    // otherwise draw no labels at all, without a word.
+    assert(
+      edgeLabels.isEmpty || edgeLabels.length == values.length + 1,
+      'edgeLabels needs one label per bar edge: ${values.length + 1}, '
+      'not ${edgeLabels.length}',
+    );
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.labelSmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
