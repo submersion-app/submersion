@@ -7770,6 +7770,12 @@ abstract class AppLocalizations {
   /// **'Choose from Gallery'**
   String get certifications_edit_photo_chooseFromGallery;
 
+  /// No description provided for @certifications_edit_photo_chooseFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get certifications_edit_photo_chooseFromFiles;
+
   /// No description provided for @certifications_edit_photo_removeTooltip.
   ///
   /// In en, this message translates to:
@@ -15493,6 +15499,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose Photo'**
   String get ocrImport_scanPage_pickPhoto;
+
+  /// No description provided for @ocrImport_scanPage_pickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get ocrImport_scanPage_pickFile;
 
   /// No description provided for @ocrImport_scanPage_takePhoto.
   ///
@@ -97785,6 +97797,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Library'**
   String get profilePhoto_source_library;
+
+  /// No description provided for @profilePhoto_source_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get profilePhoto_source_files;
 
   /// No description provided for @profilePhoto_source_file.
   ///

@@ -5079,6 +5079,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válasszon a galériából';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles =>
+      'Válasszon a fájlok közül';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return '$label fotó eltávolítása';
   }
@@ -9869,6 +9873,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get ocrImport_scanPage_pickPhoto => 'Fotó kiválasztása';
+
+  @override
+  String get ocrImport_scanPage_pickFile => 'Fájl kiválasztása';
 
   @override
   String get ocrImport_scanPage_takePhoto => 'Fotó készítése';
@@ -62391,6 +62398,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => 'Választás a könyvtárból';
+
+  @override
+  String get profilePhoto_source_files => 'Választás a fájlokból';
 
   @override
   String get profilePhoto_source_file => 'Fájl választása';

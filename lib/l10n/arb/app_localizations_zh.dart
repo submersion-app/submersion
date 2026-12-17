@@ -4799,6 +4799,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_edit_photo_chooseFromGallery => '从相册选择';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => '从文件选择';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return '移除$label照片';
   }
@@ -9377,6 +9380,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ocrImport_scanPage_pickPhoto => '选择照片';
+
+  @override
+  String get ocrImport_scanPage_pickFile => '选择文件';
 
   @override
   String get ocrImport_scanPage_takePhoto => '拍摄照片';
@@ -58828,6 +58834,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => '从图库中选择';
+
+  @override
+  String get profilePhoto_source_files => '从文件中选择';
 
   @override
   String get profilePhoto_source_file => '选择文件';
