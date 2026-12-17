@@ -195,15 +195,22 @@ void _showRemovalResult(
 String tericSerialRepairSummary(
   AppLocalizations l10n,
   TericSerialRepairResult result,
-) => joinSentences([
-  l10n.dataQuality_tericSerials_done(result.correctedDives),
-  if (result.mergedDives > 0)
-    l10n.dataQuality_tericSerials_merged(result.mergedDives),
-  if (result.skippedMixes > 0)
-    l10n.dataQuality_bulk_skippedMixes(result.skippedMixes),
-  if (result.conflicts > 0)
-    l10n.dataQuality_tericSerials_conflicts(result.conflicts),
-], l10n.localeName);
+) {
+  final sentences = [
+    if (result.correctedDives > 0)
+      l10n.dataQuality_tericSerials_done(result.correctedDives),
+    if (result.mergedDives > 0)
+      l10n.dataQuality_tericSerials_merged(result.mergedDives),
+    if (result.skippedMixes > 0)
+      l10n.dataQuality_bulk_skippedMixes(result.skippedMixes),
+    if (result.conflicts > 0)
+      l10n.dataQuality_tericSerials_conflicts(result.conflicts),
+  ];
+  // Only registry entries changed: no count fits, so say it was applied.
+  return sentences.isEmpty
+      ? l10n.dataQuality_repair_applied
+      : joinSentences(sentences, l10n.localeName);
+}
 
 /// Corrects the reversed Teric serials on every flagged dive, with one Undo
 /// for all of it (issue #5782).
@@ -223,12 +230,14 @@ Future<void> runCorrectTericSerials(BuildContext context, WidgetRef ref) async {
       result.correctedDives > 0 ||
       result.rekeyedEntries > 0 ||
       result.mergedDives > 0;
+  // Entries left for the diver are news even when nothing else changed.
+  final report = changed || result.conflicts > 0;
   messenger.showSnackBar(
     SnackBar(
       duration: inboxDestructiveUndoWindow,
       persist: false,
       content: Text(
-        changed
+        report
             ? tericSerialRepairSummary(l10n, result)
             : l10n.dataQuality_repair_noChange,
       ),

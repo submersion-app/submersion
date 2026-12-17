@@ -89,12 +89,13 @@ void main() {
     required String label,
     required bool configured,
     String? itemId,
+    String diverId = 'me',
   }) => db
       .into(db.transmitters)
       .insert(
         TransmittersCompanion.insert(
           id: id,
-          diverId: const Value('me'),
+          diverId: Value(diverId),
           transmitterSerial: Value(serial),
           label: label,
           tankRole: 'backGas',
@@ -325,6 +326,53 @@ void main() {
     expect(result.rekeyedEntries, 1);
     expect(result.conflicts, 0);
     expect([for (final e in await entries()) e.id], ['entry-right']);
+  });
+
+  test('another diver\'s transmitter that really is 770718 keeps its '
+      'serial', () async {
+    // Only "me" has a Teric. "kiyan" owns a Perdix on a transmitter whose
+    // label genuinely reads 770718.
+    await insertDiver(db, 'kiyan');
+    await insertEntry(
+      'entry-me',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+    await insertEntry(
+      'entry-kiyan',
+      serial: wrong,
+      label: 'Swift - Kiyan',
+      configured: true,
+      diverId: 'kiyan',
+    );
+
+    await service.repairAll();
+
+    expect(
+      {for (final e in await entries()) e.id: e.transmitterSerial},
+      {'entry-kiyan': wrong, 'entry-me': right},
+    );
+  });
+
+  test('a finding with no tank to change still re-keys the entry', () async {
+    // The tanks were re-parsed to 180777 before the repair ran.
+    await findings.resolveAll([
+      for (final f in await findings.getFindings()) f.id,
+    ]);
+    await seed([finding('d2', {})]);
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.rekeyedEntries, 1);
+    expect(result.correctedDives, 0);
+    expect((await entries()).single.transmitterSerial, right);
   });
 
   test('a tank edited since the scan is left alone', () async {

@@ -12,12 +12,14 @@ import 'package:submersion/features/data_quality/data/repositories/quality_findi
 import 'package:submersion/features/data_quality/data/services/duplicate_cylinder_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_key_adoption.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 const _log = LoggerService('TericSerialRepairService');
@@ -132,9 +134,11 @@ class TericSerialRepairService {
     ];
     if (open.isEmpty) return const TericSerialRepairResult();
 
-    // Tank -> serial it should carry, and reversed -> corrected per diver.
+    // Tank -> serial it should carry, and reversed -> corrected per diver:
+    // one diver's Teric says nothing about another diver's transmitters.
+    final diverOf = await _diversOf(open.map((f) => f.diveId));
     final corrections = <String, ({String diveId, String serial})>{};
-    final serials = <String, String>{};
+    final serialsByDiver = <String?, Map<String, String>>{};
     for (final f in open) {
       final tanks = f.params['tanks'];
       if (tanks is Map) {
@@ -146,6 +150,7 @@ class TericSerialRepairService {
       }
       final pairs = f.params['serials'];
       if (pairs is Map) {
+        final serials = serialsByDiver[diverOf[f.diveId]] ??= {};
         for (final MapEntry(:key, :value) in pairs.entries) {
           final from = normalizeTransmitterSerial(key as String?);
           final to = normalizeTransmitterSerial(value as String?);
@@ -172,14 +177,15 @@ class TericSerialRepairService {
               tankId,
               value.diveId,
               value.serial,
-              serials,
+              serialsByDiver[diverOf[value.diveId]] ?? const {},
             )) {
               touched.add(value.diveId);
               correctedTanks.add(tankId);
             }
           }
         });
-        for (final diverId in await _diversOf(open.map((f) => f.diveId))) {
+        for (final MapEntry(key: diverId, value: serials)
+            in serialsByDiver.entries) {
           final (:done, :clashes) = await _rekeyRegistry(diverId, serials);
           rekeyed += done;
           conflicts += clashes;
@@ -256,12 +262,19 @@ class TericSerialRepairService {
     return true;
   }
 
-  Future<Set<String?>> _diversOf(Iterable<String> diveIds) async {
-    final ids = diveIds.toSet().toList();
-    final rows = await (_db.select(
-      _db.dives,
-    )..where((d) => d.id.isIn(ids))).get();
-    return {for (final r in rows) r.diverId};
+  /// Each of [diveIds]' diver, read in chunks so a large library stays
+  /// under SQLite's bound-variable limit.
+  Future<Map<String, String?>> _diversOf(Iterable<String> diveIds) async {
+    final out = <String, String?>{};
+    for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
+      final rows = await (_db.select(
+        _db.dives,
+      )..where((d) => d.id.isIn(chunk))).get();
+      for (final r in rows) {
+        out[r.id] = r.diverId;
+      }
+    }
+    return out;
   }
 
   /// Moves [diverId]'s registry entries off the reversed serials in
@@ -273,8 +286,18 @@ class TericSerialRepairService {
   ) async {
     var done = 0;
     var clashes = 0;
-    final entries = await _transmitters.getForDiver(diverId);
-    for (final entry in entries) {
+    // Exactly this diver's entries: getForDiver(null) reads every diver's.
+    Future<List<Transmitter>> entriesNow() async => [
+      for (final e in await _transmitters.getForDiver(diverId))
+        if (e.diverId == diverId) e,
+    ];
+    final ids = [for (final e in await entriesNow()) e.id];
+    for (final id in ids) {
+      // Read afresh: an earlier entry's takeover or removal changes the rows
+      // this one is judged against.
+      final entries = await entriesNow();
+      final entry = entries.where((e) => e.id == id).firstOrNull;
+      if (entry == null) continue;
       final from = normalizeTransmitterSerial(entry.transmitterSerial);
       final to = from == null ? null : serials[from];
       if (from == null || to == null) continue;

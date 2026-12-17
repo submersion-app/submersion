@@ -101,6 +101,50 @@ void main() {
     expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
   });
 
+  test('a source naming no computer covers a tank that names one', () {
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [_tank(id: 't1', serial: '770718', computerId: 'teric')],
+      ),
+      tericSerialCorrections: {
+        '': {'770718': '180777'},
+      },
+    );
+    expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
+  });
+
+  test('a tank already on the label serial still flags a registry that '
+      'knows only the reversed one', () {
+    // Re-parsed or downloaded after the fix: the tank says 180777, but the
+    // diver set up the transmitter as 770718.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [_tank(id: 't1', serial: '180777', computerId: 'teric')],
+      ),
+      knownTransmitterSerials: {'770718'},
+      tericSerialCorrections: {
+        'teric': {'770718': '180777'},
+      },
+    );
+
+    final f = det.detect(ctx).single;
+    expect(f.params['tanks'], isEmpty);
+    expect(f.params['serials'], {'770718': '180777'});
+  });
+
+  test('a registry that knows the label serial needs nothing', () {
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [_tank(id: 't1', serial: '180777', computerId: 'teric')],
+      ),
+      knownTransmitterSerials: {'770718', '180777'},
+      tericSerialCorrections: {
+        'teric': {'770718': '180777'},
+      },
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
   test('is silent without corrections', () {
     final ctx = makeContext(
       dive: makeTestDive(

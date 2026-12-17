@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/data_quality/data/services/teric_serial_repair_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/repairs/quality_repair_action.dart';
+import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/quality_finding_message.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -64,5 +66,39 @@ void main() {
 
     expect(options.first, isA<CorrectTericSerialsRepair>());
     expect(options.last, isA<GoToDiveRepair>());
+  });
+
+  group('summary', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    test('names each kind of change, and leaves out what did not happen', () {
+      expect(
+        tericSerialRepairSummary(
+          l10n,
+          const TericSerialRepairResult(correctedDives: 2, mergedDives: 1),
+        ),
+        'Serials corrected on 2 dives. Duplicate cylinders merged on 1 dive',
+      );
+    });
+
+    test('entries left for the diver are reported on their own', () {
+      expect(
+        tericSerialRepairSummary(
+          l10n,
+          const TericSerialRepairResult(conflicts: 1),
+        ),
+        'Transmitter entries to review: 1',
+      );
+    });
+
+    test('a registry-only repair says it was applied', () {
+      expect(
+        tericSerialRepairSummary(
+          l10n,
+          const TericSerialRepairResult(rekeyedEntries: 1),
+        ),
+        'Repair applied',
+      );
+    });
   });
 }

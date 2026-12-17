@@ -10,9 +10,10 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 /// registry knew the transmitter by the wrong number.
 ///
 /// One finding per dive, naming each affected tank and the serial it should
-/// carry. Its repair corrects the serials on every dive it was found on,
-/// re-keys the registry entries and merges the cylinders that then share a
-/// serial.
+/// carry. A tank already on the label serial raises one too, with no tank to
+/// change, when the diver set the transmitter up under the reversed serial.
+/// The repair corrects the serials on every dive the check found, re-keys
+/// the registry entries and merges the cylinders that then share a serial.
 class TericSerialOrderDetector extends QualityDetector {
   const TericSerialOrderDetector();
 
@@ -41,13 +42,33 @@ class TericSerialOrderDetector extends QualityDetector {
       final stored = normalizeTransmitterSerial(tank.transmitterSerial);
       if (stored == null) continue;
       final key = tank.computerId ?? primaryComputer ?? '';
-      final corrected = ctx.tericSerialCorrections[key]?[stored];
-      if (corrected == null) continue;
-      tanks[tank.id] = corrected;
-      serials[stored] = corrected;
-      computer ??= key;
+      // A source that names no computer covers a tank that names one: older
+      // imports filled the tank's computer but not the source's.
+      final map =
+          ctx.tericSerialCorrections[key] ?? ctx.tericSerialCorrections[''];
+      if (map == null) continue;
+      final corrected = map[stored];
+      if (corrected != null) {
+        tanks[tank.id] = corrected;
+        serials[stored] = corrected;
+        computer ??= key;
+        continue;
+      }
+      // The tank already carries the label serial (re-parsed or downloaded
+      // after the fix), but the diver set the transmitter up under the
+      // reversed one: only the registry needs the correction.
+      final reversed = map.entries
+          .where((e) => e.value == stored)
+          .firstOrNull
+          ?.key;
+      if (reversed != null &&
+          ctx.knownTransmitterSerials.contains(reversed) &&
+          !ctx.knownTransmitterSerials.contains(stored)) {
+        serials[reversed] = stored;
+        computer ??= key;
+      }
     }
-    if (tanks.isEmpty) return const [];
+    if (serials.isEmpty) return const [];
     return [
       make(
         ctx,
