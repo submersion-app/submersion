@@ -194,7 +194,7 @@ class HomeBars extends StatelessWidget {
         painter
           ..text = TextSpan(
             text: v,
-            style: DefaultTextStyle.of(context).style.merge(style),
+            style: homeChartMeasureStyle(context, style),
           )
           ..layout();
         if (painter.width > column) return false;

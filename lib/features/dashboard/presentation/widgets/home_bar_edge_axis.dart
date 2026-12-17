@@ -60,6 +60,17 @@ List<HomeBarEdgeLabel> homeBarEdgeLabels({
   return [_placed(first, '${labels[first]}$unit', slot, width, measure)];
 }
 
+/// The style a [Text] with [style] draws in under [context], for measuring
+/// it beforehand: the inherited default text style with [style] over it, and
+/// bold where the system's Bold Text setting is on, as [Text] itself applies
+/// it. Measured without that, a label drawn bold is wider than measured.
+TextStyle homeChartMeasureStyle(BuildContext context, TextStyle? style) {
+  final merged = DefaultTextStyle.of(context).style.merge(style);
+  return MediaQuery.boldTextOf(context)
+      ? merged.merge(const TextStyle(fontWeight: FontWeight.bold))
+      : merged;
+}
+
 HomeBarEdgeLabel _placed(
   int edge,
   String text,
@@ -95,13 +106,16 @@ class HomeBarEdgeAxis extends StatelessWidget {
     super.key,
   });
 
-  /// How far each edge's tick reaches down from the bars.
+  /// How far each edge's tick reaches down from the bars: off the spacing
+  /// scale because it is a mark, not a gap, and 3 is long enough to read as
+  /// a tick at the panels' 9 point labels without pushing them away from
+  /// the bars they name.
   static const double _tick = 3;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final textStyle = DefaultTextStyle.of(context).style.merge(style);
+    final textStyle = homeChartMeasureStyle(context, style);
     final scaler = MediaQuery.textScalerOf(context);
     return LayoutBuilder(
       builder: (context, box) {
@@ -146,17 +160,21 @@ class HomeBarEdgeAxis extends StatelessWidget {
                   ),
                 ),
               ),
+              // The panel's own label reads every band with its count; the
+              // bare edge numbers would only repeat it in pieces.
               for (final p in placed)
                 Positioned(
                   left: p.left,
                   top: _tick,
-                  child: Text(
-                    p.text,
-                    maxLines: 1,
-                    softWrap: false,
-                    textAlign: TextAlign.left,
-                    textDirection: TextDirection.ltr,
-                    style: style,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      p.text,
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.left,
+                      textDirection: TextDirection.ltr,
+                      style: style,
+                    ),
                   ),
                 ),
             ],

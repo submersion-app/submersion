@@ -141,4 +141,54 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  // With the system Bold Text setting on, Text draws its labels bold: they
+  // must be measured bold too, or a step that fits at the regular weight
+  // collides once drawn.
+  for (final bold in [false, true]) {
+    testWidgets('labels are measured as drawn with Bold Text '
+        '${bold ? 'on' : 'off'}', (tester) async {
+      late TextStyle measured;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(boldText: bold),
+          child: Builder(
+            builder: (context) {
+              measured = homeChartMeasureStyle(
+                context,
+                const TextStyle(fontSize: 9),
+              );
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(measured.fontSize, 9);
+      expect(
+        measured.fontWeight,
+        bold ? FontWeight.bold : isNot(FontWeight.bold),
+      );
+    });
+  }
+
+  testWidgets('the edge numbers are not read on their own', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 400,
+            child: HomeBarEdgeAxis(
+              labels: _edges,
+              unit: 'm',
+              style: const TextStyle(fontSize: 9),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('0'), findsOneWidget);
+    expect(find.bySemanticsLabel('0'), findsNothing);
+    semantics.dispose();
+  });
 }
