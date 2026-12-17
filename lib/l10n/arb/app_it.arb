@@ -21064,5 +21064,10 @@
   "buddies_groups_delete": "Elimina gruppo",
   "buddies_groups_deleteConfirm": "Eliminare \"{name}\"? I compagni restano; viene eliminato solo il gruppo.",
   "buddies_groups_empty": "Raggruppa i tuoi compagni",
-  "buddies_groups_removeMember": "Rimuovi {name}"
+  "buddies_groups_removeMember": "Rimuovi {name}",
+  "buddies_section_groups": "Gruppi",
+  "buddies_groups_addToGroup": "Aggiungi a un gruppo",
+  "buddies_groups_newEllipsis": "Nuovo gruppo…",
+  "buddies_groups_removeFrom": "Rimuovi da {name}",
+  "buddies_detail_showBuddiesWith": "Mostra i compagni con il tag {tag}"
 }

@@ -43,6 +43,13 @@ import 'package:submersion/features/buddies/presentation/editing/buddy_certifica
 import 'package:submersion/features/buddies/presentation/editing/buddy_edit_cards.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_gear_sitting.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_groups_sitting.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_tags_sitting.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_section.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_tags_section.dart';
+import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/domain/services/gear_with_buddy.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_location_list_page.dart';
@@ -275,6 +282,32 @@ class _BuddyDetailContent extends ConsumerWidget {
               buddy.linkedDiverId != null ||
               _shows(BuddyCardId.contact)) ...[
             _framed(BuddyCardId.contact, _buildContactSection(context, ref)),
+            const SizedBox(height: 24),
+          ],
+
+          // Groups and tags (issue #5814), each only when the buddy has some
+          // or the sitting brought the card in.
+          if (!_creating &&
+              (!host._groupsEmpty(ref, buddy) ||
+                  _shows(BuddyCardId.groups))) ...[
+            _framed(
+              BuddyCardId.groups,
+              BuddyGroupsSection(
+                buddyId: buddy.id,
+                shown: host.maybeEditController?.session,
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+          if (!_creating &&
+              (!host._tagsEmpty(ref, buddy) || _shows(BuddyCardId.tags))) ...[
+            _framed(
+              BuddyCardId.tags,
+              BuddyTagsSection(
+                buddyId: buddy.id,
+                shown: host.maybeEditController?.session,
+              ),
+            ),
             const SizedBox(height: 24),
           ],
 

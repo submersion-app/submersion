@@ -42,6 +42,11 @@ mixin _BuddyDetailPageEditing
     // Read now, so the Certifications card shows the sitting's list once
     // it changes.
     buddyCertificationsList.load(session);
+    // A new buddy is not stored yet: no group or tag can point at it.
+    if (!isCreating) {
+      buddyGroupsList.load(session);
+      buddyTagsList.load(session);
+    }
     holdDocumentLinks(
       session,
       container.read,
@@ -82,14 +87,22 @@ mixin _BuddyDetailPageEditing
   List<AddStripEntry> addStripEntries(Buddy working) {
     final session = maybeEditController?.session;
     if (session == null) return const [];
-    bool empty(BuddyCardId id) => id == BuddyCardId.gear
-        ? _gearEmpty(ref, working)
-        : buddyEditCards[id]!.isEmptyDuring(working, session);
+    bool empty(BuddyCardId id) => switch (id) {
+      BuddyCardId.gear => _gearEmpty(ref, working),
+      BuddyCardId.groups => _groupsEmpty(ref, working),
+      BuddyCardId.tags => _tagsEmpty(ref, working),
+      _ => buddyEditCards[id]!.isEmptyDuring(working, session),
+    };
     return [
       for (final id in [
         ...buddyOptionalCards,
-        // Lending needs a buddy that exists (plan 11, Question 9).
-        if (!isCreating) BuddyCardId.gear,
+        // Lending needs a buddy that exists (plan 11, Question 9), and so
+        // do groups and tags (issue #5814).
+        if (!isCreating) ...[
+          BuddyCardId.gear,
+          BuddyCardId.groups,
+          BuddyCardId.tags,
+        ],
       ]..sort((a, b) => a.index.compareTo(b.index)))
         if (empty(id) && !_showsWhileEmpty(id))
           AddStripEntry(
@@ -112,6 +125,40 @@ mixin _BuddyDetailPageEditing
     return session == null
         ? stored.isEmpty
         : buddyGearInSitting(session, stored, items: items).isEmpty;
+  }
+
+  /// Whether [buddy] is in none of the active profile's groups, as the
+  /// sitting holds them (issue #5814).
+  bool _groupsEmpty(WidgetRef ref, Buddy buddy) {
+    final session = maybeEditController?.session;
+    final held = session == null ? null : buddyGroupsList.current(session);
+    if (held == null) {
+      return (ref.watch(buddyGroupsForBuddyProvider(buddy.id)).value ??
+              const [])
+          .isEmpty;
+    }
+    final mine = {
+      for (final g in ref.watch(buddyGroupsProvider).value ?? const []) g.id,
+    };
+    return !held.any((g) => mine.contains(g.id));
+  }
+
+  /// Whether [buddy] carries no tag, as the sitting holds them (issue
+  /// #5814).
+  bool _tagsEmpty(WidgetRef ref, Buddy buddy) {
+    final session = maybeEditController?.session;
+    final held = session == null ? null : buddyTagsList.current(session);
+    return (held ??
+            ref
+                .watch(
+                  tagsForItemProvider((
+                    scope: TagScope.buddies,
+                    itemId: buddy.id,
+                  )),
+                )
+                .value ??
+            const [])
+        .isEmpty;
   }
 
   /// Whether [id] is shown though empty: open or brought in from the strip

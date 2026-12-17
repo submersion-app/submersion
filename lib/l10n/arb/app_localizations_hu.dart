@@ -73090,4 +73090,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String buddies_groups_removeMember(String name) {
     return '$name eltávolítása';
   }
+
+  @override
+  String get buddies_section_groups => 'Csoportok';
+
+  @override
+  String get buddies_groups_addToGroup => 'Hozzáadás csoporthoz';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Új csoport…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Eltávolítás innen: $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'A(z) $tag címkéjű búvártársak';
+  }
 }

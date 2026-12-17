@@ -21189,5 +21189,10 @@
   "buddies_groups_delete": "Gruppe löschen",
   "buddies_groups_deleteConfirm": "\"{name}\" löschen? Die Tauchpartner bleiben, nur die Gruppe wird gelöscht.",
   "buddies_groups_empty": "Gruppiere deine Tauchpartner",
-  "buddies_groups_removeMember": "{name} entfernen"
+  "buddies_groups_removeMember": "{name} entfernen",
+  "buddies_section_groups": "Gruppen",
+  "buddies_groups_addToGroup": "Zu Gruppe hinzufügen",
+  "buddies_groups_newEllipsis": "Neue Gruppe…",
+  "buddies_groups_removeFrom": "Aus {name} entfernen",
+  "buddies_detail_showBuddiesWith": "Tauchpartner mit dem Tag {tag} zeigen"
 }

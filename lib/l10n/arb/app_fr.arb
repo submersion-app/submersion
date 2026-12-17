@@ -21064,5 +21064,10 @@
   "buddies_groups_delete": "Supprimer le groupe",
   "buddies_groups_deleteConfirm": "Supprimer « {name} » ? Les binômes restent ; seul le groupe est supprimé.",
   "buddies_groups_empty": "Regroupez vos binômes",
-  "buddies_groups_removeMember": "Retirer {name}"
+  "buddies_groups_removeMember": "Retirer {name}",
+  "buddies_section_groups": "Groupes",
+  "buddies_groups_addToGroup": "Ajouter à un groupe",
+  "buddies_groups_newEllipsis": "Nouveau groupe…",
+  "buddies_groups_removeFrom": "Retirer de {name}",
+  "buddies_detail_showBuddiesWith": "Afficher les binômes avec l'étiquette {tag}"
 }

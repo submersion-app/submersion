@@ -21064,5 +21064,10 @@
   "buddies_groups_delete": "删除群组",
   "buddies_groups_deleteConfirm": "删除“{name}”？潜伴会保留，只删除此群组。",
   "buddies_groups_empty": "为潜伴分组",
-  "buddies_groups_removeMember": "移除{name}"
+  "buddies_groups_removeMember": "移除{name}",
+  "buddies_section_groups": "群组",
+  "buddies_groups_addToGroup": "添加到群组",
+  "buddies_groups_newEllipsis": "新建群组…",
+  "buddies_groups_removeFrom": "从{name}中移除",
+  "buddies_detail_showBuddiesWith": "显示带有标签“{tag}”的潜伴"
 }

@@ -74723,4 +74723,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String buddies_groups_removeMember(String name) {
     return 'إزالة $name';
   }
+
+  @override
+  String get buddies_section_groups => 'المجموعات';
+
+  @override
+  String get buddies_groups_addToGroup => 'إضافة إلى مجموعة';
+
+  @override
+  String get buddies_groups_newEllipsis => 'مجموعة جديدة…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'إزالة من $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'عرض الرفاق الموسومين $tag';
+  }
 }

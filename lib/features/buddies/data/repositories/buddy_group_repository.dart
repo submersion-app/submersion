@@ -64,6 +64,23 @@ class BuddyGroupRepository {
     return _withMembers(rows);
   }
 
+  /// Every group [buddyId] belongs to, whatever profile owns it. Only for
+  /// the buddy page's sitting, which shows the active profile's and writes
+  /// back only what it changed, so another profile's group is never shown
+  /// or touched.
+  Future<List<BuddyGroup>> groupsContainingBuddy(String buddyId) async {
+    final query = _db.select(_db.buddyGroups).join([
+      innerJoin(
+        _db.buddyGroupMembers,
+        _db.buddyGroupMembers.groupId.equalsExp(_db.buddyGroups.id),
+      ),
+    ])..where(_db.buddyGroupMembers.buddyId.equals(buddyId));
+    final rows = [
+      for (final r in await query.get()) r.readTable(_db.buddyGroups),
+    ];
+    return _withMembers(rows);
+  }
+
   /// The profile's groups that link the dive centre [diveCenterId],
   /// alphabetical: that shop's people.
   Future<List<BuddyGroup>> groupsForCenter(

@@ -21063,5 +21063,10 @@
   "buddies_groups_delete": "グループを削除",
   "buddies_groups_deleteConfirm": "「{name}」を削除しますか？バディはそのまま残り、グループだけが削除されます。",
   "buddies_groups_empty": "バディをグループ化",
-  "buddies_groups_removeMember": "{name}を外す"
+  "buddies_groups_removeMember": "{name}を外す",
+  "buddies_section_groups": "グループ",
+  "buddies_groups_addToGroup": "グループに追加",
+  "buddies_groups_newEllipsis": "新しいグループ…",
+  "buddies_groups_removeFrom": "{name}から外す",
+  "buddies_detail_showBuddiesWith": "タグ「{tag}」のバディを表示"
 }

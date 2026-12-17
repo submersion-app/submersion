@@ -21064,5 +21064,10 @@
   "buddies_groups_delete": "Groep verwijderen",
   "buddies_groups_deleteConfirm": "\"{name}\" verwijderen? De buddies blijven; alleen de groep verdwijnt.",
   "buddies_groups_empty": "Groepeer je buddies",
-  "buddies_groups_removeMember": "{name} verwijderen"
+  "buddies_groups_removeMember": "{name} verwijderen",
+  "buddies_section_groups": "Groepen",
+  "buddies_groups_addToGroup": "Aan groep toevoegen",
+  "buddies_groups_newEllipsis": "Nieuwe groep…",
+  "buddies_groups_removeFrom": "Uit {name} verwijderen",
+  "buddies_detail_showBuddiesWith": "Buddies met tag {tag} tonen"
 }

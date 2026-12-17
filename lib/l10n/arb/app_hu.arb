@@ -21064,5 +21064,10 @@
   "buddies_groups_delete": "Csoport törlése",
   "buddies_groups_deleteConfirm": "Törli: \"{name}\"? A búvártársak megmaradnak, csak a csoport törlődik.",
   "buddies_groups_empty": "Csoportosítsa búvártársait",
-  "buddies_groups_removeMember": "{name} eltávolítása"
+  "buddies_groups_removeMember": "{name} eltávolítása",
+  "buddies_section_groups": "Csoportok",
+  "buddies_groups_addToGroup": "Hozzáadás csoporthoz",
+  "buddies_groups_newEllipsis": "Új csoport…",
+  "buddies_groups_removeFrom": "Eltávolítás innen: {name}",
+  "buddies_detail_showBuddiesWith": "A(z) {tag} címkéjű búvártársak"
 }

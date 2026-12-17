@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_groups_sitting.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
+import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
+
+/// A buddy's groups (issue #5814): chips that open each group. In the
+/// page's sitting ([editing]) the chips can be removed and the buddy added
+/// to another group, or to a new one made on the spot; the choice is held
+/// until Save. [shown] is the sitting a closed card shows.
+///
+/// Only the active profile's groups are shown: the sitting holds every
+/// group the buddy is in, and writes back only what it changed.
+class BuddyGroupsSection extends ConsumerWidget {
+  const BuddyGroupsSection({
+    super.key,
+    required this.buddyId,
+    this.editing,
+    this.shown,
+  });
+
+  final String buddyId;
+  final EditSession<Buddy>? editing;
+  final EditSession<Buddy>? shown;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sitting = editing ?? shown;
+    if (sitting == null) return _build(context, ref, null);
+    return ListenableBuilder(
+      listenable: sitting,
+      builder: (context, _) => _build(context, ref, sitting),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    WidgetRef ref,
+    EditSession<Buddy>? sitting,
+  ) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final stored =
+        ref.watch(buddyGroupsForBuddyProvider(buddyId)).value ??
+        const <BuddyGroup>[];
+    final mine = ref.watch(buddyGroupsProvider).value ?? const <BuddyGroup>[];
+    final mineIds = {for (final g in mine) g.id};
+    final held = sitting == null ? null : buddyGroupsList.current(sitting);
+    final shownGroups = held == null
+        ? stored
+        : [
+            for (final g in held)
+              if (mineIds.contains(g.id)) g,
+          ];
+    final title = l10n.buddies_section_groups;
+
+    if (editing case final session?) {
+      if (buddyGroupsList.failed(session)) {
+        return SittingLoadFailed(onRetry: () => buddyGroupsList.load(session));
+      }
+      if (held == null) {
+        return const Padding(
+          padding: EdgeInsets.all(Spacing.s16),
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      }
+      final heldIds = {for (final g in held) g.id};
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.titleMedium),
+          const SizedBox(height: Spacing.s8),
+          Wrap(
+            spacing: Spacing.s8,
+            runSpacing: Spacing.s8,
+            children: [
+              for (final g in shownGroups)
+                InputChip(
+                  avatar: Icon(_iconOf(g)),
+                  label: Text(g.name, overflow: TextOverflow.ellipsis),
+                  deleteIcon: const Icon(Icons.close),
+                  deleteButtonTooltipMessage: l10n.buddies_groups_removeFrom(
+                    g.name,
+                  ),
+                  onDeleted: () => buddyGroupsList.set(session, [
+                    for (final h in held)
+                      if (h.id != g.id) h,
+                  ]),
+                ),
+            ],
+          ),
+          const SizedBox(height: Spacing.s8),
+          MenuAnchor(
+            menuChildren: [
+              for (final g in mine)
+                if (!heldIds.contains(g.id))
+                  MenuItemButton(
+                    leadingIcon: Icon(_iconOf(g)),
+                    onPressed: () => buddyGroupsList.set(session, [...held, g]),
+                    child: Text(g.name),
+                  ),
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.add),
+                onPressed: () => _createGroup(context, ref, session, held),
+                child: Text(l10n.buddies_groups_newEllipsis),
+              ),
+            ],
+            builder: (context, controller, _) => TextButton.icon(
+              onPressed: () =>
+                  controller.isOpen ? controller.close() : controller.open(),
+              icon: const Icon(Icons.group_add_outlined),
+              label: Text(l10n.buddies_groups_addToGroup),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+            if (sitting != null) RecordCardPencil(cardTitle: title),
+          ],
+        ),
+        const SizedBox(height: Spacing.s8),
+        Wrap(
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
+          children: [
+            for (final g in shownGroups)
+              ActionChip(
+                avatar: Icon(_iconOf(g)),
+                label: Text(g.name, overflow: TextOverflow.ellipsis),
+                onPressed: () => context.push('$buddyGroupsLocation/${g.id}'),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static IconData _iconOf(BuddyGroup g) =>
+      g.isShop ? Icons.storefront_outlined : Icons.groups_outlined;
+
+  /// Asks for a name, makes the group at once (as a tag made while picking
+  /// is), and holds the buddy in it.
+  Future<void> _createGroup(
+    BuildContext context,
+    WidgetRef ref,
+    EditSession<Buddy> session,
+    List<BuddyGroup> held,
+  ) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.buddies_groups_new),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(labelText: l10n.buddies_groups_name),
+          onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.common_action_cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: Text(l10n.common_action_save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final trimmed = name?.trim() ?? '';
+    if (trimmed.isEmpty) return;
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    if (diverId == null) return;
+    final now = DateTime.now().toUtc();
+    final created = await ref
+        .read(buddyGroupRepositoryProvider)
+        .createGroup(
+          BuddyGroup(
+            id: '',
+            diverId: diverId,
+            name: trimmed,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    buddyGroupsList.set(session, [...held, created]);
+  }
+}

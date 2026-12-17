@@ -114142,6 +114142,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {name}'**
   String buddies_groups_removeMember(String name);
+
+  /// Buddy page section: the buddy groups the buddy is in
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get buddies_section_groups;
+
+  /// Buddy page sitting: add the buddy to a group
+  ///
+  /// In en, this message translates to:
+  /// **'Add to group'**
+  String get buddies_groups_addToGroup;
+
+  /// Menu item: make a new buddy group and put the buddy in it
+  ///
+  /// In en, this message translates to:
+  /// **'New group…'**
+  String get buddies_groups_newEllipsis;
+
+  /// Tooltip on a group chip in the buddy sitting: take the buddy out of the group
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {name}'**
+  String buddies_groups_removeFrom(String name);
+
+  /// Tooltip on a buddy's tag chip: show the buddies with this tag
+  ///
+  /// In en, this message translates to:
+  /// **'Show buddies tagged {tag}'**
+  String buddies_detail_showBuddiesWith(String tag);
 }
 
 class _AppLocalizationsDelegate

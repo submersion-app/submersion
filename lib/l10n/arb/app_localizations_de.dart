@@ -73390,4 +73390,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String buddies_groups_removeMember(String name) {
     return '$name entfernen';
   }
+
+  @override
+  String get buddies_section_groups => 'Gruppen';
+
+  @override
+  String get buddies_groups_addToGroup => 'Zu Gruppe hinzufügen';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Neue Gruppe…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Aus $name entfernen';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Tauchpartner mit dem Tag $tag zeigen';
+  }
 }

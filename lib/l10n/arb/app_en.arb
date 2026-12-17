@@ -42240,5 +42240,15 @@
   "buddies_groups_empty": "Group your buddies",
   "@buddies_groups_empty": {"description": "Empty state title on the buddy groups page"},
   "buddies_groups_removeMember": "Remove {name}",
-  "@buddies_groups_removeMember": {"description": "Tooltip on a member chip: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}}
+  "@buddies_groups_removeMember": {"description": "Tooltip on a member chip: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_section_groups": "Groups",
+  "@buddies_section_groups": {"description": "Buddy page section: the buddy groups the buddy is in"},
+  "buddies_groups_addToGroup": "Add to group",
+  "@buddies_groups_addToGroup": {"description": "Buddy page sitting: add the buddy to a group"},
+  "buddies_groups_newEllipsis": "New group…",
+  "@buddies_groups_newEllipsis": {"description": "Menu item: make a new buddy group and put the buddy in it"},
+  "buddies_groups_removeFrom": "Remove from {name}",
+  "@buddies_groups_removeFrom": {"description": "Tooltip on a group chip in the buddy sitting: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_detail_showBuddiesWith": "Show buddies tagged {tag}",
+  "@buddies_detail_showBuddiesWith": {"description": "Tooltip on a buddy's tag chip: show the buddies with this tag", "placeholders": {"tag": {"type": "String"}}}
 }

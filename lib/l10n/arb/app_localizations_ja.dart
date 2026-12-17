@@ -70486,4 +70486,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String buddies_groups_removeMember(String name) {
     return '$nameを外す';
   }
+
+  @override
+  String get buddies_section_groups => 'グループ';
+
+  @override
+  String get buddies_groups_addToGroup => 'グループに追加';
+
+  @override
+  String get buddies_groups_newEllipsis => '新しいグループ…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return '$nameから外す';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'タグ「$tag」のバディを表示';
+  }
 }

@@ -23,13 +23,8 @@ void main() {
     updatedAt: t,
   );
 
-  Tag tag(String id, String name, {String? color}) => Tag(
-    id: id,
-    name: name,
-    colorHex: color,
-    createdAt: t,
-    updatedAt: t,
-  );
+  Tag tag(String id, String name, {String? color}) =>
+      Tag(id: id, name: name, colorHex: color, createdAt: t, updatedAt: t);
 
   // Sorted as the list already sorts them: favourites first.
   final sorted = [entry('fav'), entry('ana'), entry('bo'), entry('cy')];
@@ -62,7 +57,10 @@ void main() {
 
   test('a buddy in two groups is under both, with distinct row keys', () {
     final rows = build(
-      groups: [group('g2', 'Staff', center: 'c1'), group('g1', 'Club')],
+      groups: [
+        group('g2', 'Staff', center: 'c1'),
+        group('g1', 'Club'),
+      ],
       membership: {
         'ana': {'g1', 'g2'},
         'fav': {'g2'},
@@ -107,12 +105,7 @@ void main() {
       },
       folded: {'g1'},
     );
-    expect(rows.map(describe), [
-      '# Club (2)',
-      '# No group (2)',
-      'fav',
-      'cy',
-    ]);
+    expect(rows.map(describe), ['# Club (2)', '# No group (2)', 'fav', 'cy']);
   });
 
   test('a group with no members still shows, empty', () {
