@@ -43,9 +43,16 @@ class _DiveNumberingDialogState extends ConsumerState<DiveNumberingDialog> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    context.l10n.diveLog_numbering_title,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  // Shrinks a translation too long for a narrow dialog (#5811).
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        context.l10n.diveLog_numbering_title,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ),
                   ),
                 ],
               ),

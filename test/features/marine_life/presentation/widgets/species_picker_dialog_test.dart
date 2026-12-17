@@ -102,6 +102,35 @@ void main() {
       expect(top('Walhai'), lessThan(top('Weißer Hai')));
     });
 
+    // #5811: in French the title and the footer's selection count are both
+    // too long for a phone; each must shrink to fit rather than overflow.
+    // 400 wide rather than 360: the test font draws every glyph a full em
+    // wide, so at 360 the Cancel and Done buttons alone outgrow the footer,
+    // which they do not in a real font.
+    testWidgets('a long title and count fit a phone-width dialog', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        _buildDialog(
+          locale: const Locale('fr'),
+          overrides: [
+            allSpeciesProvider.overrideWith((ref) async => _testSpecies),
+            speciesSearchProvider.overrideWith((ref, q) async => []),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Sélectionner des espèces'), findsOneWidget);
+    });
+
     testWidgets('shows species list grouped by category', (tester) async {
       _useLargeScreen(tester);
       await tester.pumpWidget(

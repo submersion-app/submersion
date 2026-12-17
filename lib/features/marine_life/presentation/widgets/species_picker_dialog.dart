@@ -86,9 +86,16 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
                     children: [
                       Icon(MdiIcons.fish, color: colorScheme.primary),
                       const SizedBox(width: 8),
-                      Text(
-                        context.l10n.marineLife_speciesPicker_title,
-                        style: Theme.of(context).textTheme.titleLarge,
+                      // Shrinks a translation too long for a narrow dialog (#5811).
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            context.l10n.marineLife_speciesPicker_title,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
                       ),
                       const Spacer(),
                       IconButton(
@@ -243,15 +250,23 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
               ),
               child: Row(
                 children: [
-                  Text(
-                    context.l10n.marineLife_speciesPicker_selectedCount(
-                      _selectedIds.length,
-                    ),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  // Takes the room the buttons leave and shrinks a count
+                  // too long for it, as on a phone in French (#5811).
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          context.l10n.marineLife_speciesPicker_selectedCount(
+                            _selectedIds.length,
+                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(

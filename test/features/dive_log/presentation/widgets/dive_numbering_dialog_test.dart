@@ -60,8 +60,10 @@ Future<_FakeDiveRepository> _pumpAndOpen(
   WidgetTester tester, {
   DiveNumberingInfo Function()? info,
   _FakeDiveRepository? repo,
+  Size size = const Size(1024, 768),
+  Locale? locale,
 }) async {
-  tester.view.physicalSize = const Size(1024, 768);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -73,6 +75,7 @@ Future<_FakeDiveRepository> _pumpAndOpen(
 
   await tester.pumpWidget(
     testApp(
+      locale: locale,
       overrides: [
         diveNumberingInfoProvider.overrideWith(
           (_) async => (info ?? _healthyInfo)(),
@@ -98,6 +101,19 @@ Future<_FakeDiveRepository> _pumpAndOpen(
 
 void main() {
   group('DiveNumberingDialog', () {
+    // Issue #5811: the German title is one long compound word that is wider
+    // than a phone-width dialog; it must shrink to fit, not overflow.
+    testWidgets('a long title fits a phone-width dialog', (tester) async {
+      await _pumpAndOpen(
+        tester,
+        size: const Size(360, 800),
+        locale: const Locale('de'),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Tauchgangnummerierung'), findsOneWidget);
+    });
+
     testWidgets('shows loading spinner while provider resolves', (
       tester,
     ) async {
