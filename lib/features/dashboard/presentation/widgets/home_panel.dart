@@ -1,14 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// A row's height in logical pixels: fixed per class, grown with the text
-/// scale up to 1.6 times so larger text has room without rows running away.
+/// The most a row grows to, in logical pixels: fixed per class, grown with
+/// the text scale up to 1.6 times so larger text has room without rows
+/// running away. A row of lists closes up under them (issue #5818).
 double homeRowHeight(HomePanelHeight height, BuildContext context) {
   final base = switch (height) {
     HomePanelHeight.short => 96.0,
@@ -45,10 +47,12 @@ class HomePanel extends StatefulWidget {
   /// Inner padding; a full-bleed panel (the map) passes zero.
   final EdgeInsetsGeometry padding;
 
-  /// How the content meets the panel's fixed height: [HomePanelFit.fill]
-  /// gives it exactly the space left (charts that expand into it), while
+  /// How the content meets the panel's height: [HomePanelFit.fill] gives it
+  /// exactly the space left (charts that expand into it), while
   /// [HomePanelFit.clip] lets it take its natural height and cuts off what
-  /// does not fit (lists of rows), so large text never overflows.
+  /// does not fit (lists of rows), so large text never overflows. Given
+  /// room to spare, a clip panel ends under its content rather than filling
+  /// it, so a short list leaves no blank band (issue #5818).
   final HomePanelFit fit;
 
   const HomePanel({
@@ -147,6 +151,7 @@ class _HomePanelState extends State<HomePanel> {
     // or row focused inside it (where focus comes back after the page it
     // opened closes) greyed the whole panel (issue #5258). The InkWell's
     // wash cannot be switched off later: its fade is fixed when it appears.
+    final clip = widget.fit == HomePanelFit.clip;
     final focused =
         _focus.hasPrimaryFocus &&
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
@@ -167,6 +172,7 @@ class _HomePanelState extends State<HomePanel> {
         child: Padding(
           padding: widget.padding,
           child: Column(
+            mainAxisSize: clip ? MainAxisSize.min : MainAxisSize.max,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (widget.padding == EdgeInsets.zero)
@@ -174,11 +180,12 @@ class _HomePanelState extends State<HomePanel> {
               else
                 header,
               SizedBox(height: widget.padding == EdgeInsets.zero ? 0 : 6),
-              Expanded(
+              Flexible(
+                fit: clip ? FlexFit.loose : FlexFit.tight,
                 child: ClipRect(
                   child: _HomePanelScope(
                     accent: accent,
-                    child: widget.fit == HomePanelFit.clip
+                    child: clip
                         ? _Overflowing(child: widget.child)
                         : widget.child,
                   ),
@@ -215,7 +222,8 @@ class _HomePanelScope extends InheritedWidget {
 }
 
 /// Lets content taller than the panel lay out at its own height and be
-/// clipped by the panel, instead of throwing an overflow.
+/// clipped by the panel, instead of throwing an overflow. Shorter content
+/// keeps its own height, so the panel can close up under it.
 class _Overflowing extends StatelessWidget {
   final Widget child;
 
@@ -223,14 +231,54 @@ class _Overflowing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => OverflowBox(
-      alignment: Alignment.topLeft,
-      minHeight: 0,
-      maxHeight: double.infinity,
-      maxWidth: math.max(constraints.maxWidth, 0),
-      child: child,
+    builder: (context, constraints) => _HomePanelRoom(
+      height: constraints.maxHeight,
+      child: OverflowBox(
+        alignment: Alignment.topLeft,
+        fit: OverflowBoxFit.deferToChild,
+        minHeight: 0,
+        maxHeight: double.infinity,
+        maxWidth: math.max(constraints.maxWidth, 0),
+        child: child,
+      ),
     ),
   );
+}
+
+/// The most room a clip panel offers its content, for content that holds
+/// the panel's full height whatever it shows.
+class _HomePanelRoom extends InheritedWidget {
+  final double height;
+
+  const _HomePanelRoom({required this.height, required super.child});
+
+  @override
+  bool updateShouldNotify(_HomePanelRoom old) => old.height != height;
+}
+
+/// Holds a clip panel at its full height while [child] (loading, an error,
+/// the empty invitation) sits at the top as it would in a list, so the row
+/// does not close up and then jump open as the data arrives. Outside a clip
+/// panel, [child] as it is.
+class _FullHeight extends StatelessWidget {
+  final Widget child;
+
+  const _FullHeight({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final height = context
+        .dependOnInheritedWidgetOfExactType<_HomePanelRoom>()
+        ?.height;
+    if (height == null || !height.isFinite) return child;
+    return SizedBox(
+      height: height,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [child],
+      ),
+    );
+  }
 }
 
 /// An always-on panel's content for an [AsyncValue]: a quiet bar while
@@ -268,23 +316,29 @@ class HomePanelAsync<T> extends StatelessWidget {
       skipLoadingOnReload: true,
       data: (v) => !isEmpty(v)
           ? builder(v)
-          : emptyIcon != null
-          ? HomePanelEmpty(
-              icon: emptyIcon!,
-              text: emptyText,
-              action: emptyAction,
-            )
-          : Align(
-              alignment: Alignment.centerLeft,
-              child: Text(emptyText, style: muted, maxLines: 2),
+          : _FullHeight(
+              child: emptyIcon != null
+                  ? HomePanelEmpty(
+                      icon: emptyIcon!,
+                      text: emptyText,
+                      action: emptyAction,
+                    )
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(emptyText, style: muted, maxLines: 2),
+                    ),
             ),
-      loading: () => const Align(
-        alignment: Alignment.topCenter,
-        child: LinearProgressIndicator(minHeight: 2),
+      loading: () => const _FullHeight(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: LinearProgressIndicator(minHeight: 2),
+        ),
       ),
-      error: (_, _) => Align(
-        alignment: Alignment.centerLeft,
-        child: Text(context.l10n.dashboard_panel_loadError, style: muted),
+      error: (_, _) => _FullHeight(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(context.l10n.dashboard_panel_loadError, style: muted),
+        ),
       ),
     );
   }

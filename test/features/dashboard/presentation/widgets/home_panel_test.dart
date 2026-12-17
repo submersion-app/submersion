@@ -275,6 +275,106 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    group('given room to spare (issue #5818)', () {
+      // The grid lets a row of lists close up under them: it offers each
+      // panel up to the row's height and keeps what the panel takes.
+      Future<double> heightUnder180(WidgetTester tester, Widget panel) async {
+        await _pump(
+          tester,
+          Align(
+            alignment: Alignment.topLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 180),
+              child: panel,
+            ),
+          ),
+        );
+        return tester.getSize(find.byType(Card)).height;
+      }
+
+      testWidgets('a list panel takes only its content', (tester) async {
+        final h = await heightUnder180(
+          tester,
+          const HomePanel(
+            icon: Icons.scuba_diving,
+            accentKey: HomeAccentKeys.dives,
+            title: 'Recent dives',
+            semanticsValue: '',
+            fit: HomePanelFit.clip,
+            child: SizedBox(height: 40),
+          ),
+        );
+        expect(h, lessThan(120));
+        expect(h, greaterThan(40));
+      });
+
+      testWidgets('a chart panel still fills', (tester) async {
+        final h = await heightUnder180(
+          tester,
+          const HomePanel(
+            icon: Icons.show_chart,
+            accentKey: HomeAccentKeys.dives,
+            title: 'SAC trend',
+            semanticsValue: '',
+            child: SizedBox(height: 40),
+          ),
+        );
+        expect(h, 180);
+      });
+
+      for (final (name, value) in [
+        ('loading', const AsyncLoading<List<int>>()),
+        ('an error', const AsyncError<List<int>>('x', StackTrace.empty)),
+        ('nothing to show', const AsyncData<List<int>>([])),
+      ]) {
+        testWidgets('a list panel with $name keeps its full height', (
+          tester,
+        ) async {
+          final h = await heightUnder180(
+            tester,
+            HomePanel(
+              icon: Icons.scuba_diving,
+              accentKey: HomeAccentKeys.dives,
+              title: 'Recent dives',
+              semanticsValue: '',
+              fit: HomePanelFit.clip,
+              child: HomePanelAsync<List<int>>(
+                value: value,
+                isEmpty: (v) => v.isEmpty,
+                emptyText: 'Nothing yet',
+                emptyIcon: Icons.scuba_diving,
+                builder: (v) => Text('n=${v.length}'),
+              ),
+            ),
+          );
+          expect(h, 180, reason: 'the row must not jump as data arrives');
+        });
+      }
+
+      testWidgets('the empty invitation still sits at the top', (tester) async {
+        await heightUnder180(
+          tester,
+          HomePanel(
+            icon: Icons.scuba_diving,
+            accentKey: HomeAccentKeys.dives,
+            title: 'Recent dives',
+            semanticsValue: '',
+            fit: HomePanelFit.clip,
+            child: HomePanelAsync<List<int>>(
+              value: const AsyncData([]),
+              isEmpty: (v) => v.isEmpty,
+              emptyText: 'Nothing yet',
+              emptyIcon: Icons.inbox,
+              builder: (v) => Text('n=${v.length}'),
+            ),
+          ),
+        );
+        final card = tester.getRect(find.byType(Card));
+        final icon = tester.getRect(find.byIcon(Icons.inbox));
+        expect(icon.top - card.top, lessThan(card.height / 3));
+      });
+    });
   });
 
   group('HomePanelAsync', () {
