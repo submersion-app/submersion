@@ -110,7 +110,7 @@ class _MediaPeopleFilterPickerState
               icon: Icons.person_remove_outlined,
             ),
       for (final b in [...first, ...rest])
-        (pick: _Pick.buddy, id: b.id, label: b.name, icon: null),
+        (pick: _Pick.buddy, id: b.id, label: b.labelWithSuffix, icon: null),
     ].where((r) => _matches(r.label)).toList();
   }
 

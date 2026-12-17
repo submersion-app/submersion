@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -1815,6 +1816,7 @@ class InsightsRepository with InsightsChartDives {
         SELECT
           b.id,
           b.name,
+          b.name_suffix,
           COUNT(DISTINCT db.dive_id) AS dive_count,
           MAX(d.dive_date_time) AS last_dive_date
         FROM buddies b
@@ -1831,7 +1833,11 @@ class InsightsRepository with InsightsChartDives {
         final last = row.readNullable<int>('last_dive_date');
         return RankingItem(
           id: row.read<String>('id'),
-          name: row.read<String>('name'),
+          // With the suffix, so same-named buddies rank apart (#5795).
+          name: buddyLabel(
+            row.read<String>('name'),
+            row.readNullable<String>('name_suffix'),
+          ),
           count: row.read<int>('dive_count'),
           date: last == null
               ? null

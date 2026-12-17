@@ -13,7 +13,11 @@ class KindTable {
 }
 
 KindTable kindTable(ConnectionKind kind) => switch (kind) {
-  ConnectionKind.buddy => const KindTable('buddies', 'name', ['photo']),
+  // The suffix rides along so the node reads `Name (suffix)` (#5795).
+  ConnectionKind.buddy => const KindTable('buddies', 'name', [
+    'photo',
+    'name_suffix',
+  ]),
   ConnectionKind.site => const KindTable('dive_sites', 'name', [
     'region',
     'country',

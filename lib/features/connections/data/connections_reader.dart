@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/connections/data/connections_edge_sql.dart';
 import 'package:submersion/features/connections/data/connections_node_sql.dart';
@@ -144,7 +145,7 @@ class ConnectionsReader {
       for (final r in rows)
         ConnectionNode(
           ref: NodeRef(kind, r.read<String>('id')),
-          label: r.read<String>('label'),
+          label: _label(kind, r),
           diveCount: r.read<int>('dive_count'),
           firstDiveAt: wallClockUtcFromMillis(r.read<int>('first_ms')),
           subtitle: _subtitle(kind, r),
@@ -203,7 +204,9 @@ class ConnectionsReader {
     final visible = _visibleTo(ref.kind, t.table, diverId);
     final rows = await _db
         .customSelect(
-          'SELECT ${t.labelColumn} AS label FROM ${t.table} '
+          'SELECT ${t.labelColumn} AS label'
+          '${ref.kind == ConnectionKind.buddy ? ', name_suffix' : ''} '
+          'FROM ${t.table} '
           'WHERE id = ?${visible.sql}',
           variables: [Variable(ref.id), ...visible.params.map(Variable.new)],
         )
@@ -211,7 +214,7 @@ class ConnectionsReader {
     if (rows.isEmpty) throw FocusNotFoundException(ref);
     return ConnectionNode(
       ref: ref,
-      label: rows.single.read<String>('label'),
+      label: _label(ref.kind, rows.single),
       diveCount: 0,
     );
   }
@@ -294,6 +297,15 @@ class ConnectionsReader {
           entry.key: common.single,
     };
   }
+}
+
+/// A node's label: a buddy's name with its suffix (issue #5795), any other
+/// entity's label as stored.
+String _label(ConnectionKind kind, QueryRow r) {
+  final label = r.read<String>('label');
+  return kind == ConnectionKind.buddy
+      ? buddyLabel(label, r.readNullable<String>('name_suffix'))
+      : label;
 }
 
 NodeSubtitle? _subtitle(ConnectionKind kind, QueryRow r) {

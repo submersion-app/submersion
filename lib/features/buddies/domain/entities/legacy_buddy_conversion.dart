@@ -8,6 +8,7 @@ class MatchCandidate extends Equatable {
   const MatchCandidate({
     required this.id,
     required this.name,
+    this.nameSuffix,
     this.diverId,
     this.diveCount = 0,
     required this.createdAt,
@@ -15,6 +16,10 @@ class MatchCandidate extends Equatable {
 
   final String id;
   final String name;
+
+  /// The buddy's name suffix, shown beside [name] so namesakes can be told
+  /// apart (issue #5795). Matching reads [name] alone.
+  final String? nameSuffix;
   final String? diverId;
 
   /// Dives this buddy is linked to; ranks namesakes.
@@ -24,19 +29,28 @@ class MatchCandidate extends Equatable {
   MatchCandidate copyWith({
     String? id,
     String? name,
+    String? nameSuffix,
     String? diverId,
     int? diveCount,
     DateTime? createdAt,
   }) => MatchCandidate(
     id: id ?? this.id,
     name: name ?? this.name,
+    nameSuffix: nameSuffix ?? this.nameSuffix,
     diverId: diverId ?? this.diverId,
     diveCount: diveCount ?? this.diveCount,
     createdAt: createdAt ?? this.createdAt,
   );
 
   @override
-  List<Object?> get props => [id, name, diverId, diveCount, createdAt];
+  List<Object?> get props => [
+    id,
+    name,
+    nameSuffix,
+    diverId,
+    diveCount,
+    createdAt,
+  ];
 }
 
 /// Where a planned link points: an existing buddy or one to create.

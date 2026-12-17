@@ -266,7 +266,11 @@ class DocumentRepository with _DocumentClearanceQueries {
           'SELECT d.*, '
           '(SELECT COUNT(*) FROM document_pages p WHERE p.document_id = d.id) '
           'AS page_count, '
-          'COALESCE(s.name, t.name, e.name, c.name, cert.name, b.name, '
+          'COALESCE(s.name, t.name, e.name, c.name, cert.name, '
+          // A buddy owner with its suffix (issue #5795), as buddyLabel
+          // formats it; null when no buddy is joined.
+          "b.name || CASE WHEN TRIM(COALESCE(b.name_suffix, '')) = '' "
+          "THEN '' ELSE ' (' || TRIM(b.name_suffix) || ')' END, "
           'dc.name) AS owner_label, '
           'dv.id AS owner_dive_id, dv.dive_number AS owner_dive_number, '
           'dv.name AS owner_dive_name, dvs.name AS owner_dive_site, '
