@@ -65,6 +65,7 @@ void main() {
       'getTopDiveCenters': (r) => r.getTopDiveCenters(),
       'getCountriesVisited': (r) => r.getCountriesVisited(),
       'getRegionsExplored': (r) => r.getRegionsExplored(),
+      'getBodiesOfWater': (r) => r.getBodiesOfWater(),
       'getDivesPerTrip': (r) => r.getDivesPerTrip(),
       'getUniqueSpeciesCount': (r) => r.getUniqueSpeciesCount(),
       'getMostCommonSightings': (r) => r.getMostCommonSightings(),

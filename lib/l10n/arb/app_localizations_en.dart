@@ -3735,6 +3735,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buddies_field_nameHint => 'Enter buddy name';
 
   @override
+  String get buddies_field_nameSuffix => 'Suffix';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Tells buddies with the same name apart';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Move \"$suffix\" to suffix';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Leave out of buddy rankings';
 
@@ -5022,6 +5034,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get certifications_edit_photo_chooseFromGallery =>
       'Choose from Gallery';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'Choose from Files';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9741,6 +9756,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Choose Photo';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Choose File';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Take Photo';
 
   @override
@@ -10872,6 +10890,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count missing';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Missing dive #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Missing dives #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more gaps',
+      one: '$count more gap',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -29179,6 +29218,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Social handle';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Name suffix';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Dive time before this log';
 
@@ -33972,7 +34014,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_category_gas_title => 'Air Consumption';
 
   @override
-  String get insights_category_geographic_subtitle => 'Countries & regions';
+  String get insights_category_geographic_subtitle =>
+      'Countries, regions & waters';
 
   @override
   String get insights_category_geographic_title => 'Geographic';
@@ -35191,6 +35234,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Dives Per Trip';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'No dives at a site with a body of water';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Failed to load body of water data';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Dives by body of water';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count bodies of water. Top: $topName with $topCount dives';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Bodies of Water';
 
   @override
   String get insights_listContent_selectedSuffix => ', selected';
@@ -61762,6 +61828,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhoto_source_library => 'Choose from Library';
 
   @override
+  String get profilePhoto_source_files => 'Choose from Files';
+
+  @override
   String get profilePhoto_source_file => 'Choose File';
 
   @override
@@ -63970,6 +64039,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Name';
+
+  @override
+  String get query_sites_bodyOfWater => 'Body of water';
 
   @override
   String get query_sites_city => 'City';

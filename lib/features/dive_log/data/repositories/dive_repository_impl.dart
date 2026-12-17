@@ -11533,12 +11533,4 @@ class DiveNumberGap {
 
   /// Number of missing dive numbers in this gap
   int get count => missingEnd - missingStart + 1;
-
-  /// Human-readable description of the gap
-  String get description {
-    if (missingStart == missingEnd) {
-      return 'Missing dive #$missingStart';
-    }
-    return 'Missing dives #$missingStart-$missingEnd';
-  }
 }

@@ -2143,6 +2143,18 @@
   "buddies_field_linkedProfile": "Linked profile",
   "buddies_field_linkedProfileNone": "Not linked",
   "buddies_field_nameHint": "Enter buddy name",
+  "buddies_field_nameSuffix": "Suffix",
+  "buddies_field_nameSuffix_hint": "Tells buddies with the same name apart",
+  "buddies_edit_moveToSuffix": "Move \"{suffix}\" to suffix",
+  "@buddies_edit_moveToSuffix": {
+    "description": "Offer in the buddy editor to move a bracketed hint at the end of the name into the name suffix field.",
+    "placeholders": {
+      "suffix": {
+        "type": "String",
+        "example": "Egypt"
+      }
+    }
+  },
   "buddies_field_excludedFromRankings": "Leave out of buddy rankings",
   "buddies_field_excludedFromRankingsHint": "Dives together still count as buddy dives.",
   "buddies_field_nameRequired": "Name *",
@@ -3062,6 +3074,7 @@
   "certifications_edit_photo_addSemanticLabel": "Add {label} photo. Tap to select",
   "certifications_edit_photo_attachedSemanticLabel": "{label} photo attached. Tap to change",
   "certifications_edit_photo_chooseFromGallery": "Choose from Gallery",
+  "certifications_edit_photo_chooseFromFiles": "Choose from Files",
   "certifications_edit_photo_removeTooltip": "Remove {label} photo",
   "certifications_edit_photo_takePhoto": "Take Photo",
   "certifications_edit_validation_certificationOrTitleRequired": "Choose a certification or enter a title",
@@ -5829,6 +5842,7 @@
   "diveLog_listPage_bottomSheet_scanPaperLog": "Scan Paper Log",
   "ocrImport_scanPage_processing": "Reading page...",
   "ocrImport_scanPage_pickPhoto": "Choose Photo",
+  "ocrImport_scanPage_pickFile": "Choose File",
   "ocrImport_scanPage_takePhoto": "Take Photo",
   "ocrImport_scanPage_nothingRead": "Couldn't read much from this page - fields left blank",
   "ocrImport_scanPage_engineMissing": "Text recognition is not available. Install Tesseract to scan paper logs (for example: sudo apt install tesseract-ocr).",
@@ -6490,6 +6504,9 @@
   "diveLog_numbering_gapsDetected": "Gaps Detected",
   "diveLog_numbering_issuesDetected": "Issues detected",
   "diveLog_numbering_missingCount": "{count} missing",
+  "diveLog_numbering_missingDive": "Missing dive #{number}",
+  "diveLog_numbering_missingDives": "Missing dives #{start}-{end}",
+  "diveLog_numbering_moreGaps": "{count, plural, =1{{count} more gap} other{{count} more gaps}}",
   "diveLog_numbering_renumberAll": "Renumber all dives",
   "diveLog_numbering_renumberAllDesc": "Assign sequential numbers based on dive date/time",
   "diveLog_numbering_renumberDialog_cancel": "Cancel",
@@ -7289,6 +7306,30 @@
     "placeholders": {
       "count": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDive": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDives": {
+    "placeholders": {
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_moreGaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -17855,6 +17896,7 @@
   "settings_conflict_field_cardLastDive": "Last dive (from their card)",
   "settings_conflict_field_cardReceivedAt": "Card received",
   "settings_conflict_field_socialHandle": "Social handle",
+  "settings_conflict_field_nameSuffix": "Name suffix",
   "settings_conflict_field_priorDiveTimeSeconds": "Dive time before this log",
   "settings_conflict_field_problemSolvingMinutes": "Problem-solving time",
   "settings_conflict_field_provider": "Provider",
@@ -20189,7 +20231,7 @@
   "insights_category_equipment_title": "Equipment",
   "insights_category_gas_subtitle": "Gas consumption & gas mixes",
   "insights_category_gas_title": "Air Consumption",
-  "insights_category_geographic_subtitle": "Countries & regions",
+  "insights_category_geographic_subtitle": "Countries, regions & waters",
   "insights_category_geographic_title": "Geographic",
   "insights_category_marineLife_subtitle": "Species sightings",
   "insights_category_marineLife_title": "Species",
@@ -20708,6 +20750,11 @@
   "insights_geographic_trips_subtitle": "Most productive trips",
   "insights_geographic_trips_summary": "{count} trips. Top: {topName} with {topCount} dives",
   "insights_geographic_trips_title": "Dives Per Trip",
+  "insights_geographic_waters_empty": "No dives at a site with a body of water",
+  "insights_geographic_waters_error": "Failed to load body of water data",
+  "insights_geographic_waters_subtitle": "Dives by body of water",
+  "insights_geographic_waters_summary": "{count} bodies of water. Top: {topName} with {topCount} dives",
+  "insights_geographic_waters_title": "Bodies of Water",
   "insights_listContent_selectedSuffix": ", selected",
   "insights_marineLife_appBar_title": "Species",
   "insights_marineLife_bestSites_empty": "No site data",
@@ -21146,6 +21193,19 @@
     }
   },
   "@insights_geographic_trips_summary": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "topName": {
+        "type": "Object"
+      },
+      "topCount": {
+        "type": "Object"
+      }
+    }
+  },
+  "@insights_geographic_waters_summary": {
     "placeholders": {
       "count": {
         "type": "Object"
@@ -37432,6 +37492,7 @@
   "common_camera_unavailable": "The camera could not be opened. Please allow camera access in Settings.",
   "common_photo_pickFailed": "The photo could not be opened. Try another one.",
   "profilePhoto_source_library": "Choose from Library",
+  "profilePhoto_source_files": "Choose from Files",
   "profilePhoto_source_file": "Choose File",
   "profilePhoto_source_contacts": "Choose from Contacts",
   "profilePhoto_action_remove": "Remove Photo",
@@ -38864,6 +38925,8 @@
   "@query_sightings_species": {"description": "Field label in the query builder"},
   "query_siteTypes_name": "Name",
   "@query_siteTypes_name": {"description": "Field label in the query builder"},
+  "query_sites_bodyOfWater": "Body of water",
+  "@query_sites_bodyOfWater": {"description": "Field label in the query builder"},
   "query_sites_city": "City",
   "@query_sites_city": {"description": "Field label in the query builder"},
   "query_sites_coordinates": "Coordinates",

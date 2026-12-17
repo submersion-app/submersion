@@ -1405,6 +1405,8 @@ class UddfEntityImporter {
         id: newId,
         diverId: diverId,
         name: name,
+        // From the backup's private block (issue #5795); never the name.
+        nameSuffix: buddyData['nameSuffix'] as String?,
         email: buddyData['email'] as String?,
         phone: buddyData['phone'] as String?,
         // The repository reads the country code from the text.

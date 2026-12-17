@@ -6366,7 +6366,7 @@ class SyncDataSerializer {
         );
   }
 
-  /// Applies one incoming `buddy_tags` row (v447, issue #5814), the buddy
+  /// Applies one incoming `buddy_tags` row (v448, issue #5814), the buddy
   /// twin of [_applyDiveCenterTagRecord].
   Future<void> _applyBuddyTagRecord(BuddyTagRow record) async {
     if (!await _reconcileScopedTagLink(buddyTagScopeTable, (
@@ -6384,7 +6384,7 @@ class SyncDataSerializer {
         );
   }
 
-  /// Applies one incoming `buddy_group_members` row (v447, issue #5814).
+  /// Applies one incoming `buddy_group_members` row (v448, issue #5814).
   /// Two devices that each add the same buddy to a group hold the pair under
   /// different ids; every device keeps the lowest, as [_reconcileJunctionIds]
   /// does for the other junctions, so they agree and a later removal reaches
@@ -12210,7 +12210,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// Buddy groups (v447, issue #5814), top-level rows on their own clock.
+  /// Buddy groups (v448, issue #5814), top-level rows on their own clock.
   Future<List<Map<String, dynamic>>> _exportBuddyGroups(
     String? hlcSince,
   ) async {
@@ -12231,7 +12231,7 @@ class SyncDataSerializer {
           .get()
           .then((ids) => ids.toSet());
 
-  /// A group's members (v447, issue #5814) ride their group, as
+  /// A group's members (v448, issue #5814) ride their group, as
   /// [_exportDiveCenterPrices] do their centre; a member added on its own
   /// reaches peers through the pending-children path.
   Future<List<Map<String, dynamic>>> _exportBuddyGroupMembers(
@@ -12261,7 +12261,7 @@ class SyncDataSerializer {
           .get()
           .then((ids) => ids.toSet());
 
-  /// A buddy's tag links (v447, issue #5814), gated on the buddy's clock
+  /// A buddy's tag links (v448, issue #5814), gated on the buddy's clock
   /// like [_exportDiveCenterTags].
   Future<List<Map<String, dynamic>>> _exportBuddyTags(String? hlcSince) async {
     if (hlcSince != null) {

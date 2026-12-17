@@ -346,4 +346,30 @@ void main() {
 
     expect(changed!.single.roleIds, [DiveRole.buddyId]);
   });
+
+  testWidgets('a selected buddy\'s chip shows its name suffix (issue #5795)', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final egypt = BuddyWithRole(
+      buddy: _alice.copyWith(nameSuffix: 'Egypt'),
+      roles: [DiveRole.builtInBuddy()],
+    );
+    await tester.pumpWidget(
+      _buildPicker(
+        selectedBuddies: [egypt],
+        onChanged: (_) {},
+        diverIdNotifier: diverIdNotifier,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final chipName = find.descendant(
+      of: find.byType(InputChip),
+      matching: find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText() == 'Alice (Egypt)',
+      ),
+    );
+    expect(chipName, findsOneWidget);
+  });
 }

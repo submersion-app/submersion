@@ -108,7 +108,7 @@ const diveCenterTagScopeTable = TagScopeTable(
   sweepsOrphanLinks: true,
 );
 
-/// Buddy tags (v447, issue #5814). The links are clockless children of the
+/// Buddy tags (v448, issue #5814). The links are clockless children of the
 /// buddy row (#1769), like centre links, and links to a tag that no longer
 /// exists are swept by the repair.
 const buddyTagScopeTable = TagScopeTable(

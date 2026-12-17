@@ -13,6 +13,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'country_code': 'The ISO 3166-1 alpha-2 code read from country, kept in step with it the way a dive site\'s is',
     'excluded_from_rankings': 'Keeps this buddy out of the buddy rankings, such as a placeholder for someone whose name the diver forgot',
     'linked_diver_id': 'The local diver profile this buddy IS',
+    'name_suffix': 'An optional label shown after the name to tell buddies with the same name apart',
     'photo': 'Profile photo: a 512x512 square JPEG produced by `lib/core/services/images/profile_photo_codec.dart`',
     'photo_path': 'Deprecated, superseded by photo',
   },

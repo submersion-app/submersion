@@ -17,9 +17,11 @@ final buddyQueryEntity = QueryEntity(
   subject: QuerySubject.buddies,
   table: 'buddies',
   diverScopeColumn: 'diver_id',
-  // The buddy search route's columns (name, email, phone, country).
+  // The buddy search route's columns (name, name suffix, email, phone,
+  // country).
   textSearchSql: const [
     "search_fold({r}.name) LIKE ? ESCAPE '\\'",
+    "search_fold({r}.name_suffix) LIKE ? ESCAPE '\\'",
     "search_fold({r}.email) LIKE ? ESCAPE '\\'",
     "search_fold({r}.phone) LIKE ? ESCAPE '\\'",
     "search_fold({r}.country) LIKE ? ESCAPE '\\'",

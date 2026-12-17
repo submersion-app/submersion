@@ -1,4 +1,4 @@
-// Buddy groups, their members, and buddy tags (v447, issue #5814).
+// Buddy groups, their members, and buddy tags (v448, issue #5814).
 //
 // Declared here rather than in database.dart so drift_dev resolves a small
 // library per column during code generation (issue #2502).
@@ -10,7 +10,7 @@ import 'package:submersion/core/database/tables/diver_tables.dart';
 import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 
-/// A named circle of buddies (v447, issue #5814): a dive shop's staff, a
+/// A named circle of buddies (v448, issue #5814): a dive shop's staff, a
 /// club, a trip crew. Always owned by one profile, so the grouping stays
 /// private even around a buddy or centre every profile can see. A group may
 /// link one dive centre, which makes it that shop's people; deleting the
@@ -36,7 +36,7 @@ class BuddyGroups extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// One buddy in one group (v447, issue #5814). A clockless child of the
+/// One buddy in one group (v448, issue #5814). A clockless child of the
 /// group (#1769): adding a member never re-stamps the group. Surrogate uuid
 /// primary key, so a re-added pair never collides with its predecessor's
 /// tombstone (#347); the (group_id, buddy_id) unique index lives in
@@ -58,7 +58,7 @@ class BuddyGroupMembers extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Junction table for a buddy's tags (v447, issue #5814), the twin of
+/// Junction table for a buddy's tags (v448, issue #5814), the twin of
 /// `DiveCenterTags`. A clockless child of the buddy.
 @DataClassName('BuddyTagRow')
 class BuddyTags extends Table {

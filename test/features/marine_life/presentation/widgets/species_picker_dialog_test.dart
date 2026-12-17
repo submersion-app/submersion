@@ -102,6 +102,57 @@ void main() {
       expect(top('Walhai'), lessThan(top('Weißer Hai')));
     });
 
+    // #5811: in French the title and the footer's selection count are both
+    // too long for a phone; each must shrink to fit rather than overflow.
+    // 400 wide rather than 360: the test font draws every glyph a full em
+    // wide, so at 360 the Cancel and Done buttons alone outgrow the footer,
+    // which they do not in a real font.
+    testWidgets('a long title and count fit a phone-width dialog', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        _buildDialog(
+          locale: const Locale('fr'),
+          overrides: [
+            allSpeciesProvider.overrideWith((ref) async => _testSpecies),
+            speciesSearchProvider.overrideWith((ref, q) async => []),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Sélectionner des espèces'), findsOneWidget);
+    });
+
+    // #5811: a title that fits keeps its full size on a wide dialog; only a
+    // title too long for the room beside the close button shrinks.
+    testWidgets('a title that fits is not shrunk on a wide dialog', (
+      tester,
+    ) async {
+      _useLargeScreen(tester);
+      await tester.pumpWidget(
+        _buildDialog(
+          locale: const Locale('en'),
+          overrides: [
+            allSpeciesProvider.overrideWith((ref) async => _testSpecies),
+            speciesSearchProvider.overrideWith((ref, q) async => []),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final title = find.text('Select Species');
+      final box = find.ancestor(of: title, matching: find.byType(FittedBox));
+      expect(tester.getSize(box).width, tester.getSize(title).width);
+    });
+
     testWidgets('shows species list grouped by category', (tester) async {
       _useLargeScreen(tester);
       await tester.pumpWidget(

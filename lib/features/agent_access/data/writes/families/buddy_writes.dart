@@ -27,6 +27,8 @@ class BuddyWrites extends WritableEntry {
   @override
   final Map<String, FieldCodec> fields = const {
     'name': FieldCodec.text(maxLength: 200),
+    // Tells same-named buddies apart; never part of the name (#5795).
+    'name_suffix': FieldCodec.text(maxLength: 60, nullable: true, trim: true),
     'email': FieldCodec.text(maxLength: 320, nullable: true),
     'phone': FieldCodec.text(maxLength: 60, nullable: true),
     // The code is the repository's to derive from the text (issue #4457).
@@ -130,6 +132,7 @@ class BuddyWrites extends WritableEntry {
         id: '',
         diverId: diverId,
         name: values['name']! as String,
+        nameSuffix: values['name_suffix'] as String?,
         email: values['email'] as String?,
         phone: values['phone'] as String?,
         country: values['country'] as String?,
@@ -163,6 +166,11 @@ class BuddyWrites extends WritableEntry {
       id,
       BuddiesCompanion(
         name: field('name'),
+        nameSuffix: v.containsKey('name_suffix')
+            ? Value(
+                domain.Buddy.normalizeNameSuffix(v['name_suffix'] as String?),
+              )
+            : const Value.absent(),
         email: field('email'),
         phone: field('phone'),
         country: field('country'),

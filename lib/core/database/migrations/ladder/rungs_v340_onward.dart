@@ -754,11 +754,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 446) await _assertPlanOverheadColumn();
     if (from < 446) await reportProgress();
 
-    // v447 (issue #5814): buddy groups, their members, buddy tags,
+    // v447 (issue #5795): buddies.name_suffix, an optional label shown after
+    // a buddy's name. Additive and nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 447) await _assertBuddyNameSuffixColumn();
+    if (from < 447) await reportProgress();
+
+    // v448 (issue #5814): buddy groups, their members, buddy tags,
     // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
     // tables and nullable or defaulted columns, re-asserted in beforeOpen.
-    // The floor does not move.
-    if (from < 447) await _assertBuddyGroupSchema();
-    if (from < 447) await reportProgress();
+    // The floor does not move. Numbered 448: main holds 447 (#5795).
+    if (from < 448) await _assertBuddyGroupSchema();
+    if (from < 448) await reportProgress();
   }
 }

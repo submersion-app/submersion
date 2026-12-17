@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
@@ -264,7 +265,7 @@ class _BuddyChip extends StatelessWidget {
       label: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        children: [Text(buddyWithRole.buddy.name), _RoleLine(roleLabel)],
+        children: [BuddyName.of(buddyWithRole.buddy), _RoleLine(roleLabel)],
       ),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       onDeleted: onRemove,
@@ -275,7 +276,9 @@ class _BuddyChip extends StatelessWidget {
   void _showRoleSelector(BuildContext context) async {
     final selection = await showDiveRoleSelector(
       context,
-      title: context.l10n.buddies_picker_selectRole(buddyWithRole.buddy.name),
+      title: context.l10n.buddies_picker_selectRole(
+        buddyWithRole.buddy.labelWithSuffix,
+      ),
       roles: roles,
       selectedRoleIds: buddyWithRole.roleIds,
       hiddenRoleIds: hiddenRoleIds,
@@ -736,7 +739,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                     context,
                   ).colorScheme.onSurfaceVariant,
                 ),
-          title: Text(buddy.name),
+          title: BuddyName.of(buddy, maxLines: null),
           isThreeLine: certLine != null && isSelected,
           // The role chip sits under the name rather than in trailing: a
           // ListTile measures trailing before the title, so a text-bearing
@@ -881,7 +884,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
     final roles = ref.read(allDiveRolesProvider).value ?? const <DiveRole>[];
     final selection = await showDiveRoleSelector(
       context,
-      title: context.l10n.buddies_picker_selectRole(buddy.name),
+      title: context.l10n.buddies_picker_selectRole(buddy.labelWithSuffix),
       roles: roles,
       hiddenRoleIds: ref.read(
         hiddenBuiltInIdsProvider(BuiltInCatalog.diveRoles),

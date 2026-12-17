@@ -43,7 +43,7 @@
 - Modify: `lib/core/database/tag_scope_tables.dart` (`buddyTagScopeTable`, appended to `tagScopeTables`)
 - Modify: `lib/core/database/tag_uniqueness.dart` (`idx_buddy_tags_buddy_tag_unique`, added to the asserted list beside `dive_center_tags`)
 - Modify: `lib/core/database/migrations/ladder/rungs_v340_onward.dart`, `lib/core/database/migrations/before_open_table_backstops.dart`, `lib/core/database/migrations/app_database_migrations.dart`, `lib/core/database/database.dart`
-- Test: `test/core/database/migration_v447_buddy_groups_test.dart`
+- Test: `test/core/database/migration_v448_buddy_groups_test.dart`
 
 **Interfaces:**
 - Produces: Drift data classes `BuddyGroup`, `BuddyGroupMember`, `BuddyTag`; `$BuddyGroupsTable` etc.; `buddyTagScopeTable`; `DiverSetting.buddyListGroupBy`; `Tag.appliesToBuddies`.
@@ -55,7 +55,7 @@ Columns, exactly:
 - `buddyTagScopeTable = TagScopeTable(scopeColumn: 'applies_to_buddies', junctionTable: 'buddy_tags', parentColumn: 'buddy_id', syncEntity: 'buddyTags', sweepsOrphanLinks: true)`.
 
 - [ ] **Step 1: Write the failing migration test** in the style of `test/core/database/migration_v414_dive_center_prices_test.dart`: a v446 database migrates to 447; asserts the three tables exist with the columns above, `tags.applies_to_buddies` defaults 0 for an existing tag, `diver_settings.buddy_list_group_by` is null for an existing row, inserting a second `(group_id, buddy_id)` pair throws, and deleting a buddy deletes its member and tag rows.
-- [ ] **Step 2: Run** `flutter test test/core/database/migration_v447_buddy_groups_test.dart`. Expected: FAIL (no table).
+- [ ] **Step 2: Run** `flutter test test/core/database/migration_v448_buddy_groups_test.dart`. Expected: FAIL (no table).
 - [ ] **Step 3: Implement** the tables, the rung (`if (from < 447) await _createBuddyGroupTables();` plus `reportProgress`), the beforeOpen backstop re-asserting the tables and both indexes, the version bump to 447 with a comment naming issue #5814, and the tag/list-arrangement column additions. Run `dart run build_runner build --delete-conflicting-outputs` in the background under `timeout 1500`.
 - [ ] **Step 4: Run** the migration test and `test/core/database/` files the change log or backstop guards point at only if analyze or the test names them. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(buddies): schema v447 for buddy groups and buddy tags`.

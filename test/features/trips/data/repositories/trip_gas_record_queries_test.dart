@@ -74,6 +74,7 @@ void main() {
     double? volume,
     String? computerId,
     String? sourceId,
+    String? sharedComputerIds,
   }) => db
       .into(db.diveTanks)
       .insert(
@@ -83,6 +84,7 @@ void main() {
           volume: Value(volume),
           computerId: Value(computerId),
           sourceId: Value(sourceId),
+          sharedComputerIds: Value(sharedComputerIds),
           startPressure: const Value(200),
           endPressure: const Value(60),
           o2Percent: const Value(32),
@@ -174,6 +176,18 @@ void main() {
     expect(gaps.map((g) => (g.tankId, g.computerId)), [
       ('t1', null),
       ('t2', 'perdix'),
+    ]);
+  });
+
+  test('a gap carries the computers that share its cylinder (#5804)', () async {
+    await dive('d1', 9, diver: 'a');
+    await tankOn('t1', 'd1', sharedComputerIds: '["petrel"]');
+    await tankOn('t2', 'd1', order: 1);
+    final gaps = await repository.getUnlinkedTanksForTrip(tripId);
+    expect(gaps.map((g) => g.tankId), ['t1', 't2']);
+    expect(gaps.map((g) => g.sharedComputerIds), [
+      ['petrel'],
+      null,
     ]);
   });
 

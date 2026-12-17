@@ -252,7 +252,8 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
     'sac_bottom_l_min': own(plan.sacBottom, config.sacBottom),
     'sac_deco_l_min': own(plan.sacDeco, config.sacDeco),
     // The problem-solving allowance: problem_solving_minutes at the deepest
-    // point on bottom SAC x sac_factor, reported as tank_usage's
+    // point on the stressed SAC, x sac_factor on an open-circuit plan only
+    // (#5628), reported as tank_usage's
     // problem_solving_litres and not included in litres_used (#4475).
     'sac_factor': own(plan.sacFactor, config.buddyFactor),
     'problem_solving_minutes': own(

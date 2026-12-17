@@ -3711,6 +3711,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get buddies_field_nameHint => 'הזן שם חבר צוללים';
 
   @override
+  String get buddies_field_nameSuffix => 'תוספת';
+
+  @override
+  String get buddies_field_nameSuffix_hint => 'מבדיל בין שותפים עם אותו שם';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'העברת \"$suffix\" לתוספת';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'לא לכלול בדירוג השותפים';
 
   @override
@@ -4987,6 +4998,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_chooseFromGallery => 'בחר מהגלריה';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'בחר מהקבצים';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9678,6 +9692,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'בחירת תמונה';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'בחירת קובץ';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'צילום תמונה';
 
   @override
@@ -10801,6 +10818,27 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count חסרים';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'צלילה חסרה #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'צלילות חסרות #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עוד $count פערים',
+      one: 'עוד פער אחד',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -28937,6 +28975,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'שם משתמש ברשתות חברתיות';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'תוספת לשם';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'זמן צלילה לפני היומן הזה';
 
@@ -33678,7 +33719,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_category_gas_title => 'צריכת אוויר';
 
   @override
-  String get insights_category_geographic_subtitle => 'מדינות ואזורים';
+  String get insights_category_geographic_subtitle =>
+      'מדינות, אזורים וגופי מים';
 
   @override
   String get insights_category_geographic_title => 'גיאוגרפיה';
@@ -34890,6 +34932,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'צלילות לפי טיול';
+
+  @override
+  String get insights_geographic_waters_empty => 'אין צלילות באתר עם גוף מים';
+
+  @override
+  String get insights_geographic_waters_error => 'טעינת נתוני גופי המים נכשלה';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'צלילות לפי גוף מים';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count גופי מים. המוביל: $topName עם $topCount צלילות';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'גופי מים';
 
   @override
   String get insights_listContent_selectedSuffix => ', נבחר';
@@ -61403,6 +61466,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get profilePhoto_source_library => 'בחירה מהספרייה';
 
   @override
+  String get profilePhoto_source_files => 'בחירה מהקבצים';
+
+  @override
   String get profilePhoto_source_file => 'בחירת קובץ';
 
   @override
@@ -63606,6 +63672,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'שם';
+
+  @override
+  String get query_sites_bodyOfWater => 'גוף מים';
 
   @override
   String get query_sites_city => 'עיר';

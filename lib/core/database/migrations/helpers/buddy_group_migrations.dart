@@ -1,9 +1,9 @@
 part of '../app_database_migrations.dart';
 
 /// Buddy groups, their members, buddy tags and the Buddies list's saved
-/// grouping (v447, issue #5814).
+/// grouping (v448, issue #5814).
 extension BuddyGroupMigrations on AppDatabase {
-  /// Idempotent DDL for everything v447 adds, safe from both the v447 rung
+  /// Idempotent DDL for everything v448 adds, safe from both the v448 rung
   /// and the beforeOpen backstop. Each piece is skipped on a partial
   /// migration-test fixture that lacks its parent table, so a fixture
   /// written for an older rung gains no table whose foreign keys point

@@ -21,10 +21,13 @@ import '../../../../helpers/test_app.dart';
 /// Refuses every link as taken by Sam, as the repository does for a
 /// profile another buddy of the list holds.
 class _TakenLinks implements BuddyProfileLinkRepository {
-  _TakenLinks({this.fail = false, this.allowAfter});
+  _TakenLinks({this.fail = false, this.allowAfter, this.holderSuffix});
 
   /// Fails the check outright instead of refusing.
   final bool fail;
+
+  /// The name suffix of the buddy holding the link (issue #5795).
+  final String? holderSuffix;
 
   /// Allows the link once this completes, instead of refusing.
   final Completer<void>? allowAfter;
@@ -44,6 +47,7 @@ class _TakenLinks implements BuddyProfileLinkRepository {
       existingBuddy: Buddy(
         id: 'b2',
         name: 'Sam',
+        nameSuffix: holderSuffix,
         createdAt: DateTime(2020),
         updatedAt: DateTime(2020),
       ),
@@ -70,11 +74,16 @@ void main() {
     bool fail = false,
     Completer<void>? allowAfter,
     List<String> countries = const [],
+    String? holderSuffix,
   }) async {
     tester.view.physicalSize = const Size(600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final links = _TakenLinks(fail: fail, allowAfter: allowAfter);
+    final links = _TakenLinks(
+      fail: fail,
+      allowAfter: allowAfter,
+      holderSuffix: holderSuffix,
+    );
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
@@ -125,6 +134,22 @@ void main() {
     );
     expect(session.working.linkedDiverId, isNull);
     expect(session.isDirty, isFalse);
+  });
+
+  testWidgets('the refusal names the holder with its name suffix (#5795)', (
+    tester,
+  ) async {
+    final session = EditSession(alex());
+    addTearDown(session.dispose);
+    await pump(tester, session, holderSuffix: 'Dahab');
+
+    await tester.tap(find.text(l.buddies_linkedProfile_link));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(l.buddies_linkedProfile_refusedTaken('Sam (Dahab)')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a check that answers after a later pick changes nothing', (

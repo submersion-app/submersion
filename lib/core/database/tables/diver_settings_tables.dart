@@ -420,7 +420,7 @@ class DiverSettings extends Table {
   TextColumn get siteListGroupBy => text().nullable()();
   TextColumn get certificationListGroupBy => text().nullable()();
 
-  /// v447: the Buddies list's grouping (none, group, tag; issue #5814).
+  /// v448: the Buddies list's grouping (none, group, tag; issue #5814).
   /// Null reads as none.
   TextColumn get buddyListGroupBy => text().nullable()();
 

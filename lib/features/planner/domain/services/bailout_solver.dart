@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/ascent/ascent_travel_spans.dart';
 import 'package:submersion/core/deco/deco_model.dart';
+import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/o2_toxicity_calculator.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
 import 'package:submersion/features/planner/domain/services/bailout_reserve.dart';
+import 'package:submersion/features/planner/domain/services/bailout_rmv_phases.dart';
 import 'package:submersion/features/planner/domain/services/bailout_chart_support.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
@@ -34,8 +36,20 @@ import 'package:submersion/features/planner/domain/services/tank_usage_order.dar
 class BailoutPoint {
   final int runtimeSeconds;
   final double depthMeters;
+
+  /// Time to surface from the loop failure: the problem-solving hold
+  /// ([holdSeconds]) plus [schedule]'s own ascent.
   final int ttsSeconds;
   final double litersRequired;
+
+  /// The problem-solving time held at [depthMeters] on the first eligible
+  /// bailout gas before the ascent starts (issue #5628). [schedule] starts
+  /// after it.
+  final int holdSeconds;
+
+  /// The breathing rates [litersRequired] was charged at, over time since
+  /// the loop failed. Null only on a point built outside the solver.
+  final BailoutRmvPhases? rmvPhases;
 
   /// The full OC schedule this point was sized from -- retained so the
   /// worst-case point can show its stops and gas switches, not just the
@@ -48,8 +62,17 @@ class BailoutPoint {
     required this.ttsSeconds,
     required this.litersRequired,
     required this.schedule,
+    this.holdSeconds = 0,
+    this.rmvPhases,
   });
+
+  /// Runtime the ascent itself starts at: after the problem-solving hold.
+  int get ascentStartRuntimeSeconds => runtimeSeconds + holdSeconds;
 }
+
+/// Open-circuit breathing of [gas], as the bailout ascent breathes it.
+BreathingConfig bailoutBreathing(AscentGas gas) =>
+    OpenCircuit(fO2: gas.fO2, fHe: gas.fHe);
 
 /// Where a plan's carried bailout gases stop reaching it (issue #3961): the
 /// deepest instant the loop could die at, past the MOD of every one of them.
@@ -246,7 +269,9 @@ bool _isBailoutCylinder(domain.DivePlan plan, DiveTank tank) =>
 
 /// Answers "what if the loop dies HERE": walks the CCR plan's bottom phase,
 /// and at bounded sample intervals computes the full open-circuit bailout
-/// (schedule on the bailout gases, stressed SAC) from that instant. The
+/// from that instant: the problem-solving hold at the failure depth, then
+/// the schedule on the bailout gases, charged in [BailoutRmvPhases]
+/// (hypercapnia, stressed, deco; issue #5628). The
 /// worst case, the instant the cylinders fall shortest once gas an authored
 /// off-loop segment already spent counts, sizes the bailout cylinders.
 class BailoutSolver {
@@ -358,6 +383,17 @@ class BailoutSolver {
       stressedAmv,
     );
     final hypercapniaSeconds = config.hypercapniaSecondsFor(plan) ?? 0;
+    // The end of the first deco stop is set per failure point below: it
+    // depends on that point's own schedule (issue #5628).
+    final basePhases = BailoutRmvPhases(
+      hypercapniaAmv: hypercapniaAmv,
+      hypercapniaSeconds: hypercapniaSeconds,
+      stressedAmv: stressedAmv,
+      decoAmv: config.sacDeco,
+    );
+    // Problem-solving time at the failure depth before the ascent starts
+    // (issue #5628): breathed on the first eligible bailout gas.
+    final holdSeconds = math.max(0, config.problemSolvingMinutes) * 60;
 
     // Built and charged as PlanEngine.compute does. The walk charges each
     // sample chunk at its own mean depth, a leg at a time there, so the two
@@ -477,27 +513,45 @@ class BailoutSolver {
         }
 
         if (chunkEndDepth > 0) {
+          final ascentState = holdSeconds > 0
+              ? model.applySegment(
+                  state,
+                  DecoSegment(
+                    startDepth: chunkEndDepth,
+                    endDepth: chunkEndDepth,
+                    durationSeconds: holdSeconds,
+                  ),
+                  bailoutBreathing(bailoutPlan.gasForDepth(chunkEndDepth)),
+                )
+              : state;
           final schedule = model.schedule(
-            state,
+            ascentState,
             currentDepth: chunkEndDepth,
             gases: bailoutPlan,
-            runtimeSeconds: elapsed,
+            runtimeSeconds: elapsed + holdSeconds,
+          );
+          final phases = basePhases.withFirstDecoStopEnd(
+            schedule.stops,
+            fromDepth: chunkEndDepth,
+            holdSeconds: holdSeconds,
+            policy: policy,
           );
           points.add(
             BailoutPoint(
               runtimeSeconds: elapsed,
               depthMeters: chunkEndDepth,
-              ttsSeconds: schedule.ttsSeconds,
-              litersRequired: _ascentLiters(
+              ttsSeconds: holdSeconds + schedule.ttsSeconds,
+              litersRequired: bailoutAscentLiters(
                 schedule,
                 fromDepth: chunkEndDepth,
-                hypercapniaAmv: hypercapniaAmv,
-                stressedAmv: stressedAmv,
-                hypercapniaSeconds: hypercapniaSeconds,
+                holdSeconds: holdSeconds,
+                phases: phases,
                 policy: policy,
                 environment: environment,
               ),
               schedule: schedule,
+              holdSeconds: holdSeconds,
+              rmvPhases: phases,
             ),
           );
           states.add(state);
@@ -533,9 +587,7 @@ class BailoutSolver {
       bailoutPlan: bailoutPlan,
       policy: policy,
       environment: environment,
-      hypercapniaAmv: hypercapniaAmv,
-      stressedAmv: stressedAmv,
-      hypercapniaSeconds: hypercapniaSeconds,
+      phases: worst.rmvPhases ?? basePhases,
     );
     // The schedule charges a mix to the first cylinder carrying it; every
     // cylinder of that mix shares it, so a second one never reads full
@@ -792,9 +844,7 @@ class BailoutSolver {
     required AscentGasPlan bailoutPlan,
     required SchedulePolicy policy,
     required DiveEnvironment environment,
-    required double hypercapniaAmv,
-    required double stressedAmv,
-    required int hypercapniaSeconds,
+    required BailoutRmvPhases phases,
   }) {
     final rows = <PlanScheduleRow>[];
     final litersByTank = <String, double>{};
@@ -806,9 +856,9 @@ class BailoutSolver {
     String? tankForGas(double fO2, double fHe) =>
         sameMixTanks(bailoutTanks, fO2: fO2, fHe: fHe).firstOrNull?.id;
 
-    // Same per-leg liters formula as _ascentLiters (a travel leg's linear
-    // depth range, the stop's own depth across a stop, split at the
-    // hypercapnia-phase boundary, issue #3743), just split by which tank
+    // Same per-leg liters formula as bailoutAscentLiters (a travel leg's linear
+    // depth range, the stop's own depth across a stop, split wherever the
+    // breathing rate changes, issues #3743 and #5628), just split by which tank
     // supplied it instead of summed into one total, so this adds up to the
     // worst-case total shown next to it, to within the whole-second rounding
     // of a leg split at a gas switch.
@@ -827,9 +877,7 @@ class BailoutSolver {
             durationSeconds: seconds,
             fromDepth: fromDepth,
             toDepth: toDepth,
-            hypercapniaAmv: hypercapniaAmv,
-            stressedAmv: stressedAmv,
-            hypercapniaSeconds: hypercapniaSeconds,
+            phases: phases,
             environment: environment,
           );
     }
@@ -898,7 +946,7 @@ class BailoutSolver {
     // legs (#3225): a carried gas whose MOD falls strictly between a leg's
     // ends would otherwise never appear, its whole usable window sitting
     // inside a leg charged entirely to the gas valid at the deepest point.
-    // Each stretch is charged at its own average depth, same as _ascentLiters:
+    // Each stretch is charged at its own average depth, same as bailoutAscentLiters:
     // charging it at a stop's shallower depth alone undercounted every
     // between-stops leg, so the per-tank total fell short of the worst case's
     // own litersRequired on every plan with more than one stop. A leg into a
@@ -947,6 +995,27 @@ class BailoutSolver {
     // this (_legRowsUpTo) rather than restarting at 0, so RT reads
     // continuously across the whole table.
     var end = point.runtimeSeconds;
+    // The problem-solving hold at the failure depth, before the ascent
+    // (issue #5628): a level line on the gas it is breathed on.
+    if (point.holdSeconds > 0) {
+      final holdGas = bailoutPlan.gasForDepth(depth);
+      end += point.holdSeconds;
+      add(
+        kind: PlanScheduleRowKind.level,
+        depth: depth,
+        duration: point.holdSeconds,
+        runtime: end,
+        fO2: holdGas.fO2,
+        fHe: holdGas.fHe,
+      );
+      charge(
+        tankForGas(holdGas.fO2, holdGas.fHe),
+        0,
+        point.holdSeconds.toDouble(),
+        depth,
+        depth,
+      );
+    }
     var phase = AscentPhase.toFirstStop;
     final stops = point.schedule.stops;
     for (var i = 0; i < stops.length; i++) {
@@ -1021,129 +1090,4 @@ class BailoutSolver {
     }
     return (rows: rows, litersByTank: litersByTank);
   }
-
-  /// Stressed-SAC surface liters for an OC ascent: the travel legs at the
-  /// rates [policy] defines, the stops themselves, and the final surfacing
-  /// leg. Measuring the legs through the policy is what keeps the gas
-  /// estimate honest about the slow final stretch, which is where a bailout
-  /// spends a surprising share of its volume.
-  ///
-  /// [hypercapniaAmv]/[hypercapniaSeconds] (issue #3743) charge the elevated
-  /// hypercapnia-phase rate for the first [hypercapniaSeconds] of the
-  /// ascent, [stressedAmv] for the remainder; [hypercapniaSeconds] is 0 when
-  /// the phase is off for this plan, which charges every leg at
-  /// [stressedAmv] alone, same as before this feature existed.
-  double _ascentLiters(
-    DecoSchedule schedule, {
-    required double fromDepth,
-    required double hypercapniaAmv,
-    required double stressedAmv,
-    required int hypercapniaSeconds,
-    required SchedulePolicy policy,
-    required DiveEnvironment environment,
-  }) {
-    var liters = 0.0;
-    var depth = fromDepth;
-    var phase = AscentPhase.toFirstStop;
-    var elapsed = 0.0;
-    for (final stop in schedule.stops) {
-      final legSeconds = policy.ascentSeconds(
-        fromDepth: depth,
-        toDepth: stop.depthMeters,
-        phase: phase,
-      );
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: legSeconds.toDouble(),
-        fromDepth: depth,
-        toDepth: stop.depthMeters,
-        hypercapniaAmv: hypercapniaAmv,
-        stressedAmv: stressedAmv,
-        hypercapniaSeconds: hypercapniaSeconds,
-        environment: environment,
-      );
-      elapsed += legSeconds;
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: stop.durationSeconds.toDouble(),
-        fromDepth: stop.depthMeters,
-        toDepth: stop.depthMeters,
-        hypercapniaAmv: hypercapniaAmv,
-        stressedAmv: stressedAmv,
-        hypercapniaSeconds: hypercapniaSeconds,
-        environment: environment,
-      );
-      elapsed += stop.durationSeconds;
-      depth = stop.depthMeters;
-      phase = phase.afterStop(gasSwitchOnly: stop.isGasSwitchOnly);
-    }
-    if (depth > 0) {
-      final legSeconds = policy.ascentSeconds(
-        fromDepth: depth,
-        toDepth: 0,
-        phase: AscentPhase.surfacingAfter(phase),
-      );
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: legSeconds.toDouble(),
-        fromDepth: depth,
-        toDepth: 0,
-        hypercapniaAmv: hypercapniaAmv,
-        stressedAmv: stressedAmv,
-        hypercapniaSeconds: hypercapniaSeconds,
-        environment: environment,
-      );
-    }
-    return liters;
-  }
-}
-
-/// Surface liters for a span of [durationSeconds] starting
-/// [startSecondsSinceBailout] after the bailout instant, split at the
-/// hypercapnia-phase boundary (issue #3743): the portion before
-/// [hypercapniaSeconds] charged at [hypercapniaAmv], the remainder at
-/// [stressedAmv]. A span entirely on one side of the boundary is charged at
-/// the span's mean depth, same as before this feature existed; that is
-/// every span when [hypercapniaSeconds] is 0, i.e. the phase is off for
-/// this plan.
-///
-/// The span runs linearly from [fromDepth] to [toDepth] (equal for a
-/// stop), so each portion is charged at its OWN mean depth: on a travel
-/// leg the hypercapnia portion is always the deeper start, and charging
-/// it at the whole leg's midpoint would undercount the bailout gas.
-double bailoutSpanLiters({
-  required double startSecondsSinceBailout,
-  required double durationSeconds,
-  required double fromDepth,
-  required double toDepth,
-  required double hypercapniaAmv,
-  required double stressedAmv,
-  required int hypercapniaSeconds,
-  required DiveEnvironment environment,
-}) {
-  if (durationSeconds <= 0) return 0.0;
-  final endSeconds = startSecondsSinceBailout + durationSeconds;
-  final hypercapniaPortion = hypercapniaSeconds <= startSecondsSinceBailout
-      ? 0.0
-      : math.min(endSeconds, hypercapniaSeconds.toDouble()) -
-            startSecondsSinceBailout;
-  final stressedPortion = durationSeconds - hypercapniaPortion;
-  // Depth after [seconds] into the span.
-  double depthAt(double seconds) =>
-      fromDepth + (toDepth - fromDepth) * (seconds / durationSeconds);
-  final hypercapniaLiters = hypercapniaPortion <= 0
-      ? 0.0
-      : hypercapniaAmv *
-            (hypercapniaPortion / 60.0) *
-            environment.pressureAtDepth(
-              (fromDepth + depthAt(hypercapniaPortion)) / 2.0,
-            );
-  final stressedLiters = stressedPortion <= 0
-      ? 0.0
-      : stressedAmv *
-            (stressedPortion / 60.0) *
-            environment.pressureAtDepth(
-              (depthAt(hypercapniaPortion) + toDepth) / 2.0,
-            );
-  return hypercapniaLiters + stressedLiters;
 }

@@ -198,7 +198,9 @@ class BuddyFieldAdapter extends EntityFieldAdapter<BuddyWithCount, BuddyField> {
   @override
   dynamic extractValue(BuddyField field, BuddyWithCount entity) {
     return switch (field) {
-      BuddyField.buddyName => entity.buddy.name,
+      // The name with its suffix (issue #5795): the table's Name column
+      // and a card's title slot tell same-named buddies apart.
+      BuddyField.buddyName => entity.buddy.labelWithSuffix,
       BuddyField.email => entity.buddy.email,
       BuddyField.phone => entity.buddy.phone,
       BuddyField.country => entity.buddy.country,

@@ -38,7 +38,7 @@ class BuddyConversionRepository {
     final rows = await _db
         .customSelect(
           '''
-      SELECT b.id, b.name, b.diver_id, b.created_at,
+      SELECT b.id, b.name, b.name_suffix, b.diver_id, b.created_at,
         (SELECT COUNT(DISTINCT db.dive_id) FROM dive_buddies db
           WHERE db.buddy_id = b.id) AS dive_count
       FROM buddies b
@@ -53,6 +53,7 @@ class BuddyConversionRepository {
         MatchCandidate(
           id: row.read<String>('id'),
           name: row.read<String>('name'),
+          nameSuffix: row.readNullable<String>('name_suffix'),
           diverId: row.readNullable<String>('diver_id'),
           diveCount: row.read<int>('dive_count'),
           createdAt: DateTime.fromMillisecondsSinceEpoch(

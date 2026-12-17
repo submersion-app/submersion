@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// v447 adds buddy groups, their members, buddy tags and the Buddies list's
+/// v448 adds buddy groups, their members, buddy tags and the Buddies list's
 /// saved grouping (issue #5814). New tables and nullable or defaulted
 /// columns; the compatibility floor does not move.
 void main() {
@@ -45,10 +45,10 @@ void main() {
     );
   }
 
-  test('v447 is in the migration ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(447));
-    expect(AppDatabase.migrationVersions, contains(447));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(447));
+  test('v448 is in the migration ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(448));
+    expect(AppDatabase.migrationVersions, contains(448));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(448));
   });
 
   test('a fresh database has the group table, its columns and keys', () async {
@@ -184,7 +184,7 @@ void main() {
   });
 
   test('reopening a database heals lost group tables', () async {
-    final dir = await Directory.systemTemp.createTemp('v447');
+    final dir = await Directory.systemTemp.createTemp('v448');
     addTearDown(() => dir.delete(recursive: true));
     final file = File(p.join(dir.path, 'db.sqlite'));
     final first = open(file);
@@ -200,7 +200,7 @@ void main() {
   });
 
   test("a buddy's memberships are found by index, fresh or healed", () async {
-    final dir = await Directory.systemTemp.createTemp('v447-index');
+    final dir = await Directory.systemTemp.createTemp('v448-index');
     addTearDown(() => dir.delete(recursive: true));
     final file = File(p.join(dir.path, 'db.sqlite'));
     Future<String> plan(AppDatabase db) async => [
