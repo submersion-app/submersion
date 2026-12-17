@@ -158,10 +158,13 @@ Future<Set<String>?> diverSwitchedTankIds(String diveId) async {
 /// the plan, which was built before the merge's transaction opened: called
 /// inside it, a cylinder edited since is judged as it now stands. Read
 /// without the dives' samples, which the check never looks at and which
-/// would hold the transaction for their decode.
+/// would hold the transaction for their decode. With [among], only those
+/// cylinders can go: the merge passes the ones its undo snapshot holds, so
+/// one saved after the snapshot, which undo could not put back, stays.
 Future<Set<String>> unclaimedStarterIdsOfFold(
   DiveConsolidationPlan plan, {
   DiveRepository? dives,
+  Set<String>? among,
 }) async {
   final planned = [plan.primary, ...plan.secondaries];
   final current = {
@@ -194,7 +197,9 @@ Future<Set<String>> unclaimedStarterIdsOfFold(
       final merged = onTarget
           ? claimed.contains(tank.id)
           : plan.tankMerges.containsKey(tank.id);
-      if (!merged && isUntouchedStarterCylinder(tank, starter)) {
+      if (!merged &&
+          (among == null || among.contains(tank.id)) &&
+          isUntouchedStarterCylinder(tank, starter)) {
         ids.add(tank.id);
       }
     }

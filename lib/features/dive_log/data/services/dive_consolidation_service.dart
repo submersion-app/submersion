@@ -198,7 +198,10 @@ class DiveConsolidationService {
         : await _tankSeries.getSeriesForDive(targetDiveId);
     final operationId = await _inEntry(ChangeLogLabels.merge, () async {
       // Before the attribution below gives the placeholder a source.
-      final starterIds = await unclaimedStarterIdsOfFold(plan);
+      final starterIds = await unclaimedStarterIdsOfFold(
+        plan,
+        among: {for (final r in snapshot.tankRows) r.id},
+      );
       await deleteStarterCylinders(_db, starterIds);
       final keptTankRows = [
         for (final r in snapshot.tankRows)

@@ -373,6 +373,26 @@ void main() {
       });
     });
 
+    test('a fold removes only cylinders its undo snapshot holds', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+      await seedPerdix();
+      final plan = DiveConsolidationPlan(
+        primary: (await dives.getDiveById('hand'))!,
+        secondaries: [(await dives.getDiveById('perdix'))!],
+        offsetsSeconds: const {'hand': 0, 'perdix': 0},
+        tankMerges: const {},
+        previewSeries: const {},
+      );
+
+      // A placeholder saved after the snapshot was taken has no row for
+      // undo to put back, so it stays.
+      expect(await unclaimedStarterIdsOfFold(plan, among: const {}), isEmpty);
+      expect(
+        await unclaimedStarterIdsOfFold(plan, among: const {'placeholder'}),
+        {'placeholder'},
+      );
+    });
+
     test('keeps the placeholder a computer cylinder merged into', () async {
       await seedDive('hand', tanks: [placeholder()]);
       await seedDive(
