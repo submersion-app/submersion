@@ -90,22 +90,29 @@ Future<int> removeUnclaimedStarterCylinders(
   final gases = recorded.toList();
   if (gases.isEmpty) return 0;
   try {
-    final dive = await (dives ?? DiveRepository()).getDiveById(diveId);
-    if (dive == null) return 0;
-    final drop = unclaimedStarterCylinders(
-      dive.tanks,
-      gases,
-      await readStarterCylinder(dive.diverId),
-    );
     final db = DatabaseService.instance.database;
-    final ids = await _withoutGasSwitches(db, [
-      for (final t in drop)
-        if (!keep.contains(t.id)) t.id,
-    ]);
-    if (ids.isEmpty) return 0;
-    await db.transaction(() => deleteStarterCylinders(db, ids));
-    _log.info('Removed ${ids.length} untouched starter cylinder(s) of $diveId');
-    return ids.length;
+    // Read and decided inside the transaction that deletes, so a save or a
+    // sync landing while the download is parsed cannot have a cylinder it
+    // just edited removed on what an earlier read said.
+    final removed = await db.transaction(() async {
+      final dive = await (dives ?? DiveRepository()).getDiveById(diveId);
+      if (dive == null) return 0;
+      final drop = unclaimedStarterCylinders(
+        dive.tanks,
+        gases,
+        await readStarterCylinder(dive.diverId),
+      );
+      final ids = await _withoutGasSwitches(db, [
+        for (final t in drop)
+          if (!keep.contains(t.id)) t.id,
+      ]);
+      await deleteStarterCylinders(db, ids);
+      return ids.length;
+    });
+    if (removed > 0) {
+      _log.info('Removed $removed untouched starter cylinder(s) of $diveId');
+    }
+    return removed;
   } catch (e, st) {
     _log.warning(
       'Removing an untouched default cylinder failed',
@@ -143,10 +150,19 @@ Future<Set<String>?> diverSwitchedTankIds(String diveId) async {
 /// secondary's that merges into none of the target's, each only when
 /// another dive of the fold brings a dive computer's cylinders. Folding
 /// hand-logged dives together removes nothing.
+///
+/// The cylinders are read again from the database rather than taken from
+/// the plan, which was built before the merge's transaction opened: called
+/// inside it, a cylinder edited since is judged as it now stands.
 Future<Set<String>> unclaimedStarterIdsOfFold(
-  DiveConsolidationPlan plan,
-) async {
-  final folded = [plan.primary, ...plan.secondaries];
+  DiveConsolidationPlan plan, {
+  DiveRepository? dives,
+}) async {
+  final repo = dives ?? DiveRepository();
+  final folded = [
+    for (final planned in [plan.primary, ...plan.secondaries])
+      await repo.getDiveById(planned.id) ?? planned.copyWith(tanks: const []),
+  ];
   final computerRead = {
     for (final dive in folded)
       if (dive.tanks.any(isComputerReadCylinder)) dive.id,

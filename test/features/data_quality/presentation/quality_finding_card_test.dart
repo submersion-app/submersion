@@ -60,6 +60,7 @@ void main() {
   }) async {
     await tester.pumpWidget(
       localizedMaterialApp(
+        locale: const Locale('en'),
         home: Scaffold(
           body: QualityFindingCard(
             finding: finding,

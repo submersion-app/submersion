@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 
@@ -326,6 +327,23 @@ void main() {
       )..where((t) => t.diveId.equals('hand'))).get();
       expect(rows.map((r) => r.id), ['twelve']);
       expect(rows.single.transmitterSerial, 'TX-1');
+    });
+
+    test('a fold judges the cylinders as they stand, not as planned', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+      await seedPerdix();
+      final plan = DiveConsolidationPlan(
+        primary: (await dives.getDiveById('hand'))!,
+        secondaries: [(await dives.getDiveById('perdix'))!],
+        offsetsSeconds: const {'hand': 0, 'perdix': 0},
+        tankMerges: const {},
+        previewSeries: const {},
+      );
+      // The diver names the cylinder after the plan was built.
+      await (db.update(db.diveTanks)..where((t) => t.id.equals('placeholder')))
+          .write(const DiveTanksCompanion(tankName: Value('Left')));
+
+      expect(await unclaimedStarterIdsOfFold(plan), isEmpty);
     });
 
     test('keeps the placeholder a computer cylinder merged into', () async {
