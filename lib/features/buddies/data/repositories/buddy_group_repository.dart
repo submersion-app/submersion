@@ -1,0 +1,316 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
+
+/// Buddy groups and their members (issue #5814).
+///
+/// Every read that lists groups takes the active profile's [diverId] and
+/// returns only that profile's groups, so one profile's private grouping
+/// never shows in another, even around a buddy or centre both can see.
+/// Members are clockless children of the group (#1769): changing them marks
+/// each member row pending and never re-stamps the group.
+class BuddyGroupRepository {
+  AppDatabase get _db => DatabaseService.instance.database;
+  final SyncRepository _syncRepository = SyncRepository();
+  final _uuid = const Uuid();
+  final _log = LoggerService.forClass(BuddyGroupRepository);
+
+  /// Ticks on any change to a group or its members.
+  Stream<void> watchChanges() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([_db.buddyGroups, _db.buddyGroupMembers]),
+  );
+
+  /// The profile's groups, alphabetical (case and accents folded).
+  Future<List<BuddyGroup>> getGroups({required String diverId}) async {
+    final rows = await (_db.select(
+      _db.buddyGroups,
+    )..where((t) => t.diverId.equals(diverId))).get();
+    return _withMembers(rows);
+  }
+
+  Future<BuddyGroup?> getGroup(String id) async {
+    final row = await (_db.select(
+      _db.buddyGroups,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+    return (await _withMembers([row])).single;
+  }
+
+  /// The profile's groups that [buddyId] belongs to, alphabetical.
+  Future<List<BuddyGroup>> groupsForBuddy(
+    String buddyId, {
+    required String diverId,
+  }) async {
+    final query =
+        _db.select(_db.buddyGroups).join([
+          innerJoin(
+            _db.buddyGroupMembers,
+            _db.buddyGroupMembers.groupId.equalsExp(_db.buddyGroups.id),
+          ),
+        ])..where(
+          _db.buddyGroups.diverId.equals(diverId) &
+              _db.buddyGroupMembers.buddyId.equals(buddyId),
+        );
+    final rows = [
+      for (final r in await query.get()) r.readTable(_db.buddyGroups),
+    ];
+    return _withMembers(rows);
+  }
+
+  /// The profile's groups that link the dive centre [diveCenterId],
+  /// alphabetical: that shop's people.
+  Future<List<BuddyGroup>> groupsForCenter(
+    String diveCenterId, {
+    required String diverId,
+  }) async {
+    final rows =
+        await (_db.select(_db.buddyGroups)..where(
+              (t) =>
+                  t.diverId.equals(diverId) &
+                  t.diveCenterId.equals(diveCenterId),
+            ))
+            .get();
+    return _withMembers(rows);
+  }
+
+  /// Buddy id to the ids of the profile's groups the buddy is in.
+  Future<Map<String, Set<String>>> membershipByBuddy({
+    required String diverId,
+  }) async {
+    final query = _db.select(_db.buddyGroupMembers).join([
+      innerJoin(
+        _db.buddyGroups,
+        _db.buddyGroups.id.equalsExp(_db.buddyGroupMembers.groupId),
+      ),
+    ])..where(_db.buddyGroups.diverId.equals(diverId));
+    final map = <String, Set<String>>{};
+    for (final r in await query.get()) {
+      final member = r.readTable(_db.buddyGroupMembers);
+      (map[member.buddyId] ??= <String>{}).add(member.groupId);
+    }
+    return map;
+  }
+
+  /// Inserts [group] with a fresh id when its id is empty, and its members.
+  Future<BuddyGroup> createGroup(BuddyGroup group) async {
+    try {
+      final id = group.id.isEmpty ? _uuid.v4() : group.id;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _db.transaction(() async {
+        await _db
+            .into(_db.buddyGroups)
+            .insert(
+              BuddyGroupsCompanion.insert(
+                id: id,
+                diverId: group.diverId,
+                name: group.name.trim(),
+                diveCenterId: Value(group.diveCenterId),
+                notes: Value(group.notes.trim()),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+        await _syncRepository.markRecordPending(
+          entityType: 'buddyGroups',
+          recordId: id,
+          localUpdatedAt: now,
+        );
+        await _applyMembers(id, group.memberIds.toSet(), now);
+      });
+      SyncEventBus.notifyLocalChange();
+      return (await getGroup(id))!;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to create buddy group ${group.name}',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Saves [group]'s name, centre and notes. Members are left alone: see
+  /// [setMembers].
+  Future<void> updateGroup(BuddyGroup group) async {
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await (_db.update(
+        _db.buddyGroups,
+      )..where((t) => t.id.equals(group.id))).write(
+        BuddyGroupsCompanion(
+          name: Value(group.name.trim()),
+          diveCenterId: Value(group.diveCenterId),
+          notes: Value(group.notes.trim()),
+          updatedAt: Value(now),
+        ),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'buddyGroups',
+        recordId: group.id,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to update buddy group ${group.id}',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Deletes the group and its members, tombstoning both. The buddies stay.
+  Future<void> deleteGroup(String id) async {
+    try {
+      await _db.transaction(() async {
+        final members = await (_db.select(
+          _db.buddyGroupMembers,
+        )..where((t) => t.groupId.equals(id))).get();
+        for (final m in members) {
+          await _syncRepository.logDeletion(
+            entityType: 'buddyGroupMembers',
+            recordId: m.id,
+          );
+        }
+        await (_db.delete(_db.buddyGroups)..where((t) => t.id.equals(id))).go();
+        await _syncRepository.logDeletion(
+          entityType: 'buddyGroups',
+          recordId: id,
+        );
+      });
+      SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to delete buddy group $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Makes [buddyIds] the group's members: adds the missing, removes (and
+  /// tombstones) the rest.
+  Future<void> setMembers(String groupId, Set<String> buddyIds) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _db.transaction(() => _applyMembers(groupId, buddyIds, now));
+    SyncEventBus.notifyLocalChange();
+  }
+
+  Future<void> addBuddyToGroup(String groupId, String buddyId) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _db.transaction(() async {
+      if (await _memberRow(groupId, buddyId) != null) return;
+      await _insertMember(groupId, buddyId, now);
+    });
+    SyncEventBus.notifyLocalChange();
+  }
+
+  Future<void> removeBuddyFromGroup(String groupId, String buddyId) async {
+    await _db.transaction(() async {
+      final row = await _memberRow(groupId, buddyId);
+      if (row != null) await _deleteMember(row.id);
+    });
+    SyncEventBus.notifyLocalChange();
+  }
+
+  /// Tombstones [buddyId]'s member rows ahead of the buddy's delete, whose
+  /// cascade would remove them without a word to other devices.
+  Future<void> tombstoneMembershipsOf(String buddyId) async {
+    final rows = await (_db.select(
+      _db.buddyGroupMembers,
+    )..where((t) => t.buddyId.equals(buddyId))).get();
+    for (final r in rows) {
+      await _syncRepository.logDeletion(
+        entityType: 'buddyGroupMembers',
+        recordId: r.id,
+      );
+    }
+  }
+
+  Future<void> _applyMembers(String groupId, Set<String> want, int now) async {
+    final stored = await (_db.select(
+      _db.buddyGroupMembers,
+    )..where((t) => t.groupId.equals(groupId))).get();
+    final have = {for (final r in stored) r.buddyId};
+    for (final r in stored) {
+      if (!want.contains(r.buddyId)) await _deleteMember(r.id);
+    }
+    for (final buddyId in want) {
+      if (!have.contains(buddyId)) await _insertMember(groupId, buddyId, now);
+    }
+  }
+
+  Future<BuddyGroupMemberRow?> _memberRow(String groupId, String buddyId) =>
+      (_db.select(_db.buddyGroupMembers)..where(
+            (t) => t.groupId.equals(groupId) & t.buddyId.equals(buddyId),
+          ))
+          .getSingleOrNull();
+
+  Future<void> _insertMember(String groupId, String buddyId, int now) async {
+    final id = _uuid.v4();
+    await _db
+        .into(_db.buddyGroupMembers)
+        .insert(
+          BuddyGroupMembersCompanion.insert(
+            id: id,
+            groupId: groupId,
+            buddyId: buddyId,
+            createdAt: now,
+          ),
+        );
+    await _syncRepository.markRecordPending(
+      entityType: 'buddyGroupMembers',
+      recordId: id,
+      localUpdatedAt: now,
+    );
+  }
+
+  Future<void> _deleteMember(String id) async {
+    await (_db.delete(
+      _db.buddyGroupMembers,
+    )..where((t) => t.id.equals(id))).go();
+    await _syncRepository.logDeletion(
+      entityType: 'buddyGroupMembers',
+      recordId: id,
+    );
+  }
+
+  Future<List<BuddyGroup>> _withMembers(List<BuddyGroupRow> rows) async {
+    if (rows.isEmpty) return const [];
+    final ids = [for (final r in rows) r.id];
+    final members = await (_db.select(
+      _db.buddyGroupMembers,
+    )..where((t) => t.groupId.isIn(ids))).get();
+    final byGroup = <String, List<String>>{};
+    for (final m in members) {
+      (byGroup[m.groupId] ??= []).add(m.buddyId);
+    }
+    final groups = [
+      for (final r in rows) _fromRow(r, byGroup[r.id] ?? const []),
+    ]..sort((a, b) => compareTextForSort(a.name, b.name));
+    return groups;
+  }
+
+  static BuddyGroup _fromRow(
+    BuddyGroupRow row,
+    List<String> memberIds,
+  ) => BuddyGroup(
+    id: row.id,
+    diverId: row.diverId,
+    name: row.name,
+    diveCenterId: row.diveCenterId,
+    notes: row.notes,
+    memberIds: memberIds,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt, isUtc: true),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt, isUtc: true),
+  );
+}
