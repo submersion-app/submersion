@@ -3394,6 +3394,7 @@
   "diveLog_numbering_missingCount": "{count} manquant(s)",
   "diveLog_numbering_missingDive": "Plongée manquante #{number}",
   "diveLog_numbering_missingDives": "Plongées manquantes #{start}-{end}",
+  "diveLog_numbering_moreGaps": "{count, plural, =1{{count} autre écart} other{{count} autres écarts}}",
   "diveLog_numbering_renumberAll": "Renuméroter toutes les plongées",
   "diveLog_numbering_renumberAllDesc": "Attribuer des numéros séquentiels selon la date/heure de plongée",
   "diveLog_numbering_renumberDialog_cancel": "Annuler",

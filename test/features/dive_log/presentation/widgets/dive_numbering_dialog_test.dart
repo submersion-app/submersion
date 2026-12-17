@@ -198,6 +198,35 @@ void main() {
       expect(find.text('Missing dive #9'), findsOneWidget);
     });
 
+    // #5811: a large log can have more gaps than the dialog lists; the rest
+    // are counted rather than hidden.
+    testWidgets('gaps beyond the first ten are counted, not hidden', (
+      tester,
+    ) async {
+      await _pumpAndOpen(
+        tester,
+        size: const Size(1024, 2000),
+        info: () => DiveNumberingInfo(
+          dives: const [],
+          gaps: [
+            for (var i = 0; i < 12; i++)
+              DiveNumberGap(missingStart: i * 10 + 5, missingEnd: i * 10 + 5),
+          ],
+          hasGaps: true,
+          hasUnnumbered: false,
+        ),
+      );
+
+      expect(find.text('Missing dive #95'), findsOneWidget);
+      expect(find.text('Missing dive #105'), findsNothing);
+      expect(find.text('2 more gaps'), findsOneWidget);
+    });
+
+    testWidgets('ten gaps or fewer add no count line', (tester) async {
+      await _pumpAndOpen(tester, info: _infoWithGap);
+      expect(find.textContaining('more gap'), findsNothing);
+    });
+
     // #5811: the gap rows were English in every language.
     testWidgets('gap descriptions follow the app language', (tester) async {
       await _pumpAndOpen(

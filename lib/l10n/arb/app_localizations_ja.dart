@@ -10633,6 +10633,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほか$count件の欠番',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_numbering_renumberAll => 'すべてのダイブを再番号付け';
 
   @override

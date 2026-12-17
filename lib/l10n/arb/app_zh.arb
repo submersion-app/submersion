@@ -3788,6 +3788,7 @@
   "diveLog_numbering_missingCount": "缺失 {count} 个",
   "diveLog_numbering_missingDive": "缺失的潜水 #{number}",
   "diveLog_numbering_missingDives": "缺失的潜水 #{start}-{end}",
+  "diveLog_numbering_moreGaps": "{count, plural, other{另有 {count} 处空缺}}",
   "diveLog_numbering_renumberAll": "重新编号所有潜水",
   "diveLog_numbering_renumberAllDesc": "根据潜水日期/时间分配顺序编号",
   "diveLog_numbering_renumberDialog_cancel": "取消",
