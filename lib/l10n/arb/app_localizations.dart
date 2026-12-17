@@ -17318,6 +17318,24 @@ abstract class AppLocalizations {
   /// **'{count} missing'**
   String diveLog_numbering_missingCount(Object count);
 
+  /// No description provided for @diveLog_numbering_missingDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dive #{number}'**
+  String diveLog_numbering_missingDive(Object number);
+
+  /// No description provided for @diveLog_numbering_missingDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dives #{start}-{end}'**
+  String diveLog_numbering_missingDives(Object start, Object end);
+
+  /// No description provided for @diveLog_numbering_moreGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more gap} other{{count} more gaps}}'**
+  String diveLog_numbering_moreGaps(int count);
+
   /// No description provided for @diveLog_numbering_renumberAll.
   ///
   /// In en, this message translates to:
