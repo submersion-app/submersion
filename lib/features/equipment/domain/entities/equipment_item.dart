@@ -183,7 +183,14 @@ class EquipmentItem extends Equatable {
   /// Agrees with `departedStatusOf` wherever that names a status, so the
   /// picker filters by the same status it labels (#3210).
   EquipmentStatus get effectiveStatus =>
-      !isActive && !_ownInactiveStatuses.contains(status)
+      effectiveStatusOf(status, isActive: isActive);
+
+  /// [effectiveStatus] for a stored [status] and is_active flag, for code
+  /// that reads the row rather than the entity.
+  static EquipmentStatus effectiveStatusOf(
+    EquipmentStatus status, {
+    required bool isActive,
+  }) => !isActive && !_ownInactiveStatuses.contains(status)
       ? EquipmentStatus.retired
       : status;
 

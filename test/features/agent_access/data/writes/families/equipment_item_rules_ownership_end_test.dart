@@ -50,6 +50,24 @@ void main() {
     expect(next.ownershipEndDate, gone);
   });
 
+  test('gear created as sold stays undated rather than sold today', () {
+    const blank = EquipmentItem(
+      id: '',
+      name: 'MK10',
+      type: EquipmentType.regulator,
+    );
+    final next = nextItem(blank, {'status': 'sold'});
+    expect(next.status, EquipmentStatus.sold);
+    expect(next.ownershipEndDate, isNull);
+  });
+
+  test('a stale date on gear still owned gives way to today', () {
+    final stale = owned.copyWith(attributes: [end]);
+    final next = nextItem(stale, {'status': 'retired'});
+    final now = DateTime.now();
+    expect(next.ownershipEndDate, DateTime(now.year, now.month, now.day));
+  });
+
   test('attributes the agent writes itself win', () {
     final next = nextItem(owned, {'status': 'sold', 'attributes': '[]'});
     expect(next.ownershipEndDate, isNull);

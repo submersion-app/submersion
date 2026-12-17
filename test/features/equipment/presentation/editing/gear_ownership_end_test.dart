@@ -155,6 +155,55 @@ void main() {
       expect(session.working.ownershipEndDate, isNull);
     });
 
+    testWidgets('picking the status already set changes nothing', (
+      tester,
+    ) async {
+      final sold = regulator.copyWith(
+        status: EquipmentStatus.sold,
+        isActive: false,
+      );
+      final session = await pumpEditor(tester, sold);
+
+      await pickStatus(tester, 'Sold');
+
+      expect(session.working.ownershipEndDate, isNull);
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets('a cleared date stays cleared through a status change', (
+      tester,
+    ) async {
+      final retired = regulator.copyWith(
+        status: EquipmentStatus.retired,
+        isActive: false,
+        attributes: [endOn(gone)],
+      );
+      final session = await pumpEditor(tester, retired);
+
+      await tester.tap(
+        find.descendant(of: endField, matching: find.byIcon(Icons.clear)),
+      );
+      await tester.pumpAndSettle();
+      await pickStatus(tester, 'Sold');
+
+      expect(session.working.ownershipEndDate, isNull);
+    });
+
+    testWidgets('a stale date on owned gear gives way to today', (
+      tester,
+    ) async {
+      final stale = regulator.copyWith(attributes: [endOn(gone)]);
+      final session = await pumpEditor(tester, stale);
+
+      await pickStatus(tester, 'Retired');
+
+      final now = DateTime.now();
+      expect(
+        session.working.ownershipEndDate,
+        DateTime(now.year, now.month, now.day),
+      );
+    });
+
     testWidgets('changing the status and back keeps the stored date', (
       tester,
     ) async {

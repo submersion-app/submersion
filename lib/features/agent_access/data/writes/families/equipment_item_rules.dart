@@ -259,12 +259,21 @@ EquipmentItem nextItem(
         a,
   ];
   // A status change moves the end of ownership as the editor does (issue
-  // #5588), unless the agent wrote the attributes itself.
+  // #5588), unless the agent wrote the attributes itself. Not on create:
+  // gear recorded as sold or retired is usually old gear, and today would
+  // be the wrong end; it stays undated until a date is written.
+  final from = seededStatus(current);
   final attributes =
-      values['status'] != null &&
-          status != seededStatus(current) &&
+      current.id.isNotEmpty &&
+          values['status'] != null &&
+          status != from &&
           !values.containsKey('attributes')
-      ? withOwnershipEndAfterStatus(keptAttributes, status, now: DateTime.now())
+      ? withOwnershipEndAfterStatus(
+          keptAttributes,
+          status,
+          from: from,
+          now: DateTime.now(),
+        )
       : keptAttributes;
   final enabled = kept(
     'custom_reminder_enabled',

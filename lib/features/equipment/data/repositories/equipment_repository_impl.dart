@@ -34,6 +34,7 @@ import 'package:submersion/features/media_store/data/media_transfer_queue_reposi
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/services/attribute_service_baselines.dart';
 import 'package:submersion/features/equipment/domain/services/dive_sensor_summary_service.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_ownership.dart';
@@ -971,6 +972,11 @@ class EquipmentRepository {
       // One transaction: the end of ownership (issue #5588) is never left
       // behind without the retirement staged for sync, nor the other way.
       final written = await _db.transaction(() async {
+        final before = await (_db.select(
+          _db.equipment,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        // An item gone already (deleted by a sync) gets no orphan date.
+        if (before == null) return false;
         final rows =
             await (_db.update(
               _db.equipment,
@@ -981,9 +987,22 @@ class EquipmentRepository {
                 updatedAt: Value(now),
               ),
             );
-        // An item gone already (deleted by a sync) gets no orphan date.
         if (rows == 0) return false;
-        await _stampOwnershipEnd(id, now);
+        // A date on gear that was already gone (Lost, then retired) is the
+        // real one; on gear still owned it is stale (issue #5588).
+        final beforeStatus = EquipmentStatus.values.asNameMap()[before.status];
+        await _stampOwnershipEnd(
+          id,
+          now,
+          keepExisting:
+              beforeStatus != null &&
+              endsOwnership(
+                EquipmentItem.effectiveStatusOf(
+                  beforeStatus,
+                  isActive: before.isActive,
+                ),
+              ),
+        );
         // Retiring is a real edit to the row, so it has to be staged for
         // sync like create/update -- otherwise the item stays active on
         // every other device, which now also hides it from the active-gear
@@ -1006,10 +1025,15 @@ class EquipmentRepository {
     }
   }
 
-  /// Records today as the day [id] left the diver's hands (issue #5588),
-  /// unless a date is already there: the diver may have entered the real
-  /// one. Staged for sync like any attribute write.
-  Future<void> _stampOwnershipEnd(String id, int nowMs) async {
+  /// Records today as the day [id] left the diver's hands (issue #5588).
+  /// With [keepExisting], a date already there stays: the item was gone
+  /// before and the diver may have entered the real one. Staged for sync
+  /// like any attribute write.
+  Future<void> _stampOwnershipEnd(
+    String id,
+    int nowMs, {
+    required bool keepExisting,
+  }) async {
     final rowId = EquipmentAttribute.curatedId(
       id,
       EquipmentAttrKeys.ownershipEndDate,
@@ -1017,7 +1041,7 @@ class EquipmentRepository {
     final existing = await (_db.select(
       _db.equipmentAttributes,
     )..where((t) => t.id.equals(rowId))).getSingleOrNull();
-    if (existing?.valueNum != null) return;
+    if (keepExisting && existing?.valueNum != null) return;
     final now = DateTime.fromMillisecondsSinceEpoch(nowMs);
     final day = DateTime(now.year, now.month, now.day);
     await _db

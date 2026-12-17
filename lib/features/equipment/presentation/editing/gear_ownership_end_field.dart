@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_ownership_end_label.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
@@ -23,8 +24,6 @@ class GearOwnershipEndField extends StatelessWidget {
   final EditSession<EquipmentItem> session;
   final UnitFormatter units;
 
-  static final _field = gearAttributeField(EquipmentAttrKeys.ownershipEndDate);
-
   @override
   Widget build(BuildContext context) {
     final label = ownershipEndLabel(
@@ -32,7 +31,7 @@ class GearOwnershipEndField extends StatelessWidget {
       session.valueOf(gearStatusField),
     );
     if (label == null) return const SizedBox.shrink();
-    final ms = session.valueOf(_field)?.valueNum;
+    final ms = session.valueOf(gearOwnershipEndField)?.valueNum;
     final date = ms == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(ms.round());
@@ -50,7 +49,7 @@ class GearOwnershipEndField extends StatelessWidget {
                 : IconButton(
                     icon: const Icon(Icons.clear),
                     tooltip: context.l10n.equipment_edit_clearDate,
-                    onPressed: () => session.set(_field, null),
+                    onPressed: () => setGearOwnershipEnd(session, null),
                   ),
           ),
           child: Text(date == null ? '--' : units.formatDate(date)),
@@ -68,8 +67,8 @@ class GearOwnershipEndField extends StatelessWidget {
       lastDate: now,
     );
     if (picked == null) return;
-    session.set(
-      _field,
+    setGearOwnershipEnd(
+      session,
       EquipmentAttribute.curated(
         equipmentId: '',
         key: EquipmentAttrKeys.ownershipEndDate,

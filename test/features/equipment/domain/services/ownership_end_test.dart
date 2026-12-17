@@ -27,6 +27,7 @@ void main() {
         final end = ownershipEndAfterStatus(
           null,
           status,
+          from: EquipmentStatus.active,
           now: DateTime(2026, 12, 11, 15, 42),
         );
         expect(end?.key, key, reason: status.name);
@@ -41,9 +42,24 @@ void main() {
     test('a date already there stays, from Retired to Sold', () {
       final kept = endOn(gone);
       expect(
-        ownershipEndAfterStatus(kept, EquipmentStatus.sold, now: today),
+        ownershipEndAfterStatus(
+          kept,
+          EquipmentStatus.sold,
+          from: EquipmentStatus.retired,
+          now: today,
+        ),
         same(kept),
       );
+    });
+
+    test('a date left on gear still owned is stale and gives way to today', () {
+      final end = ownershipEndAfterStatus(
+        endOn(gone),
+        EquipmentStatus.retired,
+        from: EquipmentStatus.active,
+        now: today,
+      );
+      expect(end?.valueNum, today.millisecondsSinceEpoch.toDouble());
     });
 
     test('any other status clears it', () {
@@ -56,7 +72,12 @@ void main() {
         EquipmentStatus.wanted,
       ]) {
         expect(
-          ownershipEndAfterStatus(endOn(gone), status, now: today),
+          ownershipEndAfterStatus(
+            endOn(gone),
+            status,
+            from: EquipmentStatus.retired,
+            now: today,
+          ),
           isNull,
           reason: status.name,
         );
@@ -69,6 +90,7 @@ void main() {
         ownershipEndAfterStatus(
           null,
           EquipmentStatus.retired,
+          from: EquipmentStatus.active,
           now: today,
           restore: stored,
         ),
@@ -84,16 +106,27 @@ void main() {
       );
       final kept = [other, endOn(gone)];
       expect(
-        withOwnershipEndAfterStatus(kept, EquipmentStatus.sold, now: today),
+        withOwnershipEndAfterStatus(
+          kept,
+          EquipmentStatus.sold,
+          from: EquipmentStatus.retired,
+          now: today,
+        ),
         same(kept),
       );
       expect(
-        withOwnershipEndAfterStatus(kept, EquipmentStatus.active, now: today),
+        withOwnershipEndAfterStatus(
+          kept,
+          EquipmentStatus.active,
+          from: EquipmentStatus.retired,
+          now: today,
+        ),
         [other],
       );
       final stamped = withOwnershipEndAfterStatus(
         [other],
         EquipmentStatus.lost,
+        from: EquipmentStatus.active,
         now: today,
       );
       expect(stamped.first, other);

@@ -36,24 +36,36 @@ void main() {
     expect(stored!.ownershipEndDate, DateTime(now.year, now.month, now.day));
   });
 
-  test('retiring keeps an end date already entered', () async {
+  EquipmentAttribute endOn(DateTime date) => EquipmentAttribute.curated(
+    equipmentId: '',
+    key: EquipmentAttrKeys.ownershipEndDate,
+    valueNum: date.millisecondsSinceEpoch.toDouble(),
+  );
+
+  test('retiring lost gear keeps the date it was lost', () async {
     final gone = DateTime(2010, 2, 1);
     final item = await repository.createEquipment(
       regulator(
-        attributes: [
-          EquipmentAttribute.curated(
-            equipmentId: '',
-            key: EquipmentAttrKeys.ownershipEndDate,
-            valueNum: gone.millisecondsSinceEpoch.toDouble(),
-          ),
-        ],
-      ),
+        attributes: [endOn(gone)],
+      ).copyWith(status: EquipmentStatus.lost),
     );
 
     await repository.retireEquipment(item.id);
 
     final stored = await repository.getEquipmentById(item.id);
     expect(stored!.ownershipEndDate, gone);
+  });
+
+  test('retiring owned gear replaces a stale date with today', () async {
+    final item = await repository.createEquipment(
+      regulator(attributes: [endOn(DateTime(2010, 2, 1))]),
+    );
+
+    await repository.retireEquipment(item.id);
+
+    final stored = await repository.getEquipmentById(item.id);
+    final now = DateTime.now();
+    expect(stored!.ownershipEndDate, DateTime(now.year, now.month, now.day));
   });
 
   test('bringing it back clears the end of ownership', () async {
