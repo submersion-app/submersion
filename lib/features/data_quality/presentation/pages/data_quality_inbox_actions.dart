@@ -16,6 +16,7 @@ import 'package:submersion/features/data_quality/presentation/widgets/duplicate_
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_source_removal.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/remove_source_flow.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -219,10 +220,15 @@ String tericSerialRepairSummary(
 /// library, so a second tap waits for nothing rather than racing the first.
 bool _tericRepairRunning = false;
 
-/// Corrects the reversed Teric serials on every flagged dive, with one Undo
-/// for all of it (issue #5782). Placeholders are named in the app's
-/// language, as the download that made them was.
-Future<void> runCorrectTericSerials(BuildContext context, WidgetRef ref) async {
+/// Corrects the reversed Teric serials on every flagged dive the inbox
+/// shows: the active diver's, within [scopeDiveIds] when the inbox is scoped
+/// to them. One Undo covers all of it (issue #5782). Placeholders are named
+/// in the app's language, as the download that made them was.
+Future<void> runCorrectTericSerials(
+  BuildContext context,
+  WidgetRef ref, {
+  Set<String>? scopeDiveIds,
+}) async {
   if (_tericRepairRunning) return;
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -230,10 +236,13 @@ Future<void> runCorrectTericSerials(BuildContext context, WidgetRef ref) async {
   final TericSerialRepairResult result;
   _tericRepairRunning = true;
   try {
+    // The inbox lists the active diver's findings (every diver's with
+    // none), so the repair reaches no other profile's dives (issue #3049).
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     result = await TericSerialRepairService(
       findings: ref.read(qualityFindingsRepositoryProvider),
       nameFor: (serial) => l10nForLocaleTag(locale).transmitters_serial(serial),
-    ).repairAll();
+    ).repairAll(diverId: diverId, diveIds: scopeDiveIds);
   } catch (e) {
     _repairFailed(messenger, l10n, e);
     return;

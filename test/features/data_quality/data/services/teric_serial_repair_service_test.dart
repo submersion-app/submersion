@@ -733,6 +733,69 @@ void main() {
     expect(await serialsOf('plan'), {'pt': right});
   });
 
+  test('a draft adopted from a plan is no download reading the reversed '
+      'serial either: the entry moves and the draft follows', () async {
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'draft',
+            diverId: const Value('me'),
+            diveDateTime: 5000,
+            isDraft: const Value(true),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await insertTank('dt', 'draft', serial: wrong, computerId: null);
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.conflicts, 0);
+    expect(result.rekeyedEntries, 1);
+    expect((await entries()).single.transmitterSerial, right);
+    expect(await serialsOf('draft'), {'dt': right});
+  });
+
+  test(
+    'a diver\'s run leaves another diver\'s dives and findings alone',
+    () async {
+      await insertDiver(db, 'bob');
+      await insertDive(db, 'd5', diverId: 'bob');
+      await insertPrimarySource('d5', 'teric');
+      await insertTank('t5', 'd5', serial: wrong, computerId: 'teric');
+      await seed([
+        finding('d1', {'t1': right}),
+        finding('d2', {'t2': right}),
+        finding('d5', {'t5': right}),
+      ]);
+
+      final result = await service.repairAll(diverId: 'me');
+
+      expect(result.correctedDives, 2);
+      expect(await serialsOf('d2'), {'t2': right});
+      expect(await serialsOf('d5'), {'t5': wrong});
+      final open = await findings.getFindings(status: QualityStatus.open);
+      expect([for (final f in open) f.diveId], ['d5']);
+    },
+  );
+
+  test('a run scoped to some dives corrects only those', () async {
+    final result = await service.repairAll(diverId: 'me', diveIds: {'d2'});
+
+    expect(result.correctedDives, 1);
+    expect(await serialsOf('d2'), {'t2': right});
+    expect(await serialsOf('d1'), {'p1': right, 't1': wrong});
+    final open = await findings.getFindings(status: QualityStatus.open);
+    expect([for (final f in open) f.diveId], ['d1']);
+  });
+
   test('a registry that cannot be read once the cylinders are corrected '
       'leaves its entries to review and keeps the Undo', () async {
     await insertEntry(

@@ -12,6 +12,7 @@ import 'package:submersion/features/data_quality/data/services/quality_scan_serv
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../core/database/change_log/change_log_support.dart';
@@ -121,6 +122,7 @@ void main() {
     WidgetTester tester, {
     List overrides = const [],
     String locale = 'en',
+    String? diverId = 'me',
   }) async {
     late BuildContext context;
     late WidgetRef ref;
@@ -128,7 +130,11 @@ void main() {
       ProviderScope(
         // The action names placeholders in the app's language: pinned, as
         // the settings it is read from are not set up here.
-        overrides: [localeProvider.overrideWithValue(locale), ...overrides],
+        overrides: [
+          localeProvider.overrideWithValue(locale),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
+          ...overrides,
+        ],
         child: localizedMaterialApp(
           locale: const Locale('en'),
           home: Scaffold(
@@ -216,6 +222,31 @@ void main() {
     expect(entry.label, 'Sender 180777');
   });
 
+  testWidgets('repairs only the active diver\'s dives', (tester) async {
+    await tester.runAsync(seedReversedTank);
+    final (context, ref) = await pumpHost(tester, diverId: 'someone-else');
+
+    await tester.runAsync(() => runCorrectTericSerials(context, ref));
+    await tester.pump();
+
+    expect(await tester.runAsync(serialOfTank), '770718');
+    expect(find.text('Nothing to repair here'), findsOneWidget);
+  });
+
+  testWidgets('a deep link scoped to other dives repairs none of these', (
+    tester,
+  ) async {
+    await tester.runAsync(seedReversedTank);
+    final (context, ref) = await pumpHost(tester);
+
+    await tester.runAsync(
+      () => runCorrectTericSerials(context, ref, scopeDiveIds: {'d9'}),
+    );
+    await tester.pump();
+
+    expect(await tester.runAsync(serialOfTank), '770718');
+  });
+
   testWidgets('a second tap while a run is in flight starts no second run', (
     tester,
   ) async {
@@ -228,18 +259,18 @@ void main() {
     );
 
     await tester.runAsync(() async {
+      // The first run is in flight once its synchronous start returns, so
+      // the second tap meets the guard. Both are awaited, and the gate is
+      // released before either, so a broken guard fails on the count below
+      // rather than leaving a run waiting with the guard set.
       final first = runCorrectTericSerials(context, ref);
-      try {
-        await runCorrectTericSerials(context, ref);
-        expect(findings.reads, 1);
-      } finally {
-        // Released even when the expectation fails: a run left waiting
-        // keeps the guard set for every later test in this isolate.
-        if (!findings.gate.isCompleted) findings.gate.complete();
-        await first;
-      }
+      final second = runCorrectTericSerials(context, ref);
+      findings.gate.complete();
+      await Future.wait([first, second]);
     });
     await tester.pump();
+
+    expect(findings.reads, 1);
 
     expect(find.text('Nothing to repair here'), findsOneWidget);
   });

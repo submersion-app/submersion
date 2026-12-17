@@ -295,9 +295,9 @@ class GoToDiveRepair extends QualityRepairAction {
 }
 
 /// Correct the transmitter serials a Shearwater Teric stored reversed, on
-/// every dive the check flagged, re-key the registry entries and merge the
-/// cylinders that then share a serial (issue #5782). One fix for the whole
-/// library: the cause is one parser bug, not anything about one dive.
+/// every flagged dive the inbox shows, re-key the registry entries and merge
+/// the cylinders that then share a serial (issue #5782). One fix for all of
+/// them: the cause is one parser bug, not anything about one dive.
 class CorrectTericSerialsRepair extends QualityRepairAction {
   const CorrectTericSerialsRepair();
 }

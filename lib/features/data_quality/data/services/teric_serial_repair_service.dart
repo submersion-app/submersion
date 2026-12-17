@@ -90,7 +90,8 @@ Future<bool> undoTericSerialRepair(
 }
 
 /// Corrects the transmitter serials a Shearwater Teric stored reversed, on
-/// every dive the Teric serial check flagged (issue #5782):
+/// the dives the Teric serial check flagged that the inbox shows (issue
+/// #5782):
 ///
 /// 1. Each flagged cylinder takes the serial printed on its transmitter,
 ///    unless it was edited since the scan.
@@ -163,8 +164,14 @@ class TericSerialRepairService {
 
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
 
-  /// Answers every open Teric serial finding in the library.
-  Future<TericSerialRepairResult> repairAll() async {
+  /// Answers the open Teric serial findings the inbox shows: those on
+  /// [diverId]'s dives, every diver's when null, and only on [diveIds] when
+  /// the inbox is scoped to them. Each profile acts on its own dives alone
+  /// (issue #3049).
+  Future<TericSerialRepairResult> repairAll({
+    String? diverId,
+    Set<String>? diveIds,
+  }) async {
     final found = [
       for (final f in await _findings.getFindings(status: QualityStatus.open))
         if (f.detectorId == tericSerialOrderDetectorId) f,
@@ -179,7 +186,10 @@ class TericSerialRepairService {
     // takes the finding with it.
     final open = [
       for (final f in found)
-        if (diverOf.containsKey(f.diveId)) f,
+        if (diverOf.containsKey(f.diveId) &&
+            (diverId == null || diverOf[f.diveId] == diverId) &&
+            (diveIds == null || diveIds.contains(f.diveId)))
+          f,
     ];
     final corrections = <String, ({String diveId, String serial})>{};
     final serialsByDiver = <String?, Map<String, String>>{};
@@ -207,11 +217,10 @@ class TericSerialRepairService {
     // to settle: nothing of it moves, tanks included, so its findings stay
     // open in the inbox instead of being resolved over an unresolved clash.
     final conflicted = <String?, Set<String>>{};
-    for (final MapEntry(key: diverId, value: serials)
-        in serialsByDiver.entries) {
+    for (final MapEntry(key: owner, value: serials) in serialsByDiver.entries) {
       final setUp = {
-        for (final e in await _transmitters.getForDiver(diverId))
-          if (e.diverId == diverId && e.isConfigured)
+        for (final e in await _transmitters.getForDiver(owner))
+          if (e.diverId == owner && e.isConfigured)
             ?normalizeTransmitterSerial(e.transmitterSerial),
       };
       final clashing = {
@@ -219,7 +228,7 @@ class TericSerialRepairService {
           if (setUp.contains(from) && setUp.contains(to)) from,
       };
       if (clashing.isEmpty) continue;
-      conflicted[diverId] = clashing;
+      conflicted[owner] = clashing;
       serials.removeWhere((from, _) => clashing.contains(from));
     }
     var conflicts = conflicted.values.fold<int>(0, (n, s) => n + s.length);
@@ -257,10 +266,10 @@ class TericSerialRepairService {
             }
           }
         });
-        for (final MapEntry(key: diverId, value: serials)
+        for (final MapEntry(key: owner, value: serials)
             in serialsByDiver.entries) {
           final (:done, :clashes, plans: moved) = await _rekeyRegistry(
-            diverId,
+            owner,
             serials,
           );
           rekeyed += done;
@@ -514,15 +523,16 @@ class TericSerialRepairService {
   /// once the flagged ones are corrected: then a download the Teric check
   /// did not flag reads a transmitter labelled [from], and an entry under it
   /// is not the repair's to move. A plan's serial was copied from the
-  /// registry, not read by a download, so it is no such evidence.
+  /// registry, not read by a download, and so is a draft's, which is a plan
+  /// adopted at the site; neither is such evidence.
   Future<bool> _carriedElsewhere(String? diverId, String from) async {
-    final query = _tanksOn(diverId, from, planned: false)..limit(1);
+    final query = _tanksOn(diverId, from, copies: false)..limit(1);
     return (await query.get()).isNotEmpty;
   }
 
-  /// Gives the cylinders of [diverId]'s planned dives that carry [from] the
-  /// serial [to], now that the entry they were copied from goes by it.
-  /// Returns the plans changed. Best-effort: the entry moved, and a plan
+  /// Gives the cylinders of [diverId]'s plans and drafts that carry [from]
+  /// the serial [to], now that the entry they were copied from goes by it.
+  /// Returns the dives changed. Best-effort: the entry moved, and a plan
   /// left on [from] only names a transmitter the registry no longer has.
   Future<Set<String>> _followPlans(
     String? diverId,
@@ -531,7 +541,7 @@ class TericSerialRepairService {
   ) async {
     final plans = <String>{};
     try {
-      final rows = await _tanksOn(diverId, from, planned: true).get();
+      final rows = await _tanksOn(diverId, from, copies: true).get();
       if (rows.isEmpty) return plans;
       final sync = SyncRepository(database: _database);
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -562,19 +572,21 @@ class TericSerialRepairService {
     return plans;
   }
 
-  /// [diverId]'s tanks carrying [from], on planned dives or on logged ones.
+  /// [diverId]'s tanks carrying [from]: on plans and drafts, whose
+  /// cylinders copy a serial ([copies]), or on the dives a download read.
   JoinedSelectStatement<HasResultSet, dynamic> _tanksOn(
     String? diverId,
     String from, {
-    required bool planned,
+    required bool copies,
   }) {
     final tanks = _db.diveTanks;
     final dives = _db.dives;
+    final copied = dives.isPlanned.equals(true) | dives.isDraft.equals(true);
     return _db.select(tanks).join([
       innerJoin(dives, dives.id.equalsExp(tanks.diveId)),
     ])..where(
       tanks.transmitterSerial.trim().equals(from) &
-          dives.isPlanned.equals(planned) &
+          (copies ? copied : copied.not()) &
           (diverId == null
               ? dives.diverId.isNull()
               : dives.diverId.equals(diverId)),
