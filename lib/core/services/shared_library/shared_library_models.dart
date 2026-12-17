@@ -855,6 +855,5 @@ abstract final class SharedLibraryLayout {
   /// Version 1 came only from test builds before signing: refused.
   static const minFormatVersion = 2;
 
-  static String memberFile(String memberId) => '$membersDir/$memberId.json';
   static String siteFile(String siteId) => '$sitesDir/$siteId.json';
 }

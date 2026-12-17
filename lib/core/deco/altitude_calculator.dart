@@ -97,9 +97,6 @@ enum AltitudeGroup {
     required this.recommendedMaxAscentRate,
   });
 
-  /// Whether this altitude group requires decompression adjustments.
-  bool get requiresAdjustment => this != seaLevel;
-
   /// Determine the altitude group for a given altitude in meters.
   ///
   /// Returns [seaLevel] for null or negative altitudes.
@@ -201,30 +198,5 @@ class AltitudeCalculator {
     // (P0 + EOD/10) / P0 = pressureRatio
     // EOD = 10 * P0 * (pressureRatio - 1)
     return 10.0 * seaLevelPressureBar * (pressureRatio - 1);
-  }
-
-  /// Calculate the actual depth from an ocean equivalent depth at altitude.
-  ///
-  /// Inverse of [calculateEquivalentOceanDepth].
-  ///
-  /// [oceanEquivalentDepth] - The equivalent ocean depth in meters.
-  /// [altitudeMeters] - Altitude above sea level in meters.
-  ///
-  /// Returns the actual depth at altitude in meters.
-  static double calculateActualDepthFromOceanEquivalent({
-    required double oceanEquivalentDepth,
-    required double altitudeMeters,
-  }) {
-    final surfacePressure = calculateBarometricPressure(altitudeMeters);
-
-    // At sea level, what's the pressure ratio at this depth?
-    final pressureRatio =
-        (seaLevelPressureBar + oceanEquivalentDepth / 10.0) /
-        seaLevelPressureBar;
-
-    // At altitude, what depth gives this same pressure ratio?
-    // (Ps + d/10) / Ps = pressureRatio
-    // d = 10 * Ps * (pressureRatio - 1)
-    return 10.0 * surfacePressure * (pressureRatio - 1);
   }
 }

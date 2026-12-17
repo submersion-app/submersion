@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
-import 'package:submersion/core/deco/altitude_calculator.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_formatter.dart'
     as coords;

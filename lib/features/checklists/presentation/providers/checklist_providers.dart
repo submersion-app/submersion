@@ -4,8 +4,6 @@ import 'package:submersion/features/checklists/data/repositories/trip_checklist_
 import 'package:submersion/features/checklists/data/repositories/trip_checklists_repository.dart';
 import 'package:submersion/features/checklists/domain/entities/checklist_template.dart'
     as domain;
-import 'package:submersion/features/checklists/domain/entities/checklist_template_section.dart'
-    as domain;
 import 'package:submersion/features/checklists/domain/entities/trip_checklist.dart'
     as domain;
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart'

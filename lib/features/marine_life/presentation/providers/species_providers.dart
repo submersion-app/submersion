@@ -148,24 +148,6 @@ class SightingsNotifier extends StateNotifier<List<Sighting>> {
     }
     state = state.map((s) => s.id == sighting.id ? sighting : s).toList();
   }
-
-  void setSightings(List<Sighting> sightings) {
-    state = sightings;
-  }
-
-  /// Save all sightings for a new dive
-  Future<void> saveForDive(String diveId) async {
-    for (final sighting in state) {
-      await _repository.addSighting(
-        diveId: diveId,
-        speciesId: sighting.speciesId,
-        abundance: sighting.abundance,
-        count: sighting.count,
-        notes: sighting.notes,
-        seenAtSeconds: sighting.seenAtSeconds,
-      );
-    }
-  }
 }
 
 /// Initialize species database with built-in species from bundled JSON asset

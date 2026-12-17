@@ -1334,9 +1334,6 @@ class AppSettings implements UnitFormatterSettings {
   double get gfLowDecimal => gfLow / 100.0;
   double get gfHighDecimal => gfHigh / 100.0;
 
-  /// Gradient factor string representation (e.g., "30/70")
-  String get gfDisplay => '$gfLow/$gfHigh';
-
   AppSettings copyWith({
     DepthUnit? depthUnit,
     TemperatureUnit? temperatureUnit,
@@ -4204,10 +4201,6 @@ final ascentRateWarningProvider = Provider<double>((ref) {
 
 final ascentRateCriticalProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.ascentRateCritical));
-});
-
-final showDecoStopsOnProfileProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showDecoStopsOnProfile));
 });
 
 final safetyReviewEnabledProvider = Provider<bool>((ref) {

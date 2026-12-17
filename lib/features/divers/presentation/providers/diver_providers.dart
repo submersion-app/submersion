@@ -480,15 +480,6 @@ class DiverStats {
     required this.diveCount,
     required this.totalBottomTimeSeconds,
   });
-
-  String get formattedBottomTime {
-    final hours = totalBottomTimeSeconds ~/ 3600;
-    final minutes = (totalBottomTimeSeconds % 3600) ~/ 60;
-    if (hours > 0) {
-      return '${hours}h ${minutes}m';
-    }
-    return '${minutes}m';
-  }
 }
 
 final diverStatsProvider = FutureProvider.family<DiverStats, String>((

@@ -51,9 +51,6 @@ enum TideState {
     }
   }
 
-  /// Whether the tide is currently at slack (near an extreme)
-  bool get isSlack => this == TideState.slackHigh || this == TideState.slackLow;
-
   static TideState? fromString(String? value) {
     if (value == null) return null;
     return TideState.values.cast<TideState?>().firstWhere(
@@ -113,11 +110,6 @@ class TideExtreme extends Equatable {
   /// Calculate duration until this extreme from a given time
   Duration durationFrom(DateTime from) {
     return time.difference(from);
-  }
-
-  /// Whether this extreme is in the future from a given time
-  bool isFutureFrom(DateTime from) {
-    return time.isAfter(from);
   }
 
   TideExtreme copyWith({

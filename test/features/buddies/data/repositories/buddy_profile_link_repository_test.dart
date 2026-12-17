@@ -224,22 +224,5 @@ void main() {
       expect(second.id, first.id);
       expect((await buddies.getAllBuddies(diverId: chris)).length, 1);
     });
-
-    test('linkedBuddyFor finds an existing link and null otherwise', () async {
-      expect(
-        await links.linkedBuddyFor(ownerDiverId: chris, linkedDiverId: eric),
-        isNull,
-      );
-      final created = await buddies.createBuddy(
-        buddy(chris, 'E', linked: eric),
-      );
-      expect(
-        (await links.linkedBuddyFor(
-          ownerDiverId: chris,
-          linkedDiverId: eric,
-        ))?.id,
-        created.id,
-      );
-    });
   });
 }

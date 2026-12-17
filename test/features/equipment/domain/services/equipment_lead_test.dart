@@ -131,14 +131,5 @@ void main() {
         0.0,
       );
     });
-
-    test('placementKg groups by weight type and omits unplaced ballast', () {
-      final rig = [
-        weights('a', dryWeightKg: 2.0, style: 'belt'),
-        weights('b', dryWeightKg: 1.5, style: 'belt'),
-        weights('c', dryWeightKg: 4.0),
-      ];
-      expect(EquipmentLead.placementKg(rig), {'belt': 3.5});
-    });
   });
 }

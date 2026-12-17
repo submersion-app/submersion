@@ -573,10 +573,6 @@ class DiveBuddiesNotifier extends StateNotifier<List<BuddyWithRole>> {
     }
   }
 
-  void removeBuddy(String buddyId) {
-    state = state.where((b) => b.buddy.id != buddyId).toList();
-  }
-
   void updateRole(String buddyId, DiveRole role) {
     state = state.map((b) {
       if (b.buddy.id == buddyId) {

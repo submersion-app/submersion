@@ -292,36 +292,6 @@ class ServiceRecordRepository {
     );
   }
 
-  domain.ServiceRecord _mapCustomRowToServiceRecord(QueryRow row) {
-    return domain.ServiceRecord(
-      id: row.data['id'] as String,
-      equipmentId: row.data['equipment_id'] as String,
-      serviceCategory: _parseServiceCategory(
-        row.data['service_category'] as String,
-      ),
-      serviceKindId: row.data['service_kind_id'] as String?,
-      serviceDate: DateTime.fromMillisecondsSinceEpoch(
-        row.data['service_date'] as int,
-      ),
-      provider: row.data['provider'] as String?,
-      cost: (row.data['cost'] as num?)?.toDouble(),
-      currency: row.data['currency'] as String? ?? 'USD',
-      nextServiceDue: row.data['next_service_due'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(
-              row.data['next_service_due'] as int,
-            )
-          : null,
-      notes: (row.data['notes'] as String?) ?? '',
-      firmwareVersion: row.data['firmware_version'] as String?,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(
-        row.data['created_at'] as int,
-      ),
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(
-        row.data['updated_at'] as int,
-      ),
-    );
-  }
-
   ServiceCategory _parseServiceCategory(String value) {
     return ServiceCategory.values.firstWhere(
       (t) => t.name == value,

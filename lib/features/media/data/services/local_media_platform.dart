@@ -148,17 +148,6 @@ class LocalMediaPlatform {
     // coverage:ignore-end
   }
 
-  /// Android only. Releases a previously persistable URI permission.
-  Future<void> releasePersistableUri(String uri) async {
-    if (!HostPlatform.isAndroid) return;
-    // coverage:ignore-start
-    await _channel.invokeMethod<void>(
-      'releaseBookmark', // Android-side handler reuses this method name
-      {'bookmarkRef': uri},
-    );
-    // coverage:ignore-end
-  }
-
   /// Android only. Lists all persisted URI permissions (used by the Settings
   /// page to show the user's URI budget — Android caps at 128 per app).
   Future<List<String>> listPersistedUris() async {

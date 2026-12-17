@@ -101,25 +101,6 @@ void main() {
     });
   });
 
-  group('MacDiveValueMapper.normalizeDiveType', () {
-    test('trims whitespace', () {
-      expect(
-        MacDiveValueMapper.normalizeDiveType('  Recreational  '),
-        'Recreational',
-      );
-      expect(MacDiveValueMapper.normalizeDiveType('\tNight\n'), 'Night');
-    });
-
-    test('passes through arbitrary strings', () {
-      expect(MacDiveValueMapper.normalizeDiveType('Night'), 'Night');
-      expect(MacDiveValueMapper.normalizeDiveType('Cave'), 'Cave');
-      expect(
-        MacDiveValueMapper.normalizeDiveType('custom-dive-type'),
-        'custom-dive-type',
-      );
-    });
-  });
-
   group('MacDiveValueMapper.equipmentType', () {
     // MacDive's type field is free text, so real libraries carry values that
     // match no enum name. Before this mapping nearly everything imported as

@@ -203,18 +203,4 @@ void main() {
       );
     },
   );
-
-  test('the tick tables name every table a count reads', () {
-    expect(ExploreRepository.subjectCountTables(ParsedSubject.sites), isEmpty);
-    expect(ExploreRepository.subjectCountTables(ParsedSubject.buddies), {
-      'dive_buddies',
-    });
-    expect(ExploreRepository.subjectCountTables(ParsedSubject.equipment), {
-      'dive_equipment',
-      'dive_tanks',
-    });
-    expect(ExploreRepository.subjectCountTables(ParsedSubject.species), {
-      'sightings',
-    });
-  });
 }

@@ -6,7 +6,6 @@ import 'package:submersion/features/weather/data/repositories/weather_repository
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
-import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// HTTP client provider (allows injection for testing)
 final weatherHttpClientProvider = Provider<http.Client>((ref) {

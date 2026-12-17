@@ -52,11 +52,6 @@ void main() {
     expect(lib.copyWith(id: 'other').id, 'other');
   });
 
-  test('SharedLibraryLayout names files under their folders', () {
-    expect(SharedLibraryLayout.siteFile('x'), 'sites/x.json');
-    expect(SharedLibraryLayout.memberFile('m'), 'members/m.json');
-  });
-
   test('two claims of one field with other values are two clocks', () {
     final a = FieldClock.claim('m', 'Blue');
     final b = FieldClock.claim('m', 'Blue Hole');

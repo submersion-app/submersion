@@ -478,32 +478,6 @@ class SpeciesRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Delete all sightings for a dive
-  Future<void> deleteSightingsForDive(String diveId) async {
-    final existing = await (_db.select(
-      _db.sightings,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    await (_db.delete(
-      _db.sightings,
-    )..where((t) => t.diveId.equals(diveId))).go();
-    for (final row in existing) {
-      await _syncRepository.logDeletion(
-        entityType: 'sightings',
-        recordId: row.id,
-      );
-    }
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-      DivesCompanion(updatedAt: Value(now)),
-    );
-    await _syncRepository.markRecordPending(
-      entityType: 'dives',
-      recordId: diveId,
-      localUpdatedAt: now,
-    );
-    SyncEventBus.notifyLocalChange();
-  }
-
   Future<void> _bumpDive(String diveId, int now) async {
     await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
       DivesCompanion(updatedAt: Value(now)),

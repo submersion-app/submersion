@@ -56,12 +56,6 @@ class FigurePlacementSpec {
 
 /// The table from equipment type to body zone and artwork (spec section 4.2).
 abstract final class FigurePlacement {
-  /// Types that live inside another item; drawn only as their parent.
-  static const Set<EquipmentType> childTypes = {
-    EquipmentType.o2Cell,
-    EquipmentType.battery,
-  };
-
   /// Types with no place on the body. They are numbered in the tray.
   static const Set<EquipmentType> trayTypes = {
     EquipmentType.hose,

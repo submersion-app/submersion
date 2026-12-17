@@ -22,7 +22,6 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/courses/data/dive_course_links.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/core/utils/stream_value_changes.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -82,7 +81,6 @@ import 'package:submersion/features/dive_log/domain/services/profile_water_tempe
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_event_mapper.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_series_merge.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_series_owner.dart';
 import 'package:submersion/features/dive_log/domain/services/source_bottom_time.dart';
@@ -5162,25 +5160,6 @@ class DiveRepository {
     );
   }
 
-  /// Number of dives strictly after [since] (dashboard month / year-to-date
-  /// counters): one COUNT statement instead of hydrating every dive.
-  Future<int> countDivesSince(DateTime since, {String? diverId}) async {
-    final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
-    final row = await _db
-        .customSelect(
-          'SELECT COUNT(*) AS c FROM dives '
-          'WHERE dive_date_time > ? $diverFilter'
-          '${DiveStatsScope.and(alias: 'dives')}',
-          variables: [
-            Variable<int>(since.millisecondsSinceEpoch),
-            if (diverId != null) Variable<String>(diverId),
-          ],
-          readsFrom: {_db.dives},
-        )
-        .getSingle();
-    return row.read<int>('c');
-  }
-
   /// Dive ids from prior years sharing the given month/day ("on this
   /// day" dashboard card). Newest first, capped at [limit].
   Future<List<String>> getOnThisDayDiveIds({
@@ -6899,58 +6878,6 @@ class DiveRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to bulk insert profile events',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
-
-  /// Get all profile events for a dive, ordered by timestamp ascending
-  Future<List<ProfileEvent>> getProfileEventsForDive(String diveId) async {
-    try {
-      final rows =
-          await (_db.select(_db.diveProfileEvents)
-                ..where((t) => t.diveId.equals(diveId))
-                ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
-              .get();
-      return rows.map(mapDiveProfileEventToProfileEvent).toList();
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to get profile events for dive: $diveId',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return [];
-    }
-  }
-
-  /// Delete all profile events for a dive
-  Future<void> deleteProfileEventsForDive(String diveId) async {
-    try {
-      final deleted = await (_db.delete(
-        _db.diveProfileEvents,
-      )..where((t) => t.diveId.equals(diveId))).go();
-      // One tombstone for the dive's events, not one per event (#1926).
-      if (deleted > 0) {
-        await _syncRepository.logScopedDeletion(
-          EventScopeTombstone(diveId: diveId),
-        );
-      }
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(updatedAt: Value(now)),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'dives',
-        recordId: diveId,
-        localUpdatedAt: now,
-      );
-      SyncEventBus.notifyLocalChange();
-      _log.info('Deleted profile events for dive: $diveId');
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to delete profile events for dive: $diveId',
         error: e,
         stackTrace: stackTrace,
       );
@@ -8839,11 +8766,6 @@ class DiveRepository {
   /// change reaches.
   Future<int> countPlannedDivesWithAssembly(String assemblyId) =>
       _gearTemplates.countWithAssembly(assemblyId, planned: true);
-
-  /// How many logged dives carry set [setId], through a gear row it put
-  /// there.
-  Future<int> countLoggedDivesWithSet(String setId) =>
-      _gearTemplates.countWithSet(setId, planned: false);
 
   /// How many logged dives carry any of [setIds]. A dive carrying gear
   /// under two of them, as a set and a set that includes it leave, is one

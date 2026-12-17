@@ -35,26 +35,6 @@ final preDiveTemplatesProvider =
       return repository.getAllTemplates(diverId: diverId);
     });
 
-final preDiveTemplateProvider =
-    FutureProvider.family<domain.PreDiveChecklistTemplate?, String>((
-      ref,
-      templateId,
-    ) async {
-      final repository = ref.watch(preDiveTemplateRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchTemplatesChanges());
-      return repository.getTemplateById(templateId);
-    });
-
-final preDiveTemplateItemsProvider =
-    FutureProvider.family<List<domain.PreDiveChecklistTemplateItem>, String>((
-      ref,
-      templateId,
-    ) async {
-      final repository = ref.watch(preDiveTemplateRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchTemplatesChanges());
-      return repository.getItemsForTemplate(templateId);
-    });
-
 final preDiveSessionsProvider = FutureProvider<List<domain.PreDiveSession>>((
   ref,
 ) async {
