@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/services/name_suffix_split.dart';
@@ -167,7 +168,7 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
                   onPressed: () => _moveToSuffix(split),
                 ),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.s12),
             TextField(
               key: const ValueKey('buddy-edit-name-suffix'),
               controller: _suffix.controller,

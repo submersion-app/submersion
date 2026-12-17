@@ -319,7 +319,9 @@ class _BuddyDetailContent extends ConsumerWidget {
           if (!_creating)
             GearBoughtFromSection(
               buddyId: buddy.id,
-              title: context.l10n.equipment_boughtFrom_title(buddy.name),
+              title: context.l10n.equipment_boughtFrom_title(
+                buddy.labelWithSuffix,
+              ),
             ),
 
           // Notes

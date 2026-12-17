@@ -62,20 +62,32 @@ sealed class LinkTarget extends Equatable {
 }
 
 final class ExistingBuddyTarget extends LinkTarget {
-  const ExistingBuddyTarget({required this.buddyId, required this.name});
+  const ExistingBuddyTarget({
+    required this.buddyId,
+    required this.name,
+    this.nameSuffix,
+  });
 
   final String buddyId;
   @override
   final String name;
 
-  ExistingBuddyTarget copyWith({String? buddyId, String? name}) =>
-      ExistingBuddyTarget(
-        buddyId: buddyId ?? this.buddyId,
-        name: name ?? this.name,
-      );
+  /// The buddy's name suffix, shown beside [name] so the diver can see which
+  /// of two namesakes the link points at (issue #5795).
+  final String? nameSuffix;
+
+  ExistingBuddyTarget copyWith({
+    String? buddyId,
+    String? name,
+    String? nameSuffix,
+  }) => ExistingBuddyTarget(
+    buddyId: buddyId ?? this.buddyId,
+    name: name ?? this.name,
+    nameSuffix: nameSuffix ?? this.nameSuffix,
+  );
 
   @override
-  List<Object?> get props => [buddyId, name];
+  List<Object?> get props => [buddyId, name, nameSuffix];
 }
 
 final class NewBuddyTarget extends LinkTarget {

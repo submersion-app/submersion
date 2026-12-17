@@ -111,7 +111,7 @@ extension _BuddyMergeFields on _BuddyMergeFormState {
                 LengthLimitingTextInputFormatter(buddyNameSuffixMaxLength),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             TextFormField(
               controller: _emailController,
               decoration: _cycled(
