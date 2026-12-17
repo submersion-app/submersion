@@ -21044,5 +21044,8 @@
   "tags_manage_mergeAffected_buddies": "Cela concernera {count, plural, =1{{count} binôme} other{{count} binômes}} au total.",
   "buddies_list_groupBy": "Regrouper par",
   "buddies_group_noGroup": "Sans groupe",
-  "buddies_group_noTags": "Sans étiquette"
+  "buddies_group_noTags": "Sans étiquette",
+  "buddies_groups_manage": "Gérer les groupes",
+  "buddies_group_emptyHintGroups": "Créez des groupes pour les centres, clubs et équipes avec qui vous plongez.",
+  "buddies_group_emptyHintTags": "Étiquetez vos binômes pour les regrouper ici."
 }

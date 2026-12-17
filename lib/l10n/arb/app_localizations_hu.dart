@@ -73022,4 +73022,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'Nincs címke';
+
+  @override
+  String get buddies_groups_manage => 'Csoportok kezelése';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Hozzon létre csoportokat a búvárbázisoknak, kluboknak és csapatoknak, akikkel merül.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Címkézze fel búvártársait, hogy itt csoportosítsa őket.';
 }

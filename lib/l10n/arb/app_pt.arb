@@ -21044,5 +21044,8 @@
   "tags_manage_mergeAffected_buddies": "Isso afetará {count, plural, =1{{count} companheiro} other{{count} companheiros}} no total.",
   "buddies_list_groupBy": "Agrupar por",
   "buddies_group_noGroup": "Sem grupo",
-  "buddies_group_noTags": "Sem etiquetas"
+  "buddies_group_noTags": "Sem etiquetas",
+  "buddies_groups_manage": "Gerenciar grupos",
+  "buddies_group_emptyHintGroups": "Crie grupos para os centros, clubes e equipes com quem você mergulha.",
+  "buddies_group_emptyHintTags": "Adicione etiquetas aos seus companheiros para agrupá-los aqui."
 }

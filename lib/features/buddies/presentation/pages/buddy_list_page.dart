@@ -16,6 +16,7 @@ import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.d
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_content.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_summary_widget.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_sort_sheet.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
@@ -133,7 +134,9 @@ class _BuddyListPageState extends ConsumerState<BuddyListPage>
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert, size: 20),
               onSelected: (value) {
-                if (value.startsWith('view_')) {
+                if (value == manageBuddyGroupsMenuValue) {
+                  openBuddyGroups(context);
+                } else if (value.startsWith('view_')) {
                   final mode = ListViewMode.fromName(
                     value.replaceFirst('view_', ''),
                   );
@@ -155,6 +158,8 @@ class _BuddyListPageState extends ConsumerState<BuddyListPage>
                       ListViewMode.table,
                     ],
                   ),
+                  const PopupMenuDivider(),
+                  manageBuddyGroupsMenuItem(context),
                 ];
               },
             ),

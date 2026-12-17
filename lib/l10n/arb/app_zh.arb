@@ -21044,5 +21044,8 @@
   "tags_manage_mergeAffected_buddies": "这将影响共{count, plural, =1{{count} 位潜伴} other{{count} 位潜伴}}。",
   "buddies_list_groupBy": "分组方式",
   "buddies_group_noGroup": "无群组",
-  "buddies_group_noTags": "无标签"
+  "buddies_group_noTags": "无标签",
+  "buddies_groups_manage": "管理群组",
+  "buddies_group_emptyHintGroups": "为与你一起潜水的潜店、俱乐部和团队创建群组。",
+  "buddies_group_emptyHintTags": "为潜伴添加标签，即可在此分组。"
 }

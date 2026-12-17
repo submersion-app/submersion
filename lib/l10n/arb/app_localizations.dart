@@ -114022,6 +114022,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No tags'**
   String get buddies_group_noTags;
+
+  /// Action that opens the page for managing buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Manage groups'**
+  String get buddies_groups_manage;
+
+  /// Hint above the Buddies list grouped by buddy group when the diver has no groups
+  ///
+  /// In en, this message translates to:
+  /// **'Make groups for the shops, clubs and crews you dive with.'**
+  String get buddies_group_emptyHintGroups;
+
+  /// Hint above the Buddies list grouped by tag when no buddy has a tag
+  ///
+  /// In en, this message translates to:
+  /// **'Tag your buddies to group them here.'**
+  String get buddies_group_emptyHintTags;
 }
 
 class _AppLocalizationsDelegate

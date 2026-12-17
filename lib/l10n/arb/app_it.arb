@@ -21044,5 +21044,8 @@
   "tags_manage_mergeAffected_buddies": "Questo interesserà {count, plural, =1{{count} compagno} other{{count} compagni}} in totale.",
   "buddies_list_groupBy": "Raggruppa per",
   "buddies_group_noGroup": "Nessun gruppo",
-  "buddies_group_noTags": "Nessun tag"
+  "buddies_group_noTags": "Nessun tag",
+  "buddies_groups_manage": "Gestisci gruppi",
+  "buddies_group_emptyHintGroups": "Crea gruppi per i centri, i club e le squadre con cui ti immergi.",
+  "buddies_group_emptyHintTags": "Aggiungi tag ai tuoi compagni per raggrupparli qui."
 }

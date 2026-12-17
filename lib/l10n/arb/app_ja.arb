@@ -21043,5 +21043,8 @@
   "tags_manage_mergeAffected_buddies": "合計{count, plural, =1{{count}人のバディ} other{{count}人のバディ}}に影響します。",
   "buddies_list_groupBy": "グループ化",
   "buddies_group_noGroup": "グループなし",
-  "buddies_group_noTags": "タグなし"
+  "buddies_group_noTags": "タグなし",
+  "buddies_groups_manage": "グループを管理",
+  "buddies_group_emptyHintGroups": "一緒に潜るショップ、クラブ、仲間ごとにグループを作成します。",
+  "buddies_group_emptyHintTags": "バディにタグを付けると、ここでグループ化されます。"
 }

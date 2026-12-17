@@ -35,6 +35,10 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_grouping_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_grouped_list.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_sort_sheet.dart';
 import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
@@ -620,7 +624,9 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                       icon: const Icon(Icons.more_vert),
                       tooltip: context.l10n.buddies_action_moreOptions,
                       onSelected: (value) {
-                        if (value == 'import') {
+                        if (value == manageBuddyGroupsMenuValue) {
+                          openBuddyGroups(context);
+                        } else if (value == 'import') {
                           _importFromContacts(context);
                         } else if (value.startsWith('view_')) {
                           final mode = ListViewMode.fromName(
@@ -648,6 +654,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                             ],
                           ),
                           const PopupMenuDivider(),
+                          manageBuddyGroupsMenuItem(context),
                           PopupMenuItem(
                             value: 'import',
                             child: ListTile(
@@ -849,7 +856,9 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
             icon: const Icon(Icons.more_vert, size: 20),
             tooltip: context.l10n.buddies_action_moreOptions,
             onSelected: (value) {
-              if (value == 'import') {
+              if (value == manageBuddyGroupsMenuValue) {
+                openBuddyGroups(context);
+              } else if (value == 'import') {
                 _importFromContacts(context);
               } else if (value.startsWith('view_')) {
                 final mode = ListViewMode.fromName(
@@ -875,6 +884,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                   ],
                 ),
                 const PopupMenuDivider(),
+                manageBuddyGroupsMenuItem(context),
                 PopupMenuItem(
                   value: 'import',
                   child: ListTile(
@@ -939,62 +949,86 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     WidgetRef ref,
     List<BuddyWithDiveCount> buddies,
   ) {
-    return RefreshIndicator(
-      onRefresh: () async {
+    Future<void> refresh() async =>
         ref.invalidate(allBuddiesWithDiveCountProvider);
-      },
+    void move(String id) => moveListCursor(
+      context,
+      canOpen: !_isSelectionMode && widget.onItemSelected != null,
+      open: () => _handleRowTap(id, buddies),
+      highlight: () => ref.read(highlightedBuddyIdProvider.notifier).state = id,
+    );
+    final currentId =
+        widget.selectedId ?? ref.watch(highlightedBuddyIdProvider);
+    // Grouped by buddy group or tag (issue #5814); table mode stays flat.
+    if (ref.watch(buddyGroupByProvider) != BuddyGroupBy.none &&
+        ref.watch(buddyListViewModeProvider) != ListViewMode.table) {
+      return BuddyGroupedList(
+        sorted: buddies,
+        tileBuilder: (context, entry) =>
+            _buildTile(context, ref, entry, buddies),
+        currentBuddyId: currentId,
+        onMove: move,
+        onActivate: (id) => _handleRowTap(id, buddies),
+        onRefresh: refresh,
+        controller: _scrollController,
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: refresh,
       child: KeyboardListNavigator(
         keys: [for (final b in buddies) b.buddy.id],
-        currentKey: widget.selectedId ?? ref.watch(highlightedBuddyIdProvider),
-        onMove: (id) => moveListCursor(
-          context,
-          canOpen: !_isSelectionMode && widget.onItemSelected != null,
-          open: () => _handleRowTap(id, buddies),
-          highlight: () =>
-              ref.read(highlightedBuddyIdProvider.notifier).state = id,
-        ),
+        currentKey: currentId,
+        onMove: move,
         onActivate: (id) => _handleRowTap(id, buddies),
         child: ListView.builder(
           controller: _scrollController,
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: buddies.length,
-          itemBuilder: (context, index) {
-            final buddyWithCount = buddies[index];
-            final buddy = buddyWithCount.buddy;
-            final highlightedId = ref.watch(highlightedBuddyIdProvider);
-            final isHighlighted = highlightedId == buddy.id;
-            final isSelected = widget.selectedId == buddy.id || isHighlighted;
-            final isChecked = _selectedIds.contains(buddy.id);
-            final viewMode = ref.watch(buddyListViewModeProvider);
-            final tile = switch (viewMode) {
-              ListViewMode.detailed => BuddyListTile(
-                entry: buddyWithCount,
-                isSelected: isSelected,
-                isChecked: isChecked,
-                isSelectionMode: _isSelectionMode,
-                onTap: () => _handleRowTap(buddy.id, buddies),
-              ),
-              ListViewMode.compact => CompactBuddyListTile(
-                entry: buddyWithCount,
-                isSelectionMode: _isSelectionMode,
-                isSelected: isChecked,
-                isHighlighted: !_isSelectionMode && isHighlighted,
-                onTap: () => _handleRowTap(buddy.id, buddies),
-              ),
-              ListViewMode.dense || ListViewMode.table => DenseBuddyListTile(
-                buddy: buddy,
-                diveCount: buddyWithCount.diveCount,
-                isChecked: isChecked,
-                isHighlighted: !_isSelectionMode && isHighlighted,
-                isSelectionMode: _isSelectionMode,
-                onTap: () => _handleRowTap(buddy.id, buddies),
-              ),
-            };
-            return KeyboardListItem(navigationKey: buddy.id, child: tile);
-          },
+          itemBuilder: (context, index) => KeyboardListItem(
+            navigationKey: buddies[index].buddy.id,
+            child: _buildTile(context, ref, buddies[index], buddies),
+          ),
         ),
       ),
     );
+  }
+
+  /// One buddy's row in the list's current view mode.
+  Widget _buildTile(
+    BuildContext context,
+    WidgetRef ref,
+    BuddyWithDiveCount buddyWithCount,
+    List<BuddyWithDiveCount> buddies,
+  ) {
+    final buddy = buddyWithCount.buddy;
+    final highlightedId = ref.watch(highlightedBuddyIdProvider);
+    final isHighlighted = highlightedId == buddy.id;
+    final isSelected = widget.selectedId == buddy.id || isHighlighted;
+    final isChecked = _selectedIds.contains(buddy.id);
+    return switch (ref.watch(buddyListViewModeProvider)) {
+      ListViewMode.detailed => BuddyListTile(
+        entry: buddyWithCount,
+        isSelected: isSelected,
+        isChecked: isChecked,
+        isSelectionMode: _isSelectionMode,
+        onTap: () => _handleRowTap(buddy.id, buddies),
+      ),
+      ListViewMode.compact => CompactBuddyListTile(
+        entry: buddyWithCount,
+        isSelectionMode: _isSelectionMode,
+        isSelected: isChecked,
+        isHighlighted: !_isSelectionMode && isHighlighted,
+        onTap: () => _handleRowTap(buddy.id, buddies),
+      ),
+      ListViewMode.dense || ListViewMode.table => DenseBuddyListTile(
+        buddy: buddy,
+        diveCount: buddyWithCount.diveCount,
+        isChecked: isChecked,
+        isHighlighted: !_isSelectionMode && isHighlighted,
+        isSelectionMode: _isSelectionMode,
+        onTap: () => _handleRowTap(buddy.id, buddies),
+      ),
+    };
   }
 
   Widget _buildEmptyState(BuildContext context) {

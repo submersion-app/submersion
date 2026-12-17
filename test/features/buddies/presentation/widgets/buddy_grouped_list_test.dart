@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_grouping_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_group_empty_hint.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_grouped_list.dart';
+import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
+import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
+
+import '../../../../helpers/test_app.dart';
+
+/// The Buddies list grouped by buddy group or tag (issue #5814).
+void main() {
+  final t = DateTime.utc(2026);
+
+  BuddyWithDiveCount entry(String id) => BuddyWithDiveCount(
+    buddy: Buddy(id: id, name: id, createdAt: t, updatedAt: t),
+    diveCount: 0,
+  );
+
+  BuddyGroup group(String id, String name, {String? center}) => BuddyGroup(
+    id: id,
+    diverId: 'd1',
+    name: name,
+    diveCenterId: center,
+    createdAt: t,
+    updatedAt: t,
+  );
+
+  final sorted = [entry('Ana'), entry('Bo'), entry('Cy')];
+
+  Future<List<String>> pump(
+    WidgetTester tester, {
+    BuddyGroupBy by = BuddyGroupBy.group,
+    List<BuddyGroup> groups = const [],
+    Map<String, Set<String>> membership = const {},
+    Map<String, List<Tag>> tags = const {},
+  }) async {
+    final built = <String>[];
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          buddyGroupByProvider.overrideWithValue(by),
+          buddyGroupsProvider.overrideWith((ref) async => groups),
+          buddyGroupMembershipProvider.overrideWith((ref) async => membership),
+          tagsByItemProvider(
+            TagScope.buddies,
+          ).overrideWith((ref) async => tags),
+        ],
+        child: BuddyGroupedList(
+          sorted: sorted,
+          currentBuddyId: null,
+          onMove: (_) {},
+          onActivate: (_) {},
+          onRefresh: () async {},
+          tileBuilder: (context, e) {
+            built.add(e.buddy.id);
+            return ListTile(title: Text('tile ${e.buddy.id}'));
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return built;
+  }
+
+  testWidgets('headers show the group, a shop icon and the count', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      groups: [
+        group('g1', 'Club'),
+        group('g2', 'Staff', center: 'c1'),
+      ],
+      membership: {
+        'Ana': {'g1', 'g2'},
+        'Bo': {'g1'},
+      },
+    );
+    expect(find.text('Club'), findsOneWidget);
+    expect(find.text('Staff'), findsOneWidget);
+    expect(find.text('2 buddies'), findsOneWidget);
+    expect(find.text('No group'), findsOneWidget);
+    expect(find.byIcon(Icons.storefront_outlined), findsOneWidget);
+  });
+
+  testWidgets(
+    'grouped list gives a buddy in two groups unique row keys and one entry',
+    (tester) async {
+      await pump(
+        tester,
+        groups: [group('g1', 'Club'), group('g2', 'Staff')],
+        membership: {
+          'Ana': {'g1', 'g2'},
+        },
+      );
+      expect(find.text('tile Ana'), findsNWidgets(2));
+      final navigator = tester.widget<KeyboardListNavigator>(
+        find.byType(KeyboardListNavigator),
+      );
+      expect(navigator.keys.toSet(), hasLength(navigator.keys.length));
+      expect(navigator.keys, hasLength(4));
+    },
+  );
+
+  testWidgets('tapping a header folds it and tapping again opens it', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      groups: [group('g1', 'Club')],
+      membership: {
+        'Ana': {'g1'},
+      },
+    );
+    expect(find.text('tile Ana'), findsOneWidget);
+    await tester.tap(find.text('Club'));
+    await tester.pumpAndSettle();
+    expect(find.text('tile Ana'), findsNothing);
+    expect(find.text('1 buddy'), findsOneWidget);
+    await tester.tap(find.text('Club'));
+    await tester.pumpAndSettle();
+    expect(find.text('tile Ana'), findsOneWidget);
+  });
+
+  testWidgets('grouping by tag shows each tag and those with none', (
+    tester,
+  ) async {
+    final instructor = Tag(
+      id: 't1',
+      name: 'Instructor',
+      createdAt: t,
+      updatedAt: t,
+    );
+    await pump(
+      tester,
+      by: BuddyGroupBy.tag,
+      tags: {
+        'Bo': [instructor],
+      },
+    );
+    expect(find.text('Instructor'), findsOneWidget);
+    expect(find.text('No tags'), findsOneWidget);
+  });
+
+  testWidgets('with no groups the hint offers to manage them', (tester) async {
+    await pump(tester);
+    expect(find.byType(BuddyGroupEmptyHint), findsOneWidget);
+    expect(find.text('Manage groups'), findsOneWidget);
+    expect(find.text('No group'), findsOneWidget);
+  });
+}

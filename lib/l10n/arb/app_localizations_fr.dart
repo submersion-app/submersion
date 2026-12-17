@@ -73610,4 +73610,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'Sans étiquette';
+
+  @override
+  String get buddies_groups_manage => 'Gérer les groupes';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Créez des groupes pour les centres, clubs et équipes avec qui vous plongez.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Étiquetez vos binômes pour les regrouper ici.';
 }

@@ -68858,4 +68858,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => '无标签';
+
+  @override
+  String get buddies_groups_manage => '管理群组';
+
+  @override
+  String get buddies_group_emptyHintGroups => '为与你一起潜水的潜店、俱乐部和团队创建群组。';
+
+  @override
+  String get buddies_group_emptyHintTags => '为潜伴添加标签，即可在此分组。';
 }

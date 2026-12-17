@@ -70421,4 +70421,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'タグなし';
+
+  @override
+  String get buddies_groups_manage => 'グループを管理';
+
+  @override
+  String get buddies_group_emptyHintGroups => '一緒に潜るショップ、クラブ、仲間ごとにグループを作成します。';
+
+  @override
+  String get buddies_group_emptyHintTags => 'バディにタグを付けると、ここでグループ化されます。';
 }

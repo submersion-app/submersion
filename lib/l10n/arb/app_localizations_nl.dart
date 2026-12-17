@@ -73035,4 +73035,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'Geen tags';
+
+  @override
+  String get buddies_groups_manage => 'Groepen beheren';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Maak groepen voor de duikscholen, clubs en teams waarmee je duikt.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Tag je buddies om ze hier te groeperen.';
 }

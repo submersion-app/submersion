@@ -73322,4 +73322,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'Keine Tags';
+
+  @override
+  String get buddies_groups_manage => 'Gruppen verwalten';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Lege Gruppen für die Tauchbasen, Vereine und Crews an, mit denen du tauchst.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Versieh deine Tauchpartner mit Tags, um sie hier zu gruppieren.';
 }

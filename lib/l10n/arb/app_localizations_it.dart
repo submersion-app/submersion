@@ -73474,4 +73474,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'Nessun tag';
+
+  @override
+  String get buddies_groups_manage => 'Gestisci gruppi';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Crea gruppi per i centri, i club e le squadre con cui ti immergi.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Aggiungi tag ai tuoi compagni per raggrupparli qui.';
 }

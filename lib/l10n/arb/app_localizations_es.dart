@@ -73507,4 +73507,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'Sin etiquetas';
+
+  @override
+  String get buddies_groups_manage => 'Gestionar grupos';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Crea grupos para los centros, clubes y equipos con los que buceas.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Etiqueta a tus compañeros para agruparlos aquí.';
 }

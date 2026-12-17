@@ -74657,4 +74657,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'بلا وسوم';
+
+  @override
+  String get buddies_groups_manage => 'إدارة المجموعات';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'أنشئ مجموعات لمراكز الغوص والأندية والفرق التي تغوص معها.';
+
+  @override
+  String get buddies_group_emptyHintTags => 'ضع وسومًا على رفاقك لتجميعهم هنا.';
 }

@@ -21044,5 +21044,8 @@
   "tags_manage_mergeAffected_buddies": "سيؤثر ذلك على {count, plural, =1{رفيق واحد} other{{count} من الرفاق}} إجمالًا.",
   "buddies_list_groupBy": "التجميع حسب",
   "buddies_group_noGroup": "بلا مجموعة",
-  "buddies_group_noTags": "بلا وسوم"
+  "buddies_group_noTags": "بلا وسوم",
+  "buddies_groups_manage": "إدارة المجموعات",
+  "buddies_group_emptyHintGroups": "أنشئ مجموعات لمراكز الغوص والأندية والفرق التي تغوص معها.",
+  "buddies_group_emptyHintTags": "ضع وسومًا على رفاقك لتجميعهم هنا."
 }

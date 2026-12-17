@@ -21044,5 +21044,8 @@
   "tags_manage_mergeAffected_buddies": "Dit raakt in totaal {count, plural, =1{{count} buddy} other{{count} buddies}}.",
   "buddies_list_groupBy": "Groeperen op",
   "buddies_group_noGroup": "Geen groep",
-  "buddies_group_noTags": "Geen tags"
+  "buddies_group_noTags": "Geen tags",
+  "buddies_groups_manage": "Groepen beheren",
+  "buddies_group_emptyHintGroups": "Maak groepen voor de duikscholen, clubs en teams waarmee je duikt.",
+  "buddies_group_emptyHintTags": "Tag je buddies om ze hier te groeperen."
 }

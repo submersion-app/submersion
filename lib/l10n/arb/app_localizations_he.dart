@@ -71964,4 +71964,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get buddies_group_noTags => 'ללא תגיות';
+
+  @override
+  String get buddies_groups_manage => 'ניהול קבוצות';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'צרו קבוצות למרכזי הצלילה, למועדונים ולצוותים שאתם צוללים איתם.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'תייגו את חברי הצלילה כדי לקבץ אותם כאן.';
 }

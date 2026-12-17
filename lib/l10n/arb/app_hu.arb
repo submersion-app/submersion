@@ -21044,5 +21044,8 @@
   "tags_manage_mergeAffected_buddies": "Ez összesen {count, plural, =1{{count} búvártársat} other{{count} búvártársat}} érint.",
   "buddies_list_groupBy": "Csoportosítás",
   "buddies_group_noGroup": "Nincs csoport",
-  "buddies_group_noTags": "Nincs címke"
+  "buddies_group_noTags": "Nincs címke",
+  "buddies_groups_manage": "Csoportok kezelése",
+  "buddies_group_emptyHintGroups": "Hozzon létre csoportokat a búvárbázisoknak, kluboknak és csapatoknak, akikkel merül.",
+  "buddies_group_emptyHintTags": "Címkézze fel búvártársait, hogy itt csoportosítsa őket."
 }

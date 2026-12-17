@@ -42200,5 +42200,11 @@
   "buddies_group_noGroup": "No group",
   "@buddies_group_noGroup": {"description": "Buddies list grouped by buddy group: section of buddies in no group"},
   "buddies_group_noTags": "No tags",
-  "@buddies_group_noTags": {"description": "Buddies list grouped by tag: section of buddies with no tag"}
+  "@buddies_group_noTags": {"description": "Buddies list grouped by tag: section of buddies with no tag"},
+  "buddies_groups_manage": "Manage groups",
+  "@buddies_groups_manage": {"description": "Action that opens the page for managing buddy groups"},
+  "buddies_group_emptyHintGroups": "Make groups for the shops, clubs and crews you dive with.",
+  "@buddies_group_emptyHintGroups": {"description": "Hint above the Buddies list grouped by buddy group when the diver has no groups"},
+  "buddies_group_emptyHintTags": "Tag your buddies to group them here.",
+  "@buddies_group_emptyHintTags": {"description": "Hint above the Buddies list grouped by tag when no buddy has a tag"}
 }
