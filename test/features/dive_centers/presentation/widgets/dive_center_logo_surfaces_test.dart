@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_centers/presentation/widgets/dive_cente
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -122,6 +123,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_avatarWith(_logo), findsOneWidget);
+    // The same rounded square the lists, the detail page and the crop dialog
+    // show, not a circle that hides the corners (#5813).
+    expect(
+      tester.widget<DiveCenterAvatar>(_avatarWith(_logo)).shape,
+      DiveCenterAvatarShape.roundedSquare,
+    );
   });
 
   group('map', () {
@@ -167,6 +174,20 @@ void main() {
       // The marker (and its world-wrapped copies) plus the info card.
       expect(_avatarWith(_logo), findsAtLeastNWidgets(2));
       expect(find.byIcon(Icons.store), findsNothing);
+    });
+
+    testWidgets('the info card draws the logo as a rounded square (#5813)', (
+      tester,
+    ) async {
+      await pumpMap(tester, _center(logo: _logo));
+      final card = tester.widget<DiveCenterAvatar>(
+        find.descendant(
+          of: find.byType(MapInfoCard),
+          matching: find.byType(DiveCenterAvatar),
+        ),
+      );
+      expect(identical(card.logo, _logo), isTrue);
+      expect(card.shape, DiveCenterAvatarShape.roundedSquare);
     });
 
     testWidgets('a marker logo leaves a band of the rating colour', (

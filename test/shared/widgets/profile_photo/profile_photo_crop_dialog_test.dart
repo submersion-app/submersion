@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:submersion/core/services/images/transparent_backing.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
 
 import '../../../helpers/test_app.dart';
 
@@ -251,8 +252,9 @@ void main() {
   Future<Uint8List? Function()> openDialog(
     WidgetTester tester,
     Uint8List bytes,
-    String name,
-  ) async {
+    String name, {
+    ProfilePhotoCropMask mask = ProfilePhotoCropMask.circle,
+  }) async {
     Uint8List? result;
     await tester.pumpWidget(
       testApp(
@@ -264,6 +266,7 @@ void main() {
                 context: context,
                 sourceBytes: bytes,
                 declaredName: name,
+                mask: mask,
               );
             },
             child: const Text('open'),
@@ -431,5 +434,65 @@ void main() {
     );
     // Cancel remains the way out.
     expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  group('the crop mask (#5813)', () {
+    Finder viewport() => find.byKey(profilePhotoCropMaskKey);
+
+    /// The outline the viewport is clipped to, at the size it is drawn.
+    Path maskPath(WidgetTester tester) {
+      final clip = tester.widget<ClipPath>(viewport());
+      return clip.clipper!.getClip(tester.getSize(viewport()));
+    }
+
+    testWidgets('a circle hides the corners of the square', (tester) async {
+      await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+      final side = tester.getSize(viewport()).width;
+      final path = maskPath(tester);
+      expect(path.contains(Offset(side / 2, side / 2)), isTrue);
+      expect(path.contains(Offset(side * 0.1, side * 0.1)), isFalse);
+    });
+
+    testWidgets('a rounded square shows what a rounded logo will show', (
+      tester,
+    ) async {
+      await openDialog(
+        tester,
+        _jpeg(800, 600),
+        'pick.jpg',
+        mask: const ProfilePhotoCropMask.roundedSquare(cornerFraction: 0.16),
+      );
+
+      final side = tester.getSize(viewport()).width;
+      final path = maskPath(tester);
+      // A tenth of the way in from each corner: hidden by a circle, but
+      // inside a square whose corners round over 16% of its side, as the
+      // logo field draws a dive centre logo.
+      expect(path.contains(Offset(side * 0.1, side * 0.1)), isTrue);
+      expect(path.contains(Offset(side * 0.9, side * 0.9)), isTrue);
+      // The very corner stays rounded off.
+      expect(path.contains(const Offset(1, 1)), isFalse);
+    });
+
+    testWidgets('the viewport stays square on a short, wide window', (
+      tester,
+    ) async {
+      // Sized from the whole body, the square took the body's height and the
+      // hint and Save button below it then squeezed it into a landscape
+      // rectangle: an oval rather than a circle, and a bottom strip that was
+      // saved without ever being shown.
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+      final size = tester.getSize(viewport());
+      expect(size.width, size.height);
+      final hint = tester.getTopLeft(
+        find.text('Drag to reposition, pinch to zoom'),
+      );
+      expect(tester.getBottomLeft(viewport()).dy, lessThanOrEqualTo(hint.dy));
+    });
   });
 }

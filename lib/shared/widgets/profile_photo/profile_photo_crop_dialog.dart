@@ -8,11 +8,16 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_tab_metrics.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_geometry.dart';
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
 
 /// The backing drawn behind a photo with transparency, present only when one
 /// is.
 @visibleForTesting
 const profilePhotoCropBackingKey = ValueKey('profile-photo-crop-backing');
+
+/// The clip that draws the crop viewport in its [ProfilePhotoCropMask].
+@visibleForTesting
+const profilePhotoCropMaskKey = ValueKey('profile-photo-crop-mask');
 
 /// Longest edge of the thumbnail the crop dialog chooses a backing from.
 const _thumbnailEdge = 128;
@@ -36,6 +41,9 @@ const _thumbnailEdge = 128;
 /// Shows the pan and zoom crop surface and returns the encoded 512x512 JPEG,
 /// or null if the user cancelled.
 ///
+/// [mask] is the outline the viewport is drawn in: the shape the image is
+/// shown in afterwards, so the diver sees while cropping what will show.
+///
 /// A full-screen dialog rather than a bottom sheet: a crop wants maximum area,
 /// and `showModalBottomSheet(isScrollControlled: true)` removes the height
 /// ceiling entirely, which puts a drag handle inside Android's notification
@@ -47,21 +55,28 @@ Future<Uint8List?> showProfilePhotoCropDialog({
   required BuildContext context,
   required Uint8List sourceBytes,
   String? declaredName,
+  ProfilePhotoCropMask mask = ProfilePhotoCropMask.circle,
 }) {
   return showDialog<Uint8List?>(
     context: context,
     builder: (dialogContext) => _ProfilePhotoCropDialog(
       sourceBytes: sourceBytes,
       declaredName: declaredName,
+      mask: mask,
     ),
   );
 }
 
 class _ProfilePhotoCropDialog extends StatefulWidget {
-  const _ProfilePhotoCropDialog({required this.sourceBytes, this.declaredName});
+  const _ProfilePhotoCropDialog({
+    required this.sourceBytes,
+    required this.mask,
+    this.declaredName,
+  });
 
   final Uint8List sourceBytes;
   final String? declaredName;
+  final ProfilePhotoCropMask mask;
 
   @override
   State<_ProfilePhotoCropDialog> createState() =>
@@ -83,6 +98,11 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   bool _busy = false;
   bool _centered = false;
   bool _decodeFailed = false;
+
+  /// The square viewport and the photo laid out under it, as last measured.
+  /// Save maps the view back to source pixels with the same numbers the
+  /// screen was drawn with.
+  ({Size viewport, Size childSize})? _layout;
 
   @override
   void initState() {
@@ -210,13 +230,16 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     });
   }
 
-  Future<void> _save(Size viewport, Size childSize, Size sourceSize) async {
+  Future<void> _save(ui.Image decoded) async {
+    // Laid out before Save can be tapped, since both are in the same frame.
+    final layout = _layout;
+    if (layout == null) return;
     setState(() => _busy = true);
     final rect = cropRectInSourcePixels(
       transform: _controller.value,
-      viewport: viewport,
-      childSize: childSize,
-      sourceSize: sourceSize,
+      viewport: layout.viewport,
+      childSize: layout.childSize,
+      sourceSize: Size(decoded.width.toDouble(), decoded.height.toDouble()),
     );
     // compute() spawns a real isolate, which can fail to start, and the codec
     // reports expected problems as an outcome but can still throw on the
@@ -262,6 +285,51 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       return;
     }
     Navigator.of(context).pop(result.bytes);
+  }
+
+  /// The pan and zoom square: the largest that fits [space], clipped to the
+  /// caller's mask.
+  Widget _viewport(ui.Image decoded, Size space) {
+    final side = space.shortestSide;
+    final viewport = Size.square(side);
+    // Lay the child out at cover scale so the square viewport is always fully
+    // covered. minScale 1.0 then makes a gap unrepresentable rather than
+    // something to validate against.
+    final coverScale = decoded.width < decoded.height
+        ? side / decoded.width
+        : side / decoded.height;
+    final childSize = Size(
+      decoded.width * coverScale,
+      decoded.height * coverScale,
+    );
+    _layout = (viewport: viewport, childSize: childSize);
+    _centerOnce(viewport, childSize);
+
+    return Center(
+      child: SizedBox.fromSize(
+        size: viewport,
+        child: ClipPath(
+          key: profilePhotoCropMaskKey,
+          clipper: ShapeBorderClipper(shape: widget.mask.shapeFor(side)),
+          child: _withBacking(
+            InteractiveViewer(
+              transformationController: _controller,
+              minScale: 1,
+              maxScale: 5,
+              constrained: false,
+              // Renders the ui.Image already decoded for its dimensions.
+              // Image.memory would decode the same JPEG a second time,
+              // doubling both the work and the resident bitmap for a large
+              // source photo.
+              child: SizedBox.fromSize(
+                size: childSize,
+                child: RawImage(image: decoded, fit: BoxFit.cover),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Puts [viewer] on the stored backing, so a transparent logo previews
@@ -311,94 +379,47 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
               )
             : decoded == null
             ? const Center(child: CircularProgressIndicator())
-            : LayoutBuilder(
-                builder: (context, constraints) {
-                  final side = constraints.maxWidth < constraints.maxHeight
-                      ? constraints.maxWidth
-                      : constraints.maxHeight;
-                  final viewport = Size(side, side);
-                  final sourceSize = Size(
-                    decoded.width.toDouble(),
-                    decoded.height.toDouble(),
-                  );
-                  // Lay the child out at cover scale so the square viewport is
-                  // always fully covered. minScale 1.0 then makes a gap
-                  // unrepresentable rather than something to validate against.
-                  final coverScale = decoded.width < decoded.height
-                      ? side / decoded.width
-                      : side / decoded.height;
-                  final childSize = Size(
-                    decoded.width * coverScale,
-                    decoded.height * coverScale,
-                  );
-                  _centerOnce(viewport, childSize);
-
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: Center(
-                          child: SizedBox(
-                            width: side,
-                            height: side,
-                            child: ClipOval(
-                              child: _withBacking(
-                                InteractiveViewer(
-                                  transformationController: _controller,
-                                  minScale: 1,
-                                  maxScale: 5,
-                                  constrained: false,
-                                  // Renders the ui.Image already decoded for
-                                  // its dimensions. Image.memory would decode
-                                  // the same JPEG a second time, doubling both
-                                  // the work and the resident bitmap for a large
-                                  // source photo.
-                                  child: SizedBox(
-                                    width: childSize.width,
-                                    height: childSize.height,
-                                    child: RawImage(
-                                      image: decoded,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(Spacing.s16),
-                        child: Text(
-                          l10n.profilePhoto_crop_hint,
-                          style: Theme.of(context).textTheme.bodySmall,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Spacing.s16,
-                          0,
-                          Spacing.s16,
-                          Spacing.s24,
-                        ),
-                        child: FilledButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _save(viewport, childSize, sourceSize),
-                          child: _busy
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(l10n.common_action_save),
-                        ),
-                      ),
-                    ],
-                  );
-                },
+            : Column(
+                children: [
+                  // The square is measured inside the Expanded, the space
+                  // left once the hint and Save are laid out. Measured from
+                  // the whole body, it took the body's height on a short,
+                  // wide window, and the Expanded then squeezed it into a
+                  // landscape rectangle: the mask drew an oval, and the strip
+                  // cut off its bottom was saved without being shown.
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) =>
+                          _viewport(decoded, constraints.biggest),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(Spacing.s16),
+                    child: Text(
+                      l10n.profilePhoto_crop_hint,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Spacing.s16,
+                      0,
+                      Spacing.s16,
+                      Spacing.s24,
+                    ),
+                    child: FilledButton(
+                      onPressed: _busy ? null : () => _save(decoded),
+                      child: _busy
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.common_action_save),
+                    ),
+                  ),
+                ],
               ),
       ),
     );
