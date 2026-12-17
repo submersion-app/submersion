@@ -6390,18 +6390,27 @@ class SyncDataSerializer {
   }
 
   /// Applies one incoming `buddy_group_members` row (v447, issue #5814).
-  /// DoNothing on the (group, buddy) pair: two devices that each add the
-  /// same buddy keep the row already here, so the unique index never trips.
+  /// Two devices that each add the same buddy to a group hold the pair under
+  /// different ids; every device keeps the lowest, as [_reconcileJunctionIds]
+  /// does for the other junctions, so they agree and a later removal reaches
+  /// them all. A higher-id local copy is dropped; an incoming copy the device
+  /// already holds under a lower id is not inserted.
   Future<void> _applyBuddyGroupMemberRecord(BuddyGroupMemberRow record) async {
-    final existing =
+    await _reconcileJunctionIds(
+      'buddy_group_members',
+      parentColumn: 'group_id',
+      childColumn: 'buddy_id',
+      pairs: [(parent: record.groupId, child: record.buddyId, id: record.id)],
+    );
+    final lower =
         await (_db.select(_db.buddyGroupMembers)..where(
               (t) =>
                   t.groupId.equals(record.groupId) &
                   t.buddyId.equals(record.buddyId) &
-                  t.id.equals(record.id).not(),
+                  t.id.isSmallerThanValue(record.id),
             ))
             .getSingleOrNull();
-    if (existing != null) return;
+    if (lower != null) return;
     await _db.into(_db.buddyGroupMembers).insertOnConflictUpdate(record);
   }
 

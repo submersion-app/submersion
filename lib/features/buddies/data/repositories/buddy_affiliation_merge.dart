@@ -176,3 +176,28 @@ Future<void> _revive(
     localUpdatedAt: now,
   );
 }
+
+/// Tombstones the group memberships and tag links of [buddyIds] ahead of
+/// their delete (issue #5814), whose cascade would remove the rows without a
+/// word to other devices. Every path that deletes buddies calls it. Runs
+/// inside the caller's transaction and does not notify.
+Future<void> tombstoneBuddyAffiliations(
+  AppDatabase db,
+  SyncRepository syncRepository,
+  List<String> buddyIds,
+) async {
+  if (buddyIds.isEmpty) return;
+  for (final row in await (db.select(
+    db.buddyGroupMembers,
+  )..where((t) => t.buddyId.isIn(buddyIds))).get()) {
+    await syncRepository.logDeletion(
+      entityType: 'buddyGroupMembers',
+      recordId: row.id,
+    );
+  }
+  for (final row in await (db.select(
+    db.buddyTags,
+  )..where((t) => t.buddyId.isIn(buddyIds))).get()) {
+    await syncRepository.logDeletion(entityType: 'buddyTags', recordId: row.id);
+  }
+}

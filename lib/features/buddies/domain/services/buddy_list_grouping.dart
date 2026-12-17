@@ -145,3 +145,9 @@ List<BuddyListRow> buildGroupedBuddyRows({
     ],
   ];
 }
+
+/// The index in [rows] of [buddyId]'s first showing row, headers counted,
+/// or -1 when it shows nowhere (absent, or only under folded headers). For
+/// scrolling the grouped list to a buddy.
+int groupedRowIndexOf(List<BuddyListRow> rows, String buddyId) =>
+    rows.indexWhere((r) => r is BuddyListEntry && r.entry.buddy.id == buddyId);

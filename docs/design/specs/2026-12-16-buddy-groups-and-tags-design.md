@@ -186,12 +186,12 @@ the picker. When the centre is linked to one or more groups:
   group (80 staff, or three linked groups) folds away in one tap and "All
   buddies" is never more than a fold away. Fold state lasts for the sheet
   only (my call).
-- Search still searches everyone; while searching, sections collapse into
-  one result list.
+- Search still searches everyone; while searching, the results are one
+  list with no sections, Favorites included.
 - No linked group, or no centre: the sheet is unchanged.
 
-Bulk dive edit passes a centre only when every selected dive has the same
-one (my call); otherwise it passes none.
+Bulk dive edit passes the centre the bulk edit is setting, if any (my
+call): the bulk page holds the dives' ids, not their centres.
 
 ### Dive centre page: People
 

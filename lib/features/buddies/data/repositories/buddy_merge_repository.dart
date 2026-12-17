@@ -711,6 +711,8 @@ class BuddyMergeRepository {
         ]);
         await documents.deleteForOwners(DocumentOwnerKind.buddy, ids);
         // Their people tags too (issue #1745).
+        // Their group memberships and tag links (issue #5814), tombstoned.
+        await tombstoneBuddyAffiliations(_db, _syncRepository, ids);
         await MediaPeopleRepository().deleteForBuddies(ids);
         // Their gear places stay, without the link (issue #3790).
         await clearEquipmentLocationBuddyLinks(

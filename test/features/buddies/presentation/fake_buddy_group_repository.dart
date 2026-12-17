@@ -110,7 +110,4 @@ class FakeBuddyGroupRepository implements BuddyGroupRepository {
   @override
   Future<void> removeBuddyFromGroup(String groupId, String buddyId) =>
       setMembers(groupId, {..._groups[groupId]!.memberIds}..remove(buddyId));
-
-  @override
-  Future<void> tombstoneMembershipsOf(String buddyId) async {}
 }

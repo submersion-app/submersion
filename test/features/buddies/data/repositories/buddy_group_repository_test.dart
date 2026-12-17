@@ -211,4 +211,20 @@ void main() {
     );
     expect(await tombstones('buddyTags'), contains('l1'));
   });
+
+  test('bulk delete tombstones memberships and tag links too', () async {
+    final g = await repository.createGroup(draft('Staff'));
+    await repository.setMembers(g.id, {'b1', 'b2'});
+    await db.customStatement(
+      "INSERT INTO tags (id, name, created_at, updated_at, applies_to_buddies) "
+      "VALUES ('t', 'Instructor', 0, 0, 1)",
+    );
+    await db.customStatement(
+      'INSERT INTO buddy_tags (id, buddy_id, tag_id, created_at) '
+      "VALUES ('l2', 'b2', 't', 0)",
+    );
+    await BuddyRepository().bulkDeleteBuddies(['b1', 'b2']);
+    expect(await tombstones('buddyGroupMembers'), hasLength(2));
+    expect(await tombstones('buddyTags'), contains('l2'));
+  });
 }

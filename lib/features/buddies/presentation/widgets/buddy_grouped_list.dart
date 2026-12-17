@@ -21,7 +21,7 @@ import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.
 /// section key plus the buddy id, so keys stay unique; taps, selection and
 /// the highlight still speak in buddy ids, through [tileBuilder], [onMove]
 /// and [onActivate], so a buddy shown twice is one buddy.
-class BuddyGroupedList extends ConsumerWidget {
+class BuddyGroupedList extends ConsumerStatefulWidget {
   const BuddyGroupedList({
     super.key,
     required this.sorted,
@@ -45,10 +45,20 @@ class BuddyGroupedList extends ConsumerWidget {
   final Future<void> Function() onRefresh;
   final ScrollController? controller;
 
+  @override
+  ConsumerState<BuddyGroupedList> createState() => _BuddyGroupedListState();
+}
+
+class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
+  /// The row the keyboard or a tap last landed on. A buddy shown twice has
+  /// two rows; the cursor stays on this one rather than jumping back to the
+  /// buddy's first, which would trap it between the two.
+  String? _lastRowKey;
+
   static String _buddyIdOf(String rowKey) => rowKey.split('\u0000').last;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final groupBy = ref.watch(buddyGroupByProvider);
     final groups = ref.watch(buddyGroupsProvider).value ?? const [];
@@ -60,7 +70,7 @@ class BuddyGroupedList extends ConsumerWidget {
         : const <String, List<Tag>>{};
     final folded = ref.watch(buddyFoldedGroupsProvider);
     final rows = buildGroupedBuddyRows(
-      sorted: sorted,
+      sorted: widget.sorted,
       groupBy: groupBy,
       groups: groups,
       membership: membership,
@@ -77,9 +87,18 @@ class BuddyGroupedList extends ConsumerWidget {
       for (final r in rows)
         if (r is BuddyListEntry) r.rowKey,
     ];
-    final current = currentBuddyId == null
-        ? null
-        : keys.where((k) => _buddyIdOf(k) == currentBuddyId).firstOrNull;
+    final currentBuddyId = widget.currentBuddyId;
+    final last = _lastRowKey;
+    final String? current;
+    if (currentBuddyId == null) {
+      current = null;
+    } else if (last != null &&
+        _buddyIdOf(last) == currentBuddyId &&
+        keys.contains(last)) {
+      current = last;
+    } else {
+      current = keys.where((k) => _buddyIdOf(k) == currentBuddyId).firstOrNull;
+    }
 
     void toggle(String key) {
       final notifier = ref.read(buddyFoldedGroupsProvider.notifier);
@@ -89,14 +108,17 @@ class BuddyGroupedList extends ConsumerWidget {
     }
 
     return RefreshIndicator(
-      onRefresh: onRefresh,
+      onRefresh: widget.onRefresh,
       child: KeyboardListNavigator(
         keys: keys,
         currentKey: current,
-        onMove: (key) => onMove(_buddyIdOf(key)),
-        onActivate: (key) => onActivate(_buddyIdOf(key)),
+        onMove: (key) {
+          _lastRowKey = key;
+          widget.onMove(_buddyIdOf(key));
+        },
+        onActivate: (key) => widget.onActivate(_buddyIdOf(key)),
         child: ListView.builder(
-          controller: controller,
+          controller: widget.controller,
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: rows.length + (showHint ? 1 : 0),
           itemBuilder: (context, index) {
@@ -116,7 +138,10 @@ class BuddyGroupedList extends ConsumerWidget {
               ),
               final BuddyListEntry e => KeyboardListItem(
                 navigationKey: e.rowKey,
-                child: tileBuilder(context, e.entry),
+                child: Listener(
+                  onPointerDown: (_) => _lastRowKey = e.rowKey,
+                  child: widget.tileBuilder(context, e.entry),
+                ),
               ),
             };
           },
@@ -140,4 +165,39 @@ class BuddyGroupedList extends ConsumerWidget {
     }
     return null;
   }
+}
+
+/// Where [buddyId] sits in the grouped list built from [sorted], as the
+/// grouped list itself lays it out (issue #5814): its first showing row's
+/// index and the row count, the hint row counted. Null when the list is not
+/// grouped or the buddy does not show, so the caller falls back to the flat
+/// index.
+({int index, int count})? groupedScrollTarget(
+  WidgetRef ref,
+  List<BuddyWithDiveCount> sorted,
+  String buddyId,
+) {
+  final groupBy = ref.read(buddyGroupByProvider);
+  if (groupBy == BuddyGroupBy.none) return null;
+  final groups = ref.read(buddyGroupsProvider).value ?? const [];
+  final tags = groupBy == BuddyGroupBy.tag
+      ? ref.read(tagsByItemProvider(TagScope.buddies)).value ??
+            const <String, List<Tag>>{}
+      : const <String, List<Tag>>{};
+  final rows = buildGroupedBuddyRows(
+    sorted: sorted,
+    groupBy: groupBy,
+    groups: groups,
+    membership: ref.read(buddyGroupMembershipProvider).value ?? const {},
+    tagsByBuddy: tags,
+    folded: ref.read(buddyFoldedGroupsProvider),
+    noneLabel: '',
+  );
+  final index = groupedRowIndexOf(rows, buddyId);
+  if (index < 0) return null;
+  final hint =
+      (groupBy == BuddyGroupBy.group && groups.isEmpty) ||
+      (groupBy == BuddyGroupBy.tag && tags.isEmpty);
+  final offset = hint ? 1 : 0;
+  return (index: index + offset, count: rows.length + offset);
 }

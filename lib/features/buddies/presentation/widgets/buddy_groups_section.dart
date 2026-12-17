@@ -53,10 +53,13 @@ class BuddyGroupsSection extends ConsumerWidget {
     final stored =
         ref.watch(buddyGroupsForBuddyProvider(buddyId)).value ??
         const <BuddyGroup>[];
-    final mine = ref.watch(buddyGroupsProvider).value ?? const <BuddyGroup>[];
+    final mineValue = ref.watch(buddyGroupsProvider).value;
+    final mine = mineValue ?? const <BuddyGroup>[];
     final mineIds = {for (final g in mine) g.id};
     final held = sitting == null ? null : buddyGroupsList.current(sitting);
-    final shownGroups = held == null
+    // Until the profile's groups load, the stored list (already the
+    // profile's own) stands in, so the card never flashes empty.
+    final shownGroups = held == null || mineValue == null
         ? stored
         : [
             for (final g in held)
@@ -68,7 +71,7 @@ class BuddyGroupsSection extends ConsumerWidget {
       if (buddyGroupsList.failed(session)) {
         return SittingLoadFailed(onRetry: () => buddyGroupsList.load(session));
       }
-      if (held == null) {
+      if (held == null || mineValue == null) {
         return const Padding(
           padding: EdgeInsets.all(Spacing.s16),
           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),

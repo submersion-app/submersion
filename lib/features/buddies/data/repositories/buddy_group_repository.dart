@@ -239,20 +239,6 @@ class BuddyGroupRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Tombstones [buddyId]'s member rows ahead of the buddy's delete, whose
-  /// cascade would remove them without a word to other devices.
-  Future<void> tombstoneMembershipsOf(String buddyId) async {
-    final rows = await (_db.select(
-      _db.buddyGroupMembers,
-    )..where((t) => t.buddyId.equals(buddyId))).get();
-    for (final r in rows) {
-      await _syncRepository.logDeletion(
-        entityType: 'buddyGroupMembers',
-        recordId: r.id,
-      );
-    }
-  }
-
   Future<void> _applyMembers(String groupId, Set<String> want, int now) async {
     final stored = await (_db.select(
       _db.buddyGroupMembers,

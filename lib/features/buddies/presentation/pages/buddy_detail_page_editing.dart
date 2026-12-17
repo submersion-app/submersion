@@ -137,9 +137,14 @@ mixin _BuddyDetailPageEditing
               const [])
           .isEmpty;
     }
-    final mine = {
-      for (final g in ref.watch(buddyGroupsProvider).value ?? const []) g.id,
-    };
+    final mineValue = ref.watch(buddyGroupsProvider).value;
+    if (mineValue == null) {
+      // Not loaded yet: the stored list is already the profile's own.
+      return (ref.watch(buddyGroupsForBuddyProvider(buddy.id)).value ??
+              const [])
+          .isEmpty;
+    }
+    final mine = {for (final g in mineValue) g.id};
     return !held.any((g) => mine.contains(g.id));
   }
 

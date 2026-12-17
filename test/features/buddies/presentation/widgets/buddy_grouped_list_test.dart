@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
+import '../../../../helpers/keyboard_navigation_contract.dart';
 import '../../../../helpers/test_app.dart';
 
 /// The Buddies list grouped by buddy group or tag (issue #5814).
@@ -154,5 +156,58 @@ void main() {
     expect(find.byType(BuddyGroupEmptyHint), findsOneWidget);
     expect(find.text('Manage groups'), findsOneWidget);
     expect(find.text('No group'), findsOneWidget);
+  });
+
+  testWidgets('the keyboard walks past a buddy shown in two groups', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 1000);
+    addTearDown(tester.view.reset);
+    useDesktopFocusHighlighting();
+    final moves = <String>[];
+    String? current;
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          buddyGroupByProvider.overrideWithValue(BuddyGroupBy.group),
+          buddyGroupsProvider.overrideWith(
+            (ref) async => [group('g1', 'Club'), group('g2', 'Staff')],
+          ),
+          buddyGroupMembershipProvider.overrideWith(
+            (ref) async => {
+              'Ana': {'g1', 'g2'},
+              'Bo': {'g1'},
+            },
+          ),
+          tagsByItemProvider(
+            TagScope.buddies,
+          ).overrideWith((ref) async => const <String, List<Tag>>{}),
+        ],
+        child: StatefulBuilder(
+          builder: (context, setState) => BuddyGroupedList(
+            sorted: sorted,
+            currentBuddyId: current,
+            onMove: (id) => setState(() {
+              moves.add(id);
+              current = id;
+            }),
+            onActivate: (_) {},
+            onRefresh: () async {},
+            tileBuilder: (context, e) => ListTile(
+              title: Text('tile ${e.buddy.id}'),
+              onTap: () => setState(() => current = e.buddy.id),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await clickWithMouse(tester, find.text('tile Ana').first);
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(moves, ['Bo', 'Ana', 'Cy']);
   });
 }

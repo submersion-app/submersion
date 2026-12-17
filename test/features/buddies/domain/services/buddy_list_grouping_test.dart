@@ -140,4 +140,19 @@ void main() {
     ]);
     expect((rows.first as BuddyListHeader).colorHex, '#FF0000');
   });
+
+  test('a buddy\'s row index counts headers and takes the first showing', () {
+    final rows = build(
+      groups: [group('g1', 'Club'), group('g2', 'Staff')],
+      membership: {
+        'bo': {'g1', 'g2'},
+        'cy': {'g2'},
+      },
+      folded: {'g1'},
+    );
+    // Club (folded), Staff, bo, cy, No group, fav, ana.
+    expect(groupedRowIndexOf(rows, 'bo'), 2);
+    expect(groupedRowIndexOf(rows, 'ana'), 6);
+    expect(groupedRowIndexOf(rows, 'nobody'), -1);
+  });
 }

@@ -197,13 +197,26 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     if (target == null || !_scrollController.hasClients) return;
     final items = ref.read(filteredBuddiesWithDiveCountProvider).value;
     if (items == null) return;
-    final index = items.indexWhere((item) => item.buddy.id == target);
+    var index = items.indexWhere((item) => item.buddy.id == target);
     if (index < 0) return;
+    var rowCount = items.length;
+    // Grouped (issue #5814): headers, repeats and folds move the row.
+    if (ref.read(buddyListViewModeProvider) != ListViewMode.table) {
+      final (:favorites, :others) = pinFavoriteBuddiesToTop(
+        items,
+        ref.read(buddySortProvider),
+      );
+      final grouped = groupedScrollTarget(ref, [
+        ...favorites,
+        ...others,
+      ], target);
+      if (grouped != null) (index, rowCount) = (grouped.index, grouped.count);
+    }
     _lastScrolledToId = target;
     scrollToEstimatedRow(
       _scrollController,
       index: index,
-      rowCount: items.length,
+      rowCount: rowCount,
       jump: jump,
     );
   }

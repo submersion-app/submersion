@@ -151,7 +151,7 @@ void main() {
           searching: true,
         ),
       ),
-      ['favorites: fav,maria', 'all: ana,bo,javier'],
+      ['all: fav,maria,ana,bo,javier'],
     );
   });
 }
