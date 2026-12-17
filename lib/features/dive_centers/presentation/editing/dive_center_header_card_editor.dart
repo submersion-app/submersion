@@ -129,6 +129,7 @@ class _DiveCenterHeaderCardEditorState
       // A shop is not in the address book.
       allowContacts: false,
       sheetTitle: context.l10n.diveCenters_field_logo,
+      cropMask: DiveCenterLogoField.cropMask,
     );
     if (result == null || _session.isDisposed) return;
     _session.set(diveCenterLogoField, result.removed ? null : result.bytes);

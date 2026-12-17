@@ -147,7 +147,7 @@ mixin _SpeciesDetailPageLayout
         (ref.watch(speciesTagCandidatesProvider(speciesId)).value ?? const [])
             .isNotEmpty;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(Radii.r16),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: _heroMaxHeight),
         child: AspectRatio(
@@ -168,9 +168,33 @@ mixin _SpeciesDetailPageLayout
                       )
                     : null,
               ),
+              if (!isCreating && ref.watch(currentDiverIdProvider) != null)
+                PositionedDirectional(
+                  top: Spacing.s8,
+                  start: Spacing.s8,
+                  // Clear of the pencil's disc at the other corner, so a long
+                  // label or a large text size shortens the chip instead.
+                  end: Spacing.s8 + Spacing.s48,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: ActionChip(
+                      key: const ValueKey('species_change_cover'),
+                      avatar: const Icon(Icons.photo_library_outlined),
+                      label: Text(
+                        l10n.marineLife_speciesDetail_changeCover,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0.8),
+                      onPressed: _changeCover,
+                    ),
+                  ),
+                ),
               PositionedDirectional(
-                top: 8,
-                end: 8,
+                top: Spacing.s8,
+                end: Spacing.s8,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: Theme.of(
@@ -188,6 +212,98 @@ mixin _SpeciesDetailPageLayout
         ),
       ),
     );
+  }
+
+  /// Swaps the cover (issue #5771): one of the species' own tiles, a
+  /// picture from the photo library or a file, or back to the app's pick.
+  /// Saves at once, as the strip's menu does, locked page or not.
+  Future<void> _changeCover() async {
+    final diverId = ref.read(currentDiverIdProvider);
+    if (diverId == null) return;
+    // Waited for, so a tap before the strip has loaded still offers every
+    // picture; a read that fails offers none of its own rather than none.
+    Future<T> loaded<T>(Future<T> read, T empty) async {
+      try {
+        return await read;
+      } catch (_) {
+        return empty;
+      }
+    }
+
+    final crops = await loaded(
+      ref.read(speciesCropsProvider(speciesId).future),
+      const <SpeciesCrop>[],
+    );
+    final media = await loaded(
+      ref.read(mediaForSpeciesProvider(speciesId).future),
+      const <MediaItem>[],
+    );
+    final cover = (await loaded(
+      ref.read(speciesCoversProvider.future),
+      const <String, SpeciesCover>{},
+    ))[speciesId];
+    if (!mounted) return;
+    final cropped = {for (final c in crops) c.mediaId};
+    final choice = await showSpeciesCoverSheet(
+      context,
+      entries: speciesStripEntries(
+        crops: crops,
+        uncropped: [
+          for (final m in media)
+            if (!cropped.contains(m.id)) m,
+        ],
+        coverMediaId: cover?.mediaId,
+        coverIdentificationId: cover?.identificationId,
+      ),
+      hasCover: cover != null,
+      canAddFromOutside: ref.read(deviceCapabilitiesProvider).mediaAttach,
+    );
+    if (choice == null || !mounted) return;
+    final covers = ref.read(speciesCoverRepositoryProvider);
+    switch (choice) {
+      case CoverFromTile(:final mediaId, :final identificationId):
+        await saveWithFeedback(
+          context,
+          () => ref
+              .read(speciesCoverAdopterProvider)
+              .useTile(
+                diverId: diverId,
+                speciesId: speciesId,
+                mediaId: mediaId,
+                identificationId: identificationId,
+              ),
+        );
+      case CoverAutomatic():
+        await saveWithFeedback(
+          context,
+          () => covers.clearCover(diverId: diverId, speciesId: speciesId),
+        );
+      case CoverFromOutside():
+        final adopter = ref.read(speciesCoverAdopterProvider);
+        final picks = await ref.read(speciesCoverPickerProvider)(context);
+        // The picker takes several; the first photo is the cover.
+        final asset = picks?.where((a) => !a.isVideo).firstOrNull;
+        if (!mounted) return;
+        if (asset == null) {
+          // Only videos picked: say why the cover stays as it was.
+          if (picks != null && picks.isNotEmpty) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(
+                content: Text(context.l10n.marineLife_coverSheet_videoNotCover),
+              ),
+            );
+          }
+          return;
+        }
+        await saveWithFeedback(
+          context,
+          () => adopter.adopt(
+            diverId: diverId,
+            speciesId: speciesId,
+            asset: asset,
+          ),
+        );
+    }
   }
 
   /// Unlocks the page if it is locked, then opens the tag picker on the
@@ -221,12 +337,15 @@ mixin _SpeciesDetailPageLayout
         if (diverId == null) return;
         saveWithFeedback(
           context,
-          () => covers.setCover(
-            diverId: diverId,
-            speciesId: speciesId,
-            mediaId: mediaId,
-            identificationId: identificationId,
-          ),
+          // As the sheet's tiles: a photo kept with no place is queued.
+          () => ref
+              .read(speciesCoverAdopterProvider)
+              .useTile(
+                diverId: diverId,
+                speciesId: speciesId,
+                mediaId: mediaId,
+                identificationId: identificationId,
+              ),
         );
       },
       onClearCover: () {

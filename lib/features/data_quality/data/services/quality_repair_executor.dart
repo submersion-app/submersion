@@ -12,6 +12,8 @@ import 'package:submersion/features/data_quality/data/repositories/quality_findi
 import 'package:submersion/features/data_quality/data/services/hundredfold_gas_mix_repair.dart';
 import 'package:submersion/features/data_quality/data/services/profile_repair_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/domain/detectors/tank_assignment_detector.dart';
+import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/data_quality/domain/repairs/quality_repair_action.dart'
@@ -40,6 +42,8 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:uuid/uuid.dart';
+
+part 'quality_repair_executor_copied_series.dart';
 
 const _uuid = Uuid();
 

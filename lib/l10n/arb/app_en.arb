@@ -3065,6 +3065,7 @@
   "certifications_edit_photo_addSemanticLabel": "Add {label} photo. Tap to select",
   "certifications_edit_photo_attachedSemanticLabel": "{label} photo attached. Tap to change",
   "certifications_edit_photo_chooseFromGallery": "Choose from Gallery",
+  "certifications_edit_photo_chooseFromFiles": "Choose from Files",
   "certifications_edit_photo_removeTooltip": "Remove {label} photo",
   "certifications_edit_photo_takePhoto": "Take Photo",
   "certifications_edit_validation_certificationOrTitleRequired": "Choose a certification or enter a title",
@@ -5863,6 +5864,7 @@
   "diveLog_listPage_bottomSheet_scanPaperLog": "Scan Paper Log",
   "ocrImport_scanPage_processing": "Reading page...",
   "ocrImport_scanPage_pickPhoto": "Choose Photo",
+  "ocrImport_scanPage_pickFile": "Choose File",
   "ocrImport_scanPage_takePhoto": "Take Photo",
   "ocrImport_scanPage_nothingRead": "Couldn't read much from this page - fields left blank",
   "ocrImport_scanPage_engineMissing": "Text recognition is not available. Install Tesseract to scan paper logs (for example: sudo apt install tesseract-ocr).",
@@ -6524,6 +6526,9 @@
   "diveLog_numbering_gapsDetected": "Gaps Detected",
   "diveLog_numbering_issuesDetected": "Issues detected",
   "diveLog_numbering_missingCount": "{count} missing",
+  "diveLog_numbering_missingDive": "Missing dive #{number}",
+  "diveLog_numbering_missingDives": "Missing dives #{start}-{end}",
+  "diveLog_numbering_moreGaps": "{count, plural, =1{{count} more gap} other{{count} more gaps}}",
   "diveLog_numbering_renumberAll": "Renumber all dives",
   "diveLog_numbering_renumberAllDesc": "Assign sequential numbers based on dive date/time",
   "diveLog_numbering_renumberDialog_cancel": "Cancel",
@@ -7323,6 +7328,30 @@
     "placeholders": {
       "count": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDive": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDives": {
+    "placeholders": {
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_moreGaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -12662,6 +12691,22 @@
   "marineLife_speciesDetail_byMonth": "Dives by month",
   "marineLife_speciesDetail_timelineTitle": "Timeline",
   "marineLife_speciesDetail_useAsCover": "Use as cover",
+  "marineLife_speciesDetail_changeCover": "Change cover",
+  "marineLife_coverSheet_title": "Choose a cover",
+  "marineLife_coverSheet_fromOutside": "From your photos or files",
+  "marineLife_coverSheet_automatic": "Let the app choose",
+  "marineLife_coverSheet_videoNotCover": "Pick a photo: a video can't be a cover",
+  "marineLife_coverSheet_tileLabel": "Picture {index} of {count}",
+  "@marineLife_coverSheet_tileLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "marineLife_speciesDetail_removeCover": "Remove cover",
   "marineLife_speciesDetail_cover": "Cover",
   "marineLife_speciesDetail_findPhotos": "Find photos",
@@ -16974,6 +17019,8 @@
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
+  "sharedLibrary_backups_tooLarge": "That backup is too large to open, or its size could not be read.",
+  "sharedLibrary_backups_libraryTooLarge": "This library is too large to back up.",
   "sharedLibrary_backups_ownersOnly": "Only owners manage backups.",
   "sharedLibrary_backups_done": "Backup made",
   "sharedLibrary_library_myKey": "Your key {fingerprint}",
@@ -30054,6 +30101,11 @@
     }
   },
   "dataQuality_msg_twinTanks": "Two cylinders carry a near-identical pressure series",
+  "dataQuality_msg_copiedSeries": "One pressure series is copied onto two cylinders with different gases",
+  "dataQuality_msg_copiedSeriesRoles": "One pressure series is copied onto two cylinders of different roles",
+  "@dataQuality_msg_copiedSeriesRoles": {
+    "description": "Wrong cylinder finding: one cylinder's pressure series was copied onto another cylinder of the same gas but a different role, such as back gas and deco."
+  },
   "dataQuality_msg_sourceDepth": "Sources disagree on max depth: {primary} vs {source}",
   "@dataQuality_msg_sourceDepth": {
     "placeholders": {
@@ -30081,6 +30133,36 @@
   "@dataQuality_msg_sourceTemp": {
     "placeholders": {
       "primary": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValuePrimary": "{value} (primary)",
+  "@dataQuality_msg_sourceValuePrimary": {
+    "description": "A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (primary, same stretch)",
+  "@dataQuality_msg_sourceValuePrimaryWindow": {
+    "description": "The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValueNamed": "{value} ({source})",
+  "@dataQuality_msg_sourceValueNamed": {
+    "description": "A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.",
+    "placeholders": {
+      "value": {
         "type": "String"
       },
       "source": {
@@ -30285,6 +30367,15 @@
   "dataQuality_repairLabel_swapSeries": "Swap cylinder series",
   "dataQuality_repairLabel_uncrossSeries": "Move each series to its cylinder",
   "dataQuality_repairLabel_reassignSeries": "Move series to another cylinder",
+  "dataQuality_repairLabel_removeCopiedSeries": "Remove the copy from the {gas} cylinder",
+  "@dataQuality_repairLabel_removeCopiedSeries": {
+    "description": "Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2, or by its role, such as Deco, when both cylinders hold one gas.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Add gas switch} other{Add {count} gas switches}}",
   "@dataQuality_repairLabel_addGasSwitches": {
     "description": "Repair button that writes the suggested gas switches to the dive.",
@@ -30417,6 +30508,40 @@
       }
     }
   },
+  "dataQuality_redundantSources_button": "Remove redundant file sources",
+  "@dataQuality_redundantSources_button": {
+    "description": "Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording."
+  },
+  "dataQuality_redundantSources_title": "{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}",
+  "@dataQuality_redundantSources_title": {
+    "description": "Title of the dialog confirming the removal of redundant file sources.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_redundantSources_body": "Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.",
+  "@dataQuality_redundantSources_body": {
+    "description": "Body of the dialog confirming the removal of redundant file sources."
+  },
+  "dataQuality_redundantSources_confirm": "Remove",
+  "@dataQuality_redundantSources_confirm": {
+    "description": "Confirm button of the dialog that removes redundant file sources."
+  },
+  "dataQuality_redundantSources_none": "No file source here can be removed safely",
+  "@dataQuality_redundantSources_none": {
+    "description": "Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely."
+  },
+  "dataQuality_redundantSources_done": "{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}",
+  "@dataQuality_redundantSources_done": {
+    "description": "Snackbar after redundant file sources were removed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_action_dismissAllShown": "Dismiss all shown ({count})",
   "@dataQuality_action_dismissAllShown": {
     "description": "Inbox menu item that dismisses every finding the current filter shows.",
@@ -30470,6 +30595,33 @@
   },
   "dataQuality_setPrimary_bodyUnnamed": "The dive's depth, duration and profile will come from this source. You can change this again under the dive's data sources.",
   "dataQuality_setPrimary_confirm": "Make primary",
+  "dataQuality_setPrimary_effectDuration": "The dive time becomes {duration}.",
+  "@dataQuality_setPrimary_effectDuration": {
+    "description": "Line in the Make primary dialog saying what the dive time becomes.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectDepth": "The max depth becomes {depth}.",
+  "@dataQuality_setPrimary_effectDepth": {
+    "description": "Line in the Make primary dialog saying what the max depth becomes.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectTemp": "The water temperature becomes {temperature}.",
+  "@dataQuality_setPrimary_effectTemp": {
+    "description": "Line in the Make primary dialog saying what the water temperature becomes.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_compare": "Compare profiles",
   "dataQuality_settings_title": "Data quality",
   "dataQuality_settings_subtitle": "Choose which checks run when scanning",
@@ -37344,6 +37496,7 @@
   "common_camera_unavailable": "The camera could not be opened. Please allow camera access in Settings.",
   "common_photo_pickFailed": "The photo could not be opened. Try another one.",
   "profilePhoto_source_library": "Choose from Library",
+  "profilePhoto_source_files": "Choose from Files",
   "profilePhoto_source_file": "Choose File",
   "profilePhoto_source_contacts": "Choose from Contacts",
   "profilePhoto_action_remove": "Remove Photo",

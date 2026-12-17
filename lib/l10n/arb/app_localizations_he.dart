@@ -5007,6 +5007,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_edit_photo_chooseFromGallery => 'בחר מהגלריה';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => 'בחר מהקבצים';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return 'הסר תמונת $label';
   }
@@ -9696,6 +9699,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'בחירת תמונה';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'בחירת קובץ';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'צילום תמונה';
 
   @override
@@ -10819,6 +10825,27 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count חסרים';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'צלילה חסרה #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'צלילות חסרות #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עוד $count פערים',
+      one: 'עוד פער אחד',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20362,6 +20389,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'הגדרה כתמונת שער';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'החלפת תמונת השער';
+
+  @override
+  String get marineLife_coverSheet_title => 'בחירת תמונת שער';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'מהתמונות או מהקבצים שלך';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'לתת לאפליקציה לבחור';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'יש לבחור תמונה: סרטון לא יכול להיות תמונת שער';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'תמונה $index מתוך $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'הסרת תמונת שער';
 
   @override
@@ -26315,6 +26363,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'הקובץ הזה אינו גיבוי של הספרייה הזו.';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'הגיבוי הזה גדול מכדי לפתוח אותו, או שלא ניתן היה לקרוא את גודלו.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'הספרייה הזו גדולה מכדי לגבות אותה.';
 
   @override
   String get sharedLibrary_backups_ownersOnly => 'רק בעלים מנהלים גיבויים.';
@@ -47685,6 +47741,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dataQuality_msg_twinTanks => 'שני בלונים נושאים סדרת לחץ כמעט זהה';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'סדרת לחץ אחת הועתקה לשני בלונים עם גזים שונים';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'סדרת לחץ אחת הועתקה לשני מכלים בתפקידים שונים';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'המקורות חלוקים לגבי העומק המרבי: $primary מול $source';
   }
@@ -47701,6 +47765,21 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'המקורות חלוקים לגבי טמפרטורת המים: $primary מול $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (ראשי)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (ראשי, אותו קטע)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -47911,6 +47990,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dataQuality_repairLabel_reassignSeries => 'העברת הסדרה לבלון אחר';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'הסרת העותק מבלון ה-$gas';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -48019,6 +48103,42 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => 'הסרת מקורות קובץ מיותרים';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'להסיר $count מקורות קובץ מיותרים?',
+      one: 'להסיר מקור קובץ מיותר אחד?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'כל אחד מהם רק חוזר על הקלטה שהורדה מאותו מחשב באותה צלילה, ואין לו פרופיל, בלון או אירועים משלו. מספר סידורי שרק הוא מכיר עובר למקור שהורד. ביטול משחזר הכול.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'הסרה';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'אין כאן מקור קובץ שניתן להסיר בבטחה';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מקורות קובץ הוסרו',
+      one: 'מקור קובץ אחד הוסר',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'התעלמות מכל המוצג ($count)';
   }
@@ -48068,6 +48188,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'הגדרה כראשי';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'זמן הצלילה יהיה $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'העומק המרבי יהיה $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'טמפרטורת המים תהיה $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'השוואת פרופילים';
@@ -61315,6 +61450,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => 'בחירה מהספרייה';
+
+  @override
+  String get profilePhoto_source_files => 'בחירה מהקבצים';
 
   @override
   String get profilePhoto_source_file => 'בחירת קובץ';

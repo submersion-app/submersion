@@ -14,6 +14,7 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_edit_fields.dart';
 import 'package:submersion/features/certifications/presentation/editing/credential_card_number_field.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -378,6 +379,9 @@ class CertificationInstructorCardEditor extends StatelessWidget {
 
 /// Card photos: front and back.
 class CertificationCardPhotosEditor extends StatelessWidget {
+  /// The space between the front and back slots.
+  static const double _gap = Spacing.s12;
+
   const CertificationCardPhotosEditor({
     super.key,
     required this.session,
@@ -410,22 +414,32 @@ class CertificationCardPhotosEditor extends StatelessWidget {
         );
     return ListenableBuilder(
       listenable: session,
-      builder: (context, _) => Row(
-        children: [
-          Expanded(
-            child: side(
-              certificationPhotoFrontField,
-              l10n.certifications_detail_photoLabel_front,
-            ),
+      // Capped like the locked view, so a wide pane does not blow the
+      // slots up to half its width each (issue #5791).
+      builder: (context, _) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 2 * CertificationCardPhotosLayout.maxPhotoWidth + _gap,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: side(
-              certificationPhotoBackField,
-              l10n.certifications_detail_photoLabel_back,
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: side(
+                  certificationPhotoFrontField,
+                  l10n.certifications_detail_photoLabel_front,
+                ),
+              ),
+              const SizedBox(width: _gap),
+              Expanded(
+                child: side(
+                  certificationPhotoBackField,
+                  l10n.certifications_detail_photoLabel_back,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

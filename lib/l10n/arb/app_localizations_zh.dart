@@ -4817,6 +4817,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_edit_photo_chooseFromGallery => '从相册选择';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => '从文件选择';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return '移除$label照片';
   }
@@ -9397,6 +9400,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => '选择照片';
 
   @override
+  String get ocrImport_scanPage_pickFile => '选择文件';
+
+  @override
   String get ocrImport_scanPage_takePhoto => '拍摄照片';
 
   @override
@@ -10486,6 +10492,26 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '缺失 $count 个';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return '缺失的潜水 #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return '缺失的潜水 #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 处空缺',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -19769,6 +19795,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => '设为封面';
 
   @override
+  String get marineLife_speciesDetail_changeCover => '更换封面';
+
+  @override
+  String get marineLife_coverSheet_title => '选择封面';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => '从你的照片或文件中选择';
+
+  @override
+  String get marineLife_coverSheet_automatic => '由应用选择';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover => '请选择照片：视频不能作为封面';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '第 $index 张，共 $count 张';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => '移除封面';
 
   @override
@@ -25475,6 +25521,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sharedLibrary_backups_importRefused => '该文件不是此资料库的备份。';
+
+  @override
+  String get sharedLibrary_backups_tooLarge => '该备份过大，无法打开，或无法读取其大小。';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge => '此资料库过大，无法备份。';
 
   @override
   String get sharedLibrary_backups_ownersOnly => '只有所有者可以管理备份。';
@@ -45940,6 +45992,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_msg_twinTanks => '两个气瓶的压力序列几乎完全相同';
 
   @override
+  String get dataQuality_msg_copiedSeries => '同一条压力序列被复制到两个气体不同的气瓶上';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles => '同一条压力序列被复制到两个用途不同的气瓶上';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return '各来源对最大深度存在分歧：$primary 对 $source';
   }
@@ -45955,6 +46013,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return '各来源对水温存在分歧：$primary 对 $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value（主要）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value（主要，同一时段）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value（$source）';
   }
 
   @override
@@ -46163,6 +46236,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_repairLabel_reassignSeries => '将序列移到另一个气瓶';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return '从 $gas 气瓶移除副本';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -46270,6 +46348,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => '移除冗余的文件来源';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '移除 $count 个冗余的文件来源？',
+      one: '移除 1 个冗余的文件来源？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      '每个来源只是重复同一次潜水中同一台电脑已下载的记录，没有自己的曲线、气瓶或事件。仅它知道的序列号会转移到已下载的来源。撤销可恢复全部内容。';
+
+  @override
+  String get dataQuality_redundantSources_confirm => '移除';
+
+  @override
+  String get dataQuality_redundantSources_none => '这里没有可以安全移除的文件来源';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除 $count 个文件来源',
+      one: '已移除 1 个文件来源',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return '忽略全部显示项（$count）';
   }
@@ -46318,6 +46431,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => '设为主要来源';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return '潜水时间将变为 $duration。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return '最大深度将变为 $depth。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return '水温将变为 $temperature。';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => '比较剖面';
@@ -58727,6 +58855,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => '从图库中选择';
+
+  @override
+  String get profilePhoto_source_files => '从文件中选择';
 
   @override
   String get profilePhoto_source_file => '选择文件';

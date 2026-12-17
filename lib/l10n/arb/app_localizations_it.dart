@@ -5119,6 +5119,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli dalla galleria';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => 'Scegli dai file';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return 'Rimuovi foto $label';
   }
@@ -9913,6 +9916,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Scegli foto';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Scegli file';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Scatta foto';
 
   @override
@@ -11062,6 +11068,27 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count mancanti';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Immersione mancante #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Immersioni mancanti #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'altre $count lacune',
+      one: '$count altra lacuna',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20816,6 +20843,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Usa come copertina';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Cambia copertina';
+
+  @override
+  String get marineLife_coverSheet_title => 'Scegli una copertina';
+
+  @override
+  String get marineLife_coverSheet_fromOutside =>
+      'Dalle tue foto o dai tuoi file';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Lascia scegliere all\'app';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Scegli una foto: un video non può essere la copertina';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Immagine $index di $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Rimuovi copertina';
 
   @override
@@ -26898,6 +26947,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'Questo file non è un backup di questa libreria.';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Questo backup è troppo grande per essere aperto, oppure non è stato possibile leggerne la dimensione.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Questa libreria è troppo grande per un backup.';
 
   @override
   String get sharedLibrary_backups_ownersOnly =>
@@ -48851,6 +48908,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Due bombole presentano una serie di pressione quasi identica';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Una serie di pressione è copiata su due bombole con gas diversi';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Una serie di pressione è copiata su due bombole con ruoli diversi';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Le fonti non concordano sulla profondità massima: $primary contro $source';
   }
@@ -48867,6 +48932,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'Le fonti non concordano sulla temperatura dell\'acqua: $primary contro $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (principale)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (principale, stesso tratto)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -49085,6 +49165,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sposta la serie su un\'altra bombola';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Rimuovi la copia dalla bombola $gas';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49196,6 +49281,43 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Rimuovi le fonti da file ridondanti';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rimuovere $count fonti da file ridondanti?',
+      one: 'Rimuovere 1 fonte da file ridondante?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Ognuna ripete solo una registrazione scaricata dello stesso computer nella stessa immersione e non ha profilo, bombole o eventi propri. Un numero di serie che conosce solo lei passa alla fonte scaricata. Annulla ripristina tutto.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Rimuovi';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Nessuna fonte da file qui può essere rimossa in sicurezza';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fonti da file rimosse',
+      one: '1 fonte da file rimossa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Ignora tutto ciò che è mostrato ($count)';
   }
@@ -49245,6 +49367,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Rendi principale';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'La durata dell\'immersione diventa $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'La profondità massima diventa $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'La temperatura dell\'acqua diventa $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Confronta i profili';
@@ -62640,6 +62777,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => 'Scegli dalla libreria';
+
+  @override
+  String get profilePhoto_source_files => 'Scegli dai file';
 
   @override
   String get profilePhoto_source_file => 'Scegli file';

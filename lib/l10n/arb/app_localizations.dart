@@ -7791,6 +7791,12 @@ abstract class AppLocalizations {
   /// **'Choose from Gallery'**
   String get certifications_edit_photo_chooseFromGallery;
 
+  /// No description provided for @certifications_edit_photo_chooseFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get certifications_edit_photo_chooseFromFiles;
+
   /// No description provided for @certifications_edit_photo_removeTooltip.
   ///
   /// In en, this message translates to:
@@ -15515,6 +15521,12 @@ abstract class AppLocalizations {
   /// **'Choose Photo'**
   String get ocrImport_scanPage_pickPhoto;
 
+  /// No description provided for @ocrImport_scanPage_pickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get ocrImport_scanPage_pickFile;
+
   /// No description provided for @ocrImport_scanPage_takePhoto.
   ///
   /// In en, this message translates to:
@@ -17320,6 +17332,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} missing'**
   String diveLog_numbering_missingCount(Object count);
+
+  /// No description provided for @diveLog_numbering_missingDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dive #{number}'**
+  String diveLog_numbering_missingDive(Object number);
+
+  /// No description provided for @diveLog_numbering_missingDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dives #{start}-{end}'**
+  String diveLog_numbering_missingDives(Object start, Object end);
+
+  /// No description provided for @diveLog_numbering_moreGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more gap} other{{count} more gaps}}'**
+  String diveLog_numbering_moreGaps(int count);
 
   /// No description provided for @diveLog_numbering_renumberAll.
   ///
@@ -32783,6 +32813,42 @@ abstract class AppLocalizations {
   /// **'Use as cover'**
   String get marineLife_speciesDetail_useAsCover;
 
+  /// No description provided for @marineLife_speciesDetail_changeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get marineLife_speciesDetail_changeCover;
+
+  /// No description provided for @marineLife_coverSheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover'**
+  String get marineLife_coverSheet_title;
+
+  /// No description provided for @marineLife_coverSheet_fromOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'From your photos or files'**
+  String get marineLife_coverSheet_fromOutside;
+
+  /// No description provided for @marineLife_coverSheet_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the app choose'**
+  String get marineLife_coverSheet_automatic;
+
+  /// No description provided for @marineLife_coverSheet_videoNotCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a photo: a video can\'t be a cover'**
+  String get marineLife_coverSheet_videoNotCover;
+
+  /// No description provided for @marineLife_coverSheet_tileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture {index} of {count}'**
+  String marineLife_coverSheet_tileLabel(int index, int count);
+
   /// No description provided for @marineLife_speciesDetail_removeCover.
   ///
   /// In en, this message translates to:
@@ -42091,6 +42157,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That file is not a backup of this library.'**
   String get sharedLibrary_backups_importRefused;
+
+  /// No description provided for @sharedLibrary_backups_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That backup is too large to open, or its size could not be read.'**
+  String get sharedLibrary_backups_tooLarge;
+
+  /// No description provided for @sharedLibrary_backups_libraryTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This library is too large to back up.'**
+  String get sharedLibrary_backups_libraryTooLarge;
 
   /// No description provided for @sharedLibrary_backups_ownersOnly.
   ///
@@ -75970,6 +76048,18 @@ abstract class AppLocalizations {
   /// **'Two cylinders carry a near-identical pressure series'**
   String get dataQuality_msg_twinTanks;
 
+  /// No description provided for @dataQuality_msg_copiedSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders with different gases'**
+  String get dataQuality_msg_copiedSeries;
+
+  /// Wrong cylinder finding: one cylinder's pressure series was copied onto another cylinder of the same gas but a different role, such as back gas and deco.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders of different roles'**
+  String get dataQuality_msg_copiedSeriesRoles;
+
   /// No description provided for @dataQuality_msg_sourceDepth.
   ///
   /// In en, this message translates to:
@@ -75993,6 +76083,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources disagree on water temperature: {primary} vs. {source}'**
   String dataQuality_msg_sourceTemp(String primary, String source);
+
+  /// A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary)'**
+  String dataQuality_msg_sourceValuePrimary(String value);
+
+  /// The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary, same stretch)'**
+  String dataQuality_msg_sourceValuePrimaryWindow(String value);
+
+  /// A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ({source})'**
+  String dataQuality_msg_sourceValueNamed(String value, String source);
 
   /// No description provided for @dataQuality_repairLabel_shiftTime.
   ///
@@ -76249,6 +76357,12 @@ abstract class AppLocalizations {
   /// **'Move series to another cylinder'**
   String get dataQuality_repairLabel_reassignSeries;
 
+  /// Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2, or by its role, such as Deco, when both cylinders hold one gas.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the copy from the {gas} cylinder'**
+  String dataQuality_repairLabel_removeCopiedSeries(String gas);
+
   /// Repair button that writes the suggested gas switches to the dive.
   ///
   /// In en, this message translates to:
@@ -76369,6 +76483,42 @@ abstract class AppLocalizations {
   /// **'{count} failed'**
   String dataQuality_bulk_failed(int count);
 
+  /// Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove redundant file sources'**
+  String get dataQuality_redundantSources_button;
+
+  /// Title of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}'**
+  String dataQuality_redundantSources_title(int count);
+
+  /// Body of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.'**
+  String get dataQuality_redundantSources_body;
+
+  /// Confirm button of the dialog that removes redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get dataQuality_redundantSources_confirm;
+
+  /// Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely.
+  ///
+  /// In en, this message translates to:
+  /// **'No file source here can be removed safely'**
+  String get dataQuality_redundantSources_none;
+
+  /// Snackbar after redundant file sources were removed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}'**
+  String dataQuality_redundantSources_done(int count);
+
   /// Inbox menu item that dismisses every finding the current filter shows.
   ///
   /// In en, this message translates to:
@@ -76422,6 +76572,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make primary'**
   String get dataQuality_setPrimary_confirm;
+
+  /// Line in the Make primary dialog saying what the dive time becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive time becomes {duration}.'**
+  String dataQuality_setPrimary_effectDuration(String duration);
+
+  /// Line in the Make primary dialog saying what the max depth becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The max depth becomes {depth}.'**
+  String dataQuality_setPrimary_effectDepth(String depth);
+
+  /// Line in the Make primary dialog saying what the water temperature becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The water temperature becomes {temperature}.'**
+  String dataQuality_setPrimary_effectTemp(String temperature);
 
   /// No description provided for @dataQuality_repairLabel_compare.
   ///
@@ -97656,6 +97824,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Library'**
   String get profilePhoto_source_library;
+
+  /// No description provided for @profilePhoto_source_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get profilePhoto_source_files;
 
   /// No description provided for @profilePhoto_source_file.
   ///

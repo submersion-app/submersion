@@ -465,9 +465,8 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
       Uint8List? photo;
       if (rawPhoto != null) {
         // No declaredName: the address book gives no filename and a contact
-        // photo is not guaranteed to be JPEG. decodeNamedImage picks the
-        // decoder purely by extension with no fallback, so claiming '.jpg'
-        // over PNG bytes would report a valid photo as undecodable.
+        // photo is not guaranteed to be JPEG. Null makes the codec probe the
+        // actual bytes rather than try a made-up extension first.
         final encoded = await encodeStoredImage(
           ImageEncodeRequest.fromBytes(
             bytes: rawPhoto,
