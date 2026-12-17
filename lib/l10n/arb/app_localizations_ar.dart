@@ -64348,6 +64348,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      many: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      few: 'تعذّر دمج الأسطوانات المكررة في $count غطسات',
+      two: 'تعذّر دمج الأسطوانات المكررة في غطستين',
+      one: 'تعذّر دمج الأسطوانات المكررة في غطسة واحدة',
+      zero: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_tericSerials_conflicts(int count) {
     return 'إدخالات أجهزة الإرسال التي تحتاج إلى مراجعة: $count';
   }

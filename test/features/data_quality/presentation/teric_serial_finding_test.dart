@@ -81,6 +81,17 @@ void main() {
       );
     });
 
+    test('a merge that failed is reported after the merges', () {
+      expect(
+        tericSerialRepairSummary(
+          l10n,
+          const TericSerialRepairResult(correctedDives: 3, failedMerges: 1),
+        ),
+        'Serials corrected on 3 dives. Duplicate cylinders could not be '
+        'merged on 1 dive',
+      );
+    });
+
     test('entries left for the diver are reported on their own', () {
       expect(
         tericSerialRepairSummary(

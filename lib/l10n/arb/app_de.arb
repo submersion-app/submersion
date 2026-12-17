@@ -18474,6 +18474,7 @@
   "dataQuality_repairLabel_correctTericSerials": "Teric-Seriennummern korrigieren",
   "dataQuality_tericSerials_done": "{count, plural, =1{Seriennummern bei 1 Tauchgang korrigiert} other{Seriennummern bei {count} Tauchgängen korrigiert}}",
   "dataQuality_tericSerials_merged": "{count, plural, =1{Doppelte Flaschen bei 1 Tauchgang zusammengeführt} other{Doppelte Flaschen bei {count} Tauchgängen zusammengeführt}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{Doppelte Flaschen konnten bei 1 Tauchgang nicht zusammengeführt werden} other{Doppelte Flaschen konnten bei {count} Tauchgängen nicht zusammengeführt werden}}",
   "dataQuality_tericSerials_conflicts": "Zu prüfende Sender-Einträge: {count}",
   "dataQuality_repairLabel_useAsBailout": "Als Bailout verwenden",
   "dataQuality_useAsBailout_title": "Diese Flasche zum Bailout machen?",

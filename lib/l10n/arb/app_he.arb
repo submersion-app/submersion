@@ -18296,6 +18296,7 @@
   "dataQuality_repairLabel_correctTericSerials": "תיקון המספרים הסידוריים של Teric",
   "dataQuality_tericSerials_done": "{count, plural, =1{המספרים הסידוריים תוקנו בצלילה אחת} other{המספרים הסידוריים תוקנו ב-{count} צלילות}}",
   "dataQuality_tericSerials_merged": "{count, plural, =1{בלונים כפולים אוחדו בצלילה אחת} other{בלונים כפולים אוחדו ב-{count} צלילות}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{לא ניתן היה לאחד בלונים כפולים בצלילה אחת} other{לא ניתן היה לאחד בלונים כפולים ב-{count} צלילות}}",
   "dataQuality_tericSerials_conflicts": "רשומות משדר לבדיקה: {count}",
   "dataQuality_repairLabel_useAsBailout": "שימוש כבלון חירום",
   "dataQuality_useAsBailout_title": "להפוך את הבלון הזה לבלון החירום?",

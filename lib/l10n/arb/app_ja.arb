@@ -18468,6 +18468,7 @@
   "dataQuality_repairLabel_correctTericSerials": "Tericのシリアル番号を修正",
   "dataQuality_tericSerials_done": "{count, plural, =1{1本のダイブでシリアル番号を修正しました} other{{count}本のダイブでシリアル番号を修正しました}}",
   "dataQuality_tericSerials_merged": "{count, plural, =1{1本のダイブで重複したタンクを統合しました} other{{count}本のダイブで重複したタンクを統合しました}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{1本のダイブで重複したタンクを統合できませんでした} other{{count}本のダイブで重複したタンクを統合できませんでした}}",
   "dataQuality_tericSerials_conflicts": "確認が必要なトランスミッター項目: {count}",
   "dataQuality_repairLabel_useAsBailout": "ベイルアウトとして使用",
   "dataQuality_useAsBailout_title": "このタンクをベイルアウトにしますか？",

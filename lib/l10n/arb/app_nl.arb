@@ -18296,6 +18296,7 @@
   "dataQuality_repairLabel_correctTericSerials": "Teric-serienummers corrigeren",
   "dataQuality_tericSerials_done": "{count, plural, =1{Serienummers gecorrigeerd bij 1 duik} other{Serienummers gecorrigeerd bij {count} duiken}}",
   "dataQuality_tericSerials_merged": "{count, plural, =1{Dubbele flessen samengevoegd bij 1 duik} other{Dubbele flessen samengevoegd bij {count} duiken}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{Dubbele flessen konden bij 1 duik niet worden samengevoegd} other{Dubbele flessen konden bij {count} duiken niet worden samengevoegd}}",
   "dataQuality_tericSerials_conflicts": "Zendervermeldingen om te controleren: {count}",
   "dataQuality_repairLabel_useAsBailout": "Als bailout gebruiken",
   "dataQuality_useAsBailout_title": "Deze fles de bailout maken?",

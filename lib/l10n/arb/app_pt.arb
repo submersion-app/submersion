@@ -18296,6 +18296,7 @@
   "dataQuality_repairLabel_correctTericSerials": "Corrigir números de série Teric",
   "dataQuality_tericSerials_done": "{count, plural, one{Números de série corrigidos em {count} mergulho} other{Números de série corrigidos em {count} mergulhos}}",
   "dataQuality_tericSerials_merged": "{count, plural, one{Cilindros duplicados unidos em {count} mergulho} other{Cilindros duplicados unidos em {count} mergulhos}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, one{Não foi possível unir cilindros duplicados em {count} mergulho} other{Não foi possível unir cilindros duplicados em {count} mergulhos}}",
   "dataQuality_tericSerials_conflicts": "Entradas de transmissor a rever: {count}",
   "dataQuality_repairLabel_useAsBailout": "Usar como bailout",
   "dataQuality_useAsBailout_title": "Tornar este cilindro o bailout?",

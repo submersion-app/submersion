@@ -18296,6 +18296,7 @@
   "dataQuality_repairLabel_correctTericSerials": "تصحيح الأرقام التسلسلية لـ Teric",
   "dataQuality_tericSerials_done": "{count, plural, zero{صُحّحت الأرقام التسلسلية في {count} غطسة} one{صُحّحت الأرقام التسلسلية في غطسة واحدة} two{صُحّحت الأرقام التسلسلية في غطستين} few{صُحّحت الأرقام التسلسلية في {count} غطسات} many{صُحّحت الأرقام التسلسلية في {count} غطسة} other{صُحّحت الأرقام التسلسلية في {count} غطسة}}",
   "dataQuality_tericSerials_merged": "{count, plural, zero{دُمجت الأسطوانات المكررة في {count} غطسة} one{دُمجت الأسطوانات المكررة في غطسة واحدة} two{دُمجت الأسطوانات المكررة في غطستين} few{دُمجت الأسطوانات المكررة في {count} غطسات} many{دُمجت الأسطوانات المكررة في {count} غطسة} other{دُمجت الأسطوانات المكررة في {count} غطسة}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, zero{تعذّر دمج الأسطوانات المكررة في {count} غطسة} one{تعذّر دمج الأسطوانات المكررة في غطسة واحدة} two{تعذّر دمج الأسطوانات المكررة في غطستين} few{تعذّر دمج الأسطوانات المكررة في {count} غطسات} many{تعذّر دمج الأسطوانات المكررة في {count} غطسة} other{تعذّر دمج الأسطوانات المكررة في {count} غطسة}}",
   "dataQuality_tericSerials_conflicts": "إدخالات أجهزة الإرسال التي تحتاج إلى مراجعة: {count}",
   "dataQuality_repairLabel_useAsBailout": "استخدام كغاز طوارئ",
   "dataQuality_useAsBailout_title": "جعل هذه الأسطوانة غاز الطوارئ؟",

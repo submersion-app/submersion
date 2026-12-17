@@ -62019,6 +62019,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לא ניתן היה לאחד בלונים כפולים ב-$count צלילות',
+      one: 'לא ניתן היה לאחד בלונים כפולים בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_tericSerials_conflicts(int count) {
     return 'רשומות משדר לבדיקה: $count';
   }

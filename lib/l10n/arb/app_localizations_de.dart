@@ -63221,6 +63221,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Doppelte Flaschen konnten bei $count Tauchgängen nicht zusammengeführt werden',
+      one:
+          'Doppelte Flaschen konnten bei 1 Tauchgang nicht zusammengeführt werden',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_tericSerials_conflicts(int count) {
     return 'Zu prüfende Sender-Einträge: $count';
   }

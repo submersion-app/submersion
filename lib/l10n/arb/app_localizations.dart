@@ -98619,7 +98619,13 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}'**
   String dataQuality_tericSerials_merged(int count);
 
-  /// Added to the Teric serial summary: registry entries left for the diver because another set-up entry already has the corrected serial.
+  /// Added to the Teric serial summary: dives whose duplicate cylinders could not be merged, left to their duplicate cylinder finding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate cylinders could not be merged on 1 dive} other{Duplicate cylinders could not be merged on {count} dives}}'**
+  String dataQuality_tericSerials_mergeFailed(int count);
+
+  /// Added to the Teric serial summary: registry entries left for the diver, because another set-up entry already has the corrected serial or another download still reads a transmitter labelled with the reversed one.
   ///
   /// In en, this message translates to:
   /// **'Transmitter entries to review: {count}'**

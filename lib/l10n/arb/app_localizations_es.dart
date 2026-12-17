@@ -63409,6 +63409,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'No se pudieron unir las botellas duplicadas en $count inmersiones',
+      one: 'No se pudieron unir las botellas duplicadas en 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_tericSerials_conflicts(int count) {
     return 'Entradas de transmisor por revisar: $count';
   }

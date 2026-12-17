@@ -60700,6 +60700,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで重複したタンクを統合できませんでした',
+      one: '1本のダイブで重複したタンクを統合できませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_tericSerials_conflicts(int count) {
     return '確認が必要なトランスミッター項目: $count';
   }

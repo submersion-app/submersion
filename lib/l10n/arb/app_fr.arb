@@ -18296,6 +18296,7 @@
   "dataQuality_repairLabel_correctTericSerials": "Corriger les numéros de série Teric",
   "dataQuality_tericSerials_done": "{count, plural, one{Numéros de série corrigés sur {count} plongée} other{Numéros de série corrigés sur {count} plongées}}",
   "dataQuality_tericSerials_merged": "{count, plural, one{Blocs en double fusionnés sur {count} plongée} other{Blocs en double fusionnés sur {count} plongées}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, one{Impossible de fusionner les blocs en double sur {count} plongée} other{Impossible de fusionner les blocs en double sur {count} plongées}}",
   "dataQuality_tericSerials_conflicts": "Entrées d'émetteur à vérifier : {count}",
   "dataQuality_repairLabel_useAsBailout": "Utiliser comme bailout",
   "dataQuality_useAsBailout_title": "Faire de ce bloc le bailout ?",

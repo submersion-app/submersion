@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/data/services/derived_metrics_sched
 import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_source_removal.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/remove_source_flow.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -201,6 +202,8 @@ String tericSerialRepairSummary(
       l10n.dataQuality_tericSerials_done(result.correctedDives),
     if (result.mergedDives > 0)
       l10n.dataQuality_tericSerials_merged(result.mergedDives),
+    if (result.failedMerges > 0)
+      l10n.dataQuality_tericSerials_mergeFailed(result.failedMerges),
     if (result.skippedMixes > 0)
       l10n.dataQuality_bulk_skippedMixes(result.skippedMixes),
     if (result.conflicts > 0)
@@ -212,19 +215,30 @@ String tericSerialRepairSummary(
       : joinSentences(sentences, l10n.localeName);
 }
 
+/// Whether a Correct Teric serials run is in flight: it covers the whole
+/// library, so a second tap waits for nothing rather than racing the first.
+bool _tericRepairRunning = false;
+
 /// Corrects the reversed Teric serials on every flagged dive, with one Undo
-/// for all of it (issue #5782).
+/// for all of it (issue #5782). Placeholders are named in the app's
+/// language, as the download that made them was.
 Future<void> runCorrectTericSerials(BuildContext context, WidgetRef ref) async {
+  if (_tericRepairRunning) return;
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  final locale = ref.read(localeProvider);
   final TericSerialRepairResult result;
+  _tericRepairRunning = true;
   try {
     result = await TericSerialRepairService(
       findings: ref.read(qualityFindingsRepositoryProvider),
+      nameFor: (serial) => l10nForLocaleTag(locale).transmitters_serial(serial),
     ).repairAll();
   } catch (e) {
     _repairFailed(messenger, l10n, e);
     return;
+  } finally {
+    _tericRepairRunning = false;
   }
   final changed =
       result.correctedDives > 0 ||

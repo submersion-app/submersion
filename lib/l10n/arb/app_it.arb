@@ -18296,6 +18296,7 @@
   "dataQuality_repairLabel_correctTericSerials": "Correggi i numeri di serie Teric",
   "dataQuality_tericSerials_done": "{count, plural, =1{Numeri di serie corretti in 1 immersione} other{Numeri di serie corretti in {count} immersioni}}",
   "dataQuality_tericSerials_merged": "{count, plural, =1{Bombole duplicate unite in 1 immersione} other{Bombole duplicate unite in {count} immersioni}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{Impossibile unire le bombole duplicate in 1 immersione} other{Impossibile unire le bombole duplicate in {count} immersioni}}",
   "dataQuality_tericSerials_conflicts": "Voci di trasmettitore da verificare: {count}",
   "dataQuality_repairLabel_useAsBailout": "Usa come bailout",
   "dataQuality_useAsBailout_title": "Rendere questa bombola il bailout?",

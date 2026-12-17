@@ -18296,6 +18296,7 @@
   "dataQuality_repairLabel_correctTericSerials": "Corregir números de serie Teric",
   "dataQuality_tericSerials_done": "{count, plural, =1{Números de serie corregidos en 1 inmersión} other{Números de serie corregidos en {count} inmersiones}}",
   "dataQuality_tericSerials_merged": "{count, plural, =1{Botellas duplicadas unidas en 1 inmersión} other{Botellas duplicadas unidas en {count} inmersiones}}",
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{No se pudieron unir las botellas duplicadas en 1 inmersión} other{No se pudieron unir las botellas duplicadas en {count} inmersiones}}",
   "dataQuality_tericSerials_conflicts": "Entradas de transmisor por revisar: {count}",
   "dataQuality_repairLabel_useAsBailout": "Usar como bailout",
   "dataQuality_useAsBailout_title": "¿Convertir esta botella en el bailout?",

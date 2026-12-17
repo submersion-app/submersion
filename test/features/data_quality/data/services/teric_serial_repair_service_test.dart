@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
+import 'package:submersion/features/data_quality/data/services/duplicate_cylinder_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/data/services/teric_serial_repair_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
@@ -12,6 +13,32 @@ import 'package:submersion/features/data_quality/domain/entities/quality_finding
 import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_database.dart';
+
+/// A merge step that reports one failed dive, or throws outright.
+class _Merges extends Fake implements DuplicateCylinderService {
+  _Merges({this.throws = false});
+  final bool throws;
+
+  @override
+  Future<List<CylinderMergePreview>> previewSerialGroups(
+    List<String> diveIds, {
+    required Set<String> tankIds,
+  }) async {
+    if (throws) throw StateError('database is locked');
+    return const [];
+  }
+
+  @override
+  Future<DuplicateRemovalResult> removeAll(
+    List<CylinderMergePreview> previews, {
+    void Function(int done, int total)? onProgress,
+  }) async => const DuplicateRemovalResult(
+    merged: 0,
+    skippedMixes: 0,
+    failed: 1,
+    operationId: null,
+  );
+}
 
 /// Correcting the transmitter serials a Shearwater Teric stored reversed,
 /// across the library (issue #5782): the cylinders, the registry entries
@@ -442,6 +469,33 @@ void main() {
     )..where((e) => e.type.equals('transmitter'))).get();
     expect([for (final i in items) i.serialNumber], [right]);
   });
+
+  test('a merge that fails is counted for the summary', () async {
+    final result = await TericSerialRepairService(
+      findings: findings,
+      duplicates: _Merges(),
+      nameFor: (serial) => 'Transmitter $serial',
+    ).repairAll();
+
+    expect(result.failedMerges, 1);
+    expect(result.correctedDives, 2);
+  });
+
+  test(
+    'a merge step that throws keeps the corrections and their Undo',
+    () async {
+      final result = await TericSerialRepairService(
+        findings: findings,
+        duplicates: _Merges(throws: true),
+        nameFor: (serial) => 'Transmitter $serial',
+      ).repairAll();
+
+      expect(result.correctedDives, 2);
+      expect(result.operationIds, isNotEmpty);
+      expect(await serialsOf('d2'), {'t2': right});
+      expect(await findings.getFindings(status: QualityStatus.open), isEmpty);
+    },
+  );
 
   test('a tank edited since the scan is left alone', () async {
     await (db.update(db.diveTanks)..where((t) => t.id.equals('t2'))).write(

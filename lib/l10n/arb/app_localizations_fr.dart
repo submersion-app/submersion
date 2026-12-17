@@ -63476,6 +63476,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossible de fusionner les blocs en double sur $count plongées',
+      one: 'Impossible de fusionner les blocs en double sur $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_tericSerials_conflicts(int count) {
     return 'Entrées d\'émetteur à vérifier : $count';
   }

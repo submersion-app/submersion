@@ -38,6 +38,7 @@ class TericSerialRepairResult {
     this.conflicts = 0,
     this.mergedDives = 0,
     this.skippedMixes = 0,
+    this.failedMerges = 0,
     this.operationIds = const [],
     this.diveIds = const [],
   });
@@ -50,9 +51,10 @@ class TericSerialRepairResult {
   /// removed because the corrected serial has an entry.
   final int rekeyedEntries;
 
-  /// Reversed entries left as they were because the diver has set up another
-  /// entry for the corrected serial: theirs to sort out on the Transmitters
-  /// page.
+  /// Reversed entries left as they were, theirs to sort out on the
+  /// Transmitters page: the diver has set up another entry for the corrected
+  /// serial, or another download still reads a transmitter labelled with the
+  /// reversed one.
   final int conflicts;
 
   /// Dives where two cylinders turned out to be one and were merged.
@@ -61,6 +63,9 @@ class TericSerialRepairResult {
   /// Cylinder groups left unmerged because their gases disagree: their twin
   /// finding asks the diver which gas it held.
   final int skippedMixes;
+
+  /// Dives whose cylinders could not be merged: their twin finding stays.
+  final int failedMerges;
 
   /// The change log operations the run filed under, in order. Undo reverts
   /// them last first ([undoTericSerialRepair]).
@@ -93,7 +98,8 @@ Future<bool> undoTericSerialRepair(
 ///    a downloaded entry the diver never set up, and its own transmitter
 ///    item takes the serial too. A reversed entry the diver never set up is
 ///    removed when the corrected serial already has one; one they did set up
-///    is a conflict, left for them.
+///    is a conflict, left for them. So is an entry whose serial another
+///    download still reads: that may be a real transmitter with that label.
 /// 3. Cylinders that now share a serial on a dive merge, as Remove duplicate
 ///    cylinders would. Rows on different gases stay, for the diver to say
 ///    which gas it held.
@@ -102,23 +108,48 @@ Future<bool> undoTericSerialRepair(
 /// opens its own so the pressure series it moves are recorded), and
 /// [undoTericSerialRepair] reverts both.
 class TericSerialRepairService {
-  TericSerialRepairService({
+  /// [nameFor] names a placeholder entry and item for a serial; pass the
+  /// one downloads use (the app's language), so a placeholder name is
+  /// recognised and follows the corrected serial.
+  factory TericSerialRepairService({
     AppDatabase? database,
     QualityFindingsRepository? findings,
     TransmitterRepository? transmitters,
     EquipmentRepository? equipment,
     DuplicateCylinderService? duplicates,
     String Function(String serial)? nameFor,
+  }) {
+    final resolvedFindings = findings ?? QualityFindingsRepository();
+    return TericSerialRepairService._(
+      database: database,
+      findings: resolvedFindings,
+      transmitters: transmitters ?? TransmitterRepository(),
+      equipment: equipment ?? EquipmentRepository(),
+      duplicates:
+          duplicates ??
+          DuplicateCylinderService(
+            database: database,
+            findings: resolvedFindings,
+          ),
+      nameFor:
+          nameFor ??
+          ((serial) => l10nForLocaleTag('system').transmitters_serial(serial)),
+    );
+  }
+
+  TericSerialRepairService._({
+    required AppDatabase? database,
+    required QualityFindingsRepository findings,
+    required TransmitterRepository transmitters,
+    required EquipmentRepository equipment,
+    required DuplicateCylinderService duplicates,
+    required String Function(String serial) nameFor,
   }) : _database = database,
-       _findings = findings ?? QualityFindingsRepository(),
-       _transmitters = transmitters ?? TransmitterRepository(),
-       _equipment = equipment ?? EquipmentRepository(),
-       _duplicates =
-           duplicates ??
-           DuplicateCylinderService(database: database, findings: findings),
-       _nameFor =
-           nameFor ??
-           ((serial) => l10nForLocaleTag('system').transmitters_serial(serial));
+       _findings = findings,
+       _transmitters = transmitters,
+       _equipment = equipment,
+       _duplicates = duplicates,
+       _nameFor = nameFor;
 
   final AppDatabase? _database;
   final QualityFindingsRepository _findings;
@@ -196,7 +227,7 @@ class TericSerialRepairService {
     final correctedTanks = <String>{};
     var rekeyed = 0;
     await ChangeLogScope.run(
-      DatabaseService.instance.databaseOrNull,
+      _database ?? DatabaseService.instance.databaseOrNull,
       source: ChangeLogSource.manual,
       label: ChangeLogLabels.qualityRepair,
       body: () async {
@@ -225,12 +256,28 @@ class TericSerialRepairService {
     );
     if (touched.isNotEmpty) SyncEventBus.notifyLocalChange();
 
-    final merge = await _duplicates.removeAll(
-      await _duplicates.previewSerialGroups(
-        touched.toList(),
-        tankIds: correctedTanks,
-      ),
+    // The serials are in already: a merge step that fails leaves the
+    // duplicate rows to their twin finding rather than losing the Undo.
+    var merge = const DuplicateRemovalResult(
+      merged: 0,
+      skippedMixes: 0,
+      failed: 0,
+      operationId: null,
     );
+    try {
+      merge = await _duplicates.removeAll(
+        await _duplicates.previewSerialGroups(
+          touched.toList(),
+          tankIds: correctedTanks,
+        ),
+      );
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not merge the cylinders the corrected serials join',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
     if (merge.operationId != null && merge.merged > 0) {
       operationIds.add(merge.operationId!);
     }
@@ -258,6 +305,7 @@ class TericSerialRepairService {
       conflicts: conflicts,
       mergedDives: merge.merged,
       skippedMixes: merge.skippedMixes,
+      failedMerges: merge.failed,
       operationIds: operationIds,
       diveIds: dives,
     );
@@ -336,13 +384,6 @@ class TericSerialRepairService {
       final from = normalizeTransmitterSerial(entry.transmitterSerial);
       final to = from == null ? null : serials[from];
       if (from == null || to == null) continue;
-      if (await (readElsewhere[from] ??= _carriedElsewhere(diverId, from))) {
-        // Another download reads a transmitter labelled [from]: the entry
-        // may be that one rather than the Teric's reversed [to], and the
-        // raw bytes cannot say which. Left for the diver.
-        clashes++;
-        continue;
-      }
       final holder = entries
           .where(
             (e) =>
@@ -351,6 +392,14 @@ class TericSerialRepairService {
           )
           .firstOrNull;
       try {
+        // Another download reads a transmitter labelled [from]: the entry
+        // may be that one rather than the Teric's reversed [to], and the
+        // raw bytes cannot say which. Left for the diver, as is an entry
+        // whose check could not be read.
+        if (await (readElsewhere[from] ??= _carriedElsewhere(diverId, from))) {
+          clashes++;
+          continue;
+        }
         if (holder != null && holder.isConfigured && !entry.isConfigured) {
           // The diver set up the corrected serial already; the reversed
           // entry is only a download's placeholder.

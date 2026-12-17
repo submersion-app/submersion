@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/dive_computer_gear_identity.dart';
 import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../core/database/change_log/change_log_support.dart';
 import '../../../helpers/global_test_defaults.dart';
@@ -21,6 +25,25 @@ class _ThrowingFindings extends Fake implements QualityFindingsRepository {
     QualityStatus? status,
     String? diveId,
   }) => Future.error(StateError('boom'));
+}
+
+/// Findings whose first read waits for [gate], counting the reads.
+class _GatedFindings extends Fake implements QualityFindingsRepository {
+  // Made on first use, inside runAsync: a completer born in the test's
+  // fake-clock zone completes on microtasks nothing flushes there.
+  Completer<void>? _gate;
+  Completer<void> get gate => _gate ??= Completer<void>();
+  var reads = 0;
+
+  @override
+  Future<List<QualityFinding>> getFindings({
+    QualityStatus? status,
+    String? diveId,
+  }) async {
+    reads++;
+    await gate.future;
+    return const [];
+  }
 }
 
 /// The inbox's Correct serials action (issue #5782): it runs the repair,
@@ -97,12 +120,15 @@ void main() {
   Future<(BuildContext, WidgetRef)> pumpHost(
     WidgetTester tester, {
     List overrides = const [],
+    String locale = 'en',
   }) async {
     late BuildContext context;
     late WidgetRef ref;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...overrides],
+        // The action names placeholders in the app's language: pinned, as
+        // the settings it is read from are not set up here.
+        overrides: [localeProvider.overrideWithValue(locale), ...overrides],
         child: localizedMaterialApp(
           locale: const Locale('en'),
           home: Scaffold(
@@ -143,6 +169,74 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(await tester.runAsync(serialOfTank), '770718');
+  });
+
+  testWidgets('a download placeholder is renamed in the app\'s language, as '
+      'the download named it', (tester) async {
+    await tester.runAsync(() async {
+      await seedReversedTank();
+      final itemId = transmitterGearSeedId('me', '770718');
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: itemId,
+              diverId: const Value('me'),
+              name: 'Sender 770718',
+              type: 'transmitter',
+              serialNumber: const Value('770718'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: autoTransmitterRowId('me', '770718'),
+              diverId: const Value('me'),
+              transmitterSerial: const Value('770718'),
+              label: 'Sender 770718',
+              tankRole: 'backGas',
+              transmitterEquipmentId: Value(itemId),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    });
+    final (context, ref) = await pumpHost(tester, locale: 'de');
+
+    await tester.runAsync(() => runCorrectTericSerials(context, ref));
+    await tester.pump();
+
+    final entry = await tester.runAsync(
+      () => db.select(db.transmitters).getSingle(),
+    );
+    expect(entry!.transmitterSerial, '180777');
+    expect(entry.label, 'Sender 180777');
+  });
+
+  testWidgets('a second tap while a run is in flight starts no second run', (
+    tester,
+  ) async {
+    final findings = _GatedFindings();
+    final (context, ref) = await pumpHost(
+      tester,
+      overrides: [
+        qualityFindingsRepositoryProvider.overrideWithValue(findings),
+      ],
+    );
+
+    await tester.runAsync(() async {
+      final first = runCorrectTericSerials(context, ref);
+      await runCorrectTericSerials(context, ref);
+      expect(findings.reads, 1);
+      findings.gate.complete();
+      await first;
+    });
+    await tester.pump();
+
+    expect(find.text('Nothing to repair here'), findsOneWidget);
   });
 
   testWidgets('with nothing open, says there is nothing to repair', (
