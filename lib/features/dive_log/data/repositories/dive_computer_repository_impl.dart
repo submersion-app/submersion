@@ -2335,10 +2335,37 @@ class DiveComputerRepository {
               );
             }
           }
-          // Its gas switches go to its own cylinders only: on a dive other
-          // computers recorded too, a stored cylinder of the same mix can be
-          // one of theirs (#2582).
-          final claimed = {for (final row in matches.values) row.id};
+          // A gas with no row of its own may be one a combine folded into
+          // another computer's cylinder, which records this computer as
+          // sharing it: the reading goes there, not to a second copy of
+          // the cylinder (issue #5799).
+          final sharedMatches = matchSharedTanks(
+            existingTanks,
+            [
+              for (final tank in tanks)
+                if (!matches.containsKey(tank.index))
+                  (
+                    index: tank.index,
+                    o2Percent: tank.o2Percent,
+                    hePercent: tank.hePercent,
+                    role: tank.role,
+                  ),
+            ],
+            computerId: computerId,
+            taken: {for (final row in matches.values) row.id},
+          );
+          for (final MapEntry(key: index, value: row)
+              in sharedMatches.entries) {
+            tankIdsByIndex[index] = row.id;
+            slotMatched.add(index);
+          }
+          // Its gas switches go to its own cylinders and those it shares
+          // only: on a dive other computers recorded too, a stored cylinder
+          // of the same mix can be one of theirs alone (#2582).
+          final claimed = {
+            for (final row in matches.values) row.id,
+            for (final row in sharedMatches.values) row.id,
+          };
           for (final tank in existingTanks) {
             if (!claimed.contains(tank.id)) continue;
             tankIdByGas.putIfAbsent((

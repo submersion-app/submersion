@@ -1,4 +1,6 @@
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 
 /// Which stored tank row takes each parsed tank index of a computer's
 /// reading, for a re-parse or a replace-source re-import of that computer.
@@ -71,4 +73,81 @@ bool isDiverAddedTank(
             r.sourceTankIndex != null &&
             r.tankOrder < row.tankOrder,
       );
+}
+
+/// One parsed cylinder of a reading, as [matchSharedTanks] reads it. [role]
+/// is a [TankRole] name, or null for the default.
+typedef SharedTankCandidate = ({
+  int index,
+  double o2Percent,
+  double hePercent,
+  String? role,
+});
+
+/// The same-gas tolerance a combine merges cylinders by
+/// (DiveConsolidationBuilder.gasTolerancePct).
+const double _sharedGasTolerancePct = 0.5;
+
+/// Which stored cylinder of another computer takes each of [parsed], the
+/// cylinders of [computerId]'s reading that have no row of their own, when
+/// that cylinder already records [computerId] as sharing it (issue #5799).
+///
+/// A combine keeps one row for a cylinder two computers both logged and
+/// lists the folded computer in its `shared_computer_ids`, dropping that
+/// computer's own row. A Replace Source of it reads the same gas again,
+/// and [matchStoredTanks] sees only its own rows, so without this the gas
+/// came back as a second cylinder beside the one it shares.
+///
+/// Only a recorded share pairs: a cylinder of the same mix that does not
+/// list [computerId] is a separate one, as two bailouts of one gas are.
+/// A row pairs on the same mix, its own role first, then any role of the
+/// same breathing-gas kind (a diver may have changed the role since). Each
+/// row takes at most one cylinder, claimed in [parsed] order, and rows in
+/// [taken] take none.
+Map<int, DiveTank> matchSharedTanks(
+  List<DiveTank> stored,
+  List<SharedTankCandidate> parsed, {
+  required String? computerId,
+  Set<String> taken = const {},
+}) {
+  if (computerId == null) return const {};
+  final shared = [
+    for (final row in stored)
+      if (row.computerId != computerId &&
+          !taken.contains(row.id) &&
+          (decodeSharedComputerIds(
+                row.sharedComputerIds,
+              )?.contains(computerId) ??
+              false))
+        row,
+  ];
+  if (shared.isEmpty) return const {};
+
+  bool sameMix(DiveTank row, SharedTankCandidate tank) =>
+      (row.o2Percent - tank.o2Percent).abs() <= _sharedGasTolerancePct &&
+      (row.hePercent - tank.hePercent).abs() <= _sharedGasTolerancePct;
+  TankRole roleOf(SharedTankCandidate tank) => TankRole.fromName(tank.role);
+
+  final matched = <int, DiveTank>{};
+  final claimed = <String>{};
+  void pass(bool Function(DiveTank row, SharedTankCandidate tank) fits) {
+    for (final tank in parsed) {
+      if (matched.containsKey(tank.index)) continue;
+      for (final row in shared) {
+        if (claimed.contains(row.id)) continue;
+        if (!sameMix(row, tank) || !fits(row, tank)) continue;
+        matched[tank.index] = row;
+        claimed.add(row.id);
+        break;
+      }
+    }
+  }
+
+  pass((row, tank) => TankRole.fromName(row.tankRole) == roleOf(tank));
+  pass(
+    (row, tank) =>
+        TankRole.fromName(row.tankRole).isBreathingGas ==
+        roleOf(tank).isBreathingGas,
+  );
+  return matched;
 }
