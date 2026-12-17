@@ -62,6 +62,23 @@ class _FlakySyncRepository extends SyncRepository {
   }
 }
 
+/// Holds the first query of a refresh open once [armed], so a test can start
+/// a sync while that refresh is still reading, as the launch path does.
+class _GatedSyncRepository extends SyncRepository {
+  bool armed = false;
+  final gate = Completer<void>();
+  final reached = Completer<void>();
+
+  @override
+  Future<DateTime?> getLastSyncTime({String? forProvider}) async {
+    if (armed && !reached.isCompleted) {
+      reached.complete();
+      await gate.future;
+    }
+    return super.getLastSyncTime(forProvider: forProvider);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -125,6 +142,35 @@ void main() {
     expect(container.read(isSyncingProvider), isTrue);
     expect(state.message, 'Importing library');
     expect(state.progress, 0.4);
+
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    await sync;
+  });
+
+  test('a refresh that started before the sync lands as syncing', () async {
+    // The launch race: refreshState's queries are already running when the
+    // launch sync sets syncing, and their result lands afterwards.
+    final service = _HeldSyncService();
+    final repository = _GatedSyncRepository();
+    final container = await makeContainer(service, repository: repository);
+    final notifier = container.read(syncStateProvider.notifier);
+    addTearDown(() {
+      if (!repository.gate.isCompleted) repository.gate.complete();
+    });
+
+    repository.armed = true;
+    final refresh = notifier.refreshState();
+    await repository.reached.future;
+    expect(container.read(syncStateProvider).status, SyncStatus.idle);
+
+    final sync = notifier.performSync();
+    await service.started.future;
+    repository.gate.complete();
+    await refresh;
+
+    final state = container.read(syncStateProvider);
+    expect(state.status, SyncStatus.syncing);
+    expect(state.message, 'Importing library');
 
     service.finish.complete(const SyncResult(status: SyncResultStatus.success));
     await sync;
