@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart'
     hide SyncStatus;
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/media/presentation/providers/gallery_origin_backfill_provider.dart';
@@ -103,6 +104,22 @@ class _GatedSyncRepository extends SyncRepository {
   }
 }
 
+/// Holds [clearPendingReplace] open, so a test can act in the step between a
+/// rebuild's clear-out and its publish.
+class _GatedEpochStore extends LibraryEpochStore {
+  _GatedEpochStore(super.prefs);
+
+  final reached = Completer<void>();
+  final gate = Completer<void>();
+
+  @override
+  Future<void> clearPendingReplace() async {
+    if (!reached.isCompleted) reached.complete();
+    await gate.future;
+    await super.clearPendingReplace();
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -122,6 +139,7 @@ void main() {
     _HeldSyncService service, {
     SyncRepository? repository,
     Future<void> Function()? postSyncWork,
+    LibraryEpochStore? epochStore,
   }) async {
     final container = ProviderContainer(
       overrides: [
@@ -135,6 +153,8 @@ void main() {
           syncRepositoryProvider.overrideWithValue(repository),
         if (postSyncWork != null)
           galleryOriginBackfillProvider.overrideWithValue(postSyncWork),
+        if (epochStore != null)
+          libraryEpochStoreProvider.overrideWithValue(epochStore),
       ],
     );
     addTearDown(container.dispose);
@@ -387,6 +407,43 @@ void main() {
       postSyncRelease.complete();
       await sync;
       expect(container.read(syncStateProvider).inFlight, isFalse);
+    },
+  );
+
+  test(
+    'a sync asked for while a rebuild clears its intent still waits',
+    () async {
+      // Until the pending Replace intent is cleared, a sync would act on it and
+      // replace the library again; the rebuild's own publish follows it.
+      final service = _HeldSyncService();
+      final epochStore = _GatedEpochStore(prefs);
+      final container = await makeContainer(service, epochStore: epochStore);
+      final notifier = container.read(syncStateProvider.notifier);
+      addTearDown(() {
+        if (!epochStore.gate.isCompleted) epochStore.gate.complete();
+      });
+
+      final rebuild = notifier.rebuildBackendFromThisDevice();
+      await service.rebuildStarted.future;
+      service.rebuildFinish.complete(
+        const SyncResult(status: SyncResultStatus.success),
+      );
+      await epochStore.reached.future;
+
+      await notifier.performSync();
+      expect(
+        service.started.isCompleted,
+        isFalse,
+        reason: 'no sync runs before the intent is cleared',
+      );
+      expect(container.read(syncStateProvider).inFlight, isTrue);
+
+      epochStore.gate.complete();
+      await service.started.future;
+      service.finish.complete(
+        const SyncResult(status: SyncResultStatus.success),
+      );
+      expect(await rebuild, isTrue);
     },
   );
 

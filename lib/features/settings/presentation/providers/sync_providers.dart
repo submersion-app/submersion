@@ -2201,15 +2201,20 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // status reads syncing and runs on after it settles. The Troubleshoot
     // page disables Rebuild while syncing and reads the false for the rest.
     if (_syncInFlight || state.status == SyncStatus.syncing) return false;
-    // Hold the flight for the clear-out, so a sync asked for meanwhile (a
-    // debounced change, a press) queues instead of publishing into a backend
-    // being cleared.
+    // Hold the flight for the clear-out and for dropping the pending Replace
+    // intent, so a sync asked for meanwhile (a debounced change, a press)
+    // queues instead of publishing into a backend being cleared, or acting on
+    // that intent and replacing the library again. From the release to the
+    // publish below nothing is awaited, so no other sync can start first.
     _setInFlight(true);
     final SyncResult result;
     try {
       result = await _syncService.rebuildBackendFromThisDevice(
         onProgress: onProgress,
       );
+      if (result.status == SyncResultStatus.success) {
+        await _ref.read(libraryEpochStoreProvider).clearPendingReplace();
+      }
     } finally {
       _setInFlight(false);
     }
@@ -2237,7 +2242,6 @@ class SyncNotifier extends StateNotifier<SyncState> {
       status: SyncStatus.idle,
       message: null,
     );
-    await _ref.read(libraryEpochStoreProvider).clearPendingReplace();
     onPublishStarted?.call();
     // Also the sync any request made during the rebuild asked for.
     await performSync(); // publish our library as the epoch's base
