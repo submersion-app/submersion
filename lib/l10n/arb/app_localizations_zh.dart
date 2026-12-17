@@ -68849,4 +68849,13 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '这将影响共$_temp0。';
   }
+
+  @override
+  String get buddies_list_groupBy => '分组方式';
+
+  @override
+  String get buddies_group_noGroup => '无群组';
+
+  @override
+  String get buddies_group_noTags => '无标签';
 }

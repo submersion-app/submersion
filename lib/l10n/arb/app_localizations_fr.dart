@@ -73601,4 +73601,13 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return 'Cela concernera $_temp0 au total.';
   }
+
+  @override
+  String get buddies_list_groupBy => 'Regrouper par';
+
+  @override
+  String get buddies_group_noGroup => 'Sans groupe';
+
+  @override
+  String get buddies_group_noTags => 'Sans étiquette';
 }

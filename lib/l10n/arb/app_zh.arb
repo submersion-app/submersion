@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{此标签用于 {count} 位潜伴。关闭“用于潜伴”会将其从该潜伴移除。} other{此标签用于 {count} 位潜伴。关闭“用于潜伴”会将其从这些潜伴移除。}}",
   "tags_manage_deleteMessage_buddies": "“{tagName}”将从{count, plural, =1{{count} 位潜伴} other{{count} 位潜伴}}移除。此操作无法撤销。",
   "tags_manage_bulkDeleteMessage_buddies": "这些标签将从共{count, plural, =1{{count} 位潜伴} other{{count} 位潜伴}}移除。此操作无法撤销。",
-  "tags_manage_mergeAffected_buddies": "这将影响共{count, plural, =1{{count} 位潜伴} other{{count} 位潜伴}}。"
+  "tags_manage_mergeAffected_buddies": "这将影响共{count, plural, =1{{count} 位潜伴} other{{count} 位潜伴}}。",
+  "buddies_list_groupBy": "分组方式",
+  "buddies_group_noGroup": "无群组",
+  "buddies_group_noTags": "无标签"
 }

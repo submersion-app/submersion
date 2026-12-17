@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{Cette étiquette est sur {count} binôme. Désactiver « Utiliser pour les binômes » la retire de ce binôme.} other{Cette étiquette est sur {count} binômes. Désactiver « Utiliser pour les binômes » la retire de ces binômes.}}",
   "tags_manage_deleteMessage_buddies": "« {tagName} » sera retirée de {count, plural, =1{{count} binôme} other{{count} binômes}}. Cette action est irréversible.",
   "tags_manage_bulkDeleteMessage_buddies": "Ces étiquettes seront retirées de {count, plural, =1{{count} binôme} other{{count} binômes}} au total. Cette action est irréversible.",
-  "tags_manage_mergeAffected_buddies": "Cela concernera {count, plural, =1{{count} binôme} other{{count} binômes}} au total."
+  "tags_manage_mergeAffected_buddies": "Cela concernera {count, plural, =1{{count} binôme} other{{count} binômes}} au total.",
+  "buddies_list_groupBy": "Regrouper par",
+  "buddies_group_noGroup": "Sans groupe",
+  "buddies_group_noTags": "Sans étiquette"
 }

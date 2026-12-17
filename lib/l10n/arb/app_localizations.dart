@@ -114004,6 +114004,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This will affect {count, plural, =1{{count} buddy} other{{count} buddies}} total.'**
   String tags_manage_mergeAffected_buddies(int count);
+
+  /// Buddies sort sheet: heading of the grouping choice
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get buddies_list_groupBy;
+
+  /// Buddies list grouped by buddy group: section of buddies in no group
+  ///
+  /// In en, this message translates to:
+  /// **'No group'**
+  String get buddies_group_noGroup;
+
+  /// Buddies list grouped by tag: section of buddies with no tag
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get buddies_group_noTags;
 }
 
 class _AppLocalizationsDelegate

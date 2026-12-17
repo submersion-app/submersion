@@ -21166,5 +21166,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{Dieser Tag ist an {count} Tauchpartner. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesem Tauchpartner entfernt.} other{Dieser Tag ist an {count} Tauchpartnern. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesen Tauchpartnern entfernt.}}",
   "tags_manage_deleteMessage_buddies": "\"{tagName}\" wird von {count, plural, =1{{count} Tauchpartner} other{{count} Tauchpartnern}} entfernt. Dies kann nicht rückgängig gemacht werden.",
   "tags_manage_bulkDeleteMessage_buddies": "Diese Tags werden von insgesamt {count, plural, =1{{count} Tauchpartner} other{{count} Tauchpartnern}} entfernt. Dies kann nicht rückgängig gemacht werden.",
-  "tags_manage_mergeAffected_buddies": "Dies betrifft insgesamt {count, plural, =1{{count} Tauchpartner} other{{count} Tauchpartner}}."
+  "tags_manage_mergeAffected_buddies": "Dies betrifft insgesamt {count, plural, =1{{count} Tauchpartner} other{{count} Tauchpartner}}.",
+  "buddies_list_groupBy": "Gruppieren nach",
+  "buddies_group_noGroup": "Keine Gruppe",
+  "buddies_group_noTags": "Keine Tags"
 }

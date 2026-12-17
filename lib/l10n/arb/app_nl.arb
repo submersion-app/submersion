@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{Deze tag staat op {count} buddy. Als je \"Gebruiken voor buddies\" uitzet, wordt hij van die buddy verwijderd.} other{Deze tag staat op {count} buddies. Als je \"Gebruiken voor buddies\" uitzet, wordt hij van die buddies verwijderd.}}",
   "tags_manage_deleteMessage_buddies": "\"{tagName}\" wordt verwijderd van {count, plural, =1{{count} buddy} other{{count} buddies}}. Dit kan niet ongedaan worden gemaakt.",
   "tags_manage_bulkDeleteMessage_buddies": "Deze tags worden van in totaal {count, plural, =1{{count} buddy} other{{count} buddies}} verwijderd. Dit kan niet ongedaan worden gemaakt.",
-  "tags_manage_mergeAffected_buddies": "Dit raakt in totaal {count, plural, =1{{count} buddy} other{{count} buddies}}."
+  "tags_manage_mergeAffected_buddies": "Dit raakt in totaal {count, plural, =1{{count} buddy} other{{count} buddies}}.",
+  "buddies_list_groupBy": "Groeperen op",
+  "buddies_group_noGroup": "Geen groep",
+  "buddies_group_noTags": "Geen tags"
 }

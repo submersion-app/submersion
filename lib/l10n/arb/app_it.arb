@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{Questo tag è su {count} compagno. Disattivare \"Usa per i compagni\" lo rimuove da quel compagno.} other{Questo tag è su {count} compagni. Disattivare \"Usa per i compagni\" lo rimuove da quei compagni.}}",
   "tags_manage_deleteMessage_buddies": "\"{tagName}\" verrà rimosso da {count, plural, =1{{count} compagno} other{{count} compagni}}. L'operazione non può essere annullata.",
   "tags_manage_bulkDeleteMessage_buddies": "Questi tag verranno rimossi da {count, plural, =1{{count} compagno} other{{count} compagni}} in totale. L'operazione non può essere annullata.",
-  "tags_manage_mergeAffected_buddies": "Questo interesserà {count, plural, =1{{count} compagno} other{{count} compagni}} in totale."
+  "tags_manage_mergeAffected_buddies": "Questo interesserà {count, plural, =1{{count} compagno} other{{count} compagni}} in totale.",
+  "buddies_list_groupBy": "Raggruppa per",
+  "buddies_group_noGroup": "Nessun gruppo",
+  "buddies_group_noTags": "Nessun tag"
 }

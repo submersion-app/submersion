@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{Ez a címke {count} búvártárson van. A „Búvártársakhoz” kikapcsolása eltávolítja róla.} other{Ez a címke {count} búvártárson van. A „Búvártársakhoz” kikapcsolása eltávolítja róluk.}}",
   "tags_manage_deleteMessage_buddies": "A(z) \"{tagName}\" címke lekerül {count, plural, =1{{count} búvártársról} other{{count} búvártársról}}. Ez nem vonható vissza.",
   "tags_manage_bulkDeleteMessage_buddies": "Ezek a címkék összesen {count, plural, =1{{count} búvártársról} other{{count} búvártársról}} kerülnek le. Ez nem vonható vissza.",
-  "tags_manage_mergeAffected_buddies": "Ez összesen {count, plural, =1{{count} búvártársat} other{{count} búvártársat}} érint."
+  "tags_manage_mergeAffected_buddies": "Ez összesen {count, plural, =1{{count} búvártársat} other{{count} búvártársat}} érint.",
+  "buddies_list_groupBy": "Csoportosítás",
+  "buddies_group_noGroup": "Nincs csoport",
+  "buddies_group_noTags": "Nincs címke"
 }

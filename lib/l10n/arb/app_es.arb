@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{Esta etiqueta está en {count} compañero. Al desactivar «Usar para compañeros» se quitará de ese compañero.} other{Esta etiqueta está en {count} compañeros. Al desactivar «Usar para compañeros» se quitará de esos compañeros.}}",
   "tags_manage_deleteMessage_buddies": "\"{tagName}\" se quitará de {count, plural, =1{{count} compañero} other{{count} compañeros}}. Esto no se puede deshacer.",
   "tags_manage_bulkDeleteMessage_buddies": "Estas etiquetas se quitarán de {count, plural, =1{{count} compañero} other{{count} compañeros}} en total. Esto no se puede deshacer.",
-  "tags_manage_mergeAffected_buddies": "Esto afectará a {count, plural, =1{{count} compañero} other{{count} compañeros}} en total."
+  "tags_manage_mergeAffected_buddies": "Esto afectará a {count, plural, =1{{count} compañero} other{{count} compañeros}} en total.",
+  "buddies_list_groupBy": "Agrupar por",
+  "buddies_group_noGroup": "Sin grupo",
+  "buddies_group_noTags": "Sin etiquetas"
 }

@@ -4,9 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
-import 'package:submersion/core/constants/sort_options.dart';
-import 'package:submersion/core/constants/sort_options_display.dart';
-import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -16,10 +13,10 @@ import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
-import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_content.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_summary_widget.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_sort_sheet.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -31,7 +28,6 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_list_co
 import 'package:submersion/features/buddies/presentation/widgets/swap/swap_with_buddy_button.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
 
 class BuddyListPage extends ConsumerStatefulWidget {
   const BuddyListPage({super.key});
@@ -131,24 +127,7 @@ class _BuddyListPageState extends ConsumerState<BuddyListPage>
               icon: const Icon(Icons.sort, size: 20),
               tooltip: context.l10n.buddies_action_sort,
               onPressed: () {
-                final sort = ref.read(buddySortProvider);
-                showSortBottomSheet<BuddySortField>(
-                  context: context,
-                  title: context.l10n.buddies_action_sortTitle,
-                  currentField: sort.field,
-                  currentDirection: sort.direction,
-                  fields: BuddySortField.values,
-                  getFieldDisplayName: (field) =>
-                      field.localizedName(context.l10n),
-                  getFieldIcon: (field) => field.icon,
-                  onSortChanged: (field, direction) {
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setBuddySort(
-                          SortState(field: field, direction: direction),
-                        );
-                  },
-                );
+                showBuddySortSheet(context, ref, includeGroupBySelector: false);
               },
             ),
             PopupMenuButton<String>(

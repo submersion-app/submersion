@@ -73026,4 +73026,13 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return 'Dit raakt in totaal $_temp0.';
   }
+
+  @override
+  String get buddies_list_groupBy => 'Groeperen op';
+
+  @override
+  String get buddies_group_noGroup => 'Geen groep';
+
+  @override
+  String get buddies_group_noTags => 'Geen tags';
 }

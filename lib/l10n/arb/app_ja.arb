@@ -21040,5 +21040,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{このタグは{count}人のバディに付いています。「バディに使用」をオフにすると、そのバディから外れます。} other{このタグは{count}人のバディに付いています。「バディに使用」をオフにすると、それらのバディから外れます。}}",
   "tags_manage_deleteMessage_buddies": "「{tagName}」は{count, plural, =1{{count}人のバディ} other{{count}人のバディ}}から外されます。元に戻せません。",
   "tags_manage_bulkDeleteMessage_buddies": "これらのタグは合計{count, plural, =1{{count}人のバディ} other{{count}人のバディ}}から外されます。元に戻せません。",
-  "tags_manage_mergeAffected_buddies": "合計{count, plural, =1{{count}人のバディ} other{{count}人のバディ}}に影響します。"
+  "tags_manage_mergeAffected_buddies": "合計{count, plural, =1{{count}人のバディ} other{{count}人のバディ}}に影響します。",
+  "buddies_list_groupBy": "グループ化",
+  "buddies_group_noGroup": "グループなし",
+  "buddies_group_noTags": "タグなし"
 }

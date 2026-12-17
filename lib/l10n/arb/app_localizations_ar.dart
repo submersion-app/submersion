@@ -74648,4 +74648,13 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'سيؤثر ذلك على $_temp0 إجمالًا.';
   }
+
+  @override
+  String get buddies_list_groupBy => 'التجميع حسب';
+
+  @override
+  String get buddies_group_noGroup => 'بلا مجموعة';
+
+  @override
+  String get buddies_group_noTags => 'بلا وسوم';
 }

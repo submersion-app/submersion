@@ -73465,4 +73465,13 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return 'Questo interesserà $_temp0 in totale.';
   }
+
+  @override
+  String get buddies_list_groupBy => 'Raggruppa per';
+
+  @override
+  String get buddies_group_noGroup => 'Nessun gruppo';
+
+  @override
+  String get buddies_group_noTags => 'Nessun tag';
 }

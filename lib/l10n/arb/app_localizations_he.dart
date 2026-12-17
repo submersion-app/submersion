@@ -71955,4 +71955,13 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return 'פעולה זו תשפיע על $_temp0 בסך הכול.';
   }
+
+  @override
+  String get buddies_list_groupBy => 'קיבוץ לפי';
+
+  @override
+  String get buddies_group_noGroup => 'ללא קבוצה';
+
+  @override
+  String get buddies_group_noTags => 'ללא תגיות';
 }

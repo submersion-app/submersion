@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{هذا الوسم على رفيق واحد. إيقاف \"استخدام للرفاق\" يزيله من هذا الرفيق.} other{هذا الوسم على {count} من الرفاق. إيقاف \"استخدام للرفاق\" يزيله منهم.}}",
   "tags_manage_deleteMessage_buddies": "ستتم إزالة \"{tagName}\" من {count, plural, =1{رفيق واحد} other{{count} من الرفاق}}. لا يمكن التراجع عن ذلك.",
   "tags_manage_bulkDeleteMessage_buddies": "ستتم إزالة هذه الوسوم من {count, plural, =1{رفيق واحد} other{{count} من الرفاق}} إجمالًا. لا يمكن التراجع عن ذلك.",
-  "tags_manage_mergeAffected_buddies": "سيؤثر ذلك على {count, plural, =1{رفيق واحد} other{{count} من الرفاق}} إجمالًا."
+  "tags_manage_mergeAffected_buddies": "سيؤثر ذلك على {count, plural, =1{رفيق واحد} other{{count} من الرفاق}} إجمالًا.",
+  "buddies_list_groupBy": "التجميع حسب",
+  "buddies_group_noGroup": "بلا مجموعة",
+  "buddies_group_noTags": "بلا وسوم"
 }

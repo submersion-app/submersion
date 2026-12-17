@@ -42194,5 +42194,11 @@
   "tags_manage_bulkDeleteMessage_buddies": "These tags will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}} total. This cannot be undone.",
   "@tags_manage_bulkDeleteMessage_buddies": {"description": "Confirm deleting several tags used on buddies", "placeholders": {"count": {"type": "int"}}},
   "tags_manage_mergeAffected_buddies": "This will affect {count, plural, =1{{count} buddy} other{{count} buddies}} total.",
-  "@tags_manage_mergeAffected_buddies": {"description": "Merge dialog: buddies affected", "placeholders": {"count": {"type": "int"}}}
+  "@tags_manage_mergeAffected_buddies": {"description": "Merge dialog: buddies affected", "placeholders": {"count": {"type": "int"}}},
+  "buddies_list_groupBy": "Group by",
+  "@buddies_list_groupBy": {"description": "Buddies sort sheet: heading of the grouping choice"},
+  "buddies_group_noGroup": "No group",
+  "@buddies_group_noGroup": {"description": "Buddies list grouped by buddy group: section of buddies in no group"},
+  "buddies_group_noTags": "No tags",
+  "@buddies_group_noTags": {"description": "Buddies list grouped by tag: section of buddies with no tag"}
 }

@@ -21041,5 +21041,8 @@
   "tags_manage_narrowDialog_buddies": "{count, plural, =1{התגית נמצאת על חבר צולל אחד. כיבוי \"שימוש לחברי צוללים\" מסיר אותה ממנו.} other{התגית נמצאת על {count} חברי צוללים. כיבוי \"שימוש לחברי צוללים\" מסיר אותה מהם.}}",
   "tags_manage_deleteMessage_buddies": "\"{tagName}\" תוסר מ{count, plural, =1{חבר צולל אחד} other{{count} חברי צוללים}}. לא ניתן לבטל פעולה זו.",
   "tags_manage_bulkDeleteMessage_buddies": "התגיות יוסרו מ{count, plural, =1{חבר צולל אחד} other{{count} חברי צוללים}} בסך הכול. לא ניתן לבטל פעולה זו.",
-  "tags_manage_mergeAffected_buddies": "פעולה זו תשפיע על {count, plural, =1{חבר צולל אחד} other{{count} חברי צוללים}} בסך הכול."
+  "tags_manage_mergeAffected_buddies": "פעולה זו תשפיע על {count, plural, =1{חבר צולל אחד} other{{count} חברי צוללים}} בסך הכול.",
+  "buddies_list_groupBy": "קיבוץ לפי",
+  "buddies_group_noGroup": "ללא קבוצה",
+  "buddies_group_noTags": "ללא תגיות"
 }

@@ -70412,4 +70412,13 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '合計$_temp0に影響します。';
   }
+
+  @override
+  String get buddies_list_groupBy => 'グループ化';
+
+  @override
+  String get buddies_group_noGroup => 'グループなし';
+
+  @override
+  String get buddies_group_noTags => 'タグなし';
 }

@@ -73013,4 +73013,13 @@ class AppLocalizationsHu extends AppLocalizations {
     );
     return 'Ez összesen $_temp0 érint.';
   }
+
+  @override
+  String get buddies_list_groupBy => 'Csoportosítás';
+
+  @override
+  String get buddies_group_noGroup => 'Nincs csoport';
+
+  @override
+  String get buddies_group_noTags => 'Nincs címke';
 }
