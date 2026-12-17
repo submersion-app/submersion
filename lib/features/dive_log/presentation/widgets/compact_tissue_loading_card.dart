@@ -65,11 +65,12 @@ class CompactTissueLoadingCard extends ConsumerStatefulWidget {
   /// Called when user hovers over a time index on the heat map.
   final ValueChanged<int?>? onHeatMapHover;
 
-  /// When true, the visualization (heat map / area chart) fills the
-  /// remaining vertical space in the card instead of using a fixed height.
-  /// Enable this when the card is stretched to match a taller sibling
-  /// (e.g. in the wide two-column layout).
-  final bool expandVisualization;
+  /// When true, the card fills the height its parent gives it, as the wide
+  /// layout's Deco Status / Tissue Loading pair needs to keep both columns
+  /// the same height. The heat map and area chart keep their own height
+  /// either way ([TissueHeatMapStrip.heightFor]); any extra height is left
+  /// blank below them (issue #5792).
+  final bool fillHeight;
 
   /// Opens the 3D tissue saturation view. The button is hidden when null,
   /// keeping this widget free of any dive_3d navigation dependency.
@@ -83,7 +84,7 @@ class CompactTissueLoadingCard extends ConsumerStatefulWidget {
     this.subtitle,
     this.profileTimestamps,
     this.onHeatMapHover,
-    this.expandVisualization = false,
+    this.fillHeight = false,
     this.onOpen3dView,
   });
 
@@ -111,7 +112,7 @@ class _CompactTissueLoadingCardState
     final textTheme = Theme.of(context).textTheme;
     final vizMode = ref.watch(tissueVizModeProvider);
 
-    final expand = widget.expandVisualization;
+    final fill = widget.fillHeight;
     // Once per build: the detail panel, the bar chart's screen reader label
     // and both visualizations all name this compartment.
     final leadingIndex = _leadingCompartmentIndex();
@@ -124,11 +125,9 @@ class _CompactTissueLoadingCardState
               colorScheme,
               textTheme,
               leadingIndex: leadingIndex,
-              expandToFill: expand,
             ),
             TissueVizMode.stackedArea => _buildAreaChartSection(
               leadingIndex: leadingIndex,
-              expandToFill: expand,
             ),
           }
         : null;
@@ -143,7 +142,7 @@ class _CompactTissueLoadingCardState
         padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
           children: [
             Row(
               children: [
@@ -213,9 +212,8 @@ class _CompactTissueLoadingCardState
             ),
             const SizedBox(height: 6),
 
-            // Visualization (expanded to fill remaining space when possible)
-            if (vizWidget != null)
-              if (expand) Expanded(child: vizWidget) else vizWidget,
+            // Visualization, at its own height in every layout.
+            ?vizWidget,
           ],
         ),
       ),
@@ -232,19 +230,20 @@ class _CompactTissueLoadingCardState
     ColorScheme colorScheme,
     TextTheme textTheme, {
     required int leadingIndex,
-    bool expandToFill = false,
   }) {
     final tissueScheme = ref.watch(tissueColorSchemeProvider);
     final colorFn = colorFnForScheme(tissueScheme);
     final statuses = widget.decoStatuses!;
+    final stripHeight = TissueHeatMapStrip.heightFor(
+      statuses.first.compartments.length,
+    );
     final timestamps = widget.profileTimestamps;
 
-    Widget buildStrip({bool flexible = false}) {
+    Widget buildStrip() {
       return TissueHeatMapStrip(
         decoStatuses: statuses,
         selectedIndex: widget.selectedIndex,
-        height: 72,
-        flexible: flexible,
+        height: stripHeight,
         colorFn: colorFn,
         hoveredCompartmentIndex: _highlightedCompartmentIndex(leadingIndex),
         onHoverIndexChanged: widget.onHeatMapHover,
@@ -263,14 +262,14 @@ class _CompactTissueLoadingCardState
     // direction, like the painter: time runs left to right and compartment 1
     // sits at the top.
     final withTime = TissueHeatMapTimeAxis.fits(timestamps, statuses.length);
-    Widget heatMapWithAxes({required bool expand}) {
+    Widget heatMapWithAxes() {
       final strip = Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TissueHeatMapCompartmentAxis(
             compartmentCount: statuses.first.compartments.length,
           ),
-          Expanded(child: buildStrip(flexible: expand)),
+          Expanded(child: buildStrip()),
         ],
       );
       return Semantics(
@@ -284,10 +283,7 @@ class _CompactTissueLoadingCardState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (expand)
-                Expanded(child: strip)
-              else
-                SizedBox(height: 72, child: strip),
+              SizedBox(height: stripHeight, child: strip),
               if (withTime)
                 Padding(
                   // Under the strip, past the compartment axis.
@@ -317,27 +313,24 @@ class _CompactTissueLoadingCardState
           ),
         ),
         const SizedBox(height: 4),
-        if (expandToFill)
-          Expanded(child: heatMapWithAxes(expand: true))
-        else
-          heatMapWithAxes(expand: false),
+        heatMapWithAxes(),
       ],
     );
   }
 
-  Widget _buildAreaChartSection({
-    required int leadingIndex,
-    bool expandToFill = false,
-  }) {
+  Widget _buildAreaChartSection({required int leadingIndex}) {
     final tissueScheme = ref.watch(tissueColorSchemeProvider);
     final colorFn = colorFnForScheme(tissueScheme);
 
     return TissueAreaChart(
       decoStatuses: widget.decoStatuses!,
       selectedIndex: widget.selectedIndex,
-      height: 92,
+      // The heat map's height, so switching views does not move the cards
+      // below.
+      height: TissueHeatMapStrip.heightFor(
+        widget.decoStatuses!.first.compartments.length,
+      ),
       isExpanded: true,
-      flexible: expandToFill,
       colorFn: colorFn,
       leadingCompartmentIndex: leadingIndex,
       hoveredCompartmentIndex: _hoveredCompartmentIndex,

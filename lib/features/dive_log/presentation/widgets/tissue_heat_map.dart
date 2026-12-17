@@ -139,6 +139,17 @@ class TissueHeatMapStrip extends StatefulWidget {
   /// Typically driven by hover on the bar chart or this heat map itself.
   final int? hoveredCompartmentIndex;
 
+  /// Logical pixels each compartment row gets in the dive's tissue views.
+  ///
+  /// The views take their height from the rows they draw and from nothing
+  /// around them, so the heat map neither stretches to a taller card beside
+  /// it nor shrinks to a shorter one (issue #5792), and keeps its size
+  /// wherever it is placed, under or inside the profile chart included.
+  static const double rowHeight = 7;
+
+  /// The height of a tissue view drawing [compartmentCount] rows.
+  static double heightFor(int compartmentCount) => compartmentCount * rowHeight;
+
   const TissueHeatMapStrip({
     super.key,
     required this.decoStatuses,
