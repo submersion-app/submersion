@@ -170,6 +170,7 @@ class _DiveCenterMapPageState extends ConsumerState<DiveCenterMapPage>
       subtitle: subtitle.isNotEmpty ? subtitle : null,
       leading: DiveCenterAvatar(
         logo: center.logo,
+        shape: DiveCenterAvatarShape.roundedSquare,
         iconColor: colorScheme.primary,
         iconSize: 24,
       ),
