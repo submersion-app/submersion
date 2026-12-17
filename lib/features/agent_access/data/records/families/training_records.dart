@@ -7,6 +7,7 @@ import 'package:submersion/features/agent_access/data/records/record_reader.dart
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/records/record_scope.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_level.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -56,6 +57,39 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
           buddy.id,
         ))
           certificationDocument(c),
+      ],
+      // The reading profile's groups only (issue #5814).
+      'groups': (buddy, load) async => [
+        for (final g in await r.buddyGroups.groupsForBuddy(
+          buddy.id,
+          diverId: load.diverId,
+        ))
+          {'id': g.id, 'name': g.name, 'dive_center_id': g.diveCenterId},
+      ],
+      'tags': (buddy, _) async => [
+        for (final t in await r.buddyTags.getTagsFor(buddy.id)) t.name,
+      ],
+    },
+  ),
+  // Buddy groups (issue #5814): the profile's own, never another's.
+  RecordEntity<BuddyGroup>(
+    name: 'buddy_groups',
+    table: 'buddy_groups',
+    scope: owned(),
+    orderBy: 'r0.name COLLATE NOCASE',
+    load: (ids, load) => loadEachOrAll(
+      ids,
+      r.buddyGroups.getGroup,
+      () => r.buddyGroups.getGroups(diverId: load.diverId),
+      (g) => g.id,
+    ),
+    document: buddyGroupDocument,
+    summaryKeys: const ['name', 'dive_center_id'],
+    blocks: {
+      'members': (group, _) async => [
+        for (final id in group.memberIds)
+          if (await r.buddies.getBuddyById(id) case final b?)
+            {'id': b.id, 'name': b.name},
       ],
     },
   ),
