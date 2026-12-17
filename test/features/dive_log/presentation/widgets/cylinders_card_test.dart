@@ -927,6 +927,40 @@ void main() {
       expect(find.byType(ObservationStatusChip), findsOneWidget);
     });
 
+    testWidgets('a cylinder two computers recorded shows both, primary first '
+        '(#5804)', (tester) async {
+      // The Perdix was imported first and owns the cylinder; the Petrel,
+      // which shares it, is the primary computer.
+      final tank = _makeTank(
+        computerId: 'perdix',
+      ).copyWith(sharedComputerIds: const ['petrel']);
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([tank]),
+          dataSources: [
+            _makeSource(
+              id: 'src-perdix',
+              computerId: 'perdix',
+              computerModel: 'Perdix 2',
+            ),
+            _makeSource(
+              id: 'src-petrel',
+              computerId: 'petrel',
+              isPrimary: true,
+              computerModel: 'Petrel 2',
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final badges = tester
+          .widgetList<FieldAttributionBadge>(find.byType(FieldAttributionBadge))
+          .map((b) => b.sourceName)
+          .toList();
+      expect(badges, ['Petrel 2', 'Perdix 2']);
+    });
+
     group('on a narrow card', () {
       // A phone, or half of a paired row on a wide pane. The test font sets
       // every glyph a full em wide, so this width exaggerates the squeeze;
@@ -1040,6 +1074,33 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(TankFigure), findsNWidgets(3));
         expect(find.text('Used 5 bar'), findsOneWidget);
+      });
+
+      testWidgets('three long computer names on one cylinder wrap (#5804)', (
+        tester,
+      ) async {
+        await pumpNarrow(
+          tester,
+          tank: _makeTank(
+            computerId: 'comp-1',
+          ).copyWith(sharedComputerIds: const ['comp-2', 'comp-3']),
+          dataSources: [
+            for (final (i, model) in const [
+              'Shearwater Perdix 2 Black',
+              'Shearwater Petrel 3 (backup)',
+              'Garmin Descent Mk3i 51mm',
+            ].indexed)
+              _makeSource(
+                id: 'src-$i',
+                computerId: 'comp-${i + 1}',
+                isPrimary: i == 0,
+                computerModel: model,
+              ),
+          ],
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(FieldAttributionBadge), findsNWidgets(3));
       });
 
       testWidgets('a transmitter, source badge and check-in fit together', (

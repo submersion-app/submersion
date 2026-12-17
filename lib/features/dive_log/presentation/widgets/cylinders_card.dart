@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -20,6 +21,7 @@ import 'package:submersion/features/dive_log/domain/services/logged_tank_mod.dar
 import 'package:submersion/features/dive_log/domain/services/source_name_resolver.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_lookup.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/dive_log/presentation/helpers/source_name_labels.dart';
 import 'package:submersion/features/dive_log/presentation/info/cylinders_info.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
@@ -118,10 +120,9 @@ class CylindersCard extends ConsumerWidget {
     final dataSources =
         ref.watch(diveDataSourcesProvider(dive.id)).value ??
         const <DiveDataSource>[];
-    // Only badge tanks once there's more than one source to disambiguate —
-    // a single-source dive never needs attribution.
-    final showSourceBadges = dataSources.length >= 2;
-    final computerNames = _computerDisplayNames(context, dataSources);
+    // Each cylinder is badged with every computer that recorded it, primary
+    // first (issue #5804); a single-source dive never needs attribution.
+    final sourceLabels = sourceNameLabelsFor(context);
     // Serials of a transmitter that is set up get a plain caption; the rest
     // get an Assign button (issue #1365). Set up, not merely registered: a
     // download registers every serial it sees (issue #3676). Read through
@@ -194,9 +195,12 @@ class CylindersCard extends ConsumerWidget {
           cylinderSac: sacByTankId[entry.value.id],
           cursorLine: cursorLines[entry.value.id],
           series: seriesByTank[entry.value.id],
-          sourceName: showSourceBadges && entry.value.computerId != null
-              ? computerNames[entry.value.computerId]
-              : null,
+          sourceNames: tankRecorderNames(
+            computerId: entry.value.computerId,
+            sharedComputerIds: entry.value.sharedComputerIds,
+            sources: dataSources,
+            labels: sourceLabels,
+          ),
           knownSerials: knownSerials,
           slotLabel: slotLabels[entry.value.tripCylinderId],
           showRole: showRoles,
@@ -395,7 +399,7 @@ class CylindersCard extends ConsumerWidget {
     required CylinderSac? cylinderSac,
     required TankCursorLine? cursorLine,
     required List<TankPressurePoint>? series,
-    required String? sourceName,
+    required List<String> sourceNames,
     required Set<String> knownSerials,
     required TripCylinderTankLabel? slotLabel,
     required bool showRole,
@@ -586,8 +590,16 @@ class CylindersCard extends ConsumerWidget {
       details: [
         DotJoinedWrap(
           children: [
-            if (sourceName != null)
-              FieldAttributionBadge(sourceName: sourceName),
+            // One item, so the badges sit together with no dot between.
+            if (sourceNames.isNotEmpty)
+              Wrap(
+                spacing: Spacing.s4,
+                runSpacing: Spacing.s2,
+                children: [
+                  for (final name in sourceNames)
+                    FieldAttributionBadge(sourceName: name),
+                ],
+              ),
             if (breathing && !waterDriven && hasUsed && gasUsedLiters != null)
               Text(
                 l10n.diveLog_cylinders_gasUsed(
@@ -785,23 +797,5 @@ class CylindersCard extends ConsumerWidget {
       if (display.showsRmv && rmv != null)
         '${l10n.gasConsumption_rmv} ${units.formatRmv(rmv)}',
     ];
-  }
-
-  /// computerId -> display name via the shared source-name resolver.
-  Map<String, String> _computerDisplayNames(
-    BuildContext context,
-    List<DiveDataSource> dataSources,
-  ) {
-    final labels = SourceNameLabels(
-      unknownComputer: context.l10n.diveLog_sources_unknownComputer,
-      manualEntry: context.l10n.diveLog_sources_manualEntry,
-      importedFile: context.l10n.diveLog_sources_importedFile,
-      editedSuffix: context.l10n.diveLog_sources_editedSuffix,
-    );
-    return {
-      for (final source in dataSources)
-        if (source.computerId != null)
-          source.computerId!: resolveSourceName(source, labels),
-    };
   }
 }
