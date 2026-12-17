@@ -10,9 +10,9 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 /// registry knew the transmitter by the wrong number.
 ///
 /// One finding per dive, naming each affected tank and the serial it should
-/// carry. A tank already on the label serial raises one too, with no tank to
-/// change, when the diver set the transmitter up under the reversed serial.
-/// The repair corrects the serials on every dive the check found, re-keys
+/// carry. A tank already on the label serial raises none: a registry entry
+/// under the reversed number could as well be a real transmitter with that
+/// label, which the raw bytes cannot tell apart. The repair corrects the serials on every dive the check found, re-keys
 /// the registry entries and merges the cylinders that then share a serial.
 class TericSerialOrderDetector extends QualityDetector {
   const TericSerialOrderDetector();
@@ -34,6 +34,7 @@ class TericSerialOrderDetector extends QualityDetector {
         .where((s) => s.isPrimary)
         .firstOrNull
         ?.computerId;
+    final sourceComputers = {for (final s in ctx.sources) ?s.computerId};
     final ordered = [...ctx.tanks]..sort((a, b) => a.order.compareTo(b.order));
     final tanks = <String, String>{};
     final serials = <String, String>{};
@@ -42,33 +43,22 @@ class TericSerialOrderDetector extends QualityDetector {
       final stored = normalizeTransmitterSerial(tank.transmitterSerial);
       if (stored == null) continue;
       final key = tank.computerId ?? primaryComputer ?? '';
-      // A source that names no computer covers a tank that names one: older
-      // imports filled the tank's computer but not the source's.
+      // Corrections from a Teric source naming no computer cover only a tank
+      // whose computer has no source of its own here (an older import that
+      // filled the tank's computer but not the source's): a Perdix tank
+      // next to it reads its own transmitter, whatever its serial.
       final map =
-          ctx.tericSerialCorrections[key] ?? ctx.tericSerialCorrections[''];
-      if (map == null) continue;
-      final corrected = map[stored];
-      if (corrected != null) {
-        tanks[tank.id] = corrected;
-        serials[stored] = corrected;
-        computer ??= key;
-        continue;
-      }
-      // The tank already carries the label serial (re-parsed or downloaded
-      // after the fix), but the diver set the transmitter up under the
-      // reversed one: only the registry needs the correction.
-      final reversed = map.entries
-          .where((e) => e.value == stored)
-          .firstOrNull
-          ?.key;
-      if (reversed != null &&
-          ctx.knownTransmitterSerials.contains(reversed) &&
-          !ctx.knownTransmitterSerials.contains(stored)) {
-        serials[reversed] = stored;
-        computer ??= key;
-      }
+          ctx.tericSerialCorrections[key] ??
+          (sourceComputers.contains(key)
+              ? null
+              : ctx.tericSerialCorrections['']);
+      final corrected = map?[stored];
+      if (corrected == null) continue;
+      tanks[tank.id] = corrected;
+      serials[stored] = corrected;
+      computer ??= key;
     }
-    if (serials.isEmpty) return const [];
+    if (tanks.isEmpty) return const [];
     return [
       make(
         ctx,

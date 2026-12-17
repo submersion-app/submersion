@@ -162,11 +162,39 @@ class TericSerialRepairService {
       }
     }
 
+    // A pair whose two numbers both have an entry the diver set up is theirs
+    // to settle: nothing of it moves, tanks included, so its findings stay
+    // open in the inbox instead of being resolved over an unresolved clash.
+    final conflicted = <String?, Set<String>>{};
+    for (final MapEntry(key: diverId, value: serials)
+        in serialsByDiver.entries) {
+      final setUp = {
+        for (final e in await _transmitters.getForDiver(diverId))
+          if (e.diverId == diverId && e.isConfigured)
+            ?normalizeTransmitterSerial(e.transmitterSerial),
+      };
+      final clashing = {
+        for (final MapEntry(key: from, value: to) in serials.entries)
+          if (setUp.contains(from) && setUp.contains(to)) from,
+      };
+      if (clashing.isEmpty) continue;
+      conflicted[diverId] = clashing;
+      serials.removeWhere((from, _) => clashing.contains(from));
+    }
+    var conflicts = conflicted.values.fold<int>(0, (n, s) => n + s.length);
+    bool settles(QualityFinding f) {
+      final clashing = conflicted[diverOf[f.diveId]];
+      final pairs = f.params['serials'];
+      if (clashing == null || pairs is! Map) return true;
+      return !pairs.keys.any(
+        (k) => clashing.contains(normalizeTransmitterSerial(k as String?)),
+      );
+    }
+
     final operationIds = <String>[];
     final touched = <String>{};
     final correctedTanks = <String>{};
     var rekeyed = 0;
-    var conflicts = 0;
     await ChangeLogScope.run(
       DatabaseService.instance.databaseOrNull,
       source: ChangeLogSource.manual,
@@ -208,7 +236,10 @@ class TericSerialRepairService {
     }
 
     try {
-      await _findings.resolveAll([for (final f in open) f.id]);
+      await _findings.resolveAll([
+        for (final f in open)
+          if (settles(f)) f.id,
+      ]);
     } catch (error, stackTrace) {
       _log.warning(
         'Could not resolve the Teric serial findings',
@@ -316,6 +347,12 @@ class TericSerialRepairService {
           // The diver set up the corrected serial already; the reversed
           // entry is only a download's placeholder.
           await _transmitters.delete(entry.id);
+          await _foldPlaceholderItem(
+            entry.transmitterEquipmentId,
+            diverId: diverId,
+            from: from,
+            intoId: holder.transmitterEquipmentId,
+          );
           done++;
           continue;
         }
@@ -365,15 +402,31 @@ class TericSerialRepairService {
     await TransmitterAutoRegistrar(
       nameFor: _nameFor,
     ).registerNewSerials([to], diverId: diverId);
-    final oldItem = entry.transmitterEquipmentId;
-    if (oldItem == null ||
-        !isDownloadedTransmitterItem(oldItem, diverId: diverId, serial: from)) {
+    await _foldPlaceholderItem(
+      entry.transmitterEquipmentId,
+      diverId: diverId,
+      from: from,
+      intoId: await _transmitters.itemIdForSerial(to, diverId: diverId),
+    );
+  }
+
+  /// Folds [itemId] into [intoId] when a download minted it for the
+  /// reversed [from], so a removed key leaves no orphaned item behind. An
+  /// item the diver made keeps its own entry in Equipment.
+  Future<void> _foldPlaceholderItem(
+    String? itemId, {
+    required String? diverId,
+    required String from,
+    required String? intoId,
+  }) async {
+    if (itemId == null ||
+        intoId == null ||
+        itemId == intoId ||
+        !isDownloadedTransmitterItem(itemId, diverId: diverId, serial: from)) {
       return;
     }
-    final newItem = await _transmitters.itemIdForSerial(to, diverId: diverId);
-    if (newItem == null || newItem == oldItem) return;
     try {
-      await EquipmentItemFold().fold(fromId: oldItem, intoId: newItem);
+      await EquipmentItemFold().fold(fromId: itemId, intoId: intoId);
     } catch (error, stackTrace) {
       // The key moved; an item left over is only an empty entry.
       _log.warning(

@@ -269,8 +269,13 @@ void main() {
       {for (final e in await entries()) e.id: e.transmitterSerial},
       {'entry-old': wrong, 'entry-right': right},
     );
-    // The cylinders are corrected either way.
-    expect(await serialsOf('d2'), {'t2': right});
+    // Nothing of the pair moves, so its findings stay open in the inbox
+    // until the diver settles which entry is right.
+    expect(await serialsOf('d2'), {'t2': wrong});
+    expect(result.correctedDives, 0);
+    for (final f in await findings.getFindings()) {
+      expect(f.status, QualityStatus.open, reason: f.diveId);
+    }
   });
 
   test('a downloaded placeholder for the corrected serial is taken over by '
@@ -308,17 +313,22 @@ void main() {
 
   test('a reversed placeholder the diver never set up goes when the '
       'corrected serial has an entry', () async {
+    final placeholderItem = transmitterGearSeedId('me', wrong);
+    await insertItem(placeholderItem, serial: wrong);
     await insertEntry(
       'entry-old',
       serial: wrong,
       label: 'Transmitter $wrong',
       configured: false,
+      itemId: placeholderItem,
     );
+    await insertItem('item-right', serial: right, name: 'Swift GPS - Eric');
     await insertEntry(
       'entry-right',
       serial: right,
       label: 'Swift GPS - Eric',
       configured: true,
+      itemId: 'item-right',
     );
 
     final result = await service.repairAll();
@@ -326,6 +336,9 @@ void main() {
     expect(result.rekeyedEntries, 1);
     expect(result.conflicts, 0);
     expect([for (final e in await entries()) e.id], ['entry-right']);
+    // The download's placeholder item folds into the diver's item.
+    final items = await (db.select(db.equipment)).get();
+    expect([for (final i in items) i.id], ['item-right']);
   });
 
   test('another diver\'s transmitter that really is 770718 keeps its '

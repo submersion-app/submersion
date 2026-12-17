@@ -113,33 +113,32 @@ void main() {
     expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
   });
 
-  test('a tank already on the label serial still flags a registry that '
-      'knows only the reversed one', () {
-    // Re-parsed or downloaded after the fix: the tank says 180777, but the
-    // diver set up the transmitter as 770718.
+  test('a tank already on the label serial flags nothing, even with the '
+      'reversed number registered: that may be a real transmitter', () {
+    // A fixed-parser download of the transmitter labelled 770718 maps
+    // 180777 -> 770718; the diver may also own a real 180777.
     final ctx = makeContext(
       dive: makeTestDive(
-        tanks: [_tank(id: 't1', serial: '180777', computerId: 'teric')],
+        tanks: [_tank(id: 't1', serial: '770718', computerId: 'teric')],
       ),
-      knownTransmitterSerials: {'770718'},
+      knownTransmitterSerials: {'180777'},
       tericSerialCorrections: {
-        'teric': {'770718': '180777'},
+        'teric': {'180777': '770718'},
       },
     );
-
-    final f = det.detect(ctx).single;
-    expect(f.params['tanks'], isEmpty);
-    expect(f.params['serials'], {'770718': '180777'});
+    expect(det.detect(ctx), isEmpty);
   });
 
-  test('a registry that knows the label serial needs nothing', () {
+  test('an unattributed Teric source leaves a computer with its own source '
+      'alone', () {
+    // The Perdix reads its own transmitter, labelled 770718.
     final ctx = makeContext(
       dive: makeTestDive(
-        tanks: [_tank(id: 't1', serial: '180777', computerId: 'teric')],
+        tanks: [_tank(id: 'p1', serial: '770718', computerId: 'perdix')],
       ),
-      knownTransmitterSerials: {'770718', '180777'},
+      sources: [_source(id: 's-perdix', computerId: 'perdix')],
       tericSerialCorrections: {
-        'teric': {'770718': '180777'},
+        '': {'770718': '180777'},
       },
     );
     expect(det.detect(ctx), isEmpty);
