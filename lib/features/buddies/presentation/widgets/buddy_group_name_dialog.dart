@@ -1,22 +1,35 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Asks for a new buddy group's name (issue #5814). The trimmed name, or
-/// null when cancelled or left blank. The dialog owns its text controller,
-/// so it outlives the route's closing animation.
-Future<String?> showBuddyGroupNameDialog(BuildContext context) async {
+/// null when cancelled or left blank. A name one of [existingNames] has
+/// already (case and accents folded) is flagged, as the group page flags
+/// it, but not refused. The dialog owns its text controller, so it outlives
+/// the route's closing animation.
+Future<String?> showBuddyGroupNameDialog(
+  BuildContext context, {
+  Iterable<String> existingNames = const [],
+}) async {
+  final taken = {
+    for (final n in existingNames)
+      if (textSortKey(n.trim()).isNotEmpty) textSortKey(n.trim()),
+  };
   final name = await showDialog<String>(
     context: context,
-    builder: (_) => const _BuddyGroupNameDialog(),
+    builder: (_) => _BuddyGroupNameDialog(taken: taken),
   );
   final trimmed = name?.trim() ?? '';
   return trimmed.isEmpty ? null : trimmed;
 }
 
 class _BuddyGroupNameDialog extends StatefulWidget {
-  const _BuddyGroupNameDialog();
+  const _BuddyGroupNameDialog({required this.taken});
+
+  /// The sort keys of the names other groups have.
+  final Set<String> taken;
 
   @override
   State<_BuddyGroupNameDialog> createState() => _BuddyGroupNameDialogState();
@@ -41,7 +54,14 @@ class _BuddyGroupNameDialogState extends State<_BuddyGroupNameDialog> {
         autofocus: true,
         maxLength: buddyGroupNameMaxLength,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(labelText: l10n.buddies_groups_name),
+        decoration: InputDecoration(
+          labelText: l10n.buddies_groups_name,
+          helperText:
+              widget.taken.contains(textSortKey(_controller.text.trim()))
+              ? l10n.buddies_groups_duplicateName
+              : null,
+        ),
+        onChanged: (_) => setState(() {}),
         onSubmitted: (value) => Navigator.of(context).pop(value),
       ),
       actions: [

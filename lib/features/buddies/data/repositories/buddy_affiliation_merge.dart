@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+
+const _uuid = Uuid();
 
 /// What a buddy merge did to group memberships and tag links (issue
 /// #5814), so its undo can put them back: each moved row's original buddy,
@@ -109,8 +112,9 @@ Future<BuddyAffiliationMergeSnapshot> repointBuddyAffiliationsForMerge(
 }
 
 /// Reverses [repointBuddyAffiliationsForMerge] once the merged buddies
-/// exist again: moved rows go back to their buddy, and removed rows are
-/// re-inserted under their own ids with their tombstones dropped. Runs
+/// exist again: moved memberships go back to their buddy, moved tag links
+/// are re-made under fresh ids, and removed rows are re-inserted under
+/// their own ids with their tombstones dropped. Runs
 /// inside the caller's transaction and does not notify.
 Future<void> undoBuddyAffiliationMerge(
   AppDatabase db,
@@ -128,14 +132,27 @@ Future<void> undoBuddyAffiliationMerge(
       localUpdatedAt: now,
     );
   }
+  // A tag link goes back under a fresh id, its moved row tombstoned: a peer
+  // applies an incoming buddy_tags row with DoNothing on an id it holds, so
+  // rewriting the row's buddy_id would leave the link on the survivor there.
   for (final MapEntry(key: id, value: buddyId)
       in snapshot.tagOriginalBuddyIds.entries) {
-    await (db.update(db.buddyTags)..where((t) => t.id.equals(id))).write(
-      BuddyTagsCompanion(buddyId: Value(buddyId)),
-    );
+    final moved = await (db.select(
+      db.buddyTags,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (moved == null) continue;
+    await (db.delete(db.buddyTags)..where((t) => t.id.equals(id))).go();
+    await syncRepository.logDeletion(entityType: 'buddyTags', recordId: id);
+    final relinked = await db
+        .into(db.buddyTags)
+        .insertReturningOrNull(
+          moved.copyWith(id: _uuid.v4(), buddyId: buddyId),
+          onConflict: DoNothing<$BuddyTagsTable, BuddyTagRow>(target: const []),
+        );
+    if (relinked == null) continue;
     await syncRepository.markRecordPending(
       entityType: 'buddyTags',
-      recordId: id,
+      recordId: relinked.id,
       localUpdatedAt: now,
     );
   }

@@ -48,7 +48,7 @@ class DiveCenterPeopleSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Divider(height: 32),
+        const Divider(height: Spacing.s32),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
           child: Row(

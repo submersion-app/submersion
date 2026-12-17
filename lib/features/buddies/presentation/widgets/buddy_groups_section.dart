@@ -168,7 +168,12 @@ class BuddyGroupsSection extends ConsumerWidget {
     EditSession<Buddy> session,
     List<BuddyGroup> held,
   ) async {
-    final name = await showBuddyGroupNameDialog(context);
+    final name = await showBuddyGroupNameDialog(
+      context,
+      existingNames: [
+        for (final g in ref.read(buddyGroupsProvider).value ?? const []) g.name,
+      ],
+    );
     if (name == null || !context.mounted) return;
     final created = await createBuddyGroupOrTell(context, ref, name);
     if (created == null || !context.mounted) return;

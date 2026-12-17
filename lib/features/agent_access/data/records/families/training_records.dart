@@ -87,9 +87,8 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
     summaryKeys: const ['name', 'dive_center_id'],
     blocks: {
       'members': (group, _) async => [
-        for (final id in group.memberIds)
-          if (await r.buddies.getBuddyById(id) case final b?)
-            {'id': b.id, 'name': b.name},
+        for (final m in await r.buddyGroups.memberNames(group.id))
+          {'id': m.id, 'name': m.name},
       ],
     },
   ),

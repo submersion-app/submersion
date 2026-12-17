@@ -122,6 +122,27 @@ void main() {
 
     await repo.undoMerge(result.snapshot!);
 
-    expect(await rows('buddy_tags'), {'l0': 'keep', 'l1': 'dup', 'l2': 'dup2'});
+    final restored = await rows('buddy_tags');
+    expect(restored, containsPair('l0', 'keep'));
+    expect(restored, containsPair('l1', 'dup'));
+    expect(restored.values.where((b) => b == 'dup2'), hasLength(1));
+  });
+
+  // A peer applies an incoming buddy_tags row with DoNothing on an id it
+  // already holds, so a link moved back by rewriting its buddy_id would stay
+  // on the survivor there. The undo re-links under a fresh id and tombstones
+  // the moved row instead, which every peer applies.
+  test('undo re-links a moved tag under a fresh id', () async {
+    await tagLink('l2', 't2', 'dup2');
+
+    final result = await merge();
+    expect(await rows('buddy_tags'), {'l2': 'keep'});
+
+    await repo.undoMerge(result.snapshot!);
+
+    final restored = await rows('buddy_tags');
+    expect(restored.keys, isNot(contains('l2')));
+    expect(restored.values, ['dup2']);
+    expect(await tombstones('buddyTags'), contains('l2'));
   });
 }

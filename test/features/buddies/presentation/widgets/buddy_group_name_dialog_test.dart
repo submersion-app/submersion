@@ -8,14 +8,20 @@ import '../../../../helpers/test_app.dart';
 /// #5814): the dialog owns its text, so closing it leaves nothing used
 /// after it is gone.
 void main() {
-  Future<String?> open(WidgetTester tester, Future<void> Function() act) async {
+  Future<String?> open(
+    WidgetTester tester,
+    Future<void> Function() act, {
+    List<String> existingNames = const [],
+  }) async {
     String? result;
     await tester.pumpWidget(
       testApp(
         child: Builder(
           builder: (context) => TextButton(
-            onPressed: () async =>
-                result = await showBuddyGroupNameDialog(context),
+            onPressed: () async => result = await showBuddyGroupNameDialog(
+              context,
+              existingNames: existingNames,
+            ),
             child: const Text('open'),
           ),
         ),
@@ -59,5 +65,23 @@ void main() {
       await tester.tap(find.text('Save'));
     });
     expect(name, hasLength(100));
+  });
+
+  // The group page warns of a name another group has; so does this dialog,
+  // case and accents folded the same way.
+  testWidgets('a name another group has is flagged, not refused', (
+    tester,
+  ) async {
+    final name = await open(tester, () async {
+      await tester.enterText(find.byType(TextField), 'thursday CLUB');
+      await tester.pump();
+      expect(find.text('Another group has this name'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Friday club');
+      await tester.pump();
+      expect(find.text('Another group has this name'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'Thursday club');
+      await tester.tap(find.text('Save'));
+    }, existingNames: ['Thursday Club']);
+    expect(name, 'Thursday club');
   });
 }

@@ -190,6 +190,22 @@ void main() {
     expect(map['b2'], {a.id});
   });
 
+  // One read for a whole group, so a shop of hundreds is not a query each.
+  test('memberNames lists a group\'s members by name in one read', () async {
+    final a = await repository.createGroup(draft('A'));
+    await db.customStatement("UPDATE buddies SET name = 'Zoe' WHERE id = 'b1'");
+    await db.customStatement(
+      "UPDATE buddies SET name = 'adam' WHERE id = 'b2'",
+    );
+    await repository.setMembers(a.id, {'b1', 'b2', 'shared'});
+    expect(await repository.memberNames(a.id), [
+      (id: 'b2', name: 'adam'),
+      (id: 'shared', name: 'shared'),
+      (id: 'b1', name: 'Zoe'),
+    ]);
+    expect(await repository.memberNames('missing'), isEmpty);
+  });
+
   test('deleteBuddy tombstones its memberships and tag links', () async {
     final g = await repository.createGroup(draft('Staff'));
     await repository.setMembers(g.id, {'b1'});

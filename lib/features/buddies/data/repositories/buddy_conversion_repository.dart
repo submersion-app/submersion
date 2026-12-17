@@ -310,9 +310,9 @@ class BuddyConversionRepository {
     await documents.deleteForOwner(DocumentOwnerKind.buddy, id);
     // People tagged as them since, too (issue #1745): the cascade would
     // drop the tags with no tombstone.
+    await MediaPeopleRepository().deleteForBuddies([id]);
     // Their group memberships and tag links (issue #5814), tombstoned.
     await tombstoneBuddyAffiliations(_db, _sync, [id]);
-    await MediaPeopleRepository().deleteForBuddies([id]);
     // Their gear places stay, without the link (issue #3790).
     await clearEquipmentLocationBuddyLinks(_db, _sync, [
       id,

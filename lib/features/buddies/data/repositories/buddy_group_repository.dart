@@ -101,6 +101,22 @@ class BuddyGroupRepository {
     return _withMembers(rows);
   }
 
+  /// The group's members by name (case and accents folded), read in one
+  /// query however large the group.
+  Future<List<({String id, String name})>> memberNames(String groupId) async {
+    final query = _db.select(_db.buddyGroupMembers).join([
+      innerJoin(
+        _db.buddies,
+        _db.buddies.id.equalsExp(_db.buddyGroupMembers.buddyId),
+      ),
+    ])..where(_db.buddyGroupMembers.groupId.equals(groupId));
+    final members = [
+      for (final r in await query.get())
+        (id: r.readTable(_db.buddies).id, name: r.readTable(_db.buddies).name),
+    ];
+    return members..sort((a, b) => compareTextForSort(a.name, b.name));
+  }
+
   /// Buddy id to the ids of the profile's groups the buddy is in.
   Future<Map<String, Set<String>>> membershipByBuddy({
     required String diverId,

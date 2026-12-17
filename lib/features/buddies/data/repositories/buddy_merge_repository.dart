@@ -384,11 +384,9 @@ class BuddyMergeRepository {
           ),
         );
 
-        // Their people tags move to the survivor, and albums filtered on a
-        // duplicate follow (issue #1745). Before the delete, whose cascade
-        // would drop the tags untombstoned.
-        // Their group memberships and tag links move too (issue #5814),
-        // before the same cascade.
+        // Their group memberships and tag links move to the survivor (issue
+        // #5814), before the delete, whose cascade would drop them
+        // untombstoned.
         affiliations = await repointBuddyAffiliationsForMerge(
           _db,
           _syncRepository,
@@ -396,6 +394,9 @@ class BuddyMergeRepository {
           toBuddyId: survivorId,
           now: now,
         );
+        // Their people tags move to the survivor, and albums filtered on a
+        // duplicate follow (issue #1745). Before the delete, whose cascade
+        // would drop the tags untombstoned.
         mediaPeople = await repointMediaPeopleForMerge(
           _db,
           _syncRepository,
@@ -711,9 +712,9 @@ class BuddyMergeRepository {
         ]);
         await documents.deleteForOwners(DocumentOwnerKind.buddy, ids);
         // Their people tags too (issue #1745).
+        await MediaPeopleRepository().deleteForBuddies(ids);
         // Their group memberships and tag links (issue #5814), tombstoned.
         await tombstoneBuddyAffiliations(_db, _syncRepository, ids);
-        await MediaPeopleRepository().deleteForBuddies(ids);
         // Their gear places stay, without the link (issue #3790).
         await clearEquipmentLocationBuddyLinks(
           _db,
