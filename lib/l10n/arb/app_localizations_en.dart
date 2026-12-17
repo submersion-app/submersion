@@ -72447,4 +72447,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'Show buddies tagged $tag';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'All buddies';
 }

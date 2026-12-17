@@ -68941,4 +68941,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return '显示带有标签“$tag”的潜伴';
   }
+
+  @override
+  String get buddies_picker_allBuddies => '全部潜伴';
 }

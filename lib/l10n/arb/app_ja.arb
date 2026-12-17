@@ -21068,5 +21068,6 @@
   "buddies_groups_addToGroup": "グループに追加",
   "buddies_groups_newEllipsis": "新しいグループ…",
   "buddies_groups_removeFrom": "{name}から外す",
-  "buddies_detail_showBuddiesWith": "タグ「{tag}」のバディを表示"
+  "buddies_detail_showBuddiesWith": "タグ「{tag}」のバディを表示",
+  "buddies_picker_allBuddies": "すべてのバディ"
 }

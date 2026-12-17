@@ -21069,5 +21069,6 @@
   "buddies_groups_addToGroup": "Añadir a un grupo",
   "buddies_groups_newEllipsis": "Nuevo grupo…",
   "buddies_groups_removeFrom": "Quitar de {name}",
-  "buddies_detail_showBuddiesWith": "Ver compañeros con la etiqueta {tag}"
+  "buddies_detail_showBuddiesWith": "Ver compañeros con la etiqueta {tag}",
+  "buddies_picker_allBuddies": "Todos los compañeros"
 }

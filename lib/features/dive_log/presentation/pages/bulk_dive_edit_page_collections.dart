@@ -577,6 +577,8 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
           width: double.maxFinite,
           child: StatefulBuilder(
             builder: (ctx, setSt) => BuddyPicker(
+              // The centre this edit is setting, if any (issue #5814).
+              diveCenterId: _selectedDiveCenter?.id,
               selectedBuddies: picked,
               onChanged: (b) => setSt(() => picked = b),
             ),

@@ -72050,4 +72050,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'הצגת חברי צוללים עם התגית $tag';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'כל חברי הצלילה';
 }

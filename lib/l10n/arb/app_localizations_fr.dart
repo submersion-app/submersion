@@ -73696,4 +73696,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'Afficher les binômes avec l\'étiquette $tag';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'Tous les binômes';
 }

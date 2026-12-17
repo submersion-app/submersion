@@ -73560,4 +73560,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'Mostra i compagni con il tag $tag';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'Tutti i compagni';
 }

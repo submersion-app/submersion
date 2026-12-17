@@ -21069,5 +21069,6 @@
   "buddies_groups_addToGroup": "添加到群组",
   "buddies_groups_newEllipsis": "新建群组…",
   "buddies_groups_removeFrom": "从{name}中移除",
-  "buddies_detail_showBuddiesWith": "显示带有标签“{tag}”的潜伴"
+  "buddies_detail_showBuddiesWith": "显示带有标签“{tag}”的潜伴",
+  "buddies_picker_allBuddies": "全部潜伴"
 }

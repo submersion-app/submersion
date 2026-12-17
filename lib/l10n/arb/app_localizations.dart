@@ -114172,6 +114172,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show buddies tagged {tag}'**
   String buddies_detail_showBuddiesWith(String tag);
+
+  /// Buddy picker: heading of everyone below the dive centre's groups
+  ///
+  /// In en, this message translates to:
+  /// **'All buddies'**
+  String get buddies_picker_allBuddies;
 }
 
 class _AppLocalizationsDelegate

@@ -74742,4 +74742,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'عرض الرفاق الموسومين $tag';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'كل الرفاق';
 }

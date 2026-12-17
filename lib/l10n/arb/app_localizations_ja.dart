@@ -70505,4 +70505,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'タグ「$tag」のバディを表示';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'すべてのバディ';
 }

@@ -73109,4 +73109,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'A(z) $tag címkéjű búvártársak';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'Minden búvártárs';
 }

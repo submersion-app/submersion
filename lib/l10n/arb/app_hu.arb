@@ -21069,5 +21069,6 @@
   "buddies_groups_addToGroup": "Hozzáadás csoporthoz",
   "buddies_groups_newEllipsis": "Új csoport…",
   "buddies_groups_removeFrom": "Eltávolítás innen: {name}",
-  "buddies_detail_showBuddiesWith": "A(z) {tag} címkéjű búvártársak"
+  "buddies_detail_showBuddiesWith": "A(z) {tag} címkéjű búvártársak",
+  "buddies_picker_allBuddies": "Minden búvártárs"
 }

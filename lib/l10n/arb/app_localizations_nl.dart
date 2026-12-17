@@ -73121,4 +73121,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'Buddies met tag $tag tonen';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'Alle buddies';
 }

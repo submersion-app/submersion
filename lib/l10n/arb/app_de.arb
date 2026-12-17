@@ -21194,5 +21194,6 @@
   "buddies_groups_addToGroup": "Zu Gruppe hinzufügen",
   "buddies_groups_newEllipsis": "Neue Gruppe…",
   "buddies_groups_removeFrom": "Aus {name} entfernen",
-  "buddies_detail_showBuddiesWith": "Tauchpartner mit dem Tag {tag} zeigen"
+  "buddies_detail_showBuddiesWith": "Tauchpartner mit dem Tag {tag} zeigen",
+  "buddies_picker_allBuddies": "Alle Tauchpartner"
 }

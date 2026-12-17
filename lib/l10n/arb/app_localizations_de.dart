@@ -73409,4 +73409,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String buddies_detail_showBuddiesWith(String tag) {
     return 'Tauchpartner mit dem Tag $tag zeigen';
   }
+
+  @override
+  String get buddies_picker_allBuddies => 'Alle Tauchpartner';
 }

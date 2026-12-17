@@ -21069,5 +21069,6 @@
   "buddies_groups_addToGroup": "הוספה לקבוצה",
   "buddies_groups_newEllipsis": "קבוצה חדשה…",
   "buddies_groups_removeFrom": "הסרה מ{name}",
-  "buddies_detail_showBuddiesWith": "הצגת חברי צוללים עם התגית {tag}"
+  "buddies_detail_showBuddiesWith": "הצגת חברי צוללים עם התגית {tag}",
+  "buddies_picker_allBuddies": "כל חברי הצלילה"
 }

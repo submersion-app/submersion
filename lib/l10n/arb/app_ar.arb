@@ -21069,5 +21069,6 @@
   "buddies_groups_addToGroup": "إضافة إلى مجموعة",
   "buddies_groups_newEllipsis": "مجموعة جديدة…",
   "buddies_groups_removeFrom": "إزالة من {name}",
-  "buddies_detail_showBuddiesWith": "عرض الرفاق الموسومين {tag}"
+  "buddies_detail_showBuddiesWith": "عرض الرفاق الموسومين {tag}",
+  "buddies_picker_allBuddies": "كل الرفاق"
 }

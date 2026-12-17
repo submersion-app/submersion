@@ -21069,5 +21069,6 @@
   "buddies_groups_addToGroup": "Ajouter à un groupe",
   "buddies_groups_newEllipsis": "Nouveau groupe…",
   "buddies_groups_removeFrom": "Retirer de {name}",
-  "buddies_detail_showBuddiesWith": "Afficher les binômes avec l'étiquette {tag}"
+  "buddies_detail_showBuddiesWith": "Afficher les binômes avec l'étiquette {tag}",
+  "buddies_picker_allBuddies": "Tous les binômes"
 }

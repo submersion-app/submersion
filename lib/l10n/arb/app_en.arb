@@ -42250,5 +42250,7 @@
   "buddies_groups_removeFrom": "Remove from {name}",
   "@buddies_groups_removeFrom": {"description": "Tooltip on a group chip in the buddy sitting: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}},
   "buddies_detail_showBuddiesWith": "Show buddies tagged {tag}",
-  "@buddies_detail_showBuddiesWith": {"description": "Tooltip on a buddy's tag chip: show the buddies with this tag", "placeholders": {"tag": {"type": "String"}}}
+  "@buddies_detail_showBuddiesWith": {"description": "Tooltip on a buddy's tag chip: show the buddies with this tag", "placeholders": {"tag": {"type": "String"}}},
+  "buddies_picker_allBuddies": "All buddies",
+  "@buddies_picker_allBuddies": {"description": "Buddy picker: heading of everyone below the dive centre's groups"}
 }
