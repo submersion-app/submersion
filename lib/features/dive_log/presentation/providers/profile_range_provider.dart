@@ -40,12 +40,6 @@ class RangeSelectionState extends Equatable {
       endTimestamp != null &&
       startTimestamp! < endTimestamp!;
 
-  /// Duration of the selected range in seconds
-  int get selectionDuration {
-    if (!hasSelection) return 0;
-    return endTimestamp! - startTimestamp!;
-  }
-
   /// Start progress as a value from 0.0 to 1.0
   double get startProgress {
     if (startTimestamp == null || _span <= 0) return 0.0;

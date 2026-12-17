@@ -149,22 +149,6 @@ class ScrCalculator {
     );
   }
 
-  /// Calculate time constant for FO₂ stabilization
-  ///
-  /// tau = loopVolume / (injectionRate - vo2)
-  ///
-  /// Steady state is reached after approximately 3 time constants.
-  ///
-  /// Returns: Time constant in minutes
-  static double? calculateTimeConstant({
-    required double loopVolumeLiters,
-    required double injectionRateLpm,
-    double vo2 = defaultVo2,
-  }) {
-    if (injectionRateLpm <= vo2) return null;
-    return loopVolumeLiters / (injectionRateLpm - vo2);
-  }
-
   /// Calculate Maximum Operating Depth (MOD) for SCR
   ///
   /// For SCR, MOD should be calculated using the maximum loop FO₂

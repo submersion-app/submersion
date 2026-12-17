@@ -57,6 +57,3 @@ final importedDivesMissingConditionsCountProvider = StreamProvider.autoDispose
           .watch(bulkConditionsServiceProvider)
           .watchCandidateCount(diveIds: key.split(',').toSet());
     });
-
-/// State for manual weather fetch operations on the edit page
-enum WeatherFetchStatus { idle, loading, success, error }

@@ -91,12 +91,3 @@ class HeatMapSettings {
 final heatMapSettingsProvider = StateProvider<HeatMapSettings>((ref) {
   return const HeatMapSettings();
 });
-
-/// Combined provider that returns the active heat map data based on settings.
-/// Can be extended to support different heat map types.
-enum HeatMapType { diveActivity, siteCoverage }
-
-/// Provider for selecting the active heat map type.
-final activeHeatMapTypeProvider = StateProvider<HeatMapType>((ref) {
-  return HeatMapType.diveActivity;
-});

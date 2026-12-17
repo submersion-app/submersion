@@ -574,45 +574,6 @@ class PlanCalculatorService {
       return decoStop;
     }).toList();
   }
-
-  /// Generate profile points from segments for charting.
-  ///
-  /// Returns a list of profile points suitable for visualization.
-  List<DiveProfilePoint> generateProfilePoints(List<PlanSegment> segments) {
-    final points = <DiveProfilePoint>[];
-    int timestamp = 0;
-
-    for (final leg in const SegmentChain().resolve(segments)) {
-      // Add start point
-      points.add(DiveProfilePoint(timestamp: timestamp, depth: leg.startDepth));
-
-      // Add intermediate points for depth changes
-      if (leg.isDepthChange) {
-        // Add points at regular intervals for smooth visualization
-        const intervalSeconds = 10;
-        final numIntervals = leg.durationSeconds ~/ intervalSeconds;
-
-        for (int i = 1; i < numIntervals; i++) {
-          final progress = i / numIntervals;
-          final depth =
-              leg.startDepth + (leg.endDepth - leg.startDepth) * progress;
-          points.add(
-            DiveProfilePoint(
-              timestamp: timestamp + (intervalSeconds * i),
-              depth: depth,
-            ),
-          );
-        }
-      }
-
-      timestamp += leg.durationSeconds;
-
-      // Add end point
-      points.add(DiveProfilePoint(timestamp: timestamp, depth: leg.endDepth));
-    }
-
-    return points;
-  }
 }
 
 /// Internal tracker for gas usage per tank.

@@ -244,12 +244,6 @@ class Diver extends Equatable {
       allergies != null ||
       medications != null;
 
-  /// Check if medical clearance is expired
-  bool get isMedicalClearanceExpired {
-    if (medicalClearanceExpiryDate == null) return false;
-    return DateTime.now().isAfter(medicalClearanceExpiryDate!);
-  }
-
   /// Sentinel marking a `copyWith` parameter as "not provided". Lets callers
   /// distinguish omitting a nullable field (keep the current value) from
   /// passing `null` (clear it) — plain `value ?? this.value` cannot express a
