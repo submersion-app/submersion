@@ -521,6 +521,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a portrait photo covers the square and opens centred', (
+      tester,
+    ) async {
+      // A 1:3 photo is laid out one side wide and three tall, so it covers
+      // the square across and opens panned up by one side: the middle third.
+      final tall = img.Image(width: 300, height: 900);
+      img.fill(tall, color: img.ColorRgb8(30, 140, 90));
+      await openDialog(
+        tester,
+        Uint8List.fromList(img.encodeJpg(tall, quality: 90)),
+        'tall.jpg',
+      );
+      final side = tester.getSize(viewport()).width;
+      expect(tester.getSize(find.byType(RawImage)), Size(side, side * 3));
+      final pan = tester
+          .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+          .transformationController!
+          .value
+          .getTranslation();
+      expect(pan.x, closeTo(0, 0.01));
+      expect(pan.y, closeTo(-side, 0.01));
+    });
+
     testWidgets('resizing keeps the framed part of the photo', (tester) async {
       // A 3:1 photo opens centred: the child is three sides wide and the
       // view is panned left by one side.
