@@ -21047,5 +21047,22 @@
   "buddies_group_noTags": "Sem etiquetas",
   "buddies_groups_manage": "Gerenciar grupos",
   "buddies_group_emptyHintGroups": "Crie grupos para os centros, clubes e equipes com quem você mergulha.",
-  "buddies_group_emptyHintTags": "Adicione etiquetas aos seus companheiros para agrupá-los aqui."
+  "buddies_group_emptyHintTags": "Adicione etiquetas aos seus companheiros para agrupá-los aqui.",
+  "buddies_groups_title": "Grupos de companheiros",
+  "buddies_groups_new": "Novo grupo",
+  "buddies_groups_edit": "Editar grupo",
+  "buddies_groups_name": "Nome",
+  "buddies_groups_nameRequired": "Digite um nome",
+  "buddies_groups_duplicateName": "Outro grupo tem este nome",
+  "buddies_groups_noCenter": "Sem centro de mergulho",
+  "buddies_groups_centerHelp": "Em mergulhos com este centro, o seletor de companheiros mostra este grupo primeiro.",
+  "buddies_groups_clearCenter": "Remover centro de mergulho",
+  "buddies_groups_notes": "Notas",
+  "buddies_groups_members": "Membros",
+  "buddies_groups_addMembers": "Adicionar membros",
+  "buddies_groups_searchBuddies": "Buscar companheiros",
+  "buddies_groups_delete": "Excluir grupo",
+  "buddies_groups_deleteConfirm": "Excluir \"{name}\"? Os companheiros continuam; só o grupo é excluído.",
+  "buddies_groups_empty": "Agrupe seus companheiros",
+  "buddies_groups_removeMember": "Remover {name}"
 }

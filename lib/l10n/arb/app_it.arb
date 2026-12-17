@@ -21047,5 +21047,22 @@
   "buddies_group_noTags": "Nessun tag",
   "buddies_groups_manage": "Gestisci gruppi",
   "buddies_group_emptyHintGroups": "Crea gruppi per i centri, i club e le squadre con cui ti immergi.",
-  "buddies_group_emptyHintTags": "Aggiungi tag ai tuoi compagni per raggrupparli qui."
+  "buddies_group_emptyHintTags": "Aggiungi tag ai tuoi compagni per raggrupparli qui.",
+  "buddies_groups_title": "Gruppi di compagni",
+  "buddies_groups_new": "Nuovo gruppo",
+  "buddies_groups_edit": "Modifica gruppo",
+  "buddies_groups_name": "Nome",
+  "buddies_groups_nameRequired": "Inserisci un nome",
+  "buddies_groups_duplicateName": "Un altro gruppo ha questo nome",
+  "buddies_groups_noCenter": "Nessun centro immersioni",
+  "buddies_groups_centerHelp": "Nelle immersioni con questo centro, il selettore dei compagni mostra prima questo gruppo.",
+  "buddies_groups_clearCenter": "Rimuovi centro immersioni",
+  "buddies_groups_notes": "Note",
+  "buddies_groups_members": "Membri",
+  "buddies_groups_addMembers": "Aggiungi membri",
+  "buddies_groups_searchBuddies": "Cerca compagni",
+  "buddies_groups_delete": "Elimina gruppo",
+  "buddies_groups_deleteConfirm": "Eliminare \"{name}\"? I compagni restano; viene eliminato solo il gruppo.",
+  "buddies_groups_empty": "Raggruppa i tuoi compagni",
+  "buddies_groups_removeMember": "Rimuovi {name}"
 }

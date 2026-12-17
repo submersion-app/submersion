@@ -21172,5 +21172,22 @@
   "buddies_group_noTags": "Keine Tags",
   "buddies_groups_manage": "Gruppen verwalten",
   "buddies_group_emptyHintGroups": "Lege Gruppen für die Tauchbasen, Vereine und Crews an, mit denen du tauchst.",
-  "buddies_group_emptyHintTags": "Versieh deine Tauchpartner mit Tags, um sie hier zu gruppieren."
+  "buddies_group_emptyHintTags": "Versieh deine Tauchpartner mit Tags, um sie hier zu gruppieren.",
+  "buddies_groups_title": "Tauchpartner-Gruppen",
+  "buddies_groups_new": "Neue Gruppe",
+  "buddies_groups_edit": "Gruppe bearbeiten",
+  "buddies_groups_name": "Name",
+  "buddies_groups_nameRequired": "Gib einen Namen ein",
+  "buddies_groups_duplicateName": "Eine andere Gruppe hat diesen Namen",
+  "buddies_groups_noCenter": "Kein Tauchcenter",
+  "buddies_groups_centerHelp": "Bei Tauchgängen mit diesem Tauchcenter zeigt die Tauchpartner-Auswahl diese Gruppe zuerst.",
+  "buddies_groups_clearCenter": "Tauchcenter entfernen",
+  "buddies_groups_notes": "Notizen",
+  "buddies_groups_members": "Mitglieder",
+  "buddies_groups_addMembers": "Mitglieder hinzufügen",
+  "buddies_groups_searchBuddies": "Tauchpartner suchen",
+  "buddies_groups_delete": "Gruppe löschen",
+  "buddies_groups_deleteConfirm": "\"{name}\" löschen? Die Tauchpartner bleiben, nur die Gruppe wird gelöscht.",
+  "buddies_groups_empty": "Gruppiere deine Tauchpartner",
+  "buddies_groups_removeMember": "{name} entfernen"
 }

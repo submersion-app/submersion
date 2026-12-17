@@ -73621,4 +73621,60 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get buddies_group_emptyHintTags =>
       'Étiquetez vos binômes pour les regrouper ici.';
+
+  @override
+  String get buddies_groups_title => 'Groupes de binômes';
+
+  @override
+  String get buddies_groups_new => 'Nouveau groupe';
+
+  @override
+  String get buddies_groups_edit => 'Modifier le groupe';
+
+  @override
+  String get buddies_groups_name => 'Nom';
+
+  @override
+  String get buddies_groups_nameRequired => 'Saisissez un nom';
+
+  @override
+  String get buddies_groups_duplicateName => 'Un autre groupe porte ce nom';
+
+  @override
+  String get buddies_groups_noCenter => 'Aucun centre de plongée';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Pour les plongées avec ce centre, le sélecteur de binômes affiche ce groupe en premier.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Retirer le centre de plongée';
+
+  @override
+  String get buddies_groups_notes => 'Notes';
+
+  @override
+  String get buddies_groups_members => 'Membres';
+
+  @override
+  String get buddies_groups_addMembers => 'Ajouter des membres';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Rechercher des binômes';
+
+  @override
+  String get buddies_groups_delete => 'Supprimer le groupe';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Supprimer « $name » ? Les binômes restent ; seul le groupe est supprimé.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Regroupez vos binômes';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Retirer $name';
+  }
 }

@@ -1758,6 +1758,20 @@ void main() {
     }
   });
 
+  group('buddy groups (issue #5814)', () {
+    for (final (location, name) in const [
+      ('/buddies/groups', 'buddyGroups'),
+      ('/buddies/groups/new', 'newBuddyGroup'),
+      ('/buddies/groups/g1', 'buddyGroup'),
+    ]) {
+      test('$location opens $name, not a buddy', () {
+        final match = router.configuration.findMatch(Uri.parse(location));
+        expect(match.isError, isFalse);
+        expect((match.last.route as GoRoute).name, name);
+      });
+    }
+  });
+
   group('app_router initialLocation', () {
     test('initial location is /dashboard', () {
       expect(

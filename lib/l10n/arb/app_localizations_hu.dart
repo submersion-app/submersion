@@ -73033,4 +73033,61 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get buddies_group_emptyHintTags =>
       'Címkézze fel búvártársait, hogy itt csoportosítsa őket.';
+
+  @override
+  String get buddies_groups_title => 'Búvártárs-csoportok';
+
+  @override
+  String get buddies_groups_new => 'Új csoport';
+
+  @override
+  String get buddies_groups_edit => 'Csoport szerkesztése';
+
+  @override
+  String get buddies_groups_name => 'Név';
+
+  @override
+  String get buddies_groups_nameRequired => 'Adjon meg egy nevet';
+
+  @override
+  String get buddies_groups_duplicateName =>
+      'Egy másik csoportnak is ez a neve';
+
+  @override
+  String get buddies_groups_noCenter => 'Nincs búvárközpont';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Az ennél a központnál tett merüléseknél a búvártárs-választó ezt a csoportot mutatja elsőként.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Búvárközpont törlése';
+
+  @override
+  String get buddies_groups_notes => 'Jegyzetek';
+
+  @override
+  String get buddies_groups_members => 'Tagok';
+
+  @override
+  String get buddies_groups_addMembers => 'Tagok hozzáadása';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Búvártársak keresése';
+
+  @override
+  String get buddies_groups_delete => 'Csoport törlése';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Törli: \"$name\"? A búvártársak megmaradnak, csak a csoport törlődik.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Csoportosítsa búvártársait';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$name eltávolítása';
+  }
 }

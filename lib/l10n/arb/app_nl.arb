@@ -21047,5 +21047,22 @@
   "buddies_group_noTags": "Geen tags",
   "buddies_groups_manage": "Groepen beheren",
   "buddies_group_emptyHintGroups": "Maak groepen voor de duikscholen, clubs en teams waarmee je duikt.",
-  "buddies_group_emptyHintTags": "Tag je buddies om ze hier te groeperen."
+  "buddies_group_emptyHintTags": "Tag je buddies om ze hier te groeperen.",
+  "buddies_groups_title": "Buddygroepen",
+  "buddies_groups_new": "Nieuwe groep",
+  "buddies_groups_edit": "Groep bewerken",
+  "buddies_groups_name": "Naam",
+  "buddies_groups_nameRequired": "Voer een naam in",
+  "buddies_groups_duplicateName": "Een andere groep heeft deze naam",
+  "buddies_groups_noCenter": "Geen duikcentrum",
+  "buddies_groups_centerHelp": "Bij duiken met dit duikcentrum toont de buddykiezer deze groep eerst.",
+  "buddies_groups_clearCenter": "Duikcentrum wissen",
+  "buddies_groups_notes": "Notities",
+  "buddies_groups_members": "Leden",
+  "buddies_groups_addMembers": "Leden toevoegen",
+  "buddies_groups_searchBuddies": "Buddies zoeken",
+  "buddies_groups_delete": "Groep verwijderen",
+  "buddies_groups_deleteConfirm": "\"{name}\" verwijderen? De buddies blijven; alleen de groep verdwijnt.",
+  "buddies_groups_empty": "Groepeer je buddies",
+  "buddies_groups_removeMember": "{name} verwijderen"
 }

@@ -73518,4 +73518,60 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get buddies_group_emptyHintTags =>
       'Etiqueta a tus compañeros para agruparlos aquí.';
+
+  @override
+  String get buddies_groups_title => 'Grupos de compañeros';
+
+  @override
+  String get buddies_groups_new => 'Nuevo grupo';
+
+  @override
+  String get buddies_groups_edit => 'Editar grupo';
+
+  @override
+  String get buddies_groups_name => 'Nombre';
+
+  @override
+  String get buddies_groups_nameRequired => 'Escribe un nombre';
+
+  @override
+  String get buddies_groups_duplicateName => 'Otro grupo tiene este nombre';
+
+  @override
+  String get buddies_groups_noCenter => 'Sin centro de buceo';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'En las inmersiones con este centro, el selector de compañeros muestra primero este grupo.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Quitar centro de buceo';
+
+  @override
+  String get buddies_groups_notes => 'Notas';
+
+  @override
+  String get buddies_groups_members => 'Miembros';
+
+  @override
+  String get buddies_groups_addMembers => 'Añadir miembros';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Buscar compañeros';
+
+  @override
+  String get buddies_groups_delete => 'Eliminar grupo';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '¿Eliminar \"$name\"? Los compañeros se quedan; solo se elimina el grupo.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Agrupa a tus compañeros';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Quitar a $name';
+  }
 }

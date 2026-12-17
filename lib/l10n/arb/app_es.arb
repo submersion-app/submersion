@@ -21047,5 +21047,22 @@
   "buddies_group_noTags": "Sin etiquetas",
   "buddies_groups_manage": "Gestionar grupos",
   "buddies_group_emptyHintGroups": "Crea grupos para los centros, clubes y equipos con los que buceas.",
-  "buddies_group_emptyHintTags": "Etiqueta a tus compañeros para agruparlos aquí."
+  "buddies_group_emptyHintTags": "Etiqueta a tus compañeros para agruparlos aquí.",
+  "buddies_groups_title": "Grupos de compañeros",
+  "buddies_groups_new": "Nuevo grupo",
+  "buddies_groups_edit": "Editar grupo",
+  "buddies_groups_name": "Nombre",
+  "buddies_groups_nameRequired": "Escribe un nombre",
+  "buddies_groups_duplicateName": "Otro grupo tiene este nombre",
+  "buddies_groups_noCenter": "Sin centro de buceo",
+  "buddies_groups_centerHelp": "En las inmersiones con este centro, el selector de compañeros muestra primero este grupo.",
+  "buddies_groups_clearCenter": "Quitar centro de buceo",
+  "buddies_groups_notes": "Notas",
+  "buddies_groups_members": "Miembros",
+  "buddies_groups_addMembers": "Añadir miembros",
+  "buddies_groups_searchBuddies": "Buscar compañeros",
+  "buddies_groups_delete": "Eliminar grupo",
+  "buddies_groups_deleteConfirm": "¿Eliminar \"{name}\"? Los compañeros se quedan; solo se elimina el grupo.",
+  "buddies_groups_empty": "Agrupa a tus compañeros",
+  "buddies_groups_removeMember": "Quitar a {name}"
 }

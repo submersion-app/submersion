@@ -114040,6 +114040,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tag your buddies to group them here.'**
   String get buddies_group_emptyHintTags;
+
+  /// Title of the page listing buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy groups'**
+  String get buddies_groups_title;
+
+  /// Title when creating a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get buddies_groups_new;
+
+  /// Title when editing a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get buddies_groups_edit;
+
+  /// Buddy group name field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get buddies_groups_name;
+
+  /// Error when a buddy group has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get buddies_groups_nameRequired;
+
+  /// Warning under the name when another buddy group has the same name; saving is still allowed
+  ///
+  /// In en, this message translates to:
+  /// **'Another group has this name'**
+  String get buddies_groups_duplicateName;
+
+  /// Shown when a buddy group links no dive center
+  ///
+  /// In en, this message translates to:
+  /// **'No dive center'**
+  String get buddies_groups_noCenter;
+
+  /// Explains what linking a buddy group to a dive center does
+  ///
+  /// In en, this message translates to:
+  /// **'On dives at this center, the buddy picker lists this group first.'**
+  String get buddies_groups_centerHelp;
+
+  /// Tooltip: unlink the dive center from a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dive center'**
+  String get buddies_groups_clearCenter;
+
+  /// Buddy group notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get buddies_groups_notes;
+
+  /// Heading of a buddy group's member list
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get buddies_groups_members;
+
+  /// Action that picks buddies to add to a group
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get buddies_groups_addMembers;
+
+  /// Search field hint when picking group members
+  ///
+  /// In en, this message translates to:
+  /// **'Search buddies'**
+  String get buddies_groups_searchBuddies;
+
+  /// Delete a buddy group: tooltip and dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get buddies_groups_delete;
+
+  /// Confirm deleting a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? The buddies stay; only the group goes.'**
+  String buddies_groups_deleteConfirm(String name);
+
+  /// Empty state title on the buddy groups page
+  ///
+  /// In en, this message translates to:
+  /// **'Group your buddies'**
+  String get buddies_groups_empty;
+
+  /// Tooltip on a member chip: take the buddy out of the group
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String buddies_groups_removeMember(String name);
 }
 
 class _AppLocalizationsDelegate

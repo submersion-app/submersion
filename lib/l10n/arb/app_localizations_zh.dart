@@ -68867,4 +68867,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get buddies_group_emptyHintTags => '为潜伴添加标签，即可在此分组。';
+
+  @override
+  String get buddies_groups_title => '潜伴群组';
+
+  @override
+  String get buddies_groups_new => '新建群组';
+
+  @override
+  String get buddies_groups_edit => '编辑群组';
+
+  @override
+  String get buddies_groups_name => '名称';
+
+  @override
+  String get buddies_groups_nameRequired => '请输入名称';
+
+  @override
+  String get buddies_groups_duplicateName => '已有同名群组';
+
+  @override
+  String get buddies_groups_noCenter => '无潜水中心';
+
+  @override
+  String get buddies_groups_centerHelp => '在此潜水中心的潜水中，潜伴选择器会先列出此群组。';
+
+  @override
+  String get buddies_groups_clearCenter => '清除潜水中心';
+
+  @override
+  String get buddies_groups_notes => '备注';
+
+  @override
+  String get buddies_groups_members => '成员';
+
+  @override
+  String get buddies_groups_addMembers => '添加成员';
+
+  @override
+  String get buddies_groups_searchBuddies => '搜索潜伴';
+
+  @override
+  String get buddies_groups_delete => '删除群组';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '删除“$name”？潜伴会保留，只删除此群组。';
+  }
+
+  @override
+  String get buddies_groups_empty => '为潜伴分组';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '移除$name';
+  }
 }

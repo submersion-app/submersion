@@ -72372,4 +72372,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get buddies_group_emptyHintTags =>
       'Tag your buddies to group them here.';
+
+  @override
+  String get buddies_groups_title => 'Buddy groups';
+
+  @override
+  String get buddies_groups_new => 'New group';
+
+  @override
+  String get buddies_groups_edit => 'Edit group';
+
+  @override
+  String get buddies_groups_name => 'Name';
+
+  @override
+  String get buddies_groups_nameRequired => 'Enter a name';
+
+  @override
+  String get buddies_groups_duplicateName => 'Another group has this name';
+
+  @override
+  String get buddies_groups_noCenter => 'No dive center';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'On dives at this center, the buddy picker lists this group first.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Clear dive center';
+
+  @override
+  String get buddies_groups_notes => 'Notes';
+
+  @override
+  String get buddies_groups_members => 'Members';
+
+  @override
+  String get buddies_groups_addMembers => 'Add members';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Search buddies';
+
+  @override
+  String get buddies_groups_delete => 'Delete group';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Delete \"$name\"? The buddies stay; only the group goes.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Group your buddies';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Remove $name';
+  }
 }

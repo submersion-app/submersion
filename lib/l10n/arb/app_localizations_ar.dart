@@ -74667,4 +74667,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buddies_group_emptyHintTags => 'ضع وسومًا على رفاقك لتجميعهم هنا.';
+
+  @override
+  String get buddies_groups_title => 'مجموعات الرفاق';
+
+  @override
+  String get buddies_groups_new => 'مجموعة جديدة';
+
+  @override
+  String get buddies_groups_edit => 'تعديل المجموعة';
+
+  @override
+  String get buddies_groups_name => 'الاسم';
+
+  @override
+  String get buddies_groups_nameRequired => 'أدخل اسمًا';
+
+  @override
+  String get buddies_groups_duplicateName => 'توجد مجموعة أخرى بهذا الاسم';
+
+  @override
+  String get buddies_groups_noCenter => 'بلا مركز غوص';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'في الغطسات مع هذا المركز، يعرض منتقي الرفاق هذه المجموعة أولًا.';
+
+  @override
+  String get buddies_groups_clearCenter => 'إزالة مركز الغوص';
+
+  @override
+  String get buddies_groups_notes => 'ملاحظات';
+
+  @override
+  String get buddies_groups_members => 'الأعضاء';
+
+  @override
+  String get buddies_groups_addMembers => 'إضافة أعضاء';
+
+  @override
+  String get buddies_groups_searchBuddies => 'البحث في الرفاق';
+
+  @override
+  String get buddies_groups_delete => 'حذف المجموعة';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'حذف \"$name\"؟ يبقى الرفاق؛ تُحذف المجموعة فقط.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'جمّع رفاقك';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'إزالة $name';
+  }
 }

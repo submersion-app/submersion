@@ -21047,5 +21047,22 @@
   "buddies_group_noTags": "Nincs címke",
   "buddies_groups_manage": "Csoportok kezelése",
   "buddies_group_emptyHintGroups": "Hozzon létre csoportokat a búvárbázisoknak, kluboknak és csapatoknak, akikkel merül.",
-  "buddies_group_emptyHintTags": "Címkézze fel búvártársait, hogy itt csoportosítsa őket."
+  "buddies_group_emptyHintTags": "Címkézze fel búvártársait, hogy itt csoportosítsa őket.",
+  "buddies_groups_title": "Búvártárs-csoportok",
+  "buddies_groups_new": "Új csoport",
+  "buddies_groups_edit": "Csoport szerkesztése",
+  "buddies_groups_name": "Név",
+  "buddies_groups_nameRequired": "Adjon meg egy nevet",
+  "buddies_groups_duplicateName": "Egy másik csoportnak is ez a neve",
+  "buddies_groups_noCenter": "Nincs búvárközpont",
+  "buddies_groups_centerHelp": "Az ennél a központnál tett merüléseknél a búvártárs-választó ezt a csoportot mutatja elsőként.",
+  "buddies_groups_clearCenter": "Búvárközpont törlése",
+  "buddies_groups_notes": "Jegyzetek",
+  "buddies_groups_members": "Tagok",
+  "buddies_groups_addMembers": "Tagok hozzáadása",
+  "buddies_groups_searchBuddies": "Búvártársak keresése",
+  "buddies_groups_delete": "Csoport törlése",
+  "buddies_groups_deleteConfirm": "Törli: \"{name}\"? A búvártársak megmaradnak, csak a csoport törlődik.",
+  "buddies_groups_empty": "Csoportosítsa búvártársait",
+  "buddies_groups_removeMember": "{name} eltávolítása"
 }

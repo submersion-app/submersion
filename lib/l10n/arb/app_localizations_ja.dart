@@ -70430,4 +70430,60 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buddies_group_emptyHintTags => 'バディにタグを付けると、ここでグループ化されます。';
+
+  @override
+  String get buddies_groups_title => 'バディグループ';
+
+  @override
+  String get buddies_groups_new => '新しいグループ';
+
+  @override
+  String get buddies_groups_edit => 'グループを編集';
+
+  @override
+  String get buddies_groups_name => '名前';
+
+  @override
+  String get buddies_groups_nameRequired => '名前を入力してください';
+
+  @override
+  String get buddies_groups_duplicateName => '同じ名前のグループがあります';
+
+  @override
+  String get buddies_groups_noCenter => 'ダイブセンターなし';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'このセンターでのダイブでは、バディ選択でこのグループが最初に表示されます。';
+
+  @override
+  String get buddies_groups_clearCenter => 'ダイブセンターを解除';
+
+  @override
+  String get buddies_groups_notes => 'メモ';
+
+  @override
+  String get buddies_groups_members => 'メンバー';
+
+  @override
+  String get buddies_groups_addMembers => 'メンバーを追加';
+
+  @override
+  String get buddies_groups_searchBuddies => 'バディを検索';
+
+  @override
+  String get buddies_groups_delete => 'グループを削除';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '「$name」を削除しますか？バディはそのまま残り、グループだけが削除されます。';
+  }
+
+  @override
+  String get buddies_groups_empty => 'バディをグループ化';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$nameを外す';
+  }
 }

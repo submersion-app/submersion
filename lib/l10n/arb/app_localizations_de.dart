@@ -73333,4 +73333,61 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get buddies_group_emptyHintTags =>
       'Versieh deine Tauchpartner mit Tags, um sie hier zu gruppieren.';
+
+  @override
+  String get buddies_groups_title => 'Tauchpartner-Gruppen';
+
+  @override
+  String get buddies_groups_new => 'Neue Gruppe';
+
+  @override
+  String get buddies_groups_edit => 'Gruppe bearbeiten';
+
+  @override
+  String get buddies_groups_name => 'Name';
+
+  @override
+  String get buddies_groups_nameRequired => 'Gib einen Namen ein';
+
+  @override
+  String get buddies_groups_duplicateName =>
+      'Eine andere Gruppe hat diesen Namen';
+
+  @override
+  String get buddies_groups_noCenter => 'Kein Tauchcenter';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Bei Tauchgängen mit diesem Tauchcenter zeigt die Tauchpartner-Auswahl diese Gruppe zuerst.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Tauchcenter entfernen';
+
+  @override
+  String get buddies_groups_notes => 'Notizen';
+
+  @override
+  String get buddies_groups_members => 'Mitglieder';
+
+  @override
+  String get buddies_groups_addMembers => 'Mitglieder hinzufügen';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Tauchpartner suchen';
+
+  @override
+  String get buddies_groups_delete => 'Gruppe löschen';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '\"$name\" löschen? Die Tauchpartner bleiben, nur die Gruppe wird gelöscht.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Gruppiere deine Tauchpartner';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$name entfernen';
+  }
 }

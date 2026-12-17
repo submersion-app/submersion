@@ -73046,4 +73046,60 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get buddies_group_emptyHintTags =>
       'Tag je buddies om ze hier te groeperen.';
+
+  @override
+  String get buddies_groups_title => 'Buddygroepen';
+
+  @override
+  String get buddies_groups_new => 'Nieuwe groep';
+
+  @override
+  String get buddies_groups_edit => 'Groep bewerken';
+
+  @override
+  String get buddies_groups_name => 'Naam';
+
+  @override
+  String get buddies_groups_nameRequired => 'Voer een naam in';
+
+  @override
+  String get buddies_groups_duplicateName => 'Een andere groep heeft deze naam';
+
+  @override
+  String get buddies_groups_noCenter => 'Geen duikcentrum';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Bij duiken met dit duikcentrum toont de buddykiezer deze groep eerst.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Duikcentrum wissen';
+
+  @override
+  String get buddies_groups_notes => 'Notities';
+
+  @override
+  String get buddies_groups_members => 'Leden';
+
+  @override
+  String get buddies_groups_addMembers => 'Leden toevoegen';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Buddies zoeken';
+
+  @override
+  String get buddies_groups_delete => 'Groep verwijderen';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '\"$name\" verwijderen? De buddies blijven; alleen de groep verdwijnt.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Groepeer je buddies';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$name verwijderen';
+  }
 }

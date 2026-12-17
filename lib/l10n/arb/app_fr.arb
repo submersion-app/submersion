@@ -21047,5 +21047,22 @@
   "buddies_group_noTags": "Sans étiquette",
   "buddies_groups_manage": "Gérer les groupes",
   "buddies_group_emptyHintGroups": "Créez des groupes pour les centres, clubs et équipes avec qui vous plongez.",
-  "buddies_group_emptyHintTags": "Étiquetez vos binômes pour les regrouper ici."
+  "buddies_group_emptyHintTags": "Étiquetez vos binômes pour les regrouper ici.",
+  "buddies_groups_title": "Groupes de binômes",
+  "buddies_groups_new": "Nouveau groupe",
+  "buddies_groups_edit": "Modifier le groupe",
+  "buddies_groups_name": "Nom",
+  "buddies_groups_nameRequired": "Saisissez un nom",
+  "buddies_groups_duplicateName": "Un autre groupe porte ce nom",
+  "buddies_groups_noCenter": "Aucun centre de plongée",
+  "buddies_groups_centerHelp": "Pour les plongées avec ce centre, le sélecteur de binômes affiche ce groupe en premier.",
+  "buddies_groups_clearCenter": "Retirer le centre de plongée",
+  "buddies_groups_notes": "Notes",
+  "buddies_groups_members": "Membres",
+  "buddies_groups_addMembers": "Ajouter des membres",
+  "buddies_groups_searchBuddies": "Rechercher des binômes",
+  "buddies_groups_delete": "Supprimer le groupe",
+  "buddies_groups_deleteConfirm": "Supprimer « {name} » ? Les binômes restent ; seul le groupe est supprimé.",
+  "buddies_groups_empty": "Regroupez vos binômes",
+  "buddies_groups_removeMember": "Retirer {name}"
 }

@@ -71975,4 +71975,60 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get buddies_group_emptyHintTags =>
       'תייגו את חברי הצלילה כדי לקבץ אותם כאן.';
+
+  @override
+  String get buddies_groups_title => 'קבוצות חברי צוללים';
+
+  @override
+  String get buddies_groups_new => 'קבוצה חדשה';
+
+  @override
+  String get buddies_groups_edit => 'עריכת קבוצה';
+
+  @override
+  String get buddies_groups_name => 'שם';
+
+  @override
+  String get buddies_groups_nameRequired => 'הזינו שם';
+
+  @override
+  String get buddies_groups_duplicateName => 'לקבוצה אחרת יש שם זה';
+
+  @override
+  String get buddies_groups_noCenter => 'ללא מרכז צלילה';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'בצלילות עם מרכז זה, בורר חברי הצלילה מציג קבוצה זו ראשונה.';
+
+  @override
+  String get buddies_groups_clearCenter => 'הסרת מרכז הצלילה';
+
+  @override
+  String get buddies_groups_notes => 'הערות';
+
+  @override
+  String get buddies_groups_members => 'חברים';
+
+  @override
+  String get buddies_groups_addMembers => 'הוספת חברים';
+
+  @override
+  String get buddies_groups_searchBuddies => 'חיפוש חברי צוללים';
+
+  @override
+  String get buddies_groups_delete => 'מחיקת קבוצה';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'למחוק את \"$name\"? חברי הצלילה נשארים; רק הקבוצה נמחקת.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'קבצו את חברי הצלילה';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'הסרת $name';
+  }
 }
