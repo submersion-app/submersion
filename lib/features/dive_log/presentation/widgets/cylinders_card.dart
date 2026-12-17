@@ -498,7 +498,7 @@ class CylindersCard extends ConsumerWidget {
                       opacity: 0,
                       child: Text(
                         waterLabelReserve,
-                        style: theme.textTheme.bodySmall,
+                        style: hydrotankWaterStyle(theme),
                       ),
                     ),
                   ),
@@ -506,7 +506,7 @@ class CylindersCard extends ConsumerWidget {
                   Text(
                     waterLabel,
                     key: Key('tank-water-label-${tank.id}'),
-                    style: theme.textTheme.bodySmall,
+                    style: hydrotankWaterStyle(theme),
                   ),
               ],
             ),

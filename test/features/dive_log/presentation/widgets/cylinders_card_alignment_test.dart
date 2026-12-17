@@ -234,7 +234,15 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('tank-water-label-hydro')), findsOneWidget);
+      // In tabular digits, as its reserve and the shared width measure it,
+      // so a label at the cursor is never wider than the reserve.
+      final water = tester.widget<Text>(
+        find.byKey(const Key('tank-water-label-hydro')),
+      );
+      expect(
+        water.style?.fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
       final starts = _titleStarts(tester, ['Hydrotank', 'Pony']);
       expect(starts.toSet(), hasLength(1), reason: '$starts');
     });

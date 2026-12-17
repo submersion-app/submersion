@@ -177,6 +177,13 @@ String hydrotankWaterLabel(
   ),
 );
 
+/// The style of an Avelo Hydrotank's water label and of its reserve:
+/// tabular digits, so the label at the cursor, never more water than the
+/// tank holds, is no wider than its reserve, and the row keeps the card's
+/// shared figure width while the cursor moves (issue #5805).
+TextStyle? hydrotankWaterStyle(ThemeData theme) => theme.textTheme.bodySmall
+    ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
 /// The widest figure among [figures], measured in [context] as the card
 /// draws them (issue #5805): the figure with its labels on one line, or a
 /// Hydrotank's water label under it when that is wider. Every row's figure
@@ -187,7 +194,7 @@ double sharedFigureWidth(
 ) {
   final waterStyle = DefaultTextStyle.of(
     context,
-  ).style.merge(Theme.of(context).textTheme.bodySmall);
+  ).style.merge(hydrotankWaterStyle(Theme.of(context)));
   return figures.fold(0.0, (widest, f) {
     final figure = TankFigure.widthFor(
       context,
