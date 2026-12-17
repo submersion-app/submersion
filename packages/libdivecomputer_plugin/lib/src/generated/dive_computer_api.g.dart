@@ -805,10 +805,15 @@ class DiveComputerHostApi {
     }
   }
 
+  /// [cutoffSeconds], when set, ends a newest-first download at the first
+  /// dive that starts at or before it: the dive's wall-clock fields read as
+  /// UTC, in seconds since 1970 (issue #5820). Oldest-first backends ignore
+  /// it.
   Future<void> startDownload(
     DiscoveredDevice device,
     String? fingerprint,
     bool syncClock,
+    int? cutoffSeconds,
   ) async {
     final String pigeonVar_channelName =
         'dev.flutter.pigeon.libdivecomputer_plugin.DiveComputerHostApi.startDownload$pigeonVar_messageChannelSuffix';
@@ -819,7 +824,12 @@ class DiveComputerHostApi {
           binaryMessenger: pigeonVar_binaryMessenger,
         );
     final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_channel.send(<Object?>[device, fingerprint, syncClock])
+        await pigeonVar_channel.send(<Object?>[
+              device,
+              fingerprint,
+              syncClock,
+              cutoffSeconds,
+            ])
             as List<Object?>?;
     if (pigeonVar_replyList == null) {
       throw _createConnectionError(pigeonVar_channelName);

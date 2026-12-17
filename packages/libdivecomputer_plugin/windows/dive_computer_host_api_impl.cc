@@ -282,6 +282,7 @@ void DiveComputerHostApiImpl::StartDownload(
     const DiscoveredDevice& device,
     const std::string* fingerprint,
     bool sync_clock,
+    const int64_t* cutoff_seconds,
     std::function<void(std::optional<FlutterError> reply)> result) {
     // Acknowledge start immediately.
     result(std::nullopt);
@@ -300,9 +301,12 @@ void DiveComputerHostApiImpl::StartDownload(
     DiscoveredDevice device_copy = device;
     std::optional<std::string> fp_copy =
         fingerprint ? std::optional<std::string>(*fingerprint) : std::nullopt;
+    std::optional<int64_t> cutoff_copy =
+        cutoff_seconds ? std::optional<int64_t>(*cutoff_seconds) : std::nullopt;
     download_thread_ = std::thread(
-        [this, dev = std::move(device_copy), fp = std::move(fp_copy), sync_clock]() {
-            PerformDownload(dev, fp, sync_clock);
+        [this, dev = std::move(device_copy), fp = std::move(fp_copy), sync_clock,
+         cutoff_copy]() {
+            PerformDownload(dev, fp, sync_clock, cutoff_copy);
         });
 }
 
@@ -375,7 +379,8 @@ ErrorOr<std::string> DiveComputerHostApiImpl::GetLibdivecomputerVersion() {
 void DiveComputerHostApiImpl::PerformDownload(
     const DiscoveredDevice& device,
     const std::optional<std::string>& fingerprint,
-    bool sync_clock) {
+    bool sync_clock,
+    std::optional<int64_t> cutoff_seconds) {
     // Only the serial/USB and BLE paths below have a byte pipe, and the
     // routing further down treats everything that is not serial or USB as
     // BLE, so an infrared device would try to connect over Bluetooth.
@@ -405,6 +410,12 @@ void DiveComputerHostApiImpl::PerformDownload(
         return;
     }
     download_session_ = session;
+    // A newest-first download ends at the first dive on or before the cutoff
+    // (issue #5820); every run of a multi-port probe honours it.
+    if (cutoff_seconds) {
+        libdc_download_session_set_cutoff(
+            session, static_cast<long long>(*cutoff_seconds));
+    }
 
     // Set up download callbacks.
     // When probing multiple serial ports, dives are buffered to avoid

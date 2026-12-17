@@ -155,12 +155,14 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
 
     // MARK: - Download
 
-    func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, completion: @escaping (Result<Void, Error>) -> Void) {
+    func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, cutoffSeconds: Int64?, completion: @escaping (Result<Void, Error>) -> Void) {
         completion(.success(()))
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
-            self.performDownload(device: device, fingerprint: fingerprint, syncClock: syncClock)
+            self.performDownload(
+                device: device, fingerprint: fingerprint, syncClock: syncClock,
+                cutoffSeconds: cutoffSeconds)
         }
     }
 
@@ -191,13 +193,21 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
         var reportedModel: Int64? = nil
     }
 
-    private func performDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool) {
+    private func performDownload(
+        device: DiscoveredDevice, fingerprint: String?, syncClock: Bool,
+        cutoffSeconds: Int64?
+    ) {
         // Create download session.
         guard let session = libdc_download_session_new() else {
             reportError(code: "session_failed", message: "Failed to create download session")
             return
         }
         self.downloadSession = session
+        // A newest-first download ends at the first dive on or before the
+        // cutoff (issue #5820); every run on this session honours it.
+        if let cutoff = cutoffSeconds {
+            libdc_download_session_set_cutoff(session, cutoff)
+        }
 
         // Register a C-compatible log callback so libdivecomputer's internal
         // diagnostic messages flow through NativeLogger to Flutter.

@@ -17,6 +17,7 @@ class MockDiveComputerHostApi implements DiveComputerHostApi {
   DiscoveredDevice? lastDownloadDevice;
   String? lastDownloadFingerprint;
   bool? lastDownloadSyncClock;
+  int? lastDownloadCutoffSeconds;
 
   @override
   Future<List<DeviceDescriptor>> getDeviceDescriptors() async {
@@ -39,11 +40,13 @@ class MockDiveComputerHostApi implements DiveComputerHostApi {
     DiscoveredDevice device,
     String? fingerprint,
     bool syncClock,
+    int? cutoffSeconds,
   ) async {
     startDownloadCalled = true;
     lastDownloadDevice = device;
     lastDownloadFingerprint = fingerprint;
     lastDownloadSyncClock = syncClock;
+    lastDownloadCutoffSeconds = cutoffSeconds;
   }
 
   @override
@@ -210,6 +213,34 @@ void main() {
 
       await service.startDownload(device, syncClock: true);
       expect(mockHostApi.lastDownloadSyncClock, isTrue);
+    });
+
+    test('startDownload sends a cutoff as wall-clock seconds', () async {
+      final device = DiscoveredDevice(
+        vendor: 'Heinrichs Weikamp',
+        product: 'OSTC Sport',
+        model: 18,
+        address: '00:11:22:33:44:55',
+        transport: TransportType.ble,
+      );
+
+      await service.startDownload(device);
+      expect(mockHostApi.lastDownloadCutoffSeconds, isNull);
+
+      // 2026-06-12T14:30:05 as wall-clock seconds (issue #5820).
+      await service.startDownload(
+        device,
+        cutoff: DateTime.utc(2026, 6, 12, 14, 30, 5),
+      );
+      expect(mockHostApi.lastDownloadCutoffSeconds, 1781274605);
+
+      // The wall-clock fields count, not the instant: a local DateTime with
+      // the same fields gives the same seconds.
+      await service.startDownload(
+        device,
+        cutoff: DateTime(2026, 6, 12, 14, 30, 5),
+      );
+      expect(mockHostApi.lastDownloadCutoffSeconds, 1781274605);
     });
 
     test('completion carries the clock sync status', () async {

@@ -117,13 +117,36 @@ class DiveComputerService implements DiveComputerFlutterApi {
   ///
   /// [syncClock] asks the native side to set the computer's clock to the
   /// host's local time once the download has succeeded (issue #1216).
+  ///
+  /// [cutoff] ends a newest-first download at the first dive that starts at
+  /// or before it, so older dives are never transferred (issue #5820). Its
+  /// wall-clock fields count, whatever its `isUtc` flag, the way a downloaded
+  /// dive's start time is built from the computer's own clock fields.
   Future<void> startDownload(
     DiscoveredDevice device, {
     String? fingerprint,
     bool syncClock = false,
+    DateTime? cutoff,
   }) {
-    return _hostApi.startDownload(device, fingerprint, syncClock);
+    return _hostApi.startDownload(
+      device,
+      fingerprint,
+      syncClock,
+      cutoff == null ? null : _wallClockSeconds(cutoff),
+    );
   }
+
+  /// Seconds since 1970 of [t]'s wall-clock fields read as UTC.
+  static int _wallClockSeconds(DateTime t) =>
+      DateTime.utc(
+        t.year,
+        t.month,
+        t.day,
+        t.hour,
+        t.minute,
+        t.second,
+      ).millisecondsSinceEpoch ~/
+      1000;
 
   /// Cancel an ongoing download.
   Future<void> cancelDownload() {

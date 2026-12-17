@@ -2580,8 +2580,15 @@ static void libdivecomputer_plugin_dive_computer_host_api_start_download_cb(FlBa
   const gchar* fingerprint = fl_value_get_string(value1);
   FlValue* value2 = fl_value_get_list_value(message_, 2);
   gboolean sync_clock = fl_value_get_bool(value2);
+  FlValue* value3 = fl_value_get_list_value(message_, 3);
+  int64_t* cutoff_seconds = nullptr;
+  int64_t cutoff_seconds_value;
+  if (fl_value_get_type(value3) != FL_VALUE_TYPE_NULL) {
+    cutoff_seconds_value = fl_value_get_int(value3);
+    cutoff_seconds = &cutoff_seconds_value;
+  }
   g_autoptr(LibdivecomputerPluginDiveComputerHostApiResponseHandle) handle = libdivecomputer_plugin_dive_computer_host_api_response_handle_new(channel, response_handle);
-  self->vtable->start_download(device, fingerprint, sync_clock, handle, self->user_data);
+  self->vtable->start_download(device, fingerprint, sync_clock, cutoff_seconds, handle, self->user_data);
 }
 
 static void libdivecomputer_plugin_dive_computer_host_api_cancel_download_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
