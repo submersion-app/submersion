@@ -58,13 +58,19 @@ class QualityPrefilters {
       database: _db,
     ).divesWithImpossibleMixes();
     // A cylinder with the new-dive form's starter shape (issue #5798): air,
-    // 50 bar at the end, no computer index or transmitter. The detector
-    // checks the rest against the diver's own defaults.
+    // 50 bar at the end, no computer, index or transmitter, beside one a
+    // computer may have read. The detector checks the rest against the
+    // diver's own defaults.
     final withStarterShape = await ids(
       'SELECT d.id AS id FROM dives d WHERE EXISTS '
       '(SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
+      'AND t.computer_id IS NULL '
       'AND t.source_tank_index IS NULL AND t.transmitter_serial IS NULL '
-      'AND t.o2_percent = 21 AND t.he_percent = 0 AND t.end_pressure = 50)',
+      'AND t.o2_percent = 21 AND t.he_percent = 0 AND t.end_pressure = 50) '
+      'AND EXISTS (SELECT 1 FROM dive_tanks c WHERE c.dive_id = d.id '
+      'AND (c.computer_id IS NOT NULL OR c.source_tank_index IS NOT NULL '
+      'OR c.transmitter_serial IS NOT NULL '
+      'OR c.shared_computer_ids IS NOT NULL))',
     );
     final multiSource = await ids(
       'SELECT d.id AS id FROM dives d WHERE '

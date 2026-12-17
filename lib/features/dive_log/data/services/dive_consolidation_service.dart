@@ -623,7 +623,10 @@ class DiveConsolidationService {
 
         // Existing profile events, re-based, tank text-refs remapped, PLUS
         // computerId attribution (DiveMergeService.apply step 5 has no
-        // computerId column to carry).
+        // computerId column to carry). A cylinder the fold removed (#5798)
+        // leaves its events naming none, as its removal does on the target.
+        String? eventTank(String? id) =>
+            id == null || starterIds.contains(id) ? null : tankIdMap[id] ?? id;
         for (final row in snapshot.eventRows.where(
           (r) => r.diveId == secondary.id,
         )) {
@@ -631,7 +634,7 @@ class DiveConsolidationService {
             final already = copyMatcher.matchEvent(
               row,
               secRow.computerId,
-              row.tankId == null ? null : tankIdMap[row.tankId] ?? row.tankId,
+              eventTank(row.tankId),
               offset,
             );
             if (already != null) {
@@ -651,11 +654,7 @@ class DiveConsolidationService {
                       id: Value(eventId),
                       diveId: Value(targetDiveId),
                       timestamp: Value(row.timestamp + offset),
-                      tankId: Value(
-                        row.tankId == null
-                            ? null
-                            : tankIdMap[row.tankId] ?? row.tankId,
-                      ),
+                      tankId: Value(eventTank(row.tankId)),
                       // The diver's own stay nobody's, as on the target.
                       computerId: Value(
                         row.source == EventSource.user.name

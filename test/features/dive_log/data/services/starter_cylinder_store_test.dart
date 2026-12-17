@@ -267,6 +267,31 @@ void main() {
       expect(await storedGases('perdix'), [50, 18, 99]);
     });
 
+    test('an event on the dropped placeholder comes across with no '
+        'cylinder', () async {
+      await seedDive('hand', tanks: [placeholder(), oxygen()]);
+      await seedPerdix();
+      await db
+          .into(db.diveProfileEvents)
+          .insert(
+            DiveProfileEventsCompanion.insert(
+              id: 'e1',
+              diveId: 'hand',
+              timestamp: 600,
+              eventType: 'bookmark',
+              tankId: const Value('placeholder'),
+              createdAt: 1,
+            ),
+          );
+
+      await service.apply(targetDiveId: 'perdix', secondaryDiveIds: ['hand']);
+
+      final events = await (db.select(
+        db.diveProfileEvents,
+      )..where((e) => e.diveId.equals('perdix'))).get();
+      expect(events.single.tankId, isNull);
+    });
+
     test('the removed placeholder leaves the transmitter pairing '
         'certain', () async {
       await seedDive(

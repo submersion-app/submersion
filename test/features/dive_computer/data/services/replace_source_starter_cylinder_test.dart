@@ -1,14 +1,16 @@
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart' hide Dive, DiveTank;
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
+import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
     as domain;
@@ -106,6 +108,38 @@ void main() {
 
   test('drops the default cylinder the download recorded no gas for', () async {
     await logByHand();
+
+    await replaceSource();
+
+    expect(await gases(), [32]);
+  });
+
+  test('drops the default cylinder an earlier download paired by place '
+      'and gave its pressures', () async {
+    await logByHand();
+    // What Replace Source left before #5798: this computer's cylinder 0
+    // paired with the placeholder by its place, pressures and switch on it.
+    await TankPressureSeriesRepository().insertSeries(
+      diveId: 'hand',
+      tankId: 'placeholder',
+      computerId: 'perdix',
+      samples: const [
+        TankPressureSample(timestamp: 0, pressure: 200),
+        TankPressureSample(timestamp: 1200, pressure: 90),
+      ],
+    );
+    await db
+        .into(db.gasSwitches)
+        .insert(
+          GasSwitchesCompanion.insert(
+            id: 'gs0',
+            diveId: 'hand',
+            timestamp: 0,
+            tankId: 'placeholder',
+            computerId: const Value('perdix'),
+            createdAt: 1,
+          ),
+        );
 
     await replaceSource();
 

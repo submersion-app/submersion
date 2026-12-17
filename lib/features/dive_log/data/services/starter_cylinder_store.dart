@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart' show BooleanExpressionOperators;
+
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -72,14 +74,18 @@ Future<void> deleteStarterCylinders(
 /// would otherwise stand beside the computer's cylinders and feed every
 /// calculation. Returns how many it removed.
 ///
-/// Called before a computer's reading replaces its earlier one on a dive
-/// that already exists, so the merge cannot pair a placeholder with one of
-/// the computer's cylinders by its place in the list. Best effort: a failure
-/// is logged and removes nothing, so it never fails the download.
+/// Called once Replace Source has cleared the computer's earlier reading
+/// and before it imports the new one, so the merge cannot pair a
+/// placeholder with one of the computer's cylinders by its place in the
+/// list. The clear takes the diver's own gas switches too, so the cylinders
+/// they named, read before it ([diverSwitchedTankIds]), come as [keep]. Best
+/// effort: a failure is logged and removes nothing, so it never fails the
+/// download.
 Future<int> removeUnclaimedStarterCylinders(
   String diveId,
   Iterable<GasMix> recorded, {
   DiveRepository? dives,
+  Set<String> keep = const {},
 }) async {
   final gases = recorded.toList();
   if (gases.isEmpty) return 0;
@@ -92,7 +98,10 @@ Future<int> removeUnclaimedStarterCylinders(
       await readStarterCylinder(dive.diverId),
     );
     final db = DatabaseService.instance.database;
-    final ids = await _withoutGasSwitches(db, [for (final t in drop) t.id]);
+    final ids = await _withoutGasSwitches(db, [
+      for (final t in drop)
+        if (!keep.contains(t.id)) t.id,
+    ]);
     if (ids.isEmpty) return 0;
     await db.transaction(() => deleteStarterCylinders(db, ids));
     _log.info('Removed ${ids.length} untouched starter cylinder(s) of $diveId');
@@ -104,6 +113,28 @@ Future<int> removeUnclaimedStarterCylinders(
       stackTrace: st,
     );
     return 0;
+  }
+}
+
+/// The cylinders of dive [diveId] that a gas switch the diver entered (one
+/// naming no computer) points at, for [removeUnclaimedStarterCylinders].
+/// Null when the read fails.
+Future<Set<String>?> diverSwitchedTankIds(String diveId) async {
+  try {
+    final db = DatabaseService.instance.database;
+    return {
+      for (final row in await (db.select(
+        db.gasSwitches,
+      )..where((t) => t.diveId.equals(diveId) & t.computerId.isNull())).get())
+        row.tankId,
+    };
+  } catch (e, st) {
+    _log.warning(
+      "Reading the diver's gas switches failed",
+      error: e,
+      stackTrace: st,
+    );
+    return null;
   }
 }
 

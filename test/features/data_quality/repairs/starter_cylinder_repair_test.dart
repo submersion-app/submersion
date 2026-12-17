@@ -110,6 +110,12 @@ void main() {
     expect(candidates['starter_cylinder'], {'d1'});
   });
 
+  test('the prefilter passes over a dive no computer read', () async {
+    await diveWith([placeholder()]);
+    final candidates = await QualityPrefilters().candidatesByDetector();
+    expect(candidates['starter_cylinder'], isEmpty);
+  });
+
   test('removes the placeholder, resolves the finding, undo restores '
       'it', () async {
     await diveWith([placeholder(), bailout]);
