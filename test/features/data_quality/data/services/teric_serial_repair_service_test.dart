@@ -375,6 +375,32 @@ void main() {
     expect((await entries()).single.transmitterSerial, right);
   });
 
+  test('a download\'s placeholder moves to the ids the corrected serial '
+      'derives, so a peer downloading it converges on the same rows', () async {
+    final oldItem = transmitterGearSeedId('me', wrong);
+    final oldRow = autoTransmitterRowId('me', wrong);
+    await insertItem(oldItem, serial: wrong);
+    await insertEntry(
+      oldRow,
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: false,
+      itemId: oldItem,
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.rekeyedEntries, 1);
+    final entry = (await entries()).single;
+    expect(entry.id, autoTransmitterRowId('me', right));
+    expect(entry.transmitterSerial, right);
+    expect(entry.transmitterEquipmentId, transmitterGearSeedId('me', right));
+    final items = await (db.select(
+      db.equipment,
+    )..where((e) => e.type.equals('transmitter'))).get();
+    expect([for (final i in items) i.serialNumber], [right]);
+  });
+
   test('a tank edited since the scan is left alone', () async {
     await (db.update(db.diveTanks)..where((t) => t.id.equals('t2'))).write(
       const DiveTanksCompanion(transmitterSerial: Value('123456')),

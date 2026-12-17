@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/dive_computer_gear_identity.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -16,8 +17,10 @@ import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/services/equipment_item_fold.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_key_adoption.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -316,6 +319,13 @@ class TericSerialRepairService {
           done++;
           continue;
         }
+        if (holder == null &&
+            !entry.isConfigured &&
+            entry.id == autoTransmitterRowId(diverId, from)) {
+          await _moveDownloadedPlaceholder(entry, diverId, from, to);
+          done++;
+          continue;
+        }
         final saved = await saveTransmitterKey(
           entry.copyWith(
             transmitterSerial: to,
@@ -338,6 +348,40 @@ class TericSerialRepairService {
       }
     }
     return (done: done, clashes: clashes);
+  }
+
+  /// Moves a download's placeholder for the reversed [from] to the ids the
+  /// corrected [to] derives, so a peer that downloads [to] with the fixed
+  /// parser lands on the same row and item rather than minting a second of
+  /// each. The placeholder's item folds into the new one when the download
+  /// minted it; an item the diver made keeps its own entry in Equipment.
+  Future<void> _moveDownloadedPlaceholder(
+    Transmitter entry,
+    String? diverId,
+    String from,
+    String to,
+  ) async {
+    await _transmitters.delete(entry.id);
+    await TransmitterAutoRegistrar(
+      nameFor: _nameFor,
+    ).registerNewSerials([to], diverId: diverId);
+    final oldItem = entry.transmitterEquipmentId;
+    if (oldItem == null ||
+        !isDownloadedTransmitterItem(oldItem, diverId: diverId, serial: from)) {
+      return;
+    }
+    final newItem = await _transmitters.itemIdForSerial(to, diverId: diverId);
+    if (newItem == null || newItem == oldItem) return;
+    try {
+      await EquipmentItemFold().fold(fromId: oldItem, intoId: newItem);
+    } catch (error, stackTrace) {
+      // The key moved; an item left over is only an empty entry.
+      _log.warning(
+        'Could not fold the reversed placeholder transmitter item',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// Gives the transmitter item [itemId] the serial [to] when it carries
