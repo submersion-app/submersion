@@ -20,6 +20,19 @@ const List<String> kImageFileExtensions = [
   'tiff',
 ];
 
+/// [kImageFileExtensions] less TIFF, for a flow that reads the file through
+/// the platform's own codecs rather than package:image: the profile photo
+/// crop preview (the engine) and the logbook scan (the native recognizer).
+/// Android reads no TIFF, so offering one there could only fail.
+const List<String> kPlatformImageFileExtensions = [
+  'jpg',
+  'jpeg',
+  'png',
+  'heic',
+  'heif',
+  'webp',
+];
+
 /// An image file's bytes and its name, whose extension picks the decoder.
 typedef PickedImageFile = ({Uint8List bytes, String name});
 
@@ -32,12 +45,17 @@ typedef PickedImageFile = ({Uint8List bytes, String name});
 /// A custom type opens ACTION_OPEN_DOCUMENT and the Files browser, which
 /// reach Downloads, Drive and removable storage.
 ///
+/// [extensions] are the formats offered: every one the encode path reads
+/// unless the caller narrows them to what it can read.
+///
 /// Sealed in demo mode, as every media import is.
-Future<PickedImageFile?> pickImageFile() async {
+Future<PickedImageFile?> pickImageFile({
+  List<String> extensions = kImageFileExtensions,
+}) async {
   DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
   final file = await FilePicker.pickFile(
     type: FileType.custom,
-    allowedExtensions: kImageFileExtensions,
+    allowedExtensions: extensions,
   );
   if (file == null) return null;
   // Read through the handle: an Android SAF pick has no path.
@@ -46,11 +64,13 @@ Future<PickedImageFile?> pickImageFile() async {
 
 /// [pickImageFile] for a caller that reads the photo from disk: the picked
 /// file's local path, copied out of an Android SAF handle that has none.
-Future<String?> pickImageFilePath() async {
+Future<String?> pickImageFilePath({
+  List<String> extensions = kImageFileExtensions,
+}) async {
   DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
   final file = await FilePicker.pickFile(
     type: FileType.custom,
-    allowedExtensions: kImageFileExtensions,
+    allowedExtensions: extensions,
   );
   if (file == null) return null;
   final local = await materializePickedFiles([file]);

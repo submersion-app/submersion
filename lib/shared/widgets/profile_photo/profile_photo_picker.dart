@@ -96,7 +96,11 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
           if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) {
             return null;
           }
-          picked = await pickImageFile();
+          // The crop dialog previews through the engine, which reads no
+          // TIFF on Android.
+          picked = await pickImageFile(
+            extensions: kPlatformImageFileExtensions,
+          );
         }
       } else if (pickImageOverride != null) {
         picked = await pickImageOverride(imageSource);

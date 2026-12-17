@@ -30,6 +30,21 @@ void main() {
     expect(kImageFileExtensions, containsAll(['jpg', 'png', 'heic']));
   });
 
+  test('a caller narrows the formats to the ones it can read', () async {
+    await pickImageFile(extensions: kPlatformImageFileExtensions);
+    expect(picker.lastPickAllowedExtensions, kPlatformImageFileExtensions);
+
+    await pickImageFilePath(extensions: kPlatformImageFileExtensions);
+    expect(picker.lastPickAllowedExtensions, kPlatformImageFileExtensions);
+
+    // Android's codecs read no TIFF, so a flow that decodes through them
+    // must not offer one; package:image's encode path still can.
+    expect(kPlatformImageFileExtensions, isNot(contains('tif')));
+    expect(kPlatformImageFileExtensions, isNot(contains('tiff')));
+    expect(kPlatformImageFileExtensions, containsAll(['jpg', 'png', 'heic']));
+    expect(kImageFileExtensions, containsAll(kPlatformImageFileExtensions));
+  });
+
   test('reads an Android SAF pick through its handle, which has no '
       'path', () async {
     final bytes = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0]);

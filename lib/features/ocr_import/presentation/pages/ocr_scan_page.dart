@@ -110,7 +110,8 @@ class _OcrScanPageState extends ConsumerState<OcrScanPage> {
     if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) return;
     String? path;
     try {
-      path = await pickImageFilePath();
+      // The native recognizer reads no TIFF on Android.
+      path = await pickImageFilePath(extensions: kPlatformImageFileExtensions);
     } on Object catch (e, stackTrace) {
       _log.error(
         'Could not pick a logbook file',

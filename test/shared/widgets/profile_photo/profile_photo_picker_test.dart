@@ -6,8 +6,10 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 
+import '../../../helpers/mock_file_picker_platform.dart';
 import '../../../helpers/test_app.dart';
 
 void main() {
@@ -466,5 +468,42 @@ void main() {
       find.text('The photo could not be opened. Try another one.'),
       findsOneWidget,
     );
+  });
+
+  // The crop dialog previews through the engine, which reads no TIFF on
+  // Android, so the file browser does not offer one.
+  testWidgets('Choose from Files offers only formats the crop preview can '
+      'read', (tester) async {
+    final original = FilePickerPlatform.instance;
+    final picker = MockFilePickerPlatform();
+    FilePickerPlatform.instance = picker;
+    addTearDown(() => FilePickerPlatform.instance = original);
+
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => pickProfilePhoto(
+              context: context,
+              hasPhoto: false,
+              allowContacts: false,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Choose from Files'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(picker.lastPickType, FileType.custom);
+    expect(picker.lastPickAllowedExtensions, kPlatformImageFileExtensions);
+    expect(find.text('Adjust Photo'), findsNothing);
   });
 }

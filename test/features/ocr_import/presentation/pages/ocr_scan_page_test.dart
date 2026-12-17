@@ -208,7 +208,9 @@ void main() {
 
     expect(sources, isEmpty, reason: 'image_picker is never opened');
     expect(picker.lastPickType, FileType.custom);
-    expect(picker.lastPickAllowedExtensions, kImageFileExtensions);
+    // The page goes to the native recognizer, which reads no TIFF on
+    // Android, so none is offered.
+    expect(picker.lastPickAllowedExtensions, kPlatformImageFileExtensions);
     expect(harness.pushedExtras, hasLength(1));
     final prefill = harness.pushedExtras.single! as DivePrefill;
     expect(prefill.photoPath, photoPath);

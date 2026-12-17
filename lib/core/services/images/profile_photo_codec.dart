@@ -121,7 +121,8 @@ enum ImageEncodeOutcome {
   /// A JPEG was produced and is in [ImageEncodeResult.bytes].
   encoded,
 
-  /// package:image could not decode the source.
+  /// The source could not be read: by package:image, or for an ISO media
+  /// source (HEIC, HEIF, AVIF) by the platform codec.
   undecodable,
 
   /// The decoded source exceeded [ImageEncodeRequest.maxSourcePixels].
@@ -165,9 +166,19 @@ Future<ImageEncodeResult> encodeStoredImage(
   if (request.pixels != null || !isIsoMediaImage(request.bytes)) {
     return compute(runImageEncodeRequest, request);
   }
+  // Uncropped, the stored image never needs more pixels than the spec keeps,
+  // so the codec shrinks the source as it reads it. A crop rect is in
+  // full-size source pixels, so that decode stays full size.
+  final fit = request.cropRect == null
+      ? (edge: request.spec.maxDimension, shortest: request.spec.square)
+      : null;
   final DecodedPixels pixels;
   try {
-    pixels = await platformDecode(request.bytes, request.maxSourcePixels);
+    pixels = await platformDecode(
+      request.bytes,
+      request.maxSourcePixels,
+      fit: fit,
+    );
   } on SourceImageTooLargeException {
     return const ImageEncodeResult(ImageEncodeOutcome.tooLarge);
   } on Object catch (e) {
