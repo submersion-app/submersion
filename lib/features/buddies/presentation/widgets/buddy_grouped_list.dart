@@ -21,6 +21,10 @@ import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.
 /// section key plus the buddy id, so keys stay unique; taps, selection and
 /// the highlight still speak in buddy ids, through [tileBuilder], [onMove]
 /// and [onActivate], so a buddy shown twice is one buddy.
+/// Room under the last row for the list's floating action button, as the
+/// flat buddy list leaves.
+const double _listEndPadding = 80;
+
 class BuddyGroupedList extends ConsumerStatefulWidget {
   const BuddyGroupedList({
     super.key,
@@ -64,10 +68,11 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
     final groups = ref.watch(buddyGroupsProvider).value ?? const [];
     final membership =
         ref.watch(buddyGroupMembershipProvider).value ?? const {};
-    final tags = groupBy == BuddyGroupBy.tag
-        ? ref.watch(tagsByItemProvider(TagScope.buddies)).value ??
-              const <String, List<Tag>>{}
-        : const <String, List<Tag>>{};
+    final tagsValue = groupBy == BuddyGroupBy.tag
+        ? ref.watch(tagsByItemProvider(TagScope.buddies)).value
+        : null;
+    final tags = tagsValue ?? const <String, List<Tag>>{};
+    final groupsValue = ref.watch(buddyGroupsProvider).value;
     final folded = ref.watch(buddyFoldedGroupsProvider);
     final rows = buildGroupedBuddyRows(
       sorted: widget.sorted,
@@ -80,9 +85,10 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
           ? l10n.buddies_group_noTags
           : l10n.buddies_group_noGroup,
     );
+    // Only once loaded: a list still loading is not a list with none.
     final showHint =
-        (groupBy == BuddyGroupBy.group && groups.isEmpty) ||
-        (groupBy == BuddyGroupBy.tag && tags.isEmpty);
+        (groupBy == BuddyGroupBy.group && groupsValue?.isEmpty == true) ||
+        (groupBy == BuddyGroupBy.tag && tagsValue?.isEmpty == true);
     final keys = [
       for (final r in rows)
         if (r is BuddyListEntry) r.rowKey,
@@ -119,7 +125,7 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
         onActivate: (key) => widget.onActivate(_buddyIdOf(key)),
         child: ListView.builder(
           controller: widget.controller,
-          padding: const EdgeInsets.only(bottom: 80),
+          padding: const EdgeInsets.only(bottom: _listEndPadding),
           itemCount: rows.length + (showHint ? 1 : 0),
           itemBuilder: (context, index) {
             if (showHint && index == 0) {

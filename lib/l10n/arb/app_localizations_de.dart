@@ -73436,4 +73436,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => 'Tauchpartner-Gruppen';
+
+  @override
+  String get buddies_groups_notFound => 'Diese Gruppe gibt es nicht mehr';
 }

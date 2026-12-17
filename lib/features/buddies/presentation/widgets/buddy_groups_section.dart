@@ -7,6 +7,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_groups_sitting.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_group_name_dialog.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -166,36 +167,10 @@ class BuddyGroupsSection extends ConsumerWidget {
     EditSession<Buddy> session,
     List<BuddyGroup> held,
   ) async {
-    final l10n = context.l10n;
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.buddies_groups_new),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: l10n.buddies_groups_name),
-          onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.common_action_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: Text(l10n.common_action_save),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    final trimmed = name?.trim() ?? '';
-    if (trimmed.isEmpty) return;
+    final name = await showBuddyGroupNameDialog(context);
+    if (name == null || !context.mounted) return;
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (diverId == null) return;
+    if (diverId == null || !context.mounted) return;
     final now = DateTime.now().toUtc();
     final created = await ref
         .read(buddyGroupRepositoryProvider)
@@ -203,11 +178,12 @@ class BuddyGroupsSection extends ConsumerWidget {
           BuddyGroup(
             id: '',
             diverId: diverId,
-            name: trimmed,
+            name: name,
             createdAt: now,
             updatedAt: now,
           ),
         );
+    if (!context.mounted) return;
     buddyGroupsList.set(session, [...held, created]);
   }
 }

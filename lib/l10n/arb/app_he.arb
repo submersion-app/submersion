@@ -21078,5 +21078,6 @@
   "query_buddyGroups_notes": "הערות",
   "query_buddyGroups_memberCount": "מספר חברים",
   "query_buddyGroups_members": "חברים",
-  "query_entity_buddyGroups": "קבוצות חברי צוללים"
+  "query_entity_buddyGroups": "קבוצות חברי צוללים",
+  "buddies_groups_notFound": "הקבוצה הזו כבר לא קיימת"
 }

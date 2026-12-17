@@ -73136,4 +73136,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => 'Búvártárs-csoportok';
+
+  @override
+  String get buddies_groups_notFound => 'Ez a csoport már nem létezik';
 }

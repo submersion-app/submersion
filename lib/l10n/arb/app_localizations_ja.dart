@@ -70532,4 +70532,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => 'バディグループ';
+
+  @override
+  String get buddies_groups_notFound => 'このグループはもう存在しません';
 }

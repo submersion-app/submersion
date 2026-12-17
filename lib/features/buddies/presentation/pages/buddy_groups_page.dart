@@ -11,6 +11,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The diver's buddy groups (issue #5814): each with its dive centre, when
 /// it is a shop's people, and how many buddies it holds. A tap opens the
 /// group; the button makes a new one.
+/// Room under the last group for the floating action button.
+const double _listEndPadding = 80;
+
 class BuddyGroupsPage extends ConsumerWidget {
   const BuddyGroupsPage({super.key});
 
@@ -65,7 +68,7 @@ class BuddyGroupsPage extends ConsumerWidget {
             );
           }
           return ListView.builder(
-            padding: const EdgeInsets.only(bottom: 80),
+            padding: const EdgeInsets.only(bottom: _listEndPadding),
             itemCount: groups.length,
             itemBuilder: (context, index) {
               final group = groups[index];

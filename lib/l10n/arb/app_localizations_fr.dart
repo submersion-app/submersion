@@ -73723,4 +73723,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => 'Groupes de binômes';
+
+  @override
+  String get buddies_groups_notFound => 'Ce groupe n\'existe plus';
 }

@@ -42268,5 +42268,7 @@
   "query_buddyGroups_members": "Members",
   "@query_buddyGroups_members": {"description": "Query field: the buddies in a group"},
   "query_entity_buddyGroups": "Buddy groups",
-  "@query_entity_buddyGroups": {"description": "Query subject name: buddy groups"}
+  "@query_entity_buddyGroups": {"description": "Query subject name: buddy groups"},
+  "buddies_groups_notFound": "This group no longer exists",
+  "@buddies_groups_notFound": {"description": "Shown when a buddy group page is opened for a group that was deleted"}
 }

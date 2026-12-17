@@ -186,8 +186,9 @@ the picker. When the centre is linked to one or more groups:
   group (80 staff, or three linked groups) folds away in one tap and "All
   buddies" is never more than a fold away. Fold state lasts for the sheet
   only (my call).
-- Search still searches everyone; while searching, the results are one
-  list with no sections, Favorites included.
+- Search still searches everyone; while searching, the shop sections are
+  left out and the picker shows its usual search results (favourites, then
+  everyone else).
 - No linked group, or no centre: the sheet is unchanged.
 
 Bulk dive edit passes the centre the bulk edit is setting, if any (my

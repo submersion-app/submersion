@@ -72474,4 +72474,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => 'Buddy groups';
+
+  @override
+  String get buddies_groups_notFound => 'This group no longer exists';
 }

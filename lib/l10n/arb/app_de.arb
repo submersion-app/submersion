@@ -21203,5 +21203,6 @@
   "query_buddyGroups_notes": "Notizen",
   "query_buddyGroups_memberCount": "Anzahl der Mitglieder",
   "query_buddyGroups_members": "Mitglieder",
-  "query_entity_buddyGroups": "Tauchpartner-Gruppen"
+  "query_entity_buddyGroups": "Tauchpartner-Gruppen",
+  "buddies_groups_notFound": "Diese Gruppe gibt es nicht mehr"
 }

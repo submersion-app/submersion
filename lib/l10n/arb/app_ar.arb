@@ -21078,5 +21078,6 @@
   "query_buddyGroups_notes": "ملاحظات",
   "query_buddyGroups_memberCount": "عدد الأعضاء",
   "query_buddyGroups_members": "الأعضاء",
-  "query_entity_buddyGroups": "مجموعات الرفاق"
+  "query_entity_buddyGroups": "مجموعات الرفاق",
+  "buddies_groups_notFound": "لم تعد هذه المجموعة موجودة"
 }

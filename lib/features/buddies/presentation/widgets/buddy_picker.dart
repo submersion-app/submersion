@@ -404,6 +404,12 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
 
   /// The shop group sections folded in this sheet (issue #5814).
   final Set<String> _foldedGroupIds = {};
+
+  /// The groups linked to the dive's centre (issue #5814). Listened to by
+  /// hand, as the certifications are below: a `ref.watch` here would share
+  /// `validatedCurrentDiverIdProvider` with the buddies the sheet watches,
+  /// the diamond whose auto-pause assertion that comment describes.
+  List<BuddyGroup> _linkedGroups = const [];
   Map<String, List<Certification>> _certsByBuddy =
       const <String, List<Certification>>{};
 
@@ -420,6 +426,12 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
     // pausedActiveSubscriptionCount assertion on resume for that diamond
     // dependency. Manual listeners are exempt from auto-pause, sidestepping
     // the bug while staying reactive via setState.
+    if (widget.diveCenterId case final centerId?) {
+      ref.listenManual(buddyGroupsForCenterProvider(centerId), (_, next) {
+        final value = next.value ?? const <BuddyGroup>[];
+        if (mounted) setState(() => _linkedGroups = value);
+      }, fireImmediately: true);
+    }
     ref.listenManual(allBuddyCertificationsProvider, (previous, next) {
       final value = next.value ?? const <String, List<Certification>>{};
       if (mounted) setState(() => _certsByBuddy = value);
@@ -638,11 +650,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
     // still reorders within both groups.
     final (:favorites, :others) = pinFavoriteBuddiesToTop(buddies, sort);
     // The dive centre's people first (issue #5814).
-    final centerId = widget.diveCenterId;
-    final linked = centerId == null
-        ? const <BuddyGroup>[]
-        : ref.watch(buddyGroupsForCenterProvider(centerId)).value ??
-              const <BuddyGroup>[];
+    final linked = _linkedGroups;
     final rows = buddyPickerRows(
       buildBuddyPickerSections(
         ordered: [...favorites, ...others],

@@ -16,6 +16,7 @@ import 'package:submersion/features/buddies/presentation/buddy_certification_l10
 import 'package:submersion/features/buddies/presentation/buddy_dive_share.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
@@ -298,7 +299,7 @@ class _BuddyDetailContent extends ConsumerWidget {
                 shown: host.maybeEditController?.session,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: Spacing.s24),
           ],
           if (!_creating &&
               (!host._tagsEmpty(ref, buddy) || _shows(BuddyCardId.tags))) ...[
@@ -310,7 +311,7 @@ class _BuddyDetailContent extends ConsumerWidget {
                 onTagTap: openBuddiesWithTag,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: Spacing.s24),
           ],
 
           // What their buddy card said (issue #3728).

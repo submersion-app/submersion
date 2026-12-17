@@ -68968,4 +68968,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => '潜伴群组';
+
+  @override
+  String get buddies_groups_notFound => '此群组已不存在';
 }

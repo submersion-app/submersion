@@ -21078,5 +21078,6 @@
   "query_buddyGroups_notes": "备注",
   "query_buddyGroups_memberCount": "成员数",
   "query_buddyGroups_members": "成员",
-  "query_entity_buddyGroups": "潜伴群组"
+  "query_entity_buddyGroups": "潜伴群组",
+  "buddies_groups_notFound": "此群组已不存在"
 }

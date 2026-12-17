@@ -44,19 +44,18 @@ class PickerAllSection extends PickerSection {
 /// A group section in [foldedGroupIds] still claims its members, so folding
 /// a big shop never repeats its staff below.
 ///
-/// While [searching] the results are one list, in order, with no sections.
-/// With no linked group the picker is as it was: favourites, then everyone
-/// else, the favourites section left out when there are none.
+/// While [searching], or with no linked group, the shop sections are left
+/// out and the picker is as it was: favourites, then everyone else, the
+/// favourites section left out when there are none.
 List<PickerSection> buildBuddyPickerSections({
   required List<BuddyWithDiveCount> ordered,
   required List<BuddyGroup> linkedGroups,
   required Set<String> foldedGroupIds,
   required bool searching,
 }) {
-  if (searching) return [PickerAllSection(ordered)];
   final shown = <String>{};
   final sections = <PickerSection>[];
-  for (final group in linkedGroups) {
+  for (final group in searching ? const <BuddyGroup>[] : linkedGroups) {
     final ids = group.memberIds.toSet();
     final members = [
       for (final e in ordered)

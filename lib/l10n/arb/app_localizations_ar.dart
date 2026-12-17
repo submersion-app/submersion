@@ -74780,4 +74780,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => 'مجموعات الرفاق';
+
+  @override
+  String get buddies_groups_notFound => 'لم تعد هذه المجموعة موجودة';
 }

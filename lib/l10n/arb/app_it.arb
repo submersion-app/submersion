@@ -21078,5 +21078,6 @@
   "query_buddyGroups_notes": "Note",
   "query_buddyGroups_memberCount": "Numero di membri",
   "query_buddyGroups_members": "Membri",
-  "query_entity_buddyGroups": "Gruppi di compagni"
+  "query_entity_buddyGroups": "Gruppi di compagni",
+  "buddies_groups_notFound": "Questo gruppo non esiste più"
 }

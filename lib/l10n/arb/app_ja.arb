@@ -21077,5 +21077,6 @@
   "query_buddyGroups_notes": "メモ",
   "query_buddyGroups_memberCount": "メンバー数",
   "query_buddyGroups_members": "メンバー",
-  "query_entity_buddyGroups": "バディグループ"
+  "query_entity_buddyGroups": "バディグループ",
+  "buddies_groups_notFound": "このグループはもう存在しません"
 }

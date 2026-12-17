@@ -114226,6 +114226,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buddy groups'**
   String get query_entity_buddyGroups;
+
+  /// Shown when a buddy group page is opened for a group that was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'This group no longer exists'**
+  String get buddies_groups_notFound;
 }
 
 class _AppLocalizationsDelegate

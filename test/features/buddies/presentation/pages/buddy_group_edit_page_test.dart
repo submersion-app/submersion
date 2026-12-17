@@ -174,4 +174,13 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a group that no longer exists is not saved as a new one', (
+    tester,
+  ) async {
+    final repository = await pump(tester, groupId: 'gone');
+    expect(find.text('This group no longer exists'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
+    expect(repository.all, isEmpty);
+  });
 }

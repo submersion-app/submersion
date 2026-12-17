@@ -72077,4 +72077,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_entity_buddyGroups => 'קבוצות חברי צוללים';
+
+  @override
+  String get buddies_groups_notFound => 'הקבוצה הזו כבר לא קיימת';
 }

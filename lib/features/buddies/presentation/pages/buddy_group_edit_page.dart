@@ -34,6 +34,10 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
   bool _loading = true;
   bool _nameMissing = false;
 
+  /// Opened for a group that no longer exists (deleted here, or by a sync):
+  /// nothing to edit, and Save must not make a new one in its place.
+  bool _gone = false;
+
   bool get _isNew => widget.groupId == null;
 
   @override
@@ -54,6 +58,7 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
       _notes.text = group?.notes ?? '';
       _centerId = group?.diveCenterId;
       _members = {...?group?.memberIds};
+      _gone = id != null && group == null;
       _loading = false;
     });
   }
@@ -80,6 +85,7 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
       return;
     }
     final repository = ref.read(buddyGroupRepositoryProvider);
+    if (_gone) return;
     final original = _original;
     if (original == null) {
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
@@ -188,20 +194,23 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
           _isNew ? l10n.buddies_groups_new : l10n.buddies_groups_edit,
         ),
         actions: [
-          if (!_isNew)
+          if (!_isNew && !_gone)
             IconButton(
               icon: const Icon(Icons.delete_outline),
               tooltip: l10n.buddies_groups_delete,
               onPressed: _loading ? null : _delete,
             ),
-          AppBarTextAction(
-            label: l10n.common_action_save,
-            onPressed: _loading ? null : _save,
-          ),
+          if (!_gone)
+            AppBarTextAction(
+              label: l10n.common_action_save,
+              onPressed: _loading ? null : _save,
+            ),
         ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _gone
+          ? Center(child: Text(l10n.buddies_groups_notFound))
           : ListView(
               padding: const EdgeInsets.all(Spacing.s16),
               children: [
