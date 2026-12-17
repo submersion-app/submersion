@@ -27,14 +27,19 @@ const int _steps = 20;
 /// The result is guaranteed to clear [minContrast] only up to 4.5:1. Above
 /// that, a mid-grey fill can defeat both black and white, and the walk would
 /// end at an endpoint that still fails.
+///
+/// The result is always opaque. Contrast ignores alpha, so a translucent
+/// seed would pass the check and still paint faint; a colour stored as RGB
+/// alone (a custom agency's `0x004990`) would paint nothing at all.
 Color legibleHueOn(Color seed, Color fill, {required double minContrast}) {
   assert(
     minContrast <= 4.5,
     'legibleHueOn can only guarantee contrast up to 4.5:1',
   );
-  if (contrastRatio(seed, fill) >= minContrast) return seed;
+  final opaque = seed.withValues(alpha: 1);
+  if (contrastRatio(opaque, fill) >= minContrast) return opaque;
 
-  final hsl = HSLColor.fromColor(seed);
+  final hsl = HSLColor.fromColor(opaque);
 
   // Whichever end of the lightness range has room against this fill. Black
   // clears AA for any fill above about 0.175 luminance and white for any

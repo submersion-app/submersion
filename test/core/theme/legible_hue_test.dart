@@ -43,6 +43,17 @@ void main() {
     expect(contrastRatio(shown, darkFill), greaterThanOrEqualTo(4.5));
   });
 
+  test('paints opaque, so a seed stored without alpha cannot vanish', () {
+    // A custom agency written as RGB only (0x004990) arrives fully
+    // transparent; contrast ignores alpha, so the check alone would pass it.
+    const seed = Color(0x00004990);
+    final onLight = legibleHueOn(seed, lightFill, minContrast: 4.5);
+    final onDark = legibleHueOn(seed, darkFill, minContrast: 4.5);
+    expect(onLight.a, 1);
+    expect(onDark.a, 1);
+    expect(contrastRatio(onDark, darkFill), greaterThanOrEqualTo(4.5));
+  });
+
   test('honours a lower threshold by moving less', () {
     const seed = Color(0xFF004990);
     final at3 = legibleHueOn(seed, darkFill, minContrast: 3);

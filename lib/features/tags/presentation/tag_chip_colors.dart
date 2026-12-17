@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/core/theme/legible_hue.dart';
 
 /// The three colours a tag chip is painted with (issue #2269).
@@ -63,10 +64,4 @@ Color _labelOn(Color fill, Color seed) =>
 
 /// WCAG 2.1 contrast ratio between two opaque colours, from 1 (identical) to
 /// 21 (black on white).
-double tagContrastRatio(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final lighter = la > lb ? la : lb;
-  final darker = la > lb ? lb : la;
-  return (lighter + 0.05) / (darker + 0.05);
-}
+double tagContrastRatio(Color a, Color b) => contrastRatio(a, b);
