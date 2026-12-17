@@ -3786,6 +3786,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get buddies_field_nameHint => 'Ingresa el nombre del compañero';
 
   @override
+  String get buddies_field_nameSuffix => 'Sufijo';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Distingue a compañeros con el mismo nombre';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Mover «$suffix» al sufijo';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Excluir de las clasificaciones de compañeros';
 

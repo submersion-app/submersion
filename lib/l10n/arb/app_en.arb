@@ -2143,6 +2143,18 @@
   "buddies_field_linkedProfile": "Linked profile",
   "buddies_field_linkedProfileNone": "Not linked",
   "buddies_field_nameHint": "Enter buddy name",
+  "buddies_field_nameSuffix": "Suffix",
+  "buddies_field_nameSuffix_hint": "Tells buddies with the same name apart",
+  "buddies_edit_moveToSuffix": "Move \"{suffix}\" to suffix",
+  "@buddies_edit_moveToSuffix": {
+    "description": "Offer in the buddy editor to move a bracketed hint at the end of the name into the name suffix field.",
+    "placeholders": {
+      "suffix": {
+        "type": "String",
+        "example": "Egypt"
+      }
+    }
+  },
   "buddies_field_excludedFromRankings": "Leave out of buddy rankings",
   "buddies_field_excludedFromRankingsHint": "Dives together still count as buddy dives.",
   "buddies_field_nameRequired": "Name *",

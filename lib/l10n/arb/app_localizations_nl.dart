@@ -3761,6 +3761,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get buddies_field_nameHint => 'Voer buddy naam in';
 
   @override
+  String get buddies_field_nameSuffix => 'Toevoeging';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Onderscheidt buddy\'s met dezelfde naam';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '\"$suffix\" naar toevoeging verplaatsen';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Uitsluiten van buddyranglijsten';
 

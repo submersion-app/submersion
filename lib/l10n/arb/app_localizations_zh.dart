@@ -3570,6 +3570,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get buddies_field_nameHint => '输入潜伴姓名';
 
   @override
+  String get buddies_field_nameSuffix => '后缀';
+
+  @override
+  String get buddies_field_nameSuffix_hint => '区分同名的潜伴';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '将“$suffix”移到后缀';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => '不计入潜伴排行';
 
   @override
