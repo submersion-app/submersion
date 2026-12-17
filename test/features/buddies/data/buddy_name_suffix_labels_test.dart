@@ -83,6 +83,16 @@ void main() {
     expect(only.label, label);
   });
 
+  test('the connections search finds a buddy by its suffix', () async {
+    final nodes = await ConnectionsReader(db).nodes(
+      ConnectionKind.buddy,
+      diverId: 'A',
+      filter: const DiveFilterState(),
+      labelLike: '%egypt%',
+    );
+    expect(nodes.single.label, label);
+  });
+
   test('a document owned by the buddy names it with its suffix', () async {
     final repo = DocumentRepository();
     await repo.save(
@@ -110,6 +120,13 @@ void main() {
     );
     final all = await repo.getAllForDiver('A');
     expect(all.single.ownerLabel, label);
+
+    // A whitespace-only suffix (written by a peer) is no suffix, as
+    // buddyLabel reads it.
+    await db.customStatement(
+      "UPDATE buddies SET name_suffix = char(9, 10) WHERE id = 'eg'",
+    );
+    expect((await repo.getAllForDiver('A')).single.ownerLabel, 'Test Buddy');
   });
 
   test('a legacy conversion candidate carries the suffix apart', () async {

@@ -151,17 +151,27 @@ List<CellFilterOption> diveCellFilterOptions({
       final ref = raw as RefValue;
       return onlyExclude(ref, ref.label);
     case DiveColumnFilterKind.multiRelation:
+      // A buddy reads with its name suffix (issue #5795), so same-named
+      // buddies can be told apart; the rule keeps the bare name.
+      String shown(RefValue ref) => field == DiveField.buddy
+          ? dive.nonGuideBuddies
+                    .where((b) => b.buddy.id == ref.id)
+                    .firstOrNull
+                    ?.buddy
+                    .labelWithSuffix ??
+                ref.label
+          : ref.label;
       return [
         for (final ref in raw as List<RefValue>) ...[
           CellFilterOption(
             CellFilterKind.withValue,
             cond(QueryOp.eq, ref),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
           CellFilterOption(
             CellFilterKind.withoutValue,
             NotNode(cond(QueryOp.eq, ref)),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
         ],
       ];

@@ -336,6 +336,33 @@ void main() {
     expect(o[2].valueLabel, 'Wreck');
   });
 
+  test('a buddy option names the buddy with its suffix, but the rule keeps '
+      'the bare name (issue #5795)', () {
+    final at = DateTime.utc(2026, 1, 1);
+    final o = options(
+      DiveField.buddy,
+      base.copyWith(
+        buddies: [
+          BuddyWithRole(
+            buddy: Buddy(
+              id: 'eg',
+              name: 'Test Buddy',
+              nameSuffix: 'Egypt',
+              createdAt: at,
+              updatedAt: at,
+            ),
+            roles: [DiveRole.builtInBuddy()],
+          ),
+        ],
+      ),
+    );
+    expect(o.first.valueLabel, 'Test Buddy (Egypt)');
+    expect(
+      (o.first.rule as ConditionNode).value,
+      const RefValue('eg', 'Test Buddy'),
+    );
+  });
+
   test('a boat offers Only and Exclude by its text, an empty one none/any', () {
     final o = options(DiveField.boatName, base.copyWith(boatName: 'Sea Hawk'));
     expect(
