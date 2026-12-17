@@ -44,14 +44,19 @@ void main() {
       g.name,
   };
 
-  test('the sitting reads every group holding the buddy', () async {
-    final mine = await group('Mine');
-    final theirs = await group('Theirs', diverId: 'd2');
-    await repository.addBuddyToGroup(mine.id, 'b1');
-    await repository.addBuddyToGroup(theirs.id, 'b1');
-    final read = await readBuddyGroupsForSitting('b1');
-    expect({for (final g in read) g.name}, {'Mine', 'Theirs'});
-  });
+  test(
+    'the sitting reads every group id holding the buddy, no names',
+    () async {
+      final mine = await group('Mine');
+      final theirs = await group('Theirs', diverId: 'd2');
+      await repository.addBuddyToGroup(mine.id, 'b1');
+      await repository.addBuddyToGroup(theirs.id, 'b1');
+      final read = await readBuddyGroupsForSitting('b1');
+      expect({for (final g in read) g.id}, {mine.id, theirs.id});
+      // Only ids: another profile's group name never enters the sitting.
+      expect({for (final g in read) g.name}, {''});
+    },
+  );
 
   test('a write adds and removes only what the sitting changed', () async {
     final club = await group('Club');

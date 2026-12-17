@@ -68,9 +68,14 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
     final id = widget.groupId;
     BuddyGroup? group;
     try {
-      group = id == null
+      // Only the active profile's own group opens: another profile's id
+      // reads as gone (issue #5814).
+      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+      group = id == null || diverId == null
           ? null
-          : await ref.read(buddyGroupRepositoryProvider).getGroup(id);
+          : await ref
+                .read(buddyGroupRepositoryProvider)
+                .getGroup(id, diverId: diverId);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to load buddy group $id',

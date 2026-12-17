@@ -226,4 +226,24 @@ void main() {
     );
     expect(field.controller!.text, hasLength(100));
   });
+
+  testWidgets("another profile's group does not open for editing", (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      groupId: 'theirs',
+      groups: [
+        BuddyGroup(
+          id: 'theirs',
+          diverId: 'd2',
+          name: 'Private',
+          createdAt: t,
+          updatedAt: t,
+        ),
+      ],
+    );
+    expect(find.text('Private'), findsNothing);
+    expect(find.text('This group no longer exists'), findsOneWidget);
+  });
 }

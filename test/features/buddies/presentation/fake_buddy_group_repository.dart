@@ -38,7 +38,10 @@ class FakeBuddyGroupRepository implements BuddyGroupRepository {
       _sorted(_groups.values.where((g) => g.diverId == diverId));
 
   @override
-  Future<BuddyGroup?> getGroup(String id) async => _groups[id];
+  Future<BuddyGroup?> getGroup(String id, {String? diverId}) async {
+    final g = _groups[id];
+    return diverId == null || g?.diverId == diverId ? g : null;
+  }
 
   @override
   Future<List<BuddyGroup>> groupsForBuddy(
@@ -51,8 +54,10 @@ class FakeBuddyGroupRepository implements BuddyGroupRepository {
   );
 
   @override
-  Future<List<BuddyGroup>> groupsContainingBuddy(String buddyId) async =>
-      _sorted(_groups.values.where((g) => g.memberIds.contains(buddyId)));
+  Future<List<String>> groupIdsContainingBuddy(String buddyId) async => [
+    for (final g in _groups.values)
+      if (g.memberIds.contains(buddyId)) g.id,
+  ];
 
   @override
   Future<List<BuddyGroup>> groupsForCenter(

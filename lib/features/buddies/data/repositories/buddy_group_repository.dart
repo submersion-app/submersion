@@ -35,10 +35,18 @@ class BuddyGroupRepository {
     return _withMembers(rows);
   }
 
-  Future<BuddyGroup?> getGroup(String id) async {
-    final row = await (_db.select(
-      _db.buddyGroups,
-    )..where((t) => t.id.equals(id))).getSingleOrNull();
+  /// The group [id]; with [diverId], only when that profile owns it, so a
+  /// page opened on another profile's group id reads nothing.
+  Future<BuddyGroup?> getGroup(String id, {String? diverId}) async {
+    final row =
+        await (_db.select(_db.buddyGroups)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  (diverId == null
+                      ? const Constant(true)
+                      : t.diverId.equals(diverId)),
+            ))
+            .getSingleOrNull();
     if (row == null) return null;
     return (await _withMembers([row])).single;
   }
@@ -64,21 +72,17 @@ class BuddyGroupRepository {
     return _withMembers(rows);
   }
 
-  /// Every group [buddyId] belongs to, whatever profile owns it. Only for
-  /// the buddy page's sitting, which shows the active profile's and writes
-  /// back only what it changed, so another profile's group is never shown
-  /// or touched.
-  Future<List<BuddyGroup>> groupsContainingBuddy(String buddyId) async {
-    final query = _db.select(_db.buddyGroups).join([
-      innerJoin(
-        _db.buddyGroupMembers,
-        _db.buddyGroupMembers.groupId.equalsExp(_db.buddyGroups.id),
-      ),
-    ])..where(_db.buddyGroupMembers.buddyId.equals(buddyId));
-    final rows = [
-      for (final r in await query.get()) r.readTable(_db.buddyGroups),
-    ];
-    return _withMembers(rows);
+  /// The ids of every group [buddyId] belongs to, whatever profile owns it,
+  /// and nothing else: for the buddy page's sitting, which writes back only
+  /// the ids it changed and names groups only from the active profile's
+  /// own, so another profile's group never has its details read.
+  Future<List<String>> groupIdsContainingBuddy(String buddyId) async {
+    final rows =
+        await (_db.selectOnly(_db.buddyGroupMembers)
+              ..addColumns([_db.buddyGroupMembers.groupId])
+              ..where(_db.buddyGroupMembers.buddyId.equals(buddyId)))
+            .get();
+    return [for (final r in rows) r.read(_db.buddyGroupMembers.groupId)!];
   }
 
   /// The profile's groups that link the dive centre [diveCenterId],

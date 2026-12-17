@@ -56,15 +56,15 @@ class BuddyGroupsSection extends ConsumerWidget {
         const <BuddyGroup>[];
     final mineValue = ref.watch(buddyGroupsProvider).value;
     final mine = mineValue ?? const <BuddyGroup>[];
-    final mineIds = {for (final g in mine) g.id};
+    final mineById = {for (final g in mine) g.id: g};
     final held = sitting == null ? null : buddyGroupsList.current(sitting);
     // Until the profile's groups load, the stored list (already the
     // profile's own) stands in, so the card never flashes empty.
     final shownGroups = held == null || mineValue == null
         ? stored
         : [
-            for (final g in held)
-              if (mineIds.contains(g.id)) g,
+            // The sitting holds ids only; the profile's own list names them.
+            for (final g in held) ?mineById[g.id],
           ];
     final title = l10n.buddies_section_groups;
 

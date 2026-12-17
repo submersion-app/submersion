@@ -4,12 +4,23 @@ import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_card_ids.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 
-/// Every group holding [buddyId], for the sitting (issue #5814). Across
-/// profiles: the card shows only the active profile's, and
-/// [writeBuddyGroupsForSitting] applies only what the sitting changed, so
-/// another profile's group is never shown or touched.
-Future<List<BuddyGroup>> readBuddyGroupsForSitting(String buddyId) =>
-    BuddyGroupRepository().groupsContainingBuddy(buddyId);
+/// Every group holding [buddyId], for the sitting (issue #5814), as ids
+/// alone: the other fields are blank, so another profile's group name or
+/// centre never enters the sitting. The card names the active profile's
+/// groups from its own list, and [writeBuddyGroupsForSitting] applies only
+/// the ids the sitting changed, so another profile's membership is kept.
+Future<List<BuddyGroup>> readBuddyGroupsForSitting(String buddyId) async => [
+  for (final id in await BuddyGroupRepository().groupIdsContainingBuddy(
+    buddyId,
+  ))
+    BuddyGroup(
+      id: id,
+      diverId: '',
+      name: '',
+      createdAt: DateTime.utc(1970),
+      updatedAt: DateTime.utc(1970),
+    ),
+];
 
 /// Applies the sitting's changes to [buddyId]'s groups: the groups added
 /// since [loaded] gain the buddy, the groups removed lose it. A membership
