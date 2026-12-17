@@ -385,8 +385,10 @@ class _BuddyChip extends StatelessWidget {
     required this.color,
   });
 
-  /// WCAG 2.1 AA, as a tag chip's label: the icon is the chip's colour cue
-  /// and the agency colour it carries is often a dark brand navy.
+  /// Deliberately above the 3:1 that docs/developer/ui-conventions.md asks
+  /// of icons: it matches a tag chip's label, because this icon is the
+  /// chip's only colour cue and the agency colour behind it is often a dark
+  /// brand navy (issue #5809).
   static const double _minIconContrast = 4.5;
 
   @override

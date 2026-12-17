@@ -47,15 +47,22 @@ BuddyWithDiveCount _entry(CertificationAgency agency) => BuddyWithDiveCount(
 Future<void> _pump(
   WidgetTester tester,
   ThemeData theme,
-  CertificationAgency agency,
-) async {
+  CertificationAgency agency, {
+  bool isSelected = false,
+  bool isChecked = false,
+}) async {
   await tester.pumpWidget(
     testApp(
       overrides: await getBaseOverrides(),
       locale: const Locale('en'),
       child: Theme(
         data: theme,
-        child: BuddyListTile(entry: _entry(agency)),
+        child: BuddyListTile(
+          entry: _entry(agency),
+          isSelected: isSelected,
+          isChecked: isChecked,
+          isSelectionMode: isChecked,
+        ),
       ),
     ),
   );
@@ -95,6 +102,32 @@ void main() {
           _iconContrast(tester),
           greaterThanOrEqualTo(4.5),
           reason: '${agency.name} on $name',
+        );
+      }
+    });
+  }
+
+  // A selected or checked row tints its card with primaryContainer, so the
+  // icon is checked against that tint rather than the plain card.
+  for (final (label, selected, checked) in [
+    ('selected', true, false),
+    ('checked', false, true),
+  ]) {
+    testWidgets('submersion dark: the icon clears 4.5:1 on a $label row', (
+      tester,
+    ) async {
+      for (final agency in _agencies) {
+        await _pump(
+          tester,
+          submersionDark,
+          agency,
+          isSelected: selected,
+          isChecked: checked,
+        );
+        expect(
+          _iconContrast(tester),
+          greaterThanOrEqualTo(4.5),
+          reason: '${agency.name} on a $label row',
         );
       }
     });

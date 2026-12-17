@@ -23,7 +23,15 @@ const int _steps = 20;
 /// seed on a dark theme sits on a translucent tint of itself that comes out
 /// LIGHTER than the seed, and walking towards black then sinks into the fill
 /// at 1.1:1; a white seed on a light theme was white on white.
+///
+/// The result is guaranteed to clear [minContrast] only up to 4.5:1. Above
+/// that, a mid-grey fill can defeat both black and white, and the walk would
+/// end at an endpoint that still fails.
 Color legibleHueOn(Color seed, Color fill, {required double minContrast}) {
+  assert(
+    minContrast <= 4.5,
+    'legibleHueOn can only guarantee contrast up to 4.5:1',
+  );
   if (contrastRatio(seed, fill) >= minContrast) return seed;
 
   final hsl = HSLColor.fromColor(seed);
