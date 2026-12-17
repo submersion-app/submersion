@@ -7,6 +7,7 @@ import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_source_sheet.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
@@ -39,6 +40,9 @@ class ProfilePhotoResult {
 ///
 /// [sheetTitle] replaces the source sheet's "Profile Photo" heading.
 ///
+/// [cropMask] is the outline the crop dialog draws: the shape the caller
+/// shows the image in afterwards.
+///
 /// [pickImageOverride] is a test seam replacing the platform image picker,
 /// which has no Dart-side entry point a fake can be injected through. Mirrors
 /// [OcrScanPage.pickImageOverride]. [pickFileOverride] does the same for the
@@ -49,6 +53,7 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
   required bool allowContacts,
   Future<Uint8List?> Function(BuildContext context)? contactPhotoLoader,
   String? sheetTitle,
+  ProfilePhotoCropMask cropMask = ProfilePhotoCropMask.circle,
   @visibleForTesting
   Future<({Uint8List bytes, String name})?> Function(ImageSource source)?
   pickImageOverride,
@@ -154,6 +159,7 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
     context: context,
     sourceBytes: raw,
     declaredName: declaredName,
+    mask: cropMask,
   );
   if (encoded == null) return null;
   return ProfilePhotoResult(bytes: encoded);

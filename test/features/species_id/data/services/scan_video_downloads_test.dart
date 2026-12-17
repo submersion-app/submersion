@@ -206,12 +206,21 @@ void main() {
       );
       addTearDown(watching.cancel);
 
+      // Wait for each value as it is told, not for a fixed number of
+      // event-loop turns: the download makes its folder on disk before it
+      // reports anything, and file I/O can take longer than those turns on
+      // a loaded CI runner (issue #5802).
+      Future<void> progressIs(double expected) async {
+        if (downloads.progressOf('a1') == expected) return;
+        await downloads.changes
+            .firstWhere((_) => downloads.progressOf('a1') == expected)
+            .timeout(const Duration(seconds: 10));
+      }
+
       final read = reader((path) async => path);
-      await pumpEventQueue();
-      expect(downloads.progressOf('a1'), 0);
+      await progressIs(0);
       body.add(List.filled(50, 1));
-      await pumpEventQueue();
-      expect(downloads.progressOf('a1'), 0.25);
+      await progressIs(0.25);
       body.add(List.filled(150, 1));
       await body.close();
       await read;
