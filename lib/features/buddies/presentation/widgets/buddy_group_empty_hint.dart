@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Shown above a grouped Buddies list that has nothing to group by yet
@@ -38,7 +39,8 @@ class BuddyGroupEmptyHint extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => context.push(byTag ? '/tags' : '/buddies/groups'),
+            onPressed: () =>
+                context.push(byTag ? '/tags' : buddyGroupsLocation),
             child: Text(
               byTag ? l10n.tags_manage_title : l10n.buddies_groups_manage,
             ),

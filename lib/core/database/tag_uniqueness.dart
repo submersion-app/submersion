@@ -127,6 +127,13 @@ const String kCreateBuddyGroupMembersUniqueIndexSql =
     'CREATE UNIQUE INDEX IF NOT EXISTS $kBuddyGroupMembersUniqueIndexName '
     'ON buddy_group_members(group_id, buddy_id)';
 
+/// Index over `buddy_group_members.buddy_id` (v447, issue #5814): a buddy's
+/// groups, the merge and delete paths and the buddy delete's cascade look
+/// rows up by buddy, which the (group, buddy) index cannot serve.
+const String kCreateBuddyGroupMembersBuddyIndexSql =
+    'CREATE INDEX IF NOT EXISTS idx_buddy_group_members_buddy '
+    'ON buddy_group_members(buddy_id)';
+
 /// Keeps the oldest row of each (parent, tag) pair in [table], `id` breaking
 /// ties, so every device lands on the same survivor.
 String _collapseDuplicatePairsSql(String table, String parentColumn) =>

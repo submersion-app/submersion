@@ -14,6 +14,7 @@ import 'package:submersion/features/tags/presentation/tag_chip_colors.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/collapsible_group_header.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
+import 'package:submersion/shared/widgets/master_detail/keyboard_nav_stops.dart';
 
 /// The Buddies list grouped by buddy group or by tag (issue #5814), with a
 /// collapsible header per section like trips in the dive list.
@@ -23,7 +24,9 @@ import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.
 /// the highlight still speak in buddy ids, through [tileBuilder], [onMove]
 /// and [onActivate], so a buddy shown twice is one buddy. [tileBuilder] and
 /// [onActivate] also get the row's section key, so a shift-click range can
-/// follow the section the diver clicked in.
+/// follow the section the diver clicked in. Each header is a keyboard stop
+/// too, as in the Sites list: Enter folds or opens it, Right opens it, and
+/// Left folds the section the cursor is in.
 /// Room under the last row for the list's floating action button, as the
 /// flat buddy list leaves.
 const double _listEndPadding = 80;
@@ -74,6 +77,9 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
 
   static String _sectionOf(String rowKey) => rowKey.split('\u0000').first;
 
+  /// A header's keyboard stop: never a row key, which holds a NUL.
+  static String _headerKey(String section) => 'header:$section';
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -100,10 +106,18 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
       hideEmptyGroups: widget.filtered,
     );
     final showHint = _showsHint(groupBy, groupsValue, tagsValue);
-    final keys = [
-      for (final r in rows)
-        if (r is BuddyListEntry) r.rowKey,
-    ];
+    final navStops = KeyboardNavStops();
+    String? header;
+    for (final r in rows) {
+      switch (r) {
+        case BuddyListHeader(:final key):
+          header = _headerKey(key);
+          navStops.addHeader(header, key);
+        case BuddyListEntry(:final rowKey):
+          navStops.addRow(rowKey, header: header);
+      }
+    }
+    final keys = navStops.keys;
     final currentBuddyId = widget.currentBuddyId;
     final last = _lastRowKey;
     final String? current;
@@ -114,7 +128,13 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
         keys.contains(last)) {
       current = last;
     } else {
-      current = keys.where((k) => _buddyIdOf(k) == currentBuddyId).firstOrNull;
+      current = keys
+          .where(
+            (k) =>
+                navStops.groupOfHeader(k) == null &&
+                _buddyIdOf(k) == currentBuddyId,
+          )
+          .firstOrNull;
     }
 
     void toggle(String key) {
@@ -130,11 +150,29 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
         keys: keys,
         currentKey: current,
         onMove: (key) {
+          // A header holds the cursor but opens no buddy.
+          if (navStops.groupOfHeader(key) != null) return;
           _lastRowKey = key;
           widget.onMove(_buddyIdOf(key));
         },
-        onActivate: (key) =>
-            widget.onActivate(_buddyIdOf(key), _sectionOf(key)),
+        onActivate: (key) {
+          if (navStops.groupOfHeader(key) case final section?) {
+            toggle(section);
+          } else {
+            widget.onActivate(_buddyIdOf(key), _sectionOf(key));
+          }
+        },
+        onExpand: (key) {
+          final section = navStops.groupOfHeader(key);
+          if (section != null && folded.contains(section)) toggle(section);
+        },
+        onCollapse: (key) {
+          final header = navStops.headerFor(key);
+          if (header == null) return null;
+          final section = navStops.groupOfHeader(header)!;
+          if (!folded.contains(section)) toggle(section);
+          return header;
+        },
         child: ListView.builder(
           controller: widget.controller,
           padding: const EdgeInsets.only(bottom: _listEndPadding),
@@ -145,14 +183,17 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
             }
             final row = rows[index - (showHint ? 1 : 0)];
             return switch (row) {
-              final BuddyListHeader h => CollapsibleGroupHeader(
-                key: ValueKey('buddy-group-header-${h.key}'),
-                label: h.label,
-                countLabel: l10n.buddies_list_count(h.count),
-                isExpanded: !folded.contains(h.key),
-                isHeading: true,
-                onTap: () => toggle(h.key),
-                leading: _leading(context, h),
+              final BuddyListHeader h => KeyboardListItem(
+                navigationKey: _headerKey(h.key),
+                child: CollapsibleGroupHeader(
+                  key: ValueKey('buddy-group-header-${h.key}'),
+                  label: h.label,
+                  countLabel: l10n.buddies_list_count(h.count),
+                  isExpanded: !folded.contains(h.key),
+                  isHeading: true,
+                  onTap: () => toggle(h.key),
+                  leading: _leading(context, h),
+                ),
               ),
               final BuddyListEntry e => KeyboardListItem(
                 navigationKey: e.rowKey,

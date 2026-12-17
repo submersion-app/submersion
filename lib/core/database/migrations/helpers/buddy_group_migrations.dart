@@ -25,6 +25,7 @@ extension BuddyGroupMigrations on AppDatabase {
       await Migrator(this).createTable(buddyGroups);
       await Migrator(this).createTable(buddyGroupMembers);
       await customStatement(kCreateBuddyGroupMembersUniqueIndexSql);
+      await customStatement(kCreateBuddyGroupMembersBuddyIndexSql);
     }
     if (await has('tags')) {
       await _assertTagScopeColumns();

@@ -198,4 +198,28 @@ void main() {
     expect(await columns(second, 'buddy_group_members'), contains('buddy_id'));
     expect(await columns(second, 'buddy_tags'), contains('tag_id'));
   });
+
+  test("a buddy's memberships are found by index, fresh or healed", () async {
+    final dir = await Directory.systemTemp.createTemp('v447-index');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File(p.join(dir.path, 'db.sqlite'));
+    Future<String> plan(AppDatabase db) async => [
+      for (final r
+          in await db
+              .customSelect(
+                'EXPLAIN QUERY PLAN SELECT group_id FROM buddy_group_members '
+                "WHERE buddy_id = 'b1'",
+              )
+              .get())
+        r.read<String>('detail'),
+    ].join(' ');
+    final first = open(file);
+    // A SEARCH on buddy_id, not a SCAN through the (group, buddy) index.
+    expect(await plan(first), contains('SEARCH buddy_group_members'));
+    await first.customStatement('DROP TABLE buddy_group_members');
+    await first.close();
+    final second = open(file);
+    addTearDown(second.close);
+    expect(await plan(second), contains('SEARCH buddy_group_members'));
+  });
 }

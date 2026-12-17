@@ -107,7 +107,8 @@ void main() {
         find.byType(KeyboardListNavigator),
       );
       expect(navigator.keys.toSet(), hasLength(navigator.keys.length));
-      expect(navigator.keys, hasLength(4));
+      // Four rows and the three headers (Club, Staff, No group).
+      expect(navigator.keys, hasLength(7));
     },
   );
 
@@ -204,10 +205,66 @@ void main() {
     );
     await tester.pumpAndSettle();
     await clickWithMouse(tester, find.text('tile Ana').first);
-    for (var i = 0; i < 3; i++) {
+    // Bo, the Staff header, Ana, the No group header, Cy: headers are stops
+    // of their own and move no buddy.
+    for (var i = 0; i < 5; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
     }
     expect(moves, ['Bo', 'Ana', 'Cy']);
+  });
+
+  testWidgets('Left folds the section, Right and Enter open it again', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 1000);
+    addTearDown(tester.view.reset);
+    useDesktopFocusHighlighting();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          buddyGroupByProvider.overrideWithValue(BuddyGroupBy.group),
+          buddyGroupsProvider.overrideWith(
+            (ref) async => [group('g1', 'Club')],
+          ),
+          buddyGroupMembershipProvider.overrideWith(
+            (ref) async => {
+              'Ana': {'g1'},
+              'Bo': {'g1'},
+            },
+          ),
+          tagsByItemProvider(
+            TagScope.buddies,
+          ).overrideWith((ref) async => const <String, List<Tag>>{}),
+        ],
+        child: BuddyGroupedList(
+          sorted: sorted,
+          currentBuddyId: null,
+          onMove: (_) {},
+          onActivate: (_, _) {},
+          onRefresh: () async {},
+          tileBuilder: (context, e, _) =>
+              ListTile(title: Text('tile ${e.buddy.id}')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await clickWithMouse(tester, find.text('tile Bo'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('tile Ana'), findsNothing);
+    expect(find.text('tile Bo'), findsNothing);
+    // The cursor sits on the folded header: Right opens it.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.text('tile Bo'), findsOneWidget);
+    // Up from the first row reaches the header; Enter folds and opens it.
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('tile Bo'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('tile Bo'), findsOneWidget);
   });
 }
