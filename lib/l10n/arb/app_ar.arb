@@ -21070,5 +21070,6 @@
   "buddies_groups_newEllipsis": "مجموعة جديدة…",
   "buddies_groups_removeFrom": "إزالة من {name}",
   "buddies_detail_showBuddiesWith": "عرض الرفاق الموسومين {tag}",
-  "buddies_picker_allBuddies": "كل الرفاق"
+  "buddies_picker_allBuddies": "كل الرفاق",
+  "diveCenters_detail_people": "الأشخاص"
 }

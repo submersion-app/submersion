@@ -70508,4 +70508,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buddies_picker_allBuddies => 'すべてのバディ';
+
+  @override
+  String get diveCenters_detail_people => 'メンバー';
 }

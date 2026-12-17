@@ -73563,4 +73563,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get buddies_picker_allBuddies => 'Tutti i compagni';
+
+  @override
+  String get diveCenters_detail_people => 'Persone';
 }

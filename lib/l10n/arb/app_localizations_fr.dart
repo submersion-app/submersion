@@ -73699,4 +73699,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get buddies_picker_allBuddies => 'Tous les binômes';
+
+  @override
+  String get diveCenters_detail_people => 'Personnes';
 }

@@ -42252,5 +42252,7 @@
   "buddies_detail_showBuddiesWith": "Show buddies tagged {tag}",
   "@buddies_detail_showBuddiesWith": {"description": "Tooltip on a buddy's tag chip: show the buddies with this tag", "placeholders": {"tag": {"type": "String"}}},
   "buddies_picker_allBuddies": "All buddies",
-  "@buddies_picker_allBuddies": {"description": "Buddy picker: heading of everyone below the dive centre's groups"}
+  "@buddies_picker_allBuddies": {"description": "Buddy picker: heading of everyone below the dive centre's groups"},
+  "diveCenters_detail_people": "People",
+  "@diveCenters_detail_people": {"description": "Dive center page section: the buddies in the groups linked to this center"}
 }

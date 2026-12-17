@@ -21069,5 +21069,6 @@
   "buddies_groups_newEllipsis": "新しいグループ…",
   "buddies_groups_removeFrom": "{name}から外す",
   "buddies_detail_showBuddiesWith": "タグ「{tag}」のバディを表示",
-  "buddies_picker_allBuddies": "すべてのバディ"
+  "buddies_picker_allBuddies": "すべてのバディ",
+  "diveCenters_detail_people": "メンバー"
 }

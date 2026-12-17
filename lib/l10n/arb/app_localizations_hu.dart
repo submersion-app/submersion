@@ -73112,4 +73112,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get buddies_picker_allBuddies => 'Minden búvártárs';
+
+  @override
+  String get diveCenters_detail_people => 'Emberek';
 }

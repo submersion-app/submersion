@@ -21070,5 +21070,6 @@
   "buddies_groups_newEllipsis": "Nuovo gruppo…",
   "buddies_groups_removeFrom": "Rimuovi da {name}",
   "buddies_detail_showBuddiesWith": "Mostra i compagni con il tag {tag}",
-  "buddies_picker_allBuddies": "Tutti i compagni"
+  "buddies_picker_allBuddies": "Tutti i compagni",
+  "diveCenters_detail_people": "Persone"
 }

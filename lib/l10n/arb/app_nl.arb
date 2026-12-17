@@ -21070,5 +21070,6 @@
   "buddies_groups_newEllipsis": "Nieuwe groep…",
   "buddies_groups_removeFrom": "Uit {name} verwijderen",
   "buddies_detail_showBuddiesWith": "Buddies met tag {tag} tonen",
-  "buddies_picker_allBuddies": "Alle buddies"
+  "buddies_picker_allBuddies": "Alle buddies",
+  "diveCenters_detail_people": "Mensen"
 }

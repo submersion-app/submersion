@@ -114178,6 +114178,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All buddies'**
   String get buddies_picker_allBuddies;
+
+  /// Dive center page section: the buddies in the groups linked to this center
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get diveCenters_detail_people;
 }
 
 class _AppLocalizationsDelegate

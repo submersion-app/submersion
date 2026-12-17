@@ -21070,5 +21070,6 @@
   "buddies_groups_newEllipsis": "Új csoport…",
   "buddies_groups_removeFrom": "Eltávolítás innen: {name}",
   "buddies_detail_showBuddiesWith": "A(z) {tag} címkéjű búvártársak",
-  "buddies_picker_allBuddies": "Minden búvártárs"
+  "buddies_picker_allBuddies": "Minden búvártárs",
+  "diveCenters_detail_people": "Emberek"
 }

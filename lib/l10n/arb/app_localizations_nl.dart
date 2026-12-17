@@ -73124,4 +73124,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get buddies_picker_allBuddies => 'Alle buddies';
+
+  @override
+  String get diveCenters_detail_people => 'Mensen';
 }

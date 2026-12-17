@@ -68944,4 +68944,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get buddies_picker_allBuddies => '全部潜伴';
+
+  @override
+  String get diveCenters_detail_people => '人员';
 }

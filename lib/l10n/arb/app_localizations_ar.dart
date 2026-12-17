@@ -74745,4 +74745,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buddies_picker_allBuddies => 'كل الرفاق';
+
+  @override
+  String get diveCenters_detail_people => 'الأشخاص';
 }
