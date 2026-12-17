@@ -21,6 +21,10 @@ TextSpan? buddyNameSuffixSpan(BuildContext context, String? suffix) {
 /// the same name can be told apart (issue #5795). The suffix keeps the
 /// name's size but drops its weight and colour. Screen readers hear the
 /// whole label, `Test Buddy (Egypt)`.
+///
+/// One line by default, cut with an ellipsis. A null [maxLines] wraps
+/// freely: an ellipsis there would still hold the text to one line, as the
+/// engine reads an unlimited paragraph with an ellipsis as one line.
 class BuddyName extends StatelessWidget {
   const BuddyName({
     super.key,
@@ -28,9 +32,7 @@ class BuddyName extends StatelessWidget {
     this.suffix,
     this.style,
     this.maxLines = 1,
-    this.overflow = TextOverflow.ellipsis,
     this.textAlign,
-    this.trailing = const [],
   });
 
   /// The name and suffix of [buddy].
@@ -39,38 +41,30 @@ class BuddyName extends StatelessWidget {
     Key? key,
     TextStyle? style,
     int? maxLines = 1,
-    TextOverflow overflow = TextOverflow.ellipsis,
     TextAlign? textAlign,
-    List<InlineSpan> trailing = const [],
   }) => BuddyName(
     key: key,
     name: buddy.name,
     suffix: buddy.nameSuffix,
     style: style,
     maxLines: maxLines,
-    overflow: overflow,
     textAlign: textAlign,
-    trailing: trailing,
   );
 
   final String name;
   final String? suffix;
   final TextStyle? style;
   final int? maxLines;
-  final TextOverflow overflow;
   final TextAlign? textAlign;
-
-  /// Spans drawn after the suffix, such as a country flag.
-  final List<InlineSpan> trailing;
 
   @override
   Widget build(BuildContext context) {
     final suffixSpan = buddyNameSuffixSpan(context, suffix);
     return Text.rich(
-      TextSpan(text: name, children: [?suffixSpan, ...trailing]),
+      TextSpan(text: name, children: [?suffixSpan]),
       style: style,
       maxLines: maxLines,
-      overflow: overflow,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
       textAlign: textAlign,
       semanticsLabel: buddyLabel(name, suffix),
     );

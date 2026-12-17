@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
@@ -68,6 +69,40 @@ void main() {
     await pump(tester, BuddyName(name: 'A' * 40, suffix: 'B' * 60), width: 160);
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with no line limit a long name wraps, its suffix kept', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const BuddyName(
+        name: 'Maximiliana Konstantinopoulou-Hohenberg',
+        suffix: 'Egypt liveaboard',
+        maxLines: null,
+      ),
+      width: 160,
+    );
+
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.byType(RichText).first,
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(tester.getSize(find.byType(BuddyName)).height, greaterThan(40));
+  });
+
+  testWidgets('one line by default, ellipsized', (tester) async {
+    await pump(
+      tester,
+      const BuddyName(
+        name: 'Maximiliana Konstantinopoulou-Hohenberg',
+        suffix: 'Egypt liveaboard',
+      ),
+      width: 160,
+    );
+
+    expect(rich(tester).maxLines, 1);
+    expect(rich(tester).overflow, TextOverflow.ellipsis);
   });
 
   testWidgets('its semantics label is the full label', (tester) async {

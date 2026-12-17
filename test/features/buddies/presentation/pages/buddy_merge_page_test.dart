@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
@@ -271,6 +272,32 @@ void main() {
       () => BuddyRepository().getBuddyById(buddies.first.id),
     );
     expect(survivor!.nameSuffix, 'Egypt');
+  });
+
+  testWidgets('a profile a namesake holds is refused, naming it with its '
+      'suffix (#5795)', (tester) async {
+    final buddies = await tester.runAsync(() async {
+      final profile = await diver('Ann');
+      final holder = await buddy('Ann', nameSuffix: 'Dahab');
+      final linked = await buddy('Anna', linkedDiverId: profile.id);
+      // Another device links the profile to the Dahab Ann meanwhile.
+      await DatabaseService.instance.database.customStatement(
+        'UPDATE buddies SET linked_diver_id = ? WHERE id = ?',
+        [profile.id, holder.id],
+      );
+      return [linked, await buddy('Ann', nameSuffix: 'Egypt')];
+    });
+    await pumpMerge(tester, buddies!);
+    final refused = l.buddies_linkedProfile_refusedTaken('Ann (Dahab)');
+
+    // The link is checked before the merge is confirmed.
+    await drive(
+      tester,
+      () => tester.tap(find.text(l.common_action_save)),
+      () => find.text(refused).evaluate().isNotEmpty,
+    );
+    expect(find.text(refused), findsOneWidget);
+    expect(confirmMerge(), findsNothing);
   });
 
   testWidgets('different linked profiles are refused', (tester) async {

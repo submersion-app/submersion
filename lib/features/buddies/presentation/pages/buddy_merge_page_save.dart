@@ -124,7 +124,7 @@ extension _BuddyMergeSave on _BuddyMergeFormState {
                 BuddyLinkRefusal.self => l10n.buddies_linkedProfile_refusedSelf,
                 BuddyLinkRefusal.taken =>
                   l10n.buddies_linkedProfile_refusedTaken(
-                    refusal.existingBuddy?.name ?? '',
+                    refusal.existingBuddy?.labelWithSuffix ?? '',
                   ),
               }),
               persist: false,

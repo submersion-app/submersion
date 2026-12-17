@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_name_order.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/people_filter/media_people_selection.dart';
@@ -75,7 +76,8 @@ class _MediaPeopleFilterPickerState
     final l10n = context.l10n;
     final picked = widget.initial.buddyIds;
 
-    int byName(Buddy a, Buddy b) => compareTextForSort(a.name, b.name);
+    // Namesakes by their suffix (issue #5795).
+    int byName(Buddy a, Buddy b) => compareBuddyNames(a, b, compareTextForSort);
     final known = {for (final b in all ?? const <Buddy>[]) b.id};
     final first = [
       for (final b in all ?? const <Buddy>[])

@@ -253,7 +253,11 @@ class _BuddyChip extends StatelessWidget {
       label: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        children: [BuddyName.of(buddyWithRole.buddy), _RoleLine(roleLabel)],
+        children: [
+          // Wraps, so a long name keeps its suffix (issue #5795).
+          BuddyName.of(buddyWithRole.buddy, maxLines: null),
+          _RoleLine(roleLabel),
+        ],
       ),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       onDeleted: onRemove,

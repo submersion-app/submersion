@@ -35,7 +35,8 @@ mixin _BuddyDetailPageEditing
 
   @override
   String editingTitle(Buddy record) =>
-      context.l10n.recordEdit_editingTitle(record.name);
+      // With the suffix, so the diver sees which namesake (issue #5795).
+      context.l10n.recordEdit_editingTitle(record.labelWithSuffix);
 
   @override
   void onSittingStart(EditSession<Buddy> session, ProviderContainer container) {
