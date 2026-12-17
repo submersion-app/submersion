@@ -471,8 +471,9 @@ int libdc_download_session_reported_device(
 // if they were UTC: seconds since 1970-01-01T00:00:00 of those fields, the
 // convention the app's DownloadedDive.startTime uses.
 //
-// Asks the next libdc_download_run on this session to stop once dives reach
-// cutoff_seconds (see libdc_cutoff_ends_download). Only a backend that
+// Asks every libdc_download_run on this session (a multi-port probe runs
+// several) to stop once dives reach cutoff_seconds (see
+// libdc_cutoff_ends_download). Only a backend that
 // delivers newest-first stops, since every dive after that point is older
 // still; an oldest-first backend (see libdc_family_delivers_oldest_first)
 // ignores the cutoff. A session with none set downloads everything the

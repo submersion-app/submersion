@@ -120,9 +120,9 @@ class DiveComputerService implements DiveComputerFlutterApi {
   ///
   /// [cutoff] ends a newest-first download once its dives reach it (two in
   /// a row on or before it), so the older logbook is never transferred
-  /// (issue #5820). Its
-  /// wall-clock fields count, whatever its `isUtc` flag, the way a downloaded
-  /// dive's start time is built from the computer's own clock fields.
+  /// (issue #5820). Its wall-clock fields count, whatever its `isUtc` flag,
+  /// the way a downloaded dive's start time is built from the computer's own
+  /// clock fields.
   Future<void> startDownload(
     DiscoveredDevice device, {
     String? fingerprint,
