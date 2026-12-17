@@ -69,6 +69,46 @@ String? tankSourceName({
   return shared ? source.sourceFileName ?? name : name;
 }
 
+/// The names of every computer that recorded a cylinder: the computer it is
+/// stored under ([computerId]) and the computers that share it
+/// ([sharedComputerIds], issue #5804). Named in the order of [sources] with
+/// the primary first, so the primary computer leads and the order the
+/// computers were imported in, which decides which of them the cylinder is
+/// stored under, changes nothing shown.
+///
+/// Empty on a dive with fewer than two sources, where there is nothing to
+/// tell apart, and for a cylinder stored under no computer, which is the
+/// whole dive's. A computer not present in [sources] is left unnamed, and
+/// two computers that read the same are named by serial, else by file, as
+/// [tankSourceName] names two such sources by file.
+List<String> tankRecorderNames({
+  required String? computerId,
+  required List<String>? sharedComputerIds,
+  required List<DiveDataSource> sources,
+  required SourceNameLabels labels,
+}) {
+  if (sources.length < 2 || computerId == null) return const [];
+  final recorders = {computerId, ...?sharedComputerIds};
+  final named = <String>{};
+  final names = <String>[];
+  for (final source in [
+    ...sources.where((s) => s.isPrimary),
+    ...sources.where((s) => !s.isPrimary),
+  ]) {
+    final computer = source.computerId;
+    if (computer == null || !recorders.contains(computer)) continue;
+    if (!named.add(computer)) continue;
+    final name = resolveSourceName(source, labels);
+    final shared = sources.any(
+      (s) => s.computerId != computer && resolveSourceName(s, labels) == name,
+    );
+    names.add(
+      shared ? source.computerSerial ?? source.sourceFileName ?? name : name,
+    );
+  }
+  return names;
+}
+
 String _typeLabel(DiveDataSource source, SourceNameLabels labels) {
   if (source.computerId != null) return labels.unknownComputer;
   if (source.sourceFileName != null || source.sourceFileFormat != null) {
