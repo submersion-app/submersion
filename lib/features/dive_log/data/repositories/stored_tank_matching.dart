@@ -1,6 +1,7 @@
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// Which stored tank row takes each parsed tank index of a computer's
 /// reading, for a re-parse or a replace-source re-import of that computer.
@@ -82,6 +83,7 @@ typedef SharedTankCandidate = ({
   double o2Percent,
   double hePercent,
   String? role,
+  String? transmitterSerial,
 });
 
 /// The same-gas tolerance a combine merges cylinders by
@@ -100,10 +102,12 @@ const double _sharedGasTolerancePct = 0.5;
 ///
 /// Only a recorded share pairs: a cylinder of the same mix that does not
 /// list [computerId] is a separate one, as two bailouts of one gas are.
-/// A row pairs on the same mix, its own role first, then any role of the
-/// same breathing-gas kind (a diver may have changed the role since). Each
-/// row takes at most one cylinder, claimed in [parsed] order, and rows in
-/// [taken] take none.
+/// The transmitter decides first, as it did for the combine: a row on the
+/// reading's transmitter pairs whatever mix each computer was set to, and a
+/// row on another transmitter never pairs. Otherwise a row pairs on the
+/// same mix, its own role first, then any role of the same breathing-gas
+/// kind (a diver may have changed the role since). Each row takes at most
+/// one cylinder, claimed in [parsed] order, and rows in [taken] take none.
 Map<int, DiveTank> matchSharedTanks(
   List<DiveTank> stored,
   List<SharedTankCandidate> parsed, {
@@ -123,6 +127,15 @@ Map<int, DiveTank> matchSharedTanks(
   ];
   if (shared.isEmpty) return const {};
 
+  // Whether the row and the reading name one transmitter, or null when
+  // either names none.
+  bool? sameTransmitter(DiveTank row, SharedTankCandidate tank) {
+    final a = normalizeTransmitterSerial(row.transmitterSerial);
+    final b = normalizeTransmitterSerial(tank.transmitterSerial);
+    if (a == null || b == null) return null;
+    return a == b;
+  }
+
   bool sameMix(DiveTank row, SharedTankCandidate tank) =>
       (row.o2Percent - tank.o2Percent).abs() <= _sharedGasTolerancePct &&
       (row.hePercent - tank.hePercent).abs() <= _sharedGasTolerancePct;
@@ -135,7 +148,7 @@ Map<int, DiveTank> matchSharedTanks(
       if (matched.containsKey(tank.index)) continue;
       for (final row in shared) {
         if (claimed.contains(row.id)) continue;
-        if (!sameMix(row, tank) || !fits(row, tank)) continue;
+        if (!fits(row, tank)) continue;
         matched[tank.index] = row;
         claimed.add(row.id);
         break;
@@ -143,11 +156,20 @@ Map<int, DiveTank> matchSharedTanks(
     }
   }
 
-  pass((row, tank) => TankRole.fromName(row.tankRole) == roleOf(tank));
+  // By mix, where no transmitter tells the cylinders apart.
+  bool byMix(DiveTank row, SharedTankCandidate tank) =>
+      sameTransmitter(row, tank) == null && sameMix(row, tank);
+
+  pass((row, tank) => sameTransmitter(row, tank) ?? false);
   pass(
     (row, tank) =>
+        byMix(row, tank) && TankRole.fromName(row.tankRole) == roleOf(tank),
+  );
+  pass(
+    (row, tank) =>
+        byMix(row, tank) &&
         TankRole.fromName(row.tankRole).isBreathingGas ==
-        roleOf(tank).isBreathingGas,
+            roleOf(tank).isBreathingGas,
   );
   return matched;
 }

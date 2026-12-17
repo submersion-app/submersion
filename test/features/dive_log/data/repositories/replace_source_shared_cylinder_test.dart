@@ -273,4 +273,66 @@ void main() {
     )..where((t) => t.computerId.equals(petrel))).get();
     expect(series.map((s) => s.tankId), [rows.single.id]);
   });
+
+  test('a shared cylinder on another transmitter does not pair', () async {
+    final diveId = await combinedDive(
+      const [
+        TankData(
+          index: 0,
+          o2Percent: 50,
+          role: 'bailout',
+          transmitterSerial: '111111',
+        ),
+      ],
+      sharedOn: {0},
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(
+        index: 0,
+        o2Percent: 50,
+        role: 'bailout',
+        transmitterSerial: '222222',
+      ),
+    ]);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2));
+    expect(rows.where((t) => t.computerId == petrel), hasLength(1));
+  });
+
+  test('the shared cylinder on the same transmitter pairs whatever mix '
+      'the computer was set to', () async {
+    final diveId = await combinedDive(
+      const [
+        TankData(
+          index: 0,
+          o2Percent: 32,
+          role: 'bailout',
+          transmitterSerial: '111111',
+        ),
+        TankData(index: 1, o2Percent: 31, role: 'bailout'),
+      ],
+      sharedOn: {0, 1},
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(
+        index: 0,
+        o2Percent: 31,
+        role: 'bailout',
+        transmitterSerial: '111111',
+      ),
+    ]);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2));
+    expect(rows.where((t) => t.computerId == petrel), isEmpty);
+    final series = await (db.select(
+      db.tankPressureSeries,
+    )..where((t) => t.computerId.equals(petrel))).get();
+    expect(series.map((s) => s.tankId), [
+      rows.singleWhere((t) => t.transmitterSerial != null).id,
+    ]);
+  });
 }

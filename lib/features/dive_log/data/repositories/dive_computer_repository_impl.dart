@@ -2349,6 +2349,7 @@ class DiveComputerRepository {
                     o2Percent: tank.o2Percent,
                     hePercent: tank.hePercent,
                     role: tank.role,
+                    transmitterSerial: tank.transmitterSerial,
                   ),
             ],
             computerId: computerId,
