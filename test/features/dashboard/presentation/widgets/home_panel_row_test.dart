@@ -160,6 +160,39 @@ void main() {
     });
   });
 
+  testWidgets('a rebuild with new settings lays the row out again', (
+    tester,
+  ) async {
+    final children = [
+      _Sized('a', ValueNotifier(300)),
+      _Sized('b', ValueNotifier(300)),
+    ];
+    await _pump(tester, children);
+    final row = tester.renderObject(find.byType(HomePanelRow));
+    expect(_height(tester, 'a'), 180);
+
+    await _pump(
+      tester,
+      children,
+      flexes: const [1, 2],
+      gap: 0,
+      maxHeight: 50,
+      direction: TextDirection.rtl,
+    );
+    expect(
+      tester.renderObject(find.byType(HomePanelRow)),
+      same(row),
+      reason: 'the render object is updated, not replaced',
+    );
+    expect(tester.getSize(find.byType(HomePanelRow)).height, 50);
+    expect(_height(tester, 'a'), 50);
+    final a = tester.getRect(
+      find.ancestor(of: find.text('a'), matching: find.byType(ColoredBox)),
+    );
+    expect(a.width, 404, reason: 'a third of the width with no gap');
+    expect(a.left, 808, reason: 'the first panel sits on the right');
+  });
+
   testWidgets('a tap reaches the panel it lands on', (tester) async {
     var tapped = '';
     await _pump(tester, [
