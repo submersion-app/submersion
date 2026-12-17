@@ -49,7 +49,7 @@ DecoStatus sixteenCompartmentStatus() => DecoStatus(
 Widget buildCard({
   DecoStatus status = testStatus,
   List<DecoStatus>? decoStatuses,
-  bool expandVisualization = false,
+  bool fillHeight = false,
   VoidCallback? onOpen3dView,
   bool scrollable = false,
   ThemeData? theme,
@@ -61,7 +61,7 @@ Widget buildCard({
     status: status,
     decoStatuses: decoStatuses,
     profileTimestamps: profileTimestamps,
-    expandVisualization: expandVisualization,
+    fillHeight: fillHeight,
     onOpen3dView: onOpen3dView,
     subtitle: subtitle,
   );
