@@ -382,4 +382,52 @@ void main() {
       ),
     );
   });
+
+  // The Cylinders card gives every row the widest figure's width (issue
+  // #5805), so the width it measures must be the width the figure draws.
+  group('widthFor', () {
+    Future<double> measured(WidgetTester tester, TankFigure figure) async {
+      final context = tester.element(find.byType(TankFigure));
+      return TankFigure.widthFor(
+        context,
+        volumeLiters: figure.volumeLiters,
+        startLabel: figure.startLabel,
+        endLabel: figure.endLabel,
+        usedLabel: figure.usedLabel,
+        nowLabelReserve: figure.nowLabelReserve,
+      );
+    }
+
+    for (final (name, figure, scale) in [
+      ('a large tank with a used label', _figure(), 1.0),
+      ('a small tank without one', _figure(volume: 3, usedLabel: null), 1.0),
+      ('a tank of unknown size', _figure(volume: null), 1.0),
+      (
+        'a cursor reserve wider than every label',
+        _figure(volume: 3, nowLabelReserve: 'Now 200 bar (estimated)'),
+        1.0,
+      ),
+      ('a large text size', _figure(volume: 7), 1.6),
+    ]) {
+      testWidgets('is the drawn width for $name', (tester) async {
+        await tester.pumpWidget(_host(figure, textScale: scale));
+
+        expect(
+          await measured(tester, figure),
+          tester.getSize(find.byType(TankFigure)).width,
+        );
+      });
+    }
+
+    testWidgets('grows with a wider label', (tester) async {
+      await tester.pumpWidget(_host(_figure(usedLabel: 'Used 0 bar')));
+      final short = await measured(tester, _figure(usedLabel: 'Used 0 bar'));
+      final long = await measured(
+        tester,
+        _figure(usedLabel: 'Verbraucht 140 bar'),
+      );
+
+      expect(long, greaterThan(short));
+    });
+  });
 }
