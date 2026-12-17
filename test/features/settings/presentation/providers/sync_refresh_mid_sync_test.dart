@@ -305,6 +305,27 @@ void main() {
     expect(state.message, 'Adopt failed');
   });
 
+  test('a rebuild asked for during a sync is refused', () async {
+    // A rebuild beside a running sync would relabel it idle and run two
+    // cloud operations at once. The held service has no rebuild, so reaching
+    // it would throw.
+    final service = _HeldSyncService();
+    final container = await makeContainer(service);
+    final notifier = container.read(syncStateProvider.notifier);
+
+    final sync = notifier.performSync();
+    await service.started.future;
+
+    await notifier.rebuildBackendFromThisDevice();
+
+    final state = container.read(syncStateProvider);
+    expect(state.status, SyncStatus.syncing);
+    expect(state.message, 'Importing library');
+
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    await sync;
+  });
+
   test('a refresh during a sync still updates the counts', () async {
     final service = _HeldSyncService();
     final container = await makeContainer(service);

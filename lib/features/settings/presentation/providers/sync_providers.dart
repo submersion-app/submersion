@@ -2159,6 +2159,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
     /// leave a completed file count on screen for minutes (issue #1032).
     void Function()? onPublishStarted,
   }) async {
+    // Never beside a running sync: the two would overlap on the backend, and
+    // the idle written below would relabel the sync, so Home read "Synced"
+    // over it (issue #5812). The Troubleshoot page disables Rebuild meanwhile,
+    // on this same condition: a refusal it could not see would read as done.
+    if (state.status == SyncStatus.syncing) return;
     final result = await _syncService.rebuildBackendFromThisDevice(
       onProgress: onProgress,
     );

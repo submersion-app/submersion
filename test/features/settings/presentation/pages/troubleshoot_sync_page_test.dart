@@ -51,6 +51,9 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   /// care about partial failure override it (issue #1032).
   SyncCleanupOutcome cleanupOutcome = const SyncCleanupOutcome();
 
+  /// Moves the page's sync state, as a sync starting or ending would.
+  void setStatus(SyncStatus status) => state = SyncState(status: status);
+
   @override
   Future<void> repairSync() async {
     repairSyncCalls++;
@@ -367,6 +370,59 @@ void main() {
 
     expect(fake.rebuildCalls, 1);
     expect(find.text('Rebuilt backend from this device'), findsOneWidget);
+  });
+
+  // A sync that starts while Troubleshoot is open (resume, a debounced
+  // change) must not run beside a rebuild: the rebuild relabels the status
+  // idle, so Home read "Synced" over the running sync (issue #5812).
+  testWidgets('Rebuild is disabled while a sync runs; Repair is not', (
+    tester,
+  ) async {
+    final fake = await _pump(tester);
+    fake.setStatus(SyncStatus.syncing);
+    await tester.pumpAndSettle();
+
+    final rebuild = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+    );
+    expect(rebuild.enabled, isFalse);
+    await tester.tap(find.text('Rebuild backend from this device'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rebuild backend from this device?'), findsNothing);
+
+    // Repair stays the way out of a sync wedged on syncing.
+    await tester.tap(find.text('Repair Sync'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Repair'), findsOneWidget);
+  });
+
+  testWidgets('Rebuild re-enables once the sync ends', (tester) async {
+    final fake = await _pump(tester);
+    fake.setStatus(SyncStatus.syncing);
+    await tester.pumpAndSettle();
+    fake.setStatus(SyncStatus.idle);
+    await tester.pumpAndSettle();
+
+    final rebuild = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+    );
+    expect(rebuild.enabled, isTrue);
+  });
+
+  testWidgets('a sync that starts during the Rebuild confirm stops it', (
+    tester,
+  ) async {
+    final fake = await _pump(tester);
+
+    await tester.tap(find.text('Rebuild backend from this device'));
+    await tester.pumpAndSettle();
+    fake.setStatus(SyncStatus.syncing);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Rebuild'));
+    await tester.pumpAndSettle();
+
+    expect(fake.rebuildCalls, 0);
+    expect(find.text('Rebuilt backend from this device'), findsNothing);
   });
 
   testWidgets('Rebuild failure shows the error, not a success snackbar', (

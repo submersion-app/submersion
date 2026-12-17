@@ -18,6 +18,11 @@ class TroubleshootSyncPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // A sync can start while this page is open (resume, a debounced change).
+    // Rebuild would run beside it and relabel it idle (issue #5812), so it
+    // waits; Repair stays available, as the way out of a sync wedged on
+    // syncing.
+    final isSyncing = ref.watch(isSyncingProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_troubleshootSync_appBar_title)),
       body: ListView(
@@ -33,7 +38,8 @@ class TroubleshootSyncPage extends ConsumerWidget {
             leading: const Icon(Icons.cloud_upload_outlined),
             title: Text(l10n.settings_troubleshootSync_rebuild_title),
             subtitle: Text(l10n.settings_troubleshootSync_rebuild_subtitle),
-            onTap: () => _confirmRebuild(context, ref),
+            enabled: !isSyncing,
+            onTap: isSyncing ? null : () => _confirmRebuild(context, ref),
           ),
           const Divider(),
           ListTile(
@@ -157,6 +163,9 @@ class TroubleshootSyncPage extends ConsumerWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
+    // A sync that started while the dialog was open: the tile has greyed out
+    // behind it, which says why nothing runs.
+    if (ref.read(isSyncingProvider)) return;
     await runWithSyncMaintenanceProgress(
       context: context,
       title: l10n.settings_troubleshootSync_rebuild_progressTitle,
