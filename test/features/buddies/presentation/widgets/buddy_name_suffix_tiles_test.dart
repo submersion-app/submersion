@@ -27,7 +27,9 @@ void main() {
     ],
   );
 
-  Future<List<dynamic>> overrides() async => [
+  Future<List<dynamic>> overrides({
+    EntityCardViewConfig<BuddyField> config = config,
+  }) async => [
     ...await getBaseOverrides(),
     for (final provider in [
       buddyDetailedCardConfigProvider,
@@ -53,10 +55,14 @@ void main() {
   String plainOf(WidgetTester tester, Finder finder) =>
       tester.widget<RichText>(finder).text.toPlainText();
 
-  Future<void> pump(WidgetTester tester, Widget child) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    EntityCardViewConfig<BuddyField> cardConfig = config,
+  }) async {
     await tester.pumpWidget(
       testApp(
-        overrides: await overrides(),
+        overrides: await overrides(config: cardConfig),
         locale: const Locale('en'),
         child: child,
       ),
@@ -94,6 +100,33 @@ void main() {
       ),
       'Test Buddy (Egypt)',
     );
+  });
+
+  testWidgets('a compact row titled by another field shows that field', (
+    tester,
+  ) async {
+    const emailTitle = EntityCardViewConfig<BuddyField>(
+      slots: [
+        EntityCardSlotConfig(slotId: 'title', field: BuddyField.email),
+        EntityCardSlotConfig(slotId: 'subtitle', field: BuddyField.buddyName),
+        EntityCardSlotConfig(slotId: 'stat1', field: BuddyField.diveCount),
+        EntityCardSlotConfig(slotId: 'stat2', field: BuddyField.lastDive),
+      ],
+    );
+    final withEmail = BuddyWithDiveCount(
+      buddy: buddy.copyWith(email: 'test@example.com'),
+      diveCount: 3,
+    );
+    await pump(
+      tester,
+      CompactBuddyListTile(entry: withEmail, onTap: () {}),
+      cardConfig: emailTitle,
+    );
+
+    expect(find.text('test@example.com'), findsOneWidget);
+    expect(find.byType(BuddyName), findsNothing);
+    // The name slot elsewhere on the row still reads with its suffix.
+    expect(find.text('Test Buddy (Egypt)'), findsOneWidget);
   });
 
   testWidgets('the dense row shows the suffix', (tester) async {
