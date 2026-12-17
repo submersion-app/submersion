@@ -32,9 +32,6 @@ void main() {
         'matches a "sac [l/min]" CSV header',
     'lib/features/universal_import/data/services/format_detector.dart':
         'matches a "sac [l/min]" CSV header',
-    // An ArgumentError message for developers, never shown to a diver.
-    'lib/features/planner/domain/services/recreational_ndl_solver.dart':
-        'developer error message',
     // The SCR injection rate and VO2 fields hard-code litres whatever the
     // diver's volume unit; issue #1935 moves them onto `rmvSymbol`. Remove
     // this entry when that lands.
