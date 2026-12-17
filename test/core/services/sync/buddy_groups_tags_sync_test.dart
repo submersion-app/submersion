@@ -130,14 +130,18 @@ void main() {
     await serializer.upsertRecord('buddyGroupMembers', memberJson('m5', 'b1'));
     await serializer.upsertRecord('buddyGroupMembers', memberJson('m2', 'b1'));
     var rows = await db
-        .customSelect("SELECT id FROM buddy_group_members WHERE buddy_id = 'b1'")
+        .customSelect(
+          "SELECT id FROM buddy_group_members WHERE buddy_id = 'b1'",
+        )
         .get();
     expect(rows.map((r) => r.read<String>('id')), ['m2']);
     await serializer.upsertRecords('buddyGroupMembers', [
       memberJson('m1', 'b1'),
     ]);
     rows = await db
-        .customSelect("SELECT id FROM buddy_group_members WHERE buddy_id = 'b1'")
+        .customSelect(
+          "SELECT id FROM buddy_group_members WHERE buddy_id = 'b1'",
+        )
         .get();
     expect(rows.map((r) => r.read<String>('id')), ['m1']);
   });
