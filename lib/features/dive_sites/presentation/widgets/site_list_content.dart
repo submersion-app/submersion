@@ -17,6 +17,7 @@ import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_error_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/selection/selectable_list_scope.dart';
@@ -26,6 +27,8 @@ import 'package:submersion/shared/selection/selection_state.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -621,6 +624,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     if (confirmed == true && mounted) {
       final scaffoldMessenger = ScaffoldMessenger.of(context);
       final l10n = context.l10n;
+      final haptics = AppHaptics.of(context);
       final notifier = ref.read(siteListNotifierProvider.notifier);
       _exitSelectionMode();
 
@@ -646,6 +650,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
       ];
       // Only a failed hide to report: nothing for Undo to take back.
       if (hidden == null && (deleted?.sites.isEmpty ?? true)) {
+        haptics.warning();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(content: Text(l10n.common_error_tryAgain)),
@@ -707,6 +712,9 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
       // Nothing done (every action refused): no empty snackbar. A failure
       // says so even once the list has closed.
       if ((mounted || hidden == null) && summary.isNotEmpty) {
+        // Done, with an Undo: confirmed under the finger, or a warning when
+        // part of it failed (issue #5715).
+        hidden == null ? haptics.warning() : haptics.confirm();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(
@@ -1603,9 +1611,9 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     }
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.invalidate(sortedSitesWithCountsProvider);
-      },
+      }),
       child: KeyboardListNavigator(
         keys: navStops.keys,
         currentKey: widget.selectedId ?? ref.watch(highlightedSiteIdProvider),
@@ -1753,7 +1761,18 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
         onTap: () => _handleRowTap(site.id, orderedSites),
       ),
     };
-    return KeyboardListItem(navigationKey: site.id, child: tile);
+    return KeyboardListItem(
+      navigationKey: site.id,
+      child: HoldToEdit(
+        onEdit:
+            _isSelectionMode ||
+                // The pane, not the map, holds a sitting for it.
+                (!widget.isMapMode && site.id == widget.selectedId)
+            ? null
+            : () => openForEdit(context, ref, '/sites/${site.id}'),
+        child: tile,
+      ),
+    );
   }
 
   Widget _buildEmptyState(BuildContext context, bool hasActiveFilters) {

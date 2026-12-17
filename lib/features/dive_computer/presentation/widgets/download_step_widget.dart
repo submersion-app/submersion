@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/pin_code_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -182,6 +183,13 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
           previous?.phase != DownloadPhase.pinRequired) {
         final notifier = ref.read(downloadNotifierProvider.notifier);
         handlePinCodeRequest(context, notifier.submitPinCode);
+      }
+      if (_hasStarted) {
+        downloadPhaseHaptics(
+          AppHaptics.of(context),
+          previous?.phase,
+          next.phase,
+        );
       }
     });
 
@@ -751,5 +759,32 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
       );
     }
     return state.errorMessage ?? l10n.diveComputer_downloadStep_errorOccurred;
+  }
+}
+
+/// The haptic for a download moving from [previous] to [next] (issue #5715):
+/// a tick when dives start to arrive, the success taps when it completes, a
+/// warning when it fails. Staying in a phase gives nothing.
+@visibleForTesting
+void downloadPhaseHaptics(
+  AppHaptics haptics,
+  DownloadPhase? previous,
+  DownloadPhase next,
+) {
+  if (previous == next) return;
+  switch (next) {
+    case DownloadPhase.downloading:
+      haptics.selection();
+    case DownloadPhase.complete:
+      haptics.success();
+    case DownloadPhase.error:
+      haptics.warning();
+    case DownloadPhase.initializing ||
+        DownloadPhase.connecting ||
+        DownloadPhase.pinRequired ||
+        DownloadPhase.enumerating ||
+        DownloadPhase.processing ||
+        DownloadPhase.cancelled:
+      break;
   }
 }

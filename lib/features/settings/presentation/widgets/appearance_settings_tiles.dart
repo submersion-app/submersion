@@ -11,8 +11,10 @@ import 'package:submersion/features/maps/presentation/widgets/map_style_labels.d
 import 'package:submersion/features/settings/presentation/pages/language_settings_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/display_zoom_settings_tile.dart';
+import 'package:submersion/features/settings/presentation/widgets/haptic_feedback_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/nav_customization_tile.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
 
@@ -193,6 +195,7 @@ class AppearanceGeneralTiles extends ConsumerWidget {
           subtitle: Text(l10n.settings_appearance_trendGaps_subtitle),
         ),
         const NavCustomizationTile(),
+        if (AppHaptics.platformSupported) const HapticFeedbackTile(),
       ], separator),
     );
   }

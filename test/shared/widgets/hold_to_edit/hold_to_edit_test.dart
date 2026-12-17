@@ -1,0 +1,244 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+
+import '../../../support/haptics_recorder.dart';
+
+void main() {
+  late int edits;
+  late int taps;
+  setUp(() {
+    edits = 0;
+    taps = 0;
+  });
+
+  Widget host({bool canEdit = true}) => withHaptics(
+    MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: ListView(
+          children: [
+            HoldToEdit(
+              onEdit: canEdit ? () => edits++ : null,
+              child: ListTile(title: const Text('Row'), onTap: () => taps++),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Finder row() => find.text('Row');
+
+  testWidgets('a full hold opens the editor once, with a charging ramp', (
+    tester,
+  ) async {
+    final recorded = recordHaptics();
+    await tester.pumpWidget(host());
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.byKey(HoldToEdit.ringKey), findsOneWidget);
+
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    expect(edits, 1);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(edits, 1, reason: 'releasing after it opened adds nothing');
+    expect(taps, 0, reason: 'a hold is not a tap');
+    expect(recorded.first, Haptic.selection);
+    expect(recorded.last, Haptic.vibrate);
+  });
+
+  testWidgets('letting go early cancels: no editor, no tap', (tester) async {
+    final recorded = recordHaptics();
+    await tester.pumpWidget(host());
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(HoldToEdit.fillTime ~/ 2);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(edits, 0);
+    expect(taps, 0);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    expect(recorded, isNot(contains(Haptic.vibrate)));
+  });
+
+  testWidgets('a quick tap still taps', (tester) async {
+    await tester.pumpWidget(host());
+
+    await tester.tap(row());
+    await tester.pumpAndSettle();
+
+    expect(taps, 1);
+    expect(edits, 0);
+  });
+
+  testWidgets('moving the finger away cancels the hold', (tester) async {
+    await tester.pumpWidget(host());
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 100));
+    await finger.moveBy(const Offset(40, 0));
+    await tester.pump(HoldToEdit.fillTime);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(edits, 0);
+  });
+
+  testWidgets('a second hold after a cancel charges again', (tester) async {
+    await tester.pumpWidget(host());
+
+    var finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 200));
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(edits, 1);
+  });
+
+  testWidgets('a mouse hold does nothing but click', (tester) async {
+    await tester.pumpWidget(host());
+
+    final mouse = await tester.startGesture(
+      tester.getCenter(row()),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump(HoldToEdit.holdDelay + HoldToEdit.fillTime);
+    await mouse.up();
+    await tester.pumpAndSettle();
+
+    expect(edits, 0);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+  });
+
+  testWidgets('without onEdit the row is left as it is', (tester) async {
+    await tester.pumpWidget(host(canEdit: false));
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay + HoldToEdit.fillTime);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(edits, 0);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    expect(taps, 1, reason: 'a held row taps on release, as before');
+  });
+
+  testWidgets('the ring sits under the finger in a zoomed app', (tester) async {
+    // The display size setting scales the whole app (DisplayZoomScope), so
+    // the overlay's coordinates are not the screen's.
+    await tester.pumpWidget(
+      Transform.scale(scale: 1.25, alignment: Alignment.topLeft, child: host()),
+    );
+
+    final at = tester.getCenter(row());
+    final finger = await tester.startGesture(at);
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final ring = tester.getCenter(find.byKey(HoldToEdit.ringKey));
+    expect((ring - at).distance, lessThan(1));
+
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('losing the editor mid-hold drops the charge silently', (
+    tester,
+  ) async {
+    final recorded = recordHaptics();
+    await tester.pumpWidget(host());
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 200));
+    // Multi-select turns on while the finger still holds.
+    await tester.pumpWidget(host(canEdit: false));
+    await tester.pump(HoldToEdit.fillTime);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(edits, 0);
+    expect(recorded, isNot(contains(Haptic.vibrate)));
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+  });
+
+  testWidgets('a row rebuilt for another record mid-hold opens the first', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    Widget rowFor(String id) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: HoldToEdit(
+          onEdit: () => opened.add(id),
+          child: const ListTile(title: Text('Row')),
+        ),
+      ),
+    );
+    await tester.pumpWidget(rowFor('a'));
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 200));
+    // A sync puts another record in this slot while the finger holds.
+    await tester.pumpWidget(rowFor('b'));
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(opened, ['a']);
+  });
+
+  testWidgets('switching the editor off and on keeps the row itself', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    final before = tester.element(find.byType(ListTile));
+
+    await tester.pumpWidget(host(canEdit: false));
+    await tester.pumpWidget(host());
+
+    expect(tester.element(find.byType(ListTile)), same(before));
+  });
+
+  testWidgets('screen readers get an Edit action instead of the hold', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(host());
+
+    final node = tester.getSemantics(row());
+    final actions = node.getSemanticsData().customSemanticsActionIds ?? [];
+    final labels = [
+      for (final id in actions) CustomSemanticsAction.getAction(id)?.label,
+    ];
+    expect(labels, contains('Edit'));
+
+    semantics.dispose();
+  });
+}

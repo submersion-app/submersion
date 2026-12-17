@@ -230,6 +230,7 @@ Future<NavTrackPageHarness> pumpNavTrackPage(
   NavTrack? route,
   Brightness? brightness,
   Size size = const Size(800, 1600),
+  bool openUnlocked = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -265,6 +266,7 @@ Future<NavTrackPageHarness> pumpNavTrackPage(
         theme: brightness,
         page: NavTrackDetailPage(
           trackId: initial.id,
+          openUnlocked: openUnlocked,
           fileActions: NavTrackFileActions(
             // The route's own file read again: same name, same recording.
             pickFile: () async =>

@@ -20,9 +20,12 @@ import 'package:submersion/features/trips/presentation/helpers/trip_photos_delet
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
@@ -871,9 +874,9 @@ class _TripListContentState extends ConsumerState<TripListContent> {
     final tripsById = {for (final t in trips) t.trip.id: t.trip};
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         await ref.read(tripListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: Column(
         children: [
           if (hasActiveFilters) _buildActiveFiltersBar(context, ref),
@@ -1001,9 +1004,20 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                             ),
                           )
                         : null,
-                    child: listRow.isSideTrip
-                        ? SideTripIndent(child: selectableTile)
-                        : selectableTile,
+                    child: HoldToEdit(
+                      onEdit:
+                          _isSelectionMode ||
+                              tripWithStats.trip.id == widget.selectedId
+                          ? null
+                          : () => openForEdit(
+                              context,
+                              ref,
+                              '/trips/${tripWithStats.trip.id}',
+                            ),
+                      child: listRow.isSideTrip
+                          ? SideTripIndent(child: selectableTile)
+                          : selectableTile,
+                    ),
                   );
                 },
               ),

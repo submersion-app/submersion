@@ -19,6 +19,7 @@ import 'package:submersion/features/marine_life/presentation/widgets/species_gro
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_summary_scope.dart';
 
 /// The Species page's per-visit browse choices: the category a shelf's See
@@ -207,6 +208,7 @@ class SpeciesMasterPane extends ConsumerWidget {
       rarityOf: (e) =>
           rarityFor(e, now: now, practiceBox: practice[e.species.id]?.box),
       onOpen: (e) => onOpen(e.species.id),
+      onEdit: (e) => openForEdit(context, ref, '/species/${e.species.id}'),
       onSeeAllCategory: (category) => onState(state.withCategory(category)),
     );
   }

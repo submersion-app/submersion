@@ -7,9 +7,12 @@ import 'package:submersion/features/nav_track/presentation/widgets/nav_track_lis
 import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/domain/track_list_item.dart';
 import 'package:submersion/features/tracks/presentation/providers/tracks_providers.dart';
+import 'package:submersion/features/tracks/presentation/track_item_location.dart';
 import 'package:submersion/features/tracks/presentation/widgets/track_kind_badge.dart';
 import 'package:submersion/features/tracks/presentation/widgets/tracks_list_header.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 
 /// The merged list: header first, then one row per track, each the row its
 /// own feature already draws, badged with its kind.
@@ -77,7 +80,7 @@ class TracksListPane extends ConsumerWidget {
             selectedKey == null && item.selectionKey == highlightedKey;
         // Keyed by selection key: a recycled unkeyed GPS row keeps the
         // previous track's thumbnail camera.
-        return switch (item) {
+        final row = switch (item) {
           GpsTrackItem(:final track) => GpsTrackListTile(
             key: ValueKey(item.selectionKey),
             track: track,
@@ -98,6 +101,20 @@ class TracksListPane extends ConsumerWidget {
             kindBadge: TrackKindBadge(TrackKind.underwater),
           ),
         };
+        // Track pages keep no edit pane beside the list (the map's info card
+        // only shows), so every row opens its track for editing on a hold.
+        return HoldToEdit(
+          key: ValueKey('hold-${item.selectionKey}'),
+          onEdit: () => openForEdit(
+            context,
+            ref,
+            trackLocationOf(item),
+            // Marked on the list when the diver comes back, as a tap marks
+            // it (issue #4024), once the hold really opens the track.
+            onLeave: () => markOpenedTrack(ref, item),
+          ),
+          child: row,
+        );
       },
     );
   }

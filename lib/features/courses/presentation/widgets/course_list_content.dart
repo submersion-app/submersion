@@ -6,6 +6,9 @@ import 'package:submersion/features/courses/presentation/pages/course_edit_route
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -720,9 +723,9 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
 
   Widget _buildCourseList(BuildContext context, List<Course> courses) {
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.read(courseListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final c in courses) c.id],
         currentKey: widget.selectedId ?? ref.watch(highlightedCourseIdProvider),
@@ -745,15 +748,20 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
             final course = courses[index];
             return KeyboardListItem(
               navigationKey: course.id,
-              child: CourseCard(
-                course: course,
-                isSelected:
-                    widget.selectedId == course.id ||
-                    ref.watch(highlightedCourseIdProvider) == course.id,
-                onTap: () => _handleRowTap(course),
-                isSelectionMode: _isSelectionMode,
-                isChecked: _selectedIds.contains(course.id),
-                onCheckChanged: (_) => _selection.toggle(course.id),
+              child: HoldToEdit(
+                onEdit: _isSelectionMode || course.id == widget.selectedId
+                    ? null
+                    : () => openForEdit(context, ref, '/courses/${course.id}'),
+                child: CourseCard(
+                  course: course,
+                  isSelected:
+                      widget.selectedId == course.id ||
+                      ref.watch(highlightedCourseIdProvider) == course.id,
+                  onTap: () => _handleRowTap(course),
+                  isSelectionMode: _isSelectionMode,
+                  isChecked: _selectedIds.contains(course.id),
+                  onCheckChanged: (_) => _selection.toggle(course.id),
+                ),
               ),
             );
           },

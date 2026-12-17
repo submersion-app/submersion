@@ -12289,6 +12289,8 @@
   "diveLog_detail_reparseProfilePreserved": "Quelldetails aktualisiert. Dieser Tauchgang wurde aus mehreren Tauchgängen zusammengeführt, daher blieb sein Profil unverändert.",
   "settings_appearance_trendGaps": "Lücken in Trenddiagrammen zusammenfassen",
   "settings_appearance_trendGaps_subtitle": "Lange Tauchpausen als schmales schraffiertes Band anzeigen",
+  "settings_appearance_hapticFeedback": "Haptisches Feedback",
+  "settings_appearance_hapticFeedback_subtitle": "Kurze Vibrationen bestätigen Aktionen und markieren das Ende einer Liste",
   "settings_appearance_countryFlags_title": "Länderflaggen",
   "settings_appearance_countryFlags_subtitle_sites": "Zeigt eine kleine Flagge neben dem Ort jedes Tauchplatzes",
   "settings_appearance_countryFlags_subtitle_dives": "Zeigt eine kleine Flagge neben dem Tauchplatz jedes Tauchgangs",

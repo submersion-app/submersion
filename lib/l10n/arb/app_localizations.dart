@@ -67408,6 +67408,18 @@ abstract class AppLocalizations {
   /// **'Show long breaks in diving as a narrow hatched band'**
   String get settings_appearance_trendGaps_subtitle;
 
+  /// No description provided for @settings_appearance_hapticFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get settings_appearance_hapticFeedback;
+
+  /// No description provided for @settings_appearance_hapticFeedback_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short vibrations confirm actions and mark the end of a list'**
+  String get settings_appearance_hapticFeedback_subtitle;
+
   /// No description provided for @settings_appearance_countryFlags_title.
   ///
   /// In en, this message translates to:

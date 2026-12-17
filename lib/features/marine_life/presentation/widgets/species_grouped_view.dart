@@ -14,6 +14,7 @@ import 'package:submersion/features/marine_life/presentation/widgets/species_pic
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/collapsible_group_header.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// The widest a card grows before another column is added: two columns on
 /// a phone, five or six on a desktop.
@@ -36,6 +37,7 @@ class SpeciesGroupedView extends StatefulWidget {
     required this.rarityOf,
     required this.onOpen,
     required this.onSeeAllCategory,
+    this.onEdit,
     this.covers = const {},
     this.header,
     this.selectedId,
@@ -49,6 +51,10 @@ class SpeciesGroupedView extends StatefulWidget {
   final Map<String, SpeciesPicture> pictures;
   final SpeciesRarity? Function(SeenSpecies entry) rarityOf;
   final ValueChanged<SeenSpecies> onOpen;
+
+  /// Opens a species for editing when its row or card is held (#5732); null
+  /// leaves the rows without the hold.
+  final ValueChanged<SeenSpecies>? onEdit;
   final ValueChanged<SpeciesCategory> onSeeAllCategory;
 
   /// The newest tagged photo of each species, for list rows.
@@ -107,14 +113,27 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
     return place.name;
   }
 
-  Widget _card(SeenSpecies entry, {bool firstSeenHere = false}) => SpeciesCard(
-    entry: entry,
-    picture: widget.pictures[entry.species.id] ?? const NoPicture(),
-    rarity: widget.rarityOf(entry),
-    firstSeenHere: firstSeenHere,
-    selected: entry.species.id == widget.selectedId,
-    onTap: () => widget.onOpen(entry),
+  Widget _card(SeenSpecies entry, {bool firstSeenHere = false}) => _holdable(
+    entry,
+    SpeciesCard(
+      entry: entry,
+      picture: widget.pictures[entry.species.id] ?? const NoPicture(),
+      rarity: widget.rarityOf(entry),
+      firstSeenHere: firstSeenHere,
+      selected: entry.species.id == widget.selectedId,
+      onTap: () => widget.onOpen(entry),
+    ),
   );
+
+  Widget _holdable(SeenSpecies entry, Widget child) {
+    final onEdit = widget.onEdit;
+    return HoldToEdit(
+      onEdit: onEdit == null || entry.species.id == widget.selectedId
+          ? null
+          : () => onEdit(entry),
+      child: child,
+    );
+  }
 
   Widget _entries(List<SeenSpecies> entries, Set<String> firstSeenHere) {
     if (!widget.grid) {
@@ -123,19 +142,22 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
         itemBuilder: (context, index) {
           final entry = entries[index];
           final picture = widget.pictures[entry.species.id];
-          return SeenSpeciesTile(
-            entry: entry,
-            cover: widget.covers[entry.species.id],
-            leading: picture == null || picture is NoPicture
-                ? null
-                : SpeciesPictureView(
-                    picture: picture,
-                    category: entry.species.category,
-                    // The leading thumbnail, in points.
-                    targetSize: const Size.square(kSeenSpeciesThumbSize),
-                  ),
-            selected: entry.species.id == widget.selectedId,
-            onTap: () => widget.onOpen(entry),
+          return _holdable(
+            entry,
+            SeenSpeciesTile(
+              entry: entry,
+              cover: widget.covers[entry.species.id],
+              leading: picture == null || picture is NoPicture
+                  ? null
+                  : SpeciesPictureView(
+                      picture: picture,
+                      category: entry.species.category,
+                      // The leading thumbnail, in points.
+                      targetSize: const Size.square(kSeenSpeciesThumbSize),
+                    ),
+              selected: entry.species.id == widget.selectedId,
+              onTap: () => widget.onOpen(entry),
+            ),
           );
         },
       );

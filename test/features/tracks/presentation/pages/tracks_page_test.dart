@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -42,6 +43,7 @@ import 'package:submersion/features/tracks/presentation/widgets/tracks_overview_
 import 'package:submersion/features/tracks/presentation/widgets/tracks_summary_strip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
 import '../../../../helpers/mock_file_picker_platform.dart';
@@ -423,6 +425,62 @@ void main() {
     await tester.tap(find.text('Wreck dive'));
     await tester.pumpAndSettle();
     expect(find.text('UNDERWATER-DETAIL r1'), findsOneWidget);
+  });
+
+  testWidgets('holding a row opens its track for editing, and marks it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await app(underwater: [_uw()]));
+    await tester.pumpAndSettle();
+
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Wreck dive')),
+    );
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    final page = find.text('UNDERWATER-DETAIL r1');
+    expect(page, findsOneWidget);
+    expect(
+      GoRouterState.of(tester.element(page)).uri.queryParameters['mode'],
+      'edit',
+    );
+    final container = ProviderScope.containerOf(tester.element(page));
+    expect(container.read(highlightedTrackKeyProvider), 'underwater:r1');
+  });
+
+  testWidgets('a hold the diver declines to leave for marks nothing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await app(underwater: [_uw()]));
+    await tester.pumpAndSettle();
+    final row = find.text('Wreck dive');
+    final container = ProviderScope.containerOf(tester.element(row));
+    // Unsaved changes elsewhere, and the diver chooses to keep editing.
+    var asked = 0;
+    final blocker = AppExitBlocker(
+      hasUnsavedWork: () => true,
+      confirmLeaving: () async {
+        asked++;
+        return false;
+      },
+    );
+    final guard = container.read(appExitGuardProvider)..hold(blocker);
+    addTearDown(() => guard.release(blocker));
+
+    final finger = await tester.startGesture(tester.getCenter(row));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(asked, 1, reason: 'the hold reached the unsaved-changes guard');
+    expect(find.text('UNDERWATER-DETAIL r1'), findsNothing);
+    expect(container.read(highlightedTrackKeyProvider), isNull);
   });
 
   testWidgets('match reports positioned dives and links to the site review', (

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// A labelled slider with its current value in a pill and the range beneath,
 /// in the style the other gas calculators use.
@@ -82,7 +83,9 @@ class DensitySlider extends StatelessWidget {
             min: min,
             max: max,
             divisions: divisions,
-            onChanged: onChanged,
+            onChanged: AppHaptics.of(
+              context,
+            ).slider(onChanged, min: min, max: max, stepped: true),
             // Read the displayed value, not the default percent of range.
             semanticFormatterCallback: _format,
           ),

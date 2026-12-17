@@ -30,6 +30,8 @@ Open **Settings > Appearance**. The first group holds the settings that change t
 > [!TIP]
 > On a computer, a large display size can make the window behave like a narrower screen, so some pages switch to their phone layout. Turn the size down a step if a page looks cramped.
 
+**Turn vibrations on or off.** On a phone, Submersion gives a short vibration when something happens that you would otherwise only see: a list reaches its top or bottom, a slider moves one step, the scrubber at the edge of the dive list or media library passes an entry (a short pulse) or a label such as a month or a year (a firm step, also at either end), you pull to refresh or lift a row to reorder it, a copy or a delete is done, a dive computer download or an import, backup or sync you started finishes or fails, and a plan edit crosses a limit such as ppO₂ or CNS. **Haptic feedback**, at the end of the first group, turns them all off. It shows only on iPhone and Android, and your phone's own vibration settings still apply.
+
 ## 2. Units and date format
 
 You chose metric or imperial units when you first set up Submersion. To change them, open **Settings > Units**.
@@ -110,6 +112,7 @@ If you sync between devices (see [Set Up Sync, Backups and Photos](how-to-sync-b
 | Units, time and date format | Display size |
 | Dive list layout, fields and card colours | Dashboard header, layout, panels and status lights |
 | | Navigation order and labels |
+| | Haptic feedback |
 
 ## If something goes wrong
 

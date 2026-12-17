@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/constants/entity_field.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
 
@@ -128,6 +129,9 @@ class EntityTableColumnPicker<F extends EntityField> extends ConsumerWidget {
                     ),
                   ),
                   ReorderableListView.builder(
+                    onReorderStart: AppHaptics.of(context).reorderLifted,
+                    onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     buildDefaultDragHandles: false,

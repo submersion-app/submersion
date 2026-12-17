@@ -52,7 +52,11 @@ mixin RecordOpenUnlocked<W extends ConsumerStatefulWidget, T>
       // By now the page may no longer be asked, or may hold another record
       // (a stale read, another record handed to it): a record not its own
       // is not opened, and the page's own may be once it has it.
-      if (!openUnlockedOf(widget) || recordIdOf(stored) != hostRecordId) {
+      // Nor where the page stopped offering editing in the meantime (a
+      // library role taken away): the next build decides again.
+      if (!openUnlockedOf(widget) ||
+          recordIdOf(stored) != hostRecordId ||
+          !offersEditing) {
         _openedUnlocked = false;
         return;
       }
@@ -60,6 +64,22 @@ mixin RecordOpenUnlocked<W extends ConsumerStatefulWidget, T>
       if (controller.isUnlocked) return;
       controller.unlock(shownRecord(stored));
       _sittingOpenedUnlocked = controller.isUnlocked;
+    });
+  }
+
+  /// Declines the request to open unlocked, for a page that settled on
+  /// offering no editing (a shared library's reader): the page stays
+  /// locked, and its owner is told once, as at a sitting's end, so a pane
+  /// opened for editing returns to view mode rather than staying in it.
+  /// Call where the page would call [openUnlockedOnce].
+  void declineOpenUnlocked() {
+    if (!openUnlockedOf(widget) || _openedUnlocked || isCreating) return;
+    if (handsUnlockElsewhere) return;
+    _openedUnlocked = true;
+    final ended = onOpenedSittingEnded;
+    if (ended == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !hasLeftForGood) ended();
     });
   }
 
