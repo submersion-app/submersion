@@ -39,7 +39,7 @@ class _BuddyMultiSelect extends ConsumerStatefulWidget {
 }
 
 class _BuddyMultiSelectState extends ConsumerState<_BuddyMultiSelect> {
-  late final Set<String> _chosen = {...widget.initial};
+  late Set<String> _chosen = {...widget.initial};
   String _query = '';
 
   @override
@@ -98,9 +98,12 @@ class _BuddyMultiSelectState extends ConsumerState<_BuddyMultiSelect> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 onChanged: (on) => setState(
-                  () => on == true
-                      ? _chosen.add(buddy.id)
-                      : _chosen.remove(buddy.id),
+                  () => _chosen = on == true
+                      ? {..._chosen, buddy.id}
+                      : {
+                          for (final id in _chosen)
+                            if (id != buddy.id) id,
+                        },
                 ),
               );
             },

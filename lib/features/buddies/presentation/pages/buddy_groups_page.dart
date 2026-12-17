@@ -8,12 +8,12 @@ import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_me
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The diver's buddy groups (issue #5814): each with its dive centre, when
-/// it is a shop's people, and how many buddies it holds. A tap opens the
-/// group; the button makes a new one.
 /// Room under the last group for the floating action button.
 const double _listEndPadding = 80;
 
+/// The diver's buddy groups (issue #5814): each with its dive centre, when
+/// it is a shop's people, and how many buddies it holds. A tap opens the
+/// group; the button makes a new one.
 class BuddyGroupsPage extends ConsumerWidget {
   const BuddyGroupsPage({super.key});
 

@@ -16,6 +16,10 @@ import 'package:submersion/shared/widgets/collapsible_group_header.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_nav_stops.dart';
 
+/// Room under the last row for the list's floating action button, as the
+/// flat buddy list leaves.
+const double _listEndPadding = 80;
+
 /// The Buddies list grouped by buddy group or by tag (issue #5814), with a
 /// collapsible header per section like trips in the dive list.
 ///
@@ -27,10 +31,6 @@ import 'package:submersion/shared/widgets/master_detail/keyboard_nav_stops.dart'
 /// follow the section the diver clicked in. Each header is a keyboard stop
 /// too, as in the Sites list: Enter folds or opens it, Right opens it, and
 /// Left folds the section the cursor is in.
-/// Room under the last row for the list's floating action button, as the
-/// flat buddy list leaves.
-const double _listEndPadding = 80;
-
 class BuddyGroupedList extends ConsumerStatefulWidget {
   const BuddyGroupedList({
     super.key,

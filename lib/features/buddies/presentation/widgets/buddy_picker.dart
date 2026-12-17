@@ -403,7 +403,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
   late List<BuddyWithRole> _localSelectedBuddies;
 
   /// The shop group sections folded in this sheet (issue #5814).
-  final Set<String> _foldedGroupIds = {};
+  Set<String> _foldedGroupIds = const {};
 
   /// The groups linked to the dive's centre (issue #5814). Listened to by
   /// hand, as the certifications are below: a `ref.watch` here would share
@@ -676,9 +676,12 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
             count: row.groupCount,
             folded: row.groupFolded,
             onToggle: () => setState(() {
-              if (!_foldedGroupIds.remove(group.id)) {
-                _foldedGroupIds.add(group.id);
-              }
+              _foldedGroupIds = _foldedGroupIds.contains(group.id)
+                  ? {
+                      for (final id in _foldedGroupIds)
+                        if (id != group.id) id,
+                    }
+                  : {..._foldedGroupIds, group.id};
             }),
           );
         }
