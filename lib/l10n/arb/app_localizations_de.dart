@@ -48675,7 +48675,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dataQuality_msg_starterCylinder(int tankNumber) {
-    return 'Flasche $tankNumber ist die Standardflasche, mit der ein neuer Tauchgang beginnt. Sie wurde nie bearbeitet, und kein Computer dieses Tauchgangs hat ihr Gas aufgezeichnet. Trotzdem zählt die Flasche zu Gasverbrauch und Statistiken.';
+    return 'Flasche $tankNumber ist die Standardflasche, mit der ein neuer Tauchgang beginnt: nie bearbeitet, und kein Computer dieses Tauchgangs hat ihr Gas aufgezeichnet. Trotzdem zählt die Flasche zu Gasverbrauch und Statistiken.';
   }
 
   @override

@@ -1188,9 +1188,19 @@ class DiveImportService {
     // The new-dive form's cylinder the diver never touched is a placeholder:
     // one whose gas this reading does not hold goes before importProfile
     // could pair it with the reading's first cylinder by its place (#5798).
-    await removeUnclaimedStarterCylinders(existingDiveId, [
-      for (final tank in tanks) GasMix(o2: tank.o2Percent, he: tank.hePercent),
-    ], dives: _diveRepository);
+    // Best effort: a cleanup that fails must not fail the download.
+    try {
+      await removeUnclaimedStarterCylinders(existingDiveId, [
+        for (final tank in tanks)
+          GasMix(o2: tank.o2Percent, he: tank.hePercent),
+      ], dives: _diveRepository);
+    } catch (e, st) {
+      _log.warning(
+        'Removing an untouched default cylinder failed',
+        error: e,
+        stackTrace: st,
+      );
+    }
 
     // Re-import onto the dive the duplicate check found, named by its id. A
     // time match missed a dive the diver had moved since (Fix dive times, a
