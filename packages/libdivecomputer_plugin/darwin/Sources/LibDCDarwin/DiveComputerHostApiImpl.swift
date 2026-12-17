@@ -203,7 +203,7 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
             return
         }
         self.downloadSession = session
-        // A newest-first download ends at the first dive on or before the
+        // A newest-first download ends once its dives reach the
         // cutoff (issue #5820); every run on this session honours it.
         if let cutoff = cutoffSeconds {
             libdc_download_session_set_cutoff(session, cutoff)

@@ -35,7 +35,7 @@ object LibdcWrapper {
     // [product, model] the device reported during the last run (issue #422).
     external fun nativeDownloadSessionReportedDevice(sessionPtr: Long): Array<String>?
     external fun nativeDownloadSessionFree(sessionPtr: Long)
-    // End a newest-first download at the first dive on or before
+    // End a newest-first download once its dives reach
     // cutoffSeconds, wall-clock seconds (issue #5820).
     external fun nativeDownloadSessionSetCutoff(sessionPtr: Long, cutoffSeconds: Long)
     // infoOut receives three slots after the run: device serial, firmware

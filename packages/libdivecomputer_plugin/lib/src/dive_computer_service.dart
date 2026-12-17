@@ -118,8 +118,9 @@ class DiveComputerService implements DiveComputerFlutterApi {
   /// [syncClock] asks the native side to set the computer's clock to the
   /// host's local time once the download has succeeded (issue #1216).
   ///
-  /// [cutoff] ends a newest-first download at the first dive that starts at
-  /// or before it, so older dives are never transferred (issue #5820). Its
+  /// [cutoff] ends a newest-first download once its dives reach it (two in
+  /// a row on or before it), so the older logbook is never transferred
+  /// (issue #5820). Its
   /// wall-clock fields count, whatever its `isUtc` flag, the way a downloaded
   /// dive's start time is built from the computer's own clock fields.
   Future<void> startDownload(

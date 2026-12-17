@@ -420,7 +420,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
       // Determine fingerprint for incremental download. A stored fingerprint
       // (from a completed prior download) always wins. With none stored, a
       // first-sync cutoff goes to the native download, which ends a
-      // newest-first transfer at the first dive on or before it (issue
+      // newest-first transfer once its dives reach the cutoff (issue
       // #5820). Shearwater petrel-family devices deliver oldest-first, so for
       // them the cutoff is also synthesized into a timestamp-floor
       // fingerprint (the fork treats an unmatched fingerprint as a timestamp

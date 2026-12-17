@@ -1,8 +1,8 @@
 // Pins the download cutoff (issue #5820). "Only download dives after a date"
 // used to stop the transfer only on Shearwater computers, through their
 // timestamp fingerprint; every other computer sent its whole logbook. A
-// newest-first download now ends at the first dive that starts at or before
-// the cutoff, decided by the shared helpers tested here.
+// newest-first download now ends once its dives reach the cutoff, decided by
+// the shared helpers tested here.
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -91,6 +91,54 @@ static void test_only_newest_first_families_stop(void) {
     printf("  PASS: only newest-first families stop at the cutoff\n");
 }
 
+static int run_until_stop(const libdc_parsed_dive_t *dives, int count) {
+    int run = 0;
+    for (int i = 0; i < count; i++) {
+        if (libdc_cutoff_ends_download(&run, &dives[i], kCutoff)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static void test_download_ends_at_the_second_dive_in_a_row(void) {
+    // Newest-first: two new dives, then the logbook the diver already has.
+    const libdc_parsed_dive_t dives[] = {
+        dive_at(2026, 7, 2, 9, 0, 0),
+        dive_at(2026, 7, 1, 9, 0, 0),
+        dive_at(2026, 6, 12, 14, 30, 5),
+        dive_at(2026, 6, 10, 9, 0, 0),
+        dive_at(2026, 6, 9, 9, 0, 0),
+    };
+    // The first dive at the cutoff is still reported; the next one ends it.
+    assert(run_until_stop(dives, 5) == 3);
+    printf("  PASS: the download ends at the second dive in a row\n");
+}
+
+static void test_a_lone_reset_clock_dive_does_not_end_it(void) {
+    // A battery change reset the clock: the newest dive reads 2000, and a
+    // genuinely new dive is still behind it.
+    const libdc_parsed_dive_t dives[] = {
+        dive_at(2000, 1, 1, 0, 5, 0),
+        dive_at(2026, 7, 1, 9, 0, 0),
+        dive_at(2026, 6, 1, 9, 0, 0),
+        dive_at(2026, 5, 1, 9, 0, 0),
+    };
+    assert(run_until_stop(dives, 4) == 3);
+    printf("  PASS: a lone reset-clock dive does not end the download\n");
+}
+
+static void test_dives_after_the_cutoff_never_end_it(void) {
+    const libdc_parsed_dive_t dives[] = {
+        dive_at(2026, 8, 1, 9, 0, 0),
+        dive_at(0, 0, 0, 0, 0, 0),
+        dive_at(2026, 7, 1, 9, 0, 0),
+    };
+    assert(run_until_stop(dives, 3) == -1);
+    assert(libdc_cutoff_ends_download(NULL, &dives[0], kCutoff) == 0);
+    printf("  PASS: dives after the cutoff never end the download\n");
+}
+
 static void test_session_accepts_a_cutoff(void) {
     libdc_download_session_t *session = libdc_download_session_new();
     assert(session != NULL);
@@ -108,6 +156,9 @@ int main(void) {
     test_wall_clock_fields_count_as_utc();
     test_dive_without_a_date_never_reaches_it();
     test_only_newest_first_families_stop();
+    test_download_ends_at_the_second_dive_in_a_row();
+    test_a_lone_reset_clock_dive_does_not_end_it();
+    test_dives_after_the_cutoff_never_end_it();
     test_session_accepts_a_cutoff();
     printf("All download cutoff tests passed.\n");
     return 0;

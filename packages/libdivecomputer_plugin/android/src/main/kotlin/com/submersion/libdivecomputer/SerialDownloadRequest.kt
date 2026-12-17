@@ -13,7 +13,7 @@ class SerialDownloadRequest(
     /** Set the computer's clock after a successful download (issue #1216). */
     val syncClock: Boolean = false,
     /**
-     * End a newest-first download at the first dive on or before this many
+     * End a newest-first download once its dives reach this many
      * wall-clock seconds (issue #5820), or null for no cutoff.
      */
     val cutoffSeconds: Long? = null,

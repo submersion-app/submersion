@@ -282,7 +282,7 @@ class DiveComputerHostApiImpl(
             return
         }
         downloadSessionPtr = sessionPtr
-        // A newest-first download ends at the first dive on or before the
+        // A newest-first download ends once its dives reach the
         // cutoff (issue #5820).
         cutoffSeconds?.let { LibdcWrapper.nativeDownloadSessionSetCutoff(sessionPtr, it) }
 

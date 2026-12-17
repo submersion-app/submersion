@@ -258,7 +258,7 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionReportedDe
     return result;
 }
 
-// Ends a newest-first download at the first dive on or before cutoffSeconds,
+// Ends a newest-first download once its dives reach cutoffSeconds,
 // the dive's wall-clock fields read as UTC (issue #5820).
 extern "C" JNIEXPORT void JNICALL
 Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionSetCutoff(

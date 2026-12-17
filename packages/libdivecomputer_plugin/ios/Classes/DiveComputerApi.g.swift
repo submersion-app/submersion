@@ -717,10 +717,10 @@ protocol DiveComputerHostApi {
   func getDeviceDescriptors(completion: @escaping (Result<[DeviceDescriptor], Error>) -> Void)
   func startDiscovery(transport: TransportType, completion: @escaping (Result<Void, Error>) -> Void)
   func stopDiscovery() throws
-  /// [cutoffSeconds], when set, ends a newest-first download at the first
-  /// dive that starts at or before it: the dive's wall-clock fields read as
-  /// UTC, in seconds since 1970 (issue #5820). Oldest-first backends ignore
-  /// it.
+  /// [cutoffSeconds], when set, ends a newest-first download once its dives
+  /// reach it (two in a row starting on or before it): the dive's wall-clock
+  /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  /// backends ignore it.
   func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, cutoffSeconds: Int64?, completion: @escaping (Result<Void, Error>) -> Void)
   func cancelDownload() throws
   func submitPinCode(pinCode: String) throws
@@ -779,10 +779,10 @@ class DiveComputerHostApiSetup {
     } else {
       stopDiscoveryChannel.setMessageHandler(nil)
     }
-    /// [cutoffSeconds], when set, ends a newest-first download at the first
-    /// dive that starts at or before it: the dive's wall-clock fields read as
-    /// UTC, in seconds since 1970 (issue #5820). Oldest-first backends ignore
-    /// it.
+    /// [cutoffSeconds], when set, ends a newest-first download once its dives
+    /// reach it (two in a row starting on or before it): the dive's wall-clock
+    /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+    /// backends ignore it.
     let startDownloadChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.libdivecomputer_plugin.DiveComputerHostApi.startDownload\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       startDownloadChannel.setMessageHandler { message, reply in

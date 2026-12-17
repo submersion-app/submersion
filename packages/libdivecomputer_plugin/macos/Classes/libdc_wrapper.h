@@ -471,13 +471,12 @@ int libdc_download_session_reported_device(
 // if they were UTC: seconds since 1970-01-01T00:00:00 of those fields, the
 // convention the app's DownloadedDive.startTime uses.
 //
-// Asks the next libdc_download_run on this session to stop at the first dive
-// that starts at or before cutoff_seconds, without reporting that dive. Only
-// a backend that delivers newest-first stops, since every dive after that one
-// is older still; an oldest-first backend (see
-// libdc_family_delivers_oldest_first) ignores the cutoff. A session with none
-// set downloads everything the fingerprint allows. Ignored when session is
-// NULL.
+// Asks the next libdc_download_run on this session to stop once dives reach
+// cutoff_seconds (see libdc_cutoff_ends_download). Only a backend that
+// delivers newest-first stops, since every dive after that point is older
+// still; an oldest-first backend (see libdc_family_delivers_oldest_first)
+// ignores the cutoff. A session with none set downloads everything the
+// fingerprint allows. Ignored when session is NULL.
 void libdc_download_session_set_cutoff(libdc_download_session_t *session,
                                        long long cutoff_seconds);
 
@@ -486,6 +485,16 @@ void libdc_download_session_set_cutoff(libdc_download_session_t *session,
 // says nothing about where the older dives start. Returns 0 for NULL.
 int libdc_dive_reaches_cutoff(const libdc_parsed_dive_t *dive,
                               long long cutoff_seconds);
+
+// Whether a newest-first download ends at dive. *run counts the dives in a
+// row that reached the cutoff, starting at 0 for a download; a dive after it
+// resets the count. The download ends at the second such dive in a row, which
+// is not reported: one dive dated on or before the cutoff can be a computer
+// whose clock was reset after a battery change, with genuinely new dives
+// still behind it, so it is reported (the review skips it by default) and the
+// download goes on. Returns 0 when run is NULL.
+int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
+                               long long cutoff_seconds);
 
 // Whether the backend family (a dc_family_t value) delivers dives
 // oldest-first. Upstream libdivecomputer is newest-first throughout; the fork

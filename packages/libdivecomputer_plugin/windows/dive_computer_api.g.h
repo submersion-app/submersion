@@ -847,10 +847,10 @@ class DiveComputerHostApi {
     const TransportType& transport,
     std::function<void(std::optional<FlutterError> reply)> result) = 0;
   virtual std::optional<FlutterError> StopDiscovery() = 0;
-  // [cutoffSeconds], when set, ends a newest-first download at the first
-  // dive that starts at or before it: the dive's wall-clock fields read as
-  // UTC, in seconds since 1970 (issue #5820). Oldest-first backends ignore
-  // it.
+  // [cutoffSeconds], when set, ends a newest-first download once its dives
+  // reach it (two in a row starting on or before it): the dive's wall-clock
+  // fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  // backends ignore it.
   virtual void StartDownload(
     const DiscoveredDevice& device,
     const std::string* fingerprint,

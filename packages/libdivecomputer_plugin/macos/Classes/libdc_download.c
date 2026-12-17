@@ -83,6 +83,8 @@ typedef struct {
     // Whether this run ends at the session's cutoff: set only when one is
     // set and the backend delivers newest-first (issue #5820).
     int stop_at_cutoff;
+    // Dives in a row that reached the cutoff (libdc_cutoff_ends_download).
+    int cutoff_run;
     char *error_buf;
     size_t error_buf_size;
 } download_state_t;
@@ -765,8 +767,9 @@ static int dive_callback(const unsigned char *data, unsigned int size,
     const int parsed =
         parse_dive(state, data, size, fingerprint, fsize, &dive) == 0;
     if (parsed && state->stop_at_cutoff &&
-        libdc_dive_reaches_cutoff(&dive, state->session->cutoff_seconds)) {
-        // Newest-first, so every dive still to come is older than this one
+        libdc_cutoff_ends_download(&state->cutoff_run, &dive,
+                                   state->session->cutoff_seconds)) {
+        // Newest-first, so every dive still to come is older than these
         // too: end the download here rather than transfer the rest of the
         // logbook (issue #5820). Stopping from the callback is how
         // libdivecomputer ends a foreach early; the run still succeeds.
@@ -1013,6 +1016,22 @@ int libdc_dive_reaches_cutoff(const libdc_parsed_dive_t *dive,
     return start <= cutoff_seconds;
 }
 
+// Two in a row: see the header for why one dive is not enough.
+#define CUTOFF_DIVES_TO_STOP 2
+
+int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
+                               long long cutoff_seconds) {
+    if (run == NULL) {
+        return 0;
+    }
+    if (!libdc_dive_reaches_cutoff(dive, cutoff_seconds)) {
+        *run = 0;
+        return 0;
+    }
+    *run += 1;
+    return *run >= CUTOFF_DIVES_TO_STOP;
+}
+
 void libdc_download_session_set_cutoff(libdc_download_session_t *session,
                                        long long cutoff_seconds) {
     if (session == NULL) {
@@ -1032,7 +1051,7 @@ static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
     char msg[160];
     snprintf(msg, sizeof(msg),
              "Download cutoff reached at the dive of "
-             "%04d-%02d-%02d %02d:%02d:%02d; stopping after %d newer dives",
+             "%04d-%02d-%02d %02d:%02d:%02d; stopping after %d dives",
              dive->year, dive->month, dive->day, dive->hour, dive->minute,
              dive->second, dives_reported);
     g_log_callback((int)DC_LOGLEVEL_INFO, msg, g_log_userdata);

@@ -910,7 +910,7 @@ static void handle_start_download(
     download_thread_data_free(td);
     return;
   }
-  // A newest-first download ends at the first dive on or before the cutoff
+  // A newest-first download ends once its dives reach the cutoff
   // (issue #5820); every run of a multi-port probe honours it.
   if (cutoff_seconds != nullptr) {
     libdc_download_session_set_cutoff(

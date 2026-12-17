@@ -805,10 +805,10 @@ class DiveComputerHostApi {
     }
   }
 
-  /// [cutoffSeconds], when set, ends a newest-first download at the first
-  /// dive that starts at or before it: the dive's wall-clock fields read as
-  /// UTC, in seconds since 1970 (issue #5820). Oldest-first backends ignore
-  /// it.
+  /// [cutoffSeconds], when set, ends a newest-first download once its dives
+  /// reach it (two in a row starting on or before it): the dive's wall-clock
+  /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  /// backends ignore it.
   Future<void> startDownload(
     DiscoveredDevice device,
     String? fingerprint,
