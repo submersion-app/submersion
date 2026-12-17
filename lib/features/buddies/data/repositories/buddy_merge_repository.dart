@@ -8,6 +8,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_card_columns.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_country_columns.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_merge_snapshot.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -194,6 +195,7 @@ class BuddyMergeRepository {
       // Document id -> the duplicate buddy it was filed under (#2613).
       final documentOwners = <String, String>{};
       var mediaPeople = const MediaPeopleMergeSnapshot();
+      var affiliations = const BuddyAffiliationMergeSnapshot();
       var placeLinks = const <String, String>{};
       var sellerLinks = const <String, SellerLinkSnapshot>{};
 
@@ -385,6 +387,15 @@ class BuddyMergeRepository {
         // Their people tags move to the survivor, and albums filtered on a
         // duplicate follow (issue #1745). Before the delete, whose cascade
         // would drop the tags untombstoned.
+        // Their group memberships and tag links move too (issue #5814),
+        // before the same cascade.
+        affiliations = await repointBuddyAffiliationsForMerge(
+          _db,
+          _syncRepository,
+          fromBuddyIds: duplicateIds,
+          toBuddyId: survivorId,
+          now: now,
+        );
         mediaPeople = await repointMediaPeopleForMerge(
           _db,
           _syncRepository,
@@ -470,6 +481,7 @@ class BuddyMergeRepository {
           roleDiveIds: roleDiveIds,
           documentOriginalBuddyIds: documentOwners,
           mediaPeople: mediaPeople,
+          affiliations: affiliations,
           placeOriginalBuddyIds: placeLinks,
           sellerOriginals: sellerLinks,
         ),
@@ -613,6 +625,15 @@ class BuddyMergeRepository {
           _db,
           _syncRepository,
           snapshot.sellerOriginals,
+          now: now,
+        );
+
+        // 5. Group memberships and tag links back to the re-created buddies
+        // (issue #5814).
+        await undoBuddyAffiliationMerge(
+          _db,
+          _syncRepository,
+          snapshot.affiliations,
           now: now,
         );
 
