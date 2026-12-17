@@ -42270,5 +42270,9 @@
   "query_entity_buddyGroups": "Buddy groups",
   "@query_entity_buddyGroups": {"description": "Query subject name: buddy groups"},
   "buddies_groups_notFound": "This group no longer exists",
-  "@buddies_groups_notFound": {"description": "Shown when a buddy group page is opened for a group that was deleted"}
+  "@buddies_groups_notFound": {"description": "Shown when a buddy group page is opened for a group that was deleted"},
+  "buddies_groups_saveFailed": "Couldn't save the group",
+  "@buddies_groups_saveFailed": {"description": "Shown when saving or deleting a buddy group fails"},
+  "buddies_groups_loadFailed": "Couldn't load the group",
+  "@buddies_groups_loadFailed": {"description": "Shown when a buddy group could not be read"}
 }

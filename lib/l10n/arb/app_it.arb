@@ -21079,5 +21079,7 @@
   "query_buddyGroups_memberCount": "Numero di membri",
   "query_buddyGroups_members": "Membri",
   "query_entity_buddyGroups": "Gruppi di compagni",
-  "buddies_groups_notFound": "Questo gruppo non esiste più"
+  "buddies_groups_notFound": "Questo gruppo non esiste più",
+  "buddies_groups_saveFailed": "Impossibile salvare il gruppo",
+  "buddies_groups_loadFailed": "Impossibile caricare il gruppo"
 }

@@ -9,6 +9,8 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center.dar
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
+import 'package:submersion/shared/widgets/app_bar_text_action.dart';
+
 import '../../../../helpers/test_app.dart';
 import '../fake_buddy_group_repository.dart';
 
@@ -182,5 +184,46 @@ void main() {
     expect(find.text('This group no longer exists'), findsOneWidget);
     expect(find.text('Save'), findsNothing);
     expect(repository.all, isEmpty);
+  });
+
+  testWidgets('tapping Save twice makes one group', (tester) async {
+    final repository = await pump(tester);
+    repository.createDelay = const Duration(milliseconds: 200);
+    await tester.enterText(
+      find.byKey(const ValueKey('buddy-group-name')),
+      'Club',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.tap(find.byType(AppBarTextAction), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(repository.all, hasLength(1));
+  });
+
+  testWidgets('a failed save says so and keeps the page', (tester) async {
+    final repository = await pump(tester);
+    repository.failWrites = true;
+    await tester.enterText(
+      find.byKey(const ValueKey('buddy-group-name')),
+      'Club',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text("Couldn't save the group"), findsOneWidget);
+    expect(find.byKey(const ValueKey('buddy-group-name')), findsOneWidget);
+  });
+
+  testWidgets('the name stops at 100 characters', (tester) async {
+    await pump(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('buddy-group-name')),
+      'x' * 150,
+    );
+    await tester.pump();
+    final field = tester.widget<TextField>(
+      find.byKey(const ValueKey('buddy-group-name')),
+    );
+    expect(field.controller!.text, hasLength(100));
   });
 }

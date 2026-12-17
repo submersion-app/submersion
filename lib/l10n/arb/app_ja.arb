@@ -21078,5 +21078,7 @@
   "query_buddyGroups_memberCount": "メンバー数",
   "query_buddyGroups_members": "メンバー",
   "query_entity_buddyGroups": "バディグループ",
-  "buddies_groups_notFound": "このグループはもう存在しません"
+  "buddies_groups_notFound": "このグループはもう存在しません",
+  "buddies_groups_saveFailed": "グループを保存できませんでした",
+  "buddies_groups_loadFailed": "グループを読み込めませんでした"
 }

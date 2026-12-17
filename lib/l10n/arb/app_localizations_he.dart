@@ -72080,4 +72080,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get buddies_groups_notFound => 'הקבוצה הזו כבר לא קיימת';
+
+  @override
+  String get buddies_groups_saveFailed => 'לא ניתן היה לשמור את הקבוצה';
+
+  @override
+  String get buddies_groups_loadFailed => 'לא ניתן היה לטעון את הקבוצה';
 }

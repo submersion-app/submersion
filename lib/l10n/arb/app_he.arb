@@ -21079,5 +21079,7 @@
   "query_buddyGroups_memberCount": "מספר חברים",
   "query_buddyGroups_members": "חברים",
   "query_entity_buddyGroups": "קבוצות חברי צוללים",
-  "buddies_groups_notFound": "הקבוצה הזו כבר לא קיימת"
+  "buddies_groups_notFound": "הקבוצה הזו כבר לא קיימת",
+  "buddies_groups_saveFailed": "לא ניתן היה לשמור את הקבוצה",
+  "buddies_groups_loadFailed": "לא ניתן היה לטעון את הקבוצה"
 }

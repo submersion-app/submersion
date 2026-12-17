@@ -133,4 +133,28 @@ void main() {
     ], size: const Size(375, 812));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a load error is not shown as a raw exception', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          buddyGroupsProvider.overrideWith(
+            (ref) async => throw StateError('db locked'),
+          ),
+          allDiveCentersProvider.overrideWith((ref) async => const []),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BuddyGroupsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Bad state: db locked'), findsNothing);
+    expect(find.textContaining('Error'), findsOneWidget);
+  });
 }

@@ -73590,4 +73590,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get buddies_groups_notFound => 'Questo gruppo non esiste più';
+
+  @override
+  String get buddies_groups_saveFailed => 'Impossibile salvare il gruppo';
+
+  @override
+  String get buddies_groups_loadFailed => 'Impossibile caricare il gruppo';
 }

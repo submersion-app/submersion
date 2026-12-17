@@ -21079,5 +21079,7 @@
   "query_buddyGroups_memberCount": "Aantal leden",
   "query_buddyGroups_members": "Leden",
   "query_entity_buddyGroups": "Buddygroepen",
-  "buddies_groups_notFound": "Deze groep bestaat niet meer"
+  "buddies_groups_notFound": "Deze groep bestaat niet meer",
+  "buddies_groups_saveFailed": "De groep kon niet worden opgeslagen",
+  "buddies_groups_loadFailed": "De groep kon niet worden geladen"
 }

@@ -73139,4 +73139,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get buddies_groups_notFound => 'Ez a csoport már nem létezik';
+
+  @override
+  String get buddies_groups_saveFailed => 'Nem sikerült menteni a csoportot';
+
+  @override
+  String get buddies_groups_loadFailed => 'Nem sikerült betölteni a csoportot';
 }

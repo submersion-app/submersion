@@ -60,13 +60,3 @@ final buddyGroupsForBuddyProvider =
         (r, diverId) => r.groupsForBuddy(buddyId, diverId: diverId),
       ),
     );
-
-/// One group by id, refreshed on change; null once deleted.
-final buddyGroupProvider = FutureProvider.family<BuddyGroup?, String>((
-  ref,
-  id,
-) {
-  final repository = ref.watch(buddyGroupRepositoryProvider);
-  ref.invalidateSelfWhen(repository.watchChanges());
-  return repository.getGroup(id);
-});

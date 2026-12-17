@@ -35,7 +35,8 @@ class BuddyGroupsPage extends ConsumerWidget {
       ),
       body: groupsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('$error')),
+        error: (error, _) =>
+            Center(child: Text('${l10n.common_label_error}: $error')),
         data: (groups) {
           if (groups.isEmpty) {
             return Center(

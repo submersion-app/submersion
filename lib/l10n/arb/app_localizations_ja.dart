@@ -70535,4 +70535,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buddies_groups_notFound => 'このグループはもう存在しません';
+
+  @override
+  String get buddies_groups_saveFailed => 'グループを保存できませんでした';
+
+  @override
+  String get buddies_groups_loadFailed => 'グループを読み込めませんでした';
 }

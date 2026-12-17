@@ -14,6 +14,12 @@ class FakeBuddyGroupRepository implements BuddyGroupRepository {
   }
 
   final Map<String, BuddyGroup> _groups = {};
+
+  /// How long a create takes, so a test can tap twice while one is running.
+  Duration createDelay = Duration.zero;
+
+  /// Makes every write throw, as a locked database would.
+  bool failWrites = false;
   final _changes = StreamController<void>.broadcast();
   var _nextId = 0;
 
@@ -73,6 +79,8 @@ class FakeBuddyGroupRepository implements BuddyGroupRepository {
 
   @override
   Future<BuddyGroup> createGroup(BuddyGroup group) async {
+    if (failWrites) throw StateError('write failed');
+    await Future<void>.delayed(createDelay);
     final id = group.id.isEmpty ? 'new-${_nextId++}' : group.id;
     final created = group.copyWith(id: id, name: group.name.trim());
     _groups[id] = created;

@@ -21079,5 +21079,7 @@
   "query_buddyGroups_memberCount": "Nombre de membres",
   "query_buddyGroups_members": "Membres",
   "query_entity_buddyGroups": "Groupes de binômes",
-  "buddies_groups_notFound": "Ce groupe n'existe plus"
+  "buddies_groups_notFound": "Ce groupe n'existe plus",
+  "buddies_groups_saveFailed": "Impossible d'enregistrer le groupe",
+  "buddies_groups_loadFailed": "Impossible de charger le groupe"
 }

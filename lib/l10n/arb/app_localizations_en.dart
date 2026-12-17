@@ -72477,4 +72477,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buddies_groups_notFound => 'This group no longer exists';
+
+  @override
+  String get buddies_groups_saveFailed => 'Couldn\'t save the group';
+
+  @override
+  String get buddies_groups_loadFailed => 'Couldn\'t load the group';
 }

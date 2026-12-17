@@ -114232,6 +114232,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This group no longer exists'**
   String get buddies_groups_notFound;
+
+  /// Shown when saving or deleting a buddy group fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the group'**
+  String get buddies_groups_saveFailed;
+
+  /// Shown when a buddy group could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the group'**
+  String get buddies_groups_loadFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_group_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -12,6 +14,9 @@ import 'package:submersion/features/dive_centers/presentation/widgets/dive_cente
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
+
+/// The longest group name, the same limit agent writes keep.
+const int buddyGroupNameMaxLength = 100;
 
 /// Creates a buddy group, or edits the one with [groupId] (issue #5814):
 /// its name, the dive centre that makes it a shop's people, notes, and its
@@ -38,6 +43,19 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
   /// nothing to edit, and Save must not make a new one in its place.
   bool _gone = false;
 
+  /// A save or delete is running: a second tap would repeat it.
+  bool _saving = false;
+
+  static final _log = LoggerService.forClass(BuddyGroupEditPage);
+
+  /// Shows [message] for a read or write that failed.
+  void _tell(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   bool get _isNew => widget.groupId == null;
 
   @override
@@ -48,9 +66,26 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
 
   Future<void> _load() async {
     final id = widget.groupId;
-    final group = id == null
-        ? null
-        : await ref.read(buddyGroupRepositoryProvider).getGroup(id);
+    BuddyGroup? group;
+    try {
+      group = id == null
+          ? null
+          : await ref.read(buddyGroupRepositoryProvider).getGroup(id);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to load buddy group $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (!mounted) return;
+      // Nothing to edit: shown as gone, with no Save to make a new one.
+      setState(() {
+        _gone = true;
+        _loading = false;
+      });
+      _tell(context.l10n.buddies_groups_loadFailed);
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _original = group;
@@ -84,8 +119,28 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
       setState(() => _nameMissing = true);
       return;
     }
+    if (_gone || _saving) return;
+    setState(() => _saving = true);
     final repository = ref.read(buddyGroupRepositoryProvider);
-    if (_gone) return;
+    final failed = context.l10n.buddies_groups_saveFailed;
+    try {
+      await _write(repository, name);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to save buddy group',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) setState(() => _saving = false);
+      _tell(failed);
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    await Navigator.of(context).maybePop();
+  }
+
+  Future<void> _write(BuddyGroupRepository repository, String name) async {
     final original = _original;
     if (original == null) {
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
@@ -113,7 +168,6 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
       );
       await repository.setMembers(original.id, _members);
     }
-    if (mounted) await Navigator.of(context).maybePop();
   }
 
   Future<void> _delete() async {
@@ -137,9 +191,24 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
         ],
       ),
     );
-    if (confirmed != true) return;
-    await ref.read(buddyGroupRepositoryProvider).deleteGroup(original.id);
-    if (mounted) await Navigator.of(context).maybePop();
+    if (confirmed != true || !mounted) return;
+    final failed = context.l10n.buddies_groups_saveFailed;
+    setState(() => _saving = true);
+    try {
+      await ref.read(buddyGroupRepositoryProvider).deleteGroup(original.id);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to delete buddy group',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) setState(() => _saving = false);
+      _tell(failed);
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    await Navigator.of(context).maybePop();
   }
 
   Future<void> _pickCenter() async {
@@ -198,12 +267,13 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
             IconButton(
               icon: const Icon(Icons.delete_outline),
               tooltip: l10n.buddies_groups_delete,
-              onPressed: _loading ? null : _delete,
+              onPressed: _loading || _saving ? null : _delete,
             ),
           if (!_gone)
             AppBarTextAction(
               label: l10n.common_action_save,
-              onPressed: _loading ? null : _save,
+              busy: _saving,
+              onPressed: _loading || _saving ? null : _save,
             ),
         ],
       ),
@@ -217,6 +287,7 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
                 TextField(
                   key: const ValueKey('buddy-group-name'),
                   controller: _name,
+                  maxLength: buddyGroupNameMaxLength,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
                     labelText: l10n.buddies_groups_name,
