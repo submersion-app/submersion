@@ -2335,24 +2335,40 @@ class DiveComputerRepository {
               );
             }
           }
+          // A cylinder the diver removed is not added back, as a re-parse
+          // does not add it (issue #5520): its entry names this computer's
+          // index, which a re-download reads again.
+          final removed = (await RemovedCylinders.read(_db, diveId)).removed;
+          bool wasRemoved(TankData tank) => removed.any(
+            (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+          );
           // A gas with no row of its own may be one a combine folded into
           // another computer's cylinder, which records this computer as
           // sharing it: the reading goes there, not to a second copy of
-          // the cylinder (issue #5799).
+          // the cylinder (issue #5799). A removed cylinder comes last, so
+          // one still on the dive takes the shared row first; alone, it
+          // still pairs, as the diver may have removed the duplicate this
+          // bug left.
+          final unmatched = [
+            for (final tank in tanks)
+              if (!matches.containsKey(tank.index)) tank,
+          ];
           final sharedMatches = matchSharedTanks(
             existingTanks,
             [
-              for (final tank in tanks)
-                if (!matches.containsKey(tank.index))
-                  (
-                    index: tank.index,
-                    o2Percent: tank.o2Percent,
-                    hePercent: tank.hePercent,
-                    role: tank.role,
-                    transmitterSerial: tank.transmitterSerial,
-                    startPressure: tank.startPressure,
-                    endPressure: tank.endPressure,
-                  ),
+              for (final tank in [
+                ...unmatched.where((t) => !wasRemoved(t)),
+                ...unmatched.where(wasRemoved),
+              ])
+                (
+                  index: tank.index,
+                  o2Percent: tank.o2Percent,
+                  hePercent: tank.hePercent,
+                  role: tank.role,
+                  transmitterSerial: tank.transmitterSerial,
+                  startPressure: tank.startPressure,
+                  endPressure: tank.endPressure,
+                ),
             ],
             computerId: computerId,
             taken: {for (final row in matches.values) row.id},
@@ -2376,19 +2392,9 @@ class DiveComputerRepository {
               tank.hePercent,
             ), () => tank.id);
           }
-          // A cylinder the diver removed is not added back, as a re-parse
-          // does not add it (issue #5520): its entry names this computer's
-          // index, which a re-download reads again.
-          final removed = (await RemovedCylinders.read(_db, diveId)).removed;
           final missing = [
             for (final tank in tanks)
-              if (!tankIdsByIndex.containsKey(tank.index) &&
-                  !removed.any(
-                    (c) => c.isParsedTank(
-                      computerId: computerId,
-                      index: tank.index,
-                    ),
-                  ))
+              if (!tankIdsByIndex.containsKey(tank.index) && !wasRemoved(tank))
                 tank,
           ];
           if (missing.isNotEmpty) {

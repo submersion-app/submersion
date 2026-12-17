@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -373,5 +375,64 @@ void main() {
     final added = rows.singleWhere((t) => t.computerId == petrel);
     expect(added.sourceTankIndex, 0);
     expect(added.startPressure, 210);
+  });
+
+  group('a cylinder the diver removed', () {
+    Future<void> removePetrelCylinder(String diveId, int index) async {
+      await (await RemovedCylinders.read(db, diveId))
+          .withRemoved([
+            RemovedCylinder(
+              tankOrder: 9,
+              sourceTankIndex: index,
+              computerId: petrel,
+              o2Percent: 50,
+            ),
+          ])
+          .write(
+            db,
+            SyncRepository(),
+            diveId: diveId,
+            now: DateTime.now().millisecondsSinceEpoch,
+          );
+    }
+
+    test('leaves the shared row to the cylinder still on the dive', () async {
+      final diveId = await combinedDive(const [ean50], sharedOn: {0});
+      await removePetrelCylinder(diveId, 0);
+
+      await replacePetrel(
+        diveId,
+        const [
+          TankData(index: 0, o2Percent: 50, role: 'bailout'),
+          TankData(index: 1, o2Percent: 50, role: 'bailout'),
+        ],
+        gasSwitches: const [
+          GasSwitchData(timestamp: 900, depth: 30, toTankIndex: 1),
+        ],
+      );
+
+      final rows = await tanksOf(diveId);
+      expect(rows, hasLength(1), reason: 'the removed one stays removed');
+      final switches = await (db.select(
+        db.gasSwitches,
+      )..where((t) => t.computerId.equals(petrel))).get();
+      expect(switches.map((s) => s.tankId), [rows.single.id]);
+    });
+
+    test('still pairs with the shared row nothing else claims', () async {
+      final diveId = await combinedDive(const [ean50], sharedOn: {0});
+      await removePetrelCylinder(diveId, 0);
+
+      await replacePetrel(diveId, const [
+        TankData(index: 0, o2Percent: 50, role: 'bailout'),
+      ]);
+
+      final rows = await tanksOf(diveId);
+      expect(rows, hasLength(1));
+      final series = await (db.select(
+        db.tankPressureSeries,
+      )..where((t) => t.computerId.equals(petrel))).get();
+      expect(series.map((s) => s.tankId), [rows.single.id]);
+    });
   });
 }
