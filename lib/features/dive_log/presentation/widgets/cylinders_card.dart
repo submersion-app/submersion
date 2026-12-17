@@ -120,8 +120,7 @@ class CylindersCard extends ConsumerWidget {
     final dataSources =
         ref.watch(diveDataSourcesProvider(dive.id)).value ??
         const <DiveDataSource>[];
-    // Each cylinder is badged with every computer that recorded it, primary
-    // first (issue #5804); a single-source dive never needs attribution.
+    // Badges name every computer that recorded a cylinder (issue #5804).
     final sourceLabels = sourceNameLabelsFor(context);
     // Serials of a transmitter that is set up get a plain caption; the rest
     // get an Assign button (issue #1365). Set up, not merely registered: a

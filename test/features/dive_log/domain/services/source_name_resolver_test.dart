@@ -312,6 +312,20 @@ void main() {
       );
     });
 
+    test(
+      'a sharer is still named when the owner is not one of the sources',
+      () {
+        expect(
+          names(
+            [perdix.copyWith(isPrimary: true), petrel],
+            computerId: 'gone',
+            sharedComputerIds: const ['petrel'],
+          ),
+          ['Petrel 2 (JJ)'],
+        );
+      },
+    );
+
     test('nothing on a dive with fewer than two sources', () {
       expect(
         names(

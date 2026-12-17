@@ -267,9 +267,9 @@ Future<void> showUnlinkedTanksSheet(
 }
 
 /// One gap: the dive, then the tank. On a dive from two or more computers
-/// the tank also names its computer, since each computer's row for one
-/// cylinder would otherwise read the same (issue #2661), as the dive's
-/// cylinders card badges them.
+/// the tank also names the computers that recorded it, primary first (issue
+/// #5804), since each computer's row for one cylinder would otherwise read
+/// the same (issue #2661), as the dive's cylinders card badges them.
 class _UnlinkedTankTile extends ConsumerWidget {
   const _UnlinkedTankTile({
     super.key,
