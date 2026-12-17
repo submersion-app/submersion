@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/trips/domain/services/trip_order.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/side_trips.dart';
@@ -111,7 +112,7 @@ class TripSummaryWidget extends ConsumerWidget {
       final parentId = effectiveParentId(trip, tripsById);
       if (parentId == null) {
         totalDives += tripWithStats.diveCount;
-        totalDays += trip.durationDays;
+        totalDays += trip.durationDays ?? 0;
       } else {
         // Only the side trip's days that fall outside its larger trip.
         totalDays += _daysOutside(trip, tripsById[parentId]!);
@@ -122,8 +123,8 @@ class TripSummaryWidget extends ConsumerWidget {
     // Find upcoming trips
     final now = clock.now();
     final upcomingTrips =
-        trips.where((t) => t.trip.startDate.isAfter(now)).toList()
-          ..sort((a, b) => a.trip.startDate.compareTo(b.trip.startDate));
+        trips.where((t) => t.trip.startDate?.isAfter(now) ?? false).toList()
+          ..sort((a, b) => compareTripStarts(a.trip, b.trip));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,8 +243,11 @@ class TripSummaryWidget extends ConsumerWidget {
     List<TripWithStats> trips,
   ) {
     // Sort by start date descending and take recent 3
-    final sortedTrips = List<TripWithStats>.from(trips)
-      ..sort((a, b) => b.trip.startDate.compareTo(a.trip.startDate));
+    // A trip with no dates is not a recent one (issue #5287).
+    final sortedTrips = [
+      for (final t in trips)
+        if (t.trip.hasDates) t,
+    ]..sort((a, b) => b.trip.startDate!.compareTo(a.trip.startDate!));
     final previewTrips = sortedTrips.take(3).toList();
 
     return Column(
@@ -275,7 +279,9 @@ class TripSummaryWidget extends ConsumerWidget {
                 // Upcoming card's subtitle: fr joins with a hyphen.
                 subtitle: Text(
                   context.l10n.trips_summary_recentSubtitle(
-                    units.formatDate(trip.startDate),
+                    trip.hasDates
+                        ? units.formatDate(trip.startDate)
+                        : context.l10n.trips_list_datesNotSet,
                     tripWithStats.diveCount,
                   ),
                 ),
@@ -421,11 +427,16 @@ class _TripSummaryFilterBanner extends ConsumerWidget {
   }
 }
 
-/// The calendar days of [side] that [larger] does not cover.
+/// The calendar days of [side] that [larger] does not cover. All of them
+/// when [larger] has no dates, none when [side] has none (issue #5287).
 int _daysOutside(Trip side, Trip larger) {
-  final before = calendarDaysBetween(side.startDate, larger.startDate);
-  final after = calendarDaysBetween(larger.endDate, side.endDate);
-  final total = side.durationDays;
+  final sideStart = side.startDate, sideEnd = side.endDate;
+  if (sideStart == null || sideEnd == null) return 0;
+  final total = side.durationDays!;
+  final largerStart = larger.startDate, largerEnd = larger.endDate;
+  if (largerStart == null || largerEnd == null) return total;
+  final before = calendarDaysBetween(sideStart, largerStart);
+  final after = calendarDaysBetween(largerEnd, sideEnd);
   final outside = (before > 0 ? before : 0) + (after > 0 ? after : 0);
   return outside > total ? total : outside;
 }

@@ -87,6 +87,7 @@ const Set<String> kHumanDiveFields = {
   'windDirection',
   'cloudCover',
   'precipitation',
+  'weatherConditions',
   'humidity',
   'weatherDescription',
   'diveOperator',

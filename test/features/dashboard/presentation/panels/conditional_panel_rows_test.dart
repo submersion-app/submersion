@@ -62,6 +62,57 @@ void main() {
     expect(nav.location, '/dives/old2');
   });
 
+  testWidgets('a later named on-this-day dive goes by its name', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const OnThisDayPanel(),
+      overrides: [
+        onThisDayProvider.overrideWith(
+          (ref) async => [
+            Dive(
+              id: 'old1',
+              dateTime: DateTime.utc(2024, 11, 20),
+              site: const DiveSite(id: 'a', name: 'Blue Hole'),
+            ),
+            Dive(
+              id: 'old2',
+              dateTime: DateTime.utc(2022, 11, 20),
+              name: 'Deep Dive #3',
+              site: const DiveSite(id: 'b', name: 'Canyon'),
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(find.text('Deep Dive #3'), findsOneWidget);
+    expect(find.text('Canyon'), findsNothing);
+  });
+
+  testWidgets('a named waiting draft goes by its name', (tester) async {
+    await pumpPanel(
+      tester,
+      const WaitingForDownloadPanel(),
+      overrides: [
+        draftDivesProvider.overrideWith(
+          (ref) async => [
+            Dive(
+              id: 'draft1',
+              dateTime: DateTime.utc(2026, 11, 8),
+              exitTime: DateTime.utc(2026, 11, 8, 11),
+              name: 'Deep Dive #3',
+              site: const DiveSite(id: 's', name: 'Salt Pier'),
+            ),
+          ],
+        ),
+        downloadTargetComputerProvider.overrideWith((ref) async => null),
+      ],
+    );
+    expect(find.text('Deep Dive #3'), findsOneWidget);
+    expect(find.text('Salt Pier'), findsNothing);
+  });
+
   testWidgets('a second course opens that course', (tester) async {
     final nav = await pumpPanel(
       tester,

@@ -244,6 +244,9 @@ class Dives extends Table {
       text().nullable()(); // enum: CurrentDirection.name
   TextColumn get cloudCover => text().nullable()();
   TextColumn get precipitation => text().nullable()();
+  // v441: fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition
+  // names written by weather_conditions.dart (issue #5578). Null for none.
+  TextColumn get weatherConditions => text().nullable()();
   RealColumn get humidity => real().nullable()(); // 0-100
   TextColumn get weatherDescription => text().nullable()();
   TextColumn get weatherSource =>
@@ -276,9 +279,9 @@ class Dives extends Table {
   /// dive-computer GPS). Null = never dismissed. Synced with the row.
   IntColumn get siteSuggestionDismissedAt => integer().nullable()();
 
-  /// The photo the diver chose to stand for this dive (issue #2023):
-  /// a soft reference to a media row, no foreign key. A reader treats an id
-  /// that no longer names a qualifying photo as no cover.
+  /// The photo or video the diver chose to stand for this dive (issue
+  /// #2023): a soft reference to a media row, no foreign key. A reader treats
+  /// an id that no longer names a qualifying photo or video as no cover.
   TextColumn get coverMediaId => text().nullable()();
 
   @override

@@ -53,6 +53,7 @@ String ruleDiveFieldLabel(AppLocalizations l, BulkField f) => switch (f) {
   BulkField.windDirection => l.rules_field_windDirection,
   BulkField.cloudCover => l.rules_field_cloudCover,
   BulkField.precipitation => l.rules_field_precipitation,
+  BulkField.weatherConditions => l.rules_field_weatherConditions,
   BulkField.humidity => l.rules_field_humidity,
   BulkField.weatherDescription => l.rules_field_weatherDescription,
   BulkField.diveMode => l.rules_field_diveMode,
@@ -145,6 +146,9 @@ String ruleEnumValueLabel(AppLocalizations l, String field, String value) {
         )?.localizedName(l),
         'cloudCover' => byName(CloudCover.values)?.localizedName(l),
         'precipitation' => byName(Precipitation.values)?.localizedName(l),
+        'weatherConditions' => byName(
+          WeatherCondition.values,
+        )?.localizedName(l),
         'diveMode' => [
           for (final m in DiveMode.values)
             if (m.code == value) m.localizedName(l),
@@ -201,6 +205,9 @@ String ruleValueLabel(
     RuleValueKind.rating => '${(value as num).round()}/5',
     RuleValueKind.number when value is num => ruleNumberLabel(u, unit, value),
     RuleValueKind.enumName => ruleEnumValueLabel(l, fieldName, '$value'),
+    RuleValueKind.enumSet => ruleEnumSetNames(
+      '$value',
+    ).map((name) => ruleEnumValueLabel(l, fieldName, name)).join(', '),
     RuleValueKind.entityRef =>
       (refSubject == null ? null : nameOf?.call(refSubject, '$value')) ??
           l.rules_actionSummary_missing,
@@ -313,6 +320,10 @@ String ruleTriggersLabel(AppLocalizations l, Rule rule) {
       rule.subject == RuleSubject.dives
           ? l.rules_trigger_afterManualDive
           : l.rules_trigger_afterManualSite,
+    if (rule.triggers.contains(RuleTrigger.afterEdit))
+      rule.subject == RuleSubject.dives
+          ? l.rules_trigger_afterEditDive
+          : l.rules_trigger_afterEditSite,
   ];
   return parts.isEmpty ? l.rules_trigger_onDemandOnly : parts.join(', ');
 }

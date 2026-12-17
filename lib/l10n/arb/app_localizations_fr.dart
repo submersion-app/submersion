@@ -1333,6 +1333,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Notes du profil';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Plan en milieu fermé';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluant aussi bailout';
 
@@ -2465,6 +2468,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String diveLog_bulkEdit_applied(int count) {
     return '$count plongées mises à jour';
   }
+
+  @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
 
   @override
   String get settings_cloudSync_error_icloudSignedOut =>
@@ -8825,6 +8832,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Précis';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'Échelle $scale (du voyage)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'Échelle $scale (de $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'Échelle $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Temp eau';
 
   @override
@@ -13886,6 +13908,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Impossible d\'enregistrer les modifications. Réessayez.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -20805,6 +20831,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Utiliser comme couverture';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Changer la couverture';
+
+  @override
+  String get marineLife_coverSheet_title => 'Choisir une couverture';
+
+  @override
+  String get marineLife_coverSheet_fromOutside =>
+      'Depuis vos photos ou fichiers';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Laisser l\'app choisir';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Choisissez une photo : une vidéo ne peut pas servir de couverture';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Image $index sur $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Retirer la couverture';
 
   @override
@@ -26910,6 +26958,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce fichier n\'est pas une sauvegarde de cette bibliothèque.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Cette sauvegarde est trop volumineuse pour être ouverte, ou sa taille n\'a pas pu être lue.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Cette bibliothèque est trop volumineuse pour être sauvegardée.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Seuls les propriétaires gèrent les sauvegardes.';
 
@@ -31854,6 +31910,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Suggère les espèces de vos photos. Fonctionne sur cet appareil. Vos photos ne le quittent jamais.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installez ffmpeg pour identifier aussi les espèces de vos vidéos.';
+
+  @override
   String get settings_speciesId_model => 'Modèle';
 
   @override
@@ -32219,6 +32279,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String dataHealth_media_subscriptionFailing(String name) {
     return 'L\'abonnement photo $name n\'a pas pu être mis à jour';
+  }
+
+  @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Le serveur Immich $name n\'accepte plus la clé API de cet appareil';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Impossible de vérifier les photos du serveur Immich $name';
   }
 
   @override
@@ -37935,7 +38005,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Enregistrez une trace GPS avec votre téléphone pendant une journée de plongée, ou importez des fichiers GPX, KML, CSV ou FIT et des journaux de navigation Seacraft ENC. Les traces GPS sont associées automatiquement à vos plongées ; vous choisissez la plongée de chaque trace sous-marine.';
+      'Enregistrez une trace GPS avec votre téléphone pendant une journée de plongée, ou importez des fichiers GPX, KML, CSV ou FIT et des journaux de consoles de navigation. Les traces GPS sont associées automatiquement à vos plongées ; vous choisissez la plongée de chaque trace sous-marine.';
 
   @override
   String get tracks_empty_clearFilters => 'Effacer les filtres';
@@ -37969,6 +38039,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'Importer des plongées via Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'Consoles de navigation';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'Télécharger les routes sous-marines depuis une console';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Télécharger les routes sous-marines par Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle =>
@@ -38458,6 +38542,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune plongée dans ce voyage pour le moment';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Définissez les dates du voyage pour ajouter des plongées';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Définir les dates';
+
+  @override
   String get trips_sitting_notSaved => 'Pas encore enregistré';
 
   @override
@@ -38632,6 +38723,61 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'ex. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Échelle de visibilité';
+
+  @override
+  String get trips_visibilityScale_useDefault =>
+      'Utiliser mon échelle par défaut';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Vos échelles des Réglages, selon le type d’eau';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Choisissez quelles distances mesurées comptent comme Excellente, Bonne, Moyenne ou Mauvaise pour les plongées de ce voyage. L’enregistrement propose de réévaluer les plongées déjà notées avec une puce.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Réévaluer la visibilité ?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Certaines plongées de ce voyage ont été notées avec une puce de visibilité sur l’ancienne échelle. Les réévaluer sur la nouvelle ?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$band : $from devient $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Réévaluer';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Garder tel quel';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées réévaluées',
+      one: '$count plongée réévaluée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'ex. Égypte, Mer Rouge';
 
   @override
@@ -38676,6 +38822,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_edit_returnFlightNotSet => 'Non défini';
+
+  @override
+  String get trips_edit_clearDates => 'Effacer les dates';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Ce voyage contient des plongées, il garde donc ses dates. Déplacez ou retirez d’abord ses plongées.';
+
+  @override
+  String get trips_edit_label_dates => 'Dates';
+
+  @override
+  String get trips_edit_datesNotSet => 'Non défini';
 
   @override
   String get trips_edit_label_startDate => 'Date de début';
@@ -38766,6 +38925,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Voyages passés';
+
+  @override
+  String get trips_list_undatedSection => 'Pas encore datés';
+
+  @override
+  String get trips_list_datesNotSet => 'Dates non définies';
 
   @override
   String get trips_list_sort_title => 'Trier les voyages';
@@ -39833,6 +39998,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Pas encore d\'itinéraire. Générez-en un à partir des dates du voyage.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Définissez les dates du voyage pour planifier ses journées';
 
   @override
   String get trips_itinerary_fillMissing => 'Compléter les jours manquants';
@@ -41747,6 +41916,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'réserve de bailout';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'pire cas';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'À cette durée : $notes';
   }
@@ -42083,6 +42255,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'Importer une trace...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'Importer un fichier...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'Vérifier l\'import';
@@ -42905,6 +43080,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Précipitations';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Conditions météo';
+
+  @override
   String get diveLog_edit_label_humidity => 'Humidité';
 
   @override
@@ -42945,6 +43123,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Précipitations';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Conditions météo';
 
   @override
   String get diveLog_detail_label_humidity => 'Humidité';
@@ -43019,6 +43200,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Grêle';
+
+  @override
+  String get enum_weatherCondition_fog => 'Brouillard';
+
+  @override
+  String get enum_weatherCondition_haze => 'Brume';
+
+  @override
+  String get enum_weatherCondition_storm => 'Tempête';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Orage';
 
   @override
   String get columnConfig_title => 'Champs de la liste des plongées';
@@ -43771,6 +43964,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Impossible de resynchroniser : le fichier original contient cette plongée plusieurs fois, et cette plongée n\'indique pas de quelle copie elle provient';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Impossible de resynchroniser : la plongée a changé pendant la lecture du fichier original, rien n\'a donc été écrit. Réessayez dans un instant';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -48768,6 +48965,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Deux blocs présentent une série de pression quasi identique';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Une même série de pression est copiée sur deux blocs de gaz différents';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Une série de pression est copiée sur deux bouteilles de rôles différents';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Les sources divergent sur la profondeur maximale : $primary contre $source';
   }
@@ -48784,6 +48989,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'Les sources divergent sur la température de l\'eau : $primary contre $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (principale)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (principale, même portion)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -49003,6 +49223,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déplacer la série vers un autre bloc';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Retirer la copie du bloc $gas';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49114,6 +49339,43 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Supprimer les sources de fichier redondantes';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Supprimer $count sources de fichier redondantes ?',
+      one: 'Supprimer $count source de fichier redondante ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Chacune ne fait que répéter un enregistrement téléchargé du même ordinateur pour la même plongée et ne possède ni profil, ni bloc, ni événement propre. Un numéro de série qu\'elle seule connaît passe à la source téléchargée. Annuler rétablit tout.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Supprimer';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Aucune source de fichier ici ne peut être supprimée sans risque';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sources de fichier supprimées',
+      one: '$count source de fichier supprimée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Ignorer tout ce qui est affiché ($count)';
   }
@@ -49163,6 +49425,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Définir comme principale';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'La durée de plongée devient $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'La profondeur max devient $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'La température de l\'eau devient $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Comparer les profils';
@@ -49714,6 +49991,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_diveField_precipitation => 'Précipitations';
 
   @override
+  String get enum_diveField_weatherConditions => 'Conditions météo';
+
+  @override
   String get enum_diveField_humidity => 'Humidité';
 
   @override
@@ -49901,6 +50181,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Précip.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Conditions';
 
   @override
   String get enum_diveField_humidity_short => 'Humid.';
@@ -56745,6 +57028,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Brouillon de plongée à $siteName';
   }
@@ -59961,6 +60254,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return 'Téléchargement de la vidéo, $percent';
+  }
+
+  @override
+  String get media_labels_downloadFailed =>
+      'Impossible de télécharger la vidéo pour l\'analyser';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60121,6 +60423,23 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$species espèces étiquetées',
       one: '$species espèce étiquetée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives plongées',
+      one: '$dives plongée',
+    );
+    return '$_temp0 dans $_temp1';
+  }
+
+  @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species espèces suggérées',
+      one: '$species espèce suggérée',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
@@ -60300,6 +60619,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => 'Oui pour toutes les plongées';
+
+  @override
+  String get speciesReview_noToAll => 'Non à tout';
+
+  @override
+  String get speciesReview_noToAllDives => 'Non pour toutes les plongées';
 
   @override
   String speciesReview_more(int count) {
@@ -61832,6 +62157,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get insights_conditions_precipitation_subtitle =>
       'Pluie, neige et autres précipitations lors de vos plongées';
+
+  @override
+  String get insights_conditions_weatherConditions_title => 'Conditions météo';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Brouillard, brume et tempêtes lors de vos plongées ; une plongée qui en a plusieurs compte pour chacune';
 
   @override
   String get insights_conditions_windSpeed_title => 'Vitesse du vent';
@@ -63616,7 +63948,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Journal Seacraft ENC';
+  String get navTrack_review_sourceLabel => 'Journal de console de navigation';
 
   @override
   String get navTrack_review_nameHint => 'Nom (facultatif)';
@@ -63754,7 +64086,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'Journal de navigation Seacraft ENC reconnu';
+      'Journal de console de navigation reconnu';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63873,11 +64205,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Ce fichier n\'est pas un journal de navigation Seacraft ENC.';
+      'Ce fichier n\'est pas un journal de console de navigation.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Ce fichier n\'a pas pu être lu comme un journal de navigation Seacraft ENC.';
+      'Ce fichier n\'a pas pu être lu comme un journal de console de navigation.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -64379,6 +64711,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_exposureProtection => 'Protection thermique';
 
   @override
+  String get query_dives_weatherConditions => 'Conditions météo';
+
+  @override
   String get query_dives_favorite => 'Favori';
 
   @override
@@ -64392,6 +64727,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get query_dives_gas => 'Mélange gazeux';
+
+  @override
+  String get query_dives_timeOfDay => 'Moment de la journée';
 
   @override
   String get query_dives_tankConfig => 'Configuration des blocs';
@@ -65290,6 +65628,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après la création manuelle d\'un site';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Après la modification d\'une plongée';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Après la modification d\'un site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Uniquement quand vous l\'exécutez';
 
   @override
@@ -65488,6 +65833,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rules_field_precipitation => 'précipitations';
 
   @override
+  String get rules_field_weatherConditions => 'conditions météo';
+
+  @override
   String get rules_field_humidity => 'humidité';
 
   @override
@@ -65580,6 +65928,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'Vous pouvez toujours exécuter une règle vous-même, depuis la page Règles ou sur des éléments sélectionnés.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie. Ajoutez une condition pour qu\'elle s\'exécute après les modifications.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie, ou quand une plongée planifiée est saisie. Ajoutez une condition pour qu\'elle s\'exécute après les autres modifications.';
 
   @override
   String get rules_edit_if => 'Si';
@@ -65856,6 +66212,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Créé manuellement';
 
   @override
+  String get rules_history_triggerEdited => 'Modifié manuellement';
+
+  @override
   String get rules_history_triggerOnDemandAll =>
       'Exécutée manuellement sur tout';
 
@@ -65956,6 +66315,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Les règles ont modifié ces sites : $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Les règles ont modifié ces plongées : $rules';
   }
 
   @override
@@ -67925,6 +68289,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Photos d\'équipement retirées';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilité réévaluée sur l\'échelle du voyage';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Plongées planifiées mises à jour';
 
@@ -67964,6 +68332,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get changeLog_label_galleryBackfill =>
       'Photos liées aux copies dans le cloud';
+
+  @override
+  String get changeLog_label_connectorPoll =>
+      'Nouvelles photos liées depuis Immich';
 
   @override
   String get changeLog_label_mediaCleanup => 'Fichiers inutilisés nettoyés';
@@ -68613,7 +68985,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Ajoutez des photos pour choisir une photo de couverture';
+      'Ajoutez des photos ou des vidéos pour choisir une photo de couverture';
 
   @override
   String get media_cover_semanticLabel => 'Photo de couverture';
@@ -69779,7 +70151,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne ou si sa pression baisse, et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
+      'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne, si sa pression baisse ou s\'il a été ajouté à la main à une plongée téléchargée (sauf s\'il s\'agit d\'un pony ou d\'un bailout, ou si ses pressions de début et de fin sont égales), et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -70706,7 +71078,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Plongées récentes';
 
   @override
-  String get dashboard_panel_colSite => 'Site';
+  String get dashboard_panel_colDive => 'Plongée';
 
   @override
   String get dashboard_panel_colDate => 'Date';
@@ -71700,6 +72072,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'dès $amount la plongée';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72353,4 +72730,791 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Planifie une plongée en grotte ou en milieu fermé en circuit ouvert avec la règle de demi-tour de l\'équipe. Chaque nombre et chaque formule qui la sous-tendent sont affichés.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'La règle de demi-tour, le facteur de stress et le temps de résolution du problème viennent des plans de secours et des réglages de gaz du plan. Ajoute tes équipiers sous Équipe. Marque des jonctions entre les segments pour planifier des galeries latérales et des boucles. Ajoute un cap ou un courant à une galerie quand tu les connais.';
+
+  @override
+  String get plannerOverhead_enable =>
+      'Planifier comme plongée en milieu fermé';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'La planification en milieu fermé concerne le circuit ouvert sans mission DPV';
+
+  @override
+  String get plannerOverhead_section_title => 'Milieu fermé';
+
+  @override
+  String get plannerOverhead_team_title => 'Équipe';
+
+  @override
+  String get plannerOverhead_team_you => 'Toi';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · gaz dorsal $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder à partir de $start, réserve $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Ajouter un plongeur';
+
+  @override
+  String get plannerOverhead_team_remove => 'Retirer le plongeur';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Plongeur $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo =>
+      'Aucun équipier : planifié comme plongée en solo.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Plongeur';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Nom';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV à l\'effort';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Pression de départ';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Gaz dorsal';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Bi-bouteilles et sidemount : saisis le total des deux bouteilles.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Réserve';
+
+  @override
+  String get plannerOverhead_entrance => 'Galerie depuis l\'entrée';
+
+  @override
+  String get plannerOverhead_heading => 'Cap compas';
+
+  @override
+  String get plannerOverhead_current => 'Courant';
+
+  @override
+  String get plannerOverhead_currentOut => 'Sort';
+
+  @override
+  String get plannerOverhead_currentIn => 'Entre';
+
+  @override
+  String get plannerOverhead_pace => 'Allure de l\'équipe';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'La vitesse de nage du plongeur le plus lent. Utilisée seulement là où une galerie a un courant.';
+
+  @override
+  String get plannerOverhead_marker_add =>
+      'Ajouter une jonction ou un demi-tour';
+
+  @override
+  String get plannerOverhead_marker_title => 'Repère de parcours';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Jonction';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Retour à';
+
+  @override
+  String get plannerOverhead_marker_label => 'Nom de la jonction';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Un nouveau nom marque une nouvelle jonction. Un nom déjà utilisé signifie que tu reviens à cette jonction par une autre galerie.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'Le planificateur refait les galeries depuis cette jonction dans l\'autre sens, par le même chemin.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'Galerie après ce repère';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Retirer le repère';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'À $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Retour à $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'Coude';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'La galerie change de direction ici, sans embranchement. Le cap et le courant ci-dessous s\'appliquent à partir d\'ici.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Coude, cap compas $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Cette jonction n\'est pas atteinte avant ce point, le repère est donc ignoré';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Des repères ramènent à $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count repères ramènent à $label. Sans cette jonction, ils ne trouvent plus de chemin et sont ignorés.',
+      one:
+          'Un repère ramène à $label. Sans cette jonction, il ne trouve plus de chemin et est ignoré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Les supprimer aussi';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Les conserver';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'L\'équipe fait demi-tour à $minutes min';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Règle de demi-tour non atteinte : l\'équipe fait demi-tour à la fin de l\'aller, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Aucune règle de demi-tour définie : la vérification va jusqu\'à la fin de l\'aller';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Ajusté pour le courant : $fraction du gaz utilisable pour l\'aller';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Pire cas : gaz au-dessus de la réserve / gaz nécessaire pour sortir soi-même et un équipier sous stress.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'Pire cas : gaz au-dessus de la réserve / gaz nécessaire pour sortir soi-même sous stress.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Hypothèses et formules';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Indique la taille et la pression de départ d\'une bouteille de gaz dorsal';
+
+  @override
+  String get plannerOverhead_col_diver => 'Plongeur';
+
+  @override
+  String get plannerOverhead_col_start => 'Départ';
+
+  @override
+  String get plannerOverhead_col_turn => 'Demi-tour';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'Au demi-tour';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Pire cas';
+
+  @override
+  String get plannerOverhead_status_ok => 'Couvert';
+
+  @override
+  String get plannerOverhead_status_short => 'Insuffisant';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Données';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Règle de demi-tour : $fraction du gaz utilisable pour l\'aller (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Règle de demi-tour : aucune, donc pas de pression de demi-tour par règle';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Courant : la sortie dure $factor fois plus longtemps que sans lui (k), donc l\'aller reçoit $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Facteur de stress : $factor (RMV sous stress / RMV à l\'effort, d\'après les réglages de gaz du plan)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Temps de résolution du problème : $minutes min à la profondeur de chaque point';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Plancher : la réserve, $pressure. Pas de gaz minimum : un milieu fermé n\'a pas de remontée directe.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Allure de l\'équipe : $speed';
+  }
+
+  @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Courant : la sortie dure $factor fois le temps sans lui (k). À 1 ou moins, l\'aller garde $fraction (f\' = f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Courant : le courant d\'une galerie est aussi rapide que l\'allure de l\'équipe ou plus, la sortie ne peut donc pas être chronométrée et k n\'est pas calculé';
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage : $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Galerie $number, de $from à $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Fin de la galerie latérale';
+
+  @override
+  String get plannerOverhead_node_wayInEnd => 'Fin de l\'aller';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, sur la sortie';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'L\'équipe fait demi-tour dans $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Schématique. Le cap et la longueur d\'une galerie ne rejoignent pas la jonction où elle mène, elle est donc pliée pour s\'ajuster.';
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Plongeurs';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name : départ $start, plancher $floor, utilisable U $usable, part A $share, RMV sous stress $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Formules';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Gaz utilisable : U = V × (P départ − P plancher)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Part pour l\'aller : A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Pression de demi-tour par règle : P départ − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'Le premier plongeur qui utilise sa part fait faire demi-tour à l\'équipe.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Pire cas, à chaque point jusqu\'au demi-tour : gaz au-dessus du plancher ≥ gaz de sortie du donneur et de l\'équipier le plus démuni, à RMV × facteur de stress, plus le temps de résolution du problème.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Sortie : le chemin le plus court en temps par des galeries parcourues pendant cette plongée.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'Avec un courant c et une allure v : distance = temps d\'aller × (v − c), temps de sortie = distance / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Limites';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Gaz parfait : litres = volume × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 =>
+      'Pas de bouteilles relais, de fils ni de lampes.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Partage à la même allure qu\'à l\'aller ; le facteur de stress couvre une nage plus lente.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'La remontée et la déco après la sortie sont calculées comme pour tout plan et ne font pas partie de la règle.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'Le planificateur ne préconise aucune règle et ne change rien au plan.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Schéma du parcours';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Entrée';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Aller';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Sortie';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Demi-tour';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Schématique. Ajoute un cap à chaque galerie pour la dessiner à l\'échelle.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'La croix marque le demi-tour : là où l\'équipe fait demi-tour, au plus tard là où la règle de demi-tour laisse juste assez de gaz pour que tous ressortent.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Ce plan va au-delà du demi-tour. Selon la règle de demi-tour, l\'équipe doit faire demi-tour à la croix.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Règle $rule, facteur de stress $stress, résolution du problème $minutes min, gaz parfait';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'aucune';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Calculé à partir des données affichées. Vérifie chaque nombre avant la plongée ; le planificateur ne donne aucun conseil.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Pire cas à la minute $minute : $have au-dessus de la réserve, $need nécessaires pour la sortie sous stress';
+  }
+
+  @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return 'Pire cas à la minute $minute, donneur $donor, partenaire $receiver : $have au-dessus de la réserve, $need nécessaires pour la sortie sous stress';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'Le plan dépasse le point de demi-tour ($wayIn sur $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Un courant est aussi rapide que l\'allure de l\'équipe ou plus : l\'équipe ne peut pas avancer';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'Le pire cas laisse $left de gaz dorsal pour une remontée qui demande $need';
+  }
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Associer les photos et vidéos de votre serveur Immich aux plongées';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion associe les photos et vidéos de votre serveur Immich prises pendant vos plongées. L\'adresse du serveur est synchronisée avec vos autres appareils. La clé API reste sur cet appareil.';
+
+  @override
+  String get settings_immich_serverUrl => 'Adresse du serveur';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Saisissez une adresse commençant par https:// ou http://';
+
+  @override
+  String get settings_immich_apiKey => 'Clé API';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Créez une clé dans Immich sous Paramètres du compte > Clés API avec ces autorisations : asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Sans https, la clé API circule en clair';
+
+  @override
+  String get settings_immich_save => 'Tester et enregistrer';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Connecté à Immich en tant que $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Connecté en tant que $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'Impossible de joindre le serveur';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'Le serveur a refusé la clé API';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Cette version d\'Immich est trop ancienne pour Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'L\'adresse ne répond pas comme un serveur Immich';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'Le serveur a répondu avec l\'erreur $code';
+  }
+
+  @override
+  String get settings_immich_error_albumsUnreadable =>
+      'Aucun des albums choisis n\'a pu être lu. Vérifiez-les dans « Albums à parcourir ».';
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Analyser toutes les plongées';
+
+  @override
+  String get settings_immich_scan_running => 'Analyse d\'Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached liées, $suggested suggérées, $skipped déjà liées';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'La dernière analyse a échoué';
+
+  @override
+  String get media_immich_scanTooltip => 'Rechercher des photos dans Immich';
+
+  @override
+  String get media_scanMenu_tooltip => 'Rechercher des photos';
+
+  @override
+  String get media_immich_suggestions_title => 'Suggérées depuis Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Albums à parcourir';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Votre chronologie et tous les albums partagés';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Ce compte Immich n\'a aucun album.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Rechercher automatiquement les nouvelles photos';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Au démarrage de l\'app, lie les photos prises pendant les plongées des 90 derniers jours';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'La dernière recherche automatique a échoué';
+
+  @override
+  String get settings_immich_partners_title =>
+      'Inclure les photos des partenaires';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'De $names';
+  }
+
+  @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Affichez un partenaire dans votre chronologie Immich pour inclure ses photos';
+
+  @override
+  String get media_immich_openInImmich => 'Ouvrir dans Immich';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Exporter les fichiers d’origine';
+
+  @override
+  String get tracks_import_fromNavConsole =>
+      'Télécharger depuis une console de navigation';
+
+  @override
+  String get seacraftEnc_download_title => 'Télécharger depuis Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Le Bluetooth est désactivé. Activez-le pour joindre la console.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion n’a pas le droit d’utiliser le Bluetooth. Autorisez-le dans les réglages du système.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Le Bluetooth n’est pas disponible sur cet appareil.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Réessayer';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Allumez la console et fermez l’app Seacraft : tant qu’elle est connectée, la console est introuvable.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Recherche de consoles...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'La recherche de consoles a échoué. Vérifiez que le Bluetooth est activé, puis relancez la recherche.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Connexion à $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'Impossible de lire la console. Vérifiez qu’elle est allumée et à proximité, puis relancez la recherche.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Rechercher à nouveau';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'La connexion à la console a été perdue.';
+
+  @override
+  String get seacraftEnc_download_noRoutes =>
+      'La console ne contient aucune route.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Route $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, environ $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'avec GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly =>
+      'Positions GPS seules, sans enregistrement';
+
+  @override
+  String get seacraftEnc_download_imported => 'Déjà importée';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Télécharger $count routes',
+      one: 'Télécharger $count route',
+      zero: 'Télécharger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'En attente';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Vérifier';
+
+  @override
+  String get seacraftEnc_download_saved => 'Enregistrée';
+
+  @override
+  String get seacraftEnc_download_failed => 'Échec';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Quitter le téléchargement ?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'Les routes en cours de téléchargement ou non enregistrées seront perdues. Vous pourrez les télécharger à nouveau plus tard.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Quitter';
+
+  @override
+  String get seacraftEnc_download_stay => 'Rester';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Changer de console ?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'Les routes téléchargées depuis $console et pas encore vérifiées seront abandonnées. Elles restent sur cette console.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Changer';
+
+  @override
+  String get seacraftEnc_download_stop => 'Arrêter';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Tout sélectionner';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Ne rien sélectionner';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'Données endommagées. Réessayez.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'La console ne répond plus.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'La connexion a été perdue.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Enregistrée le $date';
+  }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Presque-accidents';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Presque-accidents de la plongée, par catégorie et gravité';
+
+  @override
+  String get diveIncidents_empty =>
+      'Aucun presque-accident lié à cette plongée.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Ce qui a contribué';
+
+  @override
+  String get diveIncidents_lessonsLearned =>
+      'Ce qui aiderait la prochaine fois';
 }

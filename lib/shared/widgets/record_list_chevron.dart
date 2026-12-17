@@ -10,6 +10,9 @@ const double kRecordCardCompactPadding = 10;
 /// The start and end padding of a dense, borderless record row.
 const double kRecordRowDenseHorizontalPadding = 16;
 
+/// The top and bottom padding of a dense, borderless record row.
+const double kRecordRowDenseVerticalPadding = 10;
+
 /// The ">" at the end of a record row in a list, shared so that it sits at
 /// the same place in every list (issue #4639).
 ///

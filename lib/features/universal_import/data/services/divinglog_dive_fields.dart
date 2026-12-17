@@ -2,6 +2,7 @@ import 'package:submersion/features/universal_import/data/services/divemate_valu
 import 'package:submersion/features/universal_import/data/services/divinglog_cylinder_systems.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_weather_values.dart';
 
 /// Optional Dive Log fields. Text parsers are shared with DiveMate, but
 /// source-specific codes and column names are kept separate.
@@ -44,7 +45,17 @@ abstract final class DivingLogDiveFields {
     } else if (raw.entryCode != null && raw.entryCode != 0) {
       notes.add('Entry type (Dive Log): ${raw.entryCode}');
     }
-    if (raw.weather != null) dive['weatherDescription'] = raw.weather;
+    // Recognised weather words fill the structured fields; any word that is
+    // not recognised keeps the whole text, so nothing is lost (#5578).
+    final weather = divingLogWeather(raw.weather);
+    if (weather.cloudCover case final c?) dive['cloudCover'] = c.name;
+    if (weather.precipitation case final p?) dive['precipitation'] = p.name;
+    if (weather.conditions.isNotEmpty) {
+      dive['weatherConditions'] = weather.conditions;
+    }
+    if (weather.leftoverText case final text?) {
+      dive['weatherDescription'] = text;
+    }
     if (raw.surface != null) dive['surfaceConditions'] = raw.surface;
     if (raw.boat != null) dive['boatName'] = raw.boat;
     final current = DiveMateValues.current(raw.current);

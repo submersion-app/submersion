@@ -88,6 +88,7 @@ const List<_FillGroup> _groups = [
     'wind_direction',
     'cloud_cover',
     'precipitation',
+    'weather_conditions',
     'humidity',
     'weather_description',
     'weather_source',

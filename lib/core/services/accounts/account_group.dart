@@ -236,7 +236,7 @@ AccountRole? _usageRole(List<AccountUsage> usages) {
         return AccountRole.media;
       case AccountUsageKind.sharedLibrary:
         return AccountRole.library;
-      case AccountUsageKind.lightroom:
+      case AccountUsageKind.lightroom || AccountUsageKind.immich:
         break;
     }
   }
@@ -271,4 +271,5 @@ int _kindOrder(AccountKind kind) => switch (kind) {
   AccountKind.s3 || AccountKind.webdav => 3,
   AccountKind.git => 4,
   AccountKind.adobeLightroom => 5,
+  AccountKind.immich => 6,
 };

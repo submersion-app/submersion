@@ -169,9 +169,10 @@ mixin InsightsChartDives {
   }) {
     final diverFilter = diverId != null ? 'AND dives.diver_id = ?' : '';
     final df = _diveFilter(filter, alias: 'dives');
-    // Each dive bins on the scale for its water type, its own or its
-    // site's (issue #5212), so the site is joined; columns are qualified
-    // because dive_sites shares id and diver_id.
+    // Each dive bins on its trip's scale (issue #5543), else the scale for
+    // its water type, its own or its site's (issue #5212), so the trip and
+    // site are joined; columns are qualified because dive_sites and trips
+    // share id and diver_id.
     return (
       sql:
           '''
@@ -181,6 +182,7 @@ mixin InsightsChartDives {
         END AS bucket
         FROM dives
         LEFT JOIN dive_sites vis_site ON vis_site.id = dives.site_id
+        ${VisibilityBandSql.tripJoins('dives')}
         WHERE (
           dives.visibility_meters IS NOT NULL
           OR dives.visibility_min_meters IS NOT NULL

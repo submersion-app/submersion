@@ -16,6 +16,7 @@ const _mediaPoolDirs = ['thumbs', 'originals', 'renditions'];
 const _videoThumbnailsDir = 'video_thumbnails';
 const _pdfThumbnailsDir = 'pdf_thumbnails';
 const _networkVideosDir = 'network_videos';
+const _scanVideosDir = 'scan_videos';
 const _mediaKeptDir = 'media_kept';
 
 /// Where this device keeps what it can make or fetch again, as against what
@@ -63,6 +64,10 @@ class CacheLocation {
   /// so the player can open them as files: a player cannot send the
   /// session a share wants. Regenerable, and bounded by its own cache.
   Directory get networkVideos => _in(_regenerableBase, _networkVideosDir);
+
+  /// Videos a species scan downloaded from a photo service (an Immich
+  /// video) to read frames from. Regenerable, and emptied by each run.
+  Directory get scanVideos => _in(_regenerableBase, _scanVideosDir);
 
   /// Offline copies the diver asked this device to keep (issue #5443).
   ///

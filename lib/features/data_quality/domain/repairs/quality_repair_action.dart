@@ -1,4 +1,5 @@
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 
@@ -260,6 +261,27 @@ class ReassignPressureSeriesRepair extends QualityRepairAction {
   });
   final String diveId;
   final String fromTankId;
+}
+
+/// Delete the pressure series of [tankId] that copy [copyOfTankId]'s
+/// (issue #5608); a series of its own on [tankId] stays. [o2Percent] and
+/// [hePercent] name the cylinder by its gas, or [role] (a `TankRole` name)
+/// names it when both cylinders hold one gas and only their roles differ.
+class RemoveCopiedPressureSeriesRepair extends QualityRepairAction {
+  const RemoveCopiedPressureSeriesRepair({
+    required this.diveId,
+    required this.tankId,
+    required this.copyOfTankId,
+    required this.o2Percent,
+    required this.hePercent,
+    this.role,
+  });
+  final String diveId;
+  final String tankId;
+  final String copyOfTankId;
+  final double o2Percent;
+  final double hePercent;
+  final String? role;
 }
 
 class CompareSourcesRepair extends QualityRepairAction {
@@ -584,6 +606,38 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
     case 'tank_assignment':
       final a = p['tankIdA'] as String?;
       final b = p['tankIdB'] as String?;
+      if (a != null && b != null && p['copiedSeries'] == true) {
+        // Two cylinders on different gases share one series (#5608): both
+        // are real, so neither is removed and exchanging identical series
+        // changes nothing. The copy comes off the cylinder it does not
+        // belong to; when the records do not say which, the diver picks.
+        double mix(String key) => (p[key] as num?)?.toDouble() ?? 0;
+        // One gas on both: the gas cannot tell the two buttons apart, so
+        // each names its cylinder by role.
+        final sameGas =
+            (mix('o2PercentA') - mix('o2PercentB')).abs() <= 0.5 &&
+            (mix('hePercentA') - mix('hePercentB')).abs() <= 0.5;
+        RemoveCopiedPressureSeriesRepair removeFrom(
+          String tankId,
+          String s,
+          String other,
+        ) => RemoveCopiedPressureSeriesRepair(
+          diveId: diveId,
+          tankId: tankId,
+          copyOfTankId: other,
+          o2Percent: mix('o2Percent$s'),
+          hePercent: mix('hePercent$s'),
+          role: sameGas ? p['role$s'] as String? : null,
+        );
+        final keep = p['keepTankId'] as String?;
+        // Only a cylinder whose series the repair would find a copy of is
+        // offered; a finding stored without the flags offers both.
+        return [
+          if (keep != b && p['removableB'] != false) removeFrom(b, 'B', a),
+          if (keep != a && p['removableA'] != false) removeFrom(a, 'A', b),
+          GoToDiveRepair(diveId),
+        ];
+      }
       if (a != null && b != null) {
         final sameTransmitter = p['sameTransmitter'] == true;
         final remove = RemoveDuplicateCylinderRepair(
@@ -614,6 +668,22 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
     case 'source_conflict':
       final sourceId = p['sourceId'] as String?;
       if (sourceId != null) {
+        final primarySeconds = p['primarySeconds'];
+        final sourceSeconds = p['sourceSeconds'];
+        // A source far shorter than the primary is the implausible side
+        // (issue #4574): lead with removing it, keep promoting it last.
+        if (primarySeconds is num &&
+            sourceSeconds is num &&
+            sourceSeconds <
+                primarySeconds *
+                    QualityThresholds.sourceImplausibleDurationFraction) {
+          return [
+            RemoveSourceRepair(diveId: diveId, sourceId: sourceId),
+            CompareSourcesRepair(diveId),
+            SplitSourceRepair(diveId: diveId, sourceId: sourceId),
+            SetPrimarySourceRepair(diveId: diveId, sourceId: sourceId),
+          ];
+        }
         return [
           SetPrimarySourceRepair(diveId: diveId, sourceId: sourceId),
           SplitSourceRepair(diveId: diveId, sourceId: sourceId),

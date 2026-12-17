@@ -319,18 +319,43 @@ void main() {
   group('the date of a fill', () {
     final plannedAt = DateTime.utc(2026, 6, 1, 9);
 
-    test('a same-day fill keeps the date as planned', () async {
+    // The planned start was a guess. Left on the row it showed in the dive
+    // list beside the computer's entry time on the dive's page (issue #5702).
+    test('a same-day fill starts the dive when the computer did', () async {
       final planned = await plannedDive(dateTime: plannedAt);
+      final dived = DateTime.utc(2026, 6, 1, 8, 38);
 
       await service.fill(
         targetDiveId: planned.id,
-        dive: download(startTime: DateTime.utc(2026, 6, 1, 9, 3)),
+        dive: download(startTime: dived),
         computerId: computerId,
       );
 
       final filled = await dives.getDiveById(planned.id);
       expect(
         filled?.dateTime.millisecondsSinceEpoch,
+        dived.millisecondsSinceEpoch,
+      );
+      expect(
+        filled?.entryTime?.millisecondsSinceEpoch,
+        dived.millisecondsSinceEpoch,
+      );
+    });
+
+    test('undoing a same-day fill puts the planned start back', () async {
+      final planned = await plannedDive(dateTime: plannedAt);
+
+      final outcome = await service.fill(
+        targetDiveId: planned.id,
+        dive: download(startTime: DateTime.utc(2026, 6, 1, 8, 38)),
+        computerId: computerId,
+      );
+      await service.undo(outcome);
+
+      final restored = await dives.getDiveById(planned.id);
+      expect(restored?.isPlanned, isTrue);
+      expect(
+        restored?.dateTime.millisecondsSinceEpoch,
         plannedAt.millisecondsSinceEpoch,
       );
     });
@@ -811,6 +836,37 @@ void main() {
       expect(filled.maxDepth, 18.4);
       expect(filled.runtime, const Duration(seconds: 2700));
       expect(filled.computerId, computerId);
+    });
+
+    // A draft starts when the diver tapped at the site; the computer's start
+    // is the record (issue #5702).
+    test('fill starts the draft when the computer did', () async {
+      final draft = await dives.createDive(
+        Dive(
+          id: '',
+          diverId: eric,
+          dateTime: DateTime.utc(2026, 6, 1, 9),
+          entryTime: DateTime.utc(2026, 6, 1, 9),
+          isDraft: true,
+        ),
+      );
+      final dived = DateTime.utc(2026, 6, 1, 9, 3);
+
+      await service.fill(
+        targetDiveId: draft.id,
+        dive: download(startTime: dived),
+        computerId: computerId,
+      );
+
+      final filled = (await dives.getDiveById(draft.id))!;
+      expect(
+        filled.dateTime.millisecondsSinceEpoch,
+        dived.millisecondsSinceEpoch,
+      );
+      expect(
+        filled.entryTime?.millisecondsSinceEpoch,
+        dived.millisecondsSinceEpoch,
+      );
     });
 
     test('undo puts the draft back', () async {

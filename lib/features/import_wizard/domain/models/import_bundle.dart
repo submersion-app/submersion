@@ -178,9 +178,11 @@ class EntityItem {
   final bool hasSourceTime;
 
   /// On a trip, the trip the importer would create from it: its name and
-  /// dates as given (a missing one is the import moment). Null when the
-  /// importer creates none, as for a trip with no name.
-  final ({String name, DateTime? start, DateTime? end})? sourceTrip;
+  /// dates as given (a missing one is the import moment, unless [undated]:
+  /// a trip Submersion exported with no dates keeps none, issue #5287).
+  /// Null when the importer creates none, as for a trip with no name.
+  final ({String name, DateTime? start, DateTime? end, bool undated})?
+  sourceTrip;
 
   const EntityItem({
     required this.title,

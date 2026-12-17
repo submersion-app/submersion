@@ -74,6 +74,10 @@ Future<TripPhotoChoice?> chooseTripPhotos(
   required Future<List<Dive>> Function() dives,
   List<MediaItem> alsoLinked = const [],
 }) async {
+  // Photos are found in the trip's dates: a trip with none has none to
+  // find (issue #5287).
+  final tripStart = trip.startDate, tripEnd = trip.endDate;
+  if (tripStart == null || tripEnd == null) return null;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final loading = _LoadingDialog(Navigator.of(context, rootNavigator: true));
@@ -104,8 +108,8 @@ Future<TripPhotoChoice?> chooseTripPhotos(
     final photoPickerService = ref.read(photoPickerServiceProvider);
     final result = await TripMediaScanner.scanGalleryForTrip(
       dives: found,
-      tripStartDate: trip.startDate,
-      tripEndDate: trip.endDate,
+      tripStartDate: tripStart,
+      tripEndDate: tripEnd,
       linked: [...linked, ...alsoLinked],
       linkedGalleryAssets: ref.read(linkedGalleryAssetsProvider),
       photoPickerService: photoPickerService,

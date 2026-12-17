@@ -16,11 +16,13 @@ import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart'
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gas_mix_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gear_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_participant_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_rebreather_writers.dart';
+import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_site_classification_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_site_feature_writers.dart';
@@ -210,6 +212,8 @@ class UddfExportBuilders {
     List<GasSwitchWithTank> gasSwitches, {
     Map<String, List<TankPressurePoint>>? tankPressures,
     List<DiveSourceExport> sources = const [],
+    // The dive's stored removed_cylinders record (issue #5520).
+    String? removedCylinders,
   }) {
     // Find the trip this dive belongs to
     Trip? diveTrip;
@@ -266,34 +270,7 @@ class UddfExportBuilders {
             }
             // Custom weather extension elements (not UDDF standard, but
             // consistent with existing custom elements in informationbeforedive)
-            if (dive.windSpeed != null) {
-              builder.element(
-                'windspeed',
-                nest: dive.windSpeed!.toStringAsFixed(1),
-              );
-            }
-            if (dive.windDirection != null) {
-              builder.element('winddirection', nest: dive.windDirection!.name);
-            }
-            if (dive.cloudCover != null) {
-              builder.element('cloudcover', nest: dive.cloudCover!.name);
-            }
-            if (dive.precipitation != null &&
-                dive.precipitation != Precipitation.none) {
-              builder.element('precipitation', nest: dive.precipitation!.name);
-            }
-            if (dive.humidity != null) {
-              builder.element(
-                'humidity',
-                nest: dive.humidity!.toStringAsFixed(0),
-              );
-            }
-            if (dive.weatherDescription != null) {
-              builder.element(
-                'weatherdescription',
-                nest: dive.weatherDescription!,
-              );
-            }
+            UddfDiveWeather.write(builder, dive);
             // Surface interval before dive
             if (dive.surfaceInterval != null) {
               builder.element(
@@ -589,6 +566,10 @@ class UddfExportBuilders {
                 nest: dive.mediaTimeOffsetSeconds.toString(),
               );
             }
+            // The cylinders the diver removed (issue #5520): without them a
+            // restored dive's next re-parse pairs a removed computer
+            // cylinder onto whatever now sits at its order.
+            UddfRemovedCylinders.write(builder, removedCylinders, sources);
             if (dive.photoIds.isNotEmpty) {
               builder.element(
                 'photos',
@@ -692,6 +673,14 @@ class UddfExportBuilders {
                         if (event.tankId != null) {
                           builder.element('tankref', nest: event.tankId);
                         }
+                        // The computer that logged it, named as a gas
+                        // switch names its own: a restore without it read
+                        // every event as the primary computer's.
+                        UddfSourceAttribution.writeSwitchComputer(
+                          builder,
+                          event.computerId,
+                          sources,
+                        );
                       },
                     );
                   }
@@ -1789,14 +1778,20 @@ class UddfExportBuilders {
               );
             }
 
-            // Trip extended data (resort/liveaboard names, trip type - not in UDDF standard)
+            // Trip extended data (resort/liveaboard names, trip type, and
+            // the mark of a trip not dated yet - not in UDDF standard)
             if (trips != null && trips.isNotEmpty) {
               final tripsWithExtendedData = trips.where(
                 (t) =>
                     (t.resortName != null && t.resortName!.isNotEmpty) ||
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
-                    t.tripType != TripType.shore,
+                    t.tripType != TripType.shore ||
+                    !t.hasDates ||
+                    t.visibilityScalePreset != null ||
+                    t.visibilityExcellentM != null ||
+                    t.visibilityGoodM != null ||
+                    t.visibilityModerateM != null,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(
@@ -1826,6 +1821,28 @@ class UddfExportBuilders {
                               'triptype',
                               nest: trip.tripType.name,
                             );
+                          }
+                          // Deliberately undated (issue #5287), told apart
+                          // from a foreign trip that simply has no dates.
+                          if (!trip.hasDates) {
+                            builder.element('datesnotset', nest: 'true');
+                          }
+                          // The trip's own visibility scale (issue #5543),
+                          // and its kept Custom thresholds in metres.
+                          if (trip.visibilityScalePreset case final preset?) {
+                            builder.element(
+                              'visibilityscale',
+                              nest: preset.name,
+                            );
+                          }
+                          for (final (name, value) in [
+                            ('visibilityexcellent', trip.visibilityExcellentM),
+                            ('visibilitygood', trip.visibilityGoodM),
+                            ('visibilitymoderate', trip.visibilityModerateM),
+                          ]) {
+                            if (value != null) {
+                              builder.element(name, nest: value.toString());
+                            }
                           }
                         },
                       );
@@ -2169,6 +2186,15 @@ class UddfExportBuilders {
           );
           if (includeIdentity && transmitterSerial != null) {
             builder.element('transmitterserial', nest: transmitterSerial);
+          }
+          // The computer's index of this cylinder (app-specific): once the
+          // diver removes or reorders a cylinder its order no longer says
+          // which cylinder of the computer's it is, and a restore without
+          // this pairs the next re-parse by order, writing the computer's
+          // other cylinder over this one. Absent means "same as order".
+          final sourceTankIndex = tank.sourceTankIndex;
+          if (sourceTankIndex != null) {
+            builder.element('sourcetankindex', nest: '$sourceTankIndex');
           }
           // The values the diver set by hand (app-specific, issue #5057):
           // without them a restored dive's next re-parse or resync would

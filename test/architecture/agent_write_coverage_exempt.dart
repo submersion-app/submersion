@@ -23,6 +23,8 @@ final exempt = <String, String>{
       'app preferences, not logbook records',
   'lib/features/settings/data/repositories/diver_settings_repository.dart:*':
       'a diver\'s preferences, not logbook records',
+  'lib/features/settings/data/repositories/dive_incidents_shown_store.dart:*':
+      'a copy of a diver\'s dive page section choice, not a logbook record',
   // Issue #2026: which dive types a site type adds when a site is assigned.
   'lib/features/site_types/data/repositories/site_type_dive_type_repository.dart:*':
       'a diver\'s defaults for new dive types, like the dive type default in '
@@ -263,6 +265,8 @@ final exempt = <String, String>{
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:undoMerge',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoLegacyConversion',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoMerge',
+    'lib/features/checklists/data/repositories/checklist_due_offsets.dart:clearChecklistDueDatesFromOffsets',
+    'lib/features/checklists/data/repositories/checklist_due_offsets.dart:fillChecklistDueDatesFromOffsets',
     'lib/features/connections/data/repositories/connection_map_repository.dart:restore',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:relinkToEquipment',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:unlinkFromDeletedEquipment',
@@ -275,6 +279,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceSetEquipment',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreDiveTimes',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreOriginalProfile',
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreProfileSeries',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreSourceProfiles',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreTankAttribution',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:restore',
@@ -425,8 +430,10 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:insertTankPressures',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:insertTankSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:reassignTankPressureSeries',
+    'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:removeTankSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:replaceTankPressures',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:replaceTankSeriesForTanks',
+    'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:restoreTankSeriesRows',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:stampSourceWhereNull',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:swapTankPressureSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:clearComputer',

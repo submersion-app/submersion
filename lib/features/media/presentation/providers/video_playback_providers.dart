@@ -13,6 +13,7 @@ import 'package:submersion/features/media/data/resolvers/local_file_resolver.dar
 import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_stream_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
@@ -96,6 +97,9 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
     ref.onDispose(() => live._remove(item));
     final resolving = ref.keepAlive();
     try {
+      // An Immich video streams from its server; nothing is downloaded.
+      final immich = await immichStreamPlayback(ref, item);
+      if (immich != null) return immich;
       if (!ref.watch(deviceCapabilitiesProvider).isBrowser) {
         return switch (await _bookmarkedPlayback(ref, item)) {
           _Opened(:final playback) => playback,

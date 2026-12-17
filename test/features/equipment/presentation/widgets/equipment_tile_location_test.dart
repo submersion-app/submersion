@@ -88,7 +88,7 @@ void main() {
   testWidgets('a screen reader hears it as the location', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpTile(tester, location: shop);
-    // RegExp form: the ListTile merges its children's labels into one node.
+    // RegExp form: the card merges its children's labels into one node.
     expect(
       find.bySemanticsLabel(RegExp(RegExp.escape("Location: Joe's Scuba"))),
       findsOneWidget,

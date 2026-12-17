@@ -43,7 +43,9 @@ import 'package:submersion/features/dive_log/data/repositories/source_profile_gr
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart'
@@ -57,6 +59,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/tank_extra_regulators.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/domain/entities/weight_label.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_source_export.dart';
@@ -124,6 +127,8 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart' as domain;
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart'
+    show storedTripDay, tripVisibilityPresetFrom;
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -158,6 +163,7 @@ typedef ReplacedWeather = ({
   String? precipitation,
   double? humidity,
   int? weatherCode,
+  String? weatherConditions,
 });
 
 /// The weather of [dive] a replace would overwrite, for
@@ -169,6 +175,7 @@ ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
   precipitation: dive.precipitation?.name,
   humidity: dive.humidity,
   weatherCode: dive.weatherCode,
+  weatherConditions: encodeWeatherConditions(dive.weatherConditions),
 );
 
 /// A logged dive a conditions fetch has a location for. From
@@ -1619,6 +1626,19 @@ class DiveRepository {
         ].any((value) => value.present);
         if (!filledAny) return false;
 
+        // Fog or thunderstorm the forecast's code implies join the dive's
+        // own conditions, only beside a code this fill writes and only on a
+        // dive with no sky of its own: a code already set, or a cloud cover
+        // or precipitation stored (a sky the diver set drops the code), keeps
+        // the conditions as they are (issue #5578).
+        final skyStored = row.cloudCover != null || row.precipitation != null;
+        final conditions = code.present && !skyStored
+            ? _withConditions(
+                row.weatherConditions,
+                add: weatherConditionsForCode(weatherCode),
+              )
+            : const Value<String?>.absent();
+
         final stampProvenance = row.weatherSource == null;
         final now = DateTime.now().millisecondsSinceEpoch;
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1629,6 +1649,7 @@ class DiveRepository {
             precipitation: precip,
             humidity: hum,
             weatherCode: code,
+            weatherConditions: conditions,
             airTemp: air,
             surfacePressure: pressure,
             weatherSource: stampProvenance
@@ -1671,6 +1692,22 @@ class DiveRepository {
       (row.entryTime ?? row.diveDateTime) ==
           fetchedFor.entryTime.millisecondsSinceEpoch;
 
+  /// [stored] conditions less [remove] plus [add], as the column's value:
+  /// absent when that changes nothing, so an unchanged column is not
+  /// rewritten.
+  Value<String?> _withConditions(
+    String? stored, {
+    Set<WeatherCondition> remove = const {},
+    Set<WeatherCondition> add = const {},
+  }) {
+    final before = decodeWeatherConditions(stored);
+    final after = {...before.difference(remove), ...add};
+    final encoded = encodeWeatherConditions(after);
+    return encoded == encodeWeatherConditions(before) && encoded == stored
+        ? const Value.absent()
+        : Value(encoded);
+  }
+
   ReplacedWeather _storedReplacedWeather(Dive row) => (
     windSpeed: row.windSpeed,
     windDirection: row.windDirection,
@@ -1678,6 +1715,11 @@ class DiveRepository {
     precipitation: row.precipitation,
     humidity: row.humidity,
     weatherCode: row.weatherCode,
+    // In the form replacedWeatherOf gives it, so a set stored out of order
+    // (a peer, a hand edit) still matches the snapshot.
+    weatherConditions: encodeWeatherConditions(
+      decodeWeatherConditions(row.weatherConditions),
+    ),
   );
 
   /// Replaces a dive's weather with fetched conditions, for a dive the diver
@@ -1733,6 +1775,14 @@ class DiveRepository {
             precipitation: Value(precipitation?.name),
             humidity: Value(humidity),
             weatherCode: Value(weatherCode),
+            // The conditions the old code implied came from the forecast
+            // being replaced: a hand edit to the conditions drops the code.
+            // They go, the new code's come in, the diver's own stay (#5578).
+            weatherConditions: _withConditions(
+              row.weatherConditions,
+              remove: weatherConditionsForCode(row.weatherCode),
+              add: weatherConditionsForCode(weatherCode),
+            ),
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
             weatherSource: Value(source.name),
@@ -2737,6 +2787,9 @@ class DiveRepository {
                 windDirection: Value(dive.windDirection?.name),
                 cloudCover: Value(dive.cloudCover?.name),
                 precipitation: Value(dive.precipitation?.name),
+                weatherConditions: Value(
+                  encodeWeatherConditions(dive.weatherConditions),
+                ),
                 humidity: Value(dive.humidity),
                 weatherDescription: Value(dive.weatherDescription),
                 weatherCode: Value(dive.weatherCode),
@@ -3098,6 +3151,9 @@ class DiveRepository {
             windDirection: Value(dive.windDirection?.name),
             cloudCover: Value(dive.cloudCover?.name),
             precipitation: Value(dive.precipitation?.name),
+            weatherConditions: Value(
+              encodeWeatherConditions(dive.weatherConditions),
+            ),
             humidity: Value(dive.humidity),
             weatherDescription: Value(dive.weatherDescription),
             weatherCode: Value(dive.weatherCode),
@@ -5504,14 +5560,20 @@ class DiveRepository {
       domainTrip = domain.Trip(
         id: trip.id,
         name: trip.name,
-        startDate: DateTime.fromMillisecondsSinceEpoch(trip.startDate),
-        endDate: DateTime.fromMillisecondsSinceEpoch(trip.endDate),
+        startDate: storedTripDay(trip.startDate, trip.endDate),
+        endDate: storedTripDay(trip.endDate, trip.startDate),
         location: trip.location,
         resortName: trip.resortName,
         liveaboardName: trip.liveaboardName,
         notes: trip.notes,
         expectedDives: trip.expectedDives,
         expectedRuntimeMinutes: trip.expectedRuntimeMinutes,
+        // The trip's own visibility scale (issue #5543), which the dive
+        // form stands in while the trip's resolved scale is read.
+        visibilityScalePreset: tripVisibilityPresetFrom(trip.visibilityScale),
+        visibilityExcellentM: trip.visibilityExcellentM,
+        visibilityGoodM: trip.visibilityGoodM,
+        visibilityModerateM: trip.visibilityModerateM,
         createdAt: DateTime.fromMillisecondsSinceEpoch(trip.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(trip.updatedAt),
       );
@@ -5656,6 +5718,7 @@ class DiveRepository {
               orElse: () => Precipitation.none,
             )
           : null,
+      weatherConditions: decodeWeatherConditions(row.weatherConditions),
       humidity: row.humidity,
       weatherDescription: row.weatherDescription,
       weatherCode: row.weatherCode,
@@ -5954,14 +6017,22 @@ class DiveRepository {
         trip = domain.Trip(
           id: tripRow.id,
           name: tripRow.name,
-          startDate: DateTime.fromMillisecondsSinceEpoch(tripRow.startDate),
-          endDate: DateTime.fromMillisecondsSinceEpoch(tripRow.endDate),
+          startDate: storedTripDay(tripRow.startDate, tripRow.endDate),
+          endDate: storedTripDay(tripRow.endDate, tripRow.startDate),
           location: tripRow.location,
           resortName: tripRow.resortName,
           liveaboardName: tripRow.liveaboardName,
           notes: tripRow.notes,
           expectedDives: tripRow.expectedDives,
           expectedRuntimeMinutes: tripRow.expectedRuntimeMinutes,
+          // The trip's own visibility scale (issue #5543), which the dive
+          // form stands in while the trip's resolved scale is read.
+          visibilityScalePreset: tripVisibilityPresetFrom(
+            tripRow.visibilityScale,
+          ),
+          visibilityExcellentM: tripRow.visibilityExcellentM,
+          visibilityGoodM: tripRow.visibilityGoodM,
+          visibilityModerateM: tripRow.visibilityModerateM,
           createdAt: DateTime.fromMillisecondsSinceEpoch(tripRow.createdAt),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(tripRow.updatedAt),
         );
@@ -6123,6 +6194,7 @@ class DiveRepository {
               orElse: () => Precipitation.none,
             )
           : null,
+      weatherConditions: decodeWeatherConditions(row.weatherConditions),
       humidity: row.humidity,
       weatherDescription: row.weatherDescription,
       weatherCode: row.weatherCode,
@@ -10182,6 +10254,7 @@ class DiveRepository {
                 isPrimary: s.isPrimary,
                 sourceId: s.sourceId,
                 computerId: s.computerId,
+                isEdit: s.isEdit == true,
               ),
           ];
         }
@@ -10605,6 +10678,36 @@ class DiveRepository {
     >
     series,
   ) async {
+    await restoreProfileSeries(diveId, [
+      for (final s in series)
+        (
+          sourceId: s.sourceId,
+          computerId: s.computerId,
+          isPrimary: s.isPrimary,
+          isEdit: null,
+          samples: s.samples,
+        ),
+    ]);
+  }
+
+  /// [restoreSourceProfiles] with each series' edit mark, as the backup
+  /// recorded it: a dive whose live profile was the diver's edit comes back
+  /// with that edit marked, so a re-parse keeps it rather than replacing it
+  /// as the computer's recording. A null mark leaves the series' kind to its
+  /// shape, as for a series written before the mark existed (issue #4386).
+  Future<void> restoreProfileSeries(
+    String diveId,
+    List<
+      ({
+        String? sourceId,
+        String? computerId,
+        bool isPrimary,
+        bool? isEdit,
+        List<ProfileSample> samples,
+      })
+    >
+    series,
+  ) async {
     if (series.isEmpty) return;
     try {
       await _db.transaction(() async {
@@ -10614,6 +10717,7 @@ class DiveRepository {
             computerId: s.computerId,
             sourceId: s.sourceId,
             isPrimary: s.isPrimary,
+            isEdit: s.isEdit,
             samples: s.samples,
           );
         }
@@ -10994,36 +11098,65 @@ class DiveRepository {
     // Bottom time is derived from the new primary's own profile, never
     // taken from its duration, which is the runtime it measured (issue
     // #2421). With no profile to derive from, the dive keeps its own.
+    final allSeries = await _profileSeries.getSeriesForDive(diveId);
     final derivedBottomTime = sourceBottomTimeSeconds(
-      await _profileSeries.getSeriesForDive(diveId),
+      allSeries,
       sourceId: newPrimary.id,
       computerId: newPrimary.computerId,
       runtimeSeconds: runtime,
     );
+
+    // The summary follows the rules a promotion, split and uncombine share
+    // (source_summary_carry.dart): a glitched temperature stays off the
+    // dive, the deco settings and the CNS with its OTU each come as one
+    // computer's set (#1798), an average the row lacks comes from its own
+    // samples, and a value the row does not report stays the dive's. The
+    // timeline is not re-zeroed, unlike a
+    // promotion's: every strand stays on the dive and diveDateTime, the
+    // zero they are measured from, is not moved.
+    final diveRow = await (_db.select(
+      _db.dives,
+    )..where((t) => t.id.equals(diveId))).getSingle();
+    final deco = carriedDecoSettings(newPrimary, diveRow);
+    final exposure = carriedExposure(newPrimary, diveRow);
 
     // Update the dives record with the new primary's metadata.
     await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
       DivesCompanion(
         diveComputerModel: Value(newPrimary.computerModel),
         diveComputerSerial: Value(newPrimary.computerSerial),
-        maxDepth: Value(newPrimary.maxDepth),
-        avgDepth: Value(newPrimary.avgDepth),
+        maxDepth: Value(newPrimary.maxDepth ?? diveRow.maxDepth),
+        avgDepth: Value(
+          newPrimary.avgDepth ??
+              sourceAvgDepth(
+                allSeries,
+                sourceId: newPrimary.id,
+                computerId: newPrimary.computerId,
+              ) ??
+              diveRow.avgDepth,
+        ),
         bottomTime: derivedBottomTime != null
             ? Value(derivedBottomTime)
             : const Value.absent(),
         runtime: Value(runtime),
-        waterTemp: Value(newPrimary.waterTemp),
+        waterTemp: Value(carriedWaterTemp(newPrimary, diveRow)),
         entryTime: Value(timing.entryMs),
         exitTime: Value(timing.exitMs),
-        surfaceIntervalSeconds: Value(newPrimary.surfaceInterval),
-        cnsEnd: Value(newPrimary.cns),
-        otu: Value(newPrimary.otu),
-        decoAlgorithm: Value(newPrimary.decoAlgorithm),
-        gradientFactorLow: Value(newPrimary.gradientFactorLow),
-        gradientFactorHigh: Value(newPrimary.gradientFactorHigh),
+        surfaceIntervalSeconds: Value(
+          newPrimary.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
+        ),
+        cnsEnd: exposure.cnsEnd,
+        otu: exposure.otu,
+        decoAlgorithm: deco.algorithm,
+        gradientFactorLow: deco.gfLow,
+        gradientFactorHigh: deco.gfHigh,
+        decoConservatism: deco.conservatism,
         updatedAt: Value(now),
       ),
     );
+    // A value the switch replaced is no longer the one the diver set, so
+    // its mark goes, as after a promotion (issue #4909).
+    await carryHandSetMarks(_db, diveId, [diveRow]);
 
     // Publish the change: nothing was marked here, so a primary chosen
     // on this device never reached another one (#2644). Every source of

@@ -84,10 +84,11 @@ class OnThisDayPanel extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final dive = dives.first;
     final runtime = dive.measuredRuntime;
-    final site = dive.site?.name ?? dive.name ?? '';
+    // A named dive goes by its name, as its card does (issue #5470).
+    final title = dive.effectiveName ?? dive.site?.name ?? '';
     final entry = l10n.dashboard_onThisDay_entry(
       '${dive.effectiveEntryTime.year}',
-      site,
+      title,
     );
     return HomePanel(
       icon: Icons.history,
@@ -102,7 +103,7 @@ class OnThisDayPanel extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            site,
+            title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(
@@ -119,7 +120,7 @@ class OnThisDayPanel extends ConsumerWidget {
           for (final other in dives.skip(1).take(2))
             _line(
               context,
-              other.site?.name ?? other.name ?? '',
+              other.effectiveName ?? other.site?.name ?? '',
               '${other.effectiveEntryTime.year}',
               onTap: () => context.push('/dives/${other.id}'),
             ),
@@ -193,7 +194,7 @@ class WaitingForDownloadPanel extends ConsumerWidget {
           for (final dive in waiting.take(2))
             _line(
               context,
-              dive.site?.name ?? l10n.diveLog_draft_title,
+              dive.effectiveName ?? dive.site?.name ?? l10n.diveLog_draft_title,
               units.formatDate(dive.effectiveEntryTime),
               onTap: () => context.push('/dives/${dive.id}'),
             ),

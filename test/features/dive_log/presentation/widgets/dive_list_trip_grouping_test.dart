@@ -88,10 +88,11 @@ DiveSummary makeDive(String id, {String? tripId, String? tripName}) {
   return DiveSummary(
     id: id,
     diveNumber: int.parse(id.substring(1)),
-    name: 'Dive $id',
     dateTime: DateTime(2026, 6, 8),
     // The detailed tile titles on the site, so fixtures need one to be
-    // findable by text.
+    // findable by text. They carry no name: a named dive's card adds a site
+    // line (issue #5470), and the paging tests count on a page of these
+    // cards fitting the test screen.
     siteName: 'Site $id',
     sortTimestamp: 0,
     tripId: tripId,

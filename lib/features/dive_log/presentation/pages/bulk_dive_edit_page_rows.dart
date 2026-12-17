@@ -54,6 +54,7 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
         expand: false,
         builder: (_, scrollController) => TripPickerSheet(
           scrollController: scrollController,
+          datedOnly: true,
           selectedTrip: _selectedTrip,
           onTripSelected: (trip) {
             Navigator.of(sheetContext).pop();
@@ -162,36 +163,53 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
       parseVisibilityInput(_visibilityController.text, units);
 
   /// The one scale every selected dive reads on once this edit is written,
-  /// or null when they read on different ones (issue #5212).
-  VisibilityScale? _bulkVisibilityScaleOf(VisibilityScales scales) =>
-      bulkVisibilityScale(
-        scales,
-        switch (_selectionWaterTypes) {
-          final loaded? => widget.diveIds.map(
-            (id) => loaded[id] ?? (own: null, site: null),
-          ),
-          null => null,
-        },
-        setsSite: _bulkEnabled.contains(BulkField.site),
-        site: _selectedSite,
-        setsWaterType: _bulkEnabled.contains(BulkField.waterType),
-        waterType: _waterType,
-      );
+  /// or null when they read on different ones (issue #5212). A dive's trip
+  /// scale wins over its water type's, and a Trip row in the edit lends
+  /// the new trip's (issue #5543).
+  VisibilityScale? _bulkVisibilityScaleOf(VisibilityScales scales) {
+    final newTrip = _selectedTrip;
+    return bulkVisibilityScale(
+      scales,
+      switch (_selectionWaterTypes) {
+        final loaded? => widget.diveIds.map(
+          (id) => loaded[id] ?? (own: null, site: null),
+        ),
+        null => null,
+      },
+      tripScales: widget.diveIds.map((id) => _selectionTripScales[id]),
+      setsSite: _bulkEnabled.contains(BulkField.site),
+      site: _selectedSite,
+      setsWaterType: _bulkEnabled.contains(BulkField.waterType),
+      waterType: _waterType,
+      setsTrip: _bulkEnabled.contains(BulkField.trip),
+      newTripScale: newTrip == null ? null : _newTripScale(newTrip),
+    );
+  }
+
+  /// The scale [trip] lends once read; until then its own fields stand in,
+  /// so a trip just picked does not preview as one lending none.
+  VisibilityScale? _newTripScale(Trip trip) {
+    final read = ref.read(tripScaleResolutionProvider(trip.id));
+    return read.hasValue ? read.value?.scale : trip.visibilityScale;
+  }
 
   /// A band picked in Range, which the save resolves on each dive's own
   /// scale rather than writing one range to every dive (issue #5212).
   VisibilityBand? get _pickedVisibilityBand =>
       _visibilityMode == VisibilityInputMode.range ? _visibilityBand : null;
 
-  /// Remembers the mode [saved] was entered in for the next new dive. A
+  /// Remembers the mode [saved] was entered in for the next new dive, in
+  /// [modes] read before the save (the page may be gone by now). A
   /// convenience after a save that already succeeded, so a failure is
   /// logged, never reported as a failed save.
-  void _rememberVisibilityMode(StoredVisibility saved) {
+  void _rememberVisibilityMode(
+    StoredVisibility saved,
+    VisibilityInputModeNotifier modes,
+  ) {
     final mode = saved.modeToRemember;
     if (mode == null) return;
     unawaited(
-      ref
-          .read(visibilityInputModeProvider.notifier)
+      modes
           .remember(mode)
           .catchError(
             (Object e) => _BulkDiveEditPageState._log.warning(
@@ -210,6 +228,11 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
     final scales = ref.watch(
       settingsProvider.select((s) => s.visibilityScales),
     );
+    // Rebuild once the picked trip's scale is read (issue #5543); the
+    // helper reads it, as the save path calls it outside a build.
+    if (_selectedTrip case final trip?) {
+      ref.watch(tripScaleResolutionProvider(trip.id));
+    }
     final shared = _bulkVisibilityScaleOf(scales);
     // Mixed scales: the band still means the same thing on every dive,
     // only its metres differ, so the chip stays picked.
@@ -268,12 +291,11 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
   };
 
   /// As [_rememberVisibilityMode], for swell.
-  void _rememberSwellMode(StoredSwell saved) {
+  void _rememberSwellMode(StoredSwell saved, SwellInputModeNotifier modes) {
     final mode = saved.modeToRemember;
     if (mode == null) return;
     unawaited(
-      ref
-          .read(swellInputModeProvider.notifier)
+      modes
           .remember(mode)
           .catchError(
             (Object e) => _BulkDiveEditPageState._log.warning(
