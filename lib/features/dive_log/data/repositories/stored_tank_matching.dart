@@ -113,8 +113,9 @@ const double _sharedPressureToleranceBar = 5.0;
 /// row on another transmitter never pairs. Otherwise a row pairs on the
 /// same mix where each start and end pressure both sides report agrees, as
 /// the combine required, its own role first, then any role of the same
-/// breathing-gas kind (a diver may have changed the role since). Each row takes at most
-/// one cylinder, claimed in [parsed] order, and rows in [taken] take none.
+/// breathing-gas kind (a diver may have changed the role since). Each row
+/// takes at most one cylinder, claimed in [parsed] order within each of
+/// those rules, and rows in [taken] take none.
 Map<int, DiveTank> matchSharedTanks(
   List<DiveTank> stored,
   List<SharedTankCandidate> parsed, {

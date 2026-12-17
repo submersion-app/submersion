@@ -419,6 +419,30 @@ void main() {
       expect(switches.map((s) => s.tankId), [rows.single.id]);
     });
 
+    test('loses the shared row to a cylinder still on the dive whose '
+        'role differs from the row', () async {
+      final diveId = await combinedDive(const [ean50], sharedOn: {0});
+      await removePetrelCylinder(diveId, 0);
+
+      await replacePetrel(
+        diveId,
+        const [
+          TankData(index: 0, o2Percent: 50, role: 'bailout'),
+          TankData(index: 1, o2Percent: 50, role: 'stage'),
+        ],
+        gasSwitches: const [
+          GasSwitchData(timestamp: 900, depth: 30, toTankIndex: 1),
+        ],
+      );
+
+      final rows = await tanksOf(diveId);
+      expect(rows, hasLength(1), reason: 'the removed one stays removed');
+      final switches = await (db.select(
+        db.gasSwitches,
+      )..where((t) => t.computerId.equals(petrel))).get();
+      expect(switches.map((s) => s.tankId), [rows.single.id]);
+    });
+
     test('still pairs with the shared row nothing else claims', () async {
       final diveId = await combinedDive(const [ean50], sharedOn: {0});
       await removePetrelCylinder(diveId, 0);
@@ -434,5 +458,20 @@ void main() {
       )..where((t) => t.computerId.equals(petrel))).get();
       expect(series.map((s) => s.tankId), [rows.single.id]);
     });
+  });
+
+  test('a breathing gas never takes a shared suit inflation bottle', () async {
+    final diveId = await combinedDive(
+      const [TankData(index: 0, o2Percent: 21, role: 'suitInflation')],
+      sharedOn: {0},
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(index: 0, o2Percent: 21, role: 'backGas'),
+    ]);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2));
+    expect(rows.singleWhere((t) => t.computerId == petrel).tankRole, 'backGas');
   });
 }

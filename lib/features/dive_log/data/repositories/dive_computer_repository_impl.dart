@@ -2345,21 +2345,21 @@ class DiveComputerRepository {
           // A gas with no row of its own may be one a combine folded into
           // another computer's cylinder, which records this computer as
           // sharing it: the reading goes there, not to a second copy of
-          // the cylinder (issue #5799). A removed cylinder comes last, so
-          // one still on the dive takes the shared row first; alone, it
-          // still pairs, as the diver may have removed the duplicate this
-          // bug left.
+          // the cylinder (issue #5799). The cylinders still on the dive are
+          // matched first, through every rule, so a removed one never takes
+          // a shared row one of them fits; alone, a removed one still pairs,
+          // as the diver may have removed the duplicate this bug left.
           final unmatched = [
             for (final tank in tanks)
               if (!matches.containsKey(tank.index)) tank,
           ];
-          final sharedMatches = matchSharedTanks(
+          Map<int, db.DiveTank> matchShared(
+            Iterable<TankData> group,
+            Iterable<db.DiveTank> taken,
+          ) => matchSharedTanks(
             existingTanks,
             [
-              for (final tank in [
-                ...unmatched.where((t) => !wasRemoved(t)),
-                ...unmatched.where(wasRemoved),
-              ])
+              for (final tank in group)
                 (
                   index: tank.index,
                   o2Percent: tank.o2Percent,
@@ -2371,8 +2371,19 @@ class DiveComputerRepository {
                 ),
             ],
             computerId: computerId,
-            taken: {for (final row in matches.values) row.id},
+            taken: {for (final row in taken) row.id},
           );
+          final keptMatches = matchShared(
+            unmatched.where((t) => !wasRemoved(t)),
+            matches.values,
+          );
+          final sharedMatches = {
+            ...keptMatches,
+            ...matchShared(unmatched.where(wasRemoved), [
+              ...matches.values,
+              ...keptMatches.values,
+            ]),
+          };
           for (final MapEntry(key: index, value: row)
               in sharedMatches.entries) {
             tankIdsByIndex[index] = row.id;
