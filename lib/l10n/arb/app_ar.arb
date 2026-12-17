@@ -10479,7 +10479,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, one{هذا الوسم على قطعة معدات واحدة. إيقاف \"استخدام للمعدات\" يزيله من تلك القطعة.} two{هذا الوسم على قطعتي معدات. إيقاف \"استخدام للمعدات\" يزيله من هاتين القطعتين.} few{هذا الوسم على {count} قطع معدات. إيقاف \"استخدام للمعدات\" يزيله من تلك القطع.} many{هذا الوسم على {count} قطعة معدات. إيقاف \"استخدام للمعدات\" يزيله من تلك القطع.} other{هذا الوسم على {count} قطعة معدات. إيقاف \"استخدام للمعدات\" يزيله من تلك القطع.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{هذا الوسم على موقع واحد. إيقاف \"استخدام للمواقع\" يزيله من ذلك الموقع.} two{هذا الوسم على موقعين. إيقاف \"استخدام للمواقع\" يزيله من هذين الموقعين.} few{هذا الوسم على {count} مواقع. إيقاف \"استخدام للمواقع\" يزيله من تلك المواقع.} many{هذا الوسم على {count} موقعًا. إيقاف \"استخدام للمواقع\" يزيله من تلك المواقع.} other{هذا الوسم على {count} موقع. إيقاف \"استخدام للمواقع\" يزيله من تلك المواقع.}}",
   "tags_manage_narrowDialog_title": "إزالة الوسم من العناصر الحالية؟",
-  "tags_manage_scopeRequired": "اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص",
+  "tags_manage_scopeRequired": "اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص أو الرفاق",
   "tags_manage_existingTagNote": "هذا الوسم موجود بالفعل. يضيف الحفظ الاستخدامات المحددة إليه.",
   "tags_manage_scope_dives": "الغوصات",
   "tags_manage_scope_equipment": "المعدات",
@@ -21034,5 +21034,12 @@
   "buddies_list_groupBy_tag": "وسم",
   "settings_conflict_field_buddyListGroupBy": "الرفاق: التجميع",
   "settings_conflict_field_appliesToBuddies": "متاح للرفاق",
-  "settings_conflict_field_groupId": "مجموعة الرفاق"
+  "settings_conflict_field_groupId": "مجموعة الرفاق",
+  "tags_manage_scope_buddies": "الرفاق",
+  "tags_manage_useForBuddies": "استخدام للرفاق",
+  "tags_manage_buddyCount": "{count, plural, =0{لا رفاق} =1{رفيق واحد} two{رفيقان} few{{count} رفاق} many{{count} رفيقًا} other{{count} رفيق}}",
+  "tags_manage_narrowDialog_buddies": "{count, plural, =1{هذا الوسم على رفيق واحد. إيقاف \"استخدام للرفاق\" يزيله من هذا الرفيق.} other{هذا الوسم على {count} من الرفاق. إيقاف \"استخدام للرفاق\" يزيله منهم.}}",
+  "tags_manage_deleteMessage_buddies": "ستتم إزالة \"{tagName}\" من {count, plural, =1{رفيق واحد} other{{count} من الرفاق}}. لا يمكن التراجع عن ذلك.",
+  "tags_manage_bulkDeleteMessage_buddies": "ستتم إزالة هذه الوسوم من {count, plural, =1{رفيق واحد} other{{count} من الرفاق}} إجمالًا. لا يمكن التراجع عن ذلك.",
+  "tags_manage_mergeAffected_buddies": "سيؤثر ذلك على {count, plural, =1{رفيق واحد} other{{count} من الرفاق}} إجمالًا."
 }

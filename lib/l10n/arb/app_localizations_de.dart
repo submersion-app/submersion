@@ -37390,7 +37390,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien, Dokumente oder Tauchcenter';
+      'Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien, Dokumente, Tauchcenter oder Tauchpartner';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -73234,17 +73234,83 @@ class AppLocalizationsDe extends AppLocalizations {
   String get buddies_list_groupBy_none => 'Keine';
 
   @override
-  String get buddies_list_groupBy_group => 'Buddy-Gruppe';
+  String get buddies_list_groupBy_group => 'Tauchpartner-Gruppe';
 
   @override
   String get buddies_list_groupBy_tag => 'Tag';
 
   @override
-  String get settings_conflict_field_buddyListGroupBy => 'Buddys: Gruppierung';
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Tauchpartner: Gruppierung';
 
   @override
-  String get settings_conflict_field_appliesToBuddies => 'Für Buddys angeboten';
+  String get settings_conflict_field_appliesToBuddies =>
+      'Für Tauchpartner angeboten';
 
   @override
-  String get settings_conflict_field_groupId => 'Buddy-Gruppe';
+  String get settings_conflict_field_groupId => 'Tauchpartner-Gruppe';
+
+  @override
+  String get tags_manage_scope_buddies => 'Tauchpartner';
+
+  @override
+  String get tags_manage_useForBuddies => 'Für Tauchpartner verwenden';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartner',
+      one: '$count Tauchpartner',
+      zero: '0 Tauchpartner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dieser Tag ist an $count Tauchpartnern. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesen Tauchpartnern entfernt.',
+      one:
+          'Dieser Tag ist an $count Tauchpartner. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesem Tauchpartner entfernt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartnern',
+      one: '$count Tauchpartner',
+    );
+    return '\"$tagName\" wird von $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartnern',
+      one: '$count Tauchpartner',
+    );
+    return 'Diese Tags werden von insgesamt $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartner',
+      one: '$count Tauchpartner',
+    );
+    return 'Dies betrifft insgesamt $_temp0.';
+  }
 }

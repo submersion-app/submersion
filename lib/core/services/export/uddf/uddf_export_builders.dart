@@ -1308,6 +1308,10 @@ class UddfExportBuilders {
                           'appliestocenters',
                           nest: tag.appliesTo(TagScope.centers).toString(),
                         );
+                        builder.element(
+                          'appliestobuddies',
+                          nest: tag.appliesTo(TagScope.buddies).toString(),
+                        );
                       },
                     );
                   }

@@ -37569,7 +37569,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Choisissez au moins une option : plongées, sites, équipement, médias, documents ou centres de plongée';
+      'Choisissez au moins une option : plongées, sites, équipement, médias, documents, centres de plongée ou binômes';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -73537,4 +73537,68 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_groupId => 'Groupe de binômes';
+
+  @override
+  String get tags_manage_scope_buddies => 'Binômes';
+
+  @override
+  String get tags_manage_useForBuddies => 'Utiliser pour les binômes';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+      zero: '0 binôme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cette étiquette est sur $count binômes. Désactiver « Utiliser pour les binômes » la retire de ces binômes.',
+      one:
+          'Cette étiquette est sur $count binôme. Désactiver « Utiliser pour les binômes » la retire de ce binôme.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return '« $tagName » sera retirée de $_temp0. Cette action est irréversible.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return 'Ces étiquettes seront retirées de $_temp0 au total. Cette action est irréversible.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return 'Cela concernera $_temp0 au total.';
+  }
 }

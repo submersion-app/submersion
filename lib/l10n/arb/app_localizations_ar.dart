@@ -37922,7 +37922,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص';
+      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص أو الرفاق';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -74581,4 +74581,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_groupId => 'مجموعة الرفاق';
+
+  @override
+  String get tags_manage_scope_buddies => 'الرفاق';
+
+  @override
+  String get tags_manage_useForBuddies => 'استخدام للرفاق';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقان',
+      one: 'رفيق واحد',
+      zero: 'لا رفاق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'هذا الوسم على $count من الرفاق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      one:
+          'هذا الوسم على رفيق واحد. إيقاف \"استخدام للرفاق\" يزيله من هذا الرفيق.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من الرفاق',
+      one: 'رفيق واحد',
+    );
+    return 'ستتم إزالة \"$tagName\" من $_temp0. لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من الرفاق',
+      one: 'رفيق واحد',
+    );
+    return 'ستتم إزالة هذه الوسوم من $_temp0 إجمالًا. لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من الرفاق',
+      one: 'رفيق واحد',
+    );
+    return 'سيؤثر ذلك على $_temp0 إجمالًا.';
+  }
 }

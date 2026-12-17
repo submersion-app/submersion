@@ -35781,7 +35781,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンターのいずれか1つ以上を選んでください';
+      'ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンター、バディのいずれか1つ以上を選んでください';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -70350,4 +70350,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_groupId => 'バディグループ';
+
+  @override
+  String get tags_manage_scope_buddies => 'バディ';
+
+  @override
+  String get tags_manage_useForBuddies => 'バディに使用';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バディ$count人',
+      one: 'バディ$count人',
+      zero: 'バディ0人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このタグは$count人のバディに付いています。「バディに使用」をオフにすると、それらのバディから外れます。',
+      one: 'このタグは$count人のバディに付いています。「バディに使用」をオフにすると、そのバディから外れます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人のバディ',
+      one: '$count人のバディ',
+    );
+    return '「$tagName」は$_temp0から外されます。元に戻せません。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人のバディ',
+      one: '$count人のバディ',
+    );
+    return 'これらのタグは合計$_temp0から外されます。元に戻せません。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人のバディ',
+      one: '$count人のバディ',
+    );
+    return '合計$_temp0に影響します。';
+  }
 }

@@ -37453,7 +37453,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia, documentos ou centros de mergulho';
+      'Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia, documentos, centros de mergulho ou companheiros';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -73351,18 +73351,83 @@ class AppLocalizationsPt extends AppLocalizations {
   String get buddies_list_groupBy_none => 'Nenhum';
 
   @override
-  String get buddies_list_groupBy_group => 'Grupo de duplas';
+  String get buddies_list_groupBy_group => 'Grupo de companheiros';
 
   @override
   String get buddies_list_groupBy_tag => 'Etiqueta';
 
   @override
-  String get settings_conflict_field_buddyListGroupBy => 'Duplas: agrupamento';
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Companheiros: agrupamento';
 
   @override
   String get settings_conflict_field_appliesToBuddies =>
-      'Disponível para duplas';
+      'Disponível para companheiros';
 
   @override
-  String get settings_conflict_field_groupId => 'Grupo de duplas';
+  String get settings_conflict_field_groupId => 'Grupo de companheiros';
+
+  @override
+  String get tags_manage_scope_buddies => 'Companheiros';
+
+  @override
+  String get tags_manage_useForBuddies => 'Usar em companheiros';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+      zero: '0 companheiros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Esta etiqueta está em $count companheiros. Desativar \"Usar em companheiros\" remove-a desses companheiros.',
+      one:
+          'Esta etiqueta está em $count companheiro. Desativar \"Usar em companheiros\" remove-a desse companheiro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+    );
+    return '\"$tagName\" será removida de $_temp0. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+    );
+    return 'Estas etiquetas serão removidas de $_temp0 no total. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+    );
+    return 'Isso afetará $_temp0 no total.';
+  }
 }

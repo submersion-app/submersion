@@ -10479,7 +10479,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Esta etiqueta está en 1 equipo. Desactivar «Usar en equipos» la quita de ese equipo.} other{Esta etiqueta está en {count} equipos. Desactivar «Usar en equipos» la quita de esos equipos.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Esta etiqueta está en 1 punto. Desactivar «Usar en puntos» la quita de ese punto.} other{Esta etiqueta está en {count} puntos. Desactivar «Usar en puntos» la quita de esos puntos.}}",
   "tags_manage_narrowDialog_title": "¿Quitar la etiqueta de los elementos existentes?",
-  "tags_manage_scopeRequired": "Elige al menos uno: inmersiones, puntos, equipo, multimedia, documentos o centros de buceo",
+  "tags_manage_scopeRequired": "Elige al menos uno: inmersiones, puntos, equipo, multimedia, documentos, centros de buceo o compañeros",
   "tags_manage_existingTagNote": "Esta etiqueta ya existe. Al guardar se le añaden los usos marcados.",
   "tags_manage_scope_dives": "Inmersiones",
   "tags_manage_scope_equipment": "Equipo",
@@ -21034,5 +21034,12 @@
   "buddies_list_groupBy_tag": "Etiqueta",
   "settings_conflict_field_buddyListGroupBy": "Compañeros: agrupación",
   "settings_conflict_field_appliesToBuddies": "Disponible para compañeros",
-  "settings_conflict_field_groupId": "Grupo de compañeros"
+  "settings_conflict_field_groupId": "Grupo de compañeros",
+  "tags_manage_scope_buddies": "Compañeros",
+  "tags_manage_useForBuddies": "Usar para compañeros",
+  "tags_manage_buddyCount": "{count, plural, =0{0 compañeros} =1{{count} compañero} other{{count} compañeros}}",
+  "tags_manage_narrowDialog_buddies": "{count, plural, =1{Esta etiqueta está en {count} compañero. Al desactivar «Usar para compañeros» se quitará de ese compañero.} other{Esta etiqueta está en {count} compañeros. Al desactivar «Usar para compañeros» se quitará de esos compañeros.}}",
+  "tags_manage_deleteMessage_buddies": "\"{tagName}\" se quitará de {count, plural, =1{{count} compañero} other{{count} compañeros}}. Esto no se puede deshacer.",
+  "tags_manage_bulkDeleteMessage_buddies": "Estas etiquetas se quitarán de {count, plural, =1{{count} compañero} other{{count} compañeros}} en total. Esto no se puede deshacer.",
+  "tags_manage_mergeAffected_buddies": "Esto afectará a {count, plural, =1{{count} compañero} other{{count} compañeros}} en total."
 }

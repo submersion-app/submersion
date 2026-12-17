@@ -36551,7 +36551,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה, מסמכים או מרכזי צלילה';
+      'בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה, מסמכים, מרכזי צלילה או חברי צוללים';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -71878,17 +71878,81 @@ class AppLocalizationsHe extends AppLocalizations {
   String get buddies_list_groupBy_none => 'ללא';
 
   @override
-  String get buddies_list_groupBy_group => 'קבוצת שותפים';
+  String get buddies_list_groupBy_group => 'קבוצת חברי צוללים';
 
   @override
   String get buddies_list_groupBy_tag => 'תגית';
 
   @override
-  String get settings_conflict_field_buddyListGroupBy => 'שותפים: קיבוץ';
+  String get settings_conflict_field_buddyListGroupBy => 'חברי צוללים: קיבוץ';
 
   @override
-  String get settings_conflict_field_appliesToBuddies => 'מוצעת לשותפים';
+  String get settings_conflict_field_appliesToBuddies => 'מוצעת לחברי צוללים';
 
   @override
-  String get settings_conflict_field_groupId => 'קבוצת שותפים';
+  String get settings_conflict_field_groupId => 'קבוצת חברי צוללים';
+
+  @override
+  String get tags_manage_scope_buddies => 'חברי צוללים';
+
+  @override
+  String get tags_manage_useForBuddies => 'שימוש לחברי צוללים';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+      zero: '0 חברי צוללים',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'התגית נמצאת על $count חברי צוללים. כיבוי \"שימוש לחברי צוללים\" מסיר אותה מהם.',
+      one:
+          'התגית נמצאת על חבר צולל אחד. כיבוי \"שימוש לחברי צוללים\" מסיר אותה ממנו.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+    );
+    return '\"$tagName\" תוסר מ$_temp0. לא ניתן לבטל פעולה זו.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+    );
+    return 'התגיות יוסרו מ$_temp0 בסך הכול. לא ניתן לבטל פעולה זו.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+    );
+    return 'פעולה זו תשפיע על $_temp0 בסך הכול.';
+  }
 }

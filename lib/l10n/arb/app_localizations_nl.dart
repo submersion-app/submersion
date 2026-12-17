@@ -37232,7 +37232,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Kies er minstens één: duiken, duikstekken, uitrusting, media, documenten of duikcentra';
+      'Kies er minstens één: duiken, duikstekken, uitrusting, media, documenten, duikcentra of buddies';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -72954,12 +72954,76 @@ class AppLocalizationsNl extends AppLocalizations {
   String get buddies_list_groupBy_tag => 'Tag';
 
   @override
-  String get settings_conflict_field_buddyListGroupBy => 'Buddy\'s: groepering';
+  String get settings_conflict_field_buddyListGroupBy => 'Buddies: groepering';
 
   @override
   String get settings_conflict_field_appliesToBuddies =>
-      'Aangeboden bij buddy\'s';
+      'Aangeboden bij buddies';
 
   @override
   String get settings_conflict_field_groupId => 'Buddygroep';
+
+  @override
+  String get tags_manage_scope_buddies => 'Buddies';
+
+  @override
+  String get tags_manage_useForBuddies => 'Gebruiken voor buddies';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+      zero: '0 buddies',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Deze tag staat op $count buddies. Als je \"Gebruiken voor buddies\" uitzet, wordt hij van die buddies verwijderd.',
+      one:
+          'Deze tag staat op $count buddy. Als je \"Gebruiken voor buddies\" uitzet, wordt hij van die buddy verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return '\"$tagName\" wordt verwijderd van $_temp0. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'Deze tags worden van in totaal $_temp0 verwijderd. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'Dit raakt in totaal $_temp0.';
+  }
 }

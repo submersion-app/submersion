@@ -58832,7 +58832,7 @@ abstract class AppLocalizations {
   /// No description provided for @tags_manage_scopeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Choose at least one: dives, sites, equipment, media, documents, or dive centers'**
+  /// **'Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies'**
   String get tags_manage_scopeRequired;
 
   /// No description provided for @tags_manage_existingTagNote.
@@ -113962,6 +113962,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buddy group'**
   String get settings_conflict_field_groupId;
+
+  /// Tag scope name: buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get tags_manage_scope_buddies;
+
+  /// Tag editor checkbox: offer the tag on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Use for buddies'**
+  String get tags_manage_useForBuddies;
+
+  /// Number of buddies a tag is on
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 buddies} =1{{count} buddy} other{{count} buddies}}'**
+  String tags_manage_buddyCount(int count);
+
+  /// Warning when turning off a tag's buddy scope
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This tag is on {count} buddy. Turning off \"Use for buddies\" removes it from that buddy.} other{This tag is on {count} buddies. Turning off \"Use for buddies\" removes it from those buddies.}}'**
+  String tags_manage_narrowDialog_buddies(int count);
+
+  /// Confirm deleting a tag used on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'\"{tagName}\" will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}}. This cannot be undone.'**
+  String tags_manage_deleteMessage_buddies(String tagName, int count);
+
+  /// Confirm deleting several tags used on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'These tags will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}} total. This cannot be undone.'**
+  String tags_manage_bulkDeleteMessage_buddies(int count);
+
+  /// Merge dialog: buddies affected
+  ///
+  /// In en, this message translates to:
+  /// **'This will affect {count, plural, =1{{count} buddy} other{{count} buddies}} total.'**
+  String tags_manage_mergeAffected_buddies(int count);
 }
 
 class _AppLocalizationsDelegate

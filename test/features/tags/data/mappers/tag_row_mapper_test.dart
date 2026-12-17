@@ -66,6 +66,7 @@ void main() {
           media: true,
           documents: true,
           centers: true,
+          buddies: true,
         ),
       ),
       TagScope.values.toSet(),
@@ -78,6 +79,12 @@ void main() {
     });
   });
 
+  test('reads the buddy flag (v447)', () {
+    expect(tagScopesOf(row(dives: false, sites: false, buddies: true)), {
+      TagScope.buddies,
+    });
+  });
+
   test('writes a value for every registry column', () {
     final columns = tagScopeColumns({TagScope.sites});
     expect(columns.keys, [for (final t in tagScopeTables) t.scopeColumn]);
@@ -87,6 +94,7 @@ void main() {
     expect(flag(columns, 'applies_to_media'), isFalse);
     expect(flag(columns, 'applies_to_documents'), isFalse);
     expect(flag(columns, 'applies_to_centers'), isFalse);
+    expect(flag(columns, 'applies_to_buddies'), isFalse);
   });
 
   test('columns and set round-trip for every combination of scopes', () {
@@ -105,6 +113,7 @@ void main() {
           media: flag(columns, 'applies_to_media')!,
           documents: flag(columns, 'applies_to_documents')!,
           centers: flag(columns, 'applies_to_centers')!,
+          buddies: flag(columns, 'applies_to_buddies')!,
         ),
       );
       expect(back, set, reason: 'scope mask $mask');

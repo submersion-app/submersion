@@ -10197,7 +10197,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Cette étiquette est sur {count} équipement. Désactiver « Utiliser pour l'équipement » la retire de cet équipement.} other{Cette étiquette est sur {count} équipements. Désactiver « Utiliser pour l'équipement » la retire de ces équipements.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Cette étiquette est sur {count} site. Désactiver « Utiliser pour les sites » la retire de ce site.} other{Cette étiquette est sur {count} sites. Désactiver « Utiliser pour les sites » la retire de ces sites.}}",
   "tags_manage_narrowDialog_title": "Retirer l'étiquette des éléments existants ?",
-  "tags_manage_scopeRequired": "Choisissez au moins une option : plongées, sites, équipement, médias, documents ou centres de plongée",
+  "tags_manage_scopeRequired": "Choisissez au moins une option : plongées, sites, équipement, médias, documents, centres de plongée ou binômes",
   "tags_manage_existingTagNote": "Cette étiquette existe déjà. L'enregistrement lui ajoute les usages cochés.",
   "tags_manage_scope_dives": "Plongées",
   "tags_manage_scope_equipment": "Équipement",
@@ -21034,5 +21034,12 @@
   "buddies_list_groupBy_tag": "Étiquette",
   "settings_conflict_field_buddyListGroupBy": "Binômes : regroupement",
   "settings_conflict_field_appliesToBuddies": "Proposée pour les binômes",
-  "settings_conflict_field_groupId": "Groupe de binômes"
+  "settings_conflict_field_groupId": "Groupe de binômes",
+  "tags_manage_scope_buddies": "Binômes",
+  "tags_manage_useForBuddies": "Utiliser pour les binômes",
+  "tags_manage_buddyCount": "{count, plural, =0{0 binôme} =1{{count} binôme} other{{count} binômes}}",
+  "tags_manage_narrowDialog_buddies": "{count, plural, =1{Cette étiquette est sur {count} binôme. Désactiver « Utiliser pour les binômes » la retire de ce binôme.} other{Cette étiquette est sur {count} binômes. Désactiver « Utiliser pour les binômes » la retire de ces binômes.}}",
+  "tags_manage_deleteMessage_buddies": "« {tagName} » sera retirée de {count, plural, =1{{count} binôme} other{{count} binômes}}. Cette action est irréversible.",
+  "tags_manage_bulkDeleteMessage_buddies": "Ces étiquettes seront retirées de {count, plural, =1{{count} binôme} other{{count} binômes}} au total. Cette action est irréversible.",
+  "tags_manage_mergeAffected_buddies": "Cela concernera {count, plural, =1{{count} binôme} other{{count} binômes}} au total."
 }
