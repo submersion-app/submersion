@@ -149,13 +149,6 @@ class SightingsNotifier extends StateNotifier<List<Sighting>> {
     state = state.map((s) => s.id == sighting.id ? sighting : s).toList();
   }
 
-  Future<void> removeSighting(String id) async {
-    if (_diveId != null) {
-      await _repository.deleteSighting(id);
-    }
-    state = state.where((s) => s.id != id).toList();
-  }
-
   void setSightings(List<Sighting> sightings) {
     state = sightings;
   }
@@ -175,24 +168,10 @@ class SightingsNotifier extends StateNotifier<List<Sighting>> {
   }
 }
 
-/// Sightings notifier provider (for editing)
-final sightingsNotifierProvider =
-    StateNotifierProvider.family<SightingsNotifier, List<Sighting>, String?>((
-      ref,
-      diveId,
-    ) {
-      final repository = ref.watch(speciesRepositoryProvider);
-      return SightingsNotifier(repository, diveId);
-    });
-
 /// Initialize species database with built-in species from bundled JSON asset
 // no-tick: a one-shot seeding ACTION, not a cached read. It returns void, so
 // there is no stale value to render, and ticking it on the species table would
 // make the seed re-run every time it wrote a row.
-final seedSpeciesProvider = FutureProvider<void>((ref) async {
-  final repository = ref.watch(speciesRepositoryProvider);
-  await repository.seedBuiltInSpecies();
-});
 
 // ===========================================================================
 // Species Management (CRUD)
@@ -394,15 +373,6 @@ class SiteExpectedSpeciesNotifier
     } finally {
       _adding.remove(speciesId);
     }
-  }
-
-  Future<void> removeSpecies(String speciesId) async {
-    await _repository.removeExpectedSpecies(
-      _siteId,
-      speciesId,
-      actingDiverId: await _actingDiverId(),
-    );
-    state = state.where((e) => e.speciesId != speciesId).toList();
   }
 
   Future<void> setSpecies(List<String> speciesIds) async {

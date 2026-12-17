@@ -4099,18 +4099,6 @@ class DiveRepository {
   /// matching. Names only, never a count.
   // stats-scope-exempt: a name list, not an aggregate; an excluded dive's
   // buddy is still a name the diver may type.
-  Future<List<String>> getDistinctLegacyBuddyNames({String? diverId}) async {
-    final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
-    final rows = await _db
-        .customSelect(
-          'SELECT DISTINCT buddy FROM dives '
-          "WHERE buddy IS NOT NULL AND buddy <> '' $diverFilter "
-          'ORDER BY buddy',
-          variables: [if (diverId != null) Variable(diverId)],
-        )
-        .get();
-    return rows.map((r) => r.read<String>('buddy')).toList();
-  }
 
   /// The diver's distinct non-blank values of one free-text column, most
   /// recently used first, for the dive editor's suggestions (#3229). Values
@@ -8868,10 +8856,6 @@ class DiveRepository {
     return dives.length;
   }
 
-  /// How many planned dives carry set [setId].
-  Future<int> countPlannedDivesWithSet(String setId) =>
-      _gearTemplates.countWithSet(setId, planned: true);
-
   /// The planned dives that carry gear set [setId] put there.
   Future<List<String>> plannedDiveIdsWithSet(String setId) =>
       _gearTemplates.diveIdsWithSet(setId, alsoLogged: false);
@@ -10668,18 +10652,6 @@ class DiveRepository {
     }
   }
 
-  /// Whether a primary dive_data_sources row exists for [diveId]. A dive
-  /// with one holds downloaded data and cannot be marked planned (issue
-  /// #2002).
-  Future<bool> hasPrimaryDataSource(String diveId) async {
-    final row =
-        await (_db.select(_db.diveDataSources)
-              ..where((t) => t.diveId.equals(diveId) & t.isPrimary.equals(true))
-              ..limit(1))
-            .getSingleOrNull();
-    return row != null;
-  }
-
   /// Create a primary [DiveDataSource] by back-filling metadata from the
   /// existing [Dives] row.  No-ops if a primary reading already exists.
   Future<void> backfillPrimaryDataSource(String diveId) async {
@@ -11079,12 +11051,6 @@ class DiveStatistics {
 
   Duration get totalTime => Duration(seconds: totalTimeSeconds);
 
-  String get totalTimeFormatted {
-    final hours = totalTime.inHours;
-    final minutes = totalTime.inMinutes % 60;
-    return '${hours}h ${minutes}m';
-  }
-
   // Gregorian average days per month (365.25 / 12).
   static const double _daysPerMonth = 30.44;
 
@@ -11143,8 +11109,6 @@ class MonthlyDiveCount {
     ];
     return months[month - 1];
   }
-
-  String get fullLabel => '$label $year';
 }
 
 /// Depth range statistics for distribution chart

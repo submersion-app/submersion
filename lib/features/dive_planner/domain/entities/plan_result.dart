@@ -426,28 +426,9 @@ class PlanResult extends Equatable {
     return '$minutes min';
   }
 
-  /// Whether the plan has any critical warnings.
-  bool get hasCriticalWarnings =>
-      warnings.any((w) => w.severity == PlanWarningSeverity.critical);
-
-  /// Whether the plan has any alert-level warnings.
-  bool get hasAlertWarnings =>
-      warnings.any((w) => w.severity == PlanWarningSeverity.alert);
-
-  /// Count of warnings by severity.
-  int warningCount(PlanWarningSeverity severity) =>
-      warnings.where((w) => w.severity == severity).length;
-
   /// Total deco time in seconds.
   int get totalDecoTime =>
       decoSchedule.fold(0, (sum, stop) => sum + stop.durationSeconds);
-
-  /// Total deco time formatted.
-  String get totalDecoTimeFormatted {
-    if (totalDecoTime == 0) return 'None';
-    final minutes = totalDecoTime ~/ 60;
-    return '$minutes min';
-  }
 
   @override
   List<Object?> get props => [

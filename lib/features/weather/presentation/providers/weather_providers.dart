@@ -60,23 +60,3 @@ final importedDivesMissingConditionsCountProvider = StreamProvider.autoDispose
 
 /// State for manual weather fetch operations on the edit page
 enum WeatherFetchStatus { idle, loading, success, error }
-
-/// Provider for manual weather fetch state
-final weatherFetchStatusProvider = StateProvider<WeatherFetchStatus>(
-  (ref) => WeatherFetchStatus.idle,
-);
-
-/// Provider for fetching weather data manually (returns WeatherData without saving)
-final fetchWeatherProvider =
-    FutureProvider.family<
-      WeatherData?,
-      ({double latitude, double longitude, DateTime date, DateTime entryTime})
-    >((ref, params) async {
-      final service = ref.watch(weatherServiceProvider);
-      return service.fetchWeather(
-        latitude: params.latitude,
-        longitude: params.longitude,
-        date: params.date,
-        entryTime: params.entryTime,
-      );
-    });

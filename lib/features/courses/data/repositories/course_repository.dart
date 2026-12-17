@@ -89,11 +89,6 @@ class CourseRepository {
     }
   }
 
-  /// Get courses for a specific diver
-  Future<List<domain.Course>> getCoursesForDiver(String diverId) async {
-    return getAllCourses(diverId: diverId);
-  }
-
   /// Get in-progress courses (completionDate is null)
   Future<List<domain.Course>> getInProgressCourses({String? diverId}) async {
     try {

@@ -109,24 +109,6 @@ class DiveCenterApiService {
     return _searchBundledCenters(query);
   }
 
-  /// Search for dive centers near coordinates.
-  Future<DiveCenterSearchResult> searchNearby({
-    required double latitude,
-    required double longitude,
-    double radiusKm = 50,
-  }) async {
-    return _searchNearbyBundled(
-      latitude: latitude,
-      longitude: longitude,
-      radiusKm: radiusKm,
-    );
-  }
-
-  /// Search for dive centers by country.
-  Future<DiveCenterSearchResult> searchByCountry(String country) async {
-    return _searchBundledCenters(country);
-  }
-
   /// Load bundled dive centers from assets.
   Future<List<ExternalDiveCenter>> _loadBundledCenters() async {
     if (_bundledCenters != null) return _bundledCenters!;

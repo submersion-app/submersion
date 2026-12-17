@@ -700,18 +700,6 @@ class SyncCheckResult {
     this.pendingChanges = 0,
   });
 
-  /// Whether sync should be recommended to the user
-  bool get shouldRecommendSync =>
-      status == SyncCheckStatus.updatesAvailable ||
-      status == SyncCheckStatus.localChanges ||
-      status == SyncCheckStatus.noRemoteData;
-
-  /// Whether there's an issue that needs user attention
-  bool get needsUserAttention =>
-      status == SyncCheckStatus.notAuthenticated ||
-      status == SyncCheckStatus.remoteFileDeleted ||
-      status == SyncCheckStatus.error;
-
   @override
   String toString() => 'SyncCheckResult($status: $message)';
 }

@@ -549,15 +549,6 @@ class UnitFormatter {
   String formatAltitudeNumber(double meters) =>
       NumberFormat('#,##0').format(convertAltitude(meters).round());
 
-  /// Format altitude with altitude group label
-  String formatAltitudeWithGroup(double? value, {int decimals = 0}) {
-    if (value == null) return '--';
-    final altitudeStr = formatAltitude(value, decimals: decimals);
-    final group = AltitudeGroup.fromAltitude(value);
-    if (group == AltitudeGroup.seaLevel) return altitudeStr;
-    return '$altitudeStr (${group.displayName})';
-  }
-
   /// Format barometric pressure
   String formatBarometricPressure(double? bar, {int decimals = 3}) {
     if (bar == null) return '--';
@@ -870,7 +861,4 @@ class UnitFormatter {
 
   /// Get the time format pattern for direct use
   String get timePattern => settings.timeFormat.pattern;
-
-  /// Get the date format pattern for direct use
-  String get datePattern => settings.dateFormat.pattern;
 }

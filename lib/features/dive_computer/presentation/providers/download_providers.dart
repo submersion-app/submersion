@@ -212,12 +212,6 @@ Future<AppSettings?> _importSettingsFor(
   }
 }
 
-/// Stream provider for download events from the service.
-final downloadEventsProvider = StreamProvider<pigeon.DownloadEvent>((ref) {
-  final service = ref.watch(diveComputerServiceProvider);
-  return service.downloadEvents;
-});
-
 /// State for the download process.
 ///
 /// Tracks download phase, progress, downloaded dives, and device metadata.
@@ -735,12 +729,6 @@ final downloadNotifierProvider =
 final isDownloadingProvider = Provider<bool>((ref) {
   final state = ref.watch(downloadNotifierProvider);
   return state.isDownloading;
-});
-
-/// Provider for the current download progress percentage.
-final downloadPercentageProvider = Provider<double>((ref) {
-  final state = ref.watch(downloadNotifierProvider);
-  return state.progress?.percentage ?? 0.0;
 });
 
 /// Provider for dive IDs imported from a specific computer.

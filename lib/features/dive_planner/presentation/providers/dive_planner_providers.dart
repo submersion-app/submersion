@@ -341,15 +341,6 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     );
   }
 
-  /// Update plan notes.
-  void updateNotes(String notes) {
-    state = state.copyWith(
-      notes: notes,
-      isDirty: true,
-      updatedAt: DateTime.now(),
-    );
-  }
-
   // --------------------------------------------------------------------------
   // Profile notes (issue #3533)
   // --------------------------------------------------------------------------
@@ -1397,20 +1388,9 @@ final planResultsProvider = Provider<PlanResult>((ref) {
   );
 });
 
-/// Provider for generated profile points (for charting).
-final planProfilePointsProvider = Provider<List<DiveProfilePoint>>((ref) {
-  final state = ref.watch(divePlanNotifierProvider);
-  final calculator = ref.watch(planCalculatorServiceProvider);
-
-  return calculator.generateProfilePoints(state.segments);
-});
-
 // ============================================================================
 // Selection/UI State Providers
 // ============================================================================
 
 /// Currently selected segment for editing.
 final selectedSegmentIdProvider = StateProvider<String?>((ref) => null);
-
-/// Whether the simple plan dialog is shown.
-final showSimplePlanDialogProvider = StateProvider<bool>((ref) => false);

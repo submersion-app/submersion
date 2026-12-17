@@ -138,14 +138,6 @@ class DiveComputer extends Equatable {
   bool get isAppleWatch =>
       manufacturer == appleWatchManufacturer && model == appleWatchModel;
 
-  /// Whether this computer has Bluetooth connectivity
-  bool get hasBluetooth =>
-      connectionType == 'bluetooth' && bluetoothAddress != null;
-
-  /// Whether we have complete device info
-  bool get hasDeviceInfo =>
-      manufacturer != null && model != null && serialNumber != null;
-
   /// Create a new dive computer with minimal info
   factory DiveComputer.create({
     required String id,

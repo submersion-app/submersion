@@ -100,18 +100,3 @@ enum HeatMapType { diveActivity, siteCoverage }
 final activeHeatMapTypeProvider = StateProvider<HeatMapType>((ref) {
   return HeatMapType.diveActivity;
 });
-
-/// Provider for the currently active heat map data.
-final activeHeatMapDataProvider = Provider<AsyncValue<List<HeatMapPoint>>>((
-  ref,
-) {
-  final heatMapType = ref.watch(activeHeatMapTypeProvider);
-
-  switch (heatMapType) {
-    case HeatMapType.diveActivity:
-      return ref.watch(diveActivityHeatMapProvider);
-    case HeatMapType.siteCoverage:
-      final siteCoverageAsync = ref.watch(siteCoverageHeatMapProvider);
-      return siteCoverageAsync;
-  }
-});

@@ -283,8 +283,6 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
   void selectPeopleTag(MediaPersonTag tag) =>
       setState(() => selectedPeopleTagId = tag.id);
 
-  void clearPeopleSelection() => setState(() => selectedPeopleTagId = null);
-
   /// Puts back a selection the pager cleared while staying on the same
   /// photo (issue #4527).
   void restorePeopleSelection(String? tagId) {

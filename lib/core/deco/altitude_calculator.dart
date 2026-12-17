@@ -227,11 +227,4 @@ class AltitudeCalculator {
     // d = 10 * Ps * (pressureRatio - 1)
     return 10.0 * surfacePressure * (pressureRatio - 1);
   }
-
-  /// Get the altitude group for a given altitude.
-  ///
-  /// Convenience method that delegates to [AltitudeGroup.fromAltitude].
-  static AltitudeGroup getAltitudeGroup(double? altitudeMeters) {
-    return AltitudeGroup.fromAltitude(altitudeMeters);
-  }
 }

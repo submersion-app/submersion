@@ -58,17 +58,6 @@ final checklistTemplateItemsProvider =
       return repository.getItemsForTemplate(templateId);
     });
 
-/// Sections of a template, ordered by sortOrder.
-final checklistTemplateSectionsProvider =
-    FutureProvider.family<List<domain.ChecklistTemplateSection>, String>((
-      ref,
-      templateId,
-    ) async {
-      final repository = ref.watch(checklistTemplateRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchTemplatesChanges());
-      return repository.getSectionsForTemplate(templateId);
-    });
-
 /// A trip's checklists, ordered by sortOrder (issue #3356). Self-invalidates
 /// on table changes so sync-applied edits render live.
 final tripChecklistsProvider =

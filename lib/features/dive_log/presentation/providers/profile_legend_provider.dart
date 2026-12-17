@@ -270,9 +270,6 @@ class ProfileLegendState {
     return count;
   }
 
-  /// Whether any secondary toggle is active
-  bool get hasActiveSecondary => activeSecondaryCount > 0;
-
   /// Whether [tankId]'s pressure trace is drawn: the user's own choice for
   /// that tank when they made one, otherwise the Pressure default seeded from
   /// [AppSettings.defaultShowPressure] (issue #1999).

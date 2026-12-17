@@ -45,10 +45,6 @@ class ScanResult {
     this.tripHasDives = true,
   });
 
-  /// Total count of stored trip photos offered to move to a dive.
-  int get totalMovable =>
-      movable.values.fold(0, (sum, items) => sum + items.length);
-
   /// Total count of photos matched to dives.
   int get totalMatchedPhotos {
     int count = 0;

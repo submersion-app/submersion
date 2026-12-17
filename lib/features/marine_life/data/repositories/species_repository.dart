@@ -1211,20 +1211,6 @@ class SpeciesRepository {
     }
   }
 
-  /// Check if a species is already expected at a site
-  Future<bool> isSpeciesExpectedAtSite(String siteId, String speciesId) async {
-    final result = await _db
-        .customSelect(
-          'SELECT COUNT(*) as count FROM site_species WHERE site_id = ? AND species_id = ?',
-          variables: [
-            Variable.withString(siteId),
-            Variable.withString(speciesId),
-          ],
-        )
-        .getSingle();
-    return (result.data['count'] as int) > 0;
-  }
-
   /// Map a raw SQL query result row to a Species domain entity
   domain.Species _mapRawRowToSpecies(QueryRow row) {
     return domain.Species(

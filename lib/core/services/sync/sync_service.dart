@@ -584,11 +584,6 @@ class SyncService {
     return _syncRepository.hasUnsyncedChanges();
   }
 
-  /// Get the number of pending changes
-  Future<int> getPendingChangesCount() async {
-    return _syncRepository.getPendingCount();
-  }
-
   /// Get all current conflicts
   Future<List<SyncConflict>> getConflicts() async {
     final conflictRecords = await _syncRepository.getConflictRecords();

@@ -575,35 +575,6 @@ class PlanCalculatorService {
     }).toList();
   }
 
-  /// Apply surface interval off-gassing to tissue state.
-  ///
-  /// [startState] - Tissue state at end of previous dive.
-  /// [interval] - Surface interval duration.
-  /// Returns new tissue state after off-gassing.
-  List<TissueCompartment> calculateSurfaceInterval({
-    required List<TissueCompartment> startState,
-    required Duration interval,
-    DiveEnvironment environment = DiveEnvironment.standard,
-  }) {
-    final algorithm = BuhlmannAlgorithm(
-      gfLow: gfLow / 100.0,
-      gfHigh: gfHigh / 100.0,
-      environment: environment,
-    );
-
-    algorithm.setCompartments(startState);
-
-    // Simulate breathing air at surface
-    algorithm.calculateSegment(
-      depthMeters: 0,
-      durationSeconds: interval.inSeconds,
-      fN2: airN2Fraction,
-      fHe: 0.0,
-    );
-
-    return algorithm.compartments;
-  }
-
   /// Generate profile points from segments for charting.
   ///
   /// Returns a list of profile points suitable for visualization.

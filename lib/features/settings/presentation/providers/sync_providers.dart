@@ -2169,24 +2169,9 @@ final pendingChangesCountProvider = Provider<int>((ref) {
   return ref.watch(syncStateProvider).pendingChanges;
 });
 
-/// Conflicts count provider
-final conflictsCountProvider = Provider<int>((ref) {
-  return ref.watch(syncStateProvider).conflicts;
-});
-
 /// Is syncing provider
 final isSyncingProvider = Provider<bool>((ref) {
   return ref.watch(syncStateProvider).status == SyncStatus.syncing;
-});
-
-/// Sync progress provider
-final syncProgressProvider = Provider<double?>((ref) {
-  return ref.watch(syncStateProvider).progress;
-});
-
-/// Sync message provider
-final syncMessageProvider = Provider<String?>((ref) {
-  return ref.watch(syncStateProvider).message;
 });
 
 /// The unresolved sync conflicts, read fresh each time the Resolve Conflicts
@@ -2209,14 +2194,6 @@ final syncInitializerProvider = Provider<SyncInitializer>((ref) {
     localizations: () => l10nForLocaleTag(ref.read(localeProvider)),
     peerNames: ref.watch(peerDeviceNameStoreProvider),
   );
-});
-
-/// Sync check on launch provider
-/// Returns the result of checking sync status on app launch
-final syncLaunchCheckProvider = FutureProvider<SyncCheckResult>((ref) async {
-  final initializer = ref.watch(syncInitializerProvider);
-  final provider = ref.watch(cloudStorageProviderProvider);
-  return initializer.checkSyncOnLaunch(provider);
 });
 
 /// Reconcile the sync device identity on app launch.

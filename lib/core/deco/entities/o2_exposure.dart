@@ -207,18 +207,6 @@ class CnsTable {
 /// OTU formula: t * ((ppO2 - 0.5) / 0.5)^0.833
 /// where t is time in minutes and ppO2 is partial pressure in bar.
 class OtuCalculator {
-  /// Calculate OTU for a time segment at constant ppO2
-  ///
-  /// Returns 0 if ppO2 is at or below 0.5 bar (no pulmonary toxicity).
-  static double otuForSegment(double ppO2, int durationSeconds) {
-    if (ppO2 <= 0.5) return 0.0;
-
-    final minutes = durationSeconds / 60.0;
-    final factor = (ppO2 - 0.5) / 0.5;
-    // Using the standard OTU formula with exponent ~0.833 (5/6)
-    return minutes * _power(factor, 5.0 / 6.0);
-  }
-
   /// Helper for power calculation
   static double _power(double base, double exponent) {
     if (base <= 0) return 0;

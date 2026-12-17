@@ -1539,9 +1539,6 @@ class VpmBAlgorithm {
   /// Alveolar water vapor pressure used internally (msw).
   static double get waterVaporPressure => _waterVaporPressure;
 
-  /// Inert-gas fraction of the surface atmosphere (0.79).
-  static double get fractionInertGas => _fractionInertGas;
-
   double get runTime => _runTime;
 
   List<double> get heliumPressure => _heliumPressure;

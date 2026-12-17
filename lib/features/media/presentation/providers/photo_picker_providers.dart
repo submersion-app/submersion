@@ -64,26 +64,6 @@ class PhotoPickerParams {
   int get hashCode => Object.hash(startTime, endTime);
 }
 
-/// Provider for fetching assets in a date range.
-///
-/// Pass [PhotoPickerParams] with the dive's time window (with buffer).
-final assetsInDateRangeProvider =
-    FutureProvider.family<List<AssetInfo>, PhotoPickerParams>((
-      ref,
-      params,
-    ) async {
-      final service = ref.watch(photoPickerServiceProvider);
-      return service.getAssetsInDateRange(params.startTime, params.endTime);
-    });
-
-/// Provider for photo library permission status.
-final photoPermissionProvider = FutureProvider<PhotoPermissionStatus>((
-  ref,
-) async {
-  final service = ref.watch(photoPickerServiceProvider);
-  return service.checkPermission();
-});
-
 /// Provider for getting a thumbnail for a specific asset.
 ///
 /// Auto-disposing with a retention window. Riverpod 3 keeps a family entry
@@ -131,18 +111,6 @@ final assetFullResolutionProvider = FutureProvider.family<Uint8List?, String>((
   final service = ref.watch(photoPickerServiceProvider);
   return service.getFileBytes(assetId);
 }, isAutoDispose: true);
-
-/// Provider for getting a video file path for playback.
-///
-/// Use this for video playback, which requires a file path rather than raw bytes.
-/// Results are cached by Riverpod to avoid repeated fetches during swipe navigation.
-final assetFilePathProvider = FutureProvider.family<String?, String>((
-  ref,
-  assetId,
-) async {
-  final service = ref.watch(photoPickerServiceProvider);
-  return service.getFilePath(assetId);
-});
 
 /// State for the photo picker selection.
 class PhotoPickerState {

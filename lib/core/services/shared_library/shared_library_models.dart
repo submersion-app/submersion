@@ -857,5 +857,4 @@ abstract final class SharedLibraryLayout {
 
   static String memberFile(String memberId) => '$membersDir/$memberId.json';
   static String siteFile(String siteId) => '$sitesDir/$siteId.json';
-  static String suggestionFile(String id) => '$suggestionsDir/$id.json';
 }
