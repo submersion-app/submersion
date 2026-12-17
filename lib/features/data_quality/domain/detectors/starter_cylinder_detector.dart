@@ -32,6 +32,8 @@ class StarterCylinderDetector extends QualityDetector {
       ], ctx.starterCylinder))
         tank.id,
     };
+    // A cylinder a gas switch names was breathed by the diver's own account.
+    unclaimed.removeAll({for (final sw in ctx.gasSwitches) sw.tankId});
     if (unclaimed.isEmpty) return const [];
     final ordered = [...ctx.tanks]..sort((a, b) => a.order.compareTo(b.order));
     return [

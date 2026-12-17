@@ -5,6 +5,7 @@ import 'package:submersion/features/data_quality/domain/detectors/starter_cylind
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 
 import '../../helpers/quality_test_helpers.dart';
@@ -64,6 +65,25 @@ void main() {
 
     expect(finding.severity, QualitySeverity.warning);
     expect(finding.params, {'tankId': 'placeholder', 'tankPosition': 0});
+  });
+
+  test('a cylinder the diver switched onto is theirs', () {
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [_placeholder, _read('ean50', index: 0, o2: 50)],
+      ),
+      gasSwitches: [
+        GasSwitch(
+          id: 'gs1',
+          diveId: 'd1',
+          timestamp: 1800,
+          tankId: 'placeholder',
+          createdAt: DateTime.utc(2026),
+        ),
+      ],
+      starterCylinder: _starter,
+    );
+    expect(det.detect(ctx), isEmpty);
   });
 
   test('a computer that recorded air keeps it', () {

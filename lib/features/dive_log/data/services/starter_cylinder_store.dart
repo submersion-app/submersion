@@ -96,15 +96,14 @@ Future<int> removeUnclaimedStarterCylinders(
     gases,
     await readStarterCylinder(dive.diverId),
   );
-  if (drop.isEmpty) return 0;
   final db = DatabaseService.instance.database;
+  final ids = await _withoutGasSwitches(db, [for (final t in drop) t.id]);
+  if (ids.isEmpty) return 0;
   await db.transaction(
-    () => deleteStarterCylinders(db, SyncRepository(database: db), [
-      for (final tank in drop) tank.id,
-    ]),
+    () => deleteStarterCylinders(db, SyncRepository(database: db), ids),
   );
-  _log.info('Removed ${drop.length} untouched starter cylinder(s) of $diveId');
-  return drop.length;
+  _log.info('Removed ${ids.length} untouched starter cylinder(s) of $diveId');
+  return ids.length;
 }
 
 /// The target's untouched starter cylinders that no secondary cylinder of
@@ -121,10 +120,30 @@ Future<List<String>> unclaimedStarterIdsOfFold(
   final starter = await readStarterCylinder(plan.primary.diverId);
   if (starter == null) return const [];
   final claimed = plan.tankMerges.values.toSet();
-  return [
+  return _withoutGasSwitches(DatabaseService.instance.database, [
     for (final tank in plan.primary.tanks)
       if (!claimed.contains(tank.id) &&
           isUntouchedStarterCylinder(tank, starter))
         tank.id,
+  ]);
+}
+
+/// [tankIds] less every cylinder a gas switch names: a diver who recorded a
+/// switch onto the starter cylinder breathed it, so it is theirs, and
+/// deleting it would take the switch with it.
+Future<List<String>> _withoutGasSwitches(
+  AppDatabase db,
+  List<String> tankIds,
+) async {
+  if (tankIds.isEmpty) return const [];
+  final switched = {
+    for (final row in await (db.select(
+      db.gasSwitches,
+    )..where((t) => t.tankId.isIn(tankIds))).get())
+      row.tankId,
+  };
+  return [
+    for (final id in tankIds)
+      if (!switched.contains(id)) id,
   ];
 }

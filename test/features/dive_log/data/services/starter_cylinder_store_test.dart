@@ -121,6 +121,28 @@ void main() {
       expect(tombstones.map((t) => t.recordId), isNotEmpty);
     });
 
+    test('keeps a placeholder the diver switched onto', () async {
+      await seedDive('hand', tanks: [placeholder(), oxygen()]);
+      await db
+          .into(db.gasSwitches)
+          .insert(
+            GasSwitchesCompanion.insert(
+              id: 'gs1',
+              diveId: 'hand',
+              timestamp: 1200,
+              tankId: 'placeholder',
+              createdAt: 1,
+            ),
+          );
+
+      final removed = await removeUnclaimedStarterCylinders('hand', const [
+        GasMix(o2: 50),
+      ]);
+
+      expect(removed, 0);
+      expect(await storedGases('hand'), [21, 100]);
+    });
+
     test('keeps it when the computer recorded air', () async {
       await seedDive('hand', tanks: [placeholder()]);
 
