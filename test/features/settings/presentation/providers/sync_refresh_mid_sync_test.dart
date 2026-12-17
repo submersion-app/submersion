@@ -178,6 +178,41 @@ void main() {
     await sync;
   });
 
+  test('a refresh outlived by a failed sync keeps the failure', () async {
+    // The refresh starts mid-sync, the sync fails while its queries run, and
+    // the refresh lands after. Its idle reading predates the failure, so
+    // publishing it would hide the error the sync just reported.
+    final service = _HeldSyncService();
+    final repository = _GatedSyncRepository();
+    final container = await makeContainer(service, repository: repository);
+    final notifier = container.read(syncStateProvider.notifier);
+    addTearDown(() {
+      if (!repository.gate.isCompleted) repository.gate.complete();
+    });
+
+    final sync = notifier.performSync();
+    await service.started.future;
+    repository.armed = true;
+    final refresh = notifier.refreshState();
+    await repository.reached.future;
+
+    service.finish.complete(
+      const SyncResult(
+        status: SyncResultStatus.error,
+        message: 'Upload failed',
+      ),
+    );
+    await sync;
+    expect(container.read(syncStateProvider).status, SyncStatus.error);
+
+    repository.gate.complete();
+    await refresh;
+
+    final state = container.read(syncStateProvider);
+    expect(state.status, SyncStatus.error);
+    expect(state.message, 'Upload failed');
+  });
+
   test('a refresh during a sync still updates the counts', () async {
     final service = _HeldSyncService();
     final container = await makeContainer(service);

@@ -906,6 +906,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   int _pendingCountGeneration = 0;
   bool _syncInFlight = false;
 
+  /// Bumped each time a sync (or an adopt) sets [SyncStatus.syncing], so a
+  /// [refreshState] can tell that a sync ran while its queries were out and
+  /// that its own reading is older than that sync's outcome (issue #5812).
+  int _syncingRuns = 0;
+
   /// A sync requested while one was in flight, run once that flight ends
   /// (issue #3265). Null when none is waiting; otherwise whether every
   /// request folded into it was an auto sync, so one manual press among them
@@ -1145,7 +1150,17 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// result lands, not when the queries start, since a sync can begin while
   /// they run. Keyed on the status, not [_syncInFlight]: the sync's own
   /// post-run settle calls this inside the flight to land idle.
+  ///
+  /// A sync that ran during the queries and has since ended makes the whole
+  /// reading stale: publishing it would replace that sync's outcome, a
+  /// failure included, with an idle read from before it. It is dropped; a
+  /// successful sync's own settle lands fresh counts.
   Future<void> refreshState() async {
+    final syncingAtStart = state.status == SyncStatus.syncing;
+    final runsAtStart = _syncingRuns;
+    bool syncEndedMeanwhile() =>
+        state.status != SyncStatus.syncing &&
+        (syncingAtStart || _syncingRuns != runsAtStart);
     try {
       // Scope the displayed "last synced" to the active backend: after a
       // switch, showing the cursor from the old backend would claim we are
@@ -1162,7 +1177,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       final conflictCount = await _syncRepository.getConflictCount();
       final isAvailable = await _syncService.isSyncAvailable();
 
-      if (!mounted) return;
+      if (!mounted || syncEndedMeanwhile()) return;
       final syncing = state.status == SyncStatus.syncing;
       state = state.copyWith(
         lastSync: lastSync,
@@ -1181,9 +1196,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
       );
     } catch (e) {
       if (!mounted) return;
-      // A failed status query must not end a running sync as an error; the
-      // sync reports its own outcome.
-      if (state.status == SyncStatus.syncing) {
+      // A failed status query must not end a running sync as an error, nor
+      // replace the outcome of one that ended meanwhile; the sync reports its
+      // own.
+      if (state.status == SyncStatus.syncing || syncEndedMeanwhile()) {
         _log.error('Failed to refresh sync state during a sync', error: e);
         return;
       }
@@ -1515,6 +1531,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// this device's freshly stamped file.
   Future<void> adoptReplacedLibrary() async {
     if (_syncInFlight || state.status == SyncStatus.syncing) return;
+    _syncingRuns++;
     state = state.copyWith(
       status: SyncStatus.syncing,
       message: _l10n.settings_cloudSync_message_adopting,
@@ -1694,6 +1711,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       }
     }
 
+    _syncingRuns++;
     state = state.copyWith(
       status: SyncStatus.syncing,
       message: _l10n.settings_cloudSync_message_startingSync,
