@@ -612,7 +612,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
           if (!existing.contains(bwr.buddy.id))
             BulkMembershipItem(
               id: bwr.buddy.id,
-              label: bwr.buddy.name,
+              label: bwr.buddy.labelWithSuffix,
               icon: Icons.person_outline,
             ),
       ];

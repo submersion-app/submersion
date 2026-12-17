@@ -55,6 +55,38 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('the card names the buddy with its suffix (issue #5795)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          buddiesForDiveProvider.overrideWith(
+            (ref, id) async => [
+              BuddyWithRole(
+                buddy: buddy.copyWith(nameSuffix: 'Egypt'),
+                roles: [DiveRole.builtInBuddy()],
+              ),
+            ],
+          ),
+          buddySignaturesForDiveProvider.overrideWith(
+            (ref, id) async => const <Signature>[],
+          ),
+        ],
+        child: const BuddySignaturesSection(diveId: diveId),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText() == 'Reef Buddy (Egypt)',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('offers Request while the buddy has not signed', (tester) async {
     await pumpSection(tester, signatures: const [], onCaptured: (_, _, _) {});
 
