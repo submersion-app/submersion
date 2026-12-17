@@ -72453,4 +72453,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_detail_people => 'People';
+
+  @override
+  String get query_buddies_groups => 'Groups';
+
+  @override
+  String get query_buddies_tags => 'Tags';
+
+  @override
+  String get query_buddyGroups_name => 'Name';
+
+  @override
+  String get query_buddyGroups_notes => 'Notes';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Member count';
+
+  @override
+  String get query_buddyGroups_members => 'Members';
+
+  @override
+  String get query_entity_buddyGroups => 'Buddy groups';
 }

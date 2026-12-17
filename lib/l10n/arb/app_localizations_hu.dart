@@ -73115,4 +73115,25 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_detail_people => 'Emberek';
+
+  @override
+  String get query_buddies_groups => 'Csoportok';
+
+  @override
+  String get query_buddies_tags => 'Címkék';
+
+  @override
+  String get query_buddyGroups_name => 'Név';
+
+  @override
+  String get query_buddyGroups_notes => 'Jegyzetek';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Tagok száma';
+
+  @override
+  String get query_buddyGroups_members => 'Tagok';
+
+  @override
+  String get query_entity_buddyGroups => 'Búvártárs-csoportok';
 }

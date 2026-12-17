@@ -21071,5 +21071,12 @@
   "buddies_groups_removeFrom": "Retirer de {name}",
   "buddies_detail_showBuddiesWith": "Afficher les binômes avec l'étiquette {tag}",
   "buddies_picker_allBuddies": "Tous les binômes",
-  "diveCenters_detail_people": "Personnes"
+  "diveCenters_detail_people": "Personnes",
+  "query_buddies_groups": "Groupes",
+  "query_buddies_tags": "Étiquettes",
+  "query_buddyGroups_name": "Nom",
+  "query_buddyGroups_notes": "Notes",
+  "query_buddyGroups_memberCount": "Nombre de membres",
+  "query_buddyGroups_members": "Membres",
+  "query_entity_buddyGroups": "Groupes de binômes"
 }

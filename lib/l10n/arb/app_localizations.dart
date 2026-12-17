@@ -114184,6 +114184,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People'**
   String get diveCenters_detail_people;
+
+  /// Query field: a buddy's groups
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get query_buddies_groups;
+
+  /// Query field: a buddy's tags
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get query_buddies_tags;
+
+  /// Query field: a buddy group's name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get query_buddyGroups_name;
+
+  /// Query field: a buddy group's notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get query_buddyGroups_notes;
+
+  /// Query field: how many buddies a group holds
+  ///
+  /// In en, this message translates to:
+  /// **'Member count'**
+  String get query_buddyGroups_memberCount;
+
+  /// Query field: the buddies in a group
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get query_buddyGroups_members;
+
+  /// Query subject name: buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy groups'**
+  String get query_entity_buddyGroups;
 }
 
 class _AppLocalizationsDelegate

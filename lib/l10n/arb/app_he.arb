@@ -21071,5 +21071,12 @@
   "buddies_groups_removeFrom": "הסרה מ{name}",
   "buddies_detail_showBuddiesWith": "הצגת חברי צוללים עם התגית {tag}",
   "buddies_picker_allBuddies": "כל חברי הצלילה",
-  "diveCenters_detail_people": "אנשים"
+  "diveCenters_detail_people": "אנשים",
+  "query_buddies_groups": "קבוצות",
+  "query_buddies_tags": "תגיות",
+  "query_buddyGroups_name": "שם",
+  "query_buddyGroups_notes": "הערות",
+  "query_buddyGroups_memberCount": "מספר חברים",
+  "query_buddyGroups_members": "חברים",
+  "query_entity_buddyGroups": "קבוצות חברי צוללים"
 }

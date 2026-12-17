@@ -21071,5 +21071,12 @@
   "buddies_groups_removeFrom": "Remover de {name}",
   "buddies_detail_showBuddiesWith": "Ver companheiros com a etiqueta {tag}",
   "buddies_picker_allBuddies": "Todos os companheiros",
-  "diveCenters_detail_people": "Pessoas"
+  "diveCenters_detail_people": "Pessoas",
+  "query_buddies_groups": "Grupos",
+  "query_buddies_tags": "Etiquetas",
+  "query_buddyGroups_name": "Nome",
+  "query_buddyGroups_notes": "Notas",
+  "query_buddyGroups_memberCount": "Número de membros",
+  "query_buddyGroups_members": "Membros",
+  "query_entity_buddyGroups": "Grupos de companheiros"
 }

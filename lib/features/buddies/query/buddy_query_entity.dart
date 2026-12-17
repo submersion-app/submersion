@@ -101,5 +101,28 @@ final buddyQueryEntity = QueryEntity(
       labelKey: 'query_buddies_dives',
       tables: ['dive_buddies'],
     ),
+    // The buddy's groups and tags (issue #5814).
+    QueryRelation(
+      key: 'groups',
+      target: QuerySubject.buddyGroups,
+      shape: RelationShape.junction,
+      joinSql:
+          '{to}.id IN (SELECT j.group_id FROM buddy_group_members j '
+          'WHERE j.buddy_id = {from}.id)',
+      isMany: true,
+      labelKey: 'query_buddies_groups',
+      tables: ['buddy_group_members'],
+    ),
+    QueryRelation(
+      key: 'tags',
+      target: QuerySubject.tags,
+      shape: RelationShape.junction,
+      joinSql:
+          '{to}.id IN (SELECT j.tag_id FROM buddy_tags j '
+          'WHERE j.buddy_id = {from}.id)',
+      isMany: true,
+      labelKey: 'query_buddies_tags',
+      tables: ['buddy_tags'],
+    ),
   ],
 );

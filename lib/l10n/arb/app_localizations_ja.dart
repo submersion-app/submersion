@@ -70511,4 +70511,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_detail_people => 'メンバー';
+
+  @override
+  String get query_buddies_groups => 'グループ';
+
+  @override
+  String get query_buddies_tags => 'タグ';
+
+  @override
+  String get query_buddyGroups_name => '名前';
+
+  @override
+  String get query_buddyGroups_notes => 'メモ';
+
+  @override
+  String get query_buddyGroups_memberCount => 'メンバー数';
+
+  @override
+  String get query_buddyGroups_members => 'メンバー';
+
+  @override
+  String get query_entity_buddyGroups => 'バディグループ';
 }

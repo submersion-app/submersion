@@ -21071,5 +21071,12 @@
   "buddies_groups_removeFrom": "Eltávolítás innen: {name}",
   "buddies_detail_showBuddiesWith": "A(z) {tag} címkéjű búvártársak",
   "buddies_picker_allBuddies": "Minden búvártárs",
-  "diveCenters_detail_people": "Emberek"
+  "diveCenters_detail_people": "Emberek",
+  "query_buddies_groups": "Csoportok",
+  "query_buddies_tags": "Címkék",
+  "query_buddyGroups_name": "Név",
+  "query_buddyGroups_notes": "Jegyzetek",
+  "query_buddyGroups_memberCount": "Tagok száma",
+  "query_buddyGroups_members": "Tagok",
+  "query_entity_buddyGroups": "Búvártárs-csoportok"
 }

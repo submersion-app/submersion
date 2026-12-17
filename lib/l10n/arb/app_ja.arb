@@ -21070,5 +21070,12 @@
   "buddies_groups_removeFrom": "{name}から外す",
   "buddies_detail_showBuddiesWith": "タグ「{tag}」のバディを表示",
   "buddies_picker_allBuddies": "すべてのバディ",
-  "diveCenters_detail_people": "メンバー"
+  "diveCenters_detail_people": "メンバー",
+  "query_buddies_groups": "グループ",
+  "query_buddies_tags": "タグ",
+  "query_buddyGroups_name": "名前",
+  "query_buddyGroups_notes": "メモ",
+  "query_buddyGroups_memberCount": "メンバー数",
+  "query_buddyGroups_members": "メンバー",
+  "query_entity_buddyGroups": "バディグループ"
 }

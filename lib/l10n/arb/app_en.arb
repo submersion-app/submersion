@@ -42254,5 +42254,19 @@
   "buddies_picker_allBuddies": "All buddies",
   "@buddies_picker_allBuddies": {"description": "Buddy picker: heading of everyone below the dive centre's groups"},
   "diveCenters_detail_people": "People",
-  "@diveCenters_detail_people": {"description": "Dive center page section: the buddies in the groups linked to this center"}
+  "@diveCenters_detail_people": {"description": "Dive center page section: the buddies in the groups linked to this center"},
+  "query_buddies_groups": "Groups",
+  "@query_buddies_groups": {"description": "Query field: a buddy's groups"},
+  "query_buddies_tags": "Tags",
+  "@query_buddies_tags": {"description": "Query field: a buddy's tags"},
+  "query_buddyGroups_name": "Name",
+  "@query_buddyGroups_name": {"description": "Query field: a buddy group's name"},
+  "query_buddyGroups_notes": "Notes",
+  "@query_buddyGroups_notes": {"description": "Query field: a buddy group's notes"},
+  "query_buddyGroups_memberCount": "Member count",
+  "@query_buddyGroups_memberCount": {"description": "Query field: how many buddies a group holds"},
+  "query_buddyGroups_members": "Members",
+  "@query_buddyGroups_members": {"description": "Query field: the buddies in a group"},
+  "query_entity_buddyGroups": "Buddy groups",
+  "@query_entity_buddyGroups": {"description": "Query subject name: buddy groups"}
 }

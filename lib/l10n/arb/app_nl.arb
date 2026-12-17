@@ -21071,5 +21071,12 @@
   "buddies_groups_removeFrom": "Uit {name} verwijderen",
   "buddies_detail_showBuddiesWith": "Buddies met tag {tag} tonen",
   "buddies_picker_allBuddies": "Alle buddies",
-  "diveCenters_detail_people": "Mensen"
+  "diveCenters_detail_people": "Mensen",
+  "query_buddies_groups": "Groepen",
+  "query_buddies_tags": "Tags",
+  "query_buddyGroups_name": "Naam",
+  "query_buddyGroups_notes": "Notities",
+  "query_buddyGroups_memberCount": "Aantal leden",
+  "query_buddyGroups_members": "Leden",
+  "query_entity_buddyGroups": "Buddygroepen"
 }

@@ -47,6 +47,7 @@ import 'package:submersion/features/buddies/presentation/editing/buddy_groups_si
 import 'package:submersion/features/buddies/presentation/editing/buddy_tags_sitting.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_section.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_tag_filter.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_tags_section.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
@@ -306,6 +307,7 @@ class _BuddyDetailContent extends ConsumerWidget {
               BuddyTagsSection(
                 buddyId: buddy.id,
                 shown: host.maybeEditController?.session,
+                onTagTap: openBuddiesWithTag,
               ),
             ),
             const SizedBox(height: 24),

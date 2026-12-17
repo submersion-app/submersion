@@ -68947,4 +68947,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveCenters_detail_people => '人员';
+
+  @override
+  String get query_buddies_groups => '群组';
+
+  @override
+  String get query_buddies_tags => '标签';
+
+  @override
+  String get query_buddyGroups_name => '名称';
+
+  @override
+  String get query_buddyGroups_notes => '备注';
+
+  @override
+  String get query_buddyGroups_memberCount => '成员数';
+
+  @override
+  String get query_buddyGroups_members => '成员';
+
+  @override
+  String get query_entity_buddyGroups => '潜伴群组';
 }

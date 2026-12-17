@@ -73415,4 +73415,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveCenters_detail_people => 'Personen';
+
+  @override
+  String get query_buddies_groups => 'Gruppen';
+
+  @override
+  String get query_buddies_tags => 'Tags';
+
+  @override
+  String get query_buddyGroups_name => 'Name';
+
+  @override
+  String get query_buddyGroups_notes => 'Notizen';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Anzahl der Mitglieder';
+
+  @override
+  String get query_buddyGroups_members => 'Mitglieder';
+
+  @override
+  String get query_entity_buddyGroups => 'Tauchpartner-Gruppen';
 }

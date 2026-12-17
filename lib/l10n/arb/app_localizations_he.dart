@@ -72056,4 +72056,25 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveCenters_detail_people => 'אנשים';
+
+  @override
+  String get query_buddies_groups => 'קבוצות';
+
+  @override
+  String get query_buddies_tags => 'תגיות';
+
+  @override
+  String get query_buddyGroups_name => 'שם';
+
+  @override
+  String get query_buddyGroups_notes => 'הערות';
+
+  @override
+  String get query_buddyGroups_memberCount => 'מספר חברים';
+
+  @override
+  String get query_buddyGroups_members => 'חברים';
+
+  @override
+  String get query_entity_buddyGroups => 'קבוצות חברי צוללים';
 }

@@ -21071,5 +21071,12 @@
   "buddies_groups_removeFrom": "从{name}中移除",
   "buddies_detail_showBuddiesWith": "显示带有标签“{tag}”的潜伴",
   "buddies_picker_allBuddies": "全部潜伴",
-  "diveCenters_detail_people": "人员"
+  "diveCenters_detail_people": "人员",
+  "query_buddies_groups": "群组",
+  "query_buddies_tags": "标签",
+  "query_buddyGroups_name": "名称",
+  "query_buddyGroups_notes": "备注",
+  "query_buddyGroups_memberCount": "成员数",
+  "query_buddyGroups_members": "成员",
+  "query_entity_buddyGroups": "潜伴群组"
 }

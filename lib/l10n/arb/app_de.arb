@@ -21196,5 +21196,12 @@
   "buddies_groups_removeFrom": "Aus {name} entfernen",
   "buddies_detail_showBuddiesWith": "Tauchpartner mit dem Tag {tag} zeigen",
   "buddies_picker_allBuddies": "Alle Tauchpartner",
-  "diveCenters_detail_people": "Personen"
+  "diveCenters_detail_people": "Personen",
+  "query_buddies_groups": "Gruppen",
+  "query_buddies_tags": "Tags",
+  "query_buddyGroups_name": "Name",
+  "query_buddyGroups_notes": "Notizen",
+  "query_buddyGroups_memberCount": "Anzahl der Mitglieder",
+  "query_buddyGroups_members": "Mitglieder",
+  "query_entity_buddyGroups": "Tauchpartner-Gruppen"
 }
