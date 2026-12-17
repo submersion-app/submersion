@@ -397,6 +397,60 @@ void main() {
     expect(rows.where((t) => t.computerId == petrel), isEmpty);
   });
 
+  test('a cylinder paired on its role gives the row up to one only that '
+      'row fits by pressure', () async {
+    final diveId = await combinedDive(
+      const [
+        TankData(index: 0, o2Percent: 50, role: 'bailout', startPressure: 200),
+        TankData(index: 1, o2Percent: 50, role: 'stage', startPressure: 150),
+      ],
+      sharedOn: {0, 1},
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(index: 0, o2Percent: 50, role: 'bailout'),
+      TankData(index: 1, o2Percent: 50, role: 'deco', startPressure: 200),
+    ]);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2), reason: 'both pair, none is added');
+    expect(rows.where((t) => t.computerId == petrel), isEmpty);
+  });
+
+  test('a cylinder paired by its transmitter keeps the row', () async {
+    final diveId = await combinedDive(
+      const [
+        TankData(
+          index: 0,
+          o2Percent: 50,
+          role: 'bailout',
+          startPressure: 200,
+          transmitterSerial: '111111',
+        ),
+      ],
+      sharedOn: {0},
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(
+        index: 0,
+        o2Percent: 50,
+        role: 'bailout',
+        transmitterSerial: '111111',
+      ),
+      TankData(index: 1, o2Percent: 50, role: 'bailout', startPressure: 200),
+    ], pressureTank: 0);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2));
+    final shared = rows.singleWhere((t) => t.computerId == perdix);
+    final series = await (db.select(
+      db.tankPressureSeries,
+    )..where((t) => t.computerId.equals(petrel))).get();
+    expect(series.map((s) => s.tankId), [shared.id]);
+    expect(rows.singleWhere((t) => t.computerId == petrel).sourceTankIndex, 1);
+  });
+
   group('a cylinder the diver removed', () {
     Future<void> removePetrelCylinder(String diveId, int index) async {
       await (await RemovedCylinders.read(db, diveId))

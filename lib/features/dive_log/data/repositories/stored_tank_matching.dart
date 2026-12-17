@@ -114,10 +114,11 @@ const double _sharedPressureToleranceBar = 5.0;
 /// same mix where each start and end pressure both sides report agrees, as
 /// the combine required, its own role first, then any role of the same
 /// breathing-gas kind (a diver may have changed the role since). Each row
-/// takes at most one cylinder, and rows in [taken] take none. Within each
-/// of those rules the pairing pairs as many cylinders as it can, in
-/// [parsed] order where several pairings do; a row a stronger rule paired
-/// stays paired.
+/// takes at most one cylinder, and rows in [taken] take none. The pairing
+/// pairs as many cylinders as it can, in [parsed] order where several
+/// pairings do: a row paired by its transmitter stays paired, and a row
+/// paired on its role moves to another cylinder only when that pairs one
+/// more.
 Map<int, DiveTank> matchSharedTanks(
   List<DiveTank> stored,
   List<SharedTankCandidate> parsed, {
@@ -152,15 +153,20 @@ Map<int, DiveTank> matchSharedTanks(
   TankRole roleOf(SharedTankCandidate tank) => TankRole.fromName(tank.role);
 
   final matched = <int, DiveTank>{};
-  // Which parsed cylinder holds each claimed row; a row an earlier rule
-  // claimed is final, and only this rule's own claims may move.
+  // Which parsed cylinder holds each claimed row.
   final holder = <String, SharedTankCandidate>{};
   // One rule's pairing, as a one-to-one assignment (augmenting paths): a
-  // cylinder that fits a row this rule already gave another takes it when
-  // that other can move to a row it also fits, so a cylinder that fits
-  // either of two rows never leaves the one that fits only one unpaired.
-  void pass(bool Function(DiveTank row, SharedTankCandidate tank) fits) {
-    final movable = <String>{};
+  // cylinder that fits a row already given to another takes it when that
+  // other can move to a row it also fits, so a cylinder that fits either of
+  // two rows never leaves the one that fits only one unpaired. Only rows in
+  // [movable] (this rule's own claims, and those of [alsoMovable]) can move.
+  // Returns the rows this rule claimed.
+  Set<String> pass(
+    bool Function(DiveTank row, SharedTankCandidate tank) fits, {
+    Set<String> alsoMovable = const {},
+  }) {
+    final movable = {...alsoMovable};
+    final claimedHere = <String>{};
     bool assign(SharedTankCandidate tank, Set<String> visited) {
       for (final row in shared) {
         if (!fits(row, tank) || !visited.add(row.id)) continue;
@@ -172,6 +178,7 @@ Map<int, DiveTank> matchSharedTanks(
         holder[row.id] = tank;
         matched[tank.index] = row;
         movable.add(row.id);
+        claimedHere.add(row.id);
         return true;
       }
       return false;
@@ -181,6 +188,7 @@ Map<int, DiveTank> matchSharedTanks(
       if (matched.containsKey(tank.index)) continue;
       assign(tank, <String>{});
     }
+    return claimedHere;
   }
 
   bool agree(double? a, double? b) =>
@@ -194,8 +202,12 @@ Map<int, DiveTank> matchSharedTanks(
       agree(row.startPressure, tank.startPressure) &&
       agree(row.endPressure, tank.endPressure);
 
+  // A transmitter pairing is final. A pairing on role is the preferred
+  // one, but a cylinder it holds moves to another row of its kind when that
+  // frees the one row another cylinder's pressures fit: a guessed role is
+  // weaker evidence than pressures.
   pass((row, tank) => sameTransmitter(row, tank) ?? false);
-  pass(
+  final byRole = pass(
     (row, tank) =>
         byMix(row, tank) && TankRole.fromName(row.tankRole) == roleOf(tank),
   );
@@ -204,6 +216,7 @@ Map<int, DiveTank> matchSharedTanks(
         byMix(row, tank) &&
         TankRole.fromName(row.tankRole).isBreathingGas ==
             roleOf(tank).isBreathingGas,
+    alsoMovable: byRole,
   );
   return matched;
 }
