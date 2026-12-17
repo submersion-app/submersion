@@ -70,9 +70,10 @@ void main() {
 
     final ctx = (await builder.buildAll(['d1'])).single;
 
-    expect(ctx.tericSerialCorrections, {
-      's1': {'770718': '180777', '830122': '220183'},
-    });
+    final download = ctx.tericSerialCorrections['s1']!;
+    expect(download.corrections, {'770718': '180777', '830122': '220183'});
+    expect(download.computerId, isNull);
+    expect(download.isPrimary, isTrue);
   });
 
   test(
@@ -89,7 +90,7 @@ void main() {
 
       final ctx = (await builder.buildAll(['d1'])).single;
       expect(
-        ctx.tericSerialCorrections['s1'],
+        ctx.tericSerialCorrections['s1']!.corrections,
         containsPair('770718', '180777'),
       );
     },

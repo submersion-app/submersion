@@ -1,7 +1,6 @@
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
@@ -40,12 +39,12 @@ class TericSerialOrderDetector extends QualityDetector {
     for (final tank in ordered) {
       final stored = normalizeTransmitterSerial(tank.transmitterSerial);
       if (stored == null) continue;
-      for (final source in _ownersOf(tank, ctx.sources)) {
-        final corrected = ctx.tericSerialCorrections[source.id]?[stored];
+      for (final download in _downloadsOf(tank, ctx)) {
+        final corrected = download.corrections[stored];
         if (corrected == null) continue;
         tanks[tank.id] = corrected;
         serials[stored] = corrected;
-        computer ??= source.computerId;
+        computer ??= download.computerId;
         break;
       }
     }
@@ -60,24 +59,26 @@ class TericSerialOrderDetector extends QualityDetector {
     ];
   }
 
-  /// The sources [tank] may have come from, most certain first: the source
-  /// it names; else, for a tank naming no computer, the primary source (an
+  /// The Teric downloads [tank] may have come from, read off the raw source
+  /// rows rather than the collapsed [DiveQualityContext.sources]: the row it
+  /// names; else, for a tank naming no computer, the primary (an
   /// unattributed tank is the primary's, v251), and none on a dive without
-  /// one; else the sources of the computer it names, or, when that computer
-  /// has none here (an older import that filled the tank's computer but not
-  /// the source's), the sources naming no computer. A Perdix tank beside a
-  /// Teric download thus reads only the Perdix's own transmitter.
-  static Iterable<DiveDataSource> _ownersOf(
+  /// one; else the rows of the computer it names, or, when that computer has
+  /// no source here at all (an older import that filled the tank's computer
+  /// but not the source's), the rows naming no computer. A Perdix tank beside
+  /// a Teric download thus reads only the Perdix's own transmitter.
+  static Iterable<TericSourceSerials> _downloadsOf(
     DiveTank tank,
-    List<DiveDataSource> sources,
+    DiveQualityContext ctx,
   ) {
+    final downloads = ctx.tericSerialCorrections;
     final sourceId = tank.sourceId;
-    if (sourceId != null) return sources.where((s) => s.id == sourceId);
+    if (sourceId != null) return [?downloads[sourceId]];
     final computerId = tank.computerId;
-    if (computerId == null) return sources.where((s) => s.isPrimary).take(1);
-    final named = sources.where((s) => s.computerId == computerId);
-    return named.isNotEmpty
-        ? named
-        : sources.where((s) => s.computerId == null);
+    if (computerId == null) return downloads.values.where((d) => d.isPrimary);
+    final named = downloads.values.where((d) => d.computerId == computerId);
+    if (named.isNotEmpty) return named;
+    if (ctx.sources.any((s) => s.computerId == computerId)) return const [];
+    return downloads.values.where((d) => d.computerId == null);
   }
 }

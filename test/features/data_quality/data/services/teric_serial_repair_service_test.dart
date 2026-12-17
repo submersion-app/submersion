@@ -133,27 +133,27 @@ void main() {
         ),
       );
 
-  QualityFinding finding(String diveId, Map<String, String> tanks) =>
-      QualityFinding(
-        id: qualityFindingId(
-          diveId: diveId,
-          detectorId: 'teric_serial_order',
-          discriminator: '',
-        ),
-        diveId: diveId,
-        computerId: 'teric',
-        detectorId: 'teric_serial_order',
-        detectorVersion: 1,
-        category: QualityCategory.tank,
-        severity: QualitySeverity.warning,
-        status: QualityStatus.open,
-        params: {
-          'tanks': tanks,
-          'serials': {wrong: right},
-        },
-        createdAt: DateTime.utc(2026, 12, 15),
-        updatedAt: DateTime.utc(2026, 12, 15),
-      );
+  QualityFinding finding(
+    String diveId,
+    Map<String, String> tanks, {
+    Map<String, String> serials = const {wrong: right},
+  }) => QualityFinding(
+    id: qualityFindingId(
+      diveId: diveId,
+      detectorId: 'teric_serial_order',
+      discriminator: '',
+    ),
+    diveId: diveId,
+    computerId: 'teric',
+    detectorId: 'teric_serial_order',
+    detectorVersion: 1,
+    category: QualityCategory.tank,
+    severity: QualitySeverity.warning,
+    status: QualityStatus.open,
+    params: {'tanks': tanks, 'serials': serials},
+    createdAt: DateTime.utc(2026, 12, 15),
+    updatedAt: DateTime.utc(2026, 12, 15),
+  );
 
   Future<void> seed(List<QualityFinding> produced) => findings.applyScanResults(
     scopeDiveIds: {for (final f in produced) f.diveId},
@@ -468,6 +468,49 @@ void main() {
       db.equipment,
     )..where((e) => e.type.equals('transmitter'))).get();
     expect([for (final i in items) i.serialNumber], [right]);
+  });
+
+  test('reversed pairs that undo each other leave both entries alone: the '
+      'registry cannot say which transmitter each placeholder was', () async {
+    // d1's Teric says its 770718 is 180777; a finding on d2 says another
+    // Teric's 180777 is 770718. Two transmitters, two placeholders.
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('t2'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('123456')),
+    );
+    await findings.resolveAll([
+      for (final f in await findings.getFindings()) f.id,
+    ]);
+    await seed([
+      finding('d1', {'t1': right}),
+      finding('d2', {}, serials: {right: wrong}),
+    ]);
+    await insertItem('item-a', serial: wrong);
+    await insertEntry(
+      'entry-a',
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: false,
+      itemId: 'item-a',
+    );
+    // The other transmitter's placeholder, as its download made it.
+    final entryB = autoTransmitterRowId('me', right);
+    await insertItem('item-b', serial: right);
+    await insertEntry(
+      entryB,
+      serial: right,
+      label: 'Transmitter $right',
+      configured: false,
+      itemId: 'item-b',
+    );
+
+    final result = await service.repairAll();
+
+    expect(await serialsOf('d1'), {'p1': right});
+    expect(
+      {for (final e in await entries()) e.id: e.transmitterSerial},
+      {'entry-a': wrong, entryB: right},
+    );
+    expect(result.rekeyedEntries, 0);
   });
 
   test('a merge that fails is counted for the summary', () async {

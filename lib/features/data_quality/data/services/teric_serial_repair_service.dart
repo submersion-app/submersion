@@ -99,7 +99,8 @@ Future<bool> undoTericSerialRepair(
 ///    item takes the serial too. A reversed entry the diver never set up is
 ///    removed when the corrected serial already has one; one they did set up
 ///    is a conflict, left for them. So is an entry whose serial another
-///    download still reads: that may be a real transmitter with that label.
+///    download still reads: that may be a real transmitter with that label,
+///    and the entries of pairs that undo each other across dives.
 /// 3. Cylinders that now share a serial on a dive merge, as Remove duplicate
 ///    cylinders would. Rows on different gases stay, for the diver to say
 ///    which gas it held.
@@ -375,6 +376,14 @@ class TericSerialRepairService {
     ];
     final ids = [for (final e in await entriesNow()) e.id];
     final readElsewhere = <String, Future<bool>>{};
+    // Pairs that undo each other (one Teric's 770718 is 180777, another's
+    // 180777 is 770718) name two transmitters, and the registry cannot say
+    // which placeholder was which: moving either would fold one into the
+    // other, so both serials' entries stay for the diver.
+    final ambiguous = {
+      for (final MapEntry(key: from, value: to) in serials.entries)
+        if (serials.containsKey(to)) ...{from, to},
+    };
     for (final id in ids) {
       // Read afresh: an earlier entry's takeover or removal changes the rows
       // this one is judged against.
@@ -396,7 +405,8 @@ class TericSerialRepairService {
         // may be that one rather than the Teric's reversed [to], and the
         // raw bytes cannot say which. Left for the diver, as is an entry
         // whose check could not be read.
-        if (await (readElsewhere[from] ??= _carriedElsewhere(diverId, from))) {
+        if (ambiguous.contains(from) ||
+            await (readElsewhere[from] ??= _carriedElsewhere(diverId, from))) {
           clashes++;
           continue;
         }

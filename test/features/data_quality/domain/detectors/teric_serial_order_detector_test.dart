@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector_registry.dart';
 import 'package:submersion/features/data_quality/domain/detectors/teric_serial_order_detector.dart';
+import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
@@ -37,6 +38,16 @@ DiveDataSource _source({
   createdAt: DateTime.utc(2026, 12, 1),
 );
 
+TericSourceSerials _teric(
+  Map<String, String> corrections, {
+  String? computerId,
+  bool isPrimary = false,
+}) => TericSourceSerials(
+  corrections: corrections,
+  computerId: computerId,
+  isPrimary: isPrimary,
+);
+
 void main() {
   const det = TericSerialOrderDetector();
 
@@ -63,7 +74,10 @@ void main() {
       ),
       sources: perdixAndTeric,
       tericSerialCorrections: {
-        's-teric': {'770718': '180777', '830122': '220183'},
+        's-teric': _teric({
+          '770718': '180777',
+          '830122': '220183',
+        }, computerId: 'teric'),
       },
     );
 
@@ -91,7 +105,7 @@ void main() {
       ),
       sources: perdixAndTeric,
       tericSerialCorrections: {
-        's-teric': {'770718': '180777'},
+        's-teric': _teric({'770718': '180777'}, computerId: 'teric'),
       },
     );
     expect(det.detect(ctx), isEmpty);
@@ -110,7 +124,40 @@ void main() {
         _source(id: 's-teric'),
       ],
       tericSerialCorrections: {
-        's-teric': {'770718': '180777'},
+        's-teric': _teric({'770718': '180777'}),
+      },
+    );
+    expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
+  });
+
+  test('a tank naming a source row the context collapsed still reads that '
+      'row', () {
+    // getDataSources shows one row per merge slot: the Teric row s-teric-2
+    // is hidden behind s-teric, but the tank names it.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [_tank(id: 't1', serial: '770718', sourceId: 's-teric-2')],
+      ),
+      sources: [_source(id: 's-teric', computerId: 'teric', isPrimary: true)],
+      tericSerialCorrections: {
+        's-teric-2': _teric({'770718': '180777'}, computerId: 'teric'),
+      },
+    );
+    expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
+  });
+
+  test('a tank naming its computer reads that computer\'s Teric row even '
+      'when the context collapsed it', () {
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'p1', serial: '180777', computerId: 'perdix'),
+          _tank(id: 't1', serial: '770718', computerId: 'teric', order: 1),
+        ],
+      ),
+      sources: [_source(id: 's-perdix', computerId: 'perdix', isPrimary: true)],
+      tericSerialCorrections: {
+        's-hidden': _teric({'770718': '180777'}, computerId: 'teric'),
       },
     );
     expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
@@ -123,7 +170,11 @@ void main() {
       ),
       sources: [_source(id: 's1', computerId: 'teric', isPrimary: true)],
       tericSerialCorrections: {
-        's1': {'770718': '180777'},
+        's1': _teric(
+          {'770718': '180777'},
+          computerId: 'teric',
+          isPrimary: true,
+        ),
       },
     );
     expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
@@ -140,7 +191,7 @@ void main() {
         _source(id: 's-teric'),
       ],
       tericSerialCorrections: {
-        's-teric': {'770718': '180777'},
+        's-teric': _teric({'770718': '180777'}),
       },
     );
     expect(det.detect(ctx), isEmpty);
@@ -154,7 +205,7 @@ void main() {
       ),
       sources: [_source(id: 's1')],
       tericSerialCorrections: {
-        's1': {'770718': '180777'},
+        's1': _teric({'770718': '180777'}),
       },
     );
     final f = det.detect(ctx).single;
@@ -174,7 +225,7 @@ void main() {
         _source(id: 's-teric'),
       ],
       tericSerialCorrections: {
-        's-teric': {'770718': '180777'},
+        's-teric': _teric({'770718': '180777'}),
       },
     );
     expect(det.detect(ctx), isEmpty);
@@ -191,7 +242,7 @@ void main() {
       sources: [_source(id: 's1', computerId: 'teric', isPrimary: true)],
       knownTransmitterSerials: {'180777'},
       tericSerialCorrections: {
-        's1': {'180777': '770718'},
+        's1': _teric({'180777': '770718'}, computerId: 'teric'),
       },
     );
     expect(det.detect(ctx), isEmpty);
@@ -214,7 +265,7 @@ void main() {
       ),
       sources: [_source(id: 's1', computerId: 'teric', isPrimary: true)],
       tericSerialCorrections: {
-        's1': {'770718': '180777'},
+        's1': _teric({'770718': '180777'}, computerId: 'teric'),
       },
     );
     expect(det.detect(ctx).single.id, det.detect(ctx).single.id);

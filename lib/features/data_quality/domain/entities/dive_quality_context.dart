@@ -150,10 +150,30 @@ class DiveQualityContext {
   /// library with fewer than two profiles.
   final List<SharedGearOverlap> sharedGearOverlaps;
 
-  /// For each Shearwater Teric on the dive whose stored download is a log of
-  /// version 16 or newer, the transmitter serials the old parser stored
-  /// reversed, mapped to the serial printed on the transmitter (issue
-  /// #5782). Keyed by source id, so a tank takes only its own download's.
-  /// Read off the source's raw bytes by `tericSerialCorrections`.
-  final Map<String, Map<String, String>> tericSerialCorrections;
+  /// For each stored Shearwater Teric download on the dive of log version 16
+  /// or newer, what its raw bytes say about the serials the old parser
+  /// stored reversed (issue #5782). Keyed by the raw source row id, every
+  /// row included, since [sources] collapses rows that share a merge slot
+  /// and a tank's source id may name one it hides.
+  final Map<String, TericSourceSerials> tericSerialCorrections;
+}
+
+/// One stored Shearwater Teric download's reversed serials (issue #5782),
+/// with what the Teric check needs to tell which tanks are its own.
+class TericSourceSerials {
+  const TericSourceSerials({
+    required this.corrections,
+    this.computerId,
+    this.isPrimary = false,
+  });
+
+  /// Each serial the old parser stored reversed, mapped to the serial
+  /// printed on the transmitter.
+  final Map<String, String> corrections;
+
+  /// The computer the row names, null for none.
+  final String? computerId;
+
+  /// Whether the row is the dive's primary source.
+  final bool isPrimary;
 }
