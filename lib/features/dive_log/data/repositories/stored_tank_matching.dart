@@ -114,8 +114,10 @@ const double _sharedPressureToleranceBar = 5.0;
 /// same mix where each start and end pressure both sides report agrees, as
 /// the combine required, its own role first, then any role of the same
 /// breathing-gas kind (a diver may have changed the role since). Each row
-/// takes at most one cylinder, claimed in [parsed] order within each of
-/// those rules, and rows in [taken] take none.
+/// takes at most one cylinder, and rows in [taken] take none. Within each
+/// of those rules the pairing pairs as many cylinders as it can, in
+/// [parsed] order where several pairings do; a row a stronger rule paired
+/// stays paired.
 Map<int, DiveTank> matchSharedTanks(
   List<DiveTank> stored,
   List<SharedTankCandidate> parsed, {
@@ -150,17 +152,34 @@ Map<int, DiveTank> matchSharedTanks(
   TankRole roleOf(SharedTankCandidate tank) => TankRole.fromName(tank.role);
 
   final matched = <int, DiveTank>{};
-  final claimed = <String>{};
+  // Which parsed cylinder holds each claimed row; a row an earlier rule
+  // claimed is final, and only this rule's own claims may move.
+  final holder = <String, SharedTankCandidate>{};
+  // One rule's pairing, as a one-to-one assignment (augmenting paths): a
+  // cylinder that fits a row this rule already gave another takes it when
+  // that other can move to a row it also fits, so a cylinder that fits
+  // either of two rows never leaves the one that fits only one unpaired.
   void pass(bool Function(DiveTank row, SharedTankCandidate tank) fits) {
+    final movable = <String>{};
+    bool assign(SharedTankCandidate tank, Set<String> visited) {
+      for (final row in shared) {
+        if (!fits(row, tank) || !visited.add(row.id)) continue;
+        final current = holder[row.id];
+        if (current != null &&
+            (!movable.contains(row.id) || !assign(current, visited))) {
+          continue;
+        }
+        holder[row.id] = tank;
+        matched[tank.index] = row;
+        movable.add(row.id);
+        return true;
+      }
+      return false;
+    }
+
     for (final tank in parsed) {
       if (matched.containsKey(tank.index)) continue;
-      for (final row in shared) {
-        if (claimed.contains(row.id)) continue;
-        if (!fits(row, tank)) continue;
-        matched[tank.index] = row;
-        claimed.add(row.id);
-        break;
-      }
+      assign(tank, <String>{});
     }
   }
 

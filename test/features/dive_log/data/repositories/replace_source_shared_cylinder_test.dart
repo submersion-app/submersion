@@ -377,6 +377,26 @@ void main() {
     expect(added.startPressure, 210);
   });
 
+  test('a cylinder with no pressure leaves a shared row to the one only '
+      'that row fits', () async {
+    final diveId = await combinedDive(
+      const [
+        TankData(index: 0, o2Percent: 50, role: 'bailout', startPressure: 200),
+        TankData(index: 1, o2Percent: 50, role: 'bailout', startPressure: 150),
+      ],
+      sharedOn: {0, 1},
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(index: 0, o2Percent: 50, role: 'bailout'),
+      TankData(index: 1, o2Percent: 50, role: 'bailout', startPressure: 200),
+    ]);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2), reason: 'both pair, none is added');
+    expect(rows.where((t) => t.computerId == petrel), isEmpty);
+  });
+
   group('a cylinder the diver removed', () {
     Future<void> removePetrelCylinder(String diveId, int index) async {
       await (await RemovedCylinders.read(db, diveId))
