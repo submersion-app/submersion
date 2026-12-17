@@ -349,10 +349,10 @@ void main() {
     expect(out.width, out.height, reason: 'avatars are square');
   });
 
-  test('a wrong declared extension is why contact photos declare none', () {
-    // decodeNamedImage picks the decoder purely by extension and does NOT
-    // fall back when that decoder fails, so calling PNG bytes '.jpg' hands
-    // them to the JPEG decoder. This pins the hazard the contacts paths avoid.
+  test('a file whose extension does not match its bytes is read by its '
+      'signature', () {
+    // decodeNamedImage picks the decoder by extension alone, so PNG bytes
+    // called '.jpg' (common in Downloads) once failed in the JPEG decoder.
     final image = img.Image(width: 120, height: 120);
     img.fill(image, color: img.ColorRgb8(20, 90, 160));
     final png = Uint8List.fromList(img.encodePng(image));
@@ -364,15 +364,25 @@ void main() {
         declaredName: 'contact.jpg',
       ),
     );
-    final probed = runImageEncodeRequest(
-      ImageEncodeRequest.fromBytes(bytes: png, spec: ImageEncodeSpec.avatar),
+
+    expect(mislabelled.outcome, ImageEncodeOutcome.encoded);
+    final out = _decode(mislabelled.bytes!);
+    expect(out.width, 120);
+    final centre = out.getPixel(60, 60);
+    expect(centre.b, greaterThan(centre.r));
+  });
+
+  test('the signature fallback trusts no permissive format', () {
+    // TGA has no magic number, and its probe accepts arbitrary bytes. A
+    // named file that is not a real image stays undecodable.
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: Uint8List.fromList(List.filled(64, 0)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'card.jpg',
+      ),
     );
 
-    expect(probed.outcome, ImageEncodeOutcome.encoded);
-    expect(
-      mislabelled.outcome,
-      isNot(ImageEncodeOutcome.encoded),
-      reason: 'a wrong extension must not be trusted over the actual bytes',
-    );
+    expect(result.outcome, ImageEncodeOutcome.undecodable);
   });
 }

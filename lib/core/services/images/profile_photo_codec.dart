@@ -218,15 +218,33 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
     // Any throw, not just an Exception: package:image's format probes read
     // past the end of a short buffer and throw RangeError, an Error, on
     // bytes no decoder owns.
-    try {
-      decoded = name != null && name.contains('.')
-          ? img.decodeNamedImage(name, request.bytes)
-          : img.decodeImage(request.bytes);
-    } catch (e) {
-      return ImageEncodeResult(
-        ImageEncodeOutcome.undecodable,
-        error: e.toString(),
-      );
+    if (name != null && name.contains('.')) {
+      // decodeNamedImage trusts the extension and never falls back, so a
+      // file named for the wrong format (a .jpg holding PNG bytes, common
+      // in Downloads) is read by its signature instead.
+      img.Image? named;
+      Object? namedError;
+      try {
+        named = img.decodeNamedImage(name, request.bytes);
+      } catch (e) {
+        namedError = e;
+      }
+      decoded = named ?? _decodeBySignature(request.bytes);
+      if (decoded == null && namedError != null) {
+        return ImageEncodeResult(
+          ImageEncodeOutcome.undecodable,
+          error: namedError.toString(),
+        );
+      }
+    } else {
+      try {
+        decoded = img.decodeImage(request.bytes);
+      } catch (e) {
+        return ImageEncodeResult(
+          ImageEncodeOutcome.undecodable,
+          error: e.toString(),
+        );
+      }
     }
   }
   if (decoded == null) {
@@ -281,6 +299,30 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
     bytes: jpeg,
     sizeBytes: jpeg.length,
   );
+}
+
+/// [bytes] decoded by the format their signature names, trying only the
+/// formats that carry one. package:image's generic probe also tries TGA,
+/// whose probe accepts arbitrary bytes, so it is never the fallback. Null
+/// when no signature matches or the matching decoder fails.
+img.Image? _decodeBySignature(Uint8List bytes) {
+  final decoders = <img.Decoder>[
+    img.JpegDecoder(),
+    img.PngDecoder(),
+    img.GifDecoder(),
+    img.WebPDecoder(),
+    img.TiffDecoder(),
+    img.BmpDecoder(),
+  ];
+  for (final decoder in decoders) {
+    // Any throw, as above: a probe can read past the end of a short buffer.
+    try {
+      if (decoder.isValidFile(bytes)) return decoder.decode(bytes);
+    } catch (_) {
+      return null;
+    }
+  }
+  return null;
 }
 
 /// [source] blended over an opaque [backing], as a new RGB image.
