@@ -20,9 +20,9 @@ class TroubleshootSyncPage extends ConsumerWidget {
     final l10n = context.l10n;
     // A sync can start while this page is open (resume, a debounced change).
     // Rebuild would run beside it and relabel it idle (issue #5812), so it
-    // waits; Repair stays available, as the way out of a sync wedged on
-    // syncing.
-    final isSyncing = ref.watch(isSyncingProvider);
+    // waits for the whole flight, which the notifier refuses it during;
+    // Repair stays available, as the way out of a sync wedged on syncing.
+    final syncBusy = ref.watch(syncStateProvider.select(_syncBusy));
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_troubleshootSync_appBar_title)),
       body: ListView(
@@ -38,8 +38,8 @@ class TroubleshootSyncPage extends ConsumerWidget {
             leading: const Icon(Icons.cloud_upload_outlined),
             title: Text(l10n.settings_troubleshootSync_rebuild_title),
             subtitle: Text(l10n.settings_troubleshootSync_rebuild_subtitle),
-            enabled: !isSyncing,
-            onTap: isSyncing ? null : () => _confirmRebuild(context, ref),
+            enabled: !syncBusy,
+            onTap: syncBusy ? null : () => _confirmRebuild(context, ref),
           ),
           const Divider(),
           ListTile(
@@ -143,6 +143,11 @@ class TroubleshootSyncPage extends ConsumerWidget {
     }
   }
 
+  /// A sync is running or about to (its flight started before its status
+  /// reads syncing, and runs on through the post-sync settle).
+  static bool _syncBusy(SyncState s) =>
+      s.status == SyncStatus.syncing || s.inFlight;
+
   Future<void> _confirmRebuild(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
@@ -165,7 +170,7 @@ class TroubleshootSyncPage extends ConsumerWidget {
     if (ok != true || !context.mounted) return;
     // A sync that started while the dialog was open: the tile has greyed out
     // behind it, which says why nothing runs.
-    if (ref.read(isSyncingProvider)) return;
+    if (_syncBusy(ref.read(syncStateProvider))) return;
     final ran = await runWithSyncMaintenanceProgress(
       context: context,
       title: l10n.settings_troubleshootSync_rebuild_progressTitle,
@@ -187,8 +192,8 @@ class TroubleshootSyncPage extends ConsumerWidget {
             ),
           ),
     );
-    // Refused: a sync's flight began before its status read syncing. The
-    // tile greys out as it does; nothing ran, so nothing is claimed.
+    // Refused: a sync's flight began between the check above and the call.
+    // The tile greys out with it; nothing ran, so nothing is claimed.
     if (!ran || !context.mounted) return;
     // The rebuild can fail (e.g. no epoch marker to rebuild from), in which case
     // the notifier surfaces SyncStatus.error -- reflect that instead of always

@@ -85,7 +85,8 @@ class _FlakySyncRepository extends SyncRepository {
 }
 
 /// Holds the first query of a refresh open once [armed], so a test can start
-/// a sync while that refresh is still reading, as the launch path does.
+/// a sync while that refresh is still reading, as the launch path does. The
+/// value is read before the hold, as a slow refresh's early query would be.
 class _GatedSyncRepository extends SyncRepository {
   bool armed = false;
   final gate = Completer<void>();
@@ -93,11 +94,12 @@ class _GatedSyncRepository extends SyncRepository {
 
   @override
   Future<DateTime?> getLastSyncTime({String? forProvider}) async {
+    final value = await super.getLastSyncTime(forProvider: forProvider);
     if (armed && !reached.isCompleted) {
       reached.complete();
       await gate.future;
     }
-    return super.getLastSyncTime(forProvider: forProvider);
+    return value;
   }
 }
 
@@ -376,14 +378,53 @@ void main() {
       );
       await postSyncStarted.future;
       expect(container.read(syncStateProvider).status, SyncStatus.success);
+      // Published, so Troubleshoot can grey Rebuild out for this window too.
+      expect(container.read(syncStateProvider).inFlight, isTrue);
 
       expect(await notifier.rebuildBackendFromThisDevice(), isFalse);
       expect(service.rebuildStarted.isCompleted, isFalse);
 
       postSyncRelease.complete();
       await sync;
+      expect(container.read(syncStateProvider).inFlight, isFalse);
     },
   );
+
+  test('a slow refresh landing after the sync settle is dropped', () async {
+    // The refresh read its values mid-sync; the sync's own settle has since
+    // landed fresher ones. Publishing the older reading would bring back the
+    // pre-sync last-sync time (and any mid-publish pending count).
+    final service = _HeldSyncService();
+    final repository = _GatedSyncRepository();
+    final container = await makeContainer(service, repository: repository);
+    final notifier = container.read(syncStateProvider.notifier);
+    addTearDown(() {
+      if (!repository.gate.isCompleted) repository.gate.complete();
+    });
+
+    final sync = notifier.performSync();
+    await service.started.future;
+    repository.armed = true;
+    final refresh = notifier.refreshState();
+    await repository.reached.future;
+
+    // What the pull records as it finishes.
+    final syncedAt = DateTime.fromMillisecondsSinceEpoch(1765875600000);
+    await SyncRepository().updateLastSyncTime(
+      syncedAt,
+      providerId: container.read(cloudStorageProviderProvider)!.providerId,
+    );
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    await sync;
+    expect(container.read(syncStateProvider).lastSync, syncedAt);
+
+    repository.gate.complete();
+    await refresh;
+
+    final state = container.read(syncStateProvider);
+    expect(state.lastSync, syncedAt);
+    expect(state.status, SyncStatus.idle);
+  });
 
   test('a sync asked for during a rebuild waits for it', () async {
     // The rebuild clears the backend; a sync running into that would publish

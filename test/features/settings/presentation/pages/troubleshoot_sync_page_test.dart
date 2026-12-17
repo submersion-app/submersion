@@ -58,6 +58,10 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   /// Moves the page's sync state, as a sync starting or ending would.
   void setStatus(SyncStatus status) => state = SyncState(status: status);
 
+  /// Marks a sync's flight as running while the status reads idle, as before
+  /// a sync sets syncing and during its post-sync settle.
+  void setInFlight(bool inFlight) => state = state.copyWith(inFlight: inFlight);
+
   @override
   Future<void> repairSync() async {
     repairSyncCalls++;
@@ -406,6 +410,32 @@ void main() {
     await tester.tap(find.text('Repair Sync'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Repair'), findsOneWidget);
+  });
+
+  testWidgets('Rebuild is disabled while a flight runs under an idle status', (
+    tester,
+  ) async {
+    // The notifier refuses a rebuild for the whole flight, so the tile must
+    // not look live while it would do nothing.
+    final fake = await _pump(tester);
+    fake.setInFlight(true);
+    await tester.pumpAndSettle();
+
+    final rebuild = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+    );
+    expect(rebuild.enabled, isFalse);
+
+    fake.setInFlight(false);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ListTile>(
+            find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+          )
+          .enabled,
+      isTrue,
+    );
   });
 
   testWidgets('Rebuild re-enables once the sync ends', (tester) async {

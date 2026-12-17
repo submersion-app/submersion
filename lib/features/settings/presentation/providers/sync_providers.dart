@@ -767,6 +767,12 @@ class SyncState {
   /// no matching key; sync is paused until the user enters the passphrase.
   final bool needsPassphrase;
 
+  /// True while a sync's flight runs: from the request, before [status]
+  /// reads syncing, through the post-sync settle after it reads success.
+  /// Operations that must not overlap a sync (Rebuild) gate on this as well
+  /// as on [status] (issue #5812).
+  final bool inFlight;
+
   /// The replacement marker behind [replaceAwaitingAdoption] (who/when).
   final LibraryEpochMarker? replaceMarker;
 
@@ -802,6 +808,7 @@ class SyncState {
     this.postRestoreSyncing = false,
     this.replaceAwaitingAdoption = false,
     this.needsPassphrase = false,
+    this.inFlight = false,
     this.replaceMarker,
     this.movedMarker,
     this.cleanupOldBackendProviderId,
@@ -826,6 +833,7 @@ class SyncState {
     bool? postRestoreSyncing,
     bool? replaceAwaitingAdoption,
     bool? needsPassphrase,
+    bool? inFlight,
     Object? replaceMarker = _markerSentinel,
     Object? movedMarker = _movedSentinel,
     Object? cleanupOldBackendProviderId = _cleanupSentinel,
@@ -852,6 +860,7 @@ class SyncState {
       replaceAwaitingAdoption:
           replaceAwaitingAdoption ?? this.replaceAwaitingAdoption,
       needsPassphrase: needsPassphrase ?? this.needsPassphrase,
+      inFlight: inFlight ?? this.inFlight,
       replaceMarker: identical(replaceMarker, _markerSentinel)
           ? this.replaceMarker
           : replaceMarker as LibraryEpochMarker?,
@@ -905,6 +914,23 @@ class SyncNotifier extends StateNotifier<SyncState> {
   Timer? _pendingCountTimer;
   int _pendingCountGeneration = 0;
   bool _syncInFlight = false;
+
+  /// Sets [_syncInFlight] and mirrors it into [SyncState.inFlight], so the
+  /// UI can gate on the whole flight, not just the syncing status. A
+  /// disposed notifier's state is gone with it, so only the flag is set then.
+  void _setInFlight(bool inFlight) {
+    _syncInFlight = inFlight;
+    if (mounted && state.inFlight != inFlight) {
+      state = state.copyWith(inFlight: inFlight);
+    }
+  }
+
+  /// Each [refreshState] takes the next number; [_publishedRefresh] is the
+  /// newest that has published. An older refresh landing after a newer one
+  /// (the sync's own settle included) carries older readings and is dropped
+  /// (issue #5812).
+  int _refreshGeneration = 0;
+  int _publishedRefresh = 0;
 
   /// Bumped each time a sync (or an adopt) sets [SyncStatus.syncing], so a
   /// [refreshState] can tell that a sync ran while its queries were out and
@@ -1157,7 +1183,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// successful sync (success, or hasConflicts from its result) the whole
   /// reading is dropped, since that sync's own settle lands fresher counts.
   /// After any other outcome the counts still land: nothing else would.
+  ///
+  /// Newest wins: a refresh that lands after a newer one has published (the
+  /// sync's own settle included) is dropped, since its reading is older.
   Future<void> refreshState() async {
+    final generation = ++_refreshGeneration;
     final syncingAtStart = state.status == SyncStatus.syncing;
     final runsAtStart = _syncingRuns;
     bool syncEndedMeanwhile() =>
@@ -1179,7 +1209,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       final conflictCount = await _syncRepository.getConflictCount();
       final isAvailable = await _syncService.isSyncAvailable();
 
-      if (!mounted) return;
+      if (!mounted || generation < _publishedRefresh) return;
       final ended = syncEndedMeanwhile();
       if (ended &&
           (state.status == SyncStatus.success ||
@@ -1187,6 +1217,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
         return;
       }
       final keepStatus = ended || state.status == SyncStatus.syncing;
+      _publishedRefresh = generation;
       state = state.copyWith(
         lastSync: lastSync,
         // A backend this device never synced with has no time of its own;
@@ -1203,7 +1234,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
         message: keepStatus ? state.message : null,
       );
     } catch (e) {
-      if (!mounted) return;
+      // A newer refresh has already published: its reading stands.
+      if (!mounted || generation < _publishedRefresh) return;
       // A failed status query must not end a running sync as an error, nor
       // replace the outcome of one that ended meanwhile; the sync reports its
       // own.
@@ -1589,7 +1621,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       _log.debug('Already syncing, returning early');
       return;
     }
-    _syncInFlight = true;
+    _setInFlight(true);
     try {
       var runAuto = auto;
       var followUpAllowed = true;
@@ -1631,7 +1663,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
         return;
       }
     } finally {
-      _syncInFlight = false;
+      _setInFlight(false);
     }
   }
 
@@ -2172,14 +2204,14 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // Hold the flight for the clear-out, so a sync asked for meanwhile (a
     // debounced change, a press) queues instead of publishing into a backend
     // being cleared.
-    _syncInFlight = true;
+    _setInFlight(true);
     final SyncResult result;
     try {
       result = await _syncService.rebuildBackendFromThisDevice(
         onProgress: onProgress,
       );
     } finally {
-      _syncInFlight = false;
+      _setInFlight(false);
     }
     final queued = _queuedSyncAuto;
     _queuedSyncAuto = null;
