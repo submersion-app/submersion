@@ -126,6 +126,42 @@ void main() {
     ]);
   });
 
+  test('the computer\'s cylinders follow the kept ones in order', () async {
+    final starter = (await readStarterCylinder(diverId))!;
+    final planned = await plannedDive([
+      DiveTank(
+        id: '',
+        volume: starter.volume,
+        workingPressure: starter.workingPressure,
+        material: starter.material,
+        presetName: starter.presetName,
+        startPressure: starter.startPressure,
+        endPressure: 50,
+      ),
+      const DiveTank(
+        id: '',
+        gasMix: GasMix(o2: 100),
+        volume: 3,
+        role: TankRole.oxygenSupply,
+        order: 1,
+      ),
+    ]);
+
+    await PlannedDiveFillService().fill(
+      targetDiveId: planned.id,
+      dive: download(),
+      computerId: computerId,
+    );
+
+    final orders = [
+      for (final t in await (db.select(
+        db.diveTanks,
+      )..where((t) => t.diveId.equals(planned.id))).get())
+        t.tankOrder,
+    ];
+    expect(orders.toSet(), hasLength(orders.length));
+  });
+
   test('a planned cylinder the computer did not record stays', () async {
     final planned = await plannedDive(const [
       DiveTank(id: '', gasMix: GasMix(o2: 32), volume: 12),

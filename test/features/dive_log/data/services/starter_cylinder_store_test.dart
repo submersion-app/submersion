@@ -196,6 +196,23 @@ void main() {
       expect(await storedGases('hand'), [100, 50, 18]);
     });
 
+    test('undo puts the placeholder back with no tombstone left', () async {
+      await seedDive('hand', tanks: [placeholder(), oxygen()]);
+      await seedPerdix();
+
+      final outcome = await service.apply(
+        targetDiveId: 'hand',
+        secondaryDiveIds: ['perdix'],
+      );
+      await service.undo(outcome.snapshot);
+
+      expect(await storedGases('hand'), [21, 100]);
+      final tombstones = await (db.select(
+        db.deletionLog,
+      )..where((t) => t.recordId.equals('placeholder'))).get();
+      expect(tombstones, isEmpty);
+    });
+
     test('folding two hand-logged dives removes nothing', () async {
       await seedDive('hand', tanks: [placeholder()]);
       await seedDive(

@@ -4,6 +4,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/tank_presets/data/repositories/tank_preset_repository.dart';
@@ -104,4 +105,26 @@ Future<int> removeUnclaimedStarterCylinders(
   );
   _log.info('Removed ${drop.length} untouched starter cylinder(s) of $diveId');
   return drop.length;
+}
+
+/// The target's untouched starter cylinders that no secondary cylinder of
+/// [plan] merged into (issue #5798), when a secondary brings a dive
+/// computer's cylinders: folding two hand-logged dives together removes
+/// nothing.
+Future<List<String>> unclaimedStarterIdsOfFold(
+  DiveConsolidationPlan plan,
+) async {
+  final computerRead = plan.secondaries.any(
+    (s) => s.tanks.any(isComputerReadCylinder),
+  );
+  if (!computerRead) return const [];
+  final starter = await readStarterCylinder(plan.primary.diverId);
+  if (starter == null) return const [];
+  final claimed = plan.tankMerges.values.toSet();
+  return [
+    for (final tank in plan.primary.tanks)
+      if (!claimed.contains(tank.id) &&
+          isUntouchedStarterCylinder(tank, starter))
+        tank.id,
+  ];
 }

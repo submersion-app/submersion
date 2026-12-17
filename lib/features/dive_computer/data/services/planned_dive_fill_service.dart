@@ -349,6 +349,9 @@ class PlannedDiveFillService {
         ),
       );
     }
+    // After every kept cylinder: a planned placeholder left out above frees
+    // its order, so the list length can be a kept cylinder's order.
+    var nextOrder = merged.fold(-1, (m, t) => t.order > m ? t.order : m) + 1;
     for (final d in remaining) {
       merged.add(
         DiveTank(
@@ -366,7 +369,7 @@ class PlannedDiveFillService {
           ),
           roleSource: d.roleSource,
           transmitterSerial: d.transmitterSerial,
-          order: merged.length,
+          order: nextOrder++,
           computerId: computerId,
           sourceTankIndex: d.index,
         ),

@@ -37,7 +37,6 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/dive_log/data/services/merged_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
-import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 
 /// Result of a successful consolidation: the target dive id plus the
@@ -202,7 +201,7 @@ class DiveConsolidationService {
       await deleteStarterCylinders(
         _db,
         _sync,
-        await _unclaimedStarterIds(plan),
+        await unclaimedStarterIdsOfFold(plan),
       );
       await _diveRepo.backfillPrimaryDataSource(targetDiveId);
       // Read before the attribution below, which gives a cylinder the diver
@@ -1132,25 +1131,6 @@ class DiveConsolidationService {
     );
   }
 
-  /// The target's untouched starter cylinders that no secondary cylinder
-  /// merged into (issue #5798), when a secondary brings a dive computer's
-  /// cylinders: folding two hand-logged dives together removes nothing.
-  Future<List<String>> _unclaimedStarterIds(DiveConsolidationPlan plan) async {
-    final computerRead = plan.secondaries.any(
-      (s) => s.tanks.any(isComputerReadCylinder),
-    );
-    if (!computerRead) return const [];
-    final starter = await readStarterCylinder(plan.primary.diverId);
-    if (starter == null) return const [];
-    final claimed = plan.tankMerges.values.toSet();
-    return [
-      for (final tank in plan.primary.tanks)
-        if (!claimed.contains(tank.id) &&
-            isUntouchedStarterCylinder(tank, starter))
-          tank.id,
-    ];
-  }
-
   /// The cylinders of [diveId] that came with its reading, as against ones
   /// the diver added by hand.
   ///
@@ -1590,6 +1570,10 @@ class DiveConsolidationService {
         await _db
             .into(_db.diveTanks)
             .insert(r.toCompanion(false), mode: InsertMode.insertOrReplace);
+        // A cylinder the operation deleted, such as an untouched default
+        // cylinder (#5798), logged a tombstone; left in place it would ride
+        // the next changeset beside the restored row and delete it on peers.
+        await _sync.removeDeletion(entityType: 'diveTanks', recordId: r.id);
         await _sync.markRecordPending(
           entityType: 'diveTanks',
           recordId: r.id,
