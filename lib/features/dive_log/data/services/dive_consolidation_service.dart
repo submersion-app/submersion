@@ -36,6 +36,8 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/dive_log/data/services/merged_tank_serial_fill.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 
 /// Result of a successful consolidation: the target dive id plus the
@@ -84,6 +86,11 @@ class DiveConsolidationService {
   /// [alignment] null requires every secondary to overlap the target in
   /// time. With a mode, a secondary that does not is placed by that mode
   /// (#552); see [DiveConsolidationBuilder.build].
+  ///
+  /// When a secondary brings a dive computer's cylinders, a cylinder of the
+  /// target that the new-dive form added and the diver never touched, and
+  /// that none of the secondaries' cylinders merged into, is a placeholder
+  /// and goes (issue #5798).
   Future<DiveConsolidationOutcome> apply({
     required String targetDiveId,
     required List<String> secondaryDiveIds,
@@ -191,6 +198,12 @@ class DiveConsolidationService {
         ? null
         : await _tankSeries.getSeriesForDive(targetDiveId);
     final operationId = await _inEntry(ChangeLogLabels.merge, () async {
+      // Before the attribution below gives the placeholder a source.
+      await deleteStarterCylinders(
+        _db,
+        _sync,
+        await _unclaimedStarterIds(plan),
+      );
       await _diveRepo.backfillPrimaryDataSource(targetDiveId);
       // Read before the attribution below, which gives a cylinder the diver
       // added by hand the target's only source too.
@@ -1117,6 +1130,25 @@ class DiveConsolidationService {
       targetDiveId: targetDiveId,
       snapshot: snapshot,
     );
+  }
+
+  /// The target's untouched starter cylinders that no secondary cylinder
+  /// merged into (issue #5798), when a secondary brings a dive computer's
+  /// cylinders: folding two hand-logged dives together removes nothing.
+  Future<List<String>> _unclaimedStarterIds(DiveConsolidationPlan plan) async {
+    final computerRead = plan.secondaries.any(
+      (s) => s.tanks.any(isComputerReadCylinder),
+    );
+    if (!computerRead) return const [];
+    final starter = await readStarterCylinder(plan.primary.diverId);
+    if (starter == null) return const [];
+    final claimed = plan.tankMerges.values.toSet();
+    return [
+      for (final tank in plan.primary.tanks)
+        if (!claimed.contains(tank.id) &&
+            isUntouchedStarterCylinder(tank, starter))
+          tank.id,
+    ];
   }
 
   /// The cylinders of [diveId] that came with its reading, as against ones

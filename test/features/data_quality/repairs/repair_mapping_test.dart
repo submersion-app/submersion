@@ -541,6 +541,28 @@ void main() {
     });
   });
 
+  group('starter_cylinder', () {
+    test('offers to remove the cylinder, then the dive', () {
+      final actions = repairOptionsFor(
+        f(
+          detectorId: 'starter_cylinder',
+          params: {'tankId': 't1', 'tankPosition': 0},
+        ),
+      );
+      final r = actions.first as RemoveStarterCylinderRepair;
+      expect(r.diveId, 'd1');
+      expect(r.tankId, 't1');
+      expect(actions.last, isA<GoToDiveRepair>());
+    });
+
+    test('a finding missing its cylinder only goes to the dive', () {
+      final actions = repairOptionsFor(
+        f(detectorId: 'starter_cylinder', params: const {}),
+      );
+      expect(actions.single, isA<GoToDiveRepair>());
+    });
+  });
+
   group('pressure_anomaly branches', () {
     test('a crossed pair offers to move each series to its cylinder', () {
       // #5500: the records are right and only the series sit on each other.

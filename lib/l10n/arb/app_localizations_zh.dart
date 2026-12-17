@@ -45868,6 +45868,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return '气瓶 $tankNumber 是新潜水开始时自带的默认气瓶，从未编辑过，本次潜水的任何潜水电脑都没有记录它的气体。它仍会计入耗气量和统计数据。';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return '在 $depth 的气体切换超出了该气体的 MOD $mod';
   }
@@ -46169,6 +46174,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return '更正为 $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => '移除气瓶';
 
   @override
   String get dataQuality_repairLabel_recompute => '根据剖面重新计算';
@@ -59358,6 +59366,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       '发射器序列号不匹配';
+
+  @override
+  String get dataQuality_detector_starter_cylinder => '未使用的默认气瓶';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

@@ -1,0 +1,107 @@
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
+import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
+import 'package:submersion/features/tank_presets/data/repositories/tank_preset_repository.dart';
+import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
+
+const _log = LoggerService('StarterCylinderStore');
+
+/// The starter cylinder of [diverId]'s new dives (issue #5798), read from
+/// their default tank settings the way the new-dive form reads them: the
+/// default preset resolved among the diver's own presets and the built-in
+/// ones, else the default volume.
+///
+/// Null when [diverId] is null, the diver has no settings row, or the read
+/// fails: without the diver's defaults no cylinder is taken for a
+/// placeholder, so a merge keeps every stored cylinder as it did before.
+Future<StarterCylinder?> readStarterCylinder(
+  String? diverId, {
+  DiverSettingsRepository? settings,
+  TankPresetRepository? presets,
+}) async {
+  if (diverId == null || diverId.isEmpty) return null;
+  try {
+    final stored = await (settings ?? DiverSettingsRepository())
+        .getSettingsForDiver(diverId);
+    if (stored == null) return null;
+    final preset = await DefaultTankPresetResolver(
+      repository: presets ?? TankPresetRepository(),
+    ).resolve(stored.defaultTankPreset, diverId: diverId);
+    return StarterCylinder(
+      presetName: preset?.name,
+      volume: preset?.volumeLiters ?? stored.defaultTankVolume,
+      workingPressure: preset?.workingPressureBar,
+      material: preset?.material,
+      startPressure: stored.defaultStartPressure,
+    );
+  } catch (e, st) {
+    _log.warning(
+      'Default tank settings unavailable, keeping every stored cylinder',
+      error: e,
+      stackTrace: st,
+    );
+    return null;
+  }
+}
+
+/// Deletes the cylinder rows [tankIds] as `updateDive` deletes a cylinder
+/// the diver removed, tombstones included: the row, and the gas switches
+/// SQLite cascades with it without Drift seeing a write. Records nothing in
+/// the removed-cylinder list: a starter cylinder is no computer's, so no
+/// re-parse would read it back. Call it inside the merge's transaction.
+Future<void> deleteStarterCylinders(
+  AppDatabase db,
+  SyncRepository sync,
+  Iterable<String> tankIds,
+) async {
+  for (final tankId in tankIds) {
+    final cascadedSwitches = await (db.select(
+      db.gasSwitches,
+    )..where((t) => t.tankId.equals(tankId))).get();
+    await (db.delete(db.diveTanks)..where((t) => t.id.equals(tankId))).go();
+    await sync.logDeletion(entityType: 'diveTanks', recordId: tankId);
+    await sync.logDeletions(
+      entityType: 'gasSwitches',
+      recordIds: cascadedSwitches.map((s) => s.id),
+    );
+  }
+}
+
+/// Removes from dive [diveId] the starter cylinders the diver never touched
+/// whose gas none of [recorded], the gases a dive computer recorded for the
+/// dive, matches (issue #5798): placeholders the new-dive form added, which
+/// would otherwise stand beside the computer's cylinders and feed every
+/// calculation. Returns how many it removed.
+///
+/// Called before a computer's reading is merged into a dive that already
+/// exists, so the merge cannot pair a placeholder with one of the computer's
+/// cylinders by its place in the list.
+Future<int> removeUnclaimedStarterCylinders(
+  String diveId,
+  Iterable<GasMix> recorded, {
+  DiveRepository? dives,
+}) async {
+  final gases = recorded.toList();
+  if (gases.isEmpty) return 0;
+  final dive = await (dives ?? DiveRepository()).getDiveById(diveId);
+  if (dive == null) return 0;
+  final drop = unclaimedStarterCylinders(
+    dive.tanks,
+    gases,
+    await readStarterCylinder(dive.diverId),
+  );
+  if (drop.isEmpty) return 0;
+  final db = DatabaseService.instance.database;
+  await db.transaction(
+    () => deleteStarterCylinders(db, SyncRepository(database: db), [
+      for (final tank in drop) tank.id,
+    ]),
+  );
+  _log.info('Removed ${drop.length} untouched starter cylinder(s) of $diveId');
+  return drop.length;
+}

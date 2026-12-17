@@ -75902,6 +75902,12 @@ abstract class AppLocalizations {
     String gas,
   );
 
+  /// A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.'**
+  String dataQuality_msg_starterCylinder(int tankNumber);
+
   /// No description provided for @dataQuality_msg_switchMod.
   ///
   /// In en, this message translates to:
@@ -76263,6 +76269,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Correct to {gas}'**
   String dataQuality_repairLabel_rescaleGasMix(String gas);
+
+  /// Button that removes an untouched default cylinder no computer recorded from the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cylinder'**
+  String get dataQuality_repairLabel_removeStarterCylinder;
 
   /// No description provided for @dataQuality_repairLabel_recompute.
   ///
@@ -98582,6 +98594,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transmitter serial mismatch'**
   String get dataQuality_detector_transmitter_gear_serial_mismatch;
+
+  /// No description provided for @dataQuality_detector_starter_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused default cylinder'**
+  String get dataQuality_detector_starter_cylinder;
 
   /// No description provided for @dataQuality_msg_transmitterGearSerialMismatch.
   ///

@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart'
+    show GasMix;
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
@@ -1181,6 +1184,13 @@ class DiveImportService {
       mode: dive.diveMode,
       sampled: sampledTankIndicesOf(dive),
     );
+
+    // The new-dive form's cylinder the diver never touched is a placeholder:
+    // one whose gas this reading does not hold goes before importProfile
+    // could pair it with the reading's first cylinder by its place (#5798).
+    await removeUnclaimedStarterCylinders(existingDiveId, [
+      for (final tank in tanks) GasMix(o2: tank.o2Percent, he: tank.hePercent),
+    ], dives: _diveRepository);
 
     // Re-import onto the dive the duplicate check found, named by its id. A
     // time match missed a dive the diver had moved since (Fix dive times, a

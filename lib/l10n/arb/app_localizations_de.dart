@@ -48674,6 +48674,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Flasche $tankNumber ist die Standardflasche, mit der ein neuer Tauchgang beginnt. Sie wurde nie bearbeitet, und kein Computer dieses Tauchgangs hat ihr Gas aufgezeichnet. Trotzdem zählt die Flasche zu Gasverbrauch und Statistiken.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gaswechsel auf $depth liegt über der MOD dieses Gases von $mod';
   }
@@ -48986,6 +48991,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Auf $gas korrigieren';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Flasche entfernen';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -63179,6 +63188,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Abweichende Sender-Seriennummer';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Ungenutzte Standardflasche';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

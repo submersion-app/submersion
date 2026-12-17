@@ -47986,6 +47986,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Cylinder $tankNumber is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gas switch at $depth is beyond that gas\'s MOD of $mod';
   }
@@ -48297,6 +48302,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Correct to $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'Remove cylinder';
 
   @override
   String get dataQuality_repairLabel_recompute => 'Recalculate from profile';
@@ -62343,6 +62351,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Transmitter serial mismatch';
+
+  @override
+  String get dataQuality_detector_starter_cylinder => 'Unused default cylinder';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

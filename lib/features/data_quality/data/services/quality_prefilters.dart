@@ -57,6 +57,15 @@ class QualityPrefilters {
     final impossibleMixes = await TankGasMixRepository(
       database: _db,
     ).divesWithImpossibleMixes();
+    // A cylinder with the new-dive form's starter shape (issue #5798): air,
+    // 50 bar at the end, no computer index or transmitter. The detector
+    // checks the rest against the diver's own defaults.
+    final withStarterShape = await ids(
+      'SELECT d.id AS id FROM dives d WHERE EXISTS '
+      '(SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
+      'AND t.source_tank_index IS NULL AND t.transmitter_serial IS NULL '
+      'AND t.o2_percent = 21 AND t.he_percent = 0 AND t.end_pressure = 50)',
+    );
     final multiSource = await ids(
       'SELECT d.id AS id FROM dives d WHERE '
       '(SELECT COUNT(*) FROM dive_data_sources s WHERE s.dive_id = d.id) >= 2',
@@ -119,6 +128,7 @@ class QualityPrefilters {
       'shared_gear_overlap': sharedGear,
       'transmitter_role': withPressures,
       'transmitter_gear_serial_mismatch': withTransmitterSerials,
+      'starter_cylinder': withStarterShape,
     };
   }
 }

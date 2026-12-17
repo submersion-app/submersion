@@ -1,0 +1,227 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart' hide Dive, DiveTank;
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
+import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// A hand-logged dive keeps the new-dive form's default cylinder until a
+/// computer's data arrives; one the computer recorded no gas for is a
+/// placeholder and goes (issue #5798).
+void main() {
+  const diverId = 'diver1';
+  late AppDatabase db;
+  late DiveRepository dives;
+  late StarterCylinder starter;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    dives = DiveRepository();
+    await DiverSettingsRepository().getOrCreateSettingsForDiver(diverId);
+    starter = (await readStarterCylinder(diverId))!;
+  });
+
+  tearDown(tearDownTestDatabase);
+
+  /// The cylinder the form adds from [starter], as `newSittingTank` does.
+  DiveTank placeholder({String id = 'placeholder', int order = 0}) => DiveTank(
+    id: id,
+    volume: starter.volume,
+    workingPressure: starter.workingPressure,
+    material: starter.material,
+    presetName: starter.presetName,
+    startPressure: starter.startPressure,
+    endPressure: 50,
+    order: order,
+  );
+
+  /// A hand-entered 100% oxygen supply with real pressures: the diver's.
+  DiveTank oxygen({int order = 1}) => DiveTank(
+    id: 'oxygen',
+    gasMix: const GasMix(o2: 100),
+    volume: 3,
+    startPressure: 180,
+    endPressure: 120,
+    role: TankRole.oxygenSupply,
+    order: order,
+  );
+
+  Future<void> seedDive(
+    String id, {
+    required List<DiveTank> tanks,
+    String? computerId,
+  }) async {
+    final entry = DateTime.utc(2026, 12, 1, 9);
+    await dives.createDive(
+      Dive(
+        id: id,
+        diverId: diverId,
+        dateTime: entry,
+        entryTime: entry,
+        runtime: const Duration(minutes: 60),
+        maxDepth: 40,
+        tanks: tanks,
+        profile: const [
+          DiveProfilePoint(timestamp: 0, depth: 0),
+          DiveProfilePoint(timestamp: 1800, depth: 40),
+          DiveProfilePoint(timestamp: 3600, depth: 0),
+        ],
+      ),
+    );
+    if (computerId != null) {
+      await (db.update(db.dives)..where((t) => t.id.equals(id))).write(
+        DivesCompanion(computerId: Value(computerId)),
+      );
+    }
+  }
+
+  Future<List<double>> storedGases(String diveId) async => [
+    for (final t
+        in await (db.select(db.diveTanks)
+              ..where((t) => t.diveId.equals(diveId))
+              ..orderBy([(t) => OrderingTerm.asc(t.tankOrder)]))
+            .get())
+      t.o2Percent,
+  ];
+
+  group('readStarterCylinder', () {
+    test('reads the default preset the new-dive form starts with', () {
+      expect(starter.presetName?.toLowerCase(), 'al80');
+      expect(starter.volume, closeTo(11.1, 0.05));
+      expect(starter.startPressure, 200);
+    });
+
+    test('none without a diver or a settings row', () async {
+      expect(await readStarterCylinder(null), isNull);
+      expect(await readStarterCylinder('nobody'), isNull);
+    });
+  });
+
+  group('removeUnclaimedStarterCylinders', () {
+    test('removes the placeholder the computer recorded no gas for', () async {
+      await seedDive('hand', tanks: [placeholder(), oxygen()]);
+
+      final removed = await removeUnclaimedStarterCylinders('hand', const [
+        GasMix(o2: 50),
+        GasMix(o2: 18, he: 49),
+      ]);
+
+      expect(removed, 1);
+      expect(await storedGases('hand'), [100]);
+      final tombstones = await (db.select(
+        db.deletionLog,
+      )..where((t) => t.entityType.equals('diveTanks'))).get();
+      expect(tombstones.map((t) => t.recordId), isNotEmpty);
+    });
+
+    test('keeps it when the computer recorded air', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+
+      final removed = await removeUnclaimedStarterCylinders('hand', const [
+        GasMix(),
+      ]);
+
+      expect(removed, 0);
+      expect(await storedGases('hand'), [21]);
+    });
+
+    test('keeps it when the computer recorded no gas at all', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+
+      expect(await removeUnclaimedStarterCylinders('hand', const []), 0);
+      expect(await storedGases('hand'), [21]);
+    });
+
+    test('keeps a cylinder the diver edited', () async {
+      await seedDive(
+        'hand',
+        tanks: [placeholder().copyWith(startPressure: 210)],
+      );
+
+      expect(
+        await removeUnclaimedStarterCylinders('hand', const [GasMix(o2: 50)]),
+        0,
+      );
+    });
+  });
+
+  group('consolidation of a computer reading', () {
+    late DiveConsolidationService service;
+
+    setUp(() => service = DiveConsolidationService(dives));
+
+    // The Perdix reading of a CCR dive: bailout, diluent, and its oxygen
+    // logged as 99%.
+    Future<void> seedPerdix() => seedDive(
+      'perdix',
+      computerId: 'perdix-computer',
+      tanks: const [
+        DiveTank(
+          id: 'ean50',
+          gasMix: GasMix(o2: 50),
+          role: TankRole.bailout,
+          sourceTankIndex: 0,
+        ),
+        DiveTank(
+          id: 'diluent',
+          gasMix: GasMix(o2: 18, he: 49),
+          role: TankRole.diluent,
+          order: 1,
+          sourceTankIndex: 1,
+        ),
+        DiveTank(
+          id: 'o2-99',
+          gasMix: GasMix(o2: 99),
+          role: TankRole.oxygenSupply,
+          order: 2,
+          sourceTankIndex: 2,
+        ),
+      ],
+    );
+
+    test('drops the placeholder and pairs 99% with the diver\'s 100% '
+        'oxygen', () async {
+      await seedDive('hand', tanks: [placeholder(), oxygen()]);
+      await seedPerdix();
+
+      await service.apply(targetDiveId: 'hand', secondaryDiveIds: ['perdix']);
+
+      expect(await storedGases('hand'), [100, 50, 18]);
+    });
+
+    test('folding two hand-logged dives removes nothing', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+      await seedDive(
+        'other',
+        computerId: 'other-computer',
+        tanks: const [DiveTank(id: 'ean32', gasMix: GasMix(o2: 32))],
+      );
+
+      await service.apply(targetDiveId: 'hand', secondaryDiveIds: ['other']);
+
+      expect(await storedGases('hand'), [21, 32]);
+    });
+
+    test('keeps the placeholder a computer cylinder merged into', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+      await seedDive(
+        'perdix',
+        computerId: 'perdix-computer',
+        tanks: const [
+          DiveTank(id: 'air', gasMix: GasMix(), sourceTankIndex: 0),
+        ],
+      );
+
+      await service.apply(targetDiveId: 'hand', secondaryDiveIds: ['perdix']);
+
+      expect(await storedGases('hand'), [21]);
+    });
+  });
+}

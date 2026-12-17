@@ -48884,6 +48884,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Le bloc $tankNumber est le bloc par défaut d\'une nouvelle plongée, jamais modifié, et aucun ordinateur de cette plongée n\'a enregistré son gaz. Il compte pourtant dans la consommation de gaz et les statistiques.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Le changement de gaz à $depth dépasse la MOD de $mod de ce gaz';
   }
@@ -49197,6 +49202,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Corriger en $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Supprimer le bloc';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -63434,6 +63443,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Numéro de série de l\'émetteur incohérent';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Bloc par défaut inutilisé';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
