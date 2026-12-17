@@ -24,7 +24,7 @@ TextStyle? _axisStyle(BuildContext context) {
 
 /// Labels the first, middle and last compartment rows of a heat map that
 /// paints [compartmentCount] equal rows, fast at the top. Fills its parent's
-/// height, so it stays on its rows when the strip stretches.
+/// height, which the card makes the strip's, so it stays on the strip's rows.
 class TissueHeatMapCompartmentAxis extends StatelessWidget {
   const TissueHeatMapCompartmentAxis({
     super.key,

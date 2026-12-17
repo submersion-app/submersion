@@ -408,7 +408,7 @@ void main() {
     );
 
     testWidgets(
-      'shows Fast and Slow labels when heatmap data is provided in expanded mode',
+      'shows Fast and Slow labels when heatmap data is provided in a stretched card',
       (tester) async {
         await tester.pumpWidget(
           buildCard(decoStatuses: [_status], fillHeight: true),

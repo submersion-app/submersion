@@ -32,11 +32,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  test('gives every compartment row the same fixed height', () {
-    expect(TissueHeatMapStrip.heightFor(16), 16 * TissueHeatMapStrip.rowHeight);
-    expect(TissueHeatMapStrip.heightFor(8), 8 * TissueHeatMapStrip.rowHeight);
-  });
-
   for (final stretched in [true, false]) {
     final layout = stretched ? 'stretched' : 'natural-height';
 

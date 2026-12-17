@@ -325,8 +325,9 @@ class _CompactTissueLoadingCardState
     return TissueAreaChart(
       decoStatuses: widget.decoStatuses!,
       selectedIndex: widget.selectedIndex,
-      // The heat map's height, so switching views does not move the cards
-      // below.
+      // The same rows at the heat map's row height. The heat map section
+      // also has a legend and a time axis, so the card is a little taller
+      // in that view.
       height: TissueHeatMapStrip.heightFor(
         widget.decoStatuses!.first.compartments.length,
       ),
