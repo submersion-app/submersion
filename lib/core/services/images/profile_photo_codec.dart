@@ -222,17 +222,18 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
       // decodeNamedImage trusts the extension and never falls back, so a
       // file named for the wrong format (a .jpg holding PNG bytes, common
       // in Downloads) is read by its signature instead.
-      // An extension package:image does not know already went through
-      // its generic probe, which tried every signature, so only a named
-      // decoder's failure needs the fallback, and that one format is not
-      // tried twice: a corrupt card.jpg is decoded once, not twice.
+      // An extension package:image does not know is read by signature
+      // alone: its generic probe would also try TGA, which accepts loose
+      // bytes. A named decoder's failure falls back to the other
+      // signatures, never its own format twice: a corrupt card.jpg is
+      // decoded once, not twice.
       final namedDecoder = img.findDecoderForNamedImage(name);
       img.Image? named;
       Object? namedError;
       try {
         named = namedDecoder != null
             ? namedDecoder.decode(request.bytes)
-            : img.decodeImage(request.bytes);
+            : decodeImageBySignature(request.bytes);
       } catch (e) {
         namedError = e;
       }

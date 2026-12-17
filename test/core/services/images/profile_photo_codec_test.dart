@@ -398,6 +398,27 @@ void main() {
     expect(result.outcome, ImageEncodeOutcome.undecodable);
   });
 
+  test('an unknown extension is read by signature alone, never by a '
+      'permissive format', () {
+    final image = img.Image(width: 8, height: 8);
+    img.fill(image, color: img.ColorRgb8(200, 40, 40));
+    final tga = Uint8List.fromList(img.encodeTga(image));
+    final jpeg = Uint8List.fromList(img.encodeJpg(image));
+
+    ImageEncodeOutcome outcome(Uint8List bytes, String name) =>
+        runImageEncodeRequest(
+          ImageEncodeRequest.fromBytes(
+            bytes: bytes,
+            spec: ImageEncodeSpec.avatar,
+            declaredName: name,
+          ),
+        ).outcome;
+
+    // A browser download can end in .jpeg_large or similar.
+    expect(outcome(jpeg, 'card.jpeg_large'), ImageEncodeOutcome.encoded);
+    expect(outcome(tga, 'card.jpeg_large'), ImageEncodeOutcome.undecodable);
+  });
+
   test('the fallback skips the format the name already tried', () {
     // A corrupt card.jpg fails in the JPEG decoder; the fallback must not
     // decode it as JPEG a second time, but still tries every other format.
