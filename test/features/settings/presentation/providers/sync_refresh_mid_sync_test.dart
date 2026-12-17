@@ -50,6 +50,12 @@ class _HeldSyncService extends Fake implements SyncService {
     if (!started.isCompleted) started.complete();
     return finish.future;
   }
+
+  /// An adopt of a replaced library, held until [adoptFinish].
+  final adoptFinish = Completer<SyncResult>();
+
+  @override
+  Future<SyncResult> adoptReplacedLibrary() => adoptFinish.future;
 }
 
 /// Fails the conflict query once [failing] is set, so a test can make a
@@ -181,7 +187,8 @@ void main() {
   test('a refresh outlived by a failed sync keeps the failure', () async {
     // The refresh starts mid-sync, the sync fails while its queries run, and
     // the refresh lands after. Its idle reading predates the failure, so
-    // publishing it would hide the error the sync just reported.
+    // publishing it would hide the error the sync just reported. Its counts
+    // still land: a failed sync has no settle to land fresher ones.
     final service = _HeldSyncService();
     final repository = _GatedSyncRepository();
     final container = await makeContainer(service, repository: repository);
@@ -204,13 +211,98 @@ void main() {
     );
     await sync;
     expect(container.read(syncStateProvider).status, SyncStatus.error);
+    expect(container.read(syncStateProvider).pendingChanges, 0);
 
+    // A change made while the sync ran, which the refresh reads.
+    await SyncRepository().markRecordPending(
+      entityType: 'dives',
+      recordId: 'dive-1',
+      localUpdatedAt: 1000,
+    );
     repository.gate.complete();
     await refresh;
 
     final state = container.read(syncStateProvider);
     expect(state.status, SyncStatus.error);
     expect(state.message, 'Upload failed');
+    expect(state.pendingChanges, 1);
+  });
+
+  test(
+    'a refresh landing in a finished sync settle window is dropped',
+    () async {
+      // A successful sync shows its outcome until its own settle refresh, up
+      // to half a minute later. A refresh read before that outcome must not
+      // replace the sync's fresh values with its older ones meanwhile.
+      final service = _HeldSyncService();
+      final repository = _GatedSyncRepository();
+      final container = await makeContainer(service, repository: repository);
+      final notifier = container.read(syncStateProvider.notifier);
+      addTearDown(() {
+        if (!repository.gate.isCompleted) repository.gate.complete();
+      });
+      final succeeded = Completer<void>();
+      container.listen<SyncState>(syncStateProvider, (_, next) {
+        if (next.status == SyncStatus.success && !succeeded.isCompleted) {
+          succeeded.complete();
+        }
+      });
+
+      final sync = notifier.performSync();
+      await service.started.future;
+      repository.armed = true;
+      final refresh = notifier.refreshState();
+      await repository.reached.future;
+
+      final syncedAt = DateTime.utc(2026, 12, 16, 9);
+      service.finish.complete(
+        SyncResult(status: SyncResultStatus.success, lastSyncTime: syncedAt),
+      );
+      await succeeded.future;
+      repository.gate.complete();
+      await refresh;
+
+      final state = container.read(syncStateProvider);
+      expect(state.status, SyncStatus.success);
+      expect(state.lastSync, syncedAt);
+
+      await sync;
+    },
+  );
+
+  test('a refresh outlived by a failed adopt keeps the failure', () async {
+    // An adopt sets syncing outside performSync, so it counts as a run too:
+    // a refresh that started before it must not land idle over its error.
+    final service = _HeldSyncService();
+    final repository = _GatedSyncRepository();
+    final container = await makeContainer(service, repository: repository);
+    final notifier = container.read(syncStateProvider.notifier);
+    addTearDown(() {
+      if (!repository.gate.isCompleted) repository.gate.complete();
+      if (!service.adoptFinish.isCompleted) {
+        service.adoptFinish.complete(
+          const SyncResult(status: SyncResultStatus.error),
+        );
+      }
+    });
+
+    repository.armed = true;
+    final refresh = notifier.refreshState();
+    await repository.reached.future;
+
+    final adopt = notifier.adoptReplacedLibrary();
+    expect(container.read(syncStateProvider).status, SyncStatus.syncing);
+    service.adoptFinish.complete(
+      const SyncResult(status: SyncResultStatus.error, message: 'Adopt failed'),
+    );
+    await adopt;
+
+    repository.gate.complete();
+    await refresh;
+
+    final state = container.read(syncStateProvider);
+    expect(state.status, SyncStatus.error);
+    expect(state.message, 'Adopt failed');
   });
 
   test('a refresh during a sync still updates the counts', () async {

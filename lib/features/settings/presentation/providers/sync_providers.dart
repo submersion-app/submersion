@@ -1151,10 +1151,12 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// they run. Keyed on the status, not [_syncInFlight]: the sync's own
   /// post-run settle calls this inside the flight to land idle.
   ///
-  /// A sync that ran during the queries and has since ended makes the whole
-  /// reading stale: publishing it would replace that sync's outcome, a
-  /// failure included, with an idle read from before it. It is dropped; a
-  /// successful sync's own settle lands fresh counts.
+  /// A sync that ran during the queries and has since ended owns the status
+  /// and message too: this reading predates its outcome, and publishing an
+  /// idle from it would hide that outcome, a failure included. After a
+  /// successful sync (success, or hasConflicts from its result) the whole
+  /// reading is dropped, since that sync's own settle lands fresher counts.
+  /// After any other outcome the counts still land: nothing else would.
   Future<void> refreshState() async {
     final syncingAtStart = state.status == SyncStatus.syncing;
     final runsAtStart = _syncingRuns;
@@ -1177,8 +1179,14 @@ class SyncNotifier extends StateNotifier<SyncState> {
       final conflictCount = await _syncRepository.getConflictCount();
       final isAvailable = await _syncService.isSyncAvailable();
 
-      if (!mounted || syncEndedMeanwhile()) return;
-      final syncing = state.status == SyncStatus.syncing;
+      if (!mounted) return;
+      final ended = syncEndedMeanwhile();
+      if (ended &&
+          (state.status == SyncStatus.success ||
+              state.status == SyncStatus.hasConflicts)) {
+        return;
+      }
+      final keepStatus = ended || state.status == SyncStatus.syncing;
       state = state.copyWith(
         lastSync: lastSync,
         // A backend this device never synced with has no time of its own;
@@ -1187,12 +1195,12 @@ class SyncNotifier extends StateNotifier<SyncState> {
         pendingChanges: pendingCount,
         conflicts: conflictCount,
         isAuthenticated: isAvailable,
-        status: syncing
-            ? SyncStatus.syncing
+        status: keepStatus
+            ? state.status
             : conflictCount > 0
             ? SyncStatus.hasConflicts
             : SyncStatus.idle,
-        message: syncing ? state.message : null,
+        message: keepStatus ? state.message : null,
       );
     } catch (e) {
       if (!mounted) return;
@@ -1200,7 +1208,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
       // replace the outcome of one that ended meanwhile; the sync reports its
       // own.
       if (state.status == SyncStatus.syncing || syncEndedMeanwhile()) {
-        _log.error('Failed to refresh sync state during a sync', error: e);
+        _log.error(
+          'Failed to refresh sync state while a sync ran; keeping its status',
+          error: e,
+        );
         return;
       }
       state = state.copyWith(
@@ -1726,15 +1737,17 @@ class SyncNotifier extends StateNotifier<SyncState> {
       replaceMarker: null,
     );
 
-    // Set up progress callback on the current sync service
-    _setupProgressCallback();
-
-    _log.debug('Calling _syncService.performSync()...');
     // Consumed here whatever the outcome, so a later, unrelated sign-in
     // failure never replays it.
     final preCheckCloudError = _preCheckCloudError;
     _preCheckCloudError = null;
     try {
+      // Inside the try: this may be the run's first read of the sync service,
+      // and a throw before the catch would leave the status on syncing, which
+      // refreshState no longer resets (issue #5812), so every later run would
+      // be refused as already syncing.
+      _setupProgressCallback();
+      _log.debug('Calling _syncService.performSync()...');
       var result = await _syncService.performSync();
       if (result.status == SyncResultStatus.authError &&
           preCheckCloudError != null) {
