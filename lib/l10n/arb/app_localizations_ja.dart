@@ -70541,4 +70541,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buddies_groups_loadFailed => 'グループを読み込めませんでした';
+
+  @override
+  String get buddies_groups_deleteFailed => 'グループを削除できませんでした';
 }

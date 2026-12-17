@@ -21081,5 +21081,6 @@
   "query_entity_buddyGroups": "مجموعات الرفاق",
   "buddies_groups_notFound": "لم تعد هذه المجموعة موجودة",
   "buddies_groups_saveFailed": "تعذر حفظ المجموعة",
-  "buddies_groups_loadFailed": "تعذر تحميل المجموعة"
+  "buddies_groups_loadFailed": "تعذر تحميل المجموعة",
+  "buddies_groups_deleteFailed": "تعذر حذف المجموعة"
 }

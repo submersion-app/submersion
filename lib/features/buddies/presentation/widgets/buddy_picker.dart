@@ -656,7 +656,9 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
         ordered: [...favorites, ...others],
         linkedGroups: linked,
         foldedGroupIds: _foldedGroupIds,
-        searching: _searchQuery.isNotEmpty,
+        // The query the rows shown were filtered by, so the layout changes
+        // when the results do.
+        searching: _debouncedQuery.isNotEmpty,
       ),
       favoritesLabel: context.l10n.diveLog_filterChip_favorites,
       allLabel: context.l10n.buddies_picker_allBuddies,

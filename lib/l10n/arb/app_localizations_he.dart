@@ -72086,4 +72086,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get buddies_groups_loadFailed => 'לא ניתן היה לטעון את הקבוצה';
+
+  @override
+  String get buddies_groups_deleteFailed => 'לא ניתן היה למחוק את הקבוצה';
 }

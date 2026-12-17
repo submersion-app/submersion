@@ -73145,4 +73145,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get buddies_groups_loadFailed => 'Nem sikerült betölteni a csoportot';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Nem sikerült törölni a csoportot';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
@@ -35,7 +36,11 @@ class BuddyGroupedList extends ConsumerStatefulWidget {
     required this.onActivate,
     required this.onRefresh,
     this.controller,
+    this.filtered = false,
   });
+
+  /// Whether a query narrows the list: groups with no match are left out.
+  final bool filtered;
 
   /// The buddies in the list's displayed order (favourites first).
   final List<BuddyWithDiveCount> sorted;
@@ -65,14 +70,14 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final groupBy = ref.watch(buddyGroupByProvider);
-    final groups = ref.watch(buddyGroupsProvider).value ?? const [];
+    final groupsValue = ref.watch(buddyGroupsProvider).value;
+    final groups = groupsValue ?? const <BuddyGroup>[];
     final membership =
         ref.watch(buddyGroupMembershipProvider).value ?? const {};
     final tagsValue = groupBy == BuddyGroupBy.tag
         ? ref.watch(tagsByItemProvider(TagScope.buddies)).value
         : null;
     final tags = tagsValue ?? const <String, List<Tag>>{};
-    final groupsValue = ref.watch(buddyGroupsProvider).value;
     final folded = ref.watch(buddyFoldedGroupsProvider);
     final rows = buildGroupedBuddyRows(
       sorted: widget.sorted,
@@ -84,11 +89,9 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
       noneLabel: groupBy == BuddyGroupBy.tag
           ? l10n.buddies_group_noTags
           : l10n.buddies_group_noGroup,
+      hideEmptyGroups: widget.filtered,
     );
-    // Only once loaded: a list still loading is not a list with none.
-    final showHint =
-        (groupBy == BuddyGroupBy.group && groupsValue?.isEmpty == true) ||
-        (groupBy == BuddyGroupBy.tag && tagsValue?.isEmpty == true);
+    final showHint = _showsHint(groupBy, groupsValue, tagsValue);
     final keys = [
       for (final r in rows)
         if (r is BuddyListEntry) r.rowKey,
@@ -173,6 +176,59 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
   }
 }
 
+/// Whether the grouped list leads with the empty-state hint: only once
+/// loaded, since a list still loading is not a list with none.
+bool _showsHint(
+  BuddyGroupBy groupBy,
+  List<BuddyGroup>? groups,
+  Map<String, List<Tag>>? tags,
+) =>
+    (groupBy == BuddyGroupBy.group && groups?.isEmpty == true) ||
+    (groupBy == BuddyGroupBy.tag && tags?.isEmpty == true);
+
+/// The grouped rows for [sorted] as the grouped list lays them out, read
+/// once; null when the list is not grouped.
+({List<BuddyListRow> rows, bool hint})? _groupedRowsFor(
+  WidgetRef ref,
+  List<BuddyWithDiveCount> sorted, {
+  required bool filtered,
+}) {
+  final groupBy = ref.read(buddyGroupByProvider);
+  if (groupBy == BuddyGroupBy.none) return null;
+  final groups = ref.read(buddyGroupsProvider).value;
+  final tags = groupBy == BuddyGroupBy.tag
+      ? ref.read(tagsByItemProvider(TagScope.buddies)).value
+      : null;
+  final rows = buildGroupedBuddyRows(
+    sorted: sorted,
+    groupBy: groupBy,
+    groups: groups ?? const [],
+    membership: ref.read(buddyGroupMembershipProvider).value ?? const {},
+    tagsByBuddy: tags ?? const {},
+    folded: ref.read(buddyFoldedGroupsProvider),
+    noneLabel: '',
+    hideEmptyGroups: filtered,
+  );
+  return (rows: rows, hint: _showsHint(groupBy, groups, tags));
+}
+
+/// The buddy ids in the order the grouped list shows them, each once at
+/// its first showing row (folded rows left out); null when not grouped. A
+/// shift-click range follows this order, as the diver sees it.
+List<String>? groupedVisibleOrder(
+  WidgetRef ref,
+  List<BuddyWithDiveCount> sorted, {
+  bool filtered = false,
+}) {
+  final grouped = _groupedRowsFor(ref, sorted, filtered: filtered);
+  if (grouped == null) return null;
+  final seen = <String>{};
+  return [
+    for (final r in grouped.rows)
+      if (r is BuddyListEntry && seen.add(r.entry.buddy.id)) r.entry.buddy.id,
+  ];
+}
+
 /// Where [buddyId] sits in the grouped list built from [sorted], as the
 /// grouped list itself lays it out (issue #5814): its first showing row's
 /// index and the row count, the hint row counted. Null when the list is not
@@ -181,29 +237,13 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
 ({int index, int count})? groupedScrollTarget(
   WidgetRef ref,
   List<BuddyWithDiveCount> sorted,
-  String buddyId,
-) {
-  final groupBy = ref.read(buddyGroupByProvider);
-  if (groupBy == BuddyGroupBy.none) return null;
-  final groups = ref.read(buddyGroupsProvider).value ?? const [];
-  final tags = groupBy == BuddyGroupBy.tag
-      ? ref.read(tagsByItemProvider(TagScope.buddies)).value ??
-            const <String, List<Tag>>{}
-      : const <String, List<Tag>>{};
-  final rows = buildGroupedBuddyRows(
-    sorted: sorted,
-    groupBy: groupBy,
-    groups: groups,
-    membership: ref.read(buddyGroupMembershipProvider).value ?? const {},
-    tagsByBuddy: tags,
-    folded: ref.read(buddyFoldedGroupsProvider),
-    noneLabel: '',
-  );
-  final index = groupedRowIndexOf(rows, buddyId);
+  String buddyId, {
+  bool filtered = false,
+}) {
+  final grouped = _groupedRowsFor(ref, sorted, filtered: filtered);
+  if (grouped == null) return null;
+  final index = groupedRowIndexOf(grouped.rows, buddyId);
   if (index < 0) return null;
-  final hint =
-      (groupBy == BuddyGroupBy.group && groups.isEmpty) ||
-      (groupBy == BuddyGroupBy.tag && tags.isEmpty);
-  final offset = hint ? 1 : 0;
-  return (index: index + offset, count: rows.length + offset);
+  final offset = grouped.hint ? 1 : 0;
+  return (index: index + offset, count: grouped.rows.length + offset);
 }

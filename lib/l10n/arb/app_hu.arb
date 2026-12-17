@@ -21081,5 +21081,6 @@
   "query_entity_buddyGroups": "Búvártárs-csoportok",
   "buddies_groups_notFound": "Ez a csoport már nem létezik",
   "buddies_groups_saveFailed": "Nem sikerült menteni a csoportot",
-  "buddies_groups_loadFailed": "Nem sikerült betölteni a csoportot"
+  "buddies_groups_loadFailed": "Nem sikerült betölteni a csoportot",
+  "buddies_groups_deleteFailed": "Nem sikerült törölni a csoportot"
 }

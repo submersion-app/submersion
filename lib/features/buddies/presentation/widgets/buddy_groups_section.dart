@@ -184,6 +184,10 @@ class BuddyGroupsSection extends ConsumerWidget {
           ),
         );
     if (!context.mounted) return;
-    buddyGroupsList.set(session, [...held, created]);
+    // What the sitting holds now: it may have changed while the dialog was up.
+    buddyGroupsList.set(session, [
+      ...buddyGroupsList.current(session) ?? held,
+      created,
+    ]);
   }
 }

@@ -21206,5 +21206,6 @@
   "query_entity_buddyGroups": "Tauchpartner-Gruppen",
   "buddies_groups_notFound": "Diese Gruppe gibt es nicht mehr",
   "buddies_groups_saveFailed": "Die Gruppe konnte nicht gespeichert werden",
-  "buddies_groups_loadFailed": "Die Gruppe konnte nicht geladen werden"
+  "buddies_groups_loadFailed": "Die Gruppe konnte nicht geladen werden",
+  "buddies_groups_deleteFailed": "Die Gruppe konnte nicht gelöscht werden"
 }

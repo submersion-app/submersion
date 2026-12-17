@@ -53,4 +53,25 @@ void main() {
         .get();
     expect(left, isEmpty);
   });
+
+  test(
+    "links of the diver's own tags on other buddies are tombstoned",
+    () async {
+      await db.customStatement(
+        'INSERT INTO tags (id, diver_id, name, created_at, updated_at, '
+        "applies_to_buddies) VALUES ('t-gone', 'gone', 'Avoid', 0, 0, 1)",
+      );
+      await db.customStatement(
+        'INSERT INTO buddy_tags (id, buddy_id, tag_id, created_at) '
+        "VALUES ('l-cross', 'b-keep', 't-gone', 0)",
+      );
+      await DiverRepository().deleteDiverWithReassignment('gone');
+      final links = await db
+          .customSelect(
+            "SELECT record_id FROM deletion_log WHERE entity_type = 'buddyTags'",
+          )
+          .get();
+      expect([for (final r in links) r.read<String>('record_id')], ['l-cross']);
+    },
+  );
 }

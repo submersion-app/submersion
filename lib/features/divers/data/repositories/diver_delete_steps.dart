@@ -387,7 +387,11 @@ const List<DiverDeleteStep> diverLibrarySteps = [
   (
     table: 'buddy_tags',
     entityType: 'buddyTags',
-    where: 'buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1)',
+    // The diver's buddies' links, and the links of the diver's own tags on
+    // any buddy, which the tags' cascade would drop untombstoned.
+    where:
+        'buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1) '
+        'OR tag_id IN (SELECT id FROM tags WHERE diver_id = ?1)',
   ),
   (table: 'buddies', entityType: 'buddies', where: 'diver_id = ?1'),
   (

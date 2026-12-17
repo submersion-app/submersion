@@ -73732,4 +73732,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get buddies_groups_loadFailed => 'Impossible de charger le groupe';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Impossible de supprimer le groupe';
 }

@@ -68977,4 +68977,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get buddies_groups_loadFailed => '无法加载群组';
+
+  @override
+  String get buddies_groups_deleteFailed => '无法删除群组';
 }

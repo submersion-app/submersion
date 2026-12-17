@@ -56,6 +56,9 @@ class BuddyListEntry extends BuddyListRow {
 /// [noneLabel]. A group with no members still gets its header, so a new
 /// group shows. A header whose key is in [folded] keeps its count and lists
 /// no one. [BuddyGroupBy.none] returns the plain entries.
+///
+/// [hideEmptyGroups] leaves out groups none of [sorted] belongs to, for a
+/// list a query has narrowed, where empty headers would bury the matches.
 List<BuddyListRow> buildGroupedBuddyRows({
   required List<BuddyWithDiveCount> sorted,
   required BuddyGroupBy groupBy,
@@ -64,6 +67,7 @@ List<BuddyListRow> buildGroupedBuddyRows({
   required Map<String, List<Tag>> tagsByBuddy,
   required Set<String> folded,
   required String noneLabel,
+  bool hideEmptyGroups = false,
 }) {
   if (groupBy == BuddyGroupBy.none) {
     return [
@@ -91,6 +95,7 @@ List<BuddyListRow> buildGroupedBuddyRows({
         }
       }
       for (final g in groups) {
+        if (hideEmptyGroups && members[g.id]!.isEmpty) continue;
         headers.add(
           BuddyListHeader(
             key: g.id,

@@ -206,10 +206,12 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         items,
         ref.read(buddySortProvider),
       );
-      final grouped = groupedScrollTarget(ref, [
-        ...favorites,
-        ...others,
-      ], target);
+      final grouped = groupedScrollTarget(
+        ref,
+        [...favorites, ...others],
+        target,
+        filtered: ref.read(buddyQueryProvider) != null,
+      );
       if (grouped != null) (index, rowCount) = (grouped.index, grouped.count);
     }
     _lastScrolledToId = target;
@@ -290,7 +292,16 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
   /// still evaporates at zero checked, since touch has no gesture entry left.
   /// Shift extends from the anchor, falling back to the highlighted row.
   void _handleRowTap(String id, List<BuddyWithDiveCount> buddies) {
-    final orderedIds = buddies.map((b) => b.buddy.id).toList();
+    // Grouped (issue #5814): a range follows the order on screen.
+    final orderedIds =
+        (ref.read(buddyListViewModeProvider) == ListViewMode.table
+            ? null
+            : groupedVisibleOrder(
+                ref,
+                buddies,
+                filtered: ref.read(buddyQueryProvider) != null,
+              )) ??
+        buddies.map((b) => b.buddy.id).toList();
     if (SelectableListScope.isShiftPressed()) {
       _selectRangeTo(id, orderedIds);
       return;
@@ -984,6 +995,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         onActivate: (id) => _handleRowTap(id, buddies),
         onRefresh: refresh,
         controller: _scrollController,
+        filtered: ref.watch(buddyQueryProvider) != null,
       );
     }
     return RefreshIndicator(

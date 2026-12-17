@@ -246,4 +246,63 @@ void main() {
     expect(find.text('Private'), findsNothing);
     expect(find.text('This group no longer exists'), findsOneWidget);
   });
+
+  testWidgets('a member added elsewhere meanwhile survives a save', (
+    tester,
+  ) async {
+    final repository = await pump(
+      tester,
+      groupId: 'g1',
+      groups: [
+        stored('g1', 'Club', members: ['b1']),
+      ],
+    );
+    // A sync adds Sam while the page is open.
+    await repository.addBuddyToGroup('g1', 'b3');
+    await tester.enterText(
+      find.byKey(const ValueKey('buddy-group-name')),
+      'Thursday club',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(repository.all.single.memberIds.toSet(), {'b1', 'b3'});
+  });
+
+  testWidgets('leaving with unsaved edits asks first', (tester) async {
+    final repository = FakeBuddyGroupRepository();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          buddyGroupRepositoryProvider.overrideWithValue(repository),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+          allBuddiesProvider.overrideWith((ref) async => buddies),
+          allDiveCentersProvider.overrideWith((ref) async => [center]),
+        ],
+        child: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const BuddyGroupEditPage(),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('buddy-group-name')),
+      'Club',
+    );
+    await tester.pump();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+    expect(repository.all, isEmpty);
+  });
 }

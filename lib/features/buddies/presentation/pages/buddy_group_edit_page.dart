@@ -36,6 +36,10 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
   BuddyGroup? _original;
   String? _centerId;
   Set<String> _members = {};
+
+  /// The members as loaded: Save applies only what the page added or
+  /// removed, so a member a sync or the buddy page added meanwhile stays.
+  Set<String> _loadedMembers = {};
   bool _loading = true;
   bool _nameMissing = false;
 
@@ -57,6 +61,54 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
   }
 
   bool get _isNew => widget.groupId == null;
+
+  /// Whether the page holds edits not yet saved.
+  bool get _dirty {
+    if (_loading || _gone) return false;
+    final original = _original;
+    final members =
+        _members.length != _loadedMembers.length ||
+        !_members.containsAll(_loadedMembers);
+    if (original == null) {
+      return _name.text.trim().isNotEmpty ||
+          _notes.text.trim().isNotEmpty ||
+          _centerId != null ||
+          members;
+    }
+    return _name.text.trim() != original.name ||
+        _notes.text.trim() != original.notes ||
+        _centerId != original.diveCenterId ||
+        members;
+  }
+
+  /// Asks whether to drop the page's unsaved edits.
+  Future<bool> _confirmDiscard() async {
+    final l10n = context.l10n;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.forms_discard_title),
+        content: Text(l10n.forms_discard_body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.forms_discard_keepEditing),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.forms_discard_discard),
+          ),
+        ],
+      ),
+    );
+    return discard == true;
+  }
+
+  /// Leaves the page after a save or delete, past the unsaved-edits guard.
+  void _close() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) navigator.pop();
+  }
 
   @override
   void initState() {
@@ -98,6 +150,7 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
       _notes.text = group?.notes ?? '';
       _centerId = group?.diveCenterId;
       _members = {...?group?.memberIds};
+      _loadedMembers = {..._members};
       _gone = id != null && group == null;
       _loading = false;
     });
@@ -142,14 +195,16 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
-    await Navigator.of(context).maybePop();
+    _close();
   }
 
   Future<void> _write(BuddyGroupRepository repository, String name) async {
     final original = _original;
     if (original == null) {
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-      if (diverId == null) return;
+      // No profile to own it: a failure, not a silent no-op the page would
+      // close on as if it saved.
+      if (diverId == null) throw StateError('No active diver');
       final now = DateTime.now().toUtc();
       await repository.createGroup(
         BuddyGroup(
@@ -171,7 +226,14 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
           notes: _notes.text,
         ),
       );
-      await repository.setMembers(original.id, _members);
+      // Only what the page changed (issue #5814): a member added elsewhere
+      // since the page loaded is kept.
+      for (final id in _members.difference(_loadedMembers)) {
+        await repository.addBuddyToGroup(original.id, id);
+      }
+      for (final id in _loadedMembers.difference(_members)) {
+        await repository.removeBuddyFromGroup(original.id, id);
+      }
     }
   }
 
@@ -197,7 +259,7 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    final failed = context.l10n.buddies_groups_saveFailed;
+    final failed = context.l10n.buddies_groups_deleteFailed;
     setState(() => _saving = true);
     try {
       await ref.read(buddyGroupRepositoryProvider).deleteGroup(original.id);
@@ -213,7 +275,7 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
-    await Navigator.of(context).maybePop();
+    _close();
   }
 
   Future<void> _pickCenter() async {
@@ -262,112 +324,124 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
         if (buddies[id] != null) (id: id, name: buddies[id]!.name),
     ]..sort((a, b) => compareTextForSort(a.name, b.name));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _isNew ? l10n.buddies_groups_new : l10n.buddies_groups_edit,
+    return PopScope(
+      // Not while a save runs; once saved or deleted, the page closes past
+      // this guard with Navigator.pop.
+      canPop: !_dirty && !_saving,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop || _saving) return;
+        final navigator = Navigator.of(context);
+        if (await _confirmDiscard() && mounted) navigator.pop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            _isNew ? l10n.buddies_groups_new : l10n.buddies_groups_edit,
+          ),
+          actions: [
+            if (!_isNew && !_gone)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: l10n.buddies_groups_delete,
+                onPressed: _loading || _saving ? null : _delete,
+              ),
+            if (!_gone)
+              AppBarTextAction(
+                label: l10n.common_action_save,
+                busy: _saving,
+                onPressed: _loading || _saving ? null : _save,
+              ),
+          ],
         ),
-        actions: [
-          if (!_isNew && !_gone)
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: l10n.buddies_groups_delete,
-              onPressed: _loading || _saving ? null : _delete,
-            ),
-          if (!_gone)
-            AppBarTextAction(
-              label: l10n.common_action_save,
-              busy: _saving,
-              onPressed: _loading || _saving ? null : _save,
-            ),
-        ],
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _gone
+            ? Center(child: Text(l10n.buddies_groups_notFound))
+            : ListView(
+                padding: const EdgeInsets.all(Spacing.s16),
+                children: [
+                  TextField(
+                    key: const ValueKey('buddy-group-name'),
+                    controller: _name,
+                    maxLength: buddyGroupNameMaxLength,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: l10n.buddies_groups_name,
+                      errorText: _nameMissing
+                          ? l10n.buddies_groups_nameRequired
+                          : null,
+                      helperText: _isDuplicateName(groups)
+                          ? l10n.buddies_groups_duplicateName
+                          : null,
+                    ),
+                    onChanged: (_) => setState(() => _nameMissing = false),
+                  ),
+                  const SizedBox(height: Spacing.s8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.storefront_outlined),
+                    title: Text(
+                      centerName ?? l10n.buddies_groups_noCenter,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(l10n.buddies_groups_centerHelp),
+                    trailing: _centerId == null
+                        ? const Icon(Icons.chevron_right)
+                        : IconButton(
+                            key: const ValueKey('buddy-group-clear-center'),
+                            icon: const Icon(Icons.close),
+                            tooltip: l10n.buddies_groups_clearCenter,
+                            onPressed: () => setState(() => _centerId = null),
+                          ),
+                    onTap: _pickCenter,
+                  ),
+                  const SizedBox(height: Spacing.s8),
+                  TextField(
+                    controller: _notes,
+                    // Rebuilds so the unsaved-edits guard sees the change.
+                    onChanged: (_) => setState(() {}),
+                    minLines: 2,
+                    maxLines: null,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: l10n.buddies_groups_notes,
+                    ),
+                  ),
+                  const SizedBox(height: Spacing.s24),
+                  Text(
+                    '${l10n.buddies_groups_members} (${memberNames.length})',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: Spacing.s8),
+                  Wrap(
+                    spacing: Spacing.s8,
+                    runSpacing: Spacing.s8,
+                    children: [
+                      for (final m in memberNames)
+                        InputChip(
+                          label: Text(m.name, overflow: TextOverflow.ellipsis),
+                          deleteIcon: const Icon(Icons.close),
+                          deleteButtonTooltipMessage: l10n
+                              .buddies_groups_removeMember(m.name),
+                          onDeleted: () => setState(
+                            () => _members = {..._members}..remove(m.id),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.s8),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: _addMembers,
+                      icon: const Icon(Icons.person_add_alt_1_outlined),
+                      label: Text(l10n.buddies_groups_addMembers),
+                    ),
+                  ),
+                ],
+              ),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _gone
-          ? Center(child: Text(l10n.buddies_groups_notFound))
-          : ListView(
-              padding: const EdgeInsets.all(Spacing.s16),
-              children: [
-                TextField(
-                  key: const ValueKey('buddy-group-name'),
-                  controller: _name,
-                  maxLength: buddyGroupNameMaxLength,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.buddies_groups_name,
-                    errorText: _nameMissing
-                        ? l10n.buddies_groups_nameRequired
-                        : null,
-                    helperText: _isDuplicateName(groups)
-                        ? l10n.buddies_groups_duplicateName
-                        : null,
-                  ),
-                  onChanged: (_) => setState(() => _nameMissing = false),
-                ),
-                const SizedBox(height: Spacing.s8),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.storefront_outlined),
-                  title: Text(
-                    centerName ?? l10n.buddies_groups_noCenter,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(l10n.buddies_groups_centerHelp),
-                  trailing: _centerId == null
-                      ? const Icon(Icons.chevron_right)
-                      : IconButton(
-                          key: const ValueKey('buddy-group-clear-center'),
-                          icon: const Icon(Icons.close),
-                          tooltip: l10n.buddies_groups_clearCenter,
-                          onPressed: () => setState(() => _centerId = null),
-                        ),
-                  onTap: _pickCenter,
-                ),
-                const SizedBox(height: Spacing.s8),
-                TextField(
-                  controller: _notes,
-                  minLines: 2,
-                  maxLines: null,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.buddies_groups_notes,
-                  ),
-                ),
-                const SizedBox(height: Spacing.s24),
-                Text(
-                  '${l10n.buddies_groups_members} (${memberNames.length})',
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: Spacing.s8),
-                Wrap(
-                  spacing: Spacing.s8,
-                  runSpacing: Spacing.s8,
-                  children: [
-                    for (final m in memberNames)
-                      InputChip(
-                        label: Text(m.name, overflow: TextOverflow.ellipsis),
-                        deleteIcon: const Icon(Icons.close),
-                        deleteButtonTooltipMessage: l10n
-                            .buddies_groups_removeMember(m.name),
-                        onDeleted: () => setState(
-                          () => _members = {..._members}..remove(m.id),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: Spacing.s8),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: _addMembers,
-                    icon: const Icon(Icons.person_add_alt_1_outlined),
-                    label: Text(l10n.buddies_groups_addMembers),
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
@@ -43,6 +44,11 @@ void main() {
     WidgetTester tester, {
     ListViewMode mode = ListViewMode.dense,
     BuddyGroupBy by = BuddyGroupBy.group,
+    List<String> buddies = const ['Ana', 'Bo'],
+    Map<String, Set<String>> membership = const {
+      'Ana': {'g1', 'g2'},
+    },
+    String? highlighted,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -55,7 +61,7 @@ void main() {
             (ref) => MockCurrentDiverIdNotifier(),
           ),
           allBuddiesWithDiveCountProvider.overrideWith(
-            (ref) => [entry('Ana'), entry('Bo')],
+            (ref) => [for (final id in buddies) entry(id)],
           ),
           buddyListViewModeProvider.overrideWith((ref) => mode),
           diveRoleMapProvider.overrideWith((ref) async => <String, DiveRole>{}),
@@ -63,11 +69,8 @@ void main() {
           buddyGroupsProvider.overrideWith(
             (ref) async => [group('g1', 'Club'), group('g2', 'Staff')],
           ),
-          buddyGroupMembershipProvider.overrideWith(
-            (ref) async => {
-              'Ana': {'g1', 'g2'},
-            },
-          ),
+          buddyGroupMembershipProvider.overrideWith((ref) async => membership),
+          highlightedBuddyIdProvider.overrideWith((ref) => highlighted),
         ],
         child: const BuddyListContent(),
       ),
@@ -104,4 +107,28 @@ void main() {
       expect(find.text('1 selected'), findsOneWidget);
     },
   );
+
+  testWidgets('a shift-click range follows the grouped order', (tester) async {
+    // Flat order Ana, Bo, Cy; grouped: Club holds Ana and Cy, Bo is in none.
+    await pump(
+      tester,
+      buddies: const ['Ana', 'Bo', 'Cy'],
+      membership: const {
+        'Ana': {'g1'},
+        'Cy': {'g1'},
+      },
+      highlighted: 'Ana',
+    );
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.tap(find.text('Cy'));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    final checked = {
+      for (final t in tester.widgetList<DenseBuddyListTile>(
+        find.byType(DenseBuddyListTile),
+      ))
+        if (t.isChecked) t.buddy.id,
+    };
+    expect(checked, {'Ana', 'Cy'});
+  });
 }

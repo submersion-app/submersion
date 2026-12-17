@@ -73157,4 +73157,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get buddies_groups_loadFailed => 'De groep kon niet worden geladen';
+
+  @override
+  String get buddies_groups_deleteFailed =>
+      'De groep kon niet worden verwijderd';
 }

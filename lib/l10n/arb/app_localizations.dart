@@ -114244,6 +114244,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load the group'**
   String get buddies_groups_loadFailed;
+
+  /// Shown when deleting a buddy group fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the group'**
+  String get buddies_groups_deleteFailed;
 }
 
 class _AppLocalizationsDelegate

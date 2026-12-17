@@ -155,4 +155,27 @@ void main() {
     expect(groupedRowIndexOf(rows, 'ana'), 6);
     expect(groupedRowIndexOf(rows, 'nobody'), -1);
   });
+
+  test('a filtered list leaves out groups with no matching buddy', () {
+    final rows = buildGroupedBuddyRows(
+      sorted: sorted,
+      groupBy: BuddyGroupBy.group,
+      groups: [group('g1', 'Club'), group('g2', 'Empty')],
+      membership: const {
+        'ana': {'g1'},
+      },
+      tagsByBuddy: const {},
+      folded: const {},
+      noneLabel: 'No group',
+      hideEmptyGroups: true,
+    );
+    expect(rows.map(describe), [
+      '# Club (1)',
+      'ana',
+      '# No group (3)',
+      'fav',
+      'bo',
+      'cy',
+    ]);
+  });
 }

@@ -21081,5 +21081,6 @@
   "query_entity_buddyGroups": "潜伴群组",
   "buddies_groups_notFound": "此群组已不存在",
   "buddies_groups_saveFailed": "无法保存群组",
-  "buddies_groups_loadFailed": "无法加载群组"
+  "buddies_groups_loadFailed": "无法加载群组",
+  "buddies_groups_deleteFailed": "无法删除群组"
 }

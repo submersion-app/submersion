@@ -42274,5 +42274,7 @@
   "buddies_groups_saveFailed": "Couldn't save the group",
   "@buddies_groups_saveFailed": {"description": "Shown when saving or deleting a buddy group fails"},
   "buddies_groups_loadFailed": "Couldn't load the group",
-  "@buddies_groups_loadFailed": {"description": "Shown when a buddy group could not be read"}
+  "@buddies_groups_loadFailed": {"description": "Shown when a buddy group could not be read"},
+  "buddies_groups_deleteFailed": "Couldn't delete the group",
+  "@buddies_groups_deleteFailed": {"description": "Shown when deleting a buddy group fails"}
 }

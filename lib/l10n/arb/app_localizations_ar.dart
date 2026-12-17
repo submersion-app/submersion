@@ -74789,4 +74789,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buddies_groups_loadFailed => 'تعذر تحميل المجموعة';
+
+  @override
+  String get buddies_groups_deleteFailed => 'تعذر حذف المجموعة';
 }
