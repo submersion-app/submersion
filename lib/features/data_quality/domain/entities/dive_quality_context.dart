@@ -153,7 +153,7 @@ class DiveQualityContext {
   /// For each Shearwater Teric on the dive whose stored download is a log of
   /// version 16 or newer, the transmitter serials the old parser stored
   /// reversed, mapped to the serial printed on the transmitter (issue
-  /// #5782). Keyed by computer id, '' for a source naming none. Read off
-  /// the source's raw bytes by `tericSerialCorrections`.
+  /// #5782). Keyed by source id, so a tank takes only its own download's.
+  /// Read off the source's raw bytes by `tericSerialCorrections`.
   final Map<String, Map<String, String>> tericSerialCorrections;
 }

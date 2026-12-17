@@ -59,7 +59,7 @@ void main() {
   );
 
   test('a stored Teric download of log version 16 or newer gives its '
-      'reversed serials, keyed by its computer', () async {
+      'reversed serials, keyed by its source', () async {
     await addDive('d1');
     await addSource(
       id: 's1',
@@ -70,9 +70,8 @@ void main() {
 
     final ctx = (await builder.buildAll(['d1'])).single;
 
-    // The source names no computer: ''.
     expect(ctx.tericSerialCorrections, {
-      '': {'770718': '180777', '830122': '220183'},
+      's1': {'770718': '180777', '830122': '220183'},
     });
   });
 
@@ -89,7 +88,10 @@ void main() {
       );
 
       final ctx = (await builder.buildAll(['d1'])).single;
-      expect(ctx.tericSerialCorrections[''], containsPair('770718', '180777'));
+      expect(
+        ctx.tericSerialCorrections['s1'],
+        containsPair('770718', '180777'),
+      );
     },
   );
 

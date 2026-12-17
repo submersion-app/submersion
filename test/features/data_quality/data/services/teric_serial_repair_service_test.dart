@@ -368,8 +368,37 @@ void main() {
     );
   });
 
+  test(
+    'an entry whose serial another download also reads is a real '
+    'transmitter: the tanks are corrected, the entry is left to review',
+    () async {
+      // A Perdix dive of "me" reads a transmitter labelled 770718: that entry
+      // is not the Teric's reversed 180777.
+      await insertDive(db, 'd3', diverId: 'me');
+      await insertPrimarySource('d3', 'perdix');
+      await insertTank('p3', 'd3', serial: wrong, computerId: 'perdix');
+      await insertEntry(
+        'entry-real',
+        serial: wrong,
+        label: 'Stage 770718',
+        configured: true,
+      );
+
+      final result = await service.repairAll();
+
+      expect(await serialsOf('d2'), {'t2': right});
+      expect(await serialsOf('d3'), {'p3': wrong});
+      expect((await entries()).single.transmitterSerial, wrong);
+      expect(result.rekeyedEntries, 0);
+      expect(result.conflicts, 1);
+    },
+  );
+
   test('a finding with no tank to change still re-keys the entry', () async {
     // The tanks were re-parsed to 180777 before the repair ran.
+    await db
+        .update(db.diveTanks)
+        .write(const DiveTanksCompanion(transmitterSerial: Value(right)));
     await findings.resolveAll([
       for (final f in await findings.getFindings()) f.id,
     ]);

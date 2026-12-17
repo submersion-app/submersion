@@ -326,6 +326,7 @@ class TericSerialRepairService {
         if (e.diverId == diverId) e,
     ];
     final ids = [for (final e in await entriesNow()) e.id];
+    final readElsewhere = <String, Future<bool>>{};
     for (final id in ids) {
       // Read afresh: an earlier entry's takeover or removal changes the rows
       // this one is judged against.
@@ -335,6 +336,13 @@ class TericSerialRepairService {
       final from = normalizeTransmitterSerial(entry.transmitterSerial);
       final to = from == null ? null : serials[from];
       if (from == null || to == null) continue;
+      if (await (readElsewhere[from] ??= _carriedElsewhere(diverId, from))) {
+        // Another download reads a transmitter labelled [from]: the entry
+        // may be that one rather than the Teric's reversed [to], and the
+        // raw bytes cannot say which. Left for the diver.
+        clashes++;
+        continue;
+      }
       final holder = entries
           .where(
             (e) =>
@@ -385,6 +393,27 @@ class TericSerialRepairService {
       }
     }
     return (done: done, clashes: clashes);
+  }
+
+  /// Whether a tank on one of [diverId]'s dives still carries [from] once
+  /// the flagged ones are corrected: then a download the Teric check did
+  /// not flag reads a transmitter labelled [from], and an entry under it is
+  /// not the repair's to move.
+  Future<bool> _carriedElsewhere(String? diverId, String from) async {
+    final tanks = _db.diveTanks;
+    final dives = _db.dives;
+    final query =
+        _db.select(tanks).join([
+            innerJoin(dives, dives.id.equalsExp(tanks.diveId)),
+          ])
+          ..where(
+            tanks.transmitterSerial.trim().equals(from) &
+                (diverId == null
+                    ? dives.diverId.isNull()
+                    : dives.diverId.equals(diverId)),
+          )
+          ..limit(1);
+    return (await query.get()).isNotEmpty;
   }
 
   /// Moves a download's placeholder for the reversed [from] to the ids the

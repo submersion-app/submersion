@@ -13,6 +13,7 @@ domain.DiveTank _tank({
   required String id,
   String? serial,
   String? computerId,
+  String? sourceId,
   int order = 0,
 }) => domain.DiveTank(
   id: id,
@@ -20,6 +21,7 @@ domain.DiveTank _tank({
   order: order,
   transmitterSerial: serial,
   computerId: computerId,
+  sourceId: sourceId,
 );
 
 DiveDataSource _source({
@@ -38,14 +40,19 @@ DiveDataSource _source({
 void main() {
   const det = TericSerialOrderDetector();
 
+  // A Perdix 2 (primary) and a Teric consolidated on one dive.
+  final perdixAndTeric = [
+    _source(id: 's-perdix', computerId: 'perdix', isPrimary: true),
+    _source(id: 's-teric', computerId: 'teric'),
+  ];
+
   test('is registered', () {
     expect(kQualityDetectors.map((d) => d.id), contains('teric_serial_order'));
   });
 
   test('flags the Teric tanks whose stored serial is reversed, with the '
       'serial each should carry', () {
-    // A Teric (teric) and a Perdix 2 (perdix) consolidated on one dive, both
-    // paired to the transmitter labelled 180777 (issue #5782).
+    // Both computers paired to the transmitter labelled 180777 (#5782).
     final ctx = makeContext(
       dive: makeTestDive(
         tanks: [
@@ -54,8 +61,9 @@ void main() {
           _tank(id: 't2', serial: '830122', computerId: 'teric', order: 2),
         ],
       ),
+      sources: perdixAndTeric,
       tericSerialCorrections: {
-        'teric': {'770718': '180777', '830122': '220183'},
+        's-teric': {'770718': '180777', '830122': '220183'},
       },
     );
 
@@ -81,36 +89,95 @@ void main() {
           _tank(id: 't1', serial: '180777', computerId: 'teric', order: 1),
         ],
       ),
+      sources: perdixAndTeric,
       tericSerialCorrections: {
-        'teric': {'770718': '180777'},
+        's-teric': {'770718': '180777'},
       },
     );
     expect(det.detect(ctx), isEmpty);
   });
 
-  test('a tank naming no computer is the primary source computer\'s', () {
+  test('a tank naming its source takes only that source\'s corrections', () {
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'p1', serial: '770718', sourceId: 's-perdix'),
+          _tank(id: 't1', serial: '770718', sourceId: 's-teric', order: 1),
+        ],
+      ),
+      sources: [
+        _source(id: 's-perdix', isPrimary: true),
+        _source(id: 's-teric'),
+      ],
+      tericSerialCorrections: {
+        's-teric': {'770718': '180777'},
+      },
+    );
+    expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
+  });
+
+  test('a tank naming no computer is the primary source\'s', () {
     final ctx = makeContext(
       dive: makeTestDive(
         tanks: [_tank(id: 't1', serial: ' 770718 ')],
       ),
       sources: [_source(id: 's1', computerId: 'teric', isPrimary: true)],
       tericSerialCorrections: {
-        'teric': {'770718': '180777'},
+        's1': {'770718': '180777'},
       },
     );
     expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
   });
 
-  test('a source naming no computer covers a tank that names one', () {
+  test('on a dive with no primary source, a tank naming no computer or '
+      'source has no owner and flags nothing', () {
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [_tank(id: 'x1', serial: '770718')],
+      ),
+      sources: [
+        _source(id: 's-perdix', computerId: 'perdix'),
+        _source(id: 's-teric'),
+      ],
+      tericSerialCorrections: {
+        's-teric': {'770718': '180777'},
+      },
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  test('a source naming no computer covers a tank whose computer has no '
+      'source here', () {
     final ctx = makeContext(
       dive: makeTestDive(
         tanks: [_tank(id: 't1', serial: '770718', computerId: 'teric')],
       ),
+      sources: [_source(id: 's1')],
       tericSerialCorrections: {
-        '': {'770718': '180777'},
+        's1': {'770718': '180777'},
       },
     );
-    expect(det.detect(ctx).single.params['tanks'], {'t1': '180777'});
+    final f = det.detect(ctx).single;
+    expect(f.params['tanks'], {'t1': '180777'});
+    expect(f.computerId, isNull);
+  });
+
+  test('an unattributed Teric source leaves a computer with its own source '
+      'alone', () {
+    // The Perdix reads its own transmitter, labelled 770718.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [_tank(id: 'p1', serial: '770718', computerId: 'perdix')],
+      ),
+      sources: [
+        _source(id: 's-perdix', computerId: 'perdix'),
+        _source(id: 's-teric'),
+      ],
+      tericSerialCorrections: {
+        's-teric': {'770718': '180777'},
+      },
+    );
+    expect(det.detect(ctx), isEmpty);
   });
 
   test('a tank already on the label serial flags nothing, even with the '
@@ -121,24 +188,10 @@ void main() {
       dive: makeTestDive(
         tanks: [_tank(id: 't1', serial: '770718', computerId: 'teric')],
       ),
+      sources: [_source(id: 's1', computerId: 'teric', isPrimary: true)],
       knownTransmitterSerials: {'180777'},
       tericSerialCorrections: {
-        'teric': {'180777': '770718'},
-      },
-    );
-    expect(det.detect(ctx), isEmpty);
-  });
-
-  test('an unattributed Teric source leaves a computer with its own source '
-      'alone', () {
-    // The Perdix reads its own transmitter, labelled 770718.
-    final ctx = makeContext(
-      dive: makeTestDive(
-        tanks: [_tank(id: 'p1', serial: '770718', computerId: 'perdix')],
-      ),
-      sources: [_source(id: 's-perdix', computerId: 'perdix')],
-      tericSerialCorrections: {
-        '': {'770718': '180777'},
+        's1': {'180777': '770718'},
       },
     );
     expect(det.detect(ctx), isEmpty);
@@ -149,6 +202,7 @@ void main() {
       dive: makeTestDive(
         tanks: [_tank(id: 't1', serial: '770718', computerId: 'teric')],
       ),
+      sources: [_source(id: 's1', computerId: 'teric', isPrimary: true)],
     );
     expect(det.detect(ctx), isEmpty);
   });
@@ -158,8 +212,9 @@ void main() {
       dive: makeTestDive(
         tanks: [_tank(id: 't1', serial: '770718', computerId: 'teric')],
       ),
+      sources: [_source(id: 's1', computerId: 'teric', isPrimary: true)],
       tericSerialCorrections: {
-        'teric': {'770718': '180777'},
+        's1': {'770718': '180777'},
       },
     );
     expect(det.detect(ctx).single.id, det.detect(ctx).single.id);

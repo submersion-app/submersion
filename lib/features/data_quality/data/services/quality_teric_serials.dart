@@ -11,9 +11,10 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 const _log = LoggerService('QualityTericSerials');
 
 /// The serials each Shearwater Teric on [diveId] stored reversed, read off
-/// its stored downloads (issue #5782), keyed by computer id ('' for a source
-/// naming none). Empty when no tank carries a serial, so a dive that cannot
-/// be flagged reads no raw bytes.
+/// its stored downloads (issue #5782), keyed by source id, so a tank's
+/// correction comes only from the download it belongs to. Empty when no
+/// tank carries a serial, so a dive that cannot be flagged reads no raw
+/// bytes.
 ///
 /// Only a source whose model or descriptor product names the Teric is read,
 /// and a download that cannot be decoded is skipped: the check then has
@@ -53,7 +54,7 @@ Future<Map<String, Map<String, String>>> loadTericSerialCorrections(
     if (raw == null) continue;
     final corrections = tericSerialCorrections(raw);
     if (corrections.isEmpty) continue;
-    (out[row.computerId ?? ''] ??= {}).addAll(corrections);
+    out[row.id] = corrections;
   }
   return out;
 }
