@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/backdrop_color.dart';
+import 'package:submersion/core/theme/legible_hue.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
@@ -383,18 +385,31 @@ class _BuddyChip extends StatelessWidget {
     required this.color,
   });
 
+  /// WCAG 2.1 AA, as a tag chip's label: the icon is the chip's colour cue
+  /// and the agency colour it carries is often a dark brand navy.
+  static const double _minIconContrast = 4.5;
+
   @override
   Widget build(BuildContext context) {
+    final tint = color.withValues(alpha: 0.12);
+    // The icon is checked against the tint as it lands on this card, so a
+    // dark agency colour lightens on a dark card and keeps its hue
+    // (issue #5809). A theme colour that already reads comes back unchanged.
+    final iconColor = legibleHueOn(
+      color,
+      Color.alphaBlend(tint, backdropColorOf(context)),
+      minContrast: _minIconContrast,
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: tint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(child: Icon(icon, size: 12, color: color)),
+          ExcludeSemantics(child: Icon(icon, size: 12, color: iconColor)),
           const SizedBox(width: 4),
           Flexible(
             child: Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/legible_hue.dart';
 
 /// The three colours a tag chip is painted with (issue #2269).
 typedef TagChipColors = ({Color fill, Color border, Color label});
@@ -12,10 +13,6 @@ const double _fillTint = 0.15;
 
 /// WCAG 2.1 AA for body text.
 const double _minLabelContrast = 4.5;
-
-/// How finely the label's lightness is searched. Enough steps that a colour
-/// moves no further than it has to.
-const int _labelSteps = 20;
 
 /// The colours a tag chip paints for a tag whose stored colour is [seed].
 ///
@@ -57,49 +54,12 @@ TagChipColors tagChipColorsFor({required Color seed, required Color surface}) {
 /// The pre-#2255 chips wrote the label in the raw [seed], which on its own
 /// 15 per cent tint is about 1.7:1 for the pale end of the palette: legible
 /// in theory, invisible in practice. #2255 answered that with black or white,
-/// which reads but drops the tag's identity from the text.
-///
-/// The seed instead keeps its hue and its saturation and gives up only
-/// lightness, moving away from the fill until it clears AA. Working in HSL
-/// rather than blending towards a dark neutral matters: an RGB blend
-/// compresses the channel spread, which cost the saturated mid tones such as
-/// `#A855F7` nearly half their saturation on the way down.
-///
-/// The direction is read off the fill alone, so the one rule serves both
-/// themes: the label darkens on a pale chip and lightens on a dark one.
-///
-/// It is read off the fill rather than off the fill against the seed, which
-/// is a distinction that only shows up at the ends of the range. A tag stored
-/// near black on a dark theme has a fill LIGHTER than itself, because the
-/// fill is mostly surface; comparing the two then walked the label towards
-/// black, into the fill, and left it at 1.1:1. A white tag on a light theme
-/// was worse still, white on white at 1.0:1.
-Color _labelOn(Color fill, Color seed) {
-  if (tagContrastRatio(seed, fill) >= _minLabelContrast) return seed;
-
-  final hsl = HSLColor.fromColor(seed);
-
-  // Whichever end of the lightness range has room against this fill. Black
-  // clears AA for any fill above about 0.175 luminance and white for any
-  // below about 0.183, so the two ranges overlap: some end always works,
-  // whatever the fill, and the walk below always terminates.
-  final endpoint =
-      tagContrastRatio(Colors.black, fill) >=
-          tagContrastRatio(Colors.white, fill)
-      ? 0.0
-      : 1.0;
-
-  for (var step = 1; step < _labelSteps; step++) {
-    final t = step / _labelSteps;
-    final candidate = hsl
-        .withLightness(hsl.lightness + (endpoint - hsl.lightness) * t)
-        .toColor();
-    if (tagContrastRatio(candidate, fill) >= _minLabelContrast) {
-      return candidate;
-    }
-  }
-  return hsl.withLightness(endpoint).toColor();
-}
+/// which reads but drops the tag's identity from the text. The seed instead
+/// keeps its hue and saturation and gives up only lightness until it clears
+/// AA; [legibleHueOn] holds the rule, which the buddy list's certification
+/// chip shares (issue #5809).
+Color _labelOn(Color fill, Color seed) =>
+    legibleHueOn(seed, fill, minContrast: _minLabelContrast);
 
 /// WCAG 2.1 contrast ratio between two opaque colours, from 1 (identical) to
 /// 21 (black on white).
