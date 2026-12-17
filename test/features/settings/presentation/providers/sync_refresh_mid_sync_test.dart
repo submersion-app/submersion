@@ -45,7 +45,9 @@ class _HeldSyncService extends Fake implements SyncService {
         message: 'Importing library',
       ),
     );
-    started.complete();
+    // A pending change left after the run makes performSync run a follow-up,
+    // which calls this again.
+    if (!started.isCompleted) started.complete();
     return finish.future;
   }
 }
@@ -199,6 +201,8 @@ void main() {
 
     service.finish.complete(const SyncResult(status: SyncResultStatus.success));
     await sync;
+    // The follow-up run for the pending change ends cleanly too.
+    expect(container.read(syncStateProvider).status, SyncStatus.idle);
   });
 
   test('a failed refresh during a sync does not end it as an error', () async {
