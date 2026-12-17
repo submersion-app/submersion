@@ -21028,5 +21028,11 @@
   "diveDetailSection_incidents_description": "Quase acidentes do mergulho, por categoria e gravidade",
   "diveIncidents_empty": "Nenhum quase acidente ligado a este mergulho.",
   "diveIncidents_contributingFactors": "O que contribuiu",
-  "diveIncidents_lessonsLearned": "O que ajudaria da próxima vez"
+  "diveIncidents_lessonsLearned": "O que ajudaria da próxima vez",
+  "buddies_list_groupBy_none": "Nenhum",
+  "buddies_list_groupBy_group": "Grupo de duplas",
+  "buddies_list_groupBy_tag": "Etiqueta",
+  "settings_conflict_field_buddyListGroupBy": "Duplas: agrupamento",
+  "settings_conflict_field_appliesToBuddies": "Disponível para duplas",
+  "settings_conflict_field_groupId": "Grupo de duplas"
 }

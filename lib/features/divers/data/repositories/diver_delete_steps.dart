@@ -372,6 +372,19 @@ const List<DiverDeleteStep> diverLibrarySteps = [
     entityType: 'certifications',
     where: 'buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1)',
   ),
+  // Buddy groups and their members (v447, issue #5814), before the buddies
+  // the members point at. A group of this diver may hold an ownerless buddy.
+  (
+    table: 'buddy_group_members',
+    entityType: 'buddyGroupMembers',
+    where: 'group_id IN (SELECT id FROM buddy_groups WHERE diver_id = ?1)',
+  ),
+  (table: 'buddy_groups', entityType: 'buddyGroups', where: 'diver_id = ?1'),
+  (
+    table: 'buddy_tags',
+    entityType: 'buddyTags',
+    where: 'buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1)',
+  ),
   (table: 'buddies', entityType: 'buddies', where: 'diver_id = ?1'),
   (
     table: 'certifications',

@@ -73517,4 +73517,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveIncidents_lessonsLearned =>
       'Ce qui aiderait la prochaine fois';
+
+  @override
+  String get buddies_list_groupBy_none => 'Aucun';
+
+  @override
+  String get buddies_list_groupBy_group => 'Groupe de binômes';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Étiquette';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Binômes : regroupement';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Proposée pour les binômes';
+
+  @override
+  String get settings_conflict_field_groupId => 'Groupe de binômes';
 }

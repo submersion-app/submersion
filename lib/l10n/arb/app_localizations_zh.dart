@@ -68769,4 +68769,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => '下次有帮助的做法';
+
+  @override
+  String get buddies_list_groupBy_none => '无';
+
+  @override
+  String get buddies_list_groupBy_group => '潜伴群组';
+
+  @override
+  String get buddies_list_groupBy_tag => '标签';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => '潜伴：分组';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => '可用于潜伴';
+
+  @override
+  String get settings_conflict_field_groupId => '潜伴群组';
 }

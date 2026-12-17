@@ -21027,5 +21027,11 @@
   "diveDetailSection_incidents_description": "このダイブのヒヤリハット（カテゴリと深刻度別）",
   "diveIncidents_empty": "このダイブに紐づくヒヤリハットはありません。",
   "diveIncidents_contributingFactors": "要因",
-  "diveIncidents_lessonsLearned": "次回に役立つこと"
+  "diveIncidents_lessonsLearned": "次回に役立つこと",
+  "buddies_list_groupBy_none": "なし",
+  "buddies_list_groupBy_group": "バディグループ",
+  "buddies_list_groupBy_tag": "タグ",
+  "settings_conflict_field_buddyListGroupBy": "バディ一覧のグループ化",
+  "settings_conflict_field_appliesToBuddies": "バディで使用",
+  "settings_conflict_field_groupId": "バディグループ"
 }

@@ -42168,5 +42168,17 @@
   "diveIncidents_contributingFactors": "What contributed",
   "@diveIncidents_contributingFactors": {"description": "Dive page Near-misses section: label above the factors that contributed to the near-miss"},
   "diveIncidents_lessonsLearned": "What would help next time",
-  "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"}
+  "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"},
+  "buddies_list_groupBy_none": "None",
+  "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
+  "buddies_list_groupBy_group": "Buddy group",
+  "@buddies_list_groupBy_group": {"description": "Buddies list grouping option: by buddy group"},
+  "buddies_list_groupBy_tag": "Tag",
+  "@buddies_list_groupBy_tag": {"description": "Buddies list grouping option: by tag"},
+  "settings_conflict_field_buddyListGroupBy": "Buddies: grouping",
+  "@settings_conflict_field_buddyListGroupBy": {"description": "Sync conflict field: how the Buddies list is grouped"},
+  "settings_conflict_field_appliesToBuddies": "Offered on buddies",
+  "@settings_conflict_field_appliesToBuddies": {"description": "Sync conflict field: whether a tag is offered on buddies"},
+  "settings_conflict_field_groupId": "Buddy group",
+  "@settings_conflict_field_groupId": {"description": "Sync conflict field: the buddy group a membership belongs to"}
 }

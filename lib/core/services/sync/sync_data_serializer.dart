@@ -321,6 +321,9 @@ class SyncData {
   final List<Map<String, dynamic>> diveCenterGearNotes;
   final List<Map<String, dynamic>> diveCenterPrices;
   final List<Map<String, dynamic>> diveCenterTags;
+  final List<Map<String, dynamic>> buddyGroups;
+  final List<Map<String, dynamic>> buddyGroupMembers;
+  final List<Map<String, dynamic>> buddyTags;
   final List<Map<String, dynamic>> trips;
   final List<Map<String, dynamic>> liveaboardDetails;
   final List<Map<String, dynamic>> itineraryDays;
@@ -495,6 +498,9 @@ class SyncData {
     this.diveCenterGearNotes = const [],
     this.diveCenterPrices = const [],
     this.diveCenterTags = const [],
+    this.buddyGroups = const [],
+    this.buddyGroupMembers = const [],
+    this.buddyTags = const [],
     this.trips = const [],
     this.liveaboardDetails = const [],
     this.itineraryDays = const [],
@@ -649,6 +655,9 @@ class SyncData {
     'diveCenterGearNotes': diveCenterGearNotes,
     'diveCenterPrices': diveCenterPrices,
     'diveCenterTags': diveCenterTags,
+    'buddyGroups': buddyGroups,
+    'buddyGroupMembers': buddyGroupMembers,
+    'buddyTags': buddyTags,
     'trips': trips,
     'liveaboardDetails': liveaboardDetails,
     'itineraryDays': itineraryDays,
@@ -810,6 +819,9 @@ class SyncData {
       diveCenterGearNotes: _parseList(json['diveCenterGearNotes']),
       diveCenterPrices: _parseList(json['diveCenterPrices']),
       diveCenterTags: _parseList(json['diveCenterTags']),
+      buddyGroups: _parseList(json['buddyGroups']),
+      buddyGroupMembers: _parseList(json['buddyGroupMembers']),
+      buddyTags: _parseList(json['buddyTags']),
       trips: _parseList(json['trips']),
       liveaboardDetails: _parseList(json['liveaboardDetails']),
       itineraryDays: _parseList(json['itineraryDays']),
@@ -1345,6 +1357,14 @@ class SyncDataSerializer {
       full: null,
     ),
     (key: 'diveCenterTags', table: _db.diveCenterTags, blob: false, full: null),
+    (key: 'buddyGroups', table: _db.buddyGroups, blob: false, full: null),
+    (
+      key: 'buddyGroupMembers',
+      table: _db.buddyGroupMembers,
+      blob: false,
+      full: null,
+    ),
+    (key: 'buddyTags', table: _db.buddyTags, blob: false, full: null),
     (key: 'trips', table: _db.trips, blob: false, full: null),
     (
       key: 'liveaboardDetails',
@@ -2247,6 +2267,8 @@ class SyncDataSerializer {
     'documentOwnerLinks',
     'documentTags',
     'diveCenterTags',
+    'buddyGroupMembers',
+    'buddyTags',
     'equipmentShares',
     'tripEquipment',
     'tripHides',
@@ -2531,6 +2553,8 @@ class SyncDataSerializer {
     'documentOwnerLinks': 'document_owner_links',
     'documentTags': 'document_tags',
     'diveCenterTags': 'dive_center_tags',
+    'buddyGroupMembers': 'buddy_group_members',
+    'buddyTags': 'buddy_tags',
     'equipmentShares': 'equipment_shares',
     'tripEquipment': 'trip_equipment',
     'tripHides': 'trip_hides',
@@ -3476,6 +3500,26 @@ class SyncDataSerializer {
         () async => _withPendingChildren(
           'diveCenterTags',
           await _exportDiveCenterTags(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      buddyGroups: await _safeExport(
+        'buddyGroups',
+        () => _exportBuddyGroups(hlcSince),
+      ),
+      buddyGroupMembers: await _safeExport(
+        'buddyGroupMembers',
+        () async => _withPendingChildren(
+          'buddyGroupMembers',
+          await _exportBuddyGroupMembers(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      buddyTags: await _safeExport(
+        'buddyTags',
+        () async => _withPendingChildren(
+          'buddyTags',
+          await _exportBuddyTags(hlcSince),
           pendingChildren,
         ),
       ),
@@ -4442,6 +4486,21 @@ class SyncDataSerializer {
           _db.diveCenterTags,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'buddyGroups':
+        final row = await (_db.select(
+          _db.buddyGroups,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'buddyGroupMembers':
+        final row = await (_db.select(
+          _db.buddyGroupMembers,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'buddyTags':
+        final row = await (_db.select(
+          _db.buddyTags,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'equipmentShares':
         final row = await (_db.select(
           _db.equipmentShares,
@@ -4968,6 +5027,16 @@ class SyncDataSerializer {
       case 'diveCenterPrices':
         final rows = await (_db.select(
           _db.diveCenterPrices,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'buddyGroups':
+        final rows = await (_db.select(
+          _db.buddyGroups,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'buddyGroupMembers':
+        final rows = await (_db.select(
+          _db.buddyGroupMembers,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'trips':
@@ -6302,6 +6371,40 @@ class SyncDataSerializer {
         );
   }
 
+  /// Applies one incoming `buddy_tags` row (v447, issue #5814), the buddy
+  /// twin of [_applyDiveCenterTagRecord].
+  Future<void> _applyBuddyTagRecord(BuddyTagRow record) async {
+    if (!await _reconcileScopedTagLink(buddyTagScopeTable, (
+      parent: record.buddyId,
+      child: record.tagId,
+      id: record.id,
+    ))) {
+      return;
+    }
+    await _db
+        .into(_db.buddyTags)
+        .insert(
+          record,
+          onConflict: DoNothing<$BuddyTagsTable, BuddyTagRow>(target: const []),
+        );
+  }
+
+  /// Applies one incoming `buddy_group_members` row (v447, issue #5814).
+  /// DoNothing on the (group, buddy) pair: two devices that each add the
+  /// same buddy keep the row already here, so the unique index never trips.
+  Future<void> _applyBuddyGroupMemberRecord(BuddyGroupMemberRow record) async {
+    final existing =
+        await (_db.select(_db.buddyGroupMembers)..where(
+              (t) =>
+                  t.groupId.equals(record.groupId) &
+                  t.buddyId.equals(record.buddyId) &
+                  t.id.equals(record.id).not(),
+            ))
+            .getSingleOrNull();
+    if (existing != null) return;
+    await _db.into(_db.buddyGroupMembers).insertOnConflictUpdate(record);
+  }
+
   /// Readies one incoming tag link of [junction] for insertion: false when
   /// its tag is not offered in that scope (the link is refused), otherwise
   /// any local copy of the same pair under a higher id is dropped first, as
@@ -6890,6 +6993,14 @@ class SyncDataSerializer {
             .into(_db.diveCenterPrices)
             .insertOnConflictUpdate(DiveCenterPriceRow.fromJson(data));
         return;
+      case 'buddyGroups':
+        await _db
+            .into(_db.buddyGroups)
+            .insertOnConflictUpdate(BuddyGroupRow.fromJson(data));
+        return;
+      case 'buddyGroupMembers':
+        await _applyBuddyGroupMemberRecord(BuddyGroupMemberRow.fromJson(data));
+        return;
       case 'trips':
         await _db
             .into(_db.trips)
@@ -7174,6 +7285,9 @@ class SyncDataSerializer {
         await _applyDiveCenterTagRecord(
           DiveCenterTag.fromJson(_withTagAlias(data)),
         );
+        return;
+      case 'buddyTags':
+        await _applyBuddyTagRecord(BuddyTagRow.fromJson(_withTagAlias(data)));
         return;
       case 'equipmentShares':
         await _applyEquipmentShareRecord(EquipmentShareRow.fromJson(data));
@@ -8198,6 +8312,20 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'buddyGroups':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.buddyGroups,
+            records.map((r) => BuddyGroupRow.fromJson(r)).toList(),
+          ),
+        );
+        return;
+      case 'buddyGroupMembers':
+        // Row by row: see [_applyBuddyGroupMemberRecord].
+        for (final r in records) {
+          await _applyBuddyGroupMemberRecord(BuddyGroupMemberRow.fromJson(r));
+        }
+        return;
       case 'trips':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
@@ -8785,6 +8913,22 @@ class SyncDataSerializer {
             _db.diveCenterTags,
             diveCenterTagsRows,
             onConflict: DoNothing<$DiveCenterTagsTable, DiveCenterTag>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
+      case 'buddyTags':
+        final buddyTagsRows = await _reconcileScopedTagLinks(
+          buddyTagScopeTable,
+          records.map((r) => BuddyTagRow.fromJson(_withTagAlias(r))).toList(),
+          (row) => (parent: row.buddyId, child: row.tagId, id: row.id),
+        );
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.buddyTags,
+            buddyTagsRows,
+            onConflict: DoNothing<$BuddyTagsTable, BuddyTagRow>(
               target: const [],
             ),
           ),
@@ -9745,6 +9889,12 @@ class SyncDataSerializer {
         return plain(_db.documentTags, _db.documentTags.id);
       case 'diveCenterTags':
         return plain(_db.diveCenterTags, _db.diveCenterTags.id);
+      case 'buddyGroups':
+        return plain(_db.buddyGroups, _db.buddyGroups.id);
+      case 'buddyGroupMembers':
+        return plain(_db.buddyGroupMembers, _db.buddyGroupMembers.id);
+      case 'buddyTags':
+        return plain(_db.buddyTags, _db.buddyTags.id);
       case 'equipmentShares':
         return plain(_db.equipmentShares, _db.equipmentShares.id);
       case 'mediaEquipment':
@@ -10350,6 +10500,12 @@ class SyncDataSerializer {
         return _db.documentTags;
       case 'diveCenterTags':
         return _db.diveCenterTags;
+      case 'buddyGroups':
+        return _db.buddyGroups;
+      case 'buddyGroupMembers':
+        return _db.buddyGroupMembers;
+      case 'buddyTags':
+        return _db.buddyTags;
       case 'equipmentShares':
         return _db.equipmentShares;
       case 'tripEquipment':
@@ -11020,6 +11176,21 @@ class SyncDataSerializer {
       case 'diveCenterTags':
         await (_db.delete(
           _db.diveCenterTags,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'buddyGroups':
+        await (_db.delete(
+          _db.buddyGroups,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'buddyGroupMembers':
+        await (_db.delete(
+          _db.buddyGroupMembers,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'buddyTags':
+        await (_db.delete(
+          _db.buddyTags,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'equipmentShares':
@@ -12032,6 +12203,74 @@ class SyncDataSerializer {
       );
     }
     final rows = await _db.select(_db.diveCenterTags).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// Buddy groups (v447, issue #5814), top-level rows on their own clock.
+  Future<List<Map<String, dynamic>>> _exportBuddyGroups(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.buddyGroups);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The ids of the buddy groups whose clock moved past [hlcSince].
+  Future<Set<String>> _changedBuddyGroupIds(String hlcSince) =>
+      (_db.selectOnly(_db.buddyGroups)
+            ..addColumns([_db.buddyGroups.id])
+            ..where(_db.buddyGroups.hlc.isBiggerThanValue(hlcSince)))
+          .map((r) => r.read(_db.buddyGroups.id)!)
+          .get()
+          .then((ids) => ids.toSet());
+
+  /// A group's members (v447, issue #5814) ride their group, as
+  /// [_exportDiveCenterPrices] do their centre; a member added on its own
+  /// reaches peers through the pending-children path.
+  Future<List<Map<String, dynamic>>> _exportBuddyGroupMembers(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      final ids = await _changedBuddyGroupIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.buddyGroupMembers,
+        )..where((t) => t.groupId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.buddyGroupMembers).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The ids of the buddies whose clock moved past [hlcSince]: ids only, so
+  /// the buddies' photos are not read to find them.
+  Future<Set<String>> _changedBuddyIds(String hlcSince) =>
+      (_db.selectOnly(_db.buddies)
+            ..addColumns([_db.buddies.id])
+            ..where(_db.buddies.hlc.isBiggerThanValue(hlcSince)))
+          .map((r) => r.read(_db.buddies.id)!)
+          .get()
+          .then((ids) => ids.toSet());
+
+  /// A buddy's tag links (v447, issue #5814), gated on the buddy's clock
+  /// like [_exportDiveCenterTags].
+  Future<List<Map<String, dynamic>>> _exportBuddyTags(String? hlcSince) async {
+    if (hlcSince != null) {
+      final ids = await _changedBuddyIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.buddyTags,
+        )..where((t) => t.buddyId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.buddyTags).get();
     return rows.map((r) => r.toJson()).toList();
   }
 

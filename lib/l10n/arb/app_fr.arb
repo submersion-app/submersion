@@ -21028,5 +21028,11 @@
   "diveDetailSection_incidents_description": "Presque-accidents de la plongée, par catégorie et gravité",
   "diveIncidents_empty": "Aucun presque-accident lié à cette plongée.",
   "diveIncidents_contributingFactors": "Ce qui a contribué",
-  "diveIncidents_lessonsLearned": "Ce qui aiderait la prochaine fois"
+  "diveIncidents_lessonsLearned": "Ce qui aiderait la prochaine fois",
+  "buddies_list_groupBy_none": "Aucun",
+  "buddies_list_groupBy_group": "Groupe de binômes",
+  "buddies_list_groupBy_tag": "Étiquette",
+  "settings_conflict_field_buddyListGroupBy": "Binômes : regroupement",
+  "settings_conflict_field_appliesToBuddies": "Proposée pour les binômes",
+  "settings_conflict_field_groupId": "Groupe de binômes"
 }

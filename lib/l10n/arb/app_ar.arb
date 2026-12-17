@@ -21028,5 +21028,11 @@
   "diveDetailSection_incidents_description": "الحوادث الوشيكة في الغطسة حسب الفئة والخطورة",
   "diveIncidents_empty": "لا توجد حوادث وشيكة مرتبطة بهذه الغطسة.",
   "diveIncidents_contributingFactors": "ما الذي ساهم",
-  "diveIncidents_lessonsLearned": "ما الذي سيساعد في المرة القادمة"
+  "diveIncidents_lessonsLearned": "ما الذي سيساعد في المرة القادمة",
+  "buddies_list_groupBy_none": "بلا",
+  "buddies_list_groupBy_group": "مجموعة الرفاق",
+  "buddies_list_groupBy_tag": "وسم",
+  "settings_conflict_field_buddyListGroupBy": "الرفاق: التجميع",
+  "settings_conflict_field_appliesToBuddies": "متاح للرفاق",
+  "settings_conflict_field_groupId": "مجموعة الرفاق"
 }

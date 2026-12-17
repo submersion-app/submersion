@@ -72943,4 +72943,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
+
+  @override
+  String get buddies_list_groupBy_none => 'Geen';
+
+  @override
+  String get buddies_list_groupBy_group => 'Buddygroep';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Tag';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'Buddy\'s: groepering';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Aangeboden bij buddy\'s';
+
+  @override
+  String get settings_conflict_field_groupId => 'Buddygroep';
 }

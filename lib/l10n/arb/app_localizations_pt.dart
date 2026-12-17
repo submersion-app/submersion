@@ -73346,4 +73346,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'O que ajudaria da próxima vez';
+
+  @override
+  String get buddies_list_groupBy_none => 'Nenhum';
+
+  @override
+  String get buddies_list_groupBy_group => 'Grupo de duplas';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Etiqueta';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'Duplas: agrupamento';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Disponível para duplas';
+
+  @override
+  String get settings_conflict_field_groupId => 'Grupo de duplas';
 }

@@ -16,6 +16,7 @@ void main() {
     bool media = false,
     bool documents = false,
     bool centers = false,
+    bool buddies = false,
   }) => Tag(
     id: 't',
     name: 'T',
@@ -27,6 +28,7 @@ void main() {
     appliesToMedia: media,
     appliesToDocuments: documents,
     appliesToCenters: centers,
+    appliesToBuddies: buddies,
   );
 
   bool? flag(Map<String, Expression> columns, String column) =>

@@ -21153,5 +21153,11 @@
   "diveDetailSection_incidents_description": "Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad",
   "diveIncidents_empty": "Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.",
   "diveIncidents_contributingFactors": "Was beigetragen hat",
-  "diveIncidents_lessonsLearned": "Was beim nächsten Mal hilft"
+  "diveIncidents_lessonsLearned": "Was beim nächsten Mal hilft",
+  "buddies_list_groupBy_none": "Keine",
+  "buddies_list_groupBy_group": "Buddy-Gruppe",
+  "buddies_list_groupBy_tag": "Tag",
+  "settings_conflict_field_buddyListGroupBy": "Buddys: Gruppierung",
+  "settings_conflict_field_appliesToBuddies": "Für Buddys angeboten",
+  "settings_conflict_field_groupId": "Buddy-Gruppe"
 }

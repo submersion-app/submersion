@@ -21028,5 +21028,11 @@
   "diveDetailSection_incidents_description": "Bijna-ongevallen van de duik, per categorie en ernst",
   "diveIncidents_empty": "Geen bijna-ongevallen gekoppeld aan deze duik.",
   "diveIncidents_contributingFactors": "Wat bijdroeg",
-  "diveIncidents_lessonsLearned": "Wat de volgende keer helpt"
+  "diveIncidents_lessonsLearned": "Wat de volgende keer helpt",
+  "buddies_list_groupBy_none": "Geen",
+  "buddies_list_groupBy_group": "Buddygroep",
+  "buddies_list_groupBy_tag": "Tag",
+  "settings_conflict_field_buddyListGroupBy": "Buddy's: groepering",
+  "settings_conflict_field_appliesToBuddies": "Aangeboden bij buddy's",
+  "settings_conflict_field_groupId": "Buddygroep"
 }

@@ -70332,4 +70332,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => '次回に役立つこと';
+
+  @override
+  String get buddies_list_groupBy_none => 'なし';
+
+  @override
+  String get buddies_list_groupBy_group => 'バディグループ';
+
+  @override
+  String get buddies_list_groupBy_tag => 'タグ';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'バディ一覧のグループ化';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'バディで使用';
+
+  @override
+  String get settings_conflict_field_groupId => 'バディグループ';
 }

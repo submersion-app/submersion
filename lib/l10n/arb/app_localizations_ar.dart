@@ -74563,4 +74563,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
+
+  @override
+  String get buddies_list_groupBy_none => 'بلا';
+
+  @override
+  String get buddies_list_groupBy_group => 'مجموعة الرفاق';
+
+  @override
+  String get buddies_list_groupBy_tag => 'وسم';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'الرفاق: التجميع';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'متاح للرفاق';
+
+  @override
+  String get settings_conflict_field_groupId => 'مجموعة الرفاق';
 }

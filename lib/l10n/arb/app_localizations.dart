@@ -113926,6 +113926,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
+
+  /// Buddies list grouping option: no grouping
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get buddies_list_groupBy_none;
+
+  /// Buddies list grouping option: by buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy group'**
+  String get buddies_list_groupBy_group;
+
+  /// Buddies list grouping option: by tag
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get buddies_list_groupBy_tag;
+
+  /// Sync conflict field: how the Buddies list is grouped
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies: grouping'**
+  String get settings_conflict_field_buddyListGroupBy;
+
+  /// Sync conflict field: whether a tag is offered on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Offered on buddies'**
+  String get settings_conflict_field_appliesToBuddies;
+
+  /// Sync conflict field: the buddy group a membership belongs to
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy group'**
+  String get settings_conflict_field_groupId;
 }
 
 class _AppLocalizationsDelegate

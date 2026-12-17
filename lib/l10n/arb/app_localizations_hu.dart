@@ -72929,4 +72929,24 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Mi segítene legközelebb';
+
+  @override
+  String get buddies_list_groupBy_none => 'Nincs';
+
+  @override
+  String get buddies_list_groupBy_group => 'Búvártárs-csoport';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Címke';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Búvártársak: csoportosítás';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Búvártársaknál elérhető';
+
+  @override
+  String get settings_conflict_field_groupId => 'Búvártárs-csoport';
 }

@@ -73229,4 +73229,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
+
+  @override
+  String get buddies_list_groupBy_none => 'Keine';
+
+  @override
+  String get buddies_list_groupBy_group => 'Buddy-Gruppe';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Tag';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'Buddys: Gruppierung';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'Für Buddys angeboten';
+
+  @override
+  String get settings_conflict_field_groupId => 'Buddy-Gruppe';
 }

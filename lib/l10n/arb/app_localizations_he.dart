@@ -71873,4 +71873,22 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
+
+  @override
+  String get buddies_list_groupBy_none => 'ללא';
+
+  @override
+  String get buddies_list_groupBy_group => 'קבוצת שותפים';
+
+  @override
+  String get buddies_list_groupBy_tag => 'תגית';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'שותפים: קיבוץ';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'מוצעת לשותפים';
+
+  @override
+  String get settings_conflict_field_groupId => 'קבוצת שותפים';
 }
