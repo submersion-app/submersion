@@ -6529,19 +6529,19 @@ class SyncService {
       // taken from this copy only when its clock is newer than the copy an
       // earlier unit inserted, as the live merge decides. The tables were
       // cleared, so a row no earlier unit inserted takes this copy as is.
-      final orderGroups = hasUnsetValueFactGroups(table);
+      // The rows earlier units inserted, read in one batch, not one query
+      // per record.
+      final applied = hasUnsetValueFactGroups(table)
+          ? await _serializer.fetchRecords(table, [
+              for (final r in records) ?recordIdForEntity(table, r),
+            ])
+          : null;
       final valid = <Map<String, dynamic>>[];
       for (final r in records) {
         final id = recordIdForEntity(table, r);
         if (id == null) continue;
         valid.add(
-          orderGroups
-              ? withoutOlderFactChoices(
-                  table,
-                  r,
-                  await _serializer.fetchRecord(table, id),
-                )
-              : r,
+          applied == null ? r : withoutOlderFactChoices(table, r, applied[id]),
         );
       }
       if (valid.isEmpty) return;
