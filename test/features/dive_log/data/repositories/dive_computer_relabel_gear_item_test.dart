@@ -126,6 +126,28 @@ void main() {
     expect(await item(itemId), (name: 'Backup computer', model: 'Perdix AI'));
   });
 
+  // A relabel that reached the computer but not its item would never be
+  // carried later: every later save reads the new model as the stored one.
+  test('a failed item write leaves the computer unrelabeled too', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await db.customStatement(
+      'CREATE TRIGGER fail_item_update BEFORE UPDATE ON equipment '
+      "BEGIN SELECT RAISE(ABORT, 'item write failed'); END",
+    );
+
+    await expectLater(
+      repo.updateComputer(saved.copyWith(model: 'Perdix AI')),
+      throwsA(anything),
+    );
+
+    final row = await db
+        .customSelect("SELECT model FROM dive_computers WHERE id = 'c1'")
+        .getSingle();
+    expect(row.read<String?>('model'), 'Perdix');
+    expect(await item(itemId), (name: 'Shearwater Perdix', model: 'Perdix'));
+  });
+
   test('a save that keeps the model leaves the item untouched', () async {
     final saved = await savedPerdix();
     final itemId = saved.equipmentId!;
