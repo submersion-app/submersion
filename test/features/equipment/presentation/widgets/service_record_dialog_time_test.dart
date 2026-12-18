@@ -176,4 +176,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved!.serviceDate, DateTime(2026, 6, 10));
   });
+
+  testWidgets('changing the date of a record with a stated time keeps the '
+      'time', (tester) async {
+    ServiceRecord? saved;
+    await pumpDialog(
+      tester,
+      kind: repack(),
+      existingRecord: existing(DateTime(2026, 6, 10, 12, 30)),
+      onSave: (r) async => saved = r,
+    );
+    await tester.tap(find.byIcon(Icons.calendar_today));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('9'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(saved!.serviceDate, DateTime(2026, 6, 9, 12, 30));
+  });
 }

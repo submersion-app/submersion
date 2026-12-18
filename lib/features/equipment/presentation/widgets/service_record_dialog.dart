@@ -113,6 +113,8 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       _serviceCategory = record.serviceCategory;
       _serviceDate = record.serviceDate;
       _serviceTime = statedServiceTime(record.serviceDate);
+      // A record's own time was stated, not prefilled: a date change keeps it.
+      _timeTouched = true;
       _providerController.text = record.provider ?? '';
       // Seeded in the diver's locale to match how the field is read back;
       // see formatDecimalForInput for why the two halves must agree.
