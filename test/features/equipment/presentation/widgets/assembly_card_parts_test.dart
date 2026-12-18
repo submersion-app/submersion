@@ -167,6 +167,17 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('shows the detail that tells identical parts apart', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        AssemblyPartRow(item: cell, depth: 1, detail: 'S/N 1234', onTap: () {}),
+      );
+      expect(find.text('Cell 1'), findsOneWidget);
+      expect(find.text('S/N 1234'), findsOneWidget);
+    });
+
     testWidgets('is a full touch target', (tester) async {
       await pump(tester, AssemblyPartRow(item: cell, depth: 1, onTap: () {}));
       expect(

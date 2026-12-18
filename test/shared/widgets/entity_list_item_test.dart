@@ -212,6 +212,20 @@ void main() {
       );
     });
 
+    testWidgets('the row ink is square, since the card clips its corners', (
+      tester,
+    ) async {
+      // The row ends mid-card: rounded ink would curve in above the footer.
+      await pump(
+        tester,
+        const EntityListItem(
+          footer: SizedBox(key: footerKey, height: 40),
+          child: Text('row'),
+        ),
+      );
+      expect(tester.widget<InkWell>(find.byType(InkWell)).customBorder, isNull);
+    });
+
     testWidgets('a row with no footer keeps its card as it was', (
       tester,
     ) async {

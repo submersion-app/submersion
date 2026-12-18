@@ -38,6 +38,7 @@ class AssemblyPartRow extends ConsumerWidget {
     this.onCheckChanged,
     this.isExpanded,
     this.onToggle,
+    this.detail,
     this.showHoseLength = false,
   });
 
@@ -57,6 +58,11 @@ class AssemblyPartRow extends ConsumerWidget {
   /// Whether the part's own parts show; null for a part with none.
   final bool? isExpanded;
   final VoidCallback? onToggle;
+
+  /// What the list's row label adds after the name (issue #1549): brand and
+  /// model, and the tie-break that tells identical parts apart. Null shows
+  /// the name alone.
+  final String? detail;
 
   /// Whether the list is sorted by hose length (issue #2149).
   final bool showHoseLength;
@@ -107,6 +113,7 @@ class AssemblyPartRow extends ConsumerWidget {
             lead: Row(
               children: [
                 Flexible(
+                  flex: 3,
                   child: Text(
                     item.name,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -116,6 +123,20 @@ class AssemblyPartRow extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (detail case final detail?) ...[
+                  const SizedBox(width: Spacing.s6),
+                  Flexible(
+                    flex: 2,
+                    child: Text(
+                      detail,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
                 if (hasOwner) ...[
                   const SizedBox(width: Spacing.s6),
                   EquipmentOwnerIcon(ownerId: item.diverId, size: 14),

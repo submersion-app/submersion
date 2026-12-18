@@ -26,6 +26,7 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
     required Set<String> collapsed,
     required bool showHoseLength,
     required bool Function(String id) isSelected,
+    required Map<String, EquipmentRowLabel> labels,
     required _EquipmentTileBuilder tile,
   }) {
     final foldKey = head.foldKey!;
@@ -34,13 +35,21 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // The arrow keys fold an assembly from its row; the strip is for
-        // the pointer, so it is no Tab stop of its own.
-        ExcludeFocus(
-          child: AssemblyFoldStrip(
-            partNames: [for (final part in head.parts) part.name],
-            isExpanded: head.isExpanded,
-            onToggle: () => _toggleFold(foldKey, collapsed),
-            compact: compact,
+        // the pointer, so it is no Tab stop of its own. A press on it hands
+        // the list focus on the assembly, as the press on its row does, so
+        // the arrows carry on from there.
+        Builder(
+          builder: (context) => Listener(
+            onPointerDown: (_) =>
+                KeyboardListNavigator.focusRow(context, head.navKey),
+            child: ExcludeFocus(
+              child: AssemblyFoldStrip(
+                partNames: [for (final part in head.parts) part.name],
+                isExpanded: head.isExpanded,
+                onToggle: () => _toggleFold(foldKey, collapsed),
+                compact: compact,
+              ),
+            ),
           ),
         ),
         for (final part in parts)
@@ -49,6 +58,7 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
             collapsed: collapsed,
             showHoseLength: showHoseLength,
             isSelected: isSelected,
+            detail: labels[part.item.id]?.subtitle,
           ),
       ],
     );
@@ -65,6 +75,7 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
     required Set<String> collapsed,
     required bool showHoseLength,
     required bool Function(String id) isSelected,
+    String? detail,
   }) {
     final item = row.item;
     final foldKey = row.foldKey;
@@ -85,6 +96,7 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
         onToggle: foldKey == null
             ? null
             : () => _toggleFold(foldKey, collapsed),
+        detail: detail,
         showHoseLength: showHoseLength,
       ),
     );

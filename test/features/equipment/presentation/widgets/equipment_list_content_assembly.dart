@@ -407,6 +407,49 @@ void _assemblyViewTests() {
         expect(selected.value, 'c2');
       });
 
+      testWidgets('clicking the strip puts the arrow keys on the assembly', (
+        tester,
+      ) async {
+        await pumpList(tester);
+        await tester.tap(find.byTooltip('Show parts'));
+        await tester.pumpAndSettle();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(containerOf(tester).read(highlightedEquipmentIdProvider), 'c1');
+      });
+
+      testWidgets('identical parts keep their tie-break detail', (
+        tester,
+      ) async {
+        final reg = item('reg', 'Sidemount reg', EquipmentType.regulator);
+        const left = EquipmentItem(
+          id: 'l',
+          name: 'Second stage',
+          type: EquipmentType.secondStage,
+          serialNumber: 'A1',
+        );
+        const right = EquipmentItem(
+          id: 'r',
+          name: 'Second stage',
+          type: EquipmentType.secondStage,
+          serialNumber: 'B2',
+        );
+        await pumpList(
+          tester,
+          items: [reg, left, right],
+          edges: [edge('reg', 'l'), edge('reg', 'r')],
+          saved: '["asm:reg"]',
+        );
+        expect(rowNames(tester), [
+          'Sidemount reg',
+          'Second stage',
+          'Second stage',
+        ]);
+        expect(find.text('S/N A1'), findsOneWidget);
+        expect(find.text('S/N B2'), findsOneWidget);
+      });
+
       testWidgets('a sub-assembly folds inside its rig\'s card', (
         tester,
       ) async {

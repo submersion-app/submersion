@@ -191,10 +191,14 @@ class EntityListItem extends StatelessWidget {
     // own ink takes the label inside the card, merged with its content.
     final footer = this.footer;
     final rowFill = footer == null ? null : color;
+    // A row above a footer ends mid-card, so its ink is square: the card's
+    // clip rounds the outer corners, and rounded ink would curve in above
+    // the footer.
+    final inkBorder = footer == null ? shape : null;
     final row = _wrapped(
       ownsInk
-          ? _withSemantics(_ink(customBorder: shape, fill: rowFill))
-          : _ink(customBorder: shape, fill: rowFill),
+          ? _withSemantics(_ink(customBorder: inkBorder, fill: rowFill))
+          : _ink(customBorder: inkBorder, fill: rowFill),
     );
     final card = Container(
       margin:

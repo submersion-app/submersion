@@ -1560,6 +1560,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                   collapsed: collapsed,
                   showHoseLength: showHoseLength,
                   isSelected: isSelected,
+                  labels: labels,
                   tile: tile,
                 );
               case EquipmentSingleEntry(:final row):
