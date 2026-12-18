@@ -607,6 +607,24 @@ void main() {
       expect(statuses.single.hoursSinceAnchor, closeTo(3.0, 1e-9));
     });
 
+    test('a baseline is a date: a time it carries never splits its day', () {
+      // A baseline copied from an imported lastServiceDate can be UTC
+      // midnight, a whole minute that is not local midnight.
+      final statuses = run(
+        schedules: [
+          sched(
+            'regulator-service',
+            hours: 3.0,
+            anchor: DateTime(2026, 6, 10, 10),
+            setAt: DateTime(2026, 6, 10, 20),
+          ),
+        ],
+        kinds: [regService()],
+        usage: day,
+      );
+      expect(statuses.single.hoursSinceAnchor, closeTo(3.0, 1e-9));
+    });
+
     test('an item added during the day counts every dive on that day', () {
       final statuses = engine.evaluate(
         schedules: [sched('regulator-service', hours: 3.0)],

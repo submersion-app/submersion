@@ -5165,6 +5165,35 @@ void main() {
       expect(record.equipmentId, equipment.id);
     });
 
+    test(
+      'a UTC-midnight service date imports as a date only (#5851)',
+      () async {
+        // DivingLog builds its dates as DateTime.utc(y, m, d); read as a
+        // local time it would look like a time of day the diver stated.
+        await importer.import(
+          data: dataWith([
+            {
+              'equipmentRef': 'gear-1',
+              'serviceDate': DateTime.utc(2025, 5, 12),
+            },
+          ]),
+          selections: const UddfImportSelections(equipment: {0}),
+          repositories: repos,
+          diverId: diverId,
+        );
+
+        final record =
+            verify(
+                  mockServiceRecordRepo.createRecord(
+                    captureAny,
+                    followFirmware: anyNamed('followFirmware'),
+                  ),
+                ).captured.single
+                as ServiceRecord;
+        expect(record.serviceDate, DateTime(2025, 5, 12));
+      },
+    );
+
     test('skips a record whose equipment was not imported', () async {
       await importer.import(
         data: dataWith([

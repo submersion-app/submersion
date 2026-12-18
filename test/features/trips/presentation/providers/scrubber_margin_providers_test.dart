@@ -366,6 +366,29 @@ void main() {
     expect(m.consumedMinutes, 70);
   });
 
+  test('a repack baseline counts every loop dive on its day, whatever '
+      'time it carries', () async {
+    final ccr = await rebreather();
+    await db.delete(db.serviceSchedules).go();
+    await ServiceScheduleRepository().createSchedule(
+      ServiceSchedule(
+        id: '',
+        equipmentId: ccr.id,
+        serviceKindId: 'scrubber-repack',
+        anchorDate: DateTime(2026, 1, 31, 10),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await ccrDive('morning', DateTime(2026, 1, 31, 8), ccr.id, scrubber: 40);
+    await ccrDive('afternoon', DateTime(2026, 1, 31, 14), ccr.id, scrubber: 30);
+    final t = await trip('Feb', DateTime(2026, 2, 1), DateTime(2026, 2, 5));
+    final m = (await container.read(
+      tripScrubberMarginsProvider(t.id).future,
+    )).single;
+    expect(m.consumedMinutes, 70);
+  });
+
   test('a removed repack clock takes its margin off an open trip', () async {
     // Issue #2606: the margin is the repack clock projected onto the
     // trip. A diver who removes the clock (to track two scrubbers on

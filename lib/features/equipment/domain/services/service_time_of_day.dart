@@ -41,6 +41,25 @@ DateTime serviceDateWithTime(DateTime date, {int? hour, int? minute}) {
   return DateTime(local.year, local.month, local.day, hour, minute);
 }
 
+/// A service date read from an import (issue #5851). Imports carry no
+/// stated time of day: DivingLog builds its dates as UTC midnight, and
+/// MacDive and other apps' UDDF give UTC instants, so a UTC-flagged value
+/// is a date only. UTC midnight keeps its UTC calendar day, any other
+/// instant its local one. A local value, as a Submersion backup writes it,
+/// is kept with its time.
+DateTime importedServiceDate(DateTime raw) {
+  if (!raw.isUtc) return raw;
+  final utcMidnight =
+      raw.hour == 0 &&
+      raw.minute == 0 &&
+      raw.second == 0 &&
+      raw.millisecond == 0 &&
+      raw.microsecond == 0;
+  return utcMidnight
+      ? DateTime(raw.year, raw.month, raw.day)
+      : serviceDateWithTime(raw);
+}
+
 /// Where a clock anchored at [anchor] starts counting dives, in the frame
 /// dive times are stored in (wall clock flagged UTC), so the boundary does
 /// not move with the device's time zone.

@@ -148,4 +148,25 @@ void main() {
       expect(clockCountsUsage(kind(days: 365, dives: 0)), isFalse);
     });
   });
+
+  group('importedServiceDate', () {
+    test('UTC midnight is a date only, on its UTC calendar day', () {
+      // DivingLog builds dates as DateTime.utc(y, m, d).
+      final d = importedServiceDate(DateTime.utc(2026, 6, 10));
+      expect(d, DateTime(2026, 6, 10));
+      expect(hasStatedServiceTime(d), isFalse);
+    });
+
+    test('another UTC instant is a date only, on its local day', () {
+      final instant = DateTime(2026, 6, 10, 9, 30).toUtc();
+      expect(importedServiceDate(instant), DateTime(2026, 6, 10));
+    });
+
+    test('a local time, as a Submersion backup writes it, is kept', () {
+      expect(
+        importedServiceDate(DateTime(2026, 6, 10, 12, 30)),
+        DateTime(2026, 6, 10, 12, 30),
+      );
+    });
+  });
 }

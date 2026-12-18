@@ -44,6 +44,7 @@ import 'package:submersion/features/equipment/data/services/dive_computer_gear_l
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/pre_dive/data/services/checklist_dive_linker.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/location_service.dart';
@@ -1167,7 +1168,7 @@ class UddfEntityImporter {
             _parseEnum(recordData['serviceCategory'], ServiceCategory.values) ??
             ServiceCategory.other,
         serviceKindId: kinds.resolve(recordData['serviceKindRef'] as String?),
-        serviceDate: serviceDate,
+        serviceDate: importedServiceDate(serviceDate),
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
         currency: recordData['currency'] as String? ?? 'USD',

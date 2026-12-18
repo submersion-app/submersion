@@ -127,12 +127,13 @@ final tripScrubberMarginsProvider =
         // diver's correction of history wins, as it does on the clock).
         // Deliberate; do not filter by anchorSetAt or created_at here.
         final clockBaseline = clock.anchorDate;
+        final baselineAsOfStart =
+            clockBaseline != null && _onOrBeforeDay(clockBaseline, start)
+            ? clockBaseline
+            : null;
         final baseline = clockAnchorFromServices(
           serviceKindId: scrubberRepackKindId,
-          baseline:
-              clockBaseline != null && _onOrBeforeDay(clockBaseline, start)
-              ? clockBaseline
-              : null,
+          baseline: baselineAsOfStart,
           baselineSetAt: clock.anchorSetAt,
           records: repacks,
         );
@@ -152,11 +153,18 @@ final tripScrubberMarginsProvider =
             baseline ??
             asOfStart(item.purchaseDate) ??
             asOfStart(item.createdAt);
-        // A repack that states its time of day counts from that time;
-        // any other start counts its whole day (issue #5851).
-        final repackFrom = countFrom == null
-            ? null
-            : usageCountsFrom(countFrom, dateOnly: baseline == null);
+        // A repack that states its time of day counts from that time; any
+        // other start counts its whole day (issue #5851), as on the clock.
+        final repackFrom =
+            clockUsageStartFromServices(
+              serviceKindId: scrubberRepackKindId,
+              baseline: baselineAsOfStart,
+              baselineSetAt: clock.anchorSetAt,
+              records: repacks,
+            ) ??
+            (countFrom == null
+                ? null
+                : usageCountsFrom(countFrom, dateOnly: true));
         final loopDives = [
           for (final s in inputs?.samples ?? const [])
             if ((s.diveMode == DiveMode.ccr || s.diveMode == DiveMode.scr) &&

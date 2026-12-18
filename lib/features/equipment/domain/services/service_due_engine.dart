@@ -67,6 +67,34 @@ DateTime? clockAnchorFromServices({
   return newest;
 }
 
+/// Where a [serviceKindId] clock starts counting usage, in dive wall-clock
+/// time, as far as its baseline and service records say (issue #5851); null
+/// when neither applies. A baseline is a date, so it counts its whole day,
+/// whatever time it carries (a lastServiceDate copied from an import can be
+/// UTC midnight); only a service record can state a time of day.
+DateTime? clockUsageStartFromServices({
+  required String serviceKindId,
+  required DateTime? baseline,
+  required DateTime? baselineSetAt,
+  required Iterable<ServiceRecord> records,
+}) {
+  if (baselineInEffect(
+    serviceKindId: serviceKindId,
+    baseline: baseline,
+    baselineSetAt: baselineSetAt,
+    records: records,
+  )) {
+    return usageCountsFrom(baseline!, dateOnly: true);
+  }
+  final newest = clockAnchorFromServices(
+    serviceKindId: serviceKindId,
+    baseline: null,
+    baselineSetAt: baselineSetAt,
+    records: records,
+  );
+  return newest == null ? null : usageCountsFrom(newest);
+}
+
 /// Evaluates an equipment item's service clocks. Pure: no database, no
 /// DateTime.now() -- callers supply `now` so results are testable and
 /// consistent across a single UI frame.
@@ -160,8 +188,8 @@ class ServiceDueEngine {
 
   /// Where the clock starts: [clockAnchorFromServices], else the purchase
   /// date, else when the item was added. [countFrom] is where its usage
-  /// starts, per [usageCountsFrom]: only a service record can state a time
-  /// of day, so the item's own dates count from the start of their day.
+  /// starts, per [clockUsageStartFromServices]: only a service record can
+  /// state a time of day, so the item's own dates count their whole day.
   ({DateTime anchor, DateTime countFrom}) _anchorFor({
     required ServiceSchedule schedule,
     required List<ServiceRecord> records,
@@ -175,7 +203,15 @@ class ServiceDueEngine {
       records: records,
     );
     if (fromServices != null) {
-      return (anchor: fromServices, countFrom: usageCountsFrom(fromServices));
+      return (
+        anchor: fromServices,
+        countFrom: clockUsageStartFromServices(
+          serviceKindId: schedule.serviceKindId,
+          baseline: schedule.anchorDate,
+          baselineSetAt: schedule.anchorSetAt,
+          records: records,
+        )!,
+      );
     }
     final anchor = purchaseDate ?? equipmentCreatedAt;
     return (anchor: anchor, countFrom: usageCountsFrom(anchor, dateOnly: true));
