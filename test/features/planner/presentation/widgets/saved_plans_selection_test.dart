@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
+import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_store.dart';
+import 'package:submersion/features/planning/presentation/pages/planned_dives_page.dart';
+import 'package:submersion/features/planning/presentation/widgets/planning_summary_widget.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
+import '../../../../helpers/test_database.dart';
+import '../../series/series_fixtures.dart';
+
+class _TestSettingsNotifier extends StateNotifier<AppSettings>
+    implements SettingsNotifier {
+  _TestSettingsNotifier() : super(const AppSettings());
+
+  @override
+  Future<void> setMapStyle(MapStyle style) async =>
+      state = state.copyWith(mapStyle: style);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Saved plans can be selected and deleted like the app's other lists
+/// (issue #5874): Select items on any width, Ctrl/Shift-click on desktop,
+/// delete through the selection bar after a confirmation.
+void main() {
+  late DivePlanRepository plans;
+  late DivePlanSeriesRepository series;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    plans = DivePlanRepository();
+    series = DivePlanSeriesRepository(plans: plans);
+  });
+
+  tearDown(() {
+    DatabaseService.instance.resetForTesting();
+  });
+
+  /// Three single plans, newest first: Alpha, Bravo, Charlie.
+  Future<void> seedPlans(WidgetTester tester) => tester.runAsync(() async {
+    for (final (i, name) in ['Charlie', 'Bravo', 'Alpha'].indexed) {
+      final state = seriesDiveState(id: name.toLowerCase());
+      await plans.savePlan(
+        divePlanFromState(
+          state.copyWith(
+            name: name,
+            createdAt: DateTime(2026, 7, 1 + i),
+            updatedAt: DateTime(2026, 7, 1 + i),
+          ),
+        ),
+      );
+    }
+  });
+
+  /// A saved series of two dives, 'Reef day'.
+  Future<void> seedSeries(WidgetTester tester) => tester.runAsync(() async {
+    await series.saveSeries(
+      StoredSeries(
+        id: 's1',
+        name: 'Reef day',
+        dives: [
+          StoredSeriesDive(plan: divePlanFromState(seriesDiveState(id: 'a'))),
+          StoredSeriesDive(
+            plan: divePlanFromState(
+              seriesDiveState(
+                id: 'b',
+                surfaceInterval: const Duration(hours: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  });
+
+  List<dynamic> overrides() => [
+    settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+    currentDiverIdProvider.overrideWith((ref) => MockCurrentDiverIdNotifier()),
+  ];
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pumpPage(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides(),
+        child: const PlannedDivesPage(),
+      ),
+    );
+    await settle(tester);
+  }
+
+  Future<void> pumpPane(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1000, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides(),
+        child: const PlanningSummaryWidget(),
+      ),
+    );
+    await settle(tester);
+  }
+
+  Future<List<String>> savedNames(WidgetTester tester) async =>
+      (await tester.runAsync(
+        () async => [for (final p in await plans.getAllPlanSummaries()) p.name],
+      ))!;
+
+  /// Opens the selection bar's overflow menu and picks Delete.
+  Future<void> deleteFromBar(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('selection_overflow')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('selection_delete')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> confirm(WidgetTester tester) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Delete'),
+      ),
+    );
+    await settle(tester);
+  }
+
+  group('phone page', () {
+    testWidgets('Select items, check two plans, delete them', (tester) async {
+      await seedPlans(tester);
+      await pumpPage(tester);
+
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alpha'));
+      await tester.tap(find.text('Charlie'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 selected'), findsOneWidget);
+
+      await deleteFromBar(tester);
+      expect(find.text('Delete 2 items?'), findsOneWidget);
+      await confirm(tester);
+
+      expect(await savedNames(tester), ['Bravo']);
+      expect(find.text('2 deleted'), findsOneWidget);
+      expect(find.text('Alpha'), findsNothing);
+      expect(find.text('Bravo'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the confirmation keeps the plans and the '
+        'selection', (tester) async {
+      await seedPlans(tester);
+      await pumpPage(tester);
+
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bravo'));
+      await tester.pumpAndSettle();
+      await deleteFromBar(tester);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+
+      expect(await savedNames(tester), hasLength(3));
+      expect(find.text('1 selected'), findsOneWidget);
+    });
+
+    testWidgets('a selected series is deleted as a whole', (tester) async {
+      await seedSeries(tester);
+      await pumpPage(tester);
+
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reef day'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsOneWidget);
+
+      await deleteFromBar(tester);
+      await confirm(tester);
+
+      expect(await savedNames(tester), isEmpty);
+      final stored = await tester.runAsync(() => series.getSeries('s1'));
+      expect(stored, isNull);
+    });
+
+    testWidgets('no Select items without saved plans', (tester) async {
+      await pumpPage(tester);
+
+      expect(find.byTooltip('Select items'), findsNothing);
+    });
+  });
+
+  group('desktop pane', () {
+    testWidgets('Ctrl-click checks a plan, Shift-click extends the range', (
+      tester,
+    ) async {
+      await seedPlans(tester);
+      await pumpPane(tester);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.tap(find.text('Alpha'));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsOneWidget);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.tap(find.text('Charlie'));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('3 selected'), findsOneWidget);
+
+      await deleteFromBar(tester);
+      await confirm(tester);
+
+      expect(await savedNames(tester), isEmpty);
+    });
+
+    testWidgets('Escape leaves selection without deleting', (tester) async {
+      await seedPlans(tester);
+      await pumpPane(tester);
+
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 selected'), findsNothing);
+      expect(await savedNames(tester), hasLength(3));
+    });
+  });
+
+  testWidgets('deleting the plan the planner holds clears the planner', (
+    tester,
+  ) async {
+    await seedPlans(tester);
+    await pumpPage(tester);
+    final c = ProviderScope.containerOf(tester.element(find.text('Alpha')));
+    c.read(planSeriesNotifierProvider);
+    await tester.runAsync(() => openSavedPlan(c, 'alpha'));
+    await tester.pump();
+    expect(c.read(divePlanNotifierProvider).id, 'alpha');
+
+    await tester.tap(find.byTooltip('Select items'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await deleteFromBar(tester);
+    await confirm(tester);
+
+    expect(c.read(divePlanNotifierProvider).id, isNot('alpha'));
+    expect(c.read(divePlanNotifierProvider).segments, isEmpty);
+  });
+}
