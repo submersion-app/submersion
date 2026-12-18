@@ -29,6 +29,14 @@ void main() {
     });
   }
 
+  test('an id the catalogue lacks is an error, not a blank card', () async {
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(
+      () => signalText(en, const SignalEntry('nope', SignalGroup.basics)),
+      throwsArgumentError,
+    );
+  });
+
   test('other languages are translated, not English fallbacks', () async {
     final en = await AppLocalizations.delegate.load(const Locale('en'));
     for (final locale in AppLocalizations.supportedLocales) {
