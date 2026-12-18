@@ -207,10 +207,14 @@ class ConnectedAccountsRepository {
     return row == null ? null : _toDomain(row);
   }
 
+  /// Rewrites the row's label and the account it names, and marks the row
+  /// pending. With [stamp] false they are written without a new clock or a
+  /// pending mark, as for [setProviderAccountId].
   Future<void> updateLabels(
     String id, {
     String? label,
     String? accountIdentifier,
+    bool stamp = true,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await (_db.update(
@@ -221,10 +225,10 @@ class ConnectedAccountsRepository {
         accountIdentifier: accountIdentifier == null
             ? const Value.absent()
             : Value(accountIdentifier),
-        updatedAt: Value(now),
+        updatedAt: stamp ? Value(now) : const Value.absent(),
       ),
     );
-    await _markPending(id, now);
+    if (stamp) await _markPending(id, now);
   }
 
   /// Gives the account the short name the diver chose (issue #3522), or
@@ -257,10 +261,16 @@ class ConnectedAccountsRepository {
   /// the check is part of the write itself: an id a sign-in or a sync
   /// records while the caller was asking the provider is never replaced by
   /// the caller's older answer. True when the id was written.
+  ///
+  /// With [stamp] false the id is written without a new clock or a pending
+  /// mark: a device with no sync backend records it this way at launch, so
+  /// the row cannot later out-rank a peer's newer copy of it in the first
+  /// pull once sync is turned on. It spreads with the row's next edit.
   Future<bool> setProviderAccountId(
     String id,
     String accountId, {
     bool onlyIfUnset = false,
+    bool stamp = true,
   }) async {
     final value = accountId.trim();
     if (value.isEmpty) return false;
@@ -276,11 +286,11 @@ class ConnectedAccountsRepository {
     final written = await update.write(
       ConnectedAccountsCompanion(
         providerAccountId: Value(value),
-        updatedAt: Value(now),
+        updatedAt: stamp ? Value(now) : const Value.absent(),
       ),
     );
     if (written == 0) return false;
-    await _markPending(id, now);
+    if (stamp) await _markPending(id, now);
     return true;
   }
 

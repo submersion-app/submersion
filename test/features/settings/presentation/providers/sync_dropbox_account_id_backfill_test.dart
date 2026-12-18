@@ -15,7 +15,7 @@ import '../../../../helpers/test_database.dart';
 /// The Dropbox account id backfill runs after a sync has pulled the peers'
 /// edits, never at launch: a write to the roster before the pull stamps a
 /// fresh clock on a stale row, which would undo a rename made elsewhere.
-/// Once per app run, so a sync every few minutes asks nothing more.
+/// It runs after every completed sync and spaces out its own retries.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -56,7 +56,10 @@ void main() {
     expect(backfill.runs, 0);
   });
 
-  test('the first completed sync runs it, and later ones do not', () async {
+  // Every completed sync: a lookup that failed, or a row an older peer
+  // synced in without an id, is picked up again (the pass spaces out its own
+  // retries, and a roster with nothing to record costs one read).
+  test('every completed sync runs it', () async {
     final container = await makeContainer();
     final sync = container.read(syncStateProvider.notifier);
     await sync.refreshState();
@@ -64,7 +67,7 @@ void main() {
     await sync.performSync();
     await sync.performSync();
 
-    expect(backfill.runs, 1);
+    expect(backfill.runs, 2);
   });
 }
 
@@ -72,5 +75,5 @@ class _CountingBackfill extends DropboxAccountIdBackfill {
   int runs = 0;
 
   @override
-  Future<void> run() async => runs++;
+  Future<void> run({bool stamp = true}) async => runs++;
 }

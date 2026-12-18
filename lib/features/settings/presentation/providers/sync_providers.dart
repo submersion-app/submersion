@@ -915,10 +915,6 @@ class SyncNotifier extends StateNotifier<SyncState> {
   int _pendingCountGeneration = 0;
   bool _syncInFlight = false;
 
-  /// Whether this run has recorded the Dropbox account ids yet; see
-  /// [dropboxAccountIdBackfillProvider].
-  bool _dropboxAccountIdsRecorded = false;
-
   /// Sets [_syncInFlight] and mirrors it into [SyncState.inFlight], so the
   /// UI can gate on the whole flight, not just the syncing status. A
   /// disposed notifier's state is gone with it, so only the flag is set then.
@@ -1895,16 +1891,16 @@ class SyncNotifier extends StateNotifier<SyncState> {
         }
         await _ref.read(postRestoreSyncStoreProvider).clear();
         await _surfaceOldBackendCleanupOffer();
-        // Dropbox rows signed in before v455 get their account id here, once
-        // per run, after the pull: a roster write before it would stamp a
-        // fresh clock on a stale row and undo a peer's edit to it. Swallows
-        // its own errors, and each lookup has a deadline, so a Dropbox that
-        // never answers cannot hold the sync lock.
-        if (!_dropboxAccountIdsRecorded) {
-          _dropboxAccountIdsRecorded = true;
-          await _ref.read(dropboxAccountIdBackfillProvider).run();
-          if (!mounted) return false;
-        }
+        // Dropbox rows with no account id on record get it here, after the
+        // pull: a roster write before it would stamp a fresh clock on a stale
+        // row and undo a peer's edit to it. Every completed sync, so a lookup
+        // that failed, or a row an older peer synced in without an id, is
+        // picked up again; the pass spaces out its own retries, and a roster
+        // with nothing to record costs one read. Swallows its own errors, and
+        // each lookup has a deadline, so a Dropbox that never answers cannot
+        // hold the sync lock.
+        await _ref.read(dropboxAccountIdBackfillProvider).run();
+        if (!mounted) return false;
         // Sensor summaries and derived metrics are device-local: dives this
         // sync pulled in have none until the stale sweep builds them, and a
         // first sync can land after the launch sweep ran. The sweep is also

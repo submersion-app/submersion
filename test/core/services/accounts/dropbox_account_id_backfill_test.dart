@@ -25,6 +25,8 @@ void main() {
   late InMemoryKeychain keychain;
   late ConnectedAccountsRepository accounts;
   late int accountCalls;
+  late int requests;
+  late DateTime clock;
   late bool refuse;
   late Future<void> Function()? duringLookup;
 
@@ -33,6 +35,8 @@ void main() {
     keychain = InMemoryKeychain();
     accounts = ConnectedAccountsRepository();
     accountCalls = 0;
+    requests = 0;
+    clock = DateTime(2026, 12, 18, 9);
     refuse = false;
     duringLookup = null;
   });
@@ -49,10 +53,12 @@ void main() {
       DropboxAccountIdBackfill(
         accounts: accounts,
         lookupTimeout: lookupTimeout,
+        now: () => clock,
         adapter: DropboxAccountAdapter(
           authStoreFactory: (key) =>
               DropboxAuthStore(storage: keychain, storageKey: key),
           httpClient: MockClient((request) async {
+            requests++;
             if (refuse) return json({'error': 'invalid_grant'}, 400);
             if (request.url.path == '/oauth2/token') {
               return json({'access_token': 'at', 'expires_in': 14400});
@@ -191,6 +197,52 @@ void main() {
     expect((await accounts.getById(id))!.providerAccountId, isNull);
   });
 
+  // The after-sync pass runs on every completed sync, so a row it could not
+  // read is tried again, but not on every sync: an hour apart.
+  test('a row that failed is asked again only after the retry wait', () async {
+    final id = await signedInRow();
+    final pass = backfill();
+    refuse = true;
+    await pass.run();
+    final asked = requests;
+    expect(asked, greaterThan(0));
+
+    refuse = false;
+    clock = clock.add(const Duration(minutes: 30));
+    await pass.run();
+    expect(requests, asked);
+    expect((await accounts.getById(id))!.providerAccountId, isNull);
+
+    clock = clock.add(DropboxAccountIdBackfill.retryAfter);
+    await pass.run();
+    expect((await accounts.getById(id))!.providerAccountId, 'dbid:personal');
+  });
+
+  // An older peer can sync in a Dropbox row with no id after the first pass.
+  test('a later pass records a row that arrived since the last', () async {
+    final pass = backfill();
+    await pass.run();
+
+    final id = await signedInRow();
+    await pass.run();
+
+    expect((await accounts.getById(id))!.providerAccountId, 'dbid:personal');
+  });
+
+  test('the after-sync pass stamps the row so the id reaches peers', () async {
+    final id = await signedInRow();
+    await SyncRepository().clearPendingRecords();
+
+    await backfill().run();
+
+    expect(
+      (await SyncRepository().getPendingRecords()).any(
+        (r) => r.entityType == 'connectedAccounts' && r.recordId == id,
+      ),
+      isTrue,
+    );
+  });
+
   test('a roster that cannot be read ends quietly', () async {
     await expectLater(
       DropboxAccountIdBackfill(accounts: _UnreadableAccounts()).run(),
@@ -205,6 +257,20 @@ void main() {
       await backfill().runWhenNotSyncing();
 
       expect((await accounts.getById(id))!.providerAccountId, 'dbid:personal');
+    });
+
+    // With no clock, the row cannot out-rank a peer's newer copy in the
+    // first pull once sync is turned on, however the two are timed.
+    test('stamps no clock, so a later first pull is not undone', () async {
+      final id = await signedInRow(identifier: null);
+      await SyncRepository().clearPendingRecords();
+
+      await backfill().runWhenNotSyncing();
+
+      final row = (await accounts.getById(id))!;
+      expect(row.providerAccountId, 'dbid:personal');
+      expect(row.accountIdentifier, 'diver@example.com');
+      expect(await SyncRepository().getPendingRecords(), isEmpty);
     });
 
     // A syncing device waits for its first completed sync, so the row it

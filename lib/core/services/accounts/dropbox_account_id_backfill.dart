@@ -12,13 +12,14 @@ import 'package:submersion/core/services/logger_service.dart';
 ///
 /// "Sign in again" checks a sign-in against that id, and only runs once Dropbox
 /// has refused the token, when the id can no longer be read. So it is read
-/// here, while the token still works: after a completed sync (see
+/// here, while the token still works: after every completed sync (see
 /// SyncNotifier), never at launch, since a roster write before the pull would
 /// stamp a fresh clock on a stale row and undo a peer's edit to it. A device
 /// with no sync backend has no peers, so it runs at launch instead
-/// ([runWhenNotSyncing]). A row with an id costs one database read; one without
-/// asks Dropbox once, through the row's own stored connection, which then keeps
-/// the answer. A row with no email on record (one seeded from the pre-account
+/// ([runWhenNotSyncing]), writing without a clock. A row with an id costs one
+/// database read; one without asks Dropbox through the row's own stored
+/// connection, which then keeps the answer, and is asked again no sooner than
+/// [retryAfter] if it gets none. A row with no email on record (one seeded from the pre-account
 /// config) gets the stored connection's email too, so a refused sign-in can
 /// name the account.
 class DropboxAccountIdBackfill {
@@ -27,10 +28,18 @@ class DropboxAccountIdBackfill {
     DropboxAccountAdapter? adapter,
     SyncRepository? syncRepository,
     Duration? lookupTimeout,
+    DateTime Function()? now,
   }) : _accounts = accounts ?? ConnectedAccountsRepository(),
        _adapter = adapter ?? DropboxAccountAdapter(),
        _syncRepository = syncRepository,
-       _lookupTimeout = lookupTimeout ?? defaultLookupTimeout;
+       _lookupTimeout = lookupTimeout ?? defaultLookupTimeout,
+       _now = now ?? DateTime.now;
+
+  /// How long a row whose id could not be read waits before it is asked
+  /// again. The pass runs after every completed sync, which can be every few
+  /// minutes; a row signed out here or refused by Dropbox should not cost a
+  /// request each time.
+  static const retryAfter = Duration(hours: 1);
 
   /// How long one row's lookup may take. The after-sync pass runs while the
   /// sync lock is held, and the token and account requests have no deadline
@@ -44,6 +53,10 @@ class DropboxAccountIdBackfill {
   final DropboxAccountAdapter _adapter;
   final SyncRepository? _syncRepository;
   final Duration _lookupTimeout;
+  final DateTime Function() _now;
+
+  /// When each row was last asked for and left without an id, this app run.
+  final _lastTried = <String, DateTime>{};
 
   /// [run] for a device with no sync backend selected, at launch: nothing
   /// else would run it there, and with no peers there is no newer edit for
@@ -59,18 +72,26 @@ class DropboxAccountIdBackfill {
       _log.warning('Could not read the sync backend: $e');
       return;
     }
-    await run();
+    // No clock: if sync is turned on later, a peer's newer copy of the row
+    // must still win the first pull, which a fresh stamp here would prevent
+    // however the two are timed. The id spreads with the row's next edit.
+    await run(stamp: false);
   }
 
   /// Never throws: a row that cannot be read (signed out, refused token, no
-  /// network) is left for the next app run.
-  Future<void> run() async {
+  /// network) is asked again by a pass at least [retryAfter] later. With
+  /// [stamp] false, nothing it writes gets a new clock or a pending mark.
+  Future<void> run({bool stamp = true}) async {
     try {
       final rows = await _accounts.getAll();
       for (final row in rows) {
         if (row.kind != AccountKind.dropbox || row.providerAccountId != null) {
           continue;
         }
+        final tried = _lastTried[row.id];
+        if (tried != null && _now().difference(tried) < retryAfter) continue;
+        // Set before asking, so a lookup that fails or finds nothing waits.
+        _lastTried[row.id] = _now();
         try {
           final manager = _adapter.authManagerFor(row);
           // A lookup past the deadline is left for the next run. Its late
@@ -86,8 +107,11 @@ class DropboxAccountIdBackfill {
             row.id,
             accountId,
             onlyIfUnset: true,
+            stamp: stamp,
           );
-          if (recorded) await _recordEmailIfMissing(row.id, manager);
+          if (recorded) {
+            await _recordEmailIfMissing(row.id, manager, stamp: stamp);
+          }
         } catch (e) {
           _log.warning('Could not read the Dropbox account id: $e');
         }
@@ -103,13 +127,14 @@ class DropboxAccountIdBackfill {
 
   Future<void> _recordEmailIfMissing(
     String rowId,
-    DropboxAuthManager manager,
-  ) async {
+    DropboxAuthManager manager, {
+    required bool stamp,
+  }) async {
     final held = (await _accounts.getById(rowId))?.accountIdentifier?.trim();
     if (held != null && held.isNotEmpty) return;
     final auth = await manager.loadAuth();
     final email = (auth?.email ?? auth?.displayName)?.trim();
     if (email == null || email.isEmpty) return;
-    await _accounts.updateLabels(rowId, accountIdentifier: email);
+    await _accounts.updateLabels(rowId, accountIdentifier: email, stamp: stamp);
   }
 }

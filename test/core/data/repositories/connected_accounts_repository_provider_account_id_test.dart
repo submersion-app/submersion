@@ -1,8 +1,10 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/database_service.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -42,6 +44,38 @@ void main() {
       expect(await isPending(a.id), isTrue);
     },
   );
+
+  Future<String?> hlcOf(String id) async =>
+      (await DatabaseService.instance.database
+              .customSelect(
+                'SELECT hlc FROM connected_accounts WHERE id = ?',
+                variables: [Variable.withString(id)],
+              )
+              .getSingle())
+          .read<String?>('hlc');
+
+  // A device with no sync backend records the id at launch: no clock, so the
+  // row cannot later out-rank a peer's newer copy of it in the first pull.
+  test('stamp: false stores the id without a clock or pending mark', () async {
+    final a = await repo.create(kind: AccountKind.dropbox, label: 'Dropbox');
+    await sync.clearPendingRecords();
+    final hlc = await hlcOf(a.id);
+    final updatedAt = (await repo.getById(a.id))!.updatedAt;
+
+    await repo.setProviderAccountId(a.id, 'dbid:personal', stamp: false);
+    await repo.updateLabels(
+      a.id,
+      accountIdentifier: 'diver@example.com',
+      stamp: false,
+    );
+
+    final row = (await repo.getById(a.id))!;
+    expect(row.providerAccountId, 'dbid:personal');
+    expect(row.accountIdentifier, 'diver@example.com');
+    expect(row.updatedAt, updatedAt);
+    expect(await hlcOf(a.id), hlc);
+    expect(await isPending(a.id), isFalse);
+  });
 
   test('another account replaces it', () async {
     final a = await repo.create(kind: AccountKind.dropbox, label: 'Dropbox');

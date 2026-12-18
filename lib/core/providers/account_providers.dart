@@ -34,8 +34,9 @@ final connectedAccountsRepositoryProvider =
       (ref) => ConnectedAccountsRepository(),
     );
 
-/// Records the Dropbox account id on roster rows signed in before v455; the
-/// sync notifier runs it once per app run, after the first completed sync.
+/// Records the Dropbox account id on roster rows that have none; the sync
+/// notifier runs it after every completed sync. One instance per app run, so
+/// its retry wait holds across syncs.
 final dropboxAccountIdBackfillProvider = Provider<DropboxAccountIdBackfill>(
   (ref) => DropboxAccountIdBackfill(
     accounts: ref.watch(connectedAccountsRepositoryProvider),
