@@ -14,6 +14,7 @@ import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/slippy_tiles.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_badge.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/estimated_profile.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
@@ -48,6 +50,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_summary_w
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_stat_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/table_column_picker.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
@@ -64,11 +67,13 @@ import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Compute a single map tile URL for the given lat/lng at [zoom], via the
 /// shared slippy-map conversion.
@@ -100,11 +105,14 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
   @override
   void initState() {
     super.initState();
-    // Home-tab startup hook for the Lightroom auto-poll: the provider
+    // Home-tab startup hook for the connector auto-polls: each provider
     // itself gates on account, toggle, and a 6-hour interval, and catches
     // every failure, so this read is fire-and-forget.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(lightroomAutoPollProvider);
+      if (mounted) {
+        ref.read(lightroomAutoPollProvider);
+        ref.read(immichAutoPollProvider);
+      }
     });
   }
 
@@ -765,10 +773,19 @@ class DiveListTile extends ConsumerWidget {
           (diveTypeShortLabelResolver ?? Dive.diveTypeDisplayName)(id),
     ];
 
+    // A named dive leads with its name and keeps the site on the line below
+    // (issue #5470).
+    final namedTitle = namedDiveTitle(
+      titleField: titleField,
+      effectiveName: summary?.effectiveName,
+      siteName: siteName,
+    );
+
     // Resolve the title and date lines from their slot assignments, keeping
     // the legacy rendering when the slot holds its default field (mirrors
     // CompactDiveListTile).
     String buildTitleText() {
+      if (namedTitle != null) return namedTitle.name;
       if (summary != null && titleField != DiveField.siteName) {
         final value = titleField.extractFromSummary(
           summary!,
@@ -959,6 +976,17 @@ class DiveListTile extends ConsumerWidget {
                                 ],
                               ],
                             ),
+                            // The site, under a named dive's name.
+                            if (namedTitle?.site case final site?) ...[
+                              const SizedBox(height: Spacing.s2),
+                              Text(
+                                site,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: secondaryTextColor),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                             // Site location (country/region)
                             if (siteLocation != null &&
                                 siteLocation!.isNotEmpty) ...[
@@ -1068,7 +1096,12 @@ class DiveListTile extends ConsumerWidget {
                             spacing: 16,
                             runSpacing: 4,
                             children: extraFields.map((field) {
-                              final value = _slotValue(field, summary, units);
+                              final value = _slotValue(
+                                field,
+                                summary,
+                                units,
+                                context.l10n,
+                              );
                               final formatted = field.formatValue(value, units);
                               return SizedBox(
                                 width: useOneColumn
@@ -1162,12 +1195,13 @@ class DiveListTile extends ConsumerWidget {
     }
 
     // A tap highlights the dive in the same frame its ink splash starts, and
-    // the highlight drops the map for the selection fill. RecordListCard
+    // the highlight drops the map for the selection fill. EntityListItem
     // keeps everything down to its InkWell unchanged across that (issue
     // #3474); what differs between the looks sits in the child. The
     // highlight is the fill, not an edge stripe; the key only marks the row
     // for tests.
-    return RecordListCard(
+    return EntityListItem(
+      padding: EdgeInsets.zero,
       margin: margin,
       color: cardColor,
       clipBehavior: (shouldShowMap || shouldShowPhoto) ? Clip.antiAlias : null,
@@ -1176,7 +1210,10 @@ class DiveListTile extends ConsumerWidget {
         unfilledState,
         diveNumber,
         siteName,
+        diveName: namedTitle?.name,
       ),
+      // The open dive, as the other lists' rows announce theirs.
+      selected: isHighlighted,
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       child: Container(
@@ -1198,7 +1235,7 @@ class DiveListTile extends ConsumerWidget {
     Color accentColor,
     Color secondaryTextColor,
   ) {
-    final value = _slotValue(field, summary, units);
+    final value = _slotValue(field, summary, units, context.l10n);
     final formatted = field.formatValue(value, units);
     final color = value != null ? accentColor : secondaryTextColor;
     final icon = field.icon;
@@ -1222,12 +1259,14 @@ class DiveListTile extends ConsumerWidget {
     DiveField field,
     DiveSummary? summary,
     UnitFormatter units,
+    AppLocalizations l10n,
   ) {
     if (fullDive case final dive?) {
       return field.extractFromDive(
         dive,
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
+        l10n: l10n,
       );
     }
     if (summary == null) return _fallbackValue(field);

@@ -164,6 +164,8 @@ final reachedThrough = <String, String>{
       'deleteMediaItems',
   'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMedia':
       'deleteMediaItems',
+  'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMediaSparing':
+      'deleteMediaItems',
   'lib/features/media/data/repositories/site_attachment_repository.dart:setSiteCategory':
       'setAttachmentDetails',
   'lib/features/media/data/repositories/smart_album_tag_repoint.dart:repointSmartAlbumTags':
@@ -749,6 +751,7 @@ final covered = <String, String>{
     ('media_repository.dart', 'unlinkFromDive'),
     ('media_repository.dart', 'deleteMedia'),
     ('media_repository.dart', 'deleteMultipleMedia'),
+    ('media_repository.dart', 'deleteMultipleMediaSparing'),
     ('media_people_repository.dart', 'addTag'),
     ('media_people_repository.dart', 'updateTag'),
     ('media_people_repository.dart', 'removeTag'),

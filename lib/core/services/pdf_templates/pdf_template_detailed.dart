@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_list_display.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
@@ -440,7 +441,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     required AppLocalizations l10n,
   }) {
     final descriptors = <String>[
-      tank.gasMix.name,
+      tank.gasMix.localizedName(l10n),
       if (tank.volume != null)
         units.formatTankVolume(tank.volume, tank.workingPressure),
       if (tank.material != null) tank.material!.localizedName(l10n),
@@ -717,6 +718,11 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
         _Field(l10n.pdf_cloud, dive.cloudCover!.localizedName(l10n)),
       if (dive.precipitation != null)
         _Field(l10n.pdf_precipitation, dive.precipitation!.localizedName(l10n)),
+      if (dive.weatherConditions.isNotEmpty)
+        _Field(
+          l10n.diveLog_detail_label_weatherConditions,
+          localizedWeatherConditions(l10n, dive.weatherConditions),
+        ),
       if (dive.humidity != null)
         _Field(l10n.pdf_humidity, '${dive.humidity!.toStringAsFixed(0)}%'),
       // Swell is a height in meters, so it follows the depth unit the way the

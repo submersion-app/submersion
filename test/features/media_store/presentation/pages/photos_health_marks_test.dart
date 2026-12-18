@@ -76,6 +76,27 @@ void main() {
     expect(markIn(find.byKey(const Key('photos-using'))), findsNothing);
   });
 
+  for (final reason in [
+    HealthReason.mediaFinishSetup,
+    HealthReason.mediaImmichKeyRejected,
+    HealthReason.mediaImmichFailing,
+  ]) {
+    testWidgets('an Immich ${reason.name} finding marks Photo sources', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        h.app(
+          statusHint: 'B2',
+          mediaHealth: _media(reason, subjectId: mediaSetupImmich),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(markIn(tileWith('Photo library and files')), findsOneWidget);
+      expect(markIn(find.byKey(const Key('photos-using'))), findsNothing);
+    });
+  }
+
   testWidgets('a store setup item marks the Using row', (tester) async {
     await tester.pumpWidget(
       h.app(

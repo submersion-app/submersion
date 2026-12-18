@@ -149,6 +149,15 @@ List<DiveEditorColumn> diveEditorColumns({
     Precipitation.values,
     (v, l) => v.localizedName(l),
   ),
+  multiChoiceColumn(
+    DiveField.weatherConditions,
+    (d) => [
+      for (final c in WeatherCondition.values)
+        if (d.weatherConditions.contains(c)) c,
+    ],
+    WeatherCondition.values,
+    (v, l) => v.localizedName(l),
+  ),
   plainNumberColumn(
     DiveField.humidity,
     (d) => d.humidity,

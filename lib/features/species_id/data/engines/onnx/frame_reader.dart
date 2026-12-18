@@ -23,7 +23,8 @@ typedef DeviceState = ({
 });
 
 /// Reads video frames for the ONNX engine's video passes. Native on Android
-/// (Kotlin) and Windows (Media Foundation); it knows nothing about models.
+/// (Kotlin) and Windows (Media Foundation), and the `ffmpeg` command on
+/// Linux (`FfmpegFrameReader`); it knows nothing about models.
 abstract interface class FrameReader {
   /// Opens the video at [path], a file path or (Android) a `content://` URI.
   Future<OpenedVideo> open(String path);

@@ -5,14 +5,13 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/presentation/widgets/dive_sparkline.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_merge_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
+import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_combine.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/consolidation_alignment_controls.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/source_bar.dart';
@@ -20,7 +19,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/consolidation_
 import 'package:submersion/features/dive_log/presentation/widgets/run_dive_consolidation.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 
 /// Dialog that classifies the current dive selection and either previews a
 /// sequential combine, previews a multi-computer consolidation (same dive
@@ -174,18 +172,12 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       final outcome = await ref
           .read(diveMergeServiceProvider)
           .apply(widget.diveIds);
-      // Re-scan the combined dives after the merge (fire-and-forget).
-      scheduleQualityScan(widget.diveIds);
-      // The originals are gone and the merged dive is new: the condition
-      // engine reads its sensor summary, so build it now.
-      scheduleSensorSummaryRefresh([
-        ...widget.diveIds,
-        outcome.mergedDive.id,
-      ], force: true);
-      scheduleDerivedMetricsRefresh([
-        ...widget.diveIds,
-        outcome.mergedDive.id,
-      ], force: true);
+      // The originals are gone and the merged dive is new: its findings,
+      // sensor summary and metrics are built now (fire-and-forget).
+      refreshAfterCombine(
+        originalIds: widget.diveIds,
+        mergedId: outcome.mergedDive.id,
+      );
       if (mounted) Navigator.of(context).pop(outcome);
     } catch (_) {
       // The transaction rolled back -- nothing changed. Surface the failure

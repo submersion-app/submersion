@@ -144,4 +144,61 @@ void main() {
     expect(await visibilityOf('lake'), (3.0, null, null));
     expect(await visibilityOf('sea'), (null, null, null));
   });
+
+  group('a trip scale (issue #5543)', () {
+    Future<void> insertTrip(String id, {String? scale, String? parent}) =>
+        db.customStatement(
+          'INSERT INTO trips (id, name, start_date, end_date, parent_trip_id, '
+          'visibility_scale, created_at, updated_at) '
+          'VALUES (?, ?, 0, 0, ?, ?, 0, 0)',
+          [id, id, parent, scale],
+        );
+
+    Future<void> onTrip(String diveId, String tripId) => db.customStatement(
+      'UPDATE dives SET trip_id = ? WHERE id = ?',
+      [tripId, diveId],
+    );
+
+    test('a dive on a Cold water trip gets that Good', () async {
+      await insertTrip('home', scale: 'coldWater');
+      await insertDive('reef', waterType: 'salt');
+      await insertDive('away', waterType: 'salt');
+      await onTrip('reef', 'home');
+
+      await service.apply(
+        const BulkEditRequest(diveIds: ['reef', 'away'], visibilityBand: good),
+      );
+
+      expect(await visibilityOf('reef'), (null, 6.0, 12.0));
+      expect(await visibilityOf('away'), (null, 15.0, 30.0));
+    });
+
+    test('a side trip with none takes its parent', () async {
+      await insertTrip('home', scale: 'coldWater');
+      await insertTrip('weekend', parent: 'home');
+      await insertDive('d1', waterType: 'salt');
+      await onTrip('d1', 'weekend');
+
+      await service.apply(
+        const BulkEditRequest(diveIds: ['d1'], visibilityBand: good),
+      );
+
+      expect(await visibilityOf('d1'), (null, 6.0, 12.0));
+    });
+
+    test('a trip set in the same edit decides the scale', () async {
+      await insertTrip('home', scale: 'coldWater');
+      await insertDive('d1', waterType: 'salt');
+
+      await service.apply(
+        const BulkEditRequest(
+          diveIds: ['d1'],
+          scalars: DivesCompanion(tripId: Value('home')),
+          visibilityBand: good,
+        ),
+      );
+
+      expect(await visibilityOf('d1'), (null, 6.0, 12.0));
+    });
+  });
 }

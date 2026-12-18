@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/table/dive_field_adapter.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
 
 void main() {
   final dive = Dive(
@@ -19,6 +20,17 @@ void main() {
       adapter.extractValue(DiveField.surfaceInterval, dive),
       const Duration(minutes: 75),
     );
+  });
+
+  test('names a gas column in the language it is given (issue #5744)', () {
+    final air = dive.copyWith(tanks: const [DiveTank(id: 'tank-air')]);
+    expect(
+      DiveFieldAdapter(
+        l10n: AppLocalizationsDe(),
+      ).extractValue(DiveField.primaryGas, air),
+      'Luft',
+    );
+    expect(DiveFieldAdapter().extractValue(DiveField.primaryGas, air), 'Air');
   });
 
   test('a dive missing from the map shows its stored interval', () {

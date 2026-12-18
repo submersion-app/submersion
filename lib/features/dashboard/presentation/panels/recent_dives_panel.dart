@@ -7,10 +7,12 @@ import 'package:submersion/features/dashboard/presentation/home_panel_accent.dar
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The newest dives as a table: site, date, depth and runtime, with the
-/// date dropped on a phone. Each row opens its dive.
+/// The newest dives as a table: each dive's name (its site when it has
+/// none), date, depth and runtime, with the date dropped on a phone. Each row
+/// opens its dive.
 class RecentDivesPanel extends ConsumerWidget {
   const RecentDivesPanel({super.key});
 
@@ -61,10 +63,27 @@ class RecentDivesPanel extends ConsumerWidget {
       return onTap == null ? line : InkWell(onTap: onTap, child: line);
     }
 
+    // A dive goes by its name, as its card does, and by its site without
+    // one (issue #5470).
+    String title(Dive d) => d.effectiveName ?? d.site?.name ?? '';
+
+    // One button per dive, read as its card in the dive list reads it:
+    // "Dive 412 at Salt Pier", led by a named dive's name.
+    String rowLabel(Dive d) => switch (d.diveNumber) {
+      final number? => diveTileSemanticsLabel(
+        context,
+        null,
+        number,
+        d.site?.name,
+        diveName: d.effectiveName,
+      ),
+      null => title(d),
+    };
+
     List<String> cells(Dive d) {
       final runtime = d.measuredRuntime;
       return [
-        d.site?.name ?? d.name ?? '',
+        title(d),
         if (!phone) units.formatDate(d.effectiveEntryTime),
         units.formatDepth(d.maxDepth),
         runtime == null ? '--' : "${runtime.inMinutes}'",
@@ -77,8 +96,7 @@ class RecentDivesPanel extends ConsumerWidget {
       title: l10n.dashboard_panel_recentDives,
       semanticsValue: [
         for (final d in dives.value ?? const <Dive>[])
-          if ((d.site?.name ?? d.name ?? '').isNotEmpty)
-            d.site?.name ?? d.name ?? '',
+          if (title(d).isNotEmpty) title(d),
       ].join(', '),
       onTap: () => context.push('/dives'),
       fit: HomePanelFit.clip,
@@ -91,26 +109,18 @@ class RecentDivesPanel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             row([
-              l10n.dashboard_panel_colSite.toUpperCase(),
+              l10n.dashboard_panel_colDive.toUpperCase(),
               if (!phone) l10n.dashboard_panel_colDate.toUpperCase(),
               l10n.dashboard_panel_colDepth.toUpperCase(),
               l10n.dashboard_panel_colTime.toUpperCase(),
             ], head),
             for (final d in list) ...[
               Divider(height: 1, color: theme.colorScheme.outlineVariant),
-              // One button per dive, read as "Dive 412 at Salt Pier" as the
-              // dive list and buddy pages read their rows.
               Semantics(
                 container: true,
                 button: true,
                 excludeSemantics: true,
-                label: switch (d.diveNumber) {
-                  final number? => l10n.diveLog_listPage_semanticsDiveAtSite(
-                    number,
-                    d.site?.name ?? d.name ?? '',
-                  ),
-                  null => d.site?.name ?? d.name ?? '',
-                },
+                label: rowLabel(d),
                 onTap: () => context.push('/dives/${d.id}'),
                 child: row(
                   cells(d),

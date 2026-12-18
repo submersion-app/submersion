@@ -215,4 +215,182 @@ void main() {
       );
     });
   });
+
+  group('tankRecorderNames (#5804)', () {
+    final perdix = _source(
+      id: 'src-perdix',
+      computerId: 'perdix',
+      computerName: 'Perdix 2 Black',
+      isPrimary: false,
+    );
+    final petrel = _source(
+      id: 'src-petrel',
+      computerId: 'petrel',
+      computerName: 'Petrel 2 (JJ)',
+      isPrimary: false,
+    );
+
+    List<String> names(
+      List<DiveDataSource> sources, {
+      String? computerId,
+      List<String>? sharedComputerIds,
+    }) => tankRecorderNames(
+      computerId: computerId,
+      sharedComputerIds: sharedComputerIds,
+      sources: sources,
+      labels: labels,
+    );
+
+    test('names the owner and every computer that shares the cylinder', () {
+      expect(
+        names(
+          [perdix.copyWith(isPrimary: true), petrel],
+          computerId: 'perdix',
+          sharedComputerIds: const ['petrel'],
+        ),
+        ['Perdix 2 Black', 'Petrel 2 (JJ)'],
+      );
+    });
+
+    test('puts the primary computer first, whichever owns the cylinder', () {
+      // The Perdix was imported first and owns the cylinder; the Petrel is
+      // the primary computer.
+      expect(
+        names(
+          [perdix, petrel.copyWith(isPrimary: true)],
+          computerId: 'perdix',
+          sharedComputerIds: const ['petrel'],
+        ),
+        ['Petrel 2 (JJ)', 'Perdix 2 Black'],
+      );
+    });
+
+    test('import order alone does not change the names or their order', () {
+      final ownedByPerdix = names(
+        [perdix, petrel.copyWith(isPrimary: true)],
+        computerId: 'perdix',
+        sharedComputerIds: const ['petrel'],
+      );
+      final ownedByPetrel = names(
+        [petrel.copyWith(isPrimary: true), perdix],
+        computerId: 'petrel',
+        sharedComputerIds: const ['perdix'],
+      );
+      expect(ownedByPetrel, ownedByPerdix);
+    });
+
+    test('a cylinder only its owner recorded has one name', () {
+      expect(
+        names(
+          [perdix.copyWith(isPrimary: true), petrel],
+          computerId: 'petrel',
+          sharedComputerIds: const [],
+        ),
+        ['Petrel 2 (JJ)'],
+      );
+    });
+
+    test('a computer listed twice is named once', () {
+      expect(
+        names(
+          [perdix.copyWith(isPrimary: true), petrel],
+          computerId: 'perdix',
+          sharedComputerIds: const ['perdix', 'petrel', 'petrel'],
+        ),
+        ['Perdix 2 Black', 'Petrel 2 (JJ)'],
+      );
+    });
+
+    test('a sharer that is not one of the sources is left out', () {
+      expect(
+        names(
+          [perdix.copyWith(isPrimary: true), petrel],
+          computerId: 'perdix',
+          sharedComputerIds: const ['gone'],
+        ),
+        ['Perdix 2 Black'],
+      );
+    });
+
+    test(
+      'a sharer is still named when the owner is not one of the sources',
+      () {
+        expect(
+          names(
+            [perdix.copyWith(isPrimary: true), petrel],
+            computerId: 'gone',
+            sharedComputerIds: const ['petrel'],
+          ),
+          ['Petrel 2 (JJ)'],
+        );
+      },
+    );
+
+    test('nothing on a dive with fewer than two sources', () {
+      expect(
+        names(
+          [perdix.copyWith(isPrimary: true)],
+          computerId: 'perdix',
+          sharedComputerIds: const ['petrel'],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a cylinder stored under no computer is not named by its sharers', () {
+      // A null owner is the whole dive's cylinder, so naming only the
+      // sharers would say they alone recorded it.
+      expect(
+        names(
+          [perdix.copyWith(isPrimary: true), petrel],
+          sharedComputerIds: const ['petrel'],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('two computers of one name are told apart by serial', () {
+      final a = _source(
+        id: 'src-a',
+        computerId: 'a',
+        computerModel: 'Perdix 2',
+        computerSerial: '1111',
+      );
+      final b = _source(
+        id: 'src-b',
+        computerId: 'b',
+        computerModel: 'Perdix 2',
+        computerSerial: '2222',
+        isPrimary: false,
+      );
+      expect(names([a, b], computerId: 'a', sharedComputerIds: const ['b']), [
+        '1111',
+        '2222',
+      ]);
+    });
+
+    test('two computers of one name and no serial are told apart by file', () {
+      final a = _source(
+        id: 'src-a',
+        computerId: 'a',
+        computerModel: 'Perdix 2',
+        sourceFileName: 'perdix-a.xml',
+      );
+      final b = _source(
+        id: 'src-b',
+        computerId: 'b',
+        computerModel: 'Perdix 2',
+        sourceFileName: 'perdix-b.xml',
+        isPrimary: false,
+      );
+      expect(names([a, b], computerId: 'a', sharedComputerIds: const ['b']), [
+        'perdix-a.xml',
+        'perdix-b.xml',
+      ]);
+    });
+
+    test('nothing for a cylinder no computer is named on', () {
+      expect(names([perdix.copyWith(isPrimary: true), petrel]), isEmpty);
+    });
+  });
 }

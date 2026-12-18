@@ -33,6 +33,62 @@ const _fahrenheit = UnitFormatter(
 );
 
 void main() {
+  testWidgets('adds conditions after the sky when there is no code (#5578)', (
+    tester,
+  ) async {
+    final l10n = await _l10n(tester, const Locale('en'));
+    expect(
+      buildLocalizedWeatherDescription(
+        l10n: l10n,
+        units: _metric,
+        cloudCover: CloudCover.overcast,
+        conditions: {WeatherCondition.storm, WeatherCondition.fog},
+      ),
+      'Overcast, Fog, Storm',
+    );
+  });
+
+  testWidgets('omits conditions when a WMO label is used (#5578)', (
+    tester,
+  ) async {
+    final l10n = await _l10n(tester, const Locale('en'));
+    expect(
+      buildLocalizedWeatherDescription(
+        l10n: l10n,
+        units: _metric,
+        weatherCode: 45,
+        conditions: {WeatherCondition.fog},
+      ),
+      'Fog',
+    );
+  });
+
+  testWidgets('keeps the diver\'s own conditions beside a WMO label (#5578)', (
+    tester,
+  ) async {
+    final l10n = await _l10n(tester, const Locale('en'));
+    // A refetch keeps the diver's Haze beside the new code.
+    expect(
+      buildLocalizedWeatherDescription(
+        l10n: l10n,
+        units: _metric,
+        weatherCode: 3,
+        conditions: {WeatherCondition.haze},
+      ),
+      'Overcast, Haze',
+    );
+    // Only what the code already says is left out.
+    expect(
+      buildLocalizedWeatherDescription(
+        l10n: l10n,
+        units: _metric,
+        weatherCode: 45,
+        conditions: {WeatherCondition.fog, WeatherCondition.storm},
+      ),
+      'Fog, Storm',
+    );
+  });
+
   testWidgets('maps WMO codes to their localized label', (tester) async {
     final l10n = await _l10n(tester, const Locale('en'));
     expect(wmoCodeLabel(l10n, 0), 'Clear sky');

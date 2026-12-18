@@ -41,6 +41,9 @@ class AppColors {
   static const Color chartPressure = Color(0xFF22C55E);
   static const Color chartHeartRate = Color(0xFFEF4444);
 
+  /// The Insights weather conditions card: fog, haze, storm (#5578).
+  static const Color chartWeatherConditions = Color(0xFF78909C);
+
   // Debug log viewer category tags
   static const Color logCategoryApp = Color(0xFF607D8B);
   static const Color logCategoryBluetooth = Color(0xFF3F51B5);

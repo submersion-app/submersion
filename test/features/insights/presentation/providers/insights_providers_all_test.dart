@@ -87,6 +87,7 @@ void main() {
     expect(await container.read(topDiveCentersProvider.future), isEmpty);
     expect(await container.read(countriesVisitedProvider.future), isEmpty);
     expect(await container.read(regionsExploredProvider.future), isEmpty);
+    expect(await container.read(bodiesOfWaterProvider.future), isEmpty);
     expect(await container.read(divesPerTripProvider.future), isEmpty);
     expect(await container.read(uniqueSpeciesCountProvider.future), 0);
     expect(await container.read(mostCommonSightingsProvider.future), isEmpty);

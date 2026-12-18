@@ -75,6 +75,9 @@ class _FakeBackups extends LibraryBackupService {
   final String? copies;
   final calls = <String>[];
   bool refuseImport = false;
+
+  /// Thrown by [import] and [backUp] when set.
+  Object? fails;
   List<int>? importedBytes;
 
   @override
@@ -112,6 +115,7 @@ class _FakeBackups extends LibraryBackupService {
     bool automatic = false,
     bool beforeRestore = false,
   }) async {
+    if (fails case final e?) throw e;
     calls.add('backUp:$note');
     return _manual;
   }
@@ -128,6 +132,7 @@ class _FakeBackups extends LibraryBackupService {
     required String path,
   }) async {
     if (refuseImport) throw const BackupRefusedError('otherLibrary');
+    if (fails case final e?) throw e;
     calls.add('import:$path');
     importedBytes = File(path).existsSync()
         ? File(path).readAsBytesSync()
@@ -357,6 +362,41 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Back up now').last);
     await tester.pumpAndSettle();
     expect(backups.calls, ['backUp:Season end']);
+  });
+
+  testWidgets('back up now on a library too large to back up says so', (
+    tester,
+  ) async {
+    final backups = _FakeBackups([])
+      ..fails = const LibraryTooLargeToBackUpError();
+    await tester.pumpWidget(await _page(backups: backups));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Back up now'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Back up now').last);
+    await tester.pumpAndSettle();
+    expect(find.text('This library is too large to back up.'), findsOneWidget);
+  });
+
+  testWidgets('an import too large to open says so', (tester) async {
+    final original = FilePickerPlatform.instance;
+    addTearDown(() => FilePickerPlatform.instance = original);
+    FilePickerPlatform.instance = MockFilePickerPlatform()
+      ..pickFilesResult = [
+        FakePlatformFile(p.join(Directory.systemTemp.path, 'huge.zip')),
+      ];
+    final backups = _FakeBackups([])
+      ..fails = const BackupRefusedError('tooLarge');
+    await tester.pumpWidget(await _page(backups: backups));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Import a backup'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'That backup is too large to open, or its size could not be read.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('import adds a picked file', (tester) async {

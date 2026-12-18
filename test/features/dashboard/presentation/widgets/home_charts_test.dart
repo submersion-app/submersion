@@ -56,6 +56,22 @@ void main() {
     );
   });
 
+  // A label per bar instead of one per edge would draw no labels at all.
+  testWidgets('edge labels of the wrong length are caught', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 300,
+            height: 100,
+            child: HomeBars([1, 2, 3], edgeLabels: ['0', '10', '20']),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isAssertionError);
+  });
+
   group('sparkline points', () {
     const size = Size(258, 100);
 

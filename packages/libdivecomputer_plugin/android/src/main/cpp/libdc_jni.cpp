@@ -258,6 +258,16 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionReportedDe
     return result;
 }
 
+// Ends a newest-first download once its dives reach cutoffSeconds,
+// the dive's wall-clock fields read as UTC (issue #5820).
+extern "C" JNIEXPORT void JNICALL
+Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionSetCutoff(
+    JNIEnv *, jclass, jlong sessionPtr, jlong cutoffSeconds) {
+    auto *session = reinterpret_cast<libdc_download_session_t *>(sessionPtr);
+    libdc_download_session_set_cutoff(session,
+                                      static_cast<long long>(cutoffSeconds));
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionFree(
     JNIEnv *, jclass, jlong sessionPtr) {

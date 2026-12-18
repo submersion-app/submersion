@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -12,6 +14,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/map_track_finders.dart';
 
 Dive _diveWithGps({GeoPoint? entry, GeoPoint? exit}) => Dive(
   id: 'gps-dive',
@@ -82,7 +85,16 @@ void main() {
     );
 
     expect(find.byType(FlutterMap), findsOneWidget);
-    expect(find.byType(PolylineLayer), findsOneWidget);
+    // The drift line, carrying its light edge itself: an underlay would be
+    // a solid stripe under the dots, laid over the surface track.
+    expect(trackLineLayers(), findsOneWidget);
+    expect(trackUnderlayLayers(), findsNothing);
+    final drift = tester
+        .widget<PolylineLayer>(trackLineLayers())
+        .polylines
+        .single;
+    expect(drift.borderColor, MapTrackColors.halo);
+    expect(drift.borderStrokeWidth, MapTrackStyle.haloWidth * 2);
     expect(find.byKey(const ValueKey('gps-entry-marker')), findsOneWidget);
     expect(find.byKey(const ValueKey('gps-exit-marker')), findsOneWidget);
   });

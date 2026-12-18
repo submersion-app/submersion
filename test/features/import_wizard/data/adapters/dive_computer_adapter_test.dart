@@ -1331,6 +1331,33 @@ void main() {
       ).called(1);
     });
 
+    test('saves the fingerprint when every dive was skipped', () async {
+      // Issue #5820: a download whose dives were all already logged, or all
+      // before the date cutoff, finishes with nothing written. The next
+      // download must still stop at the newest of them.
+      final older = makeDownloadedDive(
+        startTime: DateTime(2026, 9, 19, 10),
+        fingerprint: 'fp-older',
+      );
+      final newer = makeDownloadedDive(
+        startTime: DateTime(2026, 9, 20, 10),
+        fingerprint: 'fp-newer',
+      );
+      adapter.setDownloadedDives([newer, older]);
+      final bundle = await adapter.buildBundle();
+
+      final result = await adapter.performImport(bundle, {
+        ImportEntityType.dives: <int>{},
+      }, {});
+
+      expect(result.errorMessage, isNull);
+      verifyNever(mockComputerRepo.incrementDiveCount(any, by: anyNamed('by')));
+      verify(mockComputerRepo.updateLastDownload('computer-1')).called(1);
+      verify(
+        mockComputerRepo.updateLastFingerprint('computer-1', 'fp-newer'),
+      ).called(1);
+    });
+
     group('after an interrupted download (issue #2902)', () {
       final older = makeDownloadedDive(
         startTime: DateTime(2026, 9, 19, 10),

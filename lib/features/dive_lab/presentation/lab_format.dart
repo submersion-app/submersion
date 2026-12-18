@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_lab/domain/entities/dive_scenario.dart';
@@ -20,9 +21,9 @@ String formatLabTime(int seconds) {
 String formatLabMinutes(int seconds) => '${(seconds / 60).ceil()}′';
 
 /// A tank's display name: its name, else its mix, else the id.
-String labTankName(List<DiveTank> tanks, String tankId) {
+String labTankName(AppLocalizations l10n, List<DiveTank> tanks, String tankId) {
   for (final t in tanks) {
-    if (t.id == tankId) return t.name ?? t.gasMix.name;
+    if (t.id == tankId) return t.name ?? t.gasMix.localizedName(l10n);
   }
   return tankId;
 }
@@ -134,7 +135,7 @@ String labInterventionChipLabel(
     SwitchGasIntervention(:final tank) => l10n.diveLab_chip_switchGas(
       switch (tank) {
         ExistingTankRef(:final tankId) => tankName(tankId),
-        HypotheticalTankRef(:final gasMix) => gasMix.name,
+        HypotheticalTankRef(:final gasMix) => gasMix.localizedName(l10n),
       },
     ),
     LoseTankIntervention(:final tankId) => l10n.diveLab_chip_loseTank(

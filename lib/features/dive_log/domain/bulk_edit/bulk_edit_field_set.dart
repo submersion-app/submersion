@@ -44,6 +44,9 @@ enum BulkField {
   windDirection,
   cloudCover,
   precipitation,
+
+  /// Fog, haze, storm, thunderstorm (#5578): the whole set is replaced.
+  weatherConditions,
   humidity,
   weatherDescription,
   diveMode,
@@ -115,6 +118,7 @@ class BulkScalarInputs {
     this.windDirection,
     this.cloudCover,
     this.precipitation,
+    this.weatherConditions,
     this.humidity,
     this.weatherDescription,
     this.diveMode,
@@ -177,6 +181,7 @@ class BulkScalarInputs {
   final String? windDirection;
   final String? cloudCover;
   final String? precipitation;
+  final String? weatherConditions; // the column's JSON, null for none
   final double? humidity;
   final String? weatherDescription;
   final String? diveMode; // .code
@@ -288,6 +293,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.cloudCover => c.copyWith(cloudCover: Value(i.cloudCover)),
       BulkField.precipitation => c.copyWith(
         precipitation: Value(i.precipitation),
+      ),
+      BulkField.weatherConditions => c.copyWith(
+        weatherConditions: Value(i.weatherConditions),
       ),
       BulkField.humidity => c.copyWith(humidity: Value(i.humidity)),
       BulkField.weatherDescription => c.copyWith(

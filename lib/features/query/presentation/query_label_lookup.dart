@@ -183,6 +183,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_exitMethod;
     case 'query_dives_exposureProtection':
       return l10n.query_dives_exposureProtection;
+    case 'query_dives_weatherConditions':
+      return l10n.query_dives_weatherConditions;
     case 'query_dives_favorite':
       return l10n.query_dives_favorite;
     case 'query_dives_finalStop':
@@ -263,6 +265,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_tankConfig;
     case 'query_dives_tanks':
       return l10n.query_dives_tanks;
+    case 'query_dives_timeOfDay':
+      return l10n.query_dives_timeOfDay;
     case 'query_dives_trip':
       return l10n.query_dives_trip;
     case 'query_dives_types':
@@ -595,6 +599,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_sightings_species;
     case 'query_siteTypes_name':
       return l10n.query_siteTypes_name;
+    case 'query_sites_bodyOfWater':
+      return l10n.query_sites_bodyOfWater;
     case 'query_sites_city':
       return l10n.query_sites_city;
     case 'query_sites_coordinates':

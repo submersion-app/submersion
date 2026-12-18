@@ -24,6 +24,7 @@ const Set<String> kMirroredDiveFields = {
   'diveOperator', 'boatName', 'boatCaptain', 'surfaceConditions',
   // weather
   'windSpeed', 'windDirection', 'cloudCover', 'precipitation', 'humidity',
+  'weatherConditions',
   'weatherDescription', 'weatherCode', 'weatherSource', 'weatherFetchedAt',
   // what kind of dive (resolved per profile by the service)
   'diveTypeIds', 'diveType', 'tags',
@@ -158,6 +159,7 @@ Dive mirroredDiveFrom(
     windDirection: source.windDirection,
     cloudCover: source.cloudCover,
     precipitation: source.precipitation,
+    weatherConditions: source.weatherConditions,
     humidity: source.humidity,
     weatherDescription: source.weatherDescription,
     weatherCode: source.weatherCode,
