@@ -1088,16 +1088,19 @@ static size_t append_line(char *out, size_t out_size, size_t written,
 }
 
 void libdc_describe_resume_point(const unsigned char *fingerprint,
-                                 unsigned int size, int status, char *out,
+                                 unsigned int size, int status,
+                                 int stops_at_cutoff, char *out,
                                  size_t out_size) {
     if (out == NULL || out_size == 0) {
         return;
     }
     out[0] = '\0';
+    // Where a run with no usable fingerprint ends.
+    const char *extent = stops_at_cutoff
+                             ? "the download stops at the date cutoff"
+                             : "the whole logbook will be transferred";
     if (fingerprint == NULL || size == 0) {
-        append_line(out, out_size, 0,
-                    "Fingerprint: none, the whole logbook will be "
-                    "transferred");
+        append_line(out, out_size, 0, "Fingerprint: none, %s", extent);
         return;
     }
     size_t written = append_line(
@@ -1109,9 +1112,8 @@ void libdc_describe_resume_point(const unsigned char *fingerprint,
     }
     if (status != DC_STATUS_SUCCESS) {
         append_line(out, out_size, written,
-                    " refused by the computer's driver (status %d); the "
-                    "whole logbook will be transferred",
-                    status);
+                    " refused by the computer's driver (status %d); %s",
+                    status, extent);
     }
 }
 
@@ -1317,7 +1319,7 @@ int libdc_download_run(
     {
         char line[224];
         libdc_describe_resume_point(fingerprint, fsize, (int)fingerprint_status,
-                                    line, sizeof(line));
+                                    state.stop_at_cutoff, line, sizeof(line));
         log_download_line(line);
     }
 

@@ -344,7 +344,17 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     final discoveryState = ref.read(discoveryNotifierProvider);
     final device = discoveryState.selectedDevice;
     if (device != null) {
-      await widget.adapter.resolveKnownComputer(device);
+      // A failed lookup must not leave the step spinning: the download goes
+      // ahead with no saved marker, as for a computer seen for the first time.
+      try {
+        await widget.adapter.resolveKnownComputer(device);
+      } catch (e, stackTrace) {
+        _log.error(
+          'Could not look up a saved computer for ${device.address}',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
     }
     if (mounted) setState(() => _computerResolved = true);
   }

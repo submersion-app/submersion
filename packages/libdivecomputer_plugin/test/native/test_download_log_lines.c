@@ -22,20 +22,20 @@ static void test_resume_point_names_the_fingerprint(void) {
     const unsigned char fingerprint[] = {0x1a, 0x0c, 0x01, 0x0e, 0x27};
     char line[160];
     libdc_describe_resume_point(fingerprint, sizeof(fingerprint),
-                                DC_STATUS_SUCCESS, line, sizeof(line));
+                                DC_STATUS_SUCCESS, 0, line, sizeof(line));
     assert(strcmp(line, "Fingerprint: resuming after 1a0c010e27") == 0);
     printf("PASS: test_resume_point_names_the_fingerprint\n");
 }
 
 static void test_no_fingerprint_says_the_whole_logbook(void) {
     char line[160];
-    libdc_describe_resume_point(NULL, 0, DC_STATUS_SUCCESS, line,
+    libdc_describe_resume_point(NULL, 0, DC_STATUS_SUCCESS, 0, line,
                                 sizeof(line));
     assert(strcmp(line,
                   "Fingerprint: none, the whole logbook will be "
                   "transferred") == 0);
     const unsigned char fingerprint[] = {0x1a};
-    libdc_describe_resume_point(fingerprint, 0, DC_STATUS_SUCCESS, line,
+    libdc_describe_resume_point(fingerprint, 0, DC_STATUS_SUCCESS, 0, line,
                                 sizeof(line));
     assert(strcmp(line,
                   "Fingerprint: none, the whole logbook will be "
@@ -50,7 +50,7 @@ static void test_long_fingerprint_is_cut_to_fit(void) {
     }
     char line[24];
     libdc_describe_resume_point(fingerprint, sizeof(fingerprint),
-                                DC_STATUS_SUCCESS, line, sizeof(line));
+                                DC_STATUS_SUCCESS, 0, line, sizeof(line));
     assert(strlen(line) == sizeof(line) - 1);
     assert(strncmp(line, "Fingerprint: resuming", 21) == 0);
     printf("PASS: test_long_fingerprint_is_cut_to_fit\n");
@@ -63,12 +63,30 @@ static void test_refused_fingerprint_says_the_whole_logbook(void) {
     const unsigned char fingerprint[] = {0x1a, 0x0c, 0x01, 0x0e, 0x27, 0x00};
     char line[160];
     libdc_describe_resume_point(fingerprint, sizeof(fingerprint),
-                                DC_STATUS_INVALIDARGS, line, sizeof(line));
+                                DC_STATUS_INVALIDARGS, 0, line, sizeof(line));
     assert(strcmp(line,
                   "Fingerprint: 1a0c010e2700 refused by the computer's "
                   "driver (status -2); the whole logbook will be "
                   "transferred") == 0);
     printf("PASS: test_refused_fingerprint_says_the_whole_logbook\n");
+}
+
+static void test_a_cutoff_stops_short_of_the_whole_logbook(void) {
+    // With a date cutoff the run ends at the cutoff, not after the whole
+    // logbook (issue #5820's "only download dives after").
+    char line[200];
+    libdc_describe_resume_point(NULL, 0, DC_STATUS_SUCCESS, 1, line,
+                                sizeof(line));
+    assert(strcmp(line,
+                  "Fingerprint: none, the download stops at the date "
+                  "cutoff") == 0);
+    const unsigned char fingerprint[] = {0x1a, 0x0c};
+    libdc_describe_resume_point(fingerprint, sizeof(fingerprint),
+                                DC_STATUS_INVALIDARGS, 1, line, sizeof(line));
+    assert(strcmp(line,
+                  "Fingerprint: 1a0c refused by the computer's driver "
+                  "(status -2); the download stops at the date cutoff") == 0);
+    printf("PASS: test_a_cutoff_stops_short_of_the_whole_logbook\n");
 }
 
 static void test_cancelled_dive_is_named(void) {
@@ -91,9 +109,9 @@ static void test_unparsed_dive_is_named(void) {
 
 static void test_null_or_empty_buffer_is_ignored(void) {
     const unsigned char fingerprint[] = {0x1a};
-    libdc_describe_resume_point(fingerprint, 1, DC_STATUS_SUCCESS, NULL, 16);
+    libdc_describe_resume_point(fingerprint, 1, DC_STATUS_SUCCESS, 0, NULL, 16);
     char line[4] = "abc";
-    libdc_describe_resume_point(fingerprint, 1, DC_STATUS_SUCCESS, line, 0);
+    libdc_describe_resume_point(fingerprint, 1, DC_STATUS_SUCCESS, 0, line, 0);
     libdc_describe_cancelled_dive(1, line, 0);
     libdc_describe_unparsed_dive(1, 1, line, 0);
     assert(strcmp(line, "abc") == 0);
@@ -165,7 +183,8 @@ static void capture_log(int level, const char *message, void *userdata) {
              "%s\n", message);
 }
 
-static void run_with(const unsigned char *fingerprint, unsigned int size) {
+static void run_with_cutoff(const unsigned char *fingerprint,
+                            unsigned int size, int has_cutoff) {
     g_fingerprint_lines[0] = '\0';
     libdc_set_log_callback(capture_log, NULL);
 
@@ -181,6 +200,10 @@ static void run_with(const unsigned char *fingerprint, unsigned int size) {
 
     libdc_download_session_t *session = libdc_download_session_new();
     assert(session != NULL);
+    if (has_cutoff) {
+        // 2026-12-01T00:00:00 as wall-clock seconds.
+        libdc_download_session_set_cutoff(session, 1796083200LL);
+    }
     unsigned int serial = 0;
     unsigned int firmware = 0;
     libdc_clock_sync_status_t clock = LIBDC_CLOCK_SYNC_NOT_REQUESTED;
@@ -190,6 +213,10 @@ static void run_with(const unsigned char *fingerprint, unsigned int size) {
                        &clock, error, sizeof(error));
     libdc_download_session_free(session);
     libdc_set_log_callback(NULL, NULL);
+}
+
+static void run_with(const unsigned char *fingerprint, unsigned int size) {
+    run_with_cutoff(fingerprint, size, 0);
 }
 
 static void test_a_run_logs_no_fingerprint(void) {
@@ -224,17 +251,28 @@ static void test_a_run_logs_a_refused_fingerprint(void) {
     printf("PASS: test_a_run_logs_a_refused_fingerprint\n");
 }
 
+static void test_a_run_with_a_cutoff_says_it_stops_there(void) {
+    // The Goa delivers newest-first, so a session cutoff ends its run.
+    run_with_cutoff(NULL, 0, 1);
+    assert(strcmp(g_fingerprint_lines,
+                  "Fingerprint: none, the download stops at the date "
+                  "cutoff\n") == 0);
+    printf("PASS: test_a_run_with_a_cutoff_says_it_stops_there\n");
+}
+
 int main(void) {
     test_resume_point_names_the_fingerprint();
     test_no_fingerprint_says_the_whole_logbook();
     test_long_fingerprint_is_cut_to_fit();
     test_refused_fingerprint_says_the_whole_logbook();
+    test_a_cutoff_stops_short_of_the_whole_logbook();
     test_cancelled_dive_is_named();
     test_unparsed_dive_is_named();
     test_null_or_empty_buffer_is_ignored();
     test_a_run_logs_no_fingerprint();
     test_a_run_logs_the_fingerprint_it_resumes_after();
     test_a_run_logs_a_refused_fingerprint();
+    test_a_run_with_a_cutoff_says_it_stops_there();
     printf("All download log line tests passed.\n");
     return 0;
 }

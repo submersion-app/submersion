@@ -505,9 +505,11 @@ int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
 // "Fingerprint: resuming after <hex>" when the computer's driver accepted
 // the fingerprint (status is the dc_status_t dc_device_set_fingerprint
 // returned, 0 for success). With no fingerprint (NULL or size 0), or one the
-// driver refused, it says the whole logbook will be transferred.
+// driver refused, it says the run goes back to the date cutoff when
+// stops_at_cutoff is set, otherwise through the whole logbook.
 void libdc_describe_resume_point(const unsigned char *fingerprint,
-                                 unsigned int size, int status, char *out,
+                                 unsigned int size, int status,
+                                 int stops_at_cutoff, char *out,
                                  size_t out_size);
 
 // A cancel seen after a dive was transferred: that dive is not delivered.

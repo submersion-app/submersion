@@ -123,8 +123,8 @@ void main() {
 
     verifyNever(computers.updateLastFingerprint(any, any));
     expect(lines, [
-      'Fingerprint: kept the saved marker on computer b48670d3; the '
-          'download was interrupted before older dives arrived',
+      'Fingerprint: no new marker saved on computer b48670d3 (it holds '
+          'none); the download was interrupted before older dives arrived',
     ]);
   });
 
@@ -148,8 +148,23 @@ void main() {
 
     verifyNever(computers.updateLastFingerprint(any, any));
     expect(lines, [
-      'Fingerprint: kept the saved marker on computer b48670d3; no dives '
-          'were processed to take one from',
+      'Fingerprint: no new marker saved on computer b48670d3 (it holds '
+          'none); no dives were processed to take one from',
+    ]);
+  });
+
+  test('names the marker the computer already holds', () async {
+    final lines = captureFingerprintLines();
+    final a = adapter()
+      ..setComputer(computer.copyWith(lastDiveFingerprint: '1a0c010e27'))
+      ..setDownloadedDives(dives, interrupted: true);
+
+    await importSkippingAll(a);
+
+    expect(lines, [
+      'Fingerprint: no new marker saved on computer b48670d3 (it holds '
+          '1a0c010e27); the download was interrupted before older dives '
+          'arrived',
     ]);
   });
 
@@ -179,8 +194,8 @@ void main() {
 
     verifyNever(computers.updateLastFingerprint(any, any));
     expect(lines, [
-      'Fingerprint: kept the saved marker on computer b48670d3; no '
-          'downloaded dive had a fingerprint',
+      'Fingerprint: no new marker saved on computer b48670d3 (it holds '
+          'none); no downloaded dive had a fingerprint',
     ]);
   });
 }
