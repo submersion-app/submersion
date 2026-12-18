@@ -10164,6 +10164,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Mergulhador de Apoio';
 
   @override
+  String get diveRoles_builtIn => 'Integrado';
+
+  @override
+  String get diveRoles_custom => 'Personalizado';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Repor a ordem predefinida';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Funções de mergulho de volta à ordem predefinida';
+
+  @override
+  String get diveRoles_order_undo => 'Desfazer';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Adicionar';
 
   @override
@@ -10184,12 +10205,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Funções de Mergulho';
-
-  @override
-  String get diveRoles_builtInHeader => 'Funções de Mergulho Integradas';
-
-  @override
-  String get diveRoles_customHeader => 'Funções de Mergulho Personalizadas';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -18630,6 +18645,9 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_list_partNamesSeparator => ', ';
 
   @override
   String get equipment_location_activeFilter => 'Localização';
@@ -36810,6 +36828,43 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'Com Dupla';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Mais ninguém esteve nestes mergulhos';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Falha ao carregar os dados de funções';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pessoas',
+      one: '$count pessoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Mergulhos em que alguém com quem mergulhou teve cada função';
+
+  @override
+  String get insights_social_othersRoles_title => 'Funções dos outros';
 
   @override
   String get insights_social_myRole_title => 'Minha função';
@@ -66728,6 +66783,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Tipos de mergulho favoritos';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Ordem das funções de mergulho';
 
   @override
   String get settings_conflict_field_diveTypeOrder =>

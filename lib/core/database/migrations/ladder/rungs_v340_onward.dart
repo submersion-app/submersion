@@ -775,13 +775,22 @@ extension RungsFromV340 on AppDatabase {
     if (from < 451) await _assertBuddyGroupSchema();
     if (from < 451) await reportProgress();
 
-    // v452 (issue #5734): certifications.credential_card_numbers, the card
+    // v452 (issue #5581): diver_settings.dive_role_order, each diver's own
+    // order of dive roles. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 437 and then 448
+    // as main moved past them while this was open: a database past a rung
+    // never runs it. Numbered 452: main holds 451 (#5814), and open #5738,
+    // #5846 and #5850 claim 448 to 450.
+    if (from < 452) await _assertDiveRoleOrderColumn();
+    if (from < 452) await reportProgress();
+
+    // v454 (issue #5734): certifications.credential_card_numbers, the card
     // numbers of a card's extra credentials keyed by agency id. A nullable
     // column, no backfill; re-asserted in beforeOpen. An older peer omits
     // it and the apply keeps the local value, so the floor does not move.
-    // Renumbered from 444, 447 and 448: main passed them while this was
-    // open, and a database at 451 never runs a rung below it.
-    if (from < 452) await _assertCertificationCredentialCardNumbersColumn();
-    if (from < 452) await reportProgress();
+    // Renumbered from 444, 447, 448 and 452: main passed them while this was
+    // open, and a database at 452 never runs a rung below it.
+    if (from < 454) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 454) await reportProgress();
   }
 }

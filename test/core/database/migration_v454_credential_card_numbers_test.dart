@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v452: certifications.credential_card_numbers (issue #5734), the
+/// Schema v454: certifications.credential_card_numbers (issue #5734), the
 /// card numbers of a card's extra credentials as a JSON object keyed by
 /// agency id. Nullable, no backfill, so the sync floor holds.
 void main() {
@@ -36,13 +36,13 @@ void main() {
     return row.data;
   }
 
-  test('v452 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(452));
-    expect(AppDatabase.migrationVersions, contains(452));
+  test('v454 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(454));
+    expect(AppDatabase.migrationVersions, contains(454));
   });
 
   test('the new column kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(452));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(454));
   });
 
   test('upgrading from v443 adds a null column and keeps the row', () async {
