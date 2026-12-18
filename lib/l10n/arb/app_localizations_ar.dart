@@ -19225,6 +19225,23 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختيار تاريخ الصيانة';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'مسح الوقت';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'تُحتسب الغوصات من هذا الوقت فصاعدًا ضمن الفترة الجديدة. بدون وقت، تُحتسب كل غوصات ذلك اليوم.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'الوقت';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'غير محدد';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'اختيار وقت الصيانة';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'نوع الصيانة';
 
   @override

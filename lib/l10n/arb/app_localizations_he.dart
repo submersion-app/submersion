@@ -18475,6 +18475,23 @@ class AppLocalizationsHe extends AppLocalizations {
       'בחר תאריך טיפול';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'נקה שעה';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'צלילות משעה זו ואילך נספרות במרווח החדש. ללא שעה, כל הצלילות של אותו יום נספרות.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'שעה';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'לא הוגדרה';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'בחר שעת טיפול';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'סוג טיפול';
 
   @override

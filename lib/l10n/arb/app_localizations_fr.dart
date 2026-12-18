@@ -18896,6 +18896,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisir la date de révision';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Effacer l\'heure';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Les plongées à partir de cette heure comptent pour le nouvel intervalle. Sans heure, toutes les plongées de ce jour comptent.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Heure';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Non définie';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Choisir l\'heure de révision';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Type de révision';
 
   @override
