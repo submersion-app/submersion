@@ -120,7 +120,12 @@ String withServiceKind(String name, String kindName) {
   return kind.isEmpty ? name : '$name$gearNameSeparator$kind';
 }
 
-/// The items that read the same as at least one other item.
+/// The items that read the same as at least one other item, compared as
+/// one line (the status light, a screen reader): `HP100` marked P1 and an
+/// item named `HP100 · P1` read alike although their names differ. Each
+/// mark counts by its value alone, so a group can hold items that the
+/// wording (`S/N`) would tell apart; they gain a detail they did not need,
+/// which is harmless.
 List<List<EquipmentItem>> _alike(
   List<EquipmentItem> items,
   Map<String, List<GearMark>> marks,
@@ -128,9 +133,9 @@ List<List<EquipmentItem>> _alike(
   final groups = <String, List<EquipmentItem>>{};
   for (final item in items) {
     final key = [
-      item.name.trim().toLowerCase(),
-      for (final m in marks[item.id]!) m.key,
-    ].join('\u0000');
+      item.name.trim(),
+      for (final m in marks[item.id]!) m.key.substring(m.key.indexOf(':') + 1),
+    ].join(gearNameSeparator).toLowerCase();
     (groups[key] ??= []).add(item);
   }
   return [

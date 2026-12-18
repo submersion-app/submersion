@@ -43,6 +43,9 @@ them in the app's language and the diver's date format.
   that differs between them, in the equipment list's order: serial number,
   then size, then purchase date. The groups are formed again before each
   detail, so items a detail did not separate move on to the next.
+- Items are compared as they read on one line, not by name alone, so an
+  item named `HP100 · P1` and an `HP100` marked P1 count as alike and gain
+  the next detail that differs (PR review).
 - Items alike in every detail stay alike, as they do in the list. There is
   no counter.
 - The second line reads `P2`, `S/N 4711`, `12 L` or `Bought 3 Mar 2024`,

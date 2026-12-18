@@ -147,6 +147,23 @@ void main() {
       expect(names, {'a': _n('HP100'), 'b': _n('HP100')});
     });
 
+    test('tells apart an item named like another item\'s one-line label', () {
+      // `HP100` marked P1 and an item named `HP100 · P1` read the same on
+      // one line (the status light, a screen reader).
+      final names = gearDisplayNames([
+        _item('a', 'HP100', identifier: 'P1', serial: '9'),
+        _item('b', 'HP100 · P1', serial: '7'),
+      ]);
+      expect(
+        names['a'],
+        _n('HP100', [
+          const GearIdentifierMark('P1'),
+          const GearSerialMark('9'),
+        ]),
+      );
+      expect(names['b'], _n('HP100 · P1', [const GearSerialMark('7')]));
+    });
+
     test('ignores a blank identifier or serial', () {
       final names = gearDisplayNames([
         _item('a', 'HP100', identifier: ' ', serial: '  '),
