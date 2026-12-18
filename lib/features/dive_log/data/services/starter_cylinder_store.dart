@@ -96,9 +96,12 @@ Future<int> removeUnclaimedStarterCylinders(
     // just edited removed on what an earlier read said.
     final removed = await db.transaction(() async {
       final dive =
-          (await (dives ?? DiveRepository()).getDivesByIdsWithoutSamples([
-            diveId,
-          ])).firstOrNull;
+          (await (dives ?? DiveRepository()).getDivesByIdsWithoutSamples(
+            [diveId],
+            // A dive that still needs its samples decodes them off the UI
+            // isolate, as getDiveById does.
+            offUiIsolate: true,
+          )).firstOrNull;
       if (dive == null) return 0;
       final drop = unclaimedStarterCylinders(
         dive.tanks,
@@ -158,7 +161,8 @@ Future<Set<String>?> diverSwitchedTankIds(String diveId) async {
 /// the plan, which was built before the merge's transaction opened: called
 /// inside it, a cylinder edited since is judged as it now stands. Read
 /// without the dives' samples, which the check never looks at and which
-/// would hold the transaction for their decode. With [among], only those
+/// would hold the transaction for their decode; a dive that still needs
+/// them decodes them off the UI isolate. With [among], only those
 /// cylinders can go: the merge passes the ones its undo snapshot holds, so
 /// one saved after the snapshot, which undo could not put back, stays.
 Future<Set<String>> unclaimedStarterIdsOfFold(
@@ -171,7 +175,7 @@ Future<Set<String>> unclaimedStarterIdsOfFold(
     for (final dive
         in await (dives ?? DiveRepository()).getDivesByIdsWithoutSamples([
           for (final d in planned) d.id,
-        ]))
+        ], offUiIsolate: true))
       dive.id: dive,
   };
   final folded = [

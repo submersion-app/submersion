@@ -208,7 +208,8 @@ void main() {
 }
 
 /// A repository whose sample-decoding single-dive read fails: the starter
-/// checks run inside a write transaction and must read cylinders only.
+/// checks run inside a write transaction and must read cylinders only, and
+/// decode any samples a dive still needs off the UI isolate.
 class _NoSampleDecode implements DiveRepository {
   final _real = DiveRepository();
 
@@ -221,11 +222,16 @@ class _NoSampleDecode implements DiveRepository {
     List<String> ids, {
     bool offUiIsolate = false,
     int chunkSize = kSeriesIdChunkSize,
-  }) => _real.getDivesByIdsWithoutSamples(
-    ids,
-    offUiIsolate: offUiIsolate,
-    chunkSize: chunkSize,
-  );
+  }) {
+    // A dive that needs its samples is still decoded here: off the UI
+    // isolate, as getDiveById does it.
+    if (!offUiIsolate) throw StateError('would decode on the UI isolate');
+    return _real.getDivesByIdsWithoutSamples(
+      ids,
+      offUiIsolate: offUiIsolate,
+      chunkSize: chunkSize,
+    );
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
