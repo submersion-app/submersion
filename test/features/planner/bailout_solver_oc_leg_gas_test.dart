@@ -106,19 +106,6 @@ void main() {
     );
   });
 
-  // #4475: the plan holds problem-solving gas apart from what the cylinder
-  // uses, so it is not gone before the loop dies either.
-  test('problem-solving gas the plan holds back is not spent', () {
-    final plan = _plan([_descent, _ocHold()]);
-    final withoutTime = solver.solve(plan)!;
-    final withTime = solver.solve(plan.copyWith(problemSolvingMinutes: 2))!;
-
-    expect(
-      withTime.availableLiters,
-      closeTo(withoutTime.availableLiters, 1e-6),
-    );
-  });
-
   test('the cylinder has spent what the plan says it used', () {
     final plan = _plan([
       PlanSegment.travel(

@@ -533,20 +533,4 @@ class ICloudStorageProvider
 
     return syncFolderPath;
   }
-
-  /// Get or create the media folder in the iCloud container.
-  Future<String> getOrCreateMediaFolder() async {
-    final container = await _getICloudContainer();
-    if (container == null) {
-      throw const CloudStorageException('iCloud container not available');
-    }
-
-    final mediaFolderPath = path.join(container.path, 'Media');
-    final mediaFolder = Directory(mediaFolderPath);
-    if (!await mediaFolder.exists()) {
-      await mediaFolder.create(recursive: true);
-      _log.info('Created media folder: $mediaFolderPath');
-    }
-    return mediaFolderPath;
-  }
 }

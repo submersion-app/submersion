@@ -376,15 +376,6 @@ class AstronomicalArguments {
     return result;
   }
 
-  /// Calculate hours from reference epoch (J2000.0) to given time.
-  ///
-  /// This is used for computing the phase argument ω×t in the
-  /// harmonic prediction formula.
-  static double hoursFromReferenceEpoch(DateTime time) {
-    final epoch = DateTime.utc(2000, 1, 1, 0, 0, 0);
-    return time.toUtc().difference(epoch).inMilliseconds / 3600000.0;
-  }
-
   @override
   String toString() {
     return 'AstronomicalArguments(T=$T, s=${s.toStringAsFixed(2)}°, '

@@ -137,18 +137,6 @@ class ExportState {
       totalItems: totalItems ?? this.totalItems,
     );
   }
-
-  /// Reset progress tracking (call when starting a new operation)
-  ExportState resetProgress() {
-    return ExportState(
-      status: status,
-      message: message,
-      filePath: filePath,
-      importPhase: null,
-      currentItem: 0,
-      totalItems: 0,
-    );
-  }
 }
 
 /// Export notifier for managing export operations

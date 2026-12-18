@@ -48,7 +48,6 @@ import 'package:submersion/core/services/sync/changeset_log/base_part_file_sink.
 import 'package:submersion/core/services/sync/changeset_log/byte_progress_stream.dart';
 import 'package:submersion/core/services/sync/changeset_log/gzip_size_check.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_codec.dart';
-import 'package:submersion/core/services/sync/changeset_log/sync_temp_sweep.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_reader.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_writer.dart';
@@ -587,11 +586,6 @@ class SyncService {
   /// Check if there are local changes that haven't been synced
   Future<bool> hasUnsyncedChanges() async {
     return _syncRepository.hasUnsyncedChanges();
-  }
-
-  /// Get the number of pending changes
-  Future<int> getPendingChangesCount() async {
-    return _syncRepository.getPendingCount();
   }
 
   /// Get all current conflicts
@@ -5483,25 +5477,6 @@ class SyncService {
   Future<void> resetSyncState() async {
     await _syncRepository.resetSyncState(clearDeletionLog: false);
     _log.info('Sync state reset');
-  }
-
-  /// Comprehensive local sync reset: everything [resetSyncState] clears, PLUS
-  /// both library-epoch anchors (the SharedPreferences markers -- see
-  /// [LibraryEpochStore.clear] -- and the DB's accepted epoch, which
-  /// [resetSyncState] leaves alone) and any leftover base temp files.
-  /// A true reinstall-equivalent for sync state that never touches dive data.
-  /// The notifier-level caller still runs the identity/cloud-file cleanup.
-  ///
-  /// Both anchors must go together. Clearing only the mirror strands this
-  /// device on a DB epoch it can no longer republish a marker for, and the
-  /// reader then skips every peer stamped differently -- turning the repair
-  /// into a worse wedge than the one it was invoked to escape.
-  Future<void> repairLocalSyncState() async {
-    await resetSyncState();
-    await _syncRepository.setLastAcceptedEpochId(null);
-    await _epochStore?.clear();
-    await sweepLeftoverSyncTempFiles();
-    _log.info('Local sync state repaired');
   }
 
   /// Best-effort removal of [deviceId]'s entire changeset log from the cloud

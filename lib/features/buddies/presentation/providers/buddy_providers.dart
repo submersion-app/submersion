@@ -576,10 +576,6 @@ class DiveBuddiesNotifier extends StateNotifier<List<BuddyWithRole>> {
     }
   }
 
-  void removeBuddy(String buddyId) {
-    state = state.where((b) => b.buddy.id != buddyId).toList();
-  }
-
   void updateRole(String buddyId, DiveRole role) {
     state = state.map((b) {
       if (b.buddy.id == buddyId) {
@@ -592,25 +588,7 @@ class DiveBuddiesNotifier extends StateNotifier<List<BuddyWithRole>> {
   void clear() {
     state = [];
   }
-
-  void setBuddies(List<BuddyWithRole> buddies) {
-    state = buddies;
-  }
-
-  Future<void> saveToDatabase(String diveId) async {
-    await _repository.setBuddiesForDive(diveId, state);
-  }
 }
-
-final diveBuddiesNotifierProvider =
-    StateNotifierProvider.family<
-      DiveBuddiesNotifier,
-      List<BuddyWithRole>,
-      String?
-    >((ref, diveId) {
-      final repository = ref.watch(buddyRepositoryProvider);
-      return DiveBuddiesNotifier(repository, diveId);
-    });
 
 // ============================================================================
 // Buddy Highlighted ID (for table mode detail pane)

@@ -278,21 +278,6 @@ mixin CloudStorageProviderMixin implements CloudStorageProvider {
   static const String syncFilePrefix = '${syncFileStem}_';
   static const String syncFileExtension = '.json';
 
-  /// Generate a sync filename with timestamp
-  String generateSyncFilename() {
-    final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-    return '$syncFilePrefix$timestamp$syncFileExtension';
-  }
-
-  /// Check if a filename matches the sync file pattern
-  bool isSyncFile(String filename) {
-    if (filename == canonicalSyncFileName) {
-      return true;
-    }
-    return filename.startsWith(syncFilePrefix) &&
-        filename.endsWith(syncFileExtension);
-  }
-
   /// Returns true if the filename looks like an iCloud conflicted copy.
   bool isConflictCopy(String filename) {
     final lower = filename.toLowerCase();

@@ -373,12 +373,6 @@ final courseListNotifierProvider =
       return CourseListNotifier(repository, ref);
     });
 
-/// Count of in-progress courses (for badges)
-final inProgressCourseCountProvider = FutureProvider<int>((ref) async {
-  final courses = await ref.watch(inProgressCoursesProvider.future);
-  return courses.length;
-});
-
 // ============================================================================
 // Course List View Mode
 // ============================================================================

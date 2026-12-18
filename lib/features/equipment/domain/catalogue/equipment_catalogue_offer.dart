@@ -48,10 +48,6 @@ class CatalogueOfferRow {
 
   /// Whether the row is a catalogue update to a value the diver holds.
   bool get isUpdate => previousValue != null;
-
-  /// The attribute key, for an attribute row.
-  String? get attributeKey =>
-      kind == CatalogueOfferFieldKind.attribute ? fieldName : null;
 }
 
 /// What linking an item to [record] would add: the link, and a row per

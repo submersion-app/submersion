@@ -90,12 +90,6 @@ class BulkAction {
     this.exitsSelectionOnComplete = true,
   });
 
-  /// Whether this action can run against a selection of [count] items.
-  ///
-  /// An empty selection never enables an action, whatever [minCount] says,
-  /// unless the action declared itself [alwaysEnabled].
-  bool isEnabledFor(int count) => isEnabledForSelection(count, const {});
-
   /// Whether this action can run against [checkedIds].
   ///
   /// [count] is passed separately so callers that only know the size (tests,

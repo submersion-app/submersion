@@ -85,15 +85,6 @@ class ExploreRepository {
         ),
       };
 
-  /// The tables [diveCountsBySubject] reads besides `dives`.
-  static Set<String> subjectCountTables(ParsedSubject subject) =>
-      switch (subject) {
-        ParsedSubject.buddies => const {'dive_buddies'},
-        ParsedSubject.species => const {'sightings'},
-        ParsedSubject.equipment => const {'dive_equipment', 'dive_tanks'},
-        _ => const <String>{},
-      };
-
   /// For each row of [subject] with a counted dive of [diverId] matching
   /// [diveScope], how many (descriptive, so the stats scope applies). The
   /// ranking and the one chart of a non-dive Explore answer read this.

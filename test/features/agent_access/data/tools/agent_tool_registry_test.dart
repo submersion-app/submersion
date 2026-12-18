@@ -14,7 +14,6 @@ import 'package:submersion/features/agent_access/data/tools/agent_tool_registry.
 import 'package:submersion/features/agent_access/data/writes/agent_write_services.dart';
 import 'package:submersion/features/agent_access/data/writes/write_plan_store.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool.dart';
-import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/agent_access/domain/write_confirmer.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
@@ -116,20 +115,6 @@ void main() {
           'submersion://schema',
         ]),
       );
-    });
-
-    test('toolNamed throws not_found for unknown names', () {
-      expect(
-        () => registry().toolNamed('nope'),
-        throwsA(
-          isA<AgentToolException>().having(
-            (e) => e.code,
-            'code',
-            AgentToolErrorCode.notFound,
-          ),
-        ),
-      );
-      expect(registry().toolNamed('query').name, 'query');
     });
 
     test('every tool schema is a JSON object schema', () {

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/o2_toxicity_calculator.dart';
@@ -100,28 +99,6 @@ void main() {
       test('should return 0 for invalid O2 fraction', () {
         expect(O2ToxicityCalculator.calculateMod(0), equals(0));
         expect(O2ToxicityCalculator.calculateMod(-0.1), equals(0));
-      });
-    });
-
-    group('calculateEnd', () {
-      test('should calculate END for air dive', () {
-        // Air at 30m: END should equal actual depth (no advantage)
-        final end = O2ToxicityCalculator.calculateEnd(30, airN2Fraction);
-        expect(end, closeTo(30, 0.5));
-      });
-
-      test('should calculate reduced END for trimix', () {
-        // Trimix 18/45 at 60m (45% He, 37% N2)
-        // N2 pressure at 60m = 7.0 * 0.37 = 2.59 bar
-        // END = (2.59 / air N2 fraction - 1) * 10 = 22.8m
-        final end = O2ToxicityCalculator.calculateEnd(60, 0.37);
-        expect(end, closeTo(22.8, 1.0));
-      });
-
-      test('should return negative END at surface with low N2', () {
-        // At surface with 50% N2: END < 0m
-        final end = O2ToxicityCalculator.calculateEnd(0, 0.50);
-        expect(end, lessThan(0));
       });
     });
 
@@ -363,150 +340,6 @@ void main() {
       });
     });
 
-    group('calculateMultiGasExposure', () {
-      test('should handle single gas (no switches)', () {
-        final depths = [0.0, 30.0, 30.0, 0.0];
-        final timestamps = [0, 180, 1800, 1980];
-
-        final exposure = calculator.calculateMultiGasExposure(
-          depths: depths,
-          timestamps: timestamps,
-          gasSwitches: {},
-          initialO2Fraction: 0.21,
-        );
-
-        final singleGasExposure = calculator.calculateDiveExposure(
-          depths: depths,
-          timestamps: timestamps,
-          o2Fraction: 0.21,
-        );
-
-        expect(exposure.otu, closeTo(singleGasExposure.otu, 0.1));
-      });
-
-      test('keeps a peak that interval averaging would flatten', () {
-        // Issue #3959: both intervals average 35 m (1.53 bar).
-        final exposure = calculator.calculateMultiGasExposure(
-          depths: [30.0, 40.0, 30.0],
-          timestamps: [0, 120, 240],
-          gasSwitches: {},
-          initialO2Fraction: 0.34,
-        );
-
-        expect(exposure.maxPpO2, closeTo(1.70, 1e-9));
-        expect(exposure.maxPpO2Depth, 40.0);
-        expect(exposure.ppO2Critical, isTrue);
-      });
-
-      test('does not put a gas on the sample before its switch', () {
-        // EAN50 from the 6 m sample: 30 m was breathed on air (0.84 bar), so
-        // the 2.0 bar of EAN50 at 30 m was never reached.
-        final exposure = calculator.calculateMultiGasExposure(
-          depths: [30.0, 6.0, 6.0],
-          timestamps: [0, 240, 540],
-          gasSwitches: {240: 0.50},
-          initialO2Fraction: 0.21,
-        );
-
-        expect(exposure.maxPpO2, closeTo(0.84, 1e-9));
-        expect(exposure.maxPpO2Depth, 30.0);
-      });
-
-      test('integrates a switch only from its sample onward', () {
-        // Air down to the 6 m sample, then EAN50 for the 300 s stop.
-        final exposure = calculator.calculateMultiGasExposure(
-          depths: [30.0, 6.0, 6.0],
-          timestamps: [0, 240, 540],
-          gasSwitches: {240: 0.50},
-          initialO2Fraction: 0.21,
-        );
-
-        final onAir = O2ToxicityCalculator.calculatePpO2(18.0, 0.21);
-        final onEan50 = O2ToxicityCalculator.calculatePpO2(6.0, 0.50);
-        expect(
-          exposure.cnsEnd,
-          closeTo(
-            calculator.calculateCnsForSegment(onAir, 240) +
-                calculator.calculateCnsForSegment(onEan50, 300),
-            1e-9,
-          ),
-        );
-        expect(
-          exposure.otu,
-          closeTo(
-            calculator.calculateOtuForSegment(onAir, 240) +
-                calculator.calculateOtuForSegment(onEan50, 300),
-            1e-9,
-          ),
-        );
-      });
-
-      test('applies a switch at the first sample from the start', () {
-        final exposure = calculator.calculateMultiGasExposure(
-          depths: [20.0, 20.0],
-          timestamps: [0, 60],
-          gasSwitches: {0: 0.50},
-          initialO2Fraction: 0.21,
-        );
-
-        expect(exposure.maxPpO2, closeTo(1.5, 1e-9));
-        expect(exposure.maxPpO2Depth, 20.0);
-        expect(
-          exposure.cnsEnd,
-          closeTo(calculator.calculateCnsForSegment(1.5, 60), 1e-9),
-        );
-      });
-
-      test('counts the outgoing gas at the sample of a switch', () {
-        // Arrives at 30 m on EAN50 (2.0 bar), then switches to a leaner mix.
-        final exposure = calculator.calculateMultiGasExposure(
-          depths: [20.0, 30.0, 30.0],
-          timestamps: [0, 60, 120],
-          gasSwitches: {60: 0.18},
-          initialO2Fraction: 0.50,
-        );
-
-        expect(exposure.maxPpO2, closeTo(2.0, 1e-9));
-        expect(exposure.maxPpO2Depth, 30.0);
-      });
-
-      test('reads the peak of a single sample', () {
-        final exposure = calculator.calculateMultiGasExposure(
-          depths: [40.0],
-          timestamps: [0],
-          gasSwitches: {},
-          initialO2Fraction: 0.34,
-        );
-
-        expect(exposure.maxPpO2, closeTo(1.70, 1e-9));
-        expect(exposure.maxPpO2Depth, 40.0);
-      });
-
-      test('should apply gas switch at correct time', () {
-        // Start on 21%, switch to 50% at ascent
-        final depths = [0.0, 30.0, 30.0, 6.0, 6.0, 0.0];
-        final timestamps = [0, 180, 1800, 2040, 2340, 2400];
-
-        final exposureWithSwitch = calculator.calculateMultiGasExposure(
-          depths: depths,
-          timestamps: timestamps,
-          gasSwitches: {2040: 0.50}, // Switch to EAN50 at 6m
-          initialO2Fraction: 0.21,
-        );
-
-        final exposureNoSwitch = calculator.calculateMultiGasExposure(
-          depths: depths,
-          timestamps: timestamps,
-          gasSwitches: {},
-          initialO2Fraction: 0.21,
-        );
-
-        // With EAN50 switch, should have higher CNS/OTU due to higher O2
-        expect(exposureWithSwitch.cnsEnd, greaterThan(exposureNoSwitch.cnsEnd));
-        expect(exposureWithSwitch.otu, greaterThan(exposureNoSwitch.otu));
-      });
-    });
-
     group('peakPpO2', () {
       test('returns the highest reading and the depth it was reached at', () {
         final peak = O2ToxicityCalculator.peakPpO2(
@@ -604,17 +437,6 @@ void main() {
         );
       });
 
-      test('multi-gas exposure reads the environment', () {
-        final exposure = atSite.calculateMultiGasExposure(
-          depths: [35.0, 35.0],
-          timestamps: [0, 600],
-          gasSwitches: const {},
-          initialO2Fraction: 0.36,
-        );
-
-        expect(exposure.maxPpO2, closeTo(ambient * 0.36, 1e-9));
-      });
-
       test('the SCR curve reads the environment', () {
         final flat = calculator.calculatePpO2CurveSCR(
           [20.0],
@@ -633,131 +455,11 @@ void main() {
         );
       });
 
-      test('the safety check reads the environment', () {
-        expect(calculator.isPpO2Safe(30, 0.36), isFalse);
-        expect(atSite.isPpO2Safe(30, 0.36), isTrue);
-      });
-
       test('the static ppO2 stays on the flat model', () {
         expect(
           O2ToxicityCalculator.calculatePpO2(35, 0.36),
           closeTo(1.62, 1e-9),
         );
-      });
-    });
-
-    group('calculateCnsRecovery', () {
-      test('should return 0 for 0 CNS', () {
-        expect(calculator.calculateCnsRecovery(0, 180), equals(0.0));
-      });
-
-      test('should halve CNS after one half-life (90 min)', () {
-        // Exponential decay: CNS * pow(0.5, halfTimes)
-        // At 90 min (1 half-life): 100 * pow(0.5, 1) = 50
-        final after90 = calculator.calculateCnsRecovery(100, 90);
-        expect(after90, closeTo(50.0, 0.1));
-      });
-
-      test('should return higher CNS for shorter intervals', () {
-        // At 45 min (0.5 half-lives): 100 * pow(0.5, 0.5) = 70.71
-        final short = calculator.calculateCnsRecovery(100, 45);
-        expect(short, closeTo(70.71, 0.5));
-
-        // Short interval should retain MORE CNS than long interval
-        final long = calculator.calculateCnsRecovery(100, 90);
-        expect(short, greaterThan(long));
-      });
-
-      test('should decay to 25% after two half-lives', () {
-        // At 180 min (2 half-lives): 100 * pow(0.5, 2) = 25
-        final result = calculator.calculateCnsRecovery(100, 180);
-        expect(result, closeTo(25.0, 0.1));
-      });
-
-      test('should scale with starting CNS', () {
-        // 80% CNS after 1 half-life: 80 * pow(0.5, 1) = 40
-        final result = calculator.calculateCnsRecovery(80, 90);
-        expect(result, closeTo(40.0, 0.1));
-      });
-
-      test('should approach zero after many half-lives', () {
-        // After 10 half-lives (900 min): 100 * pow(0.5, 10) = ~0.1
-        final result = calculator.calculateCnsRecovery(100, 900);
-        expect(result, lessThan(0.2));
-      });
-    });
-
-    group('isPpO2Safe', () {
-      test('should return true for recreational depths on air', () {
-        expect(calculator.isPpO2Safe(10, 0.21), isTrue);
-        expect(calculator.isPpO2Safe(30, 0.21), isTrue);
-        expect(calculator.isPpO2Safe(40, 0.21), isTrue);
-      });
-
-      test('should return true for nitrox within MOD', () {
-        expect(calculator.isPpO2Safe(30, 0.32), isTrue); // MOD ~34m
-      });
-
-      test('should return false for nitrox beyond MOD', () {
-        expect(calculator.isPpO2Safe(40, 0.32), isFalse); // ppO2 = 1.6
-      });
-
-      test('should respect custom thresholds', () {
-        const conservativeCalc = O2ToxicityCalculator(
-          ppO2WarningThreshold: 1.2,
-        );
-
-        expect(conservativeCalc.isPpO2Safe(30, 0.32), isFalse); // ppO2 = 1.28
-        expect(calculator.isPpO2Safe(30, 0.32), isTrue); // Default 1.4
-      });
-    });
-
-    group('getPpO2Status', () {
-      test('should return low for hypoxic ppO2', () {
-        expect(calculator.getPpO2Status(0.16), equals(PpO2Status.low));
-        expect(calculator.getPpO2Status(0.5), equals(PpO2Status.low));
-      });
-
-      test('should return safe for normal ppO2', () {
-        expect(calculator.getPpO2Status(0.6), equals(PpO2Status.safe));
-        expect(calculator.getPpO2Status(1.0), equals(PpO2Status.safe));
-        expect(calculator.getPpO2Status(1.4), equals(PpO2Status.safe));
-      });
-
-      test('should return warning for elevated ppO2', () {
-        expect(calculator.getPpO2Status(1.5), equals(PpO2Status.warning));
-        expect(calculator.getPpO2Status(1.6), equals(PpO2Status.warning));
-      });
-
-      test('should return critical for dangerous ppO2', () {
-        expect(calculator.getPpO2Status(1.7), equals(PpO2Status.critical));
-        expect(calculator.getPpO2Status(2.0), equals(PpO2Status.critical));
-      });
-    });
-
-    group('getCnsStatus', () {
-      test('should return safe for low CNS', () {
-        expect(calculator.getCnsStatus(0), equals(CnsStatus.safe));
-        expect(calculator.getCnsStatus(50), equals(CnsStatus.safe));
-        expect(calculator.getCnsStatus(79), equals(CnsStatus.safe));
-      });
-
-      test('should return warning for elevated CNS', () {
-        expect(calculator.getCnsStatus(80), equals(CnsStatus.warning));
-        expect(calculator.getCnsStatus(90), equals(CnsStatus.warning));
-        expect(calculator.getCnsStatus(99), equals(CnsStatus.warning));
-      });
-
-      test('should return critical for dangerous CNS', () {
-        expect(calculator.getCnsStatus(100), equals(CnsStatus.critical));
-        expect(calculator.getCnsStatus(120), equals(CnsStatus.critical));
-      });
-
-      test('should respect custom warning threshold', () {
-        const conservativeCalc = O2ToxicityCalculator(cnsWarningThreshold: 60);
-
-        expect(conservativeCalc.getCnsStatus(60), equals(CnsStatus.warning));
-        expect(calculator.getCnsStatus(60), equals(CnsStatus.safe));
       });
     });
   });

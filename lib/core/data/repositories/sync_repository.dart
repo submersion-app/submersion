@@ -634,12 +634,6 @@ class SyncRepository {
     }
   }
 
-  /// Get the remote file ID
-  Future<String?> getRemoteFileId() async {
-    final metadata = await getOrCreateMetadata();
-    return metadata.remoteFileId;
-  }
-
   /// The library epoch this device last accepted, or null in the pre-epoch
   /// world. Dual-anchored with LibraryEpochStore's SharedPreferences mirror.
   Future<String?> getLastAcceptedEpochId() async {
@@ -2150,12 +2144,6 @@ class SyncRepository {
   // ============================================================================
   // Utility Methods
   // ============================================================================
-
-  /// Check if sync is enabled (has a provider set)
-  Future<bool> isSyncEnabled() async {
-    final provider = await getCloudProvider();
-    return provider != null;
-  }
 
   /// Check if there are any pending changes or conflicts
   Future<bool> hasUnsyncedChanges() async {
