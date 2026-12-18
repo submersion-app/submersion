@@ -16530,6 +16530,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_ownedForLabel => '拥有为';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => '停用日期';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => '出售日期';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => '丢失日期';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name（$status）';
   }
@@ -43014,6 +43023,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => '安装日期';
+
+  @override
+  String get attrLabel_ownership_end_date => '不再拥有日期';
 
   @override
   String get attrLabel_rechargeable => '可充电';

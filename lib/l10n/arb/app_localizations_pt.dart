@@ -17355,6 +17355,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Tempo de Posse';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Aposentado em';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Vendido em';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Perdido em';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -45772,6 +45781,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Instalada em';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Fim da posse';
 
   @override
   String get attrLabel_rechargeable => 'Recarregável';
