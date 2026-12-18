@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -221,6 +222,24 @@ void main() {
       } finally {
         handle.dispose();
       }
+    });
+
+    testWidgets('selecting a site keeps the same marker list, so the map '
+        'does not re-cluster', (tester) async {
+      final container = await pumpMap(tester, sites: spread);
+      List<Marker> markers() => tester
+          .widgetList<MarkerClusterLayer>(find.byType(MarkerClusterLayer))
+          .first
+          .options
+          .markers;
+      final before = markers();
+
+      container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+      await tester.pump();
+
+      expect(identical(markers(), before), isTrue);
+      expect(bubble(tester, 'a').selected, isTrue);
+      expect(bubble(tester, 'b').selected, isFalse);
     });
 
     testWidgets('tapping a bubble selects its site, and again clears it', (

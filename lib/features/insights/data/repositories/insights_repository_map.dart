@@ -34,7 +34,7 @@ extension InsightsRepositoryMap on InsightsRepository {
           MAX(d.max_depth) AS deepest,
           SUM(d.avg_depth) AS avg_depth_sum, COUNT(d.avg_depth) AS avg_depth_n,
           SUM(d.water_temp) AS temp_sum, COUNT(d.water_temp) AS temp_n,
-          SUM(d.rating) AS rating_sum, COUNT(d.rating) AS rating_n
+          SUM(NULLIF(d.rating, 0)) AS rating_sum, COUNT(NULLIF(d.rating, 0)) AS rating_n
         FROM dives d
         JOIN dive_sites s ON s.id = d.site_id
         WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}

@@ -35,6 +35,10 @@ const double kInsightsMapPanelWidth = 280;
 const double _bottomPanelMaxHeight = 360;
 const double _bottomPanelShare = 0.45;
 
+/// Room the off-map chip leaves for the corner controls: their margin, the
+/// 44 px round buttons, and a gap.
+const double _cornerControlsClearance = Spacing.s16 + 44 + Spacing.s16;
+
 /// The legend's share of the map's height at most.
 const double _legendShare = 0.4;
 
@@ -193,9 +197,13 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final selectedId = ref.watch(selectedMapSiteIdProvider);
     final selected = sites.where((s) => s.siteId == selectedId).firstOrNull;
     final points = _points(sites);
+    // With a filter on, an empty map means the filter matched nothing, not
+    // that sites lack coordinates.
+    final filtered = ref.watch(insightsFilterProvider).hasActiveFilters;
     if (_options == null) {
-      // Opened before the data: frame it when it arrives.
-      if (!sitesAsync.hasValue) _refitPending = true;
+      // Opened before the data, or while it reloads for a filter changed
+      // elsewhere: frame it when it arrives.
+      if (!sitesAsync.hasValue || sitesAsync.isLoading) _refitPending = true;
       _options = _mapOptions(points);
     }
 
@@ -240,16 +248,26 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
             Positioned(
               top: Spacing.s16,
               left: Spacing.s16,
-              child: ActionChip(
-                avatar: const Icon(Icons.location_off_outlined),
-                label: Text(l10n.insights_map_offMap(offMap.length)),
-                onPressed: () => openChartDives(
-                  context,
-                  ref,
-                  chart: l10n.insights_category_map_title,
-                  row: l10n.insights_map_offMap(offMap.length),
-                  load: (repository, diverId, scope) => repository
-                      .getOffMapDiveIds(diverId: diverId, filter: scope),
+              // Stops short of the corner controls, so a long translation
+              // shortens the chip instead of covering the Layers button.
+              right: _cornerControlsClearance,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: ActionChip(
+                  avatar: const Icon(Icons.location_off_outlined),
+                  label: Text(
+                    l10n.insights_map_offMap(offMap.length),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onPressed: () => openChartDives(
+                    context,
+                    ref,
+                    chart: l10n.insights_category_map_title,
+                    row: l10n.insights_map_offMap(offMap.length),
+                    load: (repository, diverId, scope) => repository
+                        .getOffMapDiveIds(diverId: diverId, filter: scope),
+                  ),
                 ),
               ),
             ),
@@ -268,7 +286,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                 maxHeight: constraints.maxHeight * _legendShare,
               ),
             ),
-          if (sitesAsync.hasValue && sites.isEmpty)
+          if (sitesAsync.hasValue && !sitesAsync.isLoading && sites.isEmpty)
             Center(
               child: Card(
                 margin: const EdgeInsets.all(Spacing.s32),
@@ -284,13 +302,17 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                       ),
                       const SizedBox(height: Spacing.s16),
                       Text(
-                        l10n.insights_map_empty_title,
+                        filtered
+                            ? l10n.diveLog_emptyFiltered_title
+                            : l10n.insights_map_empty_title,
                         style: Theme.of(context).textTheme.titleMedium,
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: Spacing.s8),
                       Text(
-                        l10n.insights_map_empty_body,
+                        filtered
+                            ? l10n.diveLog_emptyFiltered_subtitle
+                            : l10n.insights_map_empty_body,
                         style: Theme.of(context).textTheme.bodyMedium,
                         textAlign: TextAlign.center,
                       ),

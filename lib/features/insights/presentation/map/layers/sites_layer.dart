@@ -49,24 +49,49 @@ class SitesLayer extends InsightsMapLayer {
   Widget buildLegend(BuildContext context) => const SitesLegend();
 }
 
-class _SitesMapLayer extends ConsumerWidget {
+class _SitesMapLayer extends ConsumerStatefulWidget {
   const _SitesMapLayer();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SitesMapLayer> createState() => _SitesMapLayerState();
+}
+
+class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
+  /// What the cached [_options] were built from. The cluster plugin rebuilds
+  /// its whole tree when it gets a new marker list, so the list is reused
+  /// until the data, the paint or the language changes; a selection change
+  /// reaches only the bubbles, which watch it themselves.
+  List<SiteMapAggregate>? _sites;
+  SiteMapPaint? _paint;
+  AppLocalizations? _l10n;
+  MarkerClusterLayerOptions? _options;
+
+  @override
+  Widget build(BuildContext context) {
     final paint = ref.watch(siteMapPaintProvider).value;
     final sites = ref.watch(siteMapAggregatesProvider).value;
-    final selectedId = ref.watch(selectedMapSiteIdProvider);
     if (paint == null || sites == null || sites.isEmpty) {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
-    final byId = {for (final s in sites) s.siteId: s};
-
-    void toggle(String siteId) {
-      final selection = ref.read(selectedMapSiteIdProvider.notifier);
-      selection.state = selection.state == siteId ? null : siteId;
+    if (!identical(sites, _sites) ||
+        !identical(paint, _paint) ||
+        l10n != _l10n ||
+        _options == null) {
+      _sites = sites;
+      _paint = paint;
+      _l10n = l10n;
+      _options = _buildOptions(sites, paint, l10n);
     }
+    return WorldWrappedMarkerClusterLayer(options: _options!);
+  }
+
+  MarkerClusterLayerOptions _buildOptions(
+    List<SiteMapAggregate> sites,
+    SiteMapPaint paint,
+    AppLocalizations l10n,
+  ) {
+    final byId = {for (final s in sites) s.siteId: s};
 
     List<SiteMapAggregate> membersOf(List<Marker> markers) => [
       for (final m in markers) ?byId[(m.key! as ValueKey<String>).value],
@@ -88,45 +113,75 @@ class _SitesMapLayer extends ConsumerWidget {
           point: LatLng(site.latitude, site.longitude),
           width: SiteBubble.extentFor(paint.radiusOf(site.values)),
           height: SiteBubble.extentFor(paint.radiusOf(site.values)),
-          child: SiteBubble(
-            key: ValueKey('site_bubble_${site.siteId}'),
+          child: _SelectableSiteBubble(
+            siteId: site.siteId,
             radius: paint.radiusOf(site.values),
             color: paint.colorOf(site.values, paint.counts[site.siteId]),
-            selected: site.siteId == selectedId,
             semanticsLabel: l10n.insights_map_semantics_site(
               site.name,
               l10n.insights_map_card_dives(site.values.diveCount),
             ),
-            onTap: () => toggle(site.siteId),
           ),
         ),
     ];
 
-    return WorldWrappedMarkerClusterLayer(
-      options: MarkerClusterLayerOptions(
-        markers: markers,
-        maxClusterRadius: _clusterRadius,
-        size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
-        computeSize: (markers) {
-          final m = merged(membersOf(markers));
-          return Size.square(SiteBubble.extentFor(paint.radiusOf(m.values)));
-        },
-        markerChildBehavior: true,
-        showPolygon: false,
-        builder: (context, markers) {
-          final members = membersOf(markers);
-          final m = merged(members);
-          return SiteBubble(
-            radius: paint.radiusOf(m.values),
-            color: paint.colorOf(m.values, m.keys),
-            siteCount: members.length,
-            semanticsLabel: l10n.insights_map_semantics_site(
-              l10n.insights_map_cluster_sites(members.length),
-              l10n.insights_map_card_dives(m.values.diveCount),
-            ),
-          );
-        },
-      ),
+    return MarkerClusterLayerOptions(
+      markers: markers,
+      maxClusterRadius: _clusterRadius,
+      size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
+      computeSize: (markers) {
+        final m = merged(membersOf(markers));
+        return Size.square(SiteBubble.extentFor(paint.radiusOf(m.values)));
+      },
+      markerChildBehavior: true,
+      showPolygon: false,
+      builder: (context, markers) {
+        final members = membersOf(markers);
+        final m = merged(members);
+        return SiteBubble(
+          radius: paint.radiusOf(m.values),
+          color: paint.colorOf(m.values, m.keys),
+          siteCount: members.length,
+          semanticsLabel: l10n.insights_map_semantics_site(
+            l10n.insights_map_cluster_sites(members.length),
+            l10n.insights_map_card_dives(m.values.diveCount),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One site's bubble, watching only whether its own site is selected, so a
+/// tap rebuilds two bubbles rather than the marker list.
+class _SelectableSiteBubble extends ConsumerWidget {
+  const _SelectableSiteBubble({
+    required this.siteId,
+    required this.radius,
+    required this.color,
+    required this.semanticsLabel,
+  });
+
+  final String siteId;
+  final double radius;
+  final Color color;
+  final String semanticsLabel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(
+      selectedMapSiteIdProvider.select((id) => id == siteId),
+    );
+    return SiteBubble(
+      key: ValueKey('site_bubble_$siteId'),
+      radius: radius,
+      color: color,
+      selected: selected,
+      semanticsLabel: semanticsLabel,
+      onTap: () {
+        final selection = ref.read(selectedMapSiteIdProvider.notifier);
+        selection.state = selection.state == siteId ? null : siteId;
+      },
     );
   }
 }

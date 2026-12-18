@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -18,6 +20,7 @@ import 'package:submersion/features/insights/presentation/widgets/insights_filte
 import 'package:submersion/features/maps/presentation/widgets/basemap_radio_list.dart';
 import 'package:submersion/features/maps/presentation/widgets/chart_overlay_switches.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_layer.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 
 import '../../../../helpers/fake_hosts.dart';
@@ -61,9 +64,11 @@ void main() {
     List<SiteMapAggregate>? data,
     List<String> offMap = const [],
     InsightsRepository? repository,
+    bool withSites = true,
   }) async => [
     ...await getBaseOverrides(),
-    siteMapAggregatesProvider.overrideWith((ref) async => data ?? sites),
+    if (withSites)
+      siteMapAggregatesProvider.overrideWith((ref) async => data ?? sites),
     offMapDiveIdsProvider.overrideWith((ref) async => offMap),
     siteJourneyPairsProvider.overrideWith((ref) async => const []),
     siteMapCategoryCountsProvider.overrideWith((ref, c) async => const {}),
@@ -266,6 +271,124 @@ void main() {
     container.read(selectedMapSiteIdProvider.notifier).state = null;
     await settle(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with a filter that matches nothing, the empty state says so', (
+    tester,
+  ) async {
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(data: const []),
+          insightsFilterProvider.overrideWith(
+            (ref) => const DiveFilterState(minDepth: 200),
+          ),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('No dives match your filters'), findsOneWidget);
+    expect(
+      find.text('Dives appear here once their sites have coordinates.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('no empty state while the sites are still loading', (
+    tester,
+  ) async {
+    final never = Completer<List<SiteMapAggregate>>();
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(withSites: false),
+          siteMapAggregatesProvider.overrideWith((ref) => never.future),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('No dives on the map yet'), findsNothing);
+  });
+
+  testWidgets('the not-on-map chip never covers the Layers button on a '
+      'narrow phone in a long language', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('de'),
+        overrides: await overrides(
+          offMap: [for (var i = 0; i < 12345; i++) 'd$i'],
+        ),
+        child: const InsightsMapPage(),
+      ),
+    );
+    await settle(tester);
+    final chip = tester.getRect(find.byType(ActionChip));
+    final layers = tester.getRect(find.byTooltip('Ebenen einblenden'));
+    expect(chip.right, lessThanOrEqualTo(layers.left));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('coming back after the filter changed elsewhere frames the new '
+      'sites', (tester) async {
+    final caribbean = [_site('c1', 12, -68), _site('c2', 12.2, -68.3)];
+    final redSea = [_site('r1', 27.8, 33.9), _site('r2', 27.7, 34.3)];
+    var calls = 0;
+    final second = Completer<void>();
+    final show = ValueNotifier(true);
+    addTearDown(show.dispose);
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(withSites: false),
+          siteMapAggregatesProvider.overrideWith((ref) async {
+            ref.keepAlive();
+            final filter = ref.watch(insightsFilterProvider);
+            if (calls++ > 0) await second.future;
+            return filter.minDepth == null ? caribbean : redSea;
+          }),
+        ],
+        child: ValueListenableBuilder<bool>(
+          valueListenable: show,
+          builder: (_, visible, _) => visible
+              ? const Scaffold(body: InsightsMapPage(embedded: true))
+              : const Text('elsewhere'),
+        ),
+      ),
+    );
+    await settle(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(InsightsMapPage)),
+    );
+
+    show.value = false;
+    await settle(tester);
+    container.read(insightsFilterProvider.notifier).state =
+        const DiveFilterState(minDepth: 20);
+    await tester.pump();
+    show.value = true;
+    await settle(tester);
+    second.complete();
+    await settle(tester);
+
+    final camera = MapCamera.of(tester.element(find.byType(MapAttribution)));
+    expect(camera.center.longitude, greaterThan(20));
   });
 
   testWidgets('two thousand sites merge into far fewer bubbles at world '

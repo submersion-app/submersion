@@ -68,6 +68,14 @@ void main() {
       expect((await bySite())[a]!.values.rating, const SumCount(6, 2));
     });
 
+    test('a stored rating of 0 means unrated and is left out', () async {
+      final a = await seed.site();
+      await seed.dive(siteId: a, rating: 0);
+      await seed.dive(siteId: a, rating: 4);
+
+      expect((await bySite())[a]!.values.rating, const SumCount(4, 1));
+    });
+
     test('deepest is the maximum max depth, or null when none', () async {
       final a = await seed.site();
       final b = await seed.site();
