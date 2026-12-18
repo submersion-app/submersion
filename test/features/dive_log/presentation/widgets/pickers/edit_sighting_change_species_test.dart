@@ -58,12 +58,17 @@ Widget _app(Widget child) => ProviderScope(
 Future<void> _pickTurtle(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('sighting_species_change')));
   await tester.pumpAndSettle();
-  tester
-      .widget<SpeciesPickerSheet>(find.byType(SpeciesPickerSheet))
-      .onSpeciesSelected(_turtle, (
-        abundance: SightingAbundance.seen,
-        count: 1,
-      ), '');
+  final picker = tester.widget<SpeciesPickerSheet>(
+    find.byType(SpeciesPickerSheet),
+  );
+  // Only the species is wanted: no amount or notes dialog, and a heading
+  // that says what the pick does.
+  expect(picker.askDetails, isFalse);
+  expect(picker.title, 'Change species');
+  picker.onSpeciesSelected(_turtle, (
+    abundance: SightingAbundance.seen,
+    count: 1,
+  ), '');
   await tester.pumpAndSettle();
 }
 
