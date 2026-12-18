@@ -792,11 +792,8 @@ extension RungsFromV340 on AppDatabase {
     if (from < 453) await _assertServiceTimeColumn();
     if (from < 453) await reportProgress();
 
-    // v455 (issue #5735): more_agencies_refresher loses 'vdst', which now
-    // has its own vdst_refresher, so an upgraded database matches a fresh
-    // one. A built-in rule's scope only, rewritten alike by every device;
-    // the floor does not move. Numbered 455: main holds 453 (#5851) and
-    // #5737 claims 454.
+    // v455 (issue #5735): more_agencies_refresher loses 'vdst', now covered
+    // by vdst_refresher. A built-in rule's scope; the floor does not move.
     if (from < 455) await _removeVdstFromMoreAgenciesRefresher();
     if (from < 455) await reportProgress();
   }
