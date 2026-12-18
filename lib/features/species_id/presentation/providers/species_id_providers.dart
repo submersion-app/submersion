@@ -165,32 +165,40 @@ final sightingTimingProvider =
       (ref) => SightingTimingNotifier.unstored(SightingTiming.onConfirm),
     );
 
-/// How readily the app suggests a species (issue #4721). Per device,
+/// How readily the app suggests a species (issue #4721).
 /// [NamingLevel.byDefault] until the diver picks one (issue #4789); an id
 /// this version does not know reads as Surer and is kept until another
-/// level is chosen.
-class NamingLevelNotifier extends StateNotifier<NamingLevel>
-    with SerialPreferenceWrites {
-  NamingLevelNotifier(SharedPreferences prefs)
-    : this._stored(prefs, prefs.getString(SettingsKeys.marineLifeNamingLevel));
-
-  NamingLevelNotifier._stored(SharedPreferences prefs, String? id)
-    : _prefs = prefs,
-      _picked = id != null,
-      super(
-        id == null
-            ? NamingLevel.byDefault
-            : NamingLevel.fromId(id) ?? NamingLevel.surer,
-      );
+/// level is chosen. Per diver, synced with the logbook (issue #5844): as a
+/// per-device choice it let two synced devices suggest, and count to review,
+/// different species.
+class NamingLevelNotifier extends StateNotifier<NamingLevel> {
+  /// The diver's [stored] level id from the synced settings, null while the
+  /// diver has never chosen one. [save] stores a new choice; [loaded]
+  /// completes once the diver's settings have loaded, before which [stored]
+  /// may be the startup placeholder's.
+  NamingLevelNotifier.synced(
+    String? stored, {
+    required Future<void> Function(NamingLevel level) save,
+    required Future<void> loaded,
+  }) : _save = save,
+       _loaded = loaded,
+       _picked = stored != null,
+       super(
+         stored == null
+             ? NamingLevel.byDefault
+             : NamingLevel.fromId(stored) ?? NamingLevel.surer,
+       );
 
   /// Fixed state with nothing behind it, as
   /// [DeviceBadgeToggleNotifier.unstored]. [picked] says whether [level]
   /// stands for a level the diver chose.
   NamingLevelNotifier.unstored(super.level, {required bool picked})
-    : _prefs = null,
+    : _save = null,
+      _loaded = Future<void>.value(),
       _picked = picked;
 
-  final SharedPreferences? _prefs;
+  final Future<void> Function(NamingLevel level)? _save;
+  final Future<void> _loaded;
   bool _picked;
 
   /// Whether the diver chose the level, rather than it being the default
@@ -198,25 +206,38 @@ class NamingLevelNotifier extends StateNotifier<NamingLevel>
   /// widget watching the level rebuilds with it.
   bool get picked => _picked;
 
+  /// Completes once the level is the diver's own rather than the startup
+  /// placeholder's: a write that decides by the level waits for it.
+  Future<void> get loaded => _loaded;
+
   Future<void> setLevel(NamingLevel level) {
     if (state == level) return Future<void>.value();
     _picked = true;
     state = level;
-    final prefs = _prefs;
-    if (prefs == null) return Future<void>.value();
-    return writeInTurn(
-      () => prefs.setString(SettingsKeys.marineLifeNamingLevel, level.id),
-    );
+    return _save?.call(level) ?? Future<void>.value();
   }
 }
 
 /// The default level, unpicked, with no storage behind it;
-/// `rootProviderOverrides` gives it the stored preference.
+/// `rootProviderOverrides` gives it the diver's synced level
+/// ([syncedNamingLevel]).
 final namingLevelNotifierProvider =
     StateNotifierProvider<NamingLevelNotifier, NamingLevel>(
       (ref) =>
           NamingLevelNotifier.unstored(NamingLevel.byDefault, picked: false),
     );
+
+/// [namingLevelNotifierProvider] backed by the diver's settings (issue
+/// #5844), so every device names at the level the diver chose on any of
+/// them. Rebuilt whenever the stored level changes, a sync's included.
+NamingLevelNotifier syncedNamingLevel(Ref ref) {
+  final settings = ref.read(settingsProvider.notifier);
+  return NamingLevelNotifier.synced(
+    ref.watch(settingsProvider.select((s) => s.marineLifeNamingLevel)),
+    save: (level) => settings.setMarineLifeNamingLevel(level.id),
+    loaded: settings.settingsLoaded,
+  );
+}
 
 /// The level the installed pack names at for the diver's choice, or null
 /// with no pack (issue #4721). Never waits: while the pack is being read,
@@ -248,6 +269,16 @@ Future<LevelInForce?> awaitLevelInForce(
   ProviderContainer container, {
   Duration wait = const Duration(seconds: 5),
 }) async {
+  // The diver's own level, not the startup placeholder's: a reconcile
+  // decided at the default would accept at a level the diver did not choose.
+  try {
+    await container
+        .read(namingLevelNotifierProvider.notifier)
+        .loaded
+        .timeout(wait);
+  } on Object {
+    // Settings that cannot load leave the level they hold in force.
+  }
   final chosen = container.read(namingLevelNotifierProvider);
   // Surer is in force on any pack and reads as the stored flags, so there
   // is nothing to wait for; nor is there where no model can run (issue

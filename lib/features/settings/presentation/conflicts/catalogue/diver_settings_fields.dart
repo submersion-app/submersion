@@ -390,6 +390,11 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: divePlanListSortLabeler,
   ),
+  'marineLifeNamingLevel': ConflictField(
+    (l) => l.settings_speciesId_levelTitle,
+    FieldKind.enumValue,
+    enumLabel: namingLevelLabeler,
+  ),
   'suggestRegulatorFromLastDive': ConflictField(
     (l) => l.settings_conflict_field_suggestRegulatorFromLastDive,
     FieldKind.boolean,

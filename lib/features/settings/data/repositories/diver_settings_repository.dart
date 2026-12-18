@@ -168,6 +168,7 @@ class DiverSettingsRepository {
       bool pscrRatio,
       bool profileMetricsFollowViewport,
       bool profileZoomTimeOnly,
+      bool marineLifeNamingLevel,
     })
   >
   unsetAdoptableColumns(String diverId) async {
@@ -176,6 +177,7 @@ class DiverSettingsRepository {
       pscrRatio: row?.pscrRatio == null,
       profileMetricsFollowViewport: row?.profileMetricsFollowViewport == null,
       profileZoomTimeOnly: row?.profileZoomTimeOnly == null,
+      marineLifeNamingLevel: row?.marineLifeNamingLevel == null,
     );
   }
 
@@ -191,10 +193,12 @@ class DiverSettingsRepository {
     double? pscrRatio,
     bool? profileMetricsFollowViewport,
     bool? profileZoomTimeOnly,
+    String? marineLifeNamingLevel,
   }) async {
     if (pscrRatio == null &&
         profileMetricsFollowViewport == null &&
-        profileZoomTimeOnly == null) {
+        profileZoomTimeOnly == null &&
+        marineLifeNamingLevel == null) {
       return false;
     }
     try {
@@ -244,6 +248,20 @@ class DiverSettingsRepository {
                   .write(
                     DiverSettingsCompanion(
                       profileZoomTimeOnly: Value(profileZoomTimeOnly),
+                      updatedAt: Value(now),
+                    ),
+                  );
+        }
+        if (marineLifeNamingLevel != null) {
+          written +=
+              await (_db.update(_db.diverSettings)..where(
+                    (t) =>
+                        t.diverId.equals(diverId) &
+                        t.marineLifeNamingLevel.isNull(),
+                  ))
+                  .write(
+                    DiverSettingsCompanion(
+                      marineLifeNamingLevel: Value(marineLifeNamingLevel),
                       updatedAt: Value(now),
                     ),
                   );
@@ -893,6 +911,7 @@ class DiverSettingsRepository {
         settings.profileMetricsFollowViewport,
       ),
       profileZoomTimeOnly: Value(settings.profileZoomTimeOnly),
+      marineLifeNamingLevel: Value(settings.marineLifeNamingLevel),
       mapStyle: Value(settings.mapStyle.name),
       mapSeamarks: Value(settings.mapSeamarks),
       mapNoaaCharts: Value(settings.mapNoaaCharts),
@@ -1226,6 +1245,8 @@ class DiverSettingsRepository {
           _defaults.profileMetricsFollowViewport,
       profileZoomTimeOnly:
           row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
+      // Null: never chosen (v447); the species id feature reads the default.
+      marineLifeNamingLevel: row.marineLifeNamingLevel,
       mapStyle: MapStyle.fromName(row.mapStyle),
       mapSeamarks: row.mapSeamarks,
       mapNoaaCharts: row.mapNoaaCharts,

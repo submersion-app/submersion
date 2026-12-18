@@ -455,6 +455,14 @@ class DiverSettings extends Table {
   /// value, adopted from this device's pref like the pair above. Null reads
   /// as off.
   BoolColumn get profileZoomTimeOnly => boolean().nullable()();
+
+  /// v447 (issue #5844): how readily marine life identification suggests a
+  /// species, a NamingLevel id. It was a per-device preference, so two
+  /// synced devices named, and counted to review, different species.
+  /// Nullable ON PURPOSE, like the columns above: null marks a row that has
+  /// never held a value, which adopts this device's pref. Null reads as the
+  /// default level.
+  TextColumn get marineLifeNamingLevel => text().nullable()();
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();

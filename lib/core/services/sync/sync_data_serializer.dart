@@ -12850,11 +12850,13 @@ class SyncDataSerializer {
   /// simply not seen it.
   static const Map<String, Set<String>> _nullMeansUnsetKeys = {
     // profileZoomTimeOnly (v389, issue #5069) pairs with the viewport
-    // choice and follows the same rule.
+    // choice and follows the same rule, as does the marine life naming level
+    // (v447, issue #5844).
     'diverSettings': {
       'pscrRatio',
       'profileMetricsFollowViewport',
       'profileZoomTimeOnly',
+      'marineLifeNamingLevel',
     },
     'connectedAccounts': {'location'},
     'mediaStores': {'accountId'},

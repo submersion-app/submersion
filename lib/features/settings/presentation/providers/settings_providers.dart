@@ -56,6 +56,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_s
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
+import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 
 /// Which cylinders the simulated (ideal) ascent may breathe.
 enum AscentGasSet {
@@ -144,8 +145,10 @@ class SettingsKeys {
   /// `SightingTiming` name (issue #4727).
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';
 
-  /// Device-local: how sure the app must be before it names a fish, a
-  /// naming level's id (issue #4721).
+  /// How sure the app must be before it names a fish, a naming level's id
+  /// (issue #4721). Per-diver (synced) since v447 (issue #5844): this pref is
+  /// the store while no diver exists, and the value a diver row that has
+  /// never held one adopts.
   static const String marineLifeNamingLevel = 'species_id_naming_level';
 
   /// Device-local: the most animals one photo or video frame yields, in
@@ -1033,6 +1036,13 @@ class AppSettings implements UnitFormatterSettings {
   /// Per-diver (synced) since v389.
   final bool profileZoomTimeOnly;
 
+  /// How readily marine life identification suggests a species: a
+  /// `NamingLevel` id, or null while the diver has never chosen one, which
+  /// reads as the default level. Per-diver (synced) since v447 (issue
+  /// #5844): as a per-device pref it let two synced devices name, and count
+  /// to review, different species.
+  final String? marineLifeNamingLevel;
+
   /// The Zoom choice the two flags above stand for.
   ProfileZoomMode get profileZoomMode => ProfileZoomMode.fromFlags(
     timeOnly: profileZoomTimeOnly,
@@ -1298,6 +1308,7 @@ class AppSettings implements UnitFormatterSettings {
     this.homeQuickActionsPlaced = false,
     this.profileMetricsFollowViewport = false,
     this.profileZoomTimeOnly = false,
+    this.marineLifeNamingLevel,
     this.o2CellUnit = O2CellUnit.ppO2,
     this.counterdiffusionShowAll = false,
     this.perdixOverlayEnabled = false,
@@ -1576,6 +1587,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? homeQuickActionsPlaced,
     bool? profileMetricsFollowViewport,
     bool? profileZoomTimeOnly,
+    String? marineLifeNamingLevel,
     O2CellUnit? o2CellUnit,
     bool? counterdiffusionShowAll,
     bool? perdixOverlayEnabled,
@@ -1907,6 +1919,8 @@ class AppSettings implements UnitFormatterSettings {
       profileMetricsFollowViewport:
           profileMetricsFollowViewport ?? this.profileMetricsFollowViewport,
       profileZoomTimeOnly: profileZoomTimeOnly ?? this.profileZoomTimeOnly,
+      marineLifeNamingLevel:
+          marineLifeNamingLevel ?? this.marineLifeNamingLevel,
       o2CellUnit: o2CellUnit ?? this.o2CellUnit,
       counterdiffusionShowAll:
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
@@ -2299,6 +2313,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     // The Time only zoom choice (v389, issue #5069) follows the same rule.
     final zoomTimeOnlyPref = prefs.getBool(SettingsKeys.profileZoomTimeOnly);
+    // The marine life naming level (v447, issue #5844) too.
+    final namingLevelPref = prefs.getString(SettingsKeys.marineLifeNamingLevel);
     final o2CellUnit = O2CellUnit.values.firstWhere(
       (u) => u.name == prefs.getString(SettingsKeys.o2CellUnit),
       orElse: () => O2CellUnit.ppO2,
@@ -2330,6 +2346,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         pscrRatio: pscrRatioPref ?? 100.0,
         profileMetricsFollowViewport: followViewportPref ?? false,
         profileZoomTimeOnly: zoomTimeOnlyPref ?? false,
+        marineLifeNamingLevel: namingLevelPref,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
         perdixOverlayEnabled: perdixOverlayEnabled,
@@ -2389,15 +2406,24 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         zoomTimeOnlyPref != defaults.profileZoomTimeOnly
         ? zoomTimeOnlyPref
         : null;
+    // The pref was written only when the diver picked a level, but the
+    // default level is still not adopted: a forced write stamps the whole
+    // row's clock, and then this device's default would overwrite a level
+    // chosen on another device that upgraded first.
+    final namingLevelCandidate = namingLevelPref != NamingLevel.byDefault.id
+        ? namingLevelPref
+        : null;
     // Nothing to adopt (no pref, or only defaults): skip the row read.
     final unset =
         pscrRatioCandidate == null &&
             followViewportCandidate == null &&
-            zoomTimeOnlyCandidate == null
+            zoomTimeOnlyCandidate == null &&
+            namingLevelCandidate == null
         ? (
             pscrRatio: false,
             profileMetricsFollowViewport: false,
             profileZoomTimeOnly: false,
+            marineLifeNamingLevel: false,
           )
         : await _repository.unsetAdoptableColumns(diverId);
     final adoptPscrRatio = unset.pscrRatio ? pscrRatioCandidate : null;
@@ -2406,6 +2432,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         : null;
     final adoptZoomTimeOnly = unset.profileZoomTimeOnly
         ? zoomTimeOnlyCandidate
+        : null;
+    final adoptNamingLevel = unset.marineLifeNamingLevel
+        ? namingLevelCandidate
         : null;
 
     // Load settings from database
@@ -2417,12 +2446,14 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     final adopting =
         adoptPscrRatio != null ||
         adoptFollowViewport != null ||
-        adoptZoomTimeOnly != null;
+        adoptZoomTimeOnly != null ||
+        adoptNamingLevel != null;
     await _repository.adoptDeviceLocalValues(
       diverId,
       pscrRatio: adoptPscrRatio,
       profileMetricsFollowViewport: adoptFollowViewport,
       profileZoomTimeOnly: adoptZoomTimeOnly,
+      marineLifeNamingLevel: adoptNamingLevel,
     );
     final settings = adopting
         ? await _repository.getSettingsForDiver(diverId) ?? created
@@ -2573,6 +2604,13 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
             SettingsKeys.profileZoomTimeOnly,
             state.profileZoomTimeOnly,
           );
+          final namingLevel = state.marineLifeNamingLevel;
+          if (namingLevel != null) {
+            await prefs.setString(
+              SettingsKeys.marineLifeNamingLevel,
+              namingLevel,
+            );
+          }
         }
         // No diver yet: the device-local pref is the seascape knobs' only
         // store; it is adopted into the diver row and retired on the first
@@ -3946,6 +3984,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       ),
     },
   );
+
+  /// How readily marine life identification suggests a species, by
+  /// `NamingLevel` id (issue #5844). Per-diver, so every device names, and
+  /// counts to review, the same species.
+  Future<void> setMarineLifeNamingLevel(String id) =>
+      _update((s) => s.copyWith(marineLifeNamingLevel: id));
 
   Future<void> setO2CellUnit(O2CellUnit value) =>
       _update((s) => s.copyWith(o2CellUnit: value));
