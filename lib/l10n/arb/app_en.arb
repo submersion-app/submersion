@@ -17969,6 +17969,7 @@
   "settings_conflict_field_seriesIndex": "Position in series",
   "settings_conflict_field_serviceCategory": "Service type",
   "settings_conflict_field_serviceDate": "Service date",
+  "settings_conflict_field_serviceTime": "Service time",
   "settings_conflict_field_serviceReminderDays": "Service reminder days",
   "settings_conflict_field_setpointBar": "Setpoint",
   "settings_conflict_field_setpointSwitchDepth": "Setpoint switch depth",

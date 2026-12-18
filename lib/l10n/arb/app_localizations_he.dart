@@ -29205,6 +29205,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'תאריך הטיפול';
 
   @override
+  String get settings_conflict_field_serviceTime => 'שעת הטיפול';
+
+  @override
   String get settings_conflict_field_serviceReminderDays => 'ימי תזכורת לטיפול';
 
   @override

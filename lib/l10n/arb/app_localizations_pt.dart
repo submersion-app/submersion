@@ -29915,6 +29915,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'Data da manutenção';
 
   @override
+  String get settings_conflict_field_serviceTime => 'Hora da manutenção';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'Dias de lembrete de manutenção';
 

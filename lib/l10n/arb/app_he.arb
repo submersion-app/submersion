@@ -8700,6 +8700,7 @@
   "settings_conflict_field_seriesIndex": "מיקום בסדרה",
   "settings_conflict_field_serviceCategory": "סוג הטיפול",
   "settings_conflict_field_serviceDate": "תאריך הטיפול",
+  "settings_conflict_field_serviceTime": "שעת הטיפול",
   "settings_conflict_field_serviceReminderDays": "ימי תזכורת לטיפול",
   "settings_conflict_field_setpointBar": "נקודת כיוון",
   "settings_conflict_field_setpointSwitchDepth": "עומק החלפת נקודת הכיוון",

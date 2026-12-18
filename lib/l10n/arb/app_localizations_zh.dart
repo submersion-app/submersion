@@ -28208,6 +28208,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_serviceDate => '保养日期';
 
   @override
+  String get settings_conflict_field_serviceTime => '保养时间';
+
+  @override
   String get settings_conflict_field_serviceReminderDays => '保养提醒天数';
 
   @override

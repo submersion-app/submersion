@@ -8853,6 +8853,7 @@
   "settings_conflict_field_seriesIndex": "Position in der Serie",
   "settings_conflict_field_serviceCategory": "Wartungsart",
   "settings_conflict_field_serviceDate": "Wartungsdatum",
+  "settings_conflict_field_serviceTime": "Wartungszeit",
   "settings_conflict_field_serviceReminderDays": "Tage für Wartungserinnerungen",
   "settings_conflict_field_setpointBar": "Setpoint",
   "settings_conflict_field_setpointSwitchDepth": "Tiefe des Setpoint-Wechsels",

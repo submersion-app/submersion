@@ -29754,6 +29754,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'Onderhoudsdatum';
 
   @override
+  String get settings_conflict_field_serviceTime => 'Onderhoudstijd';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'Dagen voor onderhoudsherinneringen';
 

@@ -8414,6 +8414,7 @@
   "settings_conflict_field_seriesIndex": "Hely a sorozatban",
   "settings_conflict_field_serviceCategory": "Szerviz típusa",
   "settings_conflict_field_serviceDate": "Szerviz dátuma",
+  "settings_conflict_field_serviceTime": "Szerviz időpontja",
   "settings_conflict_field_serviceReminderDays": "Szervizemlékeztető napjai",
   "settings_conflict_field_setpointBar": "Setpoint",
   "settings_conflict_field_setpointSwitchDepth": "Setpoint-váltás mélysége",

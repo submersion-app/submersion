@@ -162,9 +162,7 @@ final tripScrubberMarginsProvider =
               baselineSetAt: clock.anchorSetAt,
               records: repacks,
             ) ??
-            (countFrom == null
-                ? null
-                : usageCountsFrom(countFrom, dateOnly: true));
+            (countFrom == null ? null : usageCountsFrom(countFrom));
         final loopDives = [
           for (final s in inputs?.samples ?? const [])
             if ((s.diveMode == DiveMode.ccr || s.diveMode == DiveMode.scr) &&

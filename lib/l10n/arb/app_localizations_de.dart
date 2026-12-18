@@ -29875,6 +29875,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'Wartungsdatum';
 
   @override
+  String get settings_conflict_field_serviceTime => 'Wartungszeit';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'Tage für Wartungserinnerungen';
 

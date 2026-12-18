@@ -112,7 +112,8 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       final record = widget.existingRecord!;
       _serviceCategory = record.serviceCategory;
       _serviceDate = record.serviceDate;
-      _serviceTime = statedServiceTime(record.serviceDate);
+      final minutes = record.serviceTimeMinutes;
+      _serviceTime = minutes == null ? null : serviceTimeOf(minutes);
       // A record's own time was stated, not prefilled: a date change keeps it.
       _timeTouched = true;
       _providerController.text = record.provider ?? '';
@@ -699,12 +700,12 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
         equipmentId: widget.equipmentId,
         serviceCategory: _serviceCategory,
         serviceKindId: _isFirmwareUpdate ? null : _serviceKindId,
-        // A time only on a clock that counts usage, else a date only.
-        serviceDate: serviceDateWithTime(
-          _serviceDate,
-          hour: _timeApplies ? _serviceTime?.hour : null,
-          minute: _timeApplies ? _serviceTime?.minute : null,
-        ),
+        serviceDate: serviceDay(_serviceDate),
+        // A time only on a clock that counts usage.
+        serviceTimeMinutes: switch (_serviceTime) {
+          final time? when _timeApplies => serviceTimeMinutesOf(time),
+          _ => null,
+        },
         provider: _providerController.text.trim().isEmpty
             ? null
             : _providerController.text.trim(),

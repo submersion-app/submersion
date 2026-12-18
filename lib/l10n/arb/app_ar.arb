@@ -8696,6 +8696,7 @@
   "settings_conflict_field_seriesIndex": "الموضع في السلسلة",
   "settings_conflict_field_serviceCategory": "نوع الصيانة",
   "settings_conflict_field_serviceDate": "تاريخ الصيانة",
+  "settings_conflict_field_serviceTime": "وقت الصيانة",
   "settings_conflict_field_serviceReminderDays": "أيام تذكير الصيانة",
   "settings_conflict_field_setpointBar": "نقطة الضبط",
   "settings_conflict_field_setpointSwitchDepth": "عمق تبديل نقطة الضبط",

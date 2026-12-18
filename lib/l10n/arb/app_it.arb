@@ -8414,6 +8414,7 @@
   "settings_conflict_field_seriesIndex": "Posizione nella serie",
   "settings_conflict_field_serviceCategory": "Tipo di manutenzione",
   "settings_conflict_field_serviceDate": "Data di manutenzione",
+  "settings_conflict_field_serviceTime": "Ora di manutenzione",
   "settings_conflict_field_serviceReminderDays": "Giorni di promemoria della manutenzione",
   "settings_conflict_field_setpointBar": "Setpoint",
   "settings_conflict_field_setpointSwitchDepth": "Profondità di cambio setpoint",

@@ -57,21 +57,38 @@ DateTime? clockAnchorFromServices({
   )) {
     return baseline;
   }
-  DateTime? newest;
+  return newestServiceRecord(serviceKindId, records)?.serviceDate;
+}
+
+/// The newest record of [serviceKindId]: the latest service date, and on
+/// one day the latest stated time of day (a record with no time counts as
+/// the start of its day); a tie keeps the first, as before #5851.
+ServiceRecord? newestServiceRecord(
+  String serviceKindId,
+  Iterable<ServiceRecord> records,
+) {
+  ServiceRecord? newest;
   for (final r in records) {
     if (r.serviceKindId != serviceKindId) continue;
-    if (newest == null || r.serviceDate.isAfter(newest)) {
-      newest = r.serviceDate;
-    }
+    if (newest == null || _isLater(r, newest)) newest = r;
   }
   return newest;
 }
 
+bool _isLater(ServiceRecord a, ServiceRecord b) {
+  final ad = a.serviceDate, bd = b.serviceDate;
+  final sameDay =
+      ad.year == bd.year && ad.month == bd.month && ad.day == bd.day;
+  if (!sameDay) return ad.isAfter(bd);
+  final at = a.serviceTimeMinutes ?? -1, bt = b.serviceTimeMinutes ?? -1;
+  if (at != bt) return at > bt;
+  return ad.isAfter(bd);
+}
+
 /// Where a [serviceKindId] clock starts counting usage, in dive wall-clock
 /// time, as far as its baseline and service records say (issue #5851); null
-/// when neither applies. A baseline is a date, so it counts its whole day,
-/// whatever time it carries (a lastServiceDate copied from an import can be
-/// UTC midnight); only a service record can state a time of day.
+/// when neither applies. A baseline is a date, so it counts its whole day;
+/// only a service record can state a time of day.
 DateTime? clockUsageStartFromServices({
   required String serviceKindId,
   required DateTime? baseline,
@@ -84,15 +101,15 @@ DateTime? clockUsageStartFromServices({
     baselineSetAt: baselineSetAt,
     records: records,
   )) {
-    return usageCountsFrom(baseline!, dateOnly: true);
+    return usageCountsFrom(baseline!);
   }
-  final newest = clockAnchorFromServices(
-    serviceKindId: serviceKindId,
-    baseline: null,
-    baselineSetAt: baselineSetAt,
-    records: records,
-  );
-  return newest == null ? null : usageCountsFrom(newest);
+  final newest = newestServiceRecord(serviceKindId, records);
+  return newest == null
+      ? null
+      : usageCountsFrom(
+          newest.serviceDate,
+          timeMinutes: newest.serviceTimeMinutes,
+        );
 }
 
 /// Evaluates an equipment item's service clocks. Pure: no database, no
@@ -214,7 +231,7 @@ class ServiceDueEngine {
       );
     }
     final anchor = purchaseDate ?? equipmentCreatedAt;
-    return (anchor: anchor, countFrom: usageCountsFrom(anchor, dateOnly: true));
+    return (anchor: anchor, countFrom: usageCountsFrom(anchor));
   }
 
   ServiceClockSeverity _severity({

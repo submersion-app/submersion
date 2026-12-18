@@ -8733,6 +8733,7 @@
   "settings_conflict_field_seriesIndex": "シリーズ内の位置",
   "settings_conflict_field_serviceCategory": "メンテナンスの種類",
   "settings_conflict_field_serviceDate": "メンテナンス日",
+  "settings_conflict_field_serviceTime": "メンテナンス時刻",
   "settings_conflict_field_serviceReminderDays": "メンテナンスのリマインダー日数",
   "settings_conflict_field_setpointBar": "セットポイント",
   "settings_conflict_field_setpointSwitchDepth": "セットポイント切り替え水深",

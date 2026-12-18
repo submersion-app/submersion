@@ -29782,6 +29782,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'Szerviz dátuma';
 
   @override
+  String get settings_conflict_field_serviceTime => 'Szerviz időpontja';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'Szervizemlékeztető napjai';
 

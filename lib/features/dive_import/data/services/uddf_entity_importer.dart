@@ -1169,6 +1169,7 @@ class UddfEntityImporter {
             ServiceCategory.other,
         serviceKindId: kinds.resolve(recordData['serviceKindRef'] as String?),
         serviceDate: importedServiceDate(serviceDate),
+        serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
         currency: recordData['currency'] as String? ?? 'USD',

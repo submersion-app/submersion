@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 447;
+  static const int currentSchemaVersion = 452;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2130,6 +2130,11 @@ class AppDatabase extends _$AppDatabase {
     // name to tell same-named buddies apart (issue #5795). Additive and
     // nullable, no backfill; the floor does not move.
     447,
+    // v452: service_records.service_time_minutes, a service's optional
+    // wall-clock time of day (issue #5851). Additive and nullable, no
+    // backfill; the floor does not move. Numbered 452: open work holds
+    // 448 to 451.
+    452,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

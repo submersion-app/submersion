@@ -28639,6 +28639,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'メンテナンス日';
 
   @override
+  String get settings_conflict_field_serviceTime => 'メンテナンス時刻';
+
+  @override
   String get settings_conflict_field_serviceReminderDays => 'メンテナンスのリマインダー日数';
 
   @override

@@ -1381,6 +1381,15 @@ class UddfImportParsers {
       record['serviceDate'] = DateTime.tryParse(serviceDate);
     }
 
+    // Wall-clock minutes after midnight (#5851); out-of-range text is no
+    // time at all.
+    final minutes = int.tryParse(
+      getElementText(recordElement, 'servicetimeminutes') ?? '',
+    );
+    if (minutes != null && minutes >= 0 && minutes < 24 * 60) {
+      record['serviceTimeMinutes'] = minutes;
+    }
+
     record['provider'] = getElementText(recordElement, 'provider');
 
     final cost = getElementText(recordElement, 'cost');

@@ -8696,6 +8696,7 @@
   "settings_conflict_field_seriesIndex": "Positie in de reeks",
   "settings_conflict_field_serviceCategory": "Soort onderhoud",
   "settings_conflict_field_serviceDate": "Onderhoudsdatum",
+  "settings_conflict_field_serviceTime": "Onderhoudstijd",
   "settings_conflict_field_serviceReminderDays": "Dagen voor onderhoudsherinneringen",
   "settings_conflict_field_setpointBar": "Setpoint",
   "settings_conflict_field_setpointSwitchDepth": "Diepte voor setpointwissel",

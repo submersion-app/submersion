@@ -8848,6 +8848,7 @@
   "settings_conflict_field_seriesIndex": "在系列中的位置",
   "settings_conflict_field_serviceCategory": "保养类型",
   "settings_conflict_field_serviceDate": "保养日期",
+  "settings_conflict_field_serviceTime": "保养时间",
   "settings_conflict_field_serviceReminderDays": "保养提醒天数",
   "settings_conflict_field_setpointBar": "设定点",
   "settings_conflict_field_setpointSwitchDepth": "设定点切换深度",

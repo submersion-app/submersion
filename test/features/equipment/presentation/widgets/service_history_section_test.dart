@@ -38,6 +38,7 @@ void main() {
     String? provider,
     DateTime? nextDue,
     String notes = '',
+    int? timeMinutes,
   }) {
     final when = date ?? DateTime(2026, 3, 14);
     return ServiceRecord(
@@ -46,6 +47,7 @@ void main() {
       serviceCategory: type,
       serviceKindId: kindId,
       serviceDate: when,
+      serviceTimeMinutes: timeMinutes,
       provider: provider,
       cost: cost,
       currency: currency,
@@ -180,7 +182,7 @@ void main() {
     await pumpSection(
       tester,
       records: [
-        record(id: 'r1', date: DateTime(2026, 3, 14, 12, 30)),
+        record(id: 'r1', date: DateTime(2026, 3, 14), timeMinutes: 750),
         record(id: 'r2', date: DateTime(2026, 3, 10, 18, 42, 7, 123)),
       ],
       kinds: const [],

@@ -6,7 +6,6 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
-import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_record_dialog.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -79,15 +78,17 @@ void main() {
   Finder timeText(String text) =>
       find.descendant(of: find.byKey(timeField), matching: find.text(text));
 
-  ServiceRecord existing(DateTime serviceDate) => ServiceRecord(
-    id: 'r1',
-    equipmentId: 'e1',
-    serviceCategory: ServiceCategory.other,
-    serviceKindId: 'scrubber-repack',
-    serviceDate: serviceDate,
-    createdAt: t0,
-    updatedAt: t0,
-  );
+  ServiceRecord existing(DateTime serviceDate, {int? timeMinutes}) =>
+      ServiceRecord(
+        id: 'r1',
+        equipmentId: 'e1',
+        serviceCategory: ServiceCategory.other,
+        serviceKindId: 'scrubber-repack',
+        serviceDate: serviceDate,
+        serviceTimeMinutes: timeMinutes,
+        createdAt: t0,
+        updatedAt: t0,
+      );
 
   testWidgets('a new service on an hours clock saves the current minute', (
     tester,
@@ -101,13 +102,16 @@ void main() {
     final after = DateTime.now();
 
     final date = saved!.serviceDate;
-    expect(DateUtils.isSameDay(date, before), isTrue);
-    expect(date.second, 0);
-    expect(date.millisecond, 0);
+    // The day the dialog opened; a run across midnight may save either.
+    expect(
+      DateUtils.isSameDay(date, before) || DateUtils.isSameDay(date, after),
+      isTrue,
+    );
+    expect(date, DateTime(date.year, date.month, date.day));
     expect([
-      (hour: before.hour, minute: before.minute),
-      (hour: after.hour, minute: after.minute),
-    ], contains((hour: date.hour, minute: date.minute)));
+      before.hour * 60 + before.minute,
+      after.hour * 60 + after.minute,
+    ], contains(saved!.serviceTimeMinutes));
   });
 
   testWidgets('a cleared time saves a date only', (tester) async {
@@ -121,7 +125,7 @@ void main() {
 
     final now = DateTime.now();
     expect(saved!.serviceDate, DateTime(now.year, now.month, now.day));
-    expect(hasStatedServiceTime(saved!.serviceDate), isFalse);
+    expect(saved!.serviceTimeMinutes, isNull);
   });
 
   testWidgets('a clock that counts only days offers no time and saves a '
@@ -138,6 +142,7 @@ void main() {
 
     final now = DateTime.now();
     expect(saved!.serviceDate, DateTime(now.year, now.month, now.day));
+    expect(saved!.serviceTimeMinutes, isNull);
   });
 
   testWidgets('editing a service with a stated time shows it and keeps it', (
@@ -147,7 +152,7 @@ void main() {
     await pumpDialog(
       tester,
       kind: repack(),
-      existingRecord: existing(DateTime(2026, 6, 10, 12, 30)),
+      existingRecord: existing(DateTime(2026, 6, 10), timeMinutes: 750),
       onSave: (r) async => saved = r,
     );
     expect(
@@ -159,11 +164,12 @@ void main() {
     );
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
-    expect(saved!.serviceDate, DateTime(2026, 6, 10, 12, 30));
+    expect(saved!.serviceDate, DateTime(2026, 6, 10));
+    expect(saved!.serviceTimeMinutes, 750);
   });
 
-  testWidgets('a time saved when the record was entered reads as not set, '
-      'and saves as a date only', (tester) async {
+  testWidgets('a time inside the stored date (older builds saved the '
+      'moment of entry) reads as not set', (tester) async {
     ServiceRecord? saved;
     await pumpDialog(
       tester,
@@ -175,6 +181,7 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(saved!.serviceDate, DateTime(2026, 6, 10));
+    expect(saved!.serviceTimeMinutes, isNull);
   });
 
   testWidgets('changing the date of a record with a stated time keeps the '
@@ -183,7 +190,7 @@ void main() {
     await pumpDialog(
       tester,
       kind: repack(),
-      existingRecord: existing(DateTime(2026, 6, 10, 12, 30)),
+      existingRecord: existing(DateTime(2026, 6, 10), timeMinutes: 750),
       onSave: (r) async => saved = r,
     );
     await tester.tap(find.byIcon(Icons.calendar_today));
@@ -193,6 +200,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
-    expect(saved!.serviceDate, DateTime(2026, 6, 9, 12, 30));
+    expect(saved!.serviceDate, DateTime(2026, 6, 9));
+    expect(saved!.serviceTimeMinutes, 750);
   });
 }

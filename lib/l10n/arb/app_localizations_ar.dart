@@ -30339,6 +30339,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'تاريخ الصيانة';
 
   @override
+  String get settings_conflict_field_serviceTime => 'وقت الصيانة';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'أيام تذكير الصيانة';
 

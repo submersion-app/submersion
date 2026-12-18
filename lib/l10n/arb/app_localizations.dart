@@ -46980,6 +46980,12 @@ abstract class AppLocalizations {
   /// **'Service date'**
   String get settings_conflict_field_serviceDate;
 
+  /// No description provided for @settings_conflict_field_serviceTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Service time'**
+  String get settings_conflict_field_serviceTime;
+
   /// No description provided for @settings_conflict_field_serviceReminderDays.
   ///
   /// In en, this message translates to:

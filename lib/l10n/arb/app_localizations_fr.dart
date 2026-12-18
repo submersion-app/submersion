@@ -29994,6 +29994,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'Date d\'entretien';
 
   @override
+  String get settings_conflict_field_serviceTime => 'Heure d\'entretien';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'Jours de rappel d\'entretien';
 

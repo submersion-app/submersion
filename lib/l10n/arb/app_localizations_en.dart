@@ -29450,6 +29450,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'Service date';
 
   @override
+  String get settings_conflict_field_serviceTime => 'Service time';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'Service reminder days';
 

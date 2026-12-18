@@ -8414,6 +8414,7 @@
   "settings_conflict_field_seriesIndex": "Position dans la série",
   "settings_conflict_field_serviceCategory": "Type d'entretien",
   "settings_conflict_field_serviceDate": "Date d'entretien",
+  "settings_conflict_field_serviceTime": "Heure d'entretien",
   "settings_conflict_field_serviceReminderDays": "Jours de rappel d'entretien",
   "settings_conflict_field_setpointBar": "Point de consigne",
   "settings_conflict_field_setpointSwitchDepth": "Profondeur de changement de consigne",

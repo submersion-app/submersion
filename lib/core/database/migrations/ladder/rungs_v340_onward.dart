@@ -759,5 +759,13 @@ extension RungsFromV340 on AppDatabase {
     // beforeOpen. The floor does not move.
     if (from < 447) await _assertBuddyNameSuffixColumn();
     if (from < 447) await reportProgress();
+
+    // v452 (issue #5851): service_records.service_time_minutes, the
+    // wall-clock time of day a service was done, which hours and dives
+    // clocks count usage from. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 452:
+    // open work (#5639, #5738, #5846, #5850, #5836) claims 448 to 451.
+    if (from < 452) await _assertServiceTimeColumn();
+    if (from < 452) await reportProgress();
   }
 }

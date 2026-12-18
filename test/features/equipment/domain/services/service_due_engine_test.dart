@@ -57,16 +57,21 @@ void main() {
 
   /// [loggedAt] is when the record was written, which is what decides
   /// whether it came after a baseline; it defaults to the service date.
-  ServiceRecord record(String kindId, DateTime date, {DateTime? loggedAt}) =>
-      ServiceRecord(
-        id: 'r-$kindId-${date.millisecondsSinceEpoch}',
-        equipmentId: 'e1',
-        serviceCategory: ServiceCategory.other,
-        serviceKindId: kindId,
-        serviceDate: date,
-        createdAt: loggedAt ?? date,
-        updatedAt: loggedAt ?? date,
-      );
+  ServiceRecord record(
+    String kindId,
+    DateTime date, {
+    DateTime? loggedAt,
+    int? timeMinutes,
+  }) => ServiceRecord(
+    id: 'r-$kindId-${date.millisecondsSinceEpoch}-$timeMinutes',
+    equipmentId: 'e1',
+    serviceCategory: ServiceCategory.other,
+    serviceKindId: kindId,
+    serviceDate: date,
+    serviceTimeMinutes: timeMinutes,
+    createdAt: loggedAt ?? date,
+    updatedAt: loggedAt ?? date,
+  );
 
   List<ServiceClockStatus> run({
     required List<ServiceSchedule> schedules,
@@ -552,10 +557,15 @@ void main() {
       hourAt(10, 8),
       hourAt(10, 13),
     ];
-    List<ServiceClockStatus> repackedOn(DateTime serviceDate) => run(
+    List<ServiceClockStatus> repackedOn(
+      DateTime serviceDate, {
+      int? timeMinutes,
+    }) => run(
       schedules: [sched('regulator-service', hours: 3.0)],
       kinds: [regService()],
-      records: [record('regulator-service', serviceDate)],
+      records: [
+        record('regulator-service', serviceDate, timeMinutes: timeMinutes),
+      ],
       usage: day,
     );
 
@@ -569,26 +579,51 @@ void main() {
 
     test('a service with a time counts the dives from that time on', () {
       expect(
-        repackedOn(DateTime(2026, 6, 10, 12, 30)).single.hoursSinceAnchor,
+        repackedOn(
+          DateTime(2026, 6, 10),
+          timeMinutes: 12 * 60 + 30,
+        ).single.hoursSinceAnchor,
         closeTo(1.0, 1e-9),
       );
     });
 
     test('a dive starting at the stated time counts', () {
       expect(
-        repackedOn(DateTime(2026, 6, 10, 13)).single.hoursSinceAnchor,
+        repackedOn(
+          DateTime(2026, 6, 10),
+          timeMinutes: 13 * 60,
+        ).single.hoursSinceAnchor,
         closeTo(1.0, 1e-9),
       );
     });
 
-    test('a time saved with seconds is when the record was entered, not '
-        'when the service was done, and reads as a date only', () {
-      expect(
-        repackedOn(
-          DateTime(2026, 6, 10, 18, 42, 7, 123),
-        ).single.hoursSinceAnchor,
-        closeTo(3.0, 1e-9),
+    test('the time of day inside a service date states nothing: older builds '
+        'saved the moment of entry, and local midnight from another zone '
+        'reads as a whole hour', () {
+      for (final date in [
+        DateTime(2026, 6, 10, 18, 42, 7, 123),
+        DateTime(2026, 6, 10, 9),
+      ]) {
+        expect(
+          repackedOn(date).single.hoursSinceAnchor,
+          closeTo(3.0, 1e-9),
+          reason: '$date',
+        );
+      }
+    });
+
+    test('of two services on one day, the later time counts', () {
+      final statuses = run(
+        schedules: [sched('regulator-service', hours: 3.0)],
+        kinds: [regService()],
+        records: [
+          record('regulator-service', DateTime(2026, 6, 10), timeMinutes: 750),
+          record('regulator-service', DateTime(2026, 6, 10), timeMinutes: 480),
+          record('regulator-service', DateTime(2026, 6, 10)),
+        ],
+        usage: day,
       );
+      expect(statuses.single.hoursSinceAnchor, closeTo(1.0, 1e-9));
     });
 
     test('a baseline counts every dive on its day', () {

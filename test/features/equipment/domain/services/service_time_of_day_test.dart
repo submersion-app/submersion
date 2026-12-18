@@ -5,93 +5,63 @@ import 'package:submersion/features/equipment/domain/entities/service_schedule.d
 import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 
 void main() {
-  group('hasStatedServiceTime', () {
-    test('a whole-minute time after midnight is stated', () {
-      expect(hasStatedServiceTime(DateTime(2026, 6, 10, 12, 30)), isTrue);
-    });
-
-    test('local midnight is a date only', () {
-      expect(hasStatedServiceTime(DateTime(2026, 6, 10)), isFalse);
-    });
-
-    test('a time with seconds or milliseconds is the moment the record '
-        'was entered, so it reads as a date only', () {
-      expect(hasStatedServiceTime(DateTime(2026, 6, 10, 18, 42, 7)), isFalse);
-      expect(
-        hasStatedServiceTime(DateTime(2026, 6, 10, 18, 42, 0, 123)),
-        isFalse,
-      );
-      expect(
-        hasStatedServiceTime(DateTime(2026, 6, 10, 18, 42, 0, 0, 5)),
-        isFalse,
-      );
+  group('service time minutes', () {
+    test('round-trip an hour and a minute', () {
+      expect(serviceTimeMinutesOf((hour: 12, minute: 30)), 750);
+      expect(serviceTimeOf(750), (hour: 12, minute: 30));
+      expect(serviceTimeOf(0), (hour: 0, minute: 0));
+      expect(serviceTimeOf(1439), (hour: 23, minute: 59));
     });
   });
 
-  group('serviceDateWithTime', () {
-    test('sets the time of day to the minute', () {
+  group('serviceDay', () {
+    test('drops any time of day the value carries', () {
       expect(
-        serviceDateWithTime(
-          DateTime(2026, 6, 10, 18, 42, 7, 123),
-          hour: 9,
-          minute: 15,
-        ),
-        DateTime(2026, 6, 10, 9, 15),
-      );
-    });
-
-    test('with no time it is the local midnight of the date', () {
-      expect(
-        serviceDateWithTime(DateTime(2026, 6, 10, 18, 42, 7)),
+        serviceDay(DateTime(2026, 6, 10, 18, 42, 7, 123)),
         DateTime(2026, 6, 10),
       );
     });
 
-    test('the stored value round-trips as stated', () {
-      final stored = serviceDateWithTime(
-        DateTime(2026, 6, 10),
-        hour: 7,
-        minute: 5,
-      );
-      expect(hasStatedServiceTime(stored), isTrue);
-      expect(statedServiceTime(stored), (hour: 7, minute: 5));
+    test('reads a UTC instant on its local day', () {
+      final local = DateTime(2026, 6, 10, 9, 30);
+      expect(serviceDay(local.toUtc()), DateTime(2026, 6, 10));
     });
   });
 
-  group('statedServiceTime', () {
-    test('is null for a date only', () {
-      expect(statedServiceTime(DateTime(2026, 6, 10)), isNull);
-      expect(statedServiceTime(DateTime(2026, 6, 10, 18, 42, 7)), isNull);
+  group('importedServiceDate', () {
+    test('UTC midnight keeps its UTC calendar day', () {
+      // DivingLog builds dates as DateTime.utc(y, m, d).
+      expect(
+        importedServiceDate(DateTime.utc(2026, 6, 10)),
+        DateTime(2026, 6, 10),
+      );
+    });
+
+    test('another instant keeps its local day, as a date only', () {
+      final instant = DateTime(2026, 6, 10, 9, 30).toUtc();
+      expect(importedServiceDate(instant), DateTime(2026, 6, 10));
+      expect(
+        importedServiceDate(DateTime(2026, 6, 10, 12, 30)),
+        DateTime(2026, 6, 10),
+      );
     });
   });
 
   group('usageCountsFrom', () {
-    test('a stated time is that wall-clock time, flagged UTC like dive '
-        'times', () {
+    test('with no time, the start of the day in dive wall clock', () {
+      expect(usageCountsFrom(DateTime(2026, 6, 10)), DateTime.utc(2026, 6, 10));
+      // Whatever time the stored date carries means nothing.
       expect(
-        usageCountsFrom(DateTime(2026, 6, 10, 12, 30)),
+        usageCountsFrom(DateTime(2026, 6, 10, 9)),
+        DateTime.utc(2026, 6, 10),
+      );
+    });
+
+    test('with a time, that wall-clock time on the day', () {
+      expect(
+        usageCountsFrom(DateTime(2026, 6, 10), timeMinutes: 750),
         DateTime.utc(2026, 6, 10, 12, 30),
       );
-    });
-
-    test('a date only is the start of its day in dive wall clock', () {
-      expect(usageCountsFrom(DateTime(2026, 6, 10)), DateTime.utc(2026, 6, 10));
-      expect(
-        usageCountsFrom(DateTime(2026, 6, 10, 18, 42, 7)),
-        DateTime.utc(2026, 6, 10),
-      );
-    });
-
-    test('dateOnly ignores a time even when it is stated', () {
-      expect(
-        usageCountsFrom(DateTime(2026, 6, 10, 12, 30), dateOnly: true),
-        DateTime.utc(2026, 6, 10),
-      );
-    });
-
-    test('a UTC-flagged instant is read in local time first', () {
-      final local = DateTime(2026, 6, 10, 12, 30);
-      expect(usageCountsFrom(local.toUtc()), DateTime.utc(2026, 6, 10, 12, 30));
     });
   });
 
@@ -146,27 +116,6 @@ void main() {
 
     test('a zero interval counts nothing', () {
       expect(clockCountsUsage(kind(days: 365, dives: 0)), isFalse);
-    });
-  });
-
-  group('importedServiceDate', () {
-    test('UTC midnight is a date only, on its UTC calendar day', () {
-      // DivingLog builds dates as DateTime.utc(y, m, d).
-      final d = importedServiceDate(DateTime.utc(2026, 6, 10));
-      expect(d, DateTime(2026, 6, 10));
-      expect(hasStatedServiceTime(d), isFalse);
-    });
-
-    test('another UTC instant is a date only, on its local day', () {
-      final instant = DateTime(2026, 6, 10, 9, 30).toUtc();
-      expect(importedServiceDate(instant), DateTime(2026, 6, 10));
-    });
-
-    test('a local time, as a Submersion backup writes it, is kept', () {
-      expect(
-        importedServiceDate(DateTime(2026, 6, 10, 12, 30)),
-        DateTime(2026, 6, 10, 12, 30),
-      );
     });
   });
 }
