@@ -17351,6 +17351,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Posseduto da';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Ritirato il';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Venduto il';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Perso il';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -24476,6 +24485,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String plannerCanvas_scrub_tts(String minutes) {
     return 'TTS $minutes′';
+  }
+
+  @override
+  String get plannerCanvas_rmvPhase_problemSolving =>
+      'Risoluzione del problema';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Ipercapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stress';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
   }
 
   @override
@@ -43335,6 +43362,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra le lunghe pause senza immersioni come una banda tratteggiata stretta';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Feedback aptico';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Brevi vibrazioni confermano le azioni e segnalano la fine di un elenco';
+
+  @override
+  String get settings_notifications_header_haptics => 'Aptica';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Promemoria manutenzione e aptica';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Bandiere dei paesi';
 
   @override
@@ -45796,6 +45837,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Installata il';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Fine del possesso';
 
   @override
   String get attrLabel_rechargeable => 'Ricaricabile';
@@ -48850,6 +48894,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'La bombola $tankNumber è la bombola predefinita con cui inizia ogni nuova immersione, mai modificata, e nessun computer di questa immersione ne ha registrato il gas. Conta comunque nel consumo di gas e nelle statistiche.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Il cambio gas a $depth supera la MOD di quel gas di $mod';
   }
@@ -49163,6 +49212,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Correggi in $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'Rimuovi bombola';
 
   @override
   String get dataQuality_repairLabel_recompute => 'Ricalcola dal profilo';
@@ -63393,8 +63445,71 @@ class AppLocalizationsIt extends AppLocalizations {
       'Numero di serie del trasmettitore non corrispondente';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Bombola predefinita inutilizzata';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Il trasmettitore $serial è collegato a un articolo di attrezzatura registrato con un numero di serie diverso';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Numero di serie Teric invertito';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Il Teric ha salvato i numeri di serie dei trasmettitori con le coppie di cifre invertite: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored è $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Correggi i numeri di serie Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Numeri di serie corretti in $count immersioni',
+      one: 'Numeri di serie corretti in 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bombole duplicate unite in $count immersioni',
+      one: 'Bombole duplicate unite in 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile unire le bombole duplicate in $count immersioni',
+      one: 'Impossibile unire le bombole duplicate in 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Voci di trasmettitore da verificare: $count';
   }
 
   @override

@@ -8,6 +8,7 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_st
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// One sample of the dive the time slider can stop at.
 class TrimMoment {
@@ -108,7 +109,12 @@ class TrimTryoutSliders extends StatelessWidget {
               max: max,
               divisions: divisions,
               semanticFormatterCallback: (_) => value,
-              onChanged: onChanged,
+              onChanged: AppHaptics.of(context).slider(
+                onChanged,
+                min: min,
+                max: max,
+                stepped: divisions != null,
+              ),
             ),
           ),
         ),

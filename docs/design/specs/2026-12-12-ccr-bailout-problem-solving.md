@@ -14,7 +14,7 @@ the bailout ascent in RMV phases, as agreed in #5628:
 | after that, to the surface | deco RMV |
 
 The ascent starts only after the problem-solving time, which is held at the
-failure depth on the first eligible bailout gas. The hypercapnia phase starts
+failure depth on the richest bailout gas within the working ppO2. The hypercapnia phase starts
 at loop failure, so the problem-solving time lies within it.
 
 ## Design
@@ -26,7 +26,7 @@ at loop failure, so the problem-solving time lies within it.
 For each sampled failure instant the solver:
 
 1. applies an open-circuit hold of `holdSeconds` at the failure depth on
-   `bailoutPlan.gasForDepth(depth)` to a copy of the tissue state,
+   `bailoutHoldGas` (decision 11) to a copy of the tissue state,
 2. computes the OC schedule from that state, with runtime `elapsed + hold`,
 3. sets `ttsSeconds = holdSeconds + schedule.ttsSeconds`.
 
@@ -97,9 +97,9 @@ Rate in effect at time `t` since loop failure:
    rules the factor out).
 7. **Worst-case choice includes the hold.** It follows from `litersRequired`
    including it; a deeper failure costs more during the hold.
-8. **Hold gas when no carried gas reaches the failure depth.** The hold uses
-   whatever `gasForDepth` returns, as the ascent already does; the existing
-   `gasGap` already flags such a plan as not a valid bailout.
+8. **Hold gas when no carried gas reaches the failure depth.** The hold falls
+   back to whatever `gasForDepth` returns, as the ascent already does; the
+   existing `gasGap` already flags such a plan as not a valid bailout.
 
 9. **The main plan's problem-solving figure stays next to the bailout hold.**
    On a loop plan whose deepest leg is authored off the loop, the main plan
@@ -112,6 +112,16 @@ Rate in effect at time `t` since loop failure:
 10. **`bailoutAscentLiters` lives beside the phases.** Moved out of
     `bailout_solver.dart` with `bailoutSpanLiters`, so that file shrinks
     rather than grows past the repo's size guideline.
+
+11. **The hold is breathed within the working ppO2.** `bailoutHoldGas` takes
+    the richest eligible bailout gas whose ppO2 at the failure depth stays
+    within `ppO2Working`, and falls back to `gasForDepth` where none does.
+    The diver is working through a problem, stressed and perhaps
+    hypercapnic, not resting at a stop; hypercapnia raises the risk of
+    oxygen toxicity. Rejected: `gasForDepth`, which can hold the diver on a
+    deco gas at the deco limit (EAN50 at 21 m, about 1.55 bar). The ascent
+    still switches at the deco limit, as before. Every walker reads the gas
+    from `BailoutPoint.holdGas`, so they cannot disagree.
 
 ## Out of scope
 

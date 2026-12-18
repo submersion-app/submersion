@@ -17647,6 +17647,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'مدة الملكية';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'تاريخ الإيقاف';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'تاريخ البيع';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'تاريخ الفقدان';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -24940,6 +24949,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String plannerCanvas_scrub_tts(String minutes) {
     return 'TTS $minutes′';
+  }
+
+  @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'حل المشكلة';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'فرط ثاني أكسيد الكربون';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'إجهاد';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'تخفيف الضغط';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
   }
 
   @override
@@ -43944,6 +43970,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض فترات الانقطاع الطويلة عن الغوص كشريط مخطط ضيق';
 
   @override
+  String get settings_notifications_hapticFeedback => 'الاهتزاز اللمسي';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'اهتزازات قصيرة تؤكد الإجراءات وتشير إلى نهاية القائمة';
+
+  @override
+  String get settings_notifications_header_haptics => 'الاهتزاز';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'تذكيرات الصيانة والاهتزاز';
+
+  @override
   String get settings_appearance_countryFlags_title => 'أعلام الدول';
 
   @override
@@ -46460,6 +46500,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'تاريخ التركيب';
+
+  @override
+  String get attrLabel_ownership_end_date => 'تاريخ انتهاء الملكية';
 
   @override
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
@@ -49566,6 +49609,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'الأسطوانة $tankNumber هي الأسطوانة الافتراضية التي تبدأ بها كل غطسة جديدة، ولم تُعدَّل قط، ولم يسجّل أي حاسوب في هذه الغطسة غازها. ومع ذلك فهي تُحتسب في استهلاك الغاز وفي الإحصاءات.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'تبديل الغاز عند $depth يتجاوز الحد الأقصى للعمق (MOD) لذلك الغاز البالغ $mod';
   }
@@ -49903,6 +49951,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'التصحيح إلى $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'إزالة الأسطوانة';
 
   @override
   String get dataQuality_repairLabel_recompute => 'إعادة الحساب من المخطط';
@@ -64377,8 +64428,83 @@ class AppLocalizationsAr extends AppLocalizations {
       'عدم تطابق الرقم التسلسلي لجهاز الإرسال';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'أسطوانة افتراضية غير مستخدمة';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'جهاز الإرسال $serial مرتبط بعنصر معدات مسجَّل برقم تسلسلي مختلف';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'رقم تسلسلي معكوس من Teric';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'خزّن Teric الأرقام التسلسلية لأجهزة الإرسال بأزواج أرقام معكوسة: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored هو $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '، ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'تصحيح الأرقام التسلسلية لـ Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      many: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      few: 'صُحّحت الأرقام التسلسلية في $count غطسات',
+      two: 'صُحّحت الأرقام التسلسلية في غطستين',
+      one: 'صُحّحت الأرقام التسلسلية في غطسة واحدة',
+      zero: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      many: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      few: 'دُمجت الأسطوانات المكررة في $count غطسات',
+      two: 'دُمجت الأسطوانات المكررة في غطستين',
+      one: 'دُمجت الأسطوانات المكررة في غطسة واحدة',
+      zero: 'دُمجت الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      many: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      few: 'تعذّر دمج الأسطوانات المكررة في $count غطسات',
+      two: 'تعذّر دمج الأسطوانات المكررة في غطستين',
+      one: 'تعذّر دمج الأسطوانات المكررة في غطسة واحدة',
+      zero: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'إدخالات أجهزة الإرسال التي تحتاج إلى مراجعة: $count';
   }
 
   @override

@@ -16737,6 +16737,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_ownedForLabel => '所有期間';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => '引退日';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => '売却日';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => '紛失日';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name（$status）';
   }
@@ -23554,6 +23563,23 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String plannerCanvas_scrub_tts(String minutes) {
     return 'TTS $minutes′';
+  }
+
+  @override
+  String get plannerCanvas_rmvPhase_problemSolving => '問題解決';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => '高炭酸ガス血症';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'ストレス';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => '減圧';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
   }
 
   @override
@@ -41427,6 +41453,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_trendGaps_subtitle => 'ダイビングの長いブランクを細い斜線の帯で表示';
 
   @override
+  String get settings_notifications_hapticFeedback => '触覚フィードバック';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      '短い振動で操作を確認し、リストの端を知らせます';
+
+  @override
+  String get settings_notifications_header_haptics => '触覚';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'メンテナンスのリマインダーと触覚';
+
+  @override
   String get settings_appearance_countryFlags_title => '国旗';
 
   @override
@@ -43788,6 +43828,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => '取り付け日';
+
+  @override
+  String get attrLabel_ownership_end_date => '所有終了日';
 
   @override
   String get attrLabel_rechargeable => '充電式';
@@ -46742,6 +46785,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'タンク$tankNumberは新しいダイブに最初から入っているデフォルトのタンクで、一度も編集されておらず、このダイブのどのダイブコンピューターもそのガスを記録していません。それでもガス消費量と統計に含まれています。';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return '$depthでのガススイッチは、そのガスのMOD $modを超えています';
   }
@@ -47046,6 +47094,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return '$gasに修正';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'タンクを削除';
 
   @override
   String get dataQuality_repairLabel_recompute => 'プロファイルから再計算';
@@ -60731,8 +60782,68 @@ class AppLocalizationsJa extends AppLocalizations {
       'トランスミッターのシリアル番号の不一致';
 
   @override
+  String get dataQuality_detector_starter_cylinder => '未使用のデフォルトタンク';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'トランスミッター$serialは、別のシリアル番号で記録された器材に関連付けられています';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order => 'Tericのシリアル番号の反転';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Tericがトランスミッターのシリアル番号を2桁ずつ逆順で保存しました: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored は $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '、';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials => 'Tericのシリアル番号を修正';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブでシリアル番号を修正しました',
+      one: '1本のダイブでシリアル番号を修正しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで重複したタンクを統合しました',
+      one: '1本のダイブで重複したタンクを統合しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで重複したタンクを統合できませんでした',
+      one: '1本のダイブで重複したタンクを統合できませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return '確認が必要なトランスミッター項目: $count';
   }
 
   @override

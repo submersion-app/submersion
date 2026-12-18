@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Gradient Factor preset configurations
 enum GfPreset {
@@ -277,7 +278,12 @@ class _GradientFactorDialogState extends State<GradientFactorDialog> {
                     max: 100,
                     divisions: 85,
                     label: '$_gfLow',
-                    onChanged: (value) => _updateGfLow(value.round()),
+                    onChanged: AppHaptics.of(context).slider(
+                      (value) => _updateGfLow(value.round()),
+                      min: 15,
+                      max: 100,
+                      stepped: true,
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -308,7 +314,12 @@ class _GradientFactorDialogState extends State<GradientFactorDialog> {
                     max: 100,
                     divisions: 85,
                     label: '$_gfHigh',
-                    onChanged: (value) => _updateGfHigh(value.round()),
+                    onChanged: AppHaptics.of(context).slider(
+                      (value) => _updateGfHigh(value.round()),
+                      min: 15,
+                      max: 100,
+                      stepped: true,
+                    ),
                   ),
                 ),
                 SizedBox(

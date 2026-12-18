@@ -17355,6 +17355,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Tempo de Posse';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Aposentado em';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Vendido em';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Perdido em';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -24472,6 +24481,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String plannerCanvas_scrub_tts(String minutes) {
     return 'TTS $minutes′';
+  }
+
+  @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Resolução do problema';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hipercapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Estresse';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
   }
 
   @override
@@ -43301,6 +43327,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar longas pausas sem mergulho como uma faixa tracejada estreita';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Feedback tátil';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Vibrações curtas confirmam ações e marcam o fim de uma lista';
+
+  @override
+  String get settings_notifications_header_haptics => 'Háptica';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Lembretes de manutenção e háptica';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Bandeiras dos países';
 
   @override
@@ -45763,6 +45803,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Instalada em';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Fim da posse';
 
   @override
   String get attrLabel_rechargeable => 'Recarregável';
@@ -48814,6 +48857,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'O cilindro $tankNumber é o cilindro predefinido com que começa um mergulho novo, nunca foi editado e nenhum computador deste mergulho registou o seu gás. Mesmo assim conta para o consumo de gás e para as estatísticas.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'A troca de gás a $depth ultrapassa a MOD desse gás de $mod';
   }
@@ -49127,6 +49175,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Corrigir para $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Remover cilindro';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -63371,8 +63423,71 @@ class AppLocalizationsPt extends AppLocalizations {
       'Incompatibilidade do número de série do transmissor';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Cilindro predefinido não utilizado';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'O transmissor $serial está associado a um artigo de equipamento registado com um número de série diferente';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Número de série Teric invertido';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'O Teric gravou os números de série dos transmissores com os pares de dígitos invertidos: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored é $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Corrigir números de série Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Números de série corrigidos em $count mergulhos',
+      one: 'Números de série corrigidos em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cilindros duplicados unidos em $count mergulhos',
+      one: 'Cilindros duplicados unidos em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Não foi possível unir cilindros duplicados em $count mergulhos',
+      one: 'Não foi possível unir cilindros duplicados em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Entradas de transmissor a rever: $count';
   }
 
   @override

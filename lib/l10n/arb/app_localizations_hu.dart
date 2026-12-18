@@ -17308,6 +17308,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Birtoklási idő';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Kivonva';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Eladva';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Elveszett';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -24370,6 +24379,23 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String plannerCanvas_scrub_tts(String minutes) {
     return 'TTS $minutes′';
+  }
+
+  @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Problémamegoldás';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hiperkapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stressz';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Dekó';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
   }
 
   @override
@@ -43085,6 +43111,20 @@ class AppLocalizationsHu extends AppLocalizations {
       'A hosszú merülési szüneteket keskeny, sraffozott sávként mutatja';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptikus visszajelzés';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Rövid rezgések megerősítik a műveleteket és jelzik a lista végét';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptika';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Szerviz emlékeztetők és haptika';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Országzászlók';
 
   @override
@@ -45520,6 +45560,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Beszerelve';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Birtoklás vége';
 
   @override
   String get attrLabel_rechargeable => 'Újratölthető';
@@ -48563,6 +48606,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'A(z) $tankNumber. palack az az alapértelmezett palack, amellyel minden új merülés indul. Soha nem szerkesztették, és a merülés egyik komputere sem rögzítette a gázát. Ennek ellenére beleszámít a gázfogyasztásba és a statisztikákba.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'A gázcsere $depth mélységben meghaladja az adott gáz $mod MOD-értékét';
   }
@@ -48876,6 +48924,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Javítás erre: $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Palack eltávolítása';
 
   @override
   String get dataQuality_repairLabel_recompute => 'Újraszámítás a profilból';
@@ -63034,8 +63086,71 @@ class AppLocalizationsHu extends AppLocalizations {
       'Jeladó sorozatszám-eltérés';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Nem használt alapértelmezett palack';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'A(z) $serial jeladó egy olyan felszerelési elemhez van kapcsolva, amely eltérő sorozatszámmal van rögzítve';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Fordított Teric sorozatszám';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'A Teric fordított számjegypárokkal tárolta a jeladók sorozatszámát: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored valójában $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric sorozatszámok javítása';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sorozatszámok javítva $count merülésen',
+      one: 'Sorozatszámok javítva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ismétlődő palackok összevonva $count merülésen',
+      one: 'Ismétlődő palackok összevonva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az ismétlődő palackokat nem sikerült összevonni $count merülésen',
+      one: 'Az ismétlődő palackokat nem sikerült összevonni 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Ellenőrizendő jeladóbejegyzések: $count';
   }
 
   @override

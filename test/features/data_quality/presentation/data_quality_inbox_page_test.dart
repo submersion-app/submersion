@@ -1697,6 +1697,12 @@ void main() {
       category: QualityCategory.pressure,
       params: const {'tankId': 't1', 'recordBar': 200.0, 'seriesBar': 50.0},
     ),
+    'remove starter cylinder': _f(
+      id: 'r-starter',
+      detectorId: 'starter_cylinder',
+      category: QualityCategory.tank,
+      params: const {'tankId': 't1', 'tankPosition': 0},
+    ),
     'swap pressure series': _f(
       id: 'r-swapseries',
       detectorId: 'tank_assignment',

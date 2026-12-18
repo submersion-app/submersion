@@ -33,6 +33,7 @@ import 'package:submersion/features/trips/presentation/widgets/cylinders/trip_cy
 import 'package:submersion/features/trips/presentation/widgets/cylinders/trip_fill_forecast_banner.dart';
 import 'package:submersion/features/trips/presentation/widgets/cylinders/trip_fill_forecast_strip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -400,6 +401,9 @@ class _TripCylinderBoardListState extends ConsumerState<TripCylinderBoardList> {
   Widget build(BuildContext context) {
     final states = _ordered;
     return ReorderableListView.builder(
+      onReorderStart: AppHaptics.of(context).reorderLifted,
+      onReorderEnd: AppHaptics.of(context).reorderDropped,
+
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: states.length,
       onReorderItem: _reorder,

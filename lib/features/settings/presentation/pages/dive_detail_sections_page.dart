@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 class DiveDetailSectionsPage extends ConsumerWidget {
   const DiveDetailSectionsPage({super.key});
@@ -61,6 +62,9 @@ class DiveDetailSectionsPage extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: ReorderableListView.builder(
+              onReorderStart: AppHaptics.of(context).reorderLifted,
+              onReorderEnd: AppHaptics.of(context).reorderDropped,
+
               buildDefaultDragHandles: false,
               itemCount: sections.length,
               onReorderItem: (oldIndex, newIndex) {

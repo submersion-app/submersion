@@ -36,6 +36,7 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/dive_log/data/services/merged_tank_serial_fill.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 
 /// Result of a successful consolidation: the target dive id plus the
@@ -84,6 +85,11 @@ class DiveConsolidationService {
   /// [alignment] null requires every secondary to overlap the target in
   /// time. With a mode, a secondary that does not is placed by that mode
   /// (#552); see [DiveConsolidationBuilder.build].
+  ///
+  /// When another dive of the fold brings a dive computer's cylinders, a
+  /// cylinder the new-dive form added and the diver never touched, merged
+  /// with none of the other dive's, is a placeholder and goes (issue
+  /// #5798), the target's and a secondary's alike.
   Future<DiveConsolidationOutcome> apply({
     required String targetDiveId,
     required List<String> secondaryDiveIds,
@@ -191,6 +197,16 @@ class DiveConsolidationService {
         ? null
         : await _tankSeries.getSeriesForDive(targetDiveId);
     final operationId = await _inEntry(ChangeLogLabels.merge, () async {
+      // Before the attribution below gives the placeholder a source.
+      final starterIds = await unclaimedStarterIdsOfFold(
+        plan,
+        among: {for (final r in snapshot.tankRows) r.id},
+      );
+      await deleteStarterCylinders(_db, starterIds);
+      final keptTankRows = [
+        for (final r in snapshot.tankRows)
+          if (!starterIds.contains(r.id)) r,
+      ];
       await _diveRepo.backfillPrimaryDataSource(targetDiveId);
       // Read before the attribution below, which gives a cylinder the diver
       // added by hand the target's only source too.
@@ -499,6 +515,7 @@ class DiveConsolidationService {
             snapshot.tankRows.where((r) => r.diveId == secondary.id).toList()
               ..sort((a, b) => a.tankOrder.compareTo(b.tankOrder));
         for (final tank in secTanks) {
+          if (starterIds.contains(tank.id)) continue;
           final mergeInto = plan.tankMerges[tank.id];
           if (mergeInto != null) {
             tankIdMap[tank.id] = mergeInto;
@@ -515,7 +532,7 @@ class DiveConsolidationService {
               _sync,
               merged: tank,
               targetTankId: mergeInto,
-              tankRows: snapshot.tankRows,
+              tankRows: keptTankRows,
               now: now,
             );
           } else {
@@ -609,7 +626,10 @@ class DiveConsolidationService {
 
         // Existing profile events, re-based, tank text-refs remapped, PLUS
         // computerId attribution (DiveMergeService.apply step 5 has no
-        // computerId column to carry).
+        // computerId column to carry). A cylinder the fold removed (#5798)
+        // leaves its events naming none, as its removal does on the target.
+        String? eventTank(String? id) =>
+            id == null || starterIds.contains(id) ? null : tankIdMap[id] ?? id;
         for (final row in snapshot.eventRows.where(
           (r) => r.diveId == secondary.id,
         )) {
@@ -617,7 +637,7 @@ class DiveConsolidationService {
             final already = copyMatcher.matchEvent(
               row,
               secRow.computerId,
-              row.tankId == null ? null : tankIdMap[row.tankId] ?? row.tankId,
+              eventTank(row.tankId),
               offset,
             );
             if (already != null) {
@@ -637,11 +657,7 @@ class DiveConsolidationService {
                       id: Value(eventId),
                       diveId: Value(targetDiveId),
                       timestamp: Value(row.timestamp + offset),
-                      tankId: Value(
-                        row.tankId == null
-                            ? null
-                            : tankIdMap[row.tankId] ?? row.tankId,
-                      ),
+                      tankId: Value(eventTank(row.tankId)),
                       // The diver's own stay nobody's, as on the target.
                       computerId: Value(
                         row.source == EventSource.user.name
@@ -1558,6 +1574,10 @@ class DiveConsolidationService {
         await _db
             .into(_db.diveTanks)
             .insert(r.toCompanion(false), mode: InsertMode.insertOrReplace);
+        // A cylinder the operation deleted, such as an untouched default
+        // cylinder (#5798), logged a tombstone; left in place it would ride
+        // the next changeset beside the restored row and delete it on peers.
+        await _sync.removeDeletion(entityType: 'diveTanks', recordId: r.id);
         await _sync.markRecordPending(
           entityType: 'diveTanks',
           recordId: r.id,

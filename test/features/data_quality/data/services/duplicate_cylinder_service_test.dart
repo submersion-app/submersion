@@ -217,6 +217,22 @@ void main() {
     expect(await tankIds('d3'), isNot(contains('b5')));
   });
 
+  test('two groups failing on one dive count as one failed dive', () async {
+    await insertTank('a6', 'd1', serial: 'W6');
+    await insertTank('b6', 'd1', serial: 'W6');
+    final seeded = await seed([
+      ...allFindings(),
+      twin('d1', 'a6', 'b6', sameTransmitter: true),
+    ]);
+    final failing = DuplicateCylinderService(repository: _FailingOn('d1'));
+    final previews = await failing.previewAll(failing.bulkCandidates(seeded));
+
+    final result = await failing.removeAll(previews);
+
+    expect(result.failed, 2);
+    expect(result.failedDives, 1);
+  });
+
   test(
     'a failure to resolve findings does not hide the merges that landed',
     () async {

@@ -169,7 +169,10 @@ Future<void> _clearBackupSignInNeed(
 /// What sync knows about signing in, which Data health reads: the failure on
 /// record (sync's provider holds only one) and whether it is signed in. Only
 /// for sync's account: another's sign-in changes neither, and a refresh would
-/// wipe whatever sync is showing. Left alone during a sync for the same reason.
+/// wipe whatever sync is showing. During a sync it runs too: the refresh
+/// keeps a running sync's status and updates only what sign-in changed
+/// (issue #5812), so a sync that fails on the old grant does not leave the
+/// account reading as signed out.
 Future<void> _refreshSyncAfterSignIn(
   ProviderContainer container,
   AccountGroup group,
@@ -189,7 +192,6 @@ Future<void> _refreshSyncAfterSignIn(
       stackTrace: stack,
     );
   }
-  if (container.read(isSyncingProvider)) return;
   await container.read(syncStateProvider.notifier).refreshState();
 }
 

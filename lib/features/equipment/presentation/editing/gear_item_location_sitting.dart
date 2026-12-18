@@ -14,6 +14,7 @@ import 'package:submersion/features/equipment/domain/services/location_status_of
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_row_writes.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_picker_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/move_equipment_sheet.dart';
@@ -146,10 +147,10 @@ void holdGearItemMove(
           ) ==
           status;
   if (forItem) {
-    session.set(gearStatusField, status);
+    setGearStatus(session, status);
   } else if (ours) {
     // A move held before set the item's status; this one does not.
-    session.set(gearStatusField, before);
+    setGearStatus(session, before);
   }
   session
     ..remember(_statusNote, forItem ? (before: before, set: status) : null)

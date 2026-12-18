@@ -27502,6 +27502,24 @@ abstract class AppLocalizations {
   /// **'Owned For'**
   String get equipment_detail_ownedForLabel;
 
+  /// Label of the date a retired item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Retired on'**
+  String get equipment_ownershipEnd_retiredOnLabel;
+
+  /// Label of the date a sold item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on'**
+  String get equipment_ownershipEnd_soldOnLabel;
+
+  /// Label of the date a lost item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Lost on'**
+  String get equipment_ownershipEnd_lostOnLabel;
+
   /// No description provided for @equipment_detail_parentWithStatus.
   ///
   /// In en, this message translates to:
@@ -38192,6 +38210,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TTS {minutes}′'**
   String plannerCanvas_scrub_tts(String minutes);
+
+  /// Bailout chart scrub readout: the problem-solving hold at the failure depth
+  ///
+  /// In en, this message translates to:
+  /// **'Problem solving'**
+  String get plannerCanvas_rmvPhase_problemSolving;
+
+  /// Bailout chart scrub readout: the hypercapnia breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Hypercapnia'**
+  String get plannerCanvas_rmvPhase_hypercapnia;
+
+  /// Bailout chart scrub readout: the stressed breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Stressed'**
+  String get plannerCanvas_rmvPhase_stressed;
+
+  /// Bailout chart scrub readout: the deco breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Deco'**
+  String get plannerCanvas_rmvPhase_deco;
+
+  /// Bailout chart scrub readout: breathing-rate phase and its rate
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} {rate}'**
+  String plannerCanvas_scrub_rmv(String phase, String rate);
 
   /// No description provided for @plannerCanvas_scrub_readout.
   ///
@@ -67466,6 +67514,30 @@ abstract class AppLocalizations {
   /// **'Show long breaks in diving as a narrow hatched band'**
   String get settings_appearance_trendGaps_subtitle;
 
+  /// No description provided for @settings_notifications_hapticFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get settings_notifications_hapticFeedback;
+
+  /// No description provided for @settings_notifications_hapticFeedback_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short vibrations confirm actions and mark the end of a list'**
+  String get settings_notifications_hapticFeedback_subtitle;
+
+  /// No description provided for @settings_notifications_header_haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get settings_notifications_header_haptics;
+
+  /// No description provided for @settings_section_notifications_subtitle_haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Service reminders & haptics'**
+  String get settings_section_notifications_subtitle_haptics;
+
   /// No description provided for @settings_appearance_countryFlags_title.
   ///
   /// In en, this message translates to:
@@ -71181,6 +71253,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installed'**
   String get attrLabel_installed_date;
+
+  /// No description provided for @attrLabel_ownership_end_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership ended'**
+  String get attrLabel_ownership_end_date;
 
   /// No description provided for @attrLabel_rechargeable.
   ///
@@ -75996,6 +76074,12 @@ abstract class AppLocalizations {
     String gas,
   );
 
+  /// A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.'**
+  String dataQuality_msg_starterCylinder(int tankNumber);
+
   /// No description provided for @dataQuality_msg_switchMod.
   ///
   /// In en, this message translates to:
@@ -76357,6 +76441,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Correct to {gas}'**
   String dataQuality_repairLabel_rescaleGasMix(String gas);
+
+  /// Button that removes an untouched default cylinder no computer recorded from the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cylinder'**
+  String get dataQuality_repairLabel_removeStarterCylinder;
 
   /// No description provided for @dataQuality_repairLabel_recompute.
   ///
@@ -98683,11 +98773,71 @@ abstract class AppLocalizations {
   /// **'Transmitter serial mismatch'**
   String get dataQuality_detector_transmitter_gear_serial_mismatch;
 
+  /// No description provided for @dataQuality_detector_starter_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused default cylinder'**
+  String get dataQuality_detector_starter_cylinder;
+
   /// No description provided for @dataQuality_msg_transmitterGearSerialMismatch.
   ///
   /// In en, this message translates to:
   /// **'Transmitter {serial} is linked to a gear item recorded with a different serial'**
   String dataQuality_msg_transmitterGearSerialMismatch(String serial);
+
+  /// No description provided for @dataQuality_detector_teric_serial_order.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed Teric serial'**
+  String get dataQuality_detector_teric_serial_order;
+
+  /// A Teric serial finding: the stored serials and the serials printed on the transmitters, as dataQuality_msg_tericSerialPair pieces joined by the locale's list separator (issue #5782).
+  ///
+  /// In en, this message translates to:
+  /// **'The Teric stored transmitter serials with their digit pairs reversed: {pairs}'**
+  String dataQuality_msg_tericSerialOrder(String pairs);
+
+  /// One stored serial and the serial it really is, in a Teric serial finding.
+  ///
+  /// In en, this message translates to:
+  /// **'{stored} is {corrected}'**
+  String dataQuality_msg_tericSerialPair(String stored, String corrected);
+
+  /// Joins the dataQuality_msg_tericSerialPair pieces of one Teric serial finding, space included where the language puts one.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get dataQuality_msg_tericSerialListSeparator;
+
+  /// Repair button: corrects the reversed Teric serials on every flagged dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct Teric serials'**
+  String get dataQuality_repairLabel_correctTericSerials;
+
+  /// Summary after correcting Teric serials: how many dives changed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Serials corrected on 1 dive} other{Serials corrected on {count} dives}}'**
+  String dataQuality_tericSerials_done(int count);
+
+  /// Added to the Teric serial summary: dives where two cylinders turned out to be one and were merged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}'**
+  String dataQuality_tericSerials_merged(int count);
+
+  /// Added to the Teric serial summary: dives whose duplicate cylinders could not be merged, left to their duplicate cylinder finding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate cylinders could not be merged on 1 dive} other{Duplicate cylinders could not be merged on {count} dives}}'**
+  String dataQuality_tericSerials_mergeFailed(int count);
+
+  /// Added to the Teric serial summary: registry entries left for the diver, because another set-up entry already has the corrected serial or another download still reads a transmitter labelled with the reversed one.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter entries to review: {count}'**
+  String dataQuality_tericSerials_conflicts(int count);
 
   /// No description provided for @dataQuality_repairLabel_useAsBailout.
   ///

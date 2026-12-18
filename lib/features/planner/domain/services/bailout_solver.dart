@@ -42,14 +42,18 @@ class BailoutPoint {
   final int ttsSeconds;
   final double litersRequired;
 
-  /// The problem-solving time held at [depthMeters] on the first eligible
-  /// bailout gas before the ascent starts (issue #5628). [schedule] starts
+  /// The problem-solving time held at [depthMeters] on [holdGas], within
+  /// the working ppO2, before the ascent starts (issue #5628). [schedule] starts
   /// after it.
   final int holdSeconds;
 
   /// The breathing rates [litersRequired] was charged at, over time since
   /// the loop failed. Null only on a point built outside the solver.
   final BailoutRmvPhases? rmvPhases;
+
+  /// The gas the problem-solving hold is breathed on ([bailoutHoldGas]).
+  /// Null only on a point built outside the solver; see [holdGasOn].
+  final AscentGas? holdGas;
 
   /// The full OC schedule this point was sized from -- retained so the
   /// worst-case point can show its stops and gas switches, not just the
@@ -64,10 +68,44 @@ class BailoutPoint {
     required this.schedule,
     this.holdSeconds = 0,
     this.rmvPhases,
+    this.holdGas,
   });
 
   /// Runtime the ascent itself starts at: after the problem-solving hold.
   int get ascentStartRuntimeSeconds => runtimeSeconds + holdSeconds;
+
+  /// The gas the hold is breathed on: [holdGas], else what [plan] takes at
+  /// the failure depth.
+  AscentGas holdGasOn(AscentGasPlan plan) =>
+      holdGas ?? plan.gasForDepth(depthMeters);
+}
+
+/// The gas the problem-solving hold at [depthMeters] is breathed on (issue
+/// #5628): the richest of [plan]'s gases eligible there whose ppO2 stays
+/// within [maxPpO2], the working limit. The diver is working through a
+/// problem, stressed and perhaps hypercapnic, not resting at a stop, so the
+/// deco limit the ascent may switch at does not apply. Where no gas stays
+/// within it, the gas the ascent takes there.
+AscentGas bailoutHoldGas(
+  OptimalOcAscentGas plan,
+  double depthMeters, {
+  required double maxPpO2,
+  required DiveEnvironment environment,
+}) {
+  final ambient = environment.pressureAtDepth(depthMeters);
+  AvailableGas? best;
+  for (final gas in plan.gases) {
+    if (!gas.eligibleAt(depthMeters)) continue;
+    if (ambient * gas.fO2 > maxPpO2 + 1e-9) continue;
+    if (best == null ||
+        gas.fO2 > best.fO2 ||
+        (gas.fO2 == best.fO2 && gas.fHe > best.fHe)) {
+      best = gas;
+    }
+  }
+  return best == null
+      ? plan.gasForDepth(depthMeters)
+      : AscentGas(fN2: best.fN2, fHe: best.fHe);
 }
 
 /// Open-circuit breathing of [gas], as the bailout ascent breathes it.
@@ -392,7 +430,8 @@ class BailoutSolver {
       decoAmv: config.sacDeco,
     );
     // Problem-solving time at the failure depth before the ascent starts
-    // (issue #5628): breathed on the first eligible bailout gas.
+    // (issue #5628): breathed on the richest bailout gas within the working
+    // ppO2 there ([bailoutHoldGas]).
     final holdSeconds = math.max(0, config.problemSolvingMinutes) * 60;
 
     // Built and charged as PlanEngine.compute does. The walk charges each
@@ -513,6 +552,12 @@ class BailoutSolver {
         }
 
         if (chunkEndDepth > 0) {
+          final holdGas = bailoutHoldGas(
+            bailoutPlan,
+            chunkEndDepth,
+            maxPpO2: config.ppO2Working,
+            environment: environment,
+          );
           final ascentState = holdSeconds > 0
               ? model.applySegment(
                   state,
@@ -521,7 +566,7 @@ class BailoutSolver {
                     endDepth: chunkEndDepth,
                     durationSeconds: holdSeconds,
                   ),
-                  bailoutBreathing(bailoutPlan.gasForDepth(chunkEndDepth)),
+                  bailoutBreathing(holdGas),
                 )
               : state;
           final schedule = model.schedule(
@@ -552,6 +597,7 @@ class BailoutSolver {
               schedule: schedule,
               holdSeconds: holdSeconds,
               rmvPhases: phases,
+              holdGas: holdGas,
             ),
           );
           states.add(state);
@@ -998,7 +1044,7 @@ class BailoutSolver {
     // The problem-solving hold at the failure depth, before the ascent
     // (issue #5628): a level line on the gas it is breathed on.
     if (point.holdSeconds > 0) {
-      final holdGas = bailoutPlan.gasForDepth(depth);
+      final holdGas = point.holdGasOn(bailoutPlan);
       end += point.holdSeconds;
       add(
         kind: PlanScheduleRowKind.level,
