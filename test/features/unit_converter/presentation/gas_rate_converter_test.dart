@@ -309,4 +309,66 @@ void main() {
       expect(_text(tester, 'bar'), '');
     });
   });
+
+  group('second review fixes', () {
+    String? errorOf(WidgetTester tester, String unit) =>
+        tester.widget<TextField>(_field(unit)).decoration!.errorText;
+
+    testWidgets('a rewritten custom pressure drops its old error', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('psi'), 'abc');
+      await tester.pump();
+      await tester.enterText(_field('bar'), '232');
+      await tester.pump();
+
+      expect(_text(tester, 'psi'), '3365');
+      expect(errorOf(tester, 'psi'), isNull);
+
+      await tester.enterText(_field('L/min'), '20');
+      await tester.pump();
+      expect(_text(tester, 'bar/min'), isNot(''));
+    });
+
+    testWidgets('a cylinder change keeps the error of a rate still shown', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.enterText(_field('L/min'), '20');
+      await tester.pump();
+      await tester.enterText(_field('L/min'), '20x');
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'HP100'));
+      await tester.pumpAndSettle();
+      expect(errorOf(tester, 'L/min'), 'Enter a number');
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      expect(errorOf(tester, 'L/min'), 'Enter a number');
+    });
+
+    testWidgets('an unusable custom cylinder clears the pressure rates', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('L/min'), '20');
+      await tester.pump();
+      expect(_text(tester, 'bar/min'), isNot(''));
+
+      await tester.enterText(_field('bar'), '0');
+      await tester.pump();
+
+      expect(_text(tester, 'bar/min'), '');
+      expect(_text(tester, 'psi/min'), '');
+    });
+  });
 }

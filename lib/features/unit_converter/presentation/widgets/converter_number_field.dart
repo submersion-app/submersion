@@ -60,8 +60,21 @@ class ConverterNumberField extends StatelessWidget {
 /// Whether [text] is a number the diver has only started: a lone minus sign
 /// or decimal separator. It is neither an error nor a value, so it shows no
 /// message and leaves the other fields as they are.
+///
+/// Hebrew and Arabic write their minus sign as a left-to-right mark and a
+/// hyphen, and the converter writes negatives that way, so the marks are
+/// ignored here: backspacing such a value down to its sign, or to the
+/// invisible mark alone, is still a number being started.
 bool isPendingNumber(String text) =>
-    RegExp(r'^\s*[-\u2212]?[.,]?\s*$').hasMatch(text) && text.trim().isNotEmpty;
+    RegExp(r'^\s*[-\u2212]?[.,]?\s*$').hasMatch(_withoutBidiMarks(text)) &&
+    text.trim().isNotEmpty;
+
+/// The left-to-right, right-to-left and Arabic letter marks: invisible, and
+/// no part of the number they sit in.
+const Set<int> _bidiMarks = {0x200E, 0x200F, 0x061C};
+
+String _withoutBidiMarks(String text) =>
+    String.fromCharCodes(text.runes.where((r) => !_bidiMarks.contains(r)));
 
 /// Why [text] cannot be converted, or null when it can (or is blank): a
 /// negative where [allowNegative] is false, or a zero or less where

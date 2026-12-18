@@ -44,6 +44,7 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
     convert: _pair.toImperial,
     decimals: _pair.imperialDecimals,
     setError: (e) => _metricError = e,
+    clearTargetError: () => _imperialError = null,
   );
 
   void _onImperial(String text) => _convert(
@@ -52,6 +53,7 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
     convert: _pair.toMetric,
     decimals: _pair.metricDecimals,
     setError: (e) => _imperialError = e,
+    clearTargetError: () => _metricError = null,
   );
 
   void _convert(
@@ -60,12 +62,10 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
     required double Function(double) convert,
     required int decimals,
     required void Function(String?) setError,
+    required VoidCallback clearTargetError,
   }) {
     if (isPendingNumber(text)) {
-      setState(() {
-        _metricError = null;
-        _imperialError = null;
-      });
+      setState(() => setError(null));
       return;
     }
     final error = converterInputError(
@@ -74,9 +74,10 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
       allowNegative: _pair.allowNegative,
     );
     setState(() {
-      _metricError = null;
-      _imperialError = null;
       setError(error);
+      // The other field is rewritten below only when this one reads; until
+      // then it keeps its own text, and so its own error.
+      if (error == null) clearTargetError();
     });
     if (error != null) return;
     final read = readNumber(text, allowNegative: _pair.allowNegative);

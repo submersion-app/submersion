@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/features/unit_converter/presentation/unit_converter_labels.dart';
@@ -256,5 +257,63 @@ void main() {
     for (final c in [ConverterCategory.cylinder, ConverterCategory.sacRmv]) {
       expect(() => converterUnitNames(context, c), throwsArgumentError);
     }
+  });
+
+  group('second review fixes', () {
+    String? errorOf(WidgetTester tester, String unit) =>
+        tester.widget<TextField>(_field(unit)).decoration!.errorText;
+
+    testWidgets('typing in one field keeps the error of the other', (
+      tester,
+    ) async {
+      await _pump(tester, await _overrides());
+
+      await tester.enterText(_field('bar'), 'abc');
+      await tester.pump();
+      await tester.enterText(_field('psi'), '.');
+      await tester.pump();
+      expect(errorOf(tester, 'bar'), 'Enter a number');
+
+      await tester.enterText(_field('psi'), 'xyz');
+      await tester.pump();
+      expect(errorOf(tester, 'bar'), 'Enter a number');
+      expect(errorOf(tester, 'psi'), 'Enter a number');
+    });
+
+    testWidgets('a Hebrew minus sign is a number being started', (
+      tester,
+    ) async {
+      // The app sets the number locale when the diver picks a language.
+      final previousLocale = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = previousLocale);
+      Intl.defaultLocale = 'he';
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('he'),
+          overrides: await _overrides(),
+          child: const UnitConverterPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(UnitConverterPage)),
+      );
+      await container
+          .read(unitConverterCategoryProvider.notifier)
+          .select(ConverterCategory.temperature);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_field('°F'), '5');
+      await tester.pump();
+      // Hebrew writes its minus sign as a left-to-right mark and a hyphen.
+      final mark = String.fromCharCode(0x200E);
+      expect(_text(tester, '°C'), '$mark-15');
+
+      for (final text in ['$mark-', mark]) {
+        await tester.enterText(_field('°C'), text);
+        await tester.pump();
+        expect(errorOf(tester, '°C'), isNull, reason: 'text ${text.runes}');
+      }
+    });
   });
 }

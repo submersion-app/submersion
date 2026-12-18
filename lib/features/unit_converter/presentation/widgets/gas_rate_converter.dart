@@ -157,7 +157,7 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     _touched = true;
     _preset = preset;
     _custom = false;
-    _errors = const {};
+    _clearCustomErrors();
     _recompute();
   }
 
@@ -168,13 +168,21 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     _touched = true;
     // A custom cylinder starts from the one chosen, so it is never blank.
     _custom = true;
-    _errors = const {};
+    _clearCustomErrors();
     _waterLiters = _preset.volumeLiters;
     _workingBar = _preset.workingPressureBar;
     _customWater.text = formatRoundedForInput(_preset.volumeLiters, 1);
     _writeWorkingPressure(except: null);
     _recompute();
   }
+
+  /// Drops the custom cylinder fields' errors on a change of cylinder. A rate
+  /// field's error stays: [_recompute] drops it only if it rewrites that
+  /// field, and the one typed last keeps its unreadable text until fixed.
+  void _clearCustomErrors() => _errors = {
+    for (final e in _errors.entries)
+      if (_rates.containsValue(e.key)) e.key: e.value,
+  };
 
   void _writeWorkingPressure({required TextEditingController? except}) {
     final bar = _workingBar;
@@ -189,31 +197,43 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
               0,
             );
     }
+    // A rewritten pressure field shows the pressure in use, so its error is
+    // gone; left behind, it would also stop the cylinder bridging the rates.
+    _errors = {
+      for (final e in _errors.entries)
+        if (e.key == except || (e.key != _customBar && e.key != _customPsi))
+          e.key: e.value,
+    };
   }
+
+  // Each custom field recomputes whatever it read: an unreadable entry
+  // bridges nothing (see [_litersPerBar]), so the pressure rates must clear
+  // at once rather than keep figures from the cylinder before it.
 
   void _onCustomWater(String text) {
     final read = _read(_customWater, text, positive: true);
-    if (read == null) return;
-    _waterLiters = read.value;
+    if (read != null) _waterLiters = read.value;
     _recompute();
   }
 
   void _onCustomBar(String text) {
     final read = _read(_customBar, text, positive: true);
-    if (read == null) return;
-    _workingBar = read.value;
-    _writeWorkingPressure(except: _customBar);
+    if (read != null) {
+      _workingBar = read.value;
+      _writeWorkingPressure(except: _customBar);
+    }
     _recompute();
   }
 
   void _onCustomPsi(String text) {
     final read = _read(_customPsi, text, positive: true);
-    if (read == null) return;
-    final psi = read.value;
-    _workingBar = psi == null
-        ? null
-        : PressureUnit.psi.convert(psi, PressureUnit.bar);
-    _writeWorkingPressure(except: _customPsi);
+    if (read != null) {
+      final psi = read.value;
+      _workingBar = psi == null
+          ? null
+          : PressureUnit.psi.convert(psi, PressureUnit.bar);
+      _writeWorkingPressure(except: _customPsi);
+    }
     _recompute();
   }
 
