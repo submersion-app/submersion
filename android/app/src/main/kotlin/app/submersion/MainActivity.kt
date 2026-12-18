@@ -22,9 +22,20 @@ class MainActivity : FlutterFragmentActivity() {
     // the app then must not open the import screen again (issue #5689).
     private var restoringState = false
 
+    // A cable the rebuilt activity had not opened yet: it still opens.
+    private var savedDiveCable: Bundle? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         restoringState = savedInstanceState != null
+        savedDiveCable = savedInstanceState?.getBundle(SAVED_DIVE_CABLE)
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        diveCableAttachHandler?.saveState()?.let {
+            outState.putBundle(SAVED_DIVE_CABLE, it)
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -73,7 +84,9 @@ class MainActivity : FlutterFragmentActivity() {
         diveCableAttachHandler = DiveCableAttachHandler(
             diveCableAttachChannel,
             if (restoringState) null else intent,
+            savedDiveCable,
         )
+        savedDiveCable = null
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -96,5 +109,9 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onResume() {
         super.onResume()
         cardEmulationHandler?.onResume()
+    }
+
+    private companion object {
+        const val SAVED_DIVE_CABLE = "app.submersion.savedDiveCable"
     }
 }

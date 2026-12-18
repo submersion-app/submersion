@@ -4,6 +4,7 @@ import android.content.Intent
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Build
+import android.os.Bundle
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
@@ -20,11 +21,13 @@ import io.flutter.plugin.common.MethodChannel
  * (`cableOpened`): one that launched the app, one pushed as `cableAttached`
  * before Dart listened (during startup), and one Dart held while setup ran
  * and lost to a restart of the app root are all still handed over by
- * `pendingCable` when Dart listens again.
+ * `pendingCable` when Dart listens again. One still waiting when Android
+ * rebuilds the activity is carried over in its saved state ([saveState]).
  */
 class DiveCableAttachHandler(
     private val channel: MethodChannel,
     launchIntent: Intent?,
+    savedCable: Bundle? = null,
 ) : MethodChannel.MethodCallHandler {
 
     companion object {
@@ -32,7 +35,8 @@ class DiveCableAttachHandler(
     }
 
     private var nextAttachId = 1
-    private var pendingCable: Map<String, Any?>? = cableFrom(launchIntent)
+    private var pendingCable: Map<String, Any?>? =
+        cableFrom(launchIntent) ?: cableFromSaved(savedCable)
 
     init {
         channel.setMethodCallHandler(this)
@@ -60,8 +64,28 @@ class DiveCableAttachHandler(
         channel.invokeMethod("cableAttached", cable)
     }
 
+    /** The cable not yet opened, for the activity's saved state; null if none. */
+    fun saveState(): Bundle? {
+        val cable = pendingCable ?: return null
+        return Bundle().apply {
+            putInt("vendorId", cable["vendorId"] as Int)
+            putInt("productId", cable["productId"] as Int)
+            putString("productName", cable["productName"] as String?)
+        }
+    }
+
     fun dispose() {
         channel.setMethodCallHandler(null)
+    }
+
+    private fun cableFromSaved(saved: Bundle?): Map<String, Any?>? {
+        if (saved == null || !saved.containsKey("vendorId")) return null
+        return mapOf(
+            "attachId" to nextAttachId++,
+            "vendorId" to saved.getInt("vendorId"),
+            "productId" to saved.getInt("productId"),
+            "productName" to saved.getString("productName"),
+        )
     }
 
     private fun cableFrom(intent: Intent?): Map<String, Any?>? {
