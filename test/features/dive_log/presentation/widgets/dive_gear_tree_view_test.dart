@@ -482,4 +482,140 @@ void main() {
       expect(find.byIcon(Icons.info_outline), findsNothing);
     });
   });
+
+  // A grouped list names each type in a column at the left, beside the
+  // type's first row, rather than on a heading row of its own: most types
+  // on a dive hold one item, so a heading row nearly doubled the card's
+  // height (issue #5859).
+  group('type gutter (issue #5859)', () {
+    final rig = gearLinksFor(
+      [
+        item('mask', 'Cressi mask', EquipmentType.mask),
+        item('teric1', 'Teric black', EquipmentType.computer),
+        item('teric2', 'Teric bronze', EquipmentType.computer),
+        item('reg', 'Cold water reg', EquipmentType.regulator),
+        item('hose', 'Long hose', EquipmentType.hose),
+      ],
+      const [GearProvenance(equipmentId: 'hose', viaEquipmentId: 'reg')],
+    );
+    const grouped = EquipmentArrangement.defaults;
+    Finder header(EquipmentType type) =>
+        find.byKey(ValueKey('equipment-group-header-${type.name}'));
+    Finder row(String id) => find.byKey(ValueKey('gear-row-$id'));
+
+    testWidgets('a type label sits beside its first row, not above it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      for (final (type, id) in [
+        (EquipmentType.mask, 'mask'),
+        (EquipmentType.computer, 'teric1'),
+        (EquipmentType.regulator, 'reg'),
+      ]) {
+        final label = tester.getRect(header(type));
+        final tile = tester.getRect(row(id));
+        expect(label.right, lessThanOrEqualTo(tile.left), reason: id);
+        expect(label.center.dy, closeTo(tile.center.dy, 1), reason: id);
+      }
+    });
+
+    testWidgets('every top-level row starts at the same column', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      final lefts = {
+        for (final id in ['mask', 'teric1', 'teric2', 'reg'])
+          tester.getTopLeft(row(id)).dx,
+      };
+      expect(lefts, hasLength(1));
+      // The second computer shares its type's label: no label of its own.
+      expect(header(EquipmentType.computer), findsOneWidget);
+    });
+
+    testWidgets('no row is spent on a heading', (tester) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      final groupedHeight = tester
+          .getSize(find.byType(DiveGearTreeView))
+          .height;
+      await tester.pumpWidget(build(arrangement: flat, gear: rig));
+      await tester.pumpAndSettle();
+      final flatHeight = tester.getSize(find.byType(DiveGearTreeView)).height;
+      expect(groupedHeight, closeTo(flatHeight, 1));
+    });
+
+    testWidgets('parts indent past the gutter, under their assembly', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Show parts'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(row('hose')).dx,
+        greaterThan(tester.getTopLeft(row('reg')).dx),
+      );
+    });
+
+    testWidgets('a flat list has no gutter', (tester) async {
+      await tester.pumpWidget(build(arrangement: flat, gear: rig));
+      await tester.pumpAndSettle();
+      final treeLeft = tester.getTopLeft(find.byType(DiveGearTreeView)).dx;
+      expect(tester.getTopLeft(row('mask')).dx, treeLeft);
+      expect(find.byType(EquipmentGroupHeader), findsNothing);
+    });
+
+    testWidgets('large text wraps the label rather than widening the gutter', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: build(arrangement: grouped, gear: rig),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(header(EquipmentType.computer)).width,
+        lessThanOrEqualTo(DiveGearTreeView.maxGutterWidth),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('on a phone a long type name wraps rather than squeezing '
+      'the item names', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      build(
+        arrangement: EquipmentArrangement.defaults,
+        gear: gearLinksFor([
+          item('teric', 'Teric black', EquipmentType.computer),
+        ], const []),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .getSize(
+            find.byKey(const ValueKey('equipment-group-header-computer')),
+          )
+          .width,
+      lessThanOrEqualTo(360 * DiveGearTreeView.maxGutterScreenShare),
+    );
+  });
+
+  testWidgets('rows are compact', (tester) async {
+    await tester.pumpWidget(build(arrangement: flat));
+    await tester.pumpAndSettle();
+    final tile = tester.widget<ListTile>(
+      find.byKey(const ValueKey('gear-row-mask')),
+    );
+    expect(tile.dense, isTrue);
+    expect(tile.visualDensity, VisualDensity.compact);
+  });
 }

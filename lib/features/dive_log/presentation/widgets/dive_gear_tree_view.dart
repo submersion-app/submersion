@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_figure_inputs.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
@@ -29,6 +33,11 @@ import 'package:submersion/features/dive_log/presentation/widgets/shared_gear_no
 /// type-grouped by the diver's arrangement as one list (#2031), an
 /// assembly as one collapsed row that expands in place to its parts in
 /// template order.
+///
+/// Grouped by type, each type is named in a column at the left, beside its
+/// first row, not on a heading row of its own: most types on a dive hold a
+/// single item, and a heading row each nearly doubled the list's height
+/// (issue #5859). The rows are compact for the same reason.
 ///
 /// A row-removal callback puts the rows in edit mode. A top-level row,
 /// loose or assembly, is removed through [onRemoveSubtree] (a loose row is
@@ -73,6 +82,18 @@ class DiveGearTreeView extends ConsumerStatefulWidget {
   /// A key for a top-level row, so a tap on the figure can scroll to it.
   final Key? Function(String itemId)? rowKey;
 
+  /// The widest the type column grows. Wide enough for the common type
+  /// names on one line at the default text size; a longer name, or a larger
+  /// text size, wraps onto a second line rather than taking width from the
+  /// item names beside it. Off the spacing scale: it is a column width, set
+  /// by the labels it holds.
+  static const double maxGutterWidth = 104;
+
+  /// The share of the screen's width the type column may take. On a phone
+  /// this is the tighter cap: a long type name wraps there so the item
+  /// names, which carry the detail, keep their width.
+  static const double maxGutterScreenShare = 0.2;
+
   const DiveGearTreeView({
     super.key,
     required this.links,
@@ -93,8 +114,41 @@ class DiveGearTreeView extends ConsumerStatefulWidget {
   ConsumerState<DiveGearTreeView> createState() => _DiveGearTreeViewState();
 }
 
+/// The compact row's icon disc, smaller than a ListTile's default leading
+/// avatar so the dense rows stay balanced (issue #5859).
+const double _avatarRadius = 16;
+const double _avatarIconSize = 18;
+
 class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
   final _expanded = <String>{};
+
+  /// The type column's width: the widest type label shown, capped at
+  /// [DiveGearTreeView.maxGutterWidth] and at
+  /// [DiveGearTreeView.maxGutterScreenShare] of the screen. Measured at the
+  /// diver's text size, so the item names keep every pixel the labels do
+  /// not need.
+  double _gutterWidth(BuildContext context, Iterable<EquipmentType> types) {
+    final l10n = context.l10n;
+    final style = Theme.of(context).textTheme.labelLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    var widest = 0.0;
+    for (final type in types) {
+      final painter = TextPainter(
+        text: TextSpan(text: type.localizedName(l10n), style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    final cap = math.min(
+      DiveGearTreeView.maxGutterWidth,
+      MediaQuery.sizeOf(context).width * DiveGearTreeView.maxGutterScreenShare,
+    );
+    return math.min(widest.ceilToDouble(), cap);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +176,17 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
     final labels = equipmentRowLabelsOf(context, ref, [
       for (final link in widget.links) link.item,
     ]);
+    // The arrangement sees every top-level item on the dive at once; parts
+    // keep template order underneath their assembly. The dive figure orders
+    // the same rows the same way.
+    final groups = arrangedDiveGear(
+      widget.links,
+      arrangement,
+      typeLabel: (type) => type.localizedName(l10n),
+    );
+    final gutter = _gutterWidth(context, [
+      for (final group in groups) ?group.type,
+    ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,16 +204,8 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
             },
             onRemove: widget.onRemoveSet,
           ),
-        // The arrangement sees every top-level item on the dive at once;
-        // parts keep template order underneath their assembly. The dive
-        // figure numbers the same rows in the same order.
-        for (final group in arrangedDiveGear(
-          widget.links,
-          arrangement,
-          typeLabel: (type) => type.localizedName(l10n),
-        )) ...[
-          if (group.type != null) EquipmentGroupHeader(type: group.type!),
-          for (final item in group.items)
+        for (final group in groups)
+          for (final (i, item) in group.items.indexed)
             ..._rows(
               context,
               rootsById[item.id]!,
@@ -156,8 +213,17 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
               showType: group.type == null,
               shortfalls: shortfalls,
               labels: labels,
+              // A flat list has no type column; a grouped one names the
+              // type beside the group's first row only.
+              gutter: group.type == null
+                  ? null
+                  : (
+                      width: gutter,
+                      label: i == 0
+                          ? EquipmentGroupHeader.gutter(type: group.type!)
+                          : null,
+                    ),
             ),
-        ],
       ],
     );
   }
@@ -169,6 +235,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
     required bool showType,
     required Map<String, AssemblyShortfall> shortfalls,
     required Map<String, EquipmentRowLabel> labels,
+    ({double width, Widget? label})? gutter,
   }) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -208,75 +275,90 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
     final flashing = depth == 0 && item.id == widget.selectedItemId;
     final highlight = flashing ? figureHighlightFor(theme.colorScheme) : null;
 
-    return [
-      Padding(
-        key: depth == 0 ? widget.rowKey?.call(item.id) : null,
-        padding: EdgeInsets.only(left: 24.0 * depth),
-        child: ListTile(
-          key: ValueKey('gear-row-${item.id}'),
-          contentPadding: EdgeInsets.zero,
-          tileColor: highlight?.fill,
-          textColor: highlight?.onFill,
-          iconColor: highlight?.onFill,
-          leading: CircleAvatar(
-            backgroundColor: theme.colorScheme.tertiaryContainer,
-            child: Icon(
-              equipmentItemIcon(item),
-              color: theme.colorScheme.onTertiaryContainer,
-              size: 20,
-            ),
-          ),
-          title: Text(item.name),
-          subtitle: _rowSubtitle(subtitleParts, item.id, muted),
-          onTap: widget.onTap == null ? null : () => widget.onTap!(item),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showsOwnerChip(
-                item,
-                widget.ownerReferenceDiverId,
-                multipleDivers: ref.watch(hasMultipleDiversProvider),
-              )) ...[
-                EquipmentOwnerChip(ownerId: item.diverId),
-                const SizedBox(width: 4),
-              ],
-              ServiceStatusIndicatorFor(
-                equipmentId: item.id,
-                density: ServiceIndicatorDensity.dot,
-                enabled: widget.showServiceStatus,
-              ),
-              if (widget.rowTrailing case final trailing?) trailing(item),
-              // Redundant under a group heading, which already names the
-              // type, and for a part, whose parent row says what it is.
-              if (depth == 0 && showType)
-                Text(item.type.localizedName(l10n), style: muted),
-              if (shortfall != null && widget.onUpdateAssembly != null)
-                IconButton(
-                  icon: const Icon(Icons.playlist_add, size: 20),
-                  tooltip: l10n.diveLog_gear_addMissingParts,
-                  onPressed: () => widget.onUpdateAssembly!(node.link),
-                ),
-              if (hasParts)
-                IconButton(
-                  icon: Icon(open ? Icons.expand_less : Icons.expand_more),
-                  tooltip: open
-                      ? l10n.diveLog_gear_collapse
-                      : l10n.diveLog_gear_expand,
-                  onPressed: () => setState(() {
-                    if (!_expanded.remove(item.id)) _expanded.add(item.id);
-                  }),
-                ),
-              if (remove != null)
-                IconButton(
-                  icon: const Icon(Icons.close, size: 20),
-                  tooltip: removeTooltip,
-                  onPressed: () => remove(item.id),
-                )
-              else if (widget.onTap != null)
-                const Icon(Icons.chevron_right, size: 20),
-            ],
+    final tile = Padding(
+      padding: EdgeInsets.only(left: 24.0 * depth),
+      child: ListTile(
+        key: ValueKey('gear-row-${item.id}'),
+        dense: true,
+        visualDensity: VisualDensity.compact,
+        horizontalTitleGap: Spacing.s12,
+        contentPadding: EdgeInsets.zero,
+        tileColor: highlight?.fill,
+        textColor: highlight?.onFill,
+        iconColor: highlight?.onFill,
+        leading: CircleAvatar(
+          radius: _avatarRadius,
+          backgroundColor: theme.colorScheme.tertiaryContainer,
+          child: Icon(
+            equipmentItemIcon(item),
+            color: theme.colorScheme.onTertiaryContainer,
+            size: _avatarIconSize,
           ),
         ),
+        title: Text(item.name),
+        subtitle: _rowSubtitle(subtitleParts, item.id, muted),
+        onTap: widget.onTap == null ? null : () => widget.onTap!(item),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showsOwnerChip(
+              item,
+              widget.ownerReferenceDiverId,
+              multipleDivers: ref.watch(hasMultipleDiversProvider),
+            )) ...[
+              EquipmentOwnerChip(ownerId: item.diverId),
+              const SizedBox(width: 4),
+            ],
+            ServiceStatusIndicatorFor(
+              equipmentId: item.id,
+              density: ServiceIndicatorDensity.dot,
+              enabled: widget.showServiceStatus,
+            ),
+            if (widget.rowTrailing case final trailing?) trailing(item),
+            // Redundant under a group heading, which already names the
+            // type, and for a part, whose parent row says what it is.
+            if (depth == 0 && showType)
+              Text(item.type.localizedName(l10n), style: muted),
+            if (shortfall != null && widget.onUpdateAssembly != null)
+              IconButton(
+                icon: const Icon(Icons.playlist_add, size: 20),
+                tooltip: l10n.diveLog_gear_addMissingParts,
+                onPressed: () => widget.onUpdateAssembly!(node.link),
+              ),
+            if (hasParts)
+              IconButton(
+                icon: Icon(open ? Icons.expand_less : Icons.expand_more),
+                tooltip: open
+                    ? l10n.diveLog_gear_collapse
+                    : l10n.diveLog_gear_expand,
+                onPressed: () => setState(() {
+                  if (!_expanded.remove(item.id)) _expanded.add(item.id);
+                }),
+              ),
+            if (remove != null)
+              IconButton(
+                icon: const Icon(Icons.close, size: 20),
+                tooltip: removeTooltip,
+                onPressed: () => remove(item.id),
+              )
+            else if (widget.onTap != null)
+              const Icon(Icons.chevron_right, size: 20),
+          ],
+        ),
+      ),
+    );
+    return [
+      KeyedSubtree(
+        key: depth == 0 ? widget.rowKey?.call(item.id) : null,
+        child: gutter == null
+            ? tile
+            : Row(
+                children: [
+                  SizedBox(width: gutter.width, child: gutter.label),
+                  const SizedBox(width: Spacing.s12),
+                  Expanded(child: tile),
+                ],
+              ),
       ),
       if (hasParts && open)
         for (final child in node.children)
@@ -287,6 +369,9 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
             showType: false,
             shortfalls: shortfalls,
             labels: labels,
+            // Parts keep the column, empty, so they indent under their
+            // assembly's row rather than under its type.
+            gutter: gutter == null ? null : (width: gutter.width, label: null),
           ),
     ];
   }
