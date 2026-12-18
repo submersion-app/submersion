@@ -14084,6 +14084,8 @@
   "unitConverter_unit_barPerMinute": "バール毎分",
   "unitConverter_unit_psiPerMinute": "PSI毎分",
   "unitConverter_commonValues": "よく使う値",
+  "unitConverter_rates_measuredOnCylinder": "計測したシリンダー: {name}",
+  "unitConverter_rates_change": "変更",
   "settings_section_safety_title": "安全",
   "settings_section_safety_subtitle": "レビュールール、減圧、器材",
   "settings_section_equipmentCondition_title": "器材の状態",

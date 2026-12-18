@@ -47755,6 +47755,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unitConverter_commonValues => 'Valeurs courantes';
 
   @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Mesuré sur $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Modifier';
+
+  @override
   String get settings_section_safety_title => 'Sécurité';
 
   @override

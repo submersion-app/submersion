@@ -13945,6 +13945,8 @@
   "unitConverter_unit_barPerMinute": "Bar pro Minute",
   "unitConverter_unit_psiPerMinute": "PSI pro Minute",
   "unitConverter_commonValues": "Häufige Werte",
+  "unitConverter_rates_measuredOnCylinder": "Gemessen an {name}",
+  "unitConverter_rates_change": "Ändern",
   "settings_section_safety_title": "Sicherheit",
   "settings_section_safety_subtitle": "Überprüfungsregeln, Dekompression & Ausrüstung",
   "settings_section_equipmentCondition_title": "Ausrüstungszustand",

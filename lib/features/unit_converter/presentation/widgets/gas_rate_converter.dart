@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -237,6 +238,49 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     _recompute();
   }
 
+  /// Offers every quick-pick cylinder and Custom in a sheet, so the screen
+  /// shows the one in use in a single row rather than ten chips. Closing the
+  /// sheet without a pick changes nothing.
+  Future<void> _openCylinderSheet(List<TankPreset> choices) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              0,
+              Spacing.s16,
+              Spacing.s24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Spacing.s16,
+              children: [
+                Text(
+                  sheet.l10n.unitConverter_rates_measuredOn,
+                  style: Theme.of(sheet).textTheme.titleMedium,
+                ),
+                CylinderPicker(
+                  selected: _custom ? null : _preset,
+                  choices: choices,
+                  customSelected: _custom,
+                  onPreset: (preset) {
+                    Navigator.of(sheet).pop();
+                    _onPreset(preset);
+                  },
+                  onCustom: () {
+                    Navigator.of(sheet).pop();
+                    _onCustom();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -295,13 +339,12 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
           ),
         ),
         const SizedBox(height: Spacing.s24),
-        heading(l10n.unitConverter_rates_measuredOn),
-        CylinderPicker(
-          selected: _custom ? null : _preset,
-          choices: cylinderChoices(settings.volumeUnit),
-          onPreset: _onPreset,
-          onCustom: _onCustom,
-          customSelected: _custom,
+        _CylinderRow(
+          name: _custom
+              ? l10n.unitConverter_cylinder_custom
+              : _preset.displayName,
+          onChange: () =>
+              _openCylinderSheet(cylinderChoices(settings.volumeUnit)),
         ),
         if (_custom) ...[
           const SizedBox(height: Spacing.s16),
@@ -362,6 +405,54 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The cylinder the rates are joined through, named in one row, with the
+/// button that opens the full choice.
+class _CylinderRow extends StatelessWidget {
+  const _CylinderRow({required this.name, required this.onChange});
+
+  final String name;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(Radii.r12),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          Spacing.s12,
+          Spacing.s4,
+          Spacing.s4,
+          Spacing.s4,
+        ),
+        child: Row(
+          spacing: Spacing.s12,
+          children: [
+            ExcludeSemantics(
+              child: Icon(SubmersionIcons.tankBackGas, color: scheme.primary),
+            ),
+            Expanded(
+              child: Text(
+                context.l10n.unitConverter_rates_measuredOnCylinder(name),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            TextButton(
+              onPressed: onChange,
+              child: Text(context.l10n.unitConverter_rates_change),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

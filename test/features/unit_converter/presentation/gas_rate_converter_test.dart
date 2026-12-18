@@ -36,6 +36,14 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Picks [name] from the cylinder sheet the "Change" button opens.
+Future<void> _pickCylinder(WidgetTester tester, String name) async {
+  await tester.tap(find.widgetWithText(TextButton, 'Change'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(ChoiceChip, name));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('25 psi/min on an AL80 in every unit', (tester) async {
     await _pump(tester);
@@ -56,7 +64,7 @@ void main() {
 
     await tester.enterText(_field('psi/min'), '25');
     await tester.pump();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Steel 12L'));
+    await _pickCylinder(tester, 'Steel 12L');
     await tester.pumpAndSettle();
 
     expect(_text(tester, 'psi/min'), '25');
@@ -68,7 +76,7 @@ void main() {
   ) async {
     await _pump(tester);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+    await _pickCylinder(tester, 'Custom');
     await tester.pumpAndSettle();
     await tester.enterText(_field('L'), '7');
     await tester.pump();
@@ -131,7 +139,7 @@ void main() {
       await tester.pump();
       expect(find.text('Enter a number'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'HP100'));
+      await _pickCylinder(tester, 'HP100');
       await tester.pumpAndSettle();
       expect(find.text('Enter a number'), findsNothing);
     });
@@ -141,7 +149,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       await tester.enterText(_field('L'), '');
       await tester.pump();
@@ -155,7 +163,7 @@ void main() {
     testWidgets('custom working pressure marks the diver unit', (tester) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
 
       expect(
@@ -169,7 +177,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       await tester.enterText(_field('bar'), '0');
       await tester.pump();
@@ -200,7 +208,7 @@ void main() {
   testWidgets('tapping Custom again keeps the custom cylinder', (tester) async {
     await _pump(tester);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+    await _pickCylinder(tester, 'Custom');
     await tester.pumpAndSettle();
     await tester.enterText(_field('L'), '7');
     await tester.pump();
@@ -208,7 +216,7 @@ void main() {
     await tester.pump();
     await tester.enterText(_field('L/min'), '20');
     await tester.pump();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+    await _pickCylinder(tester, 'Custom');
     await tester.pumpAndSettle();
 
     expect(_text(tester, 'L'), '7');
@@ -243,16 +251,13 @@ void main() {
       await settings.setVolumeUnit(VolumeUnit.cubicFeet);
       await tester.pumpAndSettle();
 
-      final chip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'AL80'),
-      );
-      expect(chip.selected, isTrue);
+      expect(find.text('Measured on AL80'), findsOneWidget);
     });
 
     testWidgets('an invalid custom volume keeps its error', (tester) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       await tester.enterText(_field('L'), 'abc');
       await tester.pump();
@@ -267,7 +272,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       await tester.enterText(_field('L'), 'abc');
       await tester.pump();
@@ -298,7 +303,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       await tester.enterText(_field('psi'), '3442');
       await tester.pump();
@@ -319,7 +324,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       await tester.enterText(_field('psi'), 'abc');
       await tester.pump();
@@ -344,11 +349,11 @@ void main() {
       await tester.enterText(_field('L/min'), '20x');
       await tester.pump();
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'HP100'));
+      await _pickCylinder(tester, 'HP100');
       await tester.pumpAndSettle();
       expect(errorOf(tester, 'L/min'), 'Enter a number');
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       expect(errorOf(tester, 'L/min'), 'Enter a number');
     });
@@ -358,7 +363,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await _pickCylinder(tester, 'Custom');
       await tester.pumpAndSettle();
       await tester.enterText(_field('L/min'), '20');
       await tester.pump();
@@ -369,6 +374,57 @@ void main() {
 
       expect(_text(tester, 'bar/min'), '');
       expect(_text(tester, 'psi/min'), '');
+    });
+  });
+
+  group('cylinder sheet', () {
+    testWidgets('the row names the cylinder in use', (tester) async {
+      await _pump(tester);
+
+      expect(find.text('Measured on AL80'), findsOneWidget);
+      expect(find.byType(ChoiceChip), findsNothing);
+    });
+
+    testWidgets('picking from the sheet closes it and converts', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.enterText(_field('psi/min'), '25');
+      await tester.pump();
+      final before = _text(tester, 'L/min');
+
+      await _pickCylinder(tester, 'HP100');
+
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Measured on HP100'), findsOneWidget);
+      expect(_text(tester, 'L/min'), isNot(before));
+    });
+
+    testWidgets('closing the sheet changes nothing', (tester) async {
+      await _pump(tester);
+      await tester.enterText(_field('psi/min'), '25');
+      await tester.pump();
+      final before = _text(tester, 'L/min');
+
+      await tester.tap(find.widgetWithText(TextButton, 'Change'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Measured on AL80'), findsOneWidget);
+      expect(_text(tester, 'L/min'), before);
+    });
+
+    testWidgets('Custom from the sheet shows the custom fields', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await _pickCylinder(tester, 'Custom');
+
+      expect(find.text('Measured on Custom'), findsOneWidget);
+      expect(_field('L'), findsOneWidget);
     });
   });
 }

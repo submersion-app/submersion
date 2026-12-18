@@ -13762,6 +13762,8 @@
   "unitConverter_unit_barPerMinute": "Bar per minuut",
   "unitConverter_unit_psiPerMinute": "PSI per minuut",
   "unitConverter_commonValues": "Veelgebruikte waarden",
+  "unitConverter_rates_measuredOnCylinder": "Gemeten op {name}",
+  "unitConverter_rates_change": "Wijzigen",
   "settings_section_safety_title": "Veiligheid",
   "settings_section_safety_subtitle": "Controleregels, decompressie & uitrusting",
   "settings_section_equipmentCondition_title": "Staat van uitrusting",

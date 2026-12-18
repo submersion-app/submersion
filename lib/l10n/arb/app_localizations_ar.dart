@@ -48303,6 +48303,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitConverter_commonValues => 'قيم شائعة';
 
   @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'مُقاس على $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'تغيير';
+
+  @override
   String get settings_section_safety_title => 'السلامة';
 
   @override

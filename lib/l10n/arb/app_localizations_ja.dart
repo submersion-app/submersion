@@ -45594,6 +45594,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unitConverter_commonValues => 'よく使う値';
 
   @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return '計測したシリンダー: $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => '変更';
+
+  @override
   String get settings_section_safety_title => '安全';
 
   @override

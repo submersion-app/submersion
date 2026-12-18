@@ -47369,6 +47369,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unitConverter_commonValues => 'Gyakori értékek';
 
   @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Mérve: $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Módosítás';
+
+  @override
   String get settings_section_safety_title => 'Biztonság';
 
   @override

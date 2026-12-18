@@ -44796,6 +44796,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unitConverter_commonValues => '常用值';
 
   @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return '测量气瓶：$name';
+  }
+
+  @override
+  String get unitConverter_rates_change => '更改';
+
+  @override
   String get settings_section_safety_title => '安全';
 
   @override

@@ -13762,6 +13762,8 @@
   "unitConverter_unit_barPerMinute": "巴每分钟",
   "unitConverter_unit_psiPerMinute": "PSI每分钟",
   "unitConverter_commonValues": "常用值",
+  "unitConverter_rates_measuredOnCylinder": "测量气瓶：{name}",
+  "unitConverter_rates_change": "更改",
   "settings_section_safety_title": "安全",
   "settings_section_safety_subtitle": "回顾规则、减压与装备",
   "settings_section_equipmentCondition_title": "装备状况",

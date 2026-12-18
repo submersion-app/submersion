@@ -13762,6 +13762,8 @@
   "unitConverter_unit_barPerMinute": "בר לדקה",
   "unitConverter_unit_psiPerMinute": "PSI לדקה",
   "unitConverter_commonValues": "ערכים נפוצים",
+  "unitConverter_rates_measuredOnCylinder": "נמדד על {name}",
+  "unitConverter_rates_change": "שינוי",
   "settings_section_safety_title": "בטיחות",
   "settings_section_safety_subtitle": "כללי סקירה, דקומפרסיה וציוד",
   "settings_section_equipmentCondition_title": "מצב הציוד",

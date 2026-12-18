@@ -47342,6 +47342,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get unitConverter_commonValues => 'Veelgebruikte waarden';
 
   @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Gemeten op $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Wijzigen';
+
+  @override
   String get settings_section_safety_title => 'Veiligheid';
 
   @override

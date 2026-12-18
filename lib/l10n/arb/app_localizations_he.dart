@@ -46501,6 +46501,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get unitConverter_commonValues => 'ערכים נפוצים';
 
   @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'נמדד על $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'שינוי';
+
+  @override
   String get settings_section_safety_title => 'בטיחות';
 
   @override

@@ -13762,6 +13762,8 @@
   "unitConverter_unit_barPerMinute": "Bar percenként",
   "unitConverter_unit_psiPerMinute": "PSI percenként",
   "unitConverter_commonValues": "Gyakori értékek",
+  "unitConverter_rates_measuredOnCylinder": "Mérve: {name}",
+  "unitConverter_rates_change": "Módosítás",
   "settings_section_safety_title": "Biztonság",
   "settings_section_safety_subtitle": "Áttekintési szabályok, dekompresszió és felszerelés",
   "settings_section_equipmentCondition_title": "Felszerelés állapota",

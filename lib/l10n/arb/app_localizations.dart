@@ -74453,6 +74453,18 @@ abstract class AppLocalizations {
   /// **'Common values'**
   String get unitConverter_commonValues;
 
+  /// Row naming the cylinder a SAC rate was measured on, e.g. Measured on AL80.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on {name}'**
+  String unitConverter_rates_measuredOnCylinder(String name);
+
+  /// No description provided for @unitConverter_rates_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get unitConverter_rates_change;
+
   /// No description provided for @settings_section_safety_title.
   ///
   /// In en, this message translates to:

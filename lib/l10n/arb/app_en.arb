@@ -28995,6 +28995,16 @@
   "unitConverter_unit_barPerMinute": "Bar per minute",
   "unitConverter_unit_psiPerMinute": "PSI per minute",
   "unitConverter_commonValues": "Common values",
+  "unitConverter_rates_measuredOnCylinder": "Measured on {name}",
+  "@unitConverter_rates_measuredOnCylinder": {
+    "description": "Row naming the cylinder a SAC rate was measured on, e.g. Measured on AL80.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_rates_change": "Change",
   "settings_section_safety_title": "Safety",
   "settings_section_safety_subtitle": "Review rules, decompression & equipment",
   "settings_section_equipmentCondition_title": "Equipment condition",
