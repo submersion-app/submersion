@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_computer/presentation/pages/device_list_page.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_item_merge_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -226,6 +227,53 @@ void main() {
 
       expect(merger.keptItemId, 'hand');
       expect(merger.itemIds, ['hand', 'gear-c1']);
+    });
+    testWidgets("is disabled with another diver's shared computer checked", (
+      tester,
+    ) async {
+      final mine = _makeComputer(id: 'c1', name: 'Petrel 3');
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            computerItemsProvider.overrideWith(
+              (ref) async => [
+                (
+                  item: const EquipmentItem(
+                    id: 'gear-c1',
+                    diverId: 'me',
+                    name: 'Petrel 3',
+                    type: EquipmentType.computer,
+                  ),
+                  computers: [mine],
+                ),
+                (
+                  item: const EquipmentItem(
+                    id: 'theirs',
+                    diverId: 'wife',
+                    name: 'Teric',
+                    type: EquipmentType.computer,
+                  ),
+                  computers: const <DiveComputer>[],
+                ),
+              ],
+            ),
+            allDiveComputersProvider.overrideWith((ref) async => [mine]),
+            validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+            computerItemMergerProvider.overrideWithValue(merger),
+          ],
+          child: const DeviceListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('enter_selection')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('selection_select_all')));
+      await tester.pumpAndSettle();
+
+      final mergeButton = find.byKey(const ValueKey('selection_action_merge'));
+      expect(tester.widget<IconButton>(mergeButton).onPressed, isNull);
     });
   });
 }

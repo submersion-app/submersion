@@ -1,13 +1,35 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_computer_item_merge.dart';
+import 'package:submersion/features/dive_computer/domain/services/computer_item_merge_rules.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/device_item_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 
 /// The data service behind every Dive Computer item merge (issue #5840).
 final diveComputerItemMergeProvider = Provider<DiveComputerItemMerge>(
   (ref) => DiveComputerItemMerge(),
 );
+
+/// Whether Dive Computer item [itemId] can take part in a merge, by
+/// [computerItemQualifies]: the pages offer Merge only then, so it never
+/// appears for an item the merge would refuse (a Wanted item added by
+/// hand, a computer another diver shared).
+final computerItemMergeableProvider = FutureProvider.family<bool, String>((
+  ref,
+  itemId,
+) async {
+  final items = await ref.watch(computerItemsProvider.future);
+  final activeDiverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  final entry = items.where((e) => e.item.id == itemId).firstOrNull;
+  return entry != null &&
+      computerItemQualifies(
+        item: entry.item,
+        hasRegistration: entry.computers.isNotEmpty,
+        activeDiverId: activeDiverId,
+      );
+});
 
 /// Runs an item merge for the UI and refreshes what it changed: the
 /// computers, the Equipment items and the dives whose attribution moved.

@@ -21,7 +21,11 @@ void main() {
     type: EquipmentType.computer,
   );
 
-  Future<void> pump(WidgetTester tester, List<ComputerItem> items) async {
+  Future<void> pump(
+    WidgetTester tester,
+    List<ComputerItem> items, {
+    String? activeDiverId,
+  }) async {
     await tester.pumpWidget(
       testApp(
         locale: const Locale('en'),
@@ -30,7 +34,9 @@ void main() {
             'hand',
           ).overrideWith((ref) async => const <DiveComputer>[]),
           computerItemsProvider.overrideWith((ref) async => items),
-          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          validatedCurrentDiverIdProvider.overrideWith(
+            (ref) async => activeDiverId,
+          ),
           computerItemMergerProvider.overrideWithValue(
             FakeComputerItemMerger(),
           ),
@@ -81,5 +87,21 @@ void main() {
       find.text('There are no other computers to merge with.'),
       findsOneWidget,
     );
+  });
+  testWidgets('a Wanted item added by hand offers no Merge', (tester) async {
+    // The Dive Computers list, and so the merge, leaves it out.
+    await pump(tester, const []);
+
+    expect(find.byKey(const ValueKey('connect_card_merge')), findsNothing);
+  });
+
+  testWidgets("another diver's shared computer offers no Merge", (
+    tester,
+  ) async {
+    await pump(tester, [
+      (item: hand.copyWith(diverId: 'wife'), computers: const <DiveComputer>[]),
+    ], activeDiverId: 'me');
+
+    expect(find.byKey(const ValueKey('connect_card_merge')), findsNothing);
   });
 }

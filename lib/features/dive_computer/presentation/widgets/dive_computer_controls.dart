@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_computer/domain/entities/dive_computer_
 import 'package:submersion/features/dive_computer/domain/services/download_connection_selection.dart';
 import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_item_merge_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/utils/connection_presentation.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_actions_card.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_auto_download_card.dart';
@@ -302,7 +303,9 @@ class _Header extends ConsumerWidget {
           ),
         // A record whose item was deleted has nothing to merge items with
         // until the gear heal mints it a new one.
-        if (computer.equipmentId case final itemId?)
+        if (computer.equipmentId case final itemId?
+            when ref.watch(computerItemMergeableProvider(itemId)).value ??
+                false)
           RecordOperationButton(
             reason: operations?.reason,
             onPressed: () => runDiveComputerOperation(

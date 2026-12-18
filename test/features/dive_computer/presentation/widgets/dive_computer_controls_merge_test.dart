@@ -51,6 +51,8 @@ void main() {
     required DiveComputer computer,
     required List<DiveComputer> all,
     List<EquipmentItem> handAdded = const [],
+    String? itemOwner,
+    String? activeDiverId,
   }) async {
     final router = GoRouter(
       initialLocation: '/dive-computers/${computer.id}',
@@ -78,7 +80,9 @@ void main() {
         overrides: [
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           computerItemMergerProvider.overrideWithValue(merger),
-          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          validatedCurrentDiverIdProvider.overrideWith(
+            (ref) async => activeDiverId,
+          ),
           allDiveComputersProvider.overrideWith((ref) async => all),
           computerItemsProvider.overrideWith(
             (ref) async => [
@@ -86,6 +90,7 @@ void main() {
                 (
                   item: EquipmentItem(
                     id: 'gear-${c.id}',
+                    diverId: itemOwner,
                     name: c.name,
                     type: EquipmentType.computer,
                   ),
@@ -258,6 +263,21 @@ void main() {
       expect(merger.keptItemId, 'hand');
       // This page's item was folded into the one added by hand.
       expect(find.text('ITEM hand'), findsOneWidget);
+    });
+    testWidgets("offers no Merge on another diver's shared computer", (
+      tester,
+    ) async {
+      final petrel = _computer(id: 'a', name: 'Petrel 3');
+
+      await pumpDetail(
+        tester,
+        computer: petrel,
+        all: [petrel],
+        itemOwner: 'wife',
+        activeDiverId: 'me',
+      );
+
+      expect(find.byKey(const ValueKey('dive_computer_merge')), findsNothing);
     });
   });
 

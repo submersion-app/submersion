@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' as db;
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -72,7 +73,19 @@ class DiveComputerItemMerge {
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
     required String keepItemId,
-  }) async {
+  }) =>
+      // One Merge in the change log: the registration merge and the folds
+      // open their own scopes, which join this one.
+      ChangeLogScope.bulk(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.merge,
+        body: () => _merge(itemIds, keepItemId),
+      );
+
+  Future<DiveComputerItemMergeResult> _merge(
+    List<String> itemIds,
+    String keepItemId,
+  ) async {
     final plan = await _plan(itemIds, keepItemId);
     final survivor = plan.survivorComputerId;
     _log.info(

@@ -2,8 +2,11 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/change_log/data/services/change_log_settler.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_computer_item_merge.dart';
 
+import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/test_database.dart';
 
 /// Merging Dive Computer items (issue #5840): every registration behind
@@ -328,4 +331,22 @@ void main() {
       1,
     );
   });
+  test(
+    'files the whole merge as one Merge operation in the change log',
+    () async {
+      await item('hand');
+      await item('twin', name: 'Shearwater Research Perdix 2 Ti');
+      await computer('c1', equipmentId: 'twin');
+      await ChangeLogSettler(db).settle();
+      await clearLog(db);
+      await db.customStatement('DELETE FROM change_log_operations');
+
+      await service.merge(itemIds: ['hand', 'twin'], keepItemId: 'hand');
+
+      await ChangeLogSettler(db).settle();
+      final operations = await db.select(db.changeLogOperations).get();
+      expect(operations, hasLength(1));
+      expect(operations.single.label, ChangeLogLabels.merge);
+    },
+  );
 }
