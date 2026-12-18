@@ -497,6 +497,26 @@ int libdc_dive_reaches_cutoff(const libdc_parsed_dive_t *dive,
 int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
                                long long cutoff_seconds);
 
+// Download log lines (issue #5820). Each writes one NUL-terminated line into
+// out, cut to fit out_size; nothing is written when out is NULL or out_size
+// is 0. libdc_download_run logs them so a debug log shows where a download
+// resumed and why a transferred dive did not arrive.
+
+// "Fingerprint: resuming after <hex>", or, with no fingerprint (NULL or
+// size 0), that the whole logbook will be transferred.
+void libdc_describe_resume_point(const unsigned char *fingerprint,
+                                 unsigned int size, char *out,
+                                 size_t out_size);
+
+// A cancel seen after a dive was transferred: that dive is not delivered.
+void libdc_describe_cancelled_dive(int dives_delivered, char *out,
+                                   size_t out_size);
+
+// A transferred dive the parser could not read, after dives_delivered dives
+// of this download arrived.
+void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
+                                  char *out, size_t out_size);
+
 // Whether the backend family (a dc_family_t value) delivers dives
 // oldest-first. Upstream libdivecomputer is newest-first throughout; the fork
 // reverses only the shearwater_petrel.c profile loop (issue #480).

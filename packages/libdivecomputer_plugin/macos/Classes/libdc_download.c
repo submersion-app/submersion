@@ -753,6 +753,7 @@ static int parse_dive(download_state_t *state,
 
 static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
                                int dives_reported);
+static void log_download_line(const char *line);
 
 static int dive_callback(const unsigned char *data, unsigned int size,
                           const unsigned char *fingerprint, unsigned int fsize,
@@ -760,12 +761,24 @@ static int dive_callback(const unsigned char *data, unsigned int size,
     download_state_t *state = (download_state_t *)userdata;
 
     if (cancel_flag_get(&state->session->cancelled)) {
+        // The backend ends its loop here and still reports success, so this
+        // line is the only sign in the log that the run was cancelled
+        // (issue #5820).
+        char line[160];
+        libdc_describe_cancelled_dive(state->dive_count, line, sizeof(line));
+        log_download_line(line);
         return 0;
     }
 
     libdc_parsed_dive_t dive;
     const int parsed =
         parse_dive(state, data, size, fingerprint, fsize, &dive) == 0;
+    if (!parsed) {
+        char line[160];
+        libdc_describe_unparsed_dive(state->dive_count, size, line,
+                                     sizeof(line));
+        log_download_line(line);
+    }
     if (parsed && state->stop_at_cutoff &&
         libdc_cutoff_ends_download(&state->cutoff_run, &dive,
                                    state->session->cutoff_seconds)) {
@@ -1057,6 +1070,60 @@ static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
     g_log_callback((int)DC_LOGLEVEL_INFO, msg, g_log_userdata);
 }
 
+void libdc_describe_resume_point(const unsigned char *fingerprint,
+                                 unsigned int size, char *out,
+                                 size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    if (fingerprint == NULL || size == 0) {
+        snprintf(out, out_size,
+                 "Fingerprint: none, the whole logbook will be transferred");
+        return;
+    }
+    int written = snprintf(out, out_size, "Fingerprint: resuming after ");
+    for (unsigned int i = 0; i < size; ++i) {
+        if (written < 0 || (size_t)written >= out_size - 1) {
+            return;
+        }
+        int added = snprintf(out + written, out_size - (size_t)written,
+                             "%02x", fingerprint[i]);
+        if (added < 0) {
+            return;
+        }
+        written += added;
+    }
+}
+
+void libdc_describe_cancelled_dive(int dives_delivered, char *out,
+                                   size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    snprintf(out, out_size,
+             "Download cancelled after %d dives; the dive just transferred "
+             "was not delivered",
+             dives_delivered);
+}
+
+void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
+                                  char *out, size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    snprintf(out, out_size,
+             "A transferred dive (%u bytes) could not be parsed and was "
+             "skipped; %d dives delivered before it",
+             size, dives_delivered);
+}
+
+// Logs one INFO line from the app's download log helpers above.
+static void log_download_line(const char *line) {
+    if (g_log_callback != NULL) {
+        g_log_callback((int)DC_LOGLEVEL_INFO, line, g_log_userdata);
+    }
+}
+
 libdc_download_session_t *libdc_download_session_new(void) {
     libdc_download_session_t *session = calloc(1, sizeof(*session));
     if (session == NULL) {
@@ -1217,9 +1284,16 @@ int libdc_download_run(
     dc_device_set_events(device, DC_EVENT_PROGRESS | DC_EVENT_DEVINFO,
                          event_callback, &state);
 
-    // 6. Set fingerprint for incremental downloads.
+    // 6. Set fingerprint for incremental downloads, and say in the log where
+    // this run resumes (issue #5820): without it, a full download caused by
+    // a missing fingerprint looks the same as one caused by a stale one.
     if (fingerprint != NULL && fsize > 0) {
         dc_device_set_fingerprint(device, fingerprint, fsize);
+    }
+    {
+        char line[160];
+        libdc_describe_resume_point(fingerprint, fsize, line, sizeof(line));
+        log_download_line(line);
     }
 
     // 7. Download dives.

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_computer/data/repositories/dive_computer_connection_repository.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
@@ -196,6 +197,80 @@ void main() {
       final a = adapter();
       await a.resolveKnownComputer(_device());
       expect(a.computer?.id, 'legacy');
+    });
+  });
+
+  // Issue #5820: a full download follows from no computer matching before
+  // it, so the log says how each download found its record, or that none
+  // was found.
+  group('the computer match is logged (#5820)', () {
+    List<String> captureMatchLines() {
+      final lines = <String>[];
+      final sub = LoggerService.logStream
+          .where((e) => e.message.startsWith('Computer match:'))
+          .listen((e) => lines.add(e.message));
+      addTearDown(sub.cancel);
+      return lines;
+    }
+
+    test('a match by a saved connection', () async {
+      final lines = captureMatchLines();
+      connections.computerIdByAddress['AA:BB'] = 'perdix';
+      when(
+        computers.getComputerById('perdix'),
+      ).thenAnswer((_) async => _computer());
+      await adapter().resolveKnownComputer(_device());
+      await Future<void>.delayed(Duration.zero);
+      expect(lines, [
+        'Computer match: perdix by the saved connection for AA:BB',
+      ]);
+    });
+
+    test('a match by the stored Bluetooth address', () async {
+      final lines = captureMatchLines();
+      when(
+        computers.findByBluetoothAddress('AA:BB', diverId: 'diver-1'),
+      ).thenAnswer((_) async => _computer(id: 'legacy'));
+      await adapter().resolveKnownComputer(_device());
+      await Future<void>.delayed(Duration.zero);
+      expect(lines, [
+        'Computer match: legacy by its stored Bluetooth address AA:BB',
+      ]);
+    });
+
+    test('no match before the download', () async {
+      final lines = captureMatchLines();
+      when(
+        computers.findByBluetoothAddress(any, diverId: anyNamed('diverId')),
+      ).thenAnswer((_) async => null);
+      await adapter().resolveKnownComputer(_device());
+      await Future<void>.delayed(Duration.zero);
+      expect(lines, [
+        'Computer match: none for AA:BB before the download; it will '
+            'transfer without a saved marker',
+      ]);
+    });
+
+    test('a match by serial after the download', () async {
+      final lines = captureMatchLines();
+      when(
+        computers.findByHardwareIdentity(
+          manufacturer: anyNamed('manufacturer'),
+          model: anyNamed('model'),
+          serialNumber: anyNamed('serialNumber'),
+          diverId: anyNamed('diverId'),
+        ),
+      ).thenAnswer((_) async => _computer(id: 'by-serial'));
+      when(computers.updateComputer(any)).thenAnswer((_) async {});
+      await adapter().ensureComputer(
+        device: _device(),
+        serialNumber: 'A1B2C3D4',
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(lines, [
+        'Computer match: by-serial by serial A1B2C3D4 after the download; '
+            'its address is now AA:BB',
+      ]);
     });
   });
 }

@@ -331,14 +331,21 @@ class DiveComputerAdapter
   /// enables incremental download (only new dives). Does NOT create a new
   /// computer record -- that happens in [ensureComputer] after the download
   /// completes.
+  ///
+  /// Logs how the computer was found, or that none was (issue #5820): a
+  /// download with no match sends no marker and transfers the whole logbook.
   Future<void> resolveKnownComputer(DiscoveredDevice device) async {
     if (computer != null) return;
     if (_activeDiverId.isNotEmpty && await _resolveByLocalConnection(device)) {
+      _log.info(
+        'Computer match: ${computer?.id} by the saved connection for '
+        '${device.address}',
+      );
       return;
     }
-    if (device.connectionType == DeviceConnectionType.ble ||
-        device.connectionType == DeviceConnectionType.bluetoothClassic) {
-      if (_activeDiverId.isEmpty) return;
+    if (_activeDiverId.isNotEmpty &&
+        (device.connectionType == DeviceConnectionType.ble ||
+            device.connectionType == DeviceConnectionType.bluetoothClassic)) {
       final existing = await _findAcrossProfiles(
         (diverId) => _computerRepository.findByBluetoothAddress(
           device.address,
@@ -348,8 +355,17 @@ class DiveComputerAdapter
       if (existing != null) {
         _computer = existing;
         _resolvedByAddress = true;
+        _log.info(
+          'Computer match: ${existing.id} by its stored Bluetooth address '
+          '${device.address}',
+        );
+        return;
       }
     }
+    _log.info(
+      'Computer match: none for ${device.address} before the download; it '
+      'will transfer without a saved marker',
+    );
   }
 
   Future<void> _reportFirmwareOf(
@@ -498,6 +514,10 @@ class DiveComputerAdapter
               bluetoothAddress: device.address,
             );
         await _computerRepository.updateComputer(rebound);
+        _log.info(
+          'Computer match: ${rebound.id} by serial $normalizedSerial after '
+          'the download; its address is now ${device.address}',
+        );
         // Found by serial, so no download notifier had a computer to report
         // this version for (issue #5104).
         await _reportFirmwareOf(

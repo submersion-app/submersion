@@ -1,0 +1,57 @@
+import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
+
+/// Where a download resumes: the fingerprint and cutoff sent to the native
+/// download, and a line saying so for the debug log (issue #5820).
+typedef DownloadResumePoint = ({
+  String? fingerprint,
+  DateTime? cutoff,
+  String logLine,
+});
+
+/// Works out where a download of [computer] resumes.
+///
+/// A stored fingerprint (from a completed prior download) always wins. With
+/// none stored, a first-sync [sinceCutoff] goes to the native download, which
+/// ends a newest-first transfer once its dives reach the cutoff (issue
+/// #5820). Shearwater petrel-family devices deliver oldest-first, so for them
+/// the cutoff is also synthesized into a timestamp-floor fingerprint (the
+/// fork treats an unmatched fingerprint as a timestamp floor; other backends
+/// never receive a synthesized value). With [newDivesOnly] off nothing is
+/// sent and the whole logbook transfers.
+///
+/// The log line names the computer record and the marker it held, so a full
+/// download caused by an unmatched computer can be told from one that sent a
+/// stale marker.
+DownloadResumePoint resolveDownloadResumePoint({
+  required DiveComputer? computer,
+  required bool newDivesOnly,
+  required DateTime? sinceCutoff,
+  required String? vendor,
+  required String? product,
+}) {
+  final saved = computer?.lastDiveFingerprint;
+  String? fingerprint;
+  DateTime? cutoff;
+  if (newDivesOnly) {
+    fingerprint = saved;
+    if (fingerprint == null) cutoff = sinceCutoff;
+    if (cutoff != null &&
+        supportsTimestampFingerprintFloor(vendor: vendor, product: product)) {
+      fingerprint = synthesizeShearwaterFingerprint(cutoff);
+    }
+  }
+
+  final record = computer == null
+      ? 'no saved computer matched before the download'
+      : 'computer ${computer.id} has ${saved ?? 'none'} saved';
+  final sending = StringBuffer('sending ${fingerprint ?? 'none'}');
+  if (!newDivesOnly) sending.write(', a full download was asked for');
+  if (cutoff != null) sending.write(', cutoff ${cutoff.toIso8601String()}');
+
+  return (
+    fingerprint: fingerprint,
+    cutoff: cutoff,
+    logLine: 'Fingerprint: $record; $sending',
+  );
+}
