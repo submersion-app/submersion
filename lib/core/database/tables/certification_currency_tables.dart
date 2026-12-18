@@ -140,7 +140,7 @@ class CertificationCurrencyEvents extends Table {
 /// star ladder VDST borrowed before it had one: a VDST card saved before
 /// keeps a CMAS level and must keep its activity clock, as tdi_refresher
 /// keeps TDI's old generic rungs. vdst left more_agencies_refresher at the
-/// same time; this seed never rewrites a built-in, so the v453 rung removes
+/// same time; this seed never rewrites a built-in, so the v455 rung removes
 /// it from an existing database's more_agencies_refresher row.
 ///
 /// tdi_refresher's levels (issue #3072) also name 'cave', 'rebreather' and

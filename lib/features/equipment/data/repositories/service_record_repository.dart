@@ -17,12 +17,14 @@ class ServiceRecordRepository {
   final SyncRepository _syncRepository = SyncRepository();
   final _uuid = const Uuid();
 
-  /// Newest service first, then by kind (no kind first). The index on
+  /// Newest service first, then by kind (no kind first), then the latest
+  /// time of day first (issue #5851; a record with no time last). The index on
   /// (equipment_id, service_kind_id) yields that order on its own, but a
   /// scan does not, and SQLite picks between them from its statistics.
   static final List<OrderClauseGenerator<$ServiceRecordsTable>> _newestFirst = [
     (t) => OrderingTerm.desc(t.serviceDate),
     (t) => OrderingTerm.asc(t.serviceKindId),
+    (t) => OrderingTerm.desc(t.serviceTimeMinutes),
   ];
 
   /// Emits whenever the `service_records` table changes so the service-history
@@ -111,6 +113,7 @@ class ServiceRecordRepository {
             serviceCategory: Value(record.serviceCategory.name),
             serviceKindId: Value(record.serviceKindId),
             serviceDate: Value(record.serviceDate.millisecondsSinceEpoch),
+            serviceTimeMinutes: Value(record.serviceTimeMinutes),
             provider: Value(record.provider),
             cost: Value(record.cost),
             currency: Value(record.currency),
@@ -150,6 +153,7 @@ class ServiceRecordRepository {
         serviceCategory: Value(record.serviceCategory.name),
         serviceKindId: Value(record.serviceKindId),
         serviceDate: Value(record.serviceDate.millisecondsSinceEpoch),
+        serviceTimeMinutes: Value(record.serviceTimeMinutes),
         provider: Value(record.provider),
         cost: Value(record.cost),
         currency: Value(record.currency),
@@ -323,6 +327,7 @@ class ServiceRecordRepository {
       serviceCategory: _parseServiceCategory(row.serviceCategory),
       serviceKindId: row.serviceKindId,
       serviceDate: DateTime.fromMillisecondsSinceEpoch(row.serviceDate),
+      serviceTimeMinutes: row.serviceTimeMinutes,
       provider: row.provider,
       cost: row.cost,
       currency: row.currency,
@@ -347,6 +352,7 @@ class ServiceRecordRepository {
       serviceDate: DateTime.fromMillisecondsSinceEpoch(
         row.data['service_date'] as int,
       ),
+      serviceTimeMinutes: row.data['service_time_minutes'] as int?,
       provider: row.data['provider'] as String?,
       cost: (row.data['cost'] as num?)?.toDouble(),
       currency: row.data['currency'] as String? ?? 'USD',

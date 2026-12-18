@@ -784,12 +784,20 @@ extension RungsFromV340 on AppDatabase {
     if (from < 452) await _assertDiveRoleOrderColumn();
     if (from < 452) await reportProgress();
 
-    // v453 (issue #5735): more_agencies_refresher loses 'vdst', which now
+    // v453 (issue #5851): service_records.service_time_minutes, the
+    // wall-clock time of day a service was done, which hours and dives
+    // clocks count usage from. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 452 when main took it (#5581): a database past a rung never runs it.
+    if (from < 453) await _assertServiceTimeColumn();
+    if (from < 453) await reportProgress();
+
+    // v455 (issue #5735): more_agencies_refresher loses 'vdst', which now
     // has its own vdst_refresher, so an upgraded database matches a fresh
     // one. A built-in rule's scope only, rewritten alike by every device;
-    // the floor does not move. Numbered 453: main holds 452
-    // (#5581).
-    if (from < 453) await _removeVdstFromMoreAgenciesRefresher();
-    if (from < 453) await reportProgress();
+    // the floor does not move. Numbered 455: main holds 453 (#5851) and
+    // #5737 claims 454.
+    if (from < 455) await _removeVdstFromMoreAgenciesRefresher();
+    if (from < 455) await reportProgress();
   }
 }

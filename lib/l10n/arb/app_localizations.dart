@@ -29794,6 +29794,36 @@ abstract class AppLocalizations {
   /// **'Pick service date'**
   String get equipment_serviceDialog_serviceDateSemanticLabel;
 
+  /// No description provided for @equipment_serviceDialog_serviceTimeClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear time'**
+  String get equipment_serviceDialog_serviceTimeClear;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives from this time on count against the new interval. With no time, every dive that day counts.'**
+  String get equipment_serviceDialog_serviceTimeHelper;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get equipment_serviceDialog_serviceTimeLabel;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get equipment_serviceDialog_serviceTimeNotSet;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick service time'**
+  String get equipment_serviceDialog_serviceTimeSemanticLabel;
+
   /// No description provided for @equipment_serviceDialog_serviceTypeLabel.
   ///
   /// In en, this message translates to:
@@ -47123,6 +47153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Service date'**
   String get settings_conflict_field_serviceDate;
+
+  /// No description provided for @settings_conflict_field_serviceTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Service time'**
+  String get settings_conflict_field_serviceTime;
 
   /// No description provided for @settings_conflict_field_serviceReminderDays.
   ///

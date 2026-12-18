@@ -18926,6 +18926,23 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wartungsdatum auswählen';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Uhrzeit löschen';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Tauchgänge ab dieser Uhrzeit zählen für das neue Intervall. Ohne Uhrzeit zählen alle Tauchgänge dieses Tages.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Uhrzeit';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Nicht festgelegt';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Uhrzeit der Wartung auswählen';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Wartungsart';
 
   @override
@@ -29956,6 +29973,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Wartungsdatum';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Wartungszeit';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 453;
+  static const int currentSchemaVersion = 455;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2154,11 +2154,16 @@ class AppDatabase extends _$AppDatabase {
     // Numbered 452: main holds 451 (#5814), and open #5738, #5846 and
     // #5850 claim 448 to 450.
     452,
-    // v453: more_agencies_refresher loses 'vdst', which has its own
-    // vdst_refresher now (issue #5735). A built-in rule's scope, rewritten
-    // alike by every device, so the floor does not move. Numbered 453:
-    // main holds 452 (#5581).
+    // v453: service_records.service_time_minutes, a service's optional
+    // wall-clock time of day (issue #5851). Additive and nullable, no
+    // backfill; the floor does not move. Renumbered from 452 when main took
+    // it (#5581): a database past a rung never runs it.
     453,
+    // v455: more_agencies_refresher loses 'vdst', which has its own
+    // vdst_refresher now (issue #5735). A built-in rule's scope, rewritten
+    // alike by every device, so the floor does not move. Numbered 455:
+    // main holds 453 (#5851) and #5737 claims 454.
+    455,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -9,7 +9,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_scope.dart';
 
-/// v453 (issue #5735): VDST has its own vdst_refresher, so the seeded
+/// v455 (issue #5735): VDST has its own vdst_refresher, so the seeded
 /// more_agencies_refresher row of an existing database loses 'vdst', as a
 /// fresh install never had it. Without this, a VDST card saved with a CMAS
 /// star matches both refreshers on an upgraded database.
@@ -22,10 +22,10 @@ void main() {
       );
 
   /// A full database whose more_agencies_refresher row still lists 'vdst',
-  /// as every database seeded before v453 does, plus a diver's own rule
+  /// as every database seeded before v455 does, plus a diver's own rule
   /// that names VDST. Closed, at [userVersion], ready to reopen.
   Future<File> databaseAt(int userVersion) async {
-    final dir = Directory.systemTemp.createTempSync('v453_vdst_refresher');
+    final dir = Directory.systemTemp.createTempSync('v455_vdst_refresher');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File(p.join(dir.path, 'submersion.db'));
 
@@ -92,12 +92,12 @@ void main() {
     };
   }
 
-  test('v453 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(453));
-    expect(AppDatabase.migrationVersions, contains(453));
+  test('v455 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(455));
+    expect(AppDatabase.migrationVersions, contains(455));
     expect(
-      AppDatabase.migrationStepCount(452),
-      AppDatabase.migrationStepCount(453) + 1,
+      AppDatabase.migrationStepCount(454),
+      AppDatabase.migrationStepCount(455) + 1,
     );
   });
 
@@ -124,8 +124,8 @@ void main() {
     expect(await agenciesOf(db, 'custom-vdst'), ['vdst']);
   });
 
-  test('a database already at v453 is not touched', () async {
-    final db = reopen(await databaseAt(453));
+  test('a database already at v455 is not touched', () async {
+    final db = reopen(await databaseAt(455));
 
     expect(await agenciesOf(db, 'more_agencies_refresher'), [
       'idea',

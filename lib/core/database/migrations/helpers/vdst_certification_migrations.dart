@@ -2,7 +2,7 @@ part of '../app_database_migrations.dart';
 
 /// VDST's own course list (issue #5735).
 extension VdstCertificationMigrations on AppDatabase {
-  /// v453: more_agencies_refresher no longer lists 'vdst'. VDST has its own
+  /// v455: more_agencies_refresher no longer lists 'vdst'. VDST has its own
   /// vdst_refresher now, which kSeedBuiltInCurrencyRulesSql adds as a new
   /// id. INSERT OR IGNORE can never rewrite more_agencies_refresher's
   /// already-seeded row, so without this an upgraded database keeps 'vdst'
