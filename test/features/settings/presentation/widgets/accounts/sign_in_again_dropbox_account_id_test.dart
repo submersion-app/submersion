@@ -51,10 +51,16 @@ void main() {
     await connect(tester);
 
     expect(find.text("That's a different account"), findsOneWidget);
+    // Named once, by its team: not "uses diver@..., but you signed in as
+    // diver@... (Reef Divers Ltd)", which repeats the address.
     expect(
-      find.textContaining('diver@example.com (Reef Divers Ltd)'),
-      findsWidgets,
+      find.text(
+        'diver@example.com (Reef Divers Ltd) is a different account from '
+        'the one Submersion uses, even if its email address is the same.',
+      ),
+      findsOneWidget,
     );
+    expect(find.textContaining('Submersion uses diver@'), findsNothing);
     expect(h.sync.log, isEmpty);
 
     await tester.tap(find.text('Not now'));

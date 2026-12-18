@@ -111,8 +111,13 @@ Future<bool> _showDifferentAccountDialog(
   // An account told apart by its id can share the expected one's address,
   // or be on record by id alone: naming both would then read as the same
   // account, or as an empty name.
+  // A refused workspace account arrives as "address (Team)"
+  // (DropboxAuthManager's mismatch label), so its address is compared on its
+  // own: the team alone tells the two apart, and the sentence names it once.
   final wanted = expected.trim().toLowerCase();
-  final indistinct = wanted.isEmpty || wanted == signedIn.trim().toLowerCase();
+  final got = signedIn.trim().toLowerCase();
+  final indistinct =
+      wanted.isEmpty || got == wanted || got.startsWith('$wanted (');
   return confirmAccountAction(
     context,
     title: l10n.settings_accounts_differentAccount_title,

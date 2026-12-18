@@ -172,7 +172,9 @@ class DropboxAuthManager {
 
   /// How a refused account is named to the diver: its email, with its
   /// workspace where it has one, so a work account behind the same email
-  /// as the expected one does not read as that very account.
+  /// as the expected one does not read as that very account. The
+  /// "address (Team)" form is relied on: the different-account dialog
+  /// compares the address part with the expected one.
   static String _mismatchLabel(DropboxAccount account, String? signedInAs) {
     final name = signedInAs ?? account.accountId ?? '';
     final team = account.teamName;
