@@ -196,6 +196,7 @@ part 'helpers/track_migrations.dart';
 part 'helpers/trip_checklist_migrations.dart';
 part 'helpers/trip_migrations.dart';
 part 'helpers/undated_trip_migrations.dart';
+part 'helpers/vdst_certification_migrations.dart';
 part 'helpers/weight_migrations.dart';
 part 'ladder/rungs_v002_to_v029.dart';
 part 'ladder/rungs_v030_to_v054.dart';

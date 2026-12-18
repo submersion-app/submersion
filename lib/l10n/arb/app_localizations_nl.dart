@@ -4355,6 +4355,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART-opfrissing';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST-opfrissing';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Opfrissing (overige organisaties)';
 
@@ -4848,6 +4851,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professioneel';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gassen en technisch duiken';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Specialisatiecursussen';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Instructeurskwalificaties';
 
   @override
   String get certifications_edit_help_expiryDate =>

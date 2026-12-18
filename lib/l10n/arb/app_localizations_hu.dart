@@ -4368,6 +4368,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART felfrissítés';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST felfrissítés';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Felfrissítés (további szervezetek)';
 
@@ -4859,6 +4862,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Szakmai';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gázok és technikai búvárkodás';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Speciális tanfolyamok';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Oktatói minősítések';
 
   @override
   String get certifications_edit_help_expiryDate =>

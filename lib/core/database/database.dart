@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 453;
+  static const int currentSchemaVersion = 455;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2159,6 +2159,11 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Renumbered from 452 when main took
     // it (#5581): a database past a rung never runs it.
     453,
+    // v455: more_agencies_refresher loses 'vdst', which has its own
+    // vdst_refresher now (issue #5735). A built-in rule's scope, rewritten
+    // alike by every device, so the floor does not move. Numbered 455:
+    // main holds 453 (#5851) and #5737 claims 454.
+    455,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -136,6 +136,13 @@ class CertificationCurrencyEvents extends Table {
 /// it reaches existing databases too, as iart_refresher did. DAN's provider credentials renew
 /// with first aid, its instructors with membership.
 ///
+/// vdst_refresher (issue #5735) covers VDST's own DTSA ladder, and the CMAS
+/// star ladder VDST borrowed before it had one: a VDST card saved before
+/// keeps a CMAS level and must keep its activity clock, as tdi_refresher
+/// keeps TDI's old generic rungs. vdst left more_agencies_refresher at the
+/// same time; this seed never rewrites a built-in, so the v455 rung removes
+/// it from an existing database's more_agencies_refresher row.
+///
 /// tdi_refresher's levels (issue #3072) also name 'cave', 'rebreather' and
 /// 'instructor': the three old generic TDI ladder rungs the migration
 /// deliberately leaves unrewritten, because they could mean one of several
@@ -179,9 +186,13 @@ const String kSeedBuiltInCurrencyRulesSql = '''
       'activity', '["iart"]',
       '["iartOpenWaterNitroxDiver","iartAdvancedNitroxDiver","iartRecreationalTrimix","iartExtendedRangeNormoxicTrimix"]',
       365, 185, '[]', '[]', 'currencyRule_iart_refresher_advisory'
+    UNION ALL SELECT 'vdst_refresher', 'VDST refresher',
+      'activity', '["vdst"]',
+      '["vdstGrundtauchschein","vdstBasic","vdstDtsa1","vdstDtsa2","vdstDtsa3","vdstDtsa4","vdstAssistantInstructor","vdstTl1","vdstTl2","vdstTl3","vdstTl4","cmas1StarDiver","cmas2StarDiver","cmas3StarDiver","cmas4StarDiver","cmas3StarDiverAssistantInstructor","cmas4StarDiverAssistantInstructor","cmas1StarInstructor","cmas2StarInstructor","cmas3StarInstructor"]',
+      365, 185, '[]', '[]', 'currencyRule_generic_refresher_advisory'
     UNION ALL SELECT 'more_agencies_refresher', 'Refresher (more agencies)',
       'activity',
-      '["idea","sei","snsi","pss","nase","andi","ise","protec","utd","itda","diwa","tsa","nacd","nssCds","cdaa","cdg","scd","vdht","auf","befosFebras","bnaua","cbpds","cdp","dsf","faas","fadas","fassas","fcas","fedas","fedasub","fedecas","fedepasa","fvas","fipsas","fmas","frmpas","fpas","fshzh","kdpCmas","nob","saa","susv","tssf","tsvo","vdst","acdci","adip","anmp","ausi","ddi","esa","fias","hsa","iac","iahd","idda","ssac","nasds","ymcaScuba","dsat","pdic"]',
+      '["idea","sei","snsi","pss","nase","andi","ise","protec","utd","itda","diwa","tsa","nacd","nssCds","cdaa","cdg","scd","vdht","auf","befosFebras","bnaua","cbpds","cdp","dsf","faas","fadas","fassas","fcas","fedas","fedasub","fedecas","fedepasa","fvas","fipsas","fmas","frmpas","fpas","fshzh","kdpCmas","nob","saa","susv","tssf","tsvo","acdci","adip","anmp","ausi","ddi","esa","fias","hsa","iac","iahd","idda","ssac","nasds","ymcaScuba","dsat","pdic"]',
       '["openWater","advancedOpenWater","rescue","masterDiver","diveGuide","diveMaster","assistantInstructor","instructor","masterInstructor","courseDirector","nitrox","advancedNitrox","decompression","extendedRange","trimix","advancedTrimix","cavern","cave","rebreather","cmas1StarDiver","cmas2StarDiver","cmas3StarDiver","cmas4StarDiver","cmas3StarDiverAssistantInstructor","cmas4StarDiverAssistantInstructor","cmas1StarInstructor","cmas2StarInstructor","cmas3StarInstructor"]',
       365, 185, '[]', '[]', 'currencyRule_generic_refresher_advisory'
     UNION ALL SELECT 'first_aid_24mo', 'First aid and CPR renewal',

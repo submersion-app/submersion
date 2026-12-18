@@ -6627,6 +6627,12 @@ abstract class AppLocalizations {
   /// **'IART refresher'**
   String get currencyRule_iart_refresher_name;
 
+  /// No description provided for @currencyRule_vdst_refresher_name.
+  ///
+  /// In en, this message translates to:
+  /// **'VDST refresher'**
+  String get currencyRule_vdst_refresher_name;
+
   /// No description provided for @currencyRule_more_agencies_refresher_name.
   ///
   /// In en, this message translates to:
@@ -7451,6 +7457,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Professional'**
   String get certifications_edit_group_iartProfessional;
+
+  /// No description provided for @certifications_edit_group_vdstGasAndTec.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas and tec'**
+  String get certifications_edit_group_vdstGasAndTec;
+
+  /// No description provided for @certifications_edit_group_vdstRebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebreather'**
+  String get certifications_edit_group_vdstRebreather;
+
+  /// No description provided for @certifications_edit_group_vdstSpecialtyCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty courses'**
+  String get certifications_edit_group_vdstSpecialtyCourses;
+
+  /// No description provided for @certifications_edit_group_vdstInstructorRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor ratings'**
+  String get certifications_edit_group_vdstInstructorRatings;
 
   /// No description provided for @certifications_edit_help_expiryDate.
   ///

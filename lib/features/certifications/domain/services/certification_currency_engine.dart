@@ -328,10 +328,10 @@ List<CurrencyGroup> collapseCurrency(List<CredentialCurrency> statuses) {
 int _rank(Certification c) {
   final level = CertificationLevel.fromId(c.level);
   if (level == null) return -1;
-  final ladder = CertificationLevelCatalog.ladderFor(
+  return CertificationLevelCatalog.ladderRank(
     CertificationAgency.fromId(c.agency),
+    level,
   );
-  return ladder.indexOf(level);
 }
 
 int _mostAdvancedFirst(CredentialCurrency a, CredentialCurrency b) {

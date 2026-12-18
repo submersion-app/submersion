@@ -459,6 +459,84 @@ enum CertificationLevel {
   iartIe('IE'),
   iartIdc('IDC'),
   iartDiveGuide('Dive Guide'),
+  // VDST, Verband Deutscher Sporttaucher (issue #5735). VDST's own names from
+  // its DTSA, Spezialkurs and Prüfer rulebooks (status 01.01.2026), kept
+  // untranslated. Cards print the older DTSA name and the GDL name; the
+  // display name is the GDL one, VDST's international name since 2021. Its
+  // star grades read "GDL 2★ ..." like the CMAS levels, not the rulebooks'
+  // "GDL**". The CMAS brevet each grade includes is in
+  // vdst_cmas_equivalents.dart.
+  // Diver grades and the teaching track (the ladder)
+  vdstGrundtauchschein('GDL Pool Diver'),
+  vdstBasic('GDL Basic Diver'),
+  vdstDtsa1('GDL 1★ Sports Diver'),
+  vdstDtsa2('GDL 2★ Advanced Sports Diver'),
+  vdstDtsa3('GDL 3★ Dive Leader'),
+  vdstDtsa4('GDL 4★ Experienced Diver'),
+  vdstAssistantInstructor('GDL Assistant Instructor'),
+  vdstTl1('GDL 1★ Instructor'),
+  vdstTl2('GDL 2★ Instructor'),
+  vdstTl3('GDL Instructor Trainer'),
+  vdstTl4('GDL Course Director'),
+  // Gas and tec
+  vdstNitrox1('GDL Basic Nitrox Diver'),
+  vdstNitrox2('GDL Advanced Nitrox Diver'),
+  vdstNitrox3('GDL Accelerated Decompression Diver'),
+  vdstTecBasic('GDL Technical Skills Diver'),
+  vdstTrimix1('GDL Trimix Diver'),
+  vdstTrimix2('GDL Advanced Trimix Diver'),
+  vdstGasBlender1('GDL 1★ Gas Blender'),
+  vdstGasBlender2('GDL 2★ Gas Blender'),
+  vdstSidemount('GDL 1★ Sidemount Diver'),
+  // Rebreather
+  vdstScrRec('GDL SCR REC Diver'),
+  vdstCcrBasic('GDL CCR Basic Diver'),
+  vdstCcrRec('GDL CCR REC Diver'),
+  vdstCcrNormoxicTrimix('GDL CCR Normoxic Trimix Diver'),
+  vdstCcrAdvancedTrimix('GDL CCR Advanced Trimix Diver'),
+  // Specialty courses (AK/SK)
+  vdstOrientation('GDL Navigation Diver'),
+  vdstDiveSafetyRescue('GDL Safety & Rescue Diver'),
+  vdstNightDiving('GDL Night Diver'),
+  vdstDrysuit('GDL Dry Suit Diver'),
+  vdstCurrentDiving('GDL Seawater Drift Diver'),
+  vdstWreck('GDL Wreck Diver'),
+  vdstCavern('GDL Cavern Diver'),
+  vdstIceDiving('GDL Ice Diver'),
+  vdstScooter('GDL DPV Scooter Diver'),
+  vdstGroupLeading('GDL Dive Group Leader'),
+  vdstDeepDiving('GDL Deep Diver'),
+  // Instructor ratings (Prüferordnung): taught beside the TL track, not rungs
+  vdstChildrenDivingInstructor('GDL Children Diving Instructor'),
+  vdstSndInstructor('GDL SND Instructor'),
+  vdstSidemountInstructor('GDL Sidemount Instructor'),
+  vdstBasicNitroxInstructor('GDL Basic Nitrox Instructor'),
+  vdstAdvancedNitroxInstructor('GDL Advanced Nitrox Instructor'),
+  vdstNitroxInstructorTrainer('GDL Nitrox Instructor Trainer'),
+  vdstNormoxicTrimixInstructor('GDL Normoxic Trimix Instructor'),
+  vdstTrimixInstructor('GDL Trimix Instructor'),
+  vdstTrimixInstructorTrainer('GDL Trimix Instructor Trainer'),
+  vdstScrRecInstructor('GDL SCR REC Instructor'),
+  vdstCcrRecInstructor('GDL CCR REC Instructor'),
+  vdstCcrNormoxicTrimixInstructor('GDL CCR Normoxic Trimix Instructor'),
+  vdstCcrAdvancedTrimixInstructor('GDL CCR Advanced Trimix Instructor'),
+  vdstScrRecInstructorTrainer('GDL SCR REC Instructor Trainer'),
+  vdstCcrRecInstructorTrainer('GDL CCR REC Instructor Trainer'),
+  vdstCcrNormoxicTrimixInstructorTrainer(
+    'GDL CCR Normoxic Trimix Instructor Trainer',
+  ),
+  vdstCcrAdvancedTrimixInstructorTrainer(
+    'GDL CCR Advanced Trimix Instructor Trainer',
+  ),
+  vdstMedicalInstructor('GDL Medical Instructor'),
+  vdstPhotoInstructor1('GDL 1★ Photo Instructor'),
+  vdstPhotoInstructor2('GDL 2★ Photo Instructor'),
+  vdstPhotoInstructor3('GDL 3★ Photo Instructor'),
+  vdstVideoInstructor1('GDL 1★ Video Instructor'),
+  vdstVideoInstructor2('GDL 2★ Video Instructor'),
+  vdstVideoInstructor3('GDL 3★ Video Instructor'),
+  vdstEnvironmentalInstructor1('GDL 1★ Environmental Instructor'),
+  vdstEnvironmentalInstructor2('GDL 2★ Environmental Instructor'),
   other('Other');
 
   final String displayName;
@@ -495,7 +573,38 @@ enum CertificationLevel {
     CertificationLevel.ffessmMf1 ||
     CertificationLevel.ffessmMf2 ||
     CertificationLevel.tdiInstructor ||
-    CertificationLevel.tdiInstructorTrainer => true,
+    CertificationLevel.tdiInstructorTrainer ||
+    CertificationLevel.vdstTl1 ||
+    CertificationLevel.vdstTl2 ||
+    CertificationLevel.vdstTl3 ||
+    CertificationLevel.vdstTl4 ||
+    // VDST instructor ratings (Prüferordnung), each a licence to teach
+    CertificationLevel.vdstChildrenDivingInstructor ||
+    CertificationLevel.vdstSndInstructor ||
+    CertificationLevel.vdstSidemountInstructor ||
+    CertificationLevel.vdstBasicNitroxInstructor ||
+    CertificationLevel.vdstAdvancedNitroxInstructor ||
+    CertificationLevel.vdstNitroxInstructorTrainer ||
+    CertificationLevel.vdstNormoxicTrimixInstructor ||
+    CertificationLevel.vdstTrimixInstructor ||
+    CertificationLevel.vdstTrimixInstructorTrainer ||
+    CertificationLevel.vdstScrRecInstructor ||
+    CertificationLevel.vdstCcrRecInstructor ||
+    CertificationLevel.vdstCcrNormoxicTrimixInstructor ||
+    CertificationLevel.vdstCcrAdvancedTrimixInstructor ||
+    CertificationLevel.vdstScrRecInstructorTrainer ||
+    CertificationLevel.vdstCcrRecInstructorTrainer ||
+    CertificationLevel.vdstCcrNormoxicTrimixInstructorTrainer ||
+    CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer ||
+    CertificationLevel.vdstMedicalInstructor ||
+    CertificationLevel.vdstPhotoInstructor1 ||
+    CertificationLevel.vdstPhotoInstructor2 ||
+    CertificationLevel.vdstPhotoInstructor3 ||
+    CertificationLevel.vdstVideoInstructor1 ||
+    CertificationLevel.vdstVideoInstructor2 ||
+    CertificationLevel.vdstVideoInstructor3 ||
+    CertificationLevel.vdstEnvironmentalInstructor1 ||
+    CertificationLevel.vdstEnvironmentalInstructor2 => true,
     _ => false,
   };
 
@@ -533,7 +642,9 @@ enum CertificationLevel {
         CertificationLevel.iartItp ||
         CertificationLevel.iartIe ||
         CertificationLevel.iartIdc ||
-        CertificationLevel.iartDiveGuide => true,
+        CertificationLevel.iartDiveGuide ||
+        CertificationLevel.vdstDtsa3 ||
+        CertificationLevel.vdstAssistantInstructor => true,
         _ => false,
       };
 }

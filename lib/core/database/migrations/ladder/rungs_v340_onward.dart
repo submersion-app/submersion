@@ -791,5 +791,10 @@ extension RungsFromV340 on AppDatabase {
     // 452 when main took it (#5581): a database past a rung never runs it.
     if (from < 453) await _assertServiceTimeColumn();
     if (from < 453) await reportProgress();
+
+    // v455 (issue #5735): more_agencies_refresher loses 'vdst', now covered
+    // by vdst_refresher. A built-in rule's scope; the floor does not move.
+    if (from < 455) await _removeVdstFromMoreAgenciesRefresher();
+    if (from < 455) await reportProgress();
   }
 }

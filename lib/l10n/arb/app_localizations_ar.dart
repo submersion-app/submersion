@@ -4509,6 +4509,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'دورة تنشيطية IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'دورة تنشيطية VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'دورة تنشيطية (وكالات أخرى)';
 
@@ -4991,6 +4994,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'احترافي';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'الغازات والغوص التقني';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'جهاز إعادة التنفس';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'دورات التخصص';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'مؤهلات المدربين';
 
   @override
   String get certifications_edit_help_expiryDate =>
