@@ -41701,6 +41701,12 @@ abstract class AppLocalizations {
   /// **'Surface int.'**
   String get navShortcut_short_surfaceInterval;
 
+  /// No description provided for @navShortcut_short_unitConverter.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get navShortcut_short_unitConverter;
+
   /// Short nav bar label for the Trimix blender shortcut; must fit one bottom-bar slot.
   ///
   /// In en, this message translates to:
@@ -74488,6 +74494,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live decay since your last dive'**
   String get planning_card_cnsOtu_subtitle;
+
+  /// No description provided for @planning_card_unitConverter_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit converter'**
+  String get planning_card_unitConverter_title;
+
+  /// No description provided for @planning_card_unitConverter_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth, pressure, cylinders and gas use'**
+  String get planning_card_unitConverter_subtitle;
+
+  /// No description provided for @unitConverter_category_gasVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas volume'**
+  String get unitConverter_category_gasVolume;
+
+  /// No description provided for @unitConverter_category_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder'**
+  String get unitConverter_category_cylinder;
+
+  /// No description provided for @unitConverter_category_sacRmv.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC / RMV'**
+  String get unitConverter_category_sacRmv;
+
+  /// No description provided for @unitConverter_yourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unit'**
+  String get unitConverter_yourUnit;
+
+  /// No description provided for @unitConverter_error_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get unitConverter_error_number;
+
+  /// No description provided for @unitConverter_error_notNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter zero or more'**
+  String get unitConverter_error_notNegative;
+
+  /// No description provided for @unitConverter_error_positive.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be greater than 0'**
+  String get unitConverter_error_positive;
+
+  /// Screen reader label of a converter field: the quantity, then the unit name.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity}, {unit}'**
+  String unitConverter_fieldSemantics(String quantity, String unit);
+
+  /// No description provided for @unitConverter_cylinder_waterVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Water volume'**
+  String get unitConverter_cylinder_waterVolume;
+
+  /// No description provided for @unitConverter_cylinder_ratedCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated capacity'**
+  String get unitConverter_cylinder_ratedCapacity;
+
+  /// No description provided for @unitConverter_cylinder_workingPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Working pressure'**
+  String get unitConverter_cylinder_workingPressure;
+
+  /// Caption when the cylinder values match a known cylinder, e.g. Matches AL80.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches {name}'**
+  String unitConverter_cylinder_matches(String name);
+
+  /// Caption when a cuft figure divers use as a cylinder nickname (80 for an AL80) is read as that cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Read as {name}, rated {rated} cuft'**
+  String unitConverter_cylinder_readAs(String name, String rated);
+
+  /// No description provided for @unitConverter_cylinder_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get unitConverter_cylinder_custom;
+
+  /// No description provided for @unitConverter_rates_rmvHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV (volume per minute)'**
+  String get unitConverter_rates_rmvHeading;
+
+  /// No description provided for @unitConverter_rates_sacHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC (pressure per minute)'**
+  String get unitConverter_rates_sacHeading;
+
+  /// No description provided for @unitConverter_rates_measuredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on'**
+  String get unitConverter_rates_measuredOn;
+
+  /// No description provided for @unitConverter_unit_litersPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Liters per minute'**
+  String get unitConverter_unit_litersPerMinute;
+
+  /// No description provided for @unitConverter_unit_cuftPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Cubic feet per minute'**
+  String get unitConverter_unit_cuftPerMinute;
+
+  /// No description provided for @unitConverter_unit_barPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar per minute'**
+  String get unitConverter_unit_barPerMinute;
+
+  /// No description provided for @unitConverter_unit_psiPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'PSI per minute'**
+  String get unitConverter_unit_psiPerMinute;
+
+  /// No description provided for @unitConverter_commonValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Common values'**
+  String get unitConverter_commonValues;
+
+  /// Row naming the cylinder a SAC rate was measured on, e.g. Measured on AL80.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on {name}'**
+  String unitConverter_rates_measuredOnCylinder(String name);
+
+  /// No description provided for @unitConverter_rates_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get unitConverter_rates_change;
 
   /// No description provided for @settings_section_safety_title.
   ///

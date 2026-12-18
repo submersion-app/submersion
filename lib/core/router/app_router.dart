@@ -199,6 +199,7 @@ import 'package:submersion/features/rules/presentation/pages/rule_history_page.d
 import 'package:submersion/features/rules/presentation/pages/rule_run_page.dart';
 import 'package:submersion/features/rules/presentation/pages/rules_page.dart';
 import 'package:submersion/features/tank_presets/presentation/pages/tank_presets_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/weight_presets/presentation/pages/weight_preset_editor_page.dart';
 import 'package:submersion/features/weight_presets/presentation/pages/weight_presets_page.dart';
 import 'package:submersion/features/tank_presets/presentation/pages/tank_preset_edit_page.dart';
@@ -537,6 +538,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'cns-otu',
                     name: 'cnsOtu',
                     builder: (context, state) => const CnsOtuPage(),
+                  ),
+                  GoRoute(
+                    path: 'unit-converter',
+                    name: 'unitConverter',
+                    builder: (context, state) => const UnitConverterPage(),
                   ),
                   // The GPS logger moved into the Tracks area; keep old deep
                   // links working.

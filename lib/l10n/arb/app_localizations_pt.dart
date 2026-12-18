@@ -26650,6 +26650,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'Int. superfície';
 
   @override
+  String get navShortcut_short_unitConverter => 'Unidades';
+
+  @override
   String get navShortcut_short_blender => 'Misturador';
 
   @override
@@ -47657,6 +47660,93 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get planning_card_cnsOtu_subtitle =>
       'Decaimento em tempo real desde o seu último mergulho';
+
+  @override
+  String get planning_card_unitConverter_title => 'Conversor de unidades';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Profundidade, pressão, cilindros e consumo de gás';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Volume de gás';
+
+  @override
+  String get unitConverter_category_cylinder => 'Cilindro';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'Sua unidade';
+
+  @override
+  String get unitConverter_error_number => 'Introduza um número';
+
+  @override
+  String get unitConverter_error_notNegative => 'Introduza zero ou mais';
+
+  @override
+  String get unitConverter_error_positive => 'Deve ser maior que 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Volume de água';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Capacidade nominal';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Pressão de trabalho';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Corresponde a $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Interpretado como $name, capacidade nominal $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Personalizado';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (volume por minuto)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (pressão por minuto)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Medido em';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Litros por minuto';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Pés cúbicos por minuto';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar por minuto';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI por minuto';
+
+  @override
+  String get unitConverter_commonValues => 'Valores comuns';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Medido em $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Alterar';
 
   @override
   String get settings_section_safety_title => 'Segurança';

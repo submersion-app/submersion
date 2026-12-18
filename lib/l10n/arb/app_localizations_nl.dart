@@ -26502,6 +26502,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'Oppervl.-int.';
 
   @override
+  String get navShortcut_short_unitConverter => 'Eenheden';
+
+  @override
   String get navShortcut_short_blender => 'Menger';
 
   @override
@@ -47384,6 +47387,93 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get planning_card_cnsOtu_subtitle =>
       'Live afname sinds je laatste duik';
+
+  @override
+  String get planning_card_unitConverter_title => 'Eenhedenomrekener';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Diepte, druk, flessen en gasverbruik';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Gasvolume';
+
+  @override
+  String get unitConverter_category_cylinder => 'Fles';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'Jouw eenheid';
+
+  @override
+  String get unitConverter_error_number => 'Voer een getal in';
+
+  @override
+  String get unitConverter_error_notNegative => 'Voer nul of meer in';
+
+  @override
+  String get unitConverter_error_positive => 'Moet groter zijn dan 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Watervolume';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Nominale capaciteit';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Werkdruk';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Komt overeen met $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Gelezen als $name, nominaal $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Aangepast';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (volume per minuut)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (druk per minuut)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Gemeten op';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Liter per minuut';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Kubieke voet per minuut';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar per minuut';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI per minuut';
+
+  @override
+  String get unitConverter_commonValues => 'Veelgebruikte waarden';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Gemeten op $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Wijzigen';
 
   @override
   String get settings_section_safety_title => 'Veiligheid';

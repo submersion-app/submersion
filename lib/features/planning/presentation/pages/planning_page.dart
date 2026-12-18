@@ -8,6 +8,7 @@ import 'package:submersion/features/planning/presentation/widgets/planning_summa
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
@@ -65,6 +66,8 @@ class PlanningPage extends ConsumerWidget {
         return const NoFlyPage(embedded: true);
       case 'cns-otu':
         return const CnsOtuPage(embedded: true);
+      case kUnitConverterToolId:
+        return const UnitConverterPage(embedded: true);
       default:
         return const PlanningSummaryWidget();
     }

@@ -25253,6 +25253,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => '水面间隔';
 
   @override
+  String get navShortcut_short_unitConverter => '单位';
+
+  @override
   String get navShortcut_short_blender => '混气';
 
   @override
@@ -44829,6 +44832,92 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => '自上次潜水以来的实时衰减';
+
+  @override
+  String get planning_card_unitConverter_title => '单位换算';
+
+  @override
+  String get planning_card_unitConverter_subtitle => '深度、压力、气瓶和耗气量';
+
+  @override
+  String get unitConverter_category_gasVolume => '气体体积';
+
+  @override
+  String get unitConverter_category_cylinder => '气瓶';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => '你的单位';
+
+  @override
+  String get unitConverter_error_number => '请输入数字';
+
+  @override
+  String get unitConverter_error_notNegative => '请输入零或更大的数';
+
+  @override
+  String get unitConverter_error_positive => '必须大于 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity，$unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => '水容积';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => '额定容量';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => '工作压力';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return '匹配 $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return '按 $name 处理，额定 $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => '自定义';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV（每分钟体积）';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC（每分钟压力）';
+
+  @override
+  String get unitConverter_rates_measuredOn => '测量所用气瓶';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => '升每分钟';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => '立方英尺每分钟';
+
+  @override
+  String get unitConverter_unit_barPerMinute => '巴每分钟';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI每分钟';
+
+  @override
+  String get unitConverter_commonValues => '常用值';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return '测量气瓶：$name';
+  }
+
+  @override
+  String get unitConverter_rates_change => '更改';
 
   @override
   String get settings_section_safety_title => '安全';

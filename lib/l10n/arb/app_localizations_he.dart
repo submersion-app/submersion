@@ -26079,6 +26079,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'מרווח שטח';
 
   @override
+  String get navShortcut_short_unitConverter => 'יחידות';
+
+  @override
   String get navShortcut_short_blender => 'מערבל';
 
   @override
@@ -46540,6 +46543,93 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get planning_card_cnsOtu_subtitle =>
       'דעיכה בזמן אמת מאז הצלילה האחרונה שלך';
+
+  @override
+  String get planning_card_unitConverter_title => 'ממיר יחידות';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'עומק, לחץ, מכלים וצריכת גז';
+
+  @override
+  String get unitConverter_category_gasVolume => 'נפח גז';
+
+  @override
+  String get unitConverter_category_cylinder => 'מכל';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'היחידה שלך';
+
+  @override
+  String get unitConverter_error_number => 'הזן מספר';
+
+  @override
+  String get unitConverter_error_notNegative => 'הזן אפס או יותר';
+
+  @override
+  String get unitConverter_error_positive => 'חייב להיות גדול מ-0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'נפח מים';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'קיבולת נקובה';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'לחץ עבודה';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'תואם ל-$name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'נקרא כ-$name, קיבולת נקובה $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'מותאם אישית';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (נפח לדקה)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (לחץ לדקה)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'נמדד על';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'ליטרים לדקה';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'רגל מעוקבת לדקה';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'בר לדקה';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI לדקה';
+
+  @override
+  String get unitConverter_commonValues => 'ערכים נפוצים';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'נמדד על $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'שינוי';
 
   @override
   String get settings_section_safety_title => 'בטיחות';
