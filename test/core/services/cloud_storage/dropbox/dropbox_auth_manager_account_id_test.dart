@@ -239,6 +239,39 @@ void main() {
       expect(revoked, ['Bearer at-1']);
     });
 
+    // The refusal keeps the dialog open and tells the diver to try again,
+    // so a fresh code from the same authorize page must still exchange.
+    test('after an unconfirmed account, a new code from the same page '
+        'connects', () async {
+      var lookupFails = true;
+      final m = manager(
+        MockClient((request) async {
+          if (request.url.path == '/oauth2/token') return tokenResponse();
+          if (request.url.path == '/2/auth/token/revoke') {
+            return http.Response('null', 200);
+          }
+          if (lookupFails) return http.Response('down', 503);
+          return json(account());
+        }),
+      );
+      m.beginAuthorization();
+      await expectLater(
+        m.completeAuthorization(
+          'first-code',
+          expectedAccountId: 'dbid:personal',
+        ),
+        throwsA(isA<CloudStorageException>()),
+      );
+
+      lookupFails = false;
+      final auth = await m.completeAuthorization(
+        'second-code',
+        expectedAccountId: 'dbid:personal',
+      );
+
+      expect(auth.accountId, 'dbid:personal');
+    });
+
     test('a failed lookup with no id on record still connects', () async {
       final m = manager(
         MockClient((request) async {

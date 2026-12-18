@@ -143,7 +143,8 @@ class DropboxAuthManager {
     final signedInAs = account.email ?? account.displayName;
     final idExpected = expectedAccountId?.trim().isNotEmpty ?? false;
     if (idExpected && account.accountId == null) {
-      _pendingVerifier = null;
+      // The verifier stays: the dialog keeps the same authorize page open and
+      // asks for another try, as it does after a failed token exchange.
       await _revokeRefused(tokens['access_token'] as String);
       throw const CloudStorageException(
         'Could not confirm which Dropbox account this is, so nothing was '
