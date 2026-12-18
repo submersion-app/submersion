@@ -198,6 +198,13 @@ typedef FactResolution = ({
 /// through the row clock).
 String? _effectiveClock(Map<String, dynamic>? side, SyncFactGroup g) {
   if (side == null) return null;
+  // A side that never chose a value carries no choice, so no clock either:
+  // it can neither win the group nor move this device's clock on, or a later
+  // real choice older than that empty clock would lose
+  // (SyncFactGroup.nullValueIsUnset).
+  if (g.nullValueIsUnset && g.columns.keys.every((k) => side[k] == null)) {
+    return null;
+  }
   final own = side[g.clockKey];
   if (own is String && own.isNotEmpty) return own;
   // Sent, and null: never written (see SyncFactGroup.nullClockIsUnset).

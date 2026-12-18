@@ -255,9 +255,14 @@ class DiverSettingsRepository {
         }
         // The naming level stamps only its own clock (issue #5844), so
         // adopting it never makes this device's copy of the other settings
-        // the newest row.
+        // the newest row. A row with no row clock (from before the HLC
+        // rollout) is the exception: it cannot be ordered against a peer
+        // without one, and stamping it here would publish its stale settings
+        // as the newest. Unless another value adopted above stamps it anyway,
+        // the level is not adopted there; the diver's next choice is.
         var levelWritten = 0;
-        if (marineLifeNamingLevel != null) {
+        final rowOrdered = written > 0 || (await _rowFor(diverId))?.hlc != null;
+        if (marineLifeNamingLevel != null && rowOrdered) {
           levelWritten =
               await (_db.update(_db.diverSettings)..where(
                     (t) =>

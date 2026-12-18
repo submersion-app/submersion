@@ -182,6 +182,24 @@ void main() {
       expect(after.hlc, before.hlc);
     });
 
+    test('skips a row with no row clock, whose stale settings a row '
+        'stamp would make the newest', () async {
+      // A row from before the HLC rollout, never edited since.
+      await db.customStatement(
+        "UPDATE diver_settings SET hlc = NULL WHERE diver_id = 'd1'",
+      );
+
+      final adopted = await repository.adoptDeviceLocalValues(
+        'd1',
+        marineLifeNamingLevel: 'surer',
+      );
+
+      final after = await read();
+      expect(adopted, isFalse);
+      expect(after.level, isNull);
+      expect(after.hlc, isNull);
+    });
+
     test('with another adopted value stamps the row clock too', () async {
       final before = await read();
 
@@ -240,6 +258,7 @@ void main() {
       // Null means never chosen, and a level is never unset: a payload
       // pairing a newer clock with a null level carries no choice.
       await save((s) => s.copyWith(marineLifeNamingLevel: 'surer'));
+      final clock = (await read()).levelClock;
       final peer = await local();
 
       await apply({
@@ -248,7 +267,11 @@ void main() {
         'marineLifeNamingLevelHlc': await laterClock(),
       });
 
-      expect((await read()).level, 'surer');
+      final row = await read();
+      expect(row.level, 'surer');
+      // Nor does it advance the clock: a later real choice elsewhere, older
+      // than that empty clock, must still win here.
+      expect(row.levelClock, clock);
     });
 
     test('a peer\'s newer level wins over the one here', () async {
