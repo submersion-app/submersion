@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -50,11 +51,11 @@ Future<bool> confirmSightingSpeciesChange(
         children: [
           Text(l10n.diveLog_editSighting_changeBody(from, to)),
           if (preview!.isMerge) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.s12),
             Text(l10n.diveLog_editSighting_changeMergeNote(to)),
           ],
           if (preview.photoTags > 0) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.s12),
             Text(
               l10n.diveLog_editSighting_changePhotosNote(preview.photoTags, to),
             ),

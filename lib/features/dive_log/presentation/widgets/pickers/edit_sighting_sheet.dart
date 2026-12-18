@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -110,7 +111,7 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: Spacing.s8),
                           const Icon(Icons.swap_horiz),
                         ],
                       ),
