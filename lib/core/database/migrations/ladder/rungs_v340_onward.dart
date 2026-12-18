@@ -792,12 +792,8 @@ extension RungsFromV340 on AppDatabase {
     if (from < 453) await _assertServiceTimeColumn();
     if (from < 453) await reportProgress();
 
-    // v454 (issue #5734): certifications.credential_card_numbers, the card
-    // numbers of a card's extra credentials keyed by agency id. A nullable
-    // column, no backfill; re-asserted in beforeOpen. An older peer omits
-    // it and the apply keeps the local value, so the floor does not move.
-    // Renumbered from 444, 447, 448 and 452: main passed them while this was
-    // open, and a database at 452 never runs a rung below it.
+    // v454 (issue #5734): certifications.credential_card_numbers, nullable,
+    // re-asserted in beforeOpen. The floor does not move.
     if (from < 454) await _assertCertificationCredentialCardNumbersColumn();
     if (from < 454) await reportProgress();
   }
