@@ -8664,7 +8664,7 @@
   "settings_conflict_field_maxSpeed": "最高速度",
   "settings_conflict_field_measuredAt": "测量时间",
   "settings_conflict_field_mediaSpecies_unconfirmed": "标记尚未确认",
-  "settings_conflict_field_mediaSpecies_createdSighting": "由应用记录的目击",
+  "settings_conflict_field_mediaSpecies_createdSighting": "为此标记记录的目击",
   "settings_conflict_field_mediaSpecies_createdSpecies": "由应用添加的物种",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "模型包版本",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "检测器",

@@ -332,6 +332,7 @@ class _Pass {
       values: parsed.values,
       relations: links.deltas,
       soFar: _soFarSnapshot,
+      deletedInSet: _deletedByEntity,
       pass: planning,
     );
     Future<SideEffects> readEffects() =>

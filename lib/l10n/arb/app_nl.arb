@@ -8512,7 +8512,7 @@
   "settings_conflict_field_maxSpeed": "Topsnelheid",
   "settings_conflict_field_measuredAt": "Gemeten",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Tag nog niet bevestigd",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Waarneming vastgelegd door de app",
+  "settings_conflict_field_mediaSpecies_createdSighting": "Waarneming vastgelegd voor deze tag",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Soort toegevoegd door de app",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Versie van het modelpakket",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Detector",

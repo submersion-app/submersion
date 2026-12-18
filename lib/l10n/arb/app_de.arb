@@ -8674,7 +8674,7 @@
   "settings_conflict_field_maxSpeed": "Höchstgeschwindigkeit",
   "settings_conflict_field_measuredAt": "Gemessen",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Markierung noch nicht bestätigt",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Sichtung von der App erfasst",
+  "settings_conflict_field_mediaSpecies_createdSighting": "Sichtung für diese Markierung erfasst",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Art von der App hinzugefügt",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Modellpaket-Version",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Detektor",

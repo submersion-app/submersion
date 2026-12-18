@@ -29176,7 +29176,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Az alkalmazás rögzítette az észlelést';
+      'A címkéhez rögzített észlelés';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>

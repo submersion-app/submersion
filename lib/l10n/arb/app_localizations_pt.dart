@@ -29300,7 +29300,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Avistamento registrado pelo app';
+      'Avistamento registrado por esta marcação';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>

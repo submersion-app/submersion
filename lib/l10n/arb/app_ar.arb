@@ -8512,7 +8512,7 @@
   "settings_conflict_field_maxSpeed": "السرعة القصوى",
   "settings_conflict_field_measuredAt": "تم القياس",
   "settings_conflict_field_mediaSpecies_unconfirmed": "وسم لم يُؤكَّد بعد",
-  "settings_conflict_field_mediaSpecies_createdSighting": "مشاهدة سجّلها التطبيق",
+  "settings_conflict_field_mediaSpecies_createdSighting": "مشاهدة سُجّلت لهذا الوسم",
   "settings_conflict_field_mediaSpecies_createdSpecies": "نوع أضافه التطبيق",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "إصدار حزمة النماذج",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "الكاشف",

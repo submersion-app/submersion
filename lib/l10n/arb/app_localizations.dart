@@ -45909,7 +45909,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_conflict_field_mediaSpecies_createdSighting.
   ///
   /// In en, this message translates to:
-  /// **'Sighting logged by the app'**
+  /// **'Sighting logged for this tag'**
   String get settings_conflict_field_mediaSpecies_createdSighting;
 
   /// No description provided for @settings_conflict_field_mediaSpecies_createdSpecies.

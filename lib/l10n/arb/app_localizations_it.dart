@@ -29325,7 +29325,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Avvistamento registrato dall\'app';
+      'Avvistamento registrato per questo tag';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
