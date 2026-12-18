@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_category_grid.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -140,14 +141,26 @@ void main() {
       }
     });
 
-    testWidgets('a remembered category at the end of the row is in view', (
+    testWidgets('every category is in view on a phone without scrolling', (
       tester,
     ) async {
       await _open(tester, ConverterCategory.sacRmv, size: const Size(360, 780));
 
-      final chip = tester.getRect(find.widgetWithText(ChoiceChip, 'SAC / RMV'));
-      expect(chip.right, lessThanOrEqualTo(360));
-      expect(chip.left, greaterThanOrEqualTo(0));
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
+        ),
+        findsNothing,
+      );
+      expect(find.byType(ConverterCategoryTile), findsNWidgets(9));
+      for (final e in find.byType(ConverterCategoryTile).evaluate()) {
+        final rect = tester.getRect(find.byWidget(e.widget));
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(360));
+        expect(rect.bottom, lessThanOrEqualTo(780));
+      }
     });
 
     testWidgets('fields keep a readable width in a wide pane', (tester) async {

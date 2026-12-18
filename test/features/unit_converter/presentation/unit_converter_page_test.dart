@@ -12,6 +12,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_category_grid.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -85,14 +86,16 @@ void main() {
     ) async {
       await _pump(tester, await _overrides());
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Depth'));
+      await tester.tap(find.widgetWithText(ConverterCategoryTile, 'Depth'));
       await tester.pumpAndSettle();
       await tester.enterText(_field('m'), '-5');
       await tester.pump();
       expect(find.text('Enter zero or more'), findsOneWidget);
       expect(_text(tester, 'ft'), '');
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Temperature'));
+      await tester.tap(
+        find.widgetWithText(ConverterCategoryTile, 'Temperature'),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(_field('°C'), '-2');
       await tester.pump();
@@ -134,8 +137,8 @@ void main() {
     testWidgets('first open is Pressure', (tester) async {
       await _pump(tester, await _overrides());
 
-      final chip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'Pressure'),
+      final chip = tester.widget<ConverterCategoryTile>(
+        find.widgetWithText(ConverterCategoryTile, 'Pressure'),
       );
       expect(chip.selected, isTrue);
     });
@@ -164,11 +167,13 @@ void main() {
 
     testWidgets('tapping a chip selects and remembers it', (tester) async {
       await _pump(tester, await _overrides());
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Temperature'));
+      await tester.tap(
+        find.widgetWithText(ConverterCategoryTile, 'Temperature'),
+      );
       await tester.pumpAndSettle();
 
-      final chip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'Temperature'),
+      final chip = tester.widget<ConverterCategoryTile>(
+        find.widgetWithText(ConverterCategoryTile, 'Temperature'),
       );
       expect(chip.selected, isTrue);
       final prefs = await SharedPreferences.getInstance();
@@ -209,7 +214,9 @@ void main() {
       tester,
     ) async {
       await _pump(tester, await _overrides());
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Temperature'));
+      await tester.tap(
+        find.widgetWithText(ConverterCategoryTile, 'Temperature'),
+      );
       await tester.pumpAndSettle();
 
       await tester.enterText(_field('°C'), '20');

@@ -5,7 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
-import 'package:submersion/features/unit_converter/presentation/unit_converter_labels.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_category_grid.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_converter.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/gas_rate_converter.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/unit_pair_converter.dart';
@@ -30,25 +30,6 @@ class UnitConverterPage extends ConsumerStatefulWidget {
 }
 
 class _UnitConverterPageState extends ConsumerState<UnitConverterPage> {
-  final _selectedChip = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    // The remembered category can sit past the edge of a phone's chip row
-    // (Cylinder, SAC / RMV); bring it into view so the diver sees which one
-    // is open.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final chip = _selectedChip.currentContext;
-      if (chip != null && chip.mounted) {
-        Scrollable.ensureVisible(
-          chip,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        );
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final category = ref.watch(unitConverterCategoryProvider);
@@ -57,21 +38,17 @@ class _UnitConverterPageState extends ConsumerState<UnitConverterPage> {
     final content = ListView(
       padding: const EdgeInsets.all(Spacing.s16),
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            spacing: Spacing.s8,
-            children: [
-              for (final c in ConverterCategory.values)
-                ChoiceChip(
-                  key: c == category ? _selectedChip : null,
-                  label: Text(converterCategoryLabel(context, c)),
-                  selected: c == category,
-                  onSelected: (_) => ref
-                      .read(unitConverterCategoryProvider.notifier)
-                      .select(c),
-                ),
-            ],
+        Align(
+          alignment: AlignmentDirectional.topStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: kUnitConverterMaxBodyWidth,
+            ),
+            child: ConverterCategoryGrid(
+              selected: category,
+              onSelected: (c) =>
+                  ref.read(unitConverterCategoryProvider.notifier).select(c),
+            ),
           ),
         ),
         const SizedBox(height: Spacing.s24),

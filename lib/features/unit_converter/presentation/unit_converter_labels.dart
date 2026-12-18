@@ -1,4 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/icons/mdi_icons.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -64,3 +67,19 @@ String converterCategoryLabel(
       throw ArgumentError('$category has no single unit pair'),
   };
 }
+
+/// The icon of [category]'s tile: a picture of the quantity, drawn from the
+/// sets the rest of the app uses for it (the gauge of the instruments, the
+/// back-gas cylinder of the tank roles).
+IconData converterCategoryIcon(ConverterCategory category) =>
+    switch (category) {
+      ConverterCategory.depth => Icons.vertical_align_bottom,
+      ConverterCategory.pressure => MdiIcons.gauge,
+      ConverterCategory.temperature => Icons.thermostat,
+      ConverterCategory.weight => MdiIcons.weight,
+      ConverterCategory.gasVolume => Icons.bubble_chart,
+      ConverterCategory.altitude => Icons.terrain,
+      ConverterCategory.distance => Icons.straighten,
+      ConverterCategory.cylinder => SubmersionIcons.tankBackGas,
+      ConverterCategory.sacRmv => Icons.air,
+    };
