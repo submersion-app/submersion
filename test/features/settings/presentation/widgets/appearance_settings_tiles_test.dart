@@ -215,4 +215,14 @@ void main() {
       expect(notifier.state.mapStyle, MapStyle.openTopoMap);
     });
   });
+
+  testWidgets('no longer holds the haptic feedback switch (issue #5715)', (
+    tester,
+  ) async {
+    // It lives under Settings > Notifications > Haptics; the test platform
+    // is Android, where the switch exists.
+    await _pumpGeneralTiles(tester);
+
+    expect(find.text('Haptic feedback'), findsNothing);
+  });
 }

@@ -43335,6 +43335,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra le lunghe pause senza immersioni come una banda tratteggiata stretta';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Feedback aptico';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Brevi vibrazioni confermano le azioni e segnalano la fine di un elenco';
+
+  @override
+  String get settings_notifications_header_haptics => 'Aptica';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Promemoria manutenzione e aptica';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Bandiere dei paesi';
 
   @override
@@ -48845,6 +48859,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'La bombola $tankNumber è la bombola predefinita con cui inizia ogni nuova immersione, mai modificata, e nessun computer di questa immersione ne ha registrato il gas. Conta comunque nel consumo di gas e nelle statistiche.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Il cambio gas a $depth supera la MOD di quel gas di $mod';
   }
@@ -49158,6 +49177,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Correggi in $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'Rimuovi bombola';
 
   @override
   String get dataQuality_repairLabel_recompute => 'Ricalcola dal profilo';
@@ -63386,6 +63408,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Numero di serie del trasmettitore non corrispondente';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Bombola predefinita inutilizzata';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

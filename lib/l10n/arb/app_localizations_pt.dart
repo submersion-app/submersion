@@ -43301,6 +43301,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar longas pausas sem mergulho como uma faixa tracejada estreita';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Feedback tátil';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Vibrações curtas confirmam ações e marcam o fim de uma lista';
+
+  @override
+  String get settings_notifications_header_haptics => 'Háptica';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Lembretes de manutenção e háptica';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Bandeiras dos países';
 
   @override
@@ -48809,6 +48823,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'O cilindro $tankNumber é o cilindro predefinido com que começa um mergulho novo, nunca foi editado e nenhum computador deste mergulho registou o seu gás. Mesmo assim conta para o consumo de gás e para as estatísticas.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'A troca de gás a $depth ultrapassa a MOD desse gás de $mod';
   }
@@ -49122,6 +49141,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Corrigir para $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Remover cilindro';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -63364,6 +63387,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Incompatibilidade do número de série do transmissor';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Cilindro predefinido não utilizado';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

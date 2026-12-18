@@ -42618,6 +42618,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show long breaks in diving as a narrow hatched band';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptic feedback';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Short vibrations confirm actions and mark the end of a list';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptics';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Service reminders & haptics';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Country flags';
 
   @override
@@ -48052,6 +48066,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Cylinder $tankNumber is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gas switch at $depth is beyond that gas\'s MOD of $mod';
   }
@@ -48363,6 +48382,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Correct to $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'Remove cylinder';
 
   @override
   String get dataQuality_repairLabel_recompute => 'Recalculate from profile';
@@ -62412,6 +62434,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Transmitter serial mismatch';
+
+  @override
+  String get dataQuality_detector_starter_cylinder => 'Unused default cylinder';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

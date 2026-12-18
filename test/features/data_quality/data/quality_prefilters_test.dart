@@ -148,9 +148,9 @@ void main() {
     });
   });
 
-  test('registry contains all 17 detectors with unique ids', () {
+  test('registry contains all 18 detectors with unique ids', () {
     final ids = kQualityDetectors.map((d) => d.id).toList();
-    expect(ids.toSet(), hasLength(17));
+    expect(ids.toSet(), hasLength(18));
     expect(
       ids.toSet(),
       containsAll({
@@ -171,6 +171,7 @@ void main() {
         'shared_gear_overlap',
         'transmitter_role',
         'transmitter_gear_serial_mismatch',
+        'starter_cylinder',
       }),
     );
     // Each bump is what raises the "new checks are available" banner, so an

@@ -201,6 +201,18 @@ class RescaleGasMixRepair extends QualityRepairAction {
   final GasMix mix;
 }
 
+/// Removes the new-dive form's untouched starter cylinder that none of the
+/// dive's computers recorded (issue #5798). The executor removes it only
+/// while it still is one, so a cylinder edited since the scan stays.
+class RemoveStarterCylinderRepair extends QualityRepairAction {
+  const RemoveStarterCylinderRepair({
+    required this.diveId,
+    required this.tankId,
+  });
+  final String diveId;
+  final String tankId;
+}
+
 class SwapTankRecordPressuresRepair extends QualityRepairAction {
   const SwapTankRecordPressuresRepair({
     required this.diveId,
@@ -585,6 +597,14 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
             tankId: tankId,
             mix: GasMix(o2: o2, he: he),
           ),
+        GoToDiveRepair(diveId),
+      ];
+
+    case 'starter_cylinder':
+      final tankId = p['tankId'] as String?;
+      return [
+        if (tankId != null)
+          RemoveStarterCylinderRepair(diveId: diveId, tankId: tankId),
         GoToDiveRepair(diveId),
       ];
 

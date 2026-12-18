@@ -135,6 +135,8 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
         l10n.dataQuality_repairLabel_rescaleGasMix(
           qualityGasLabel(l10n, mix.o2, mix.he),
         ),
+      RemoveStarterCylinderRepair() =>
+        l10n.dataQuality_repairLabel_removeStarterCylinder,
       SwapTankRecordPressuresRepair() =>
         l10n.dataQuality_repairLabel_swapPressures,
       SetTankRecordFromSeriesRepair() =>

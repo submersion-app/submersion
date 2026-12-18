@@ -26168,6 +26168,10 @@
   "settings_appearance_showProfilePanel_subtitle": "Display dive profile chart above the table by default",
   "settings_appearance_trendGaps": "Collapse gaps in trend charts",
   "settings_appearance_trendGaps_subtitle": "Show long breaks in diving as a narrow hatched band",
+  "settings_notifications_hapticFeedback": "Haptic feedback",
+  "settings_notifications_hapticFeedback_subtitle": "Short vibrations confirm actions and mark the end of a list",
+  "settings_notifications_header_haptics": "Haptics",
+  "settings_section_notifications_subtitle_haptics": "Service reminders & haptics",
   "settings_appearance_countryFlags_title": "Country flags",
   "settings_appearance_countryFlags_subtitle_sites": "Show a small flag beside each site's location",
   "settings_appearance_countryFlags_subtitle_dives": "Show a small flag beside each dive's site location",
@@ -29977,6 +29981,15 @@
       }
     }
   },
+  "dataQuality_msg_starterCylinder": "Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive's computers recorded its gas. It still counts toward gas use and statistics.",
+  "@dataQuality_msg_starterCylinder": {
+    "description": "A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.",
+    "placeholders": {
+      "tankNumber": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_msg_switchMod": "Gas switch at {depth} is beyond that gas's MOD of {mod}",
   "@dataQuality_msg_switchMod": {
     "placeholders": {
@@ -30356,6 +30369,10 @@
         "type": "String"
       }
     }
+  },
+  "dataQuality_repairLabel_removeStarterCylinder": "Remove cylinder",
+  "@dataQuality_repairLabel_removeStarterCylinder": {
+    "description": "Button that removes an untouched default cylinder no computer recorded from the dive."
   },
   "dataQuality_repairLabel_recompute": "Recalculate from profile",
   "dataQuality_repairLabel_swapPressures": "Swap start/end pressure",
@@ -37880,6 +37897,7 @@
     }
   },
   "dataQuality_detector_transmitter_gear_serial_mismatch": "Transmitter serial mismatch",
+  "dataQuality_detector_starter_cylinder": "Unused default cylinder",
   "dataQuality_msg_transmitterGearSerialMismatch": "Transmitter {serial} is linked to a gear item recorded with a different serial",
   "@dataQuality_msg_transmitterGearSerialMismatch": {
     "placeholders": {

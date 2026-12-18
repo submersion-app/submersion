@@ -15,6 +15,7 @@ import 'package:submersion/features/cylinder_configs/presentation/widgets/cylind
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/record_editing/record_editor_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
 import 'package:submersion/core/platform/desktop_target_platform.dart';
@@ -318,6 +319,9 @@ class _CylinderConfigEditPageState extends ConsumerState<CylinderConfigEditPage>
                   ],
                   const Divider(height: 32),
                   ReorderableListView(
+                    onReorderStart: AppHaptics.of(context).reorderLifted,
+                    onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     // onReorderItem already adjusts newIndex for the removed

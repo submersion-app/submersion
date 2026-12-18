@@ -18,6 +18,9 @@ import 'package:submersion/features/import_wizard/presentation/pages/unified_imp
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+
+import '../../../../support/haptics_recorder.dart';
 
 // ---------------------------------------------------------------------------
 // Fake adapter (non-preloaded path)
@@ -452,6 +455,64 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Dashboard'), findsOneWidget);
+    });
+  });
+
+  group('UnifiedImportWizard haptics (issue #5715)', () {
+    Future<_SpyNotifier> pumpAtImport(WidgetTester tester) async {
+      final spy = _SpyNotifier();
+      await tester.pumpWidget(
+        withHaptics(
+          ProviderScope(
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: UnifiedImportWizard(
+                adapter: _FakeAdapter(),
+                initialPageOverride: 2,
+                notifierFactoryOverride: (_) => spy,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      return spy;
+    }
+
+    const done = UnifiedImportResult(
+      importedCounts: {},
+      consolidatedCount: 0,
+      skippedCount: 0,
+    );
+
+    testWidgets('a finished import ends with the success taps', (tester) async {
+      final recorded = recordHaptics();
+      final spy = await pumpAtImport(tester);
+
+      spy.state = spy.state.copyWith(importResult: done);
+      await tester.pump(AppHaptics.successGap);
+
+      expect(recorded, [Haptic.light, Haptic.light]);
+    });
+
+    testWidgets('a failed import warns', (tester) async {
+      final recorded = recordHaptics();
+      final spy = await pumpAtImport(tester);
+
+      spy.state = spy.state.copyWith(
+        importResult: const UnifiedImportResult(
+          importedCounts: {},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          errorMessage: 'Import failed',
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(recorded, [Haptic.heavy]);
     });
   });
 }

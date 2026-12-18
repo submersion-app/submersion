@@ -42280,6 +42280,20 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצגת הפסקות ארוכות בצלילה כרצועה מקווקוות צרה';
 
   @override
+  String get settings_notifications_hapticFeedback => 'משוב רטט';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'רטטים קצרים מאשרים פעולות ומסמנים את סוף הרשימה';
+
+  @override
+  String get settings_notifications_header_haptics => 'רטט';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'תזכורות תחזוקה ורטט';
+
+  @override
   String get settings_appearance_countryFlags_title => 'דגלי מדינות';
 
   @override
@@ -47675,6 +47689,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'בלון $tankNumber הוא בלון ברירת המחדל שבו מתחילה כל צלילה חדשה, הוא מעולם לא נערך, ואף מחשב בצלילה זו לא תיעד את הגז שלו. ובכל זאת הוא נספר בצריכת הגז ובסטטיסטיקה.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'החלפת הגז בעומק $depth חורגת מה-MOD של אותו גז שהוא $mod';
   }
@@ -47984,6 +48003,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'תיקון ל-$gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'הסרת בלון';
 
   @override
   String get dataQuality_repairLabel_recompute => 'חישוב מחדש מהפרופיל';
@@ -62043,6 +62065,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'אי-התאמה במספר הסידורי של המשדר';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'בלון ברירת מחדל שלא נוצל';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

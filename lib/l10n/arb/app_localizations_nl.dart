@@ -43040,6 +43040,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Lange duikpauzes tonen als een smalle gearceerde band';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptische feedback';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Korte trillingen bevestigen acties en markeren het einde van een lijst';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptiek';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Onderhoudsherinneringen en haptiek';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Landvlaggen';
 
   @override
@@ -48527,6 +48541,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Fles $tankNumber is de standaardfles waarmee een nieuwe duik begint, nooit bewerkt, en geen enkele computer van deze duik heeft het gas ervan geregistreerd. Toch telt de fles mee in het gasverbruik en de statistieken.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gaswisseling op $depth ligt voorbij de MOD van dat gas van $mod';
   }
@@ -48840,6 +48859,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Corrigeren naar $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Fles verwijderen';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -62996,6 +63019,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Afwijkend zenderserienummer';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Ongebruikte standaardfles';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
