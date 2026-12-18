@@ -658,6 +658,13 @@
     }
   },
   "trips_story_dayMap_expand": "マップを全画面表示",
+  "trips_worldMap_semantics": "旅行の地図",
+  "trips_worldMap_title": "旅行マップ",
+  "trips_worldMap_tripGroup": "{count, plural, other{ここに{count}件の旅行}}",
+  "trips_planMap_semantics": "{count, plural, other{この旅行の{count}か所の地図}}",
+  "trips_planMap_invite": "潜りたいダイブサイトがここの地図に表示されます。",
+  "trips_planMap_inviteAction": "サイトを追加",
+  "trips_planMap_placeGroup": "{count, plural, other{ここに{count}か所}}",
   "trips_story_dayMap_divePin": "ダイブ{number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "Mostra la mappa a schermo intero",
+  "trips_worldMap_semantics": "Mappa dei tuoi viaggi",
+  "trips_worldMap_title": "Mappa dei viaggi",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} viaggi qui}}",
+  "trips_planMap_semantics": "{count, plural, =1{Mappa di {count} luogo di questo viaggio} other{Mappa di {count} luoghi di questo viaggio}}",
+  "trips_planMap_invite": "I siti in cui vuoi immergerti appariranno qui su una mappa.",
+  "trips_planMap_inviteAction": "Aggiungi siti",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} luoghi qui}}",
   "trips_story_dayMap_divePin": "Immersione {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

@@ -2248,6 +2248,50 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Kaart op volledig scherm';
 
   @override
+  String get trips_worldMap_semantics => 'Kaart van je reizen';
+
+  @override
+  String get trips_worldMap_title => 'Reiskaart';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reizen hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaart met $count plekken van deze reis',
+      one: 'Kaart met $count plek van deze reis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'De duikstekken waar je wilt duiken verschijnen hier op een kaart.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Duikstekken toevoegen';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plekken hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Duik $number';
   }

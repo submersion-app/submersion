@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "Térkép teljes képernyőn",
+  "trips_worldMap_semantics": "Utazásaid térképe",
+  "trips_worldMap_title": "Utazások térképe",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} utazás itt}}",
+  "trips_planMap_semantics": "{count, plural, other{Az utazás {count} helyének térképe}}",
+  "trips_planMap_invite": "A merülőhelyek, ahol merülni szeretnél, itt jelennek meg egy térképen.",
+  "trips_planMap_inviteAction": "Merülőhelyek hozzáadása",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} hely itt}}",
   "trips_story_dayMap_divePin": "{number}. merülés",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

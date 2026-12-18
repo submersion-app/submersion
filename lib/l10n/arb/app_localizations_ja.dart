@@ -2194,6 +2194,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_story_dayMap_expand => 'マップを全画面表示';
 
   @override
+  String get trips_worldMap_semantics => '旅行の地図';
+
+  @override
+  String get trips_worldMap_title => '旅行マップ';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ここに$count件の旅行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この旅行の$countか所の地図',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite => '潜りたいダイブサイトがここの地図に表示されます。';
+
+  @override
+  String get trips_planMap_inviteAction => 'サイトを追加';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ここに$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'ダイブ$number';
   }

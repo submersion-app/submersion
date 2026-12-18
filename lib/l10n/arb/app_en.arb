@@ -1369,6 +1369,16 @@
     }
   },
   "trips_story_dayMap_expand": "View fullscreen map",
+  "trips_worldMap_semantics": "Map of your trips",
+  "trips_worldMap_title": "Trips map",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} trips here}}",
+  "@trips_worldMap_tripGroup": {"placeholders": {"count": {"type": "int"}}},
+  "trips_planMap_semantics": "{count, plural, =1{Map of {count} place on this trip} other{Map of {count} places on this trip}}",
+  "@trips_planMap_semantics": {"placeholders": {"count": {"type": "int"}}},
+  "trips_planMap_invite": "The sites you want to dive will show on a map here.",
+  "trips_planMap_inviteAction": "Add sites",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} places here}}",
+  "@trips_planMap_placeGroup": {"placeholders": {"count": {"type": "int"}}},
   "trips_story_dayMap_divePin": "Dive {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

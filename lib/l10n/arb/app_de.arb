@@ -526,6 +526,13 @@
     }
   },
   "trips_story_dayMap_expand": "Karte im Vollbild anzeigen",
+  "trips_worldMap_semantics": "Karte deiner Reisen",
+  "trips_worldMap_title": "Reisekarte",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} Reisen hier}}",
+  "trips_planMap_semantics": "{count, plural, =1{Karte mit {count} Ort dieser Reise} other{Karte mit {count} Orten dieser Reise}}",
+  "trips_planMap_invite": "Die Tauchplätze, an denen du tauchen möchtest, erscheinen hier auf einer Karte.",
+  "trips_planMap_inviteAction": "Tauchplätze hinzufügen",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} Orte hier}}",
   "trips_story_dayMap_divePin": "Tauchgang {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

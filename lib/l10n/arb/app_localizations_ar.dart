@@ -2322,6 +2322,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_story_dayMap_expand => 'عرض الخريطة بملء الشاشة';
 
   @override
+  String get trips_worldMap_semantics => 'خريطة رحلاتك';
+
+  @override
+  String get trips_worldMap_title => 'خريطة الرحلات';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رحلة هنا',
+      many: '$count رحلة هنا',
+      few: '$count رحلات هنا',
+      two: 'رحلتان هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'خريطة لـ$count مكان في هذه الرحلة',
+      many: 'خريطة لـ$count مكانًا في هذه الرحلة',
+      few: 'خريطة لـ$count أماكن في هذه الرحلة',
+      two: 'خريطة لمكانين في هذه الرحلة',
+      one: 'خريطة لمكان واحد في هذه الرحلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'ستظهر هنا على خريطة مواقع الغوص التي تريد الغوص فيها.';
+
+  @override
+  String get trips_planMap_inviteAction => 'إضافة مواقع';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكان هنا',
+      many: '$count مكانًا هنا',
+      few: '$count أماكن هنا',
+      two: 'مكانان هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'غوصة $number';
   }

@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "عرض الخريطة بملء الشاشة",
+  "trips_worldMap_semantics": "خريطة رحلاتك",
+  "trips_worldMap_title": "خريطة الرحلات",
+  "trips_worldMap_tripGroup": "{count, plural, two{رحلتان هنا} few{{count} رحلات هنا} many{{count} رحلة هنا} other{{count} رحلة هنا}}",
+  "trips_planMap_semantics": "{count, plural, one{خريطة لمكان واحد في هذه الرحلة} two{خريطة لمكانين في هذه الرحلة} few{خريطة لـ{count} أماكن في هذه الرحلة} many{خريطة لـ{count} مكانًا في هذه الرحلة} other{خريطة لـ{count} مكان في هذه الرحلة}}",
+  "trips_planMap_invite": "ستظهر هنا على خريطة مواقع الغوص التي تريد الغوص فيها.",
+  "trips_planMap_inviteAction": "إضافة مواقع",
+  "trips_planMap_placeGroup": "{count, plural, two{مكانان هنا} few{{count} أماكن هنا} many{{count} مكانًا هنا} other{{count} مكان هنا}}",
   "trips_story_dayMap_divePin": "غوصة {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {
