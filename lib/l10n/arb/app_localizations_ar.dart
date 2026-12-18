@@ -4865,6 +4865,43 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'غير نشطة';
+
+  @override
+  String get certifications_status_superseded => 'مستبدلة';
+
+  @override
+  String get certifications_status_archived => 'مؤرشفة';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'محفوظة كسجل. لم تعد تنبّه أو تُحتسب.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'استُبدلت بالبطاقة الصادرة في $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'استُبدلت ببطاقة أحدث.';
+
+  @override
+  String get certifications_detail_action_archive => 'أرشفة';
+
+  @override
+  String get certifications_detail_action_restore => 'استعادة';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'تمت أرشفة الشهادة';
+
+  @override
+  String get certifications_detail_snackBar_restored => 'تمت استعادة الشهادة';
+
+  @override
+  String get certifications_summary_stat_inactive => 'غير نشطة';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'خيارات إضافية';
 
   @override
@@ -10282,6 +10319,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'غواص دعم';
 
   @override
+  String get diveRoles_builtIn => 'مدمج';
+
+  @override
+  String get diveRoles_custom => 'مخصص';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'إعادة ترتيب $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'إعادة التعيين إلى الترتيب الافتراضي';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'عادت أدوار الغوص إلى ترتيبها الافتراضي';
+
+  @override
+  String get diveRoles_order_undo => 'تراجع';
+
+  @override
   String get diveRoles_addDialog_addButton => 'إضافة';
 
   @override
@@ -10301,12 +10359,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'أدوار الغوص';
-
-  @override
-  String get diveRoles_builtInHeader => 'أدوار الغوص المدمجة';
-
-  @override
-  String get diveRoles_customHeader => 'أدوار الغوص المخصصة';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -18931,6 +18983,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_list_partNamesSeparator => '، ';
 
   @override
   String get equipment_location_activeFilter => 'الموقع';
@@ -37332,6 +37387,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'مع رفيق';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'لم يكن أحد غيرك في هذه الغوصات';
+
+  @override
+  String get insights_social_othersRoles_error => 'تعذّر تحميل بيانات الأدوار';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'الغوصات التي شغل فيها أحد رفاقك كل دور';
+
+  @override
+  String get insights_social_othersRoles_title => 'أدوار الآخرين';
+
+  @override
   String get insights_social_myRole_title => 'دوري';
 
   @override
@@ -38161,7 +38258,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص';
+      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص أو الرفاق';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -67875,6 +67972,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'أنواع الغوص المفضلة';
 
   @override
+  String get settings_conflict_field_diveRoleOrder => 'ترتيب أدوار الغوص';
+
+  @override
   String get settings_conflict_field_diveTypeOrder => 'ترتيب أنواع الغوص';
 
   @override
@@ -74932,4 +75032,233 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
+
+  @override
+  String get buddies_list_groupBy_none => 'بلا';
+
+  @override
+  String get buddies_list_groupBy_group => 'مجموعة الرفاق';
+
+  @override
+  String get buddies_list_groupBy_tag => 'وسم';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'الرفاق: التجميع';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'متاح للرفاق';
+
+  @override
+  String get settings_conflict_field_groupId => 'مجموعة الرفاق';
+
+  @override
+  String get tags_manage_scope_buddies => 'الرفاق';
+
+  @override
+  String get tags_manage_useForBuddies => 'استخدام للرفاق';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقان',
+      one: 'رفيق واحد',
+      zero: 'لا رفاق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هذا الوسم على $count رفيق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      many: 'هذا الوسم على $count رفيقًا. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      few: 'هذا الوسم على $count رفاق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      two: 'هذا الوسم على رفيقين. إيقاف \"استخدام للرفاق\" يزيله منهما.',
+      one:
+          'هذا الوسم على رفيق واحد. إيقاف \"استخدام للرفاق\" يزيله من ذلك الرفيق.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
+      one: 'رفيق واحد',
+    );
+    return 'ستتم إزالة \"$tagName\" من $_temp0. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
+      one: 'رفيق واحد',
+    );
+    return 'ستتم إزالة هذه الوسوم من $_temp0 إجمالًا. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
+      one: 'رفيق واحد',
+    );
+    return 'سيؤثر ذلك على $_temp0 إجمالًا.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'التجميع حسب';
+
+  @override
+  String get buddies_group_noGroup => 'بلا مجموعة';
+
+  @override
+  String get buddies_group_noTags => 'بلا وسوم';
+
+  @override
+  String get buddies_groups_manage => 'إدارة المجموعات';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'أنشئ مجموعات لمراكز الغوص والأندية والفرق التي تغوص معها.';
+
+  @override
+  String get buddies_group_emptyHintTags => 'ضع وسومًا على رفاقك لتجميعهم هنا.';
+
+  @override
+  String get buddies_groups_title => 'مجموعات الرفاق';
+
+  @override
+  String get buddies_groups_new => 'مجموعة جديدة';
+
+  @override
+  String get buddies_groups_edit => 'تعديل المجموعة';
+
+  @override
+  String get buddies_groups_name => 'الاسم';
+
+  @override
+  String get buddies_groups_nameRequired => 'أدخل اسمًا';
+
+  @override
+  String get buddies_groups_duplicateName => 'توجد مجموعة أخرى بهذا الاسم';
+
+  @override
+  String get buddies_groups_noCenter => 'بلا مركز غوص';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'في الغطسات مع هذا المركز، يعرض منتقي الرفاق هذه المجموعة أولًا.';
+
+  @override
+  String get buddies_groups_clearCenter => 'إزالة مركز الغوص';
+
+  @override
+  String get buddies_groups_notes => 'ملاحظات';
+
+  @override
+  String get buddies_groups_members => 'الأعضاء';
+
+  @override
+  String get buddies_groups_addMembers => 'إضافة أعضاء';
+
+  @override
+  String get buddies_groups_searchBuddies => 'البحث في الرفاق';
+
+  @override
+  String get buddies_groups_delete => 'حذف المجموعة';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'حذف \"$name\"؟ يبقى الرفاق؛ تُحذف المجموعة فقط.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'جمّع رفاقك';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'المجموعات';
+
+  @override
+  String get buddies_groups_addToGroup => 'إضافة إلى مجموعة';
+
+  @override
+  String get buddies_groups_newEllipsis => 'مجموعة جديدة…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'إزالة من $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'عرض الرفاق الموسومين $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'كل الرفاق';
+
+  @override
+  String get diveCenters_detail_people => 'الأشخاص';
+
+  @override
+  String get query_buddies_groups => 'المجموعات';
+
+  @override
+  String get query_buddies_tags => 'الوسوم';
+
+  @override
+  String get query_buddyGroups_name => 'الاسم';
+
+  @override
+  String get query_buddyGroups_notes => 'ملاحظات';
+
+  @override
+  String get query_buddyGroups_memberCount => 'عدد الأعضاء';
+
+  @override
+  String get query_buddyGroups_members => 'الأعضاء';
+
+  @override
+  String get query_entity_buddyGroups => 'مجموعات الرفاق';
+
+  @override
+  String get buddies_groups_notFound => 'لم تعد هذه المجموعة موجودة';
+
+  @override
+  String get buddies_groups_saveFailed => 'تعذر حفظ المجموعة';
+
+  @override
+  String get buddies_groups_loadFailed => 'تعذر تحميل المجموعة';
+
+  @override
+  String get buddies_groups_deleteFailed => 'تعذر حذف المجموعة';
 }

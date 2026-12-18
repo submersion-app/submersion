@@ -4680,6 +4680,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inactive';
+
+  @override
+  String get certifications_status_superseded => 'Superseded';
+
+  @override
+  String get certifications_status_archived => 'Archived';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Kept as a record. It no longer warns or counts.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Replaced by the card issued on $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Replaced by a newer card.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archive';
+
+  @override
+  String get certifications_detail_action_restore => 'Restore';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certification archived';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certification restored';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inactive';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'More options';
 
   @override
@@ -9951,6 +9990,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Support Diver';
 
   @override
+  String get diveRoles_builtIn => 'Built-in';
+
+  @override
+  String get diveRoles_custom => 'Custom';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'Reorder $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Reset to default order';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Dive roles back in their default order';
+
+  @override
+  String get diveRoles_order_undo => 'Undo';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Add';
 
   @override
@@ -9970,12 +10030,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Dive Roles';
-
-  @override
-  String get diveRoles_builtInHeader => 'Built-in Dive Roles';
-
-  @override
-  String get diveRoles_customHeader => 'Custom Dive Roles';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -18318,6 +18372,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_list_partNamesSeparator => ', ';
 
   @override
   String get equipment_location_activeFilter => 'Location';
@@ -36298,6 +36355,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'With Buddy';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'No one else was on these dives';
+
+  @override
+  String get insights_social_othersRoles_error => 'Failed to load role data';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '$count person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Dives on which someone you dived with held each role';
+
+  @override
+  String get insights_social_othersRoles_title => 'Roles of others';
+
+  @override
   String get insights_social_myRole_title => 'My role';
 
   @override
@@ -37083,7 +37176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Choose at least one: dives, sites, equipment, media, documents, or dive centers';
+      'Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -65809,6 +65902,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Favorite dive types';
 
   @override
+  String get settings_conflict_field_diveRoleOrder => 'Dive role order';
+
+  @override
   String get settings_conflict_field_diveTypeOrder => 'Dive type order';
 
   @override
@@ -72610,4 +72706,220 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'What would help next time';
+
+  @override
+  String get buddies_list_groupBy_none => 'None';
+
+  @override
+  String get buddies_list_groupBy_group => 'Buddy group';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Tag';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'Buddies: grouping';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'Offered on buddies';
+
+  @override
+  String get settings_conflict_field_groupId => 'Buddy group';
+
+  @override
+  String get tags_manage_scope_buddies => 'Buddies';
+
+  @override
+  String get tags_manage_useForBuddies => 'Use for buddies';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+      zero: '0 buddies',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This tag is on $count buddies. Turning off \"Use for buddies\" removes it from those buddies.',
+      one:
+          'This tag is on $count buddy. Turning off \"Use for buddies\" removes it from that buddy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return '\"$tagName\" will be removed from $_temp0. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'These tags will be removed from $_temp0 total. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'This will affect $_temp0 total.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Group by';
+
+  @override
+  String get buddies_group_noGroup => 'No group';
+
+  @override
+  String get buddies_group_noTags => 'No tags';
+
+  @override
+  String get buddies_groups_manage => 'Manage groups';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Make groups for the shops, clubs and crews you dive with.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Tag your buddies to group them here.';
+
+  @override
+  String get buddies_groups_title => 'Buddy groups';
+
+  @override
+  String get buddies_groups_new => 'New group';
+
+  @override
+  String get buddies_groups_edit => 'Edit group';
+
+  @override
+  String get buddies_groups_name => 'Name';
+
+  @override
+  String get buddies_groups_nameRequired => 'Enter a name';
+
+  @override
+  String get buddies_groups_duplicateName => 'Another group has this name';
+
+  @override
+  String get buddies_groups_noCenter => 'No dive center';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'On dives at this center, the buddy picker lists this group first.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Clear dive center';
+
+  @override
+  String get buddies_groups_notes => 'Notes';
+
+  @override
+  String get buddies_groups_members => 'Members';
+
+  @override
+  String get buddies_groups_addMembers => 'Add members';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Search buddies';
+
+  @override
+  String get buddies_groups_delete => 'Delete group';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Delete \"$name\"? The buddies stay; only the group goes.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Group your buddies';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'Groups';
+
+  @override
+  String get buddies_groups_addToGroup => 'Add to group';
+
+  @override
+  String get buddies_groups_newEllipsis => 'New group…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Remove from $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Show buddies tagged $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'All buddies';
+
+  @override
+  String get diveCenters_detail_people => 'People';
+
+  @override
+  String get query_buddies_groups => 'Groups';
+
+  @override
+  String get query_buddies_tags => 'Tags';
+
+  @override
+  String get query_buddyGroups_name => 'Name';
+
+  @override
+  String get query_buddyGroups_notes => 'Notes';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Member count';
+
+  @override
+  String get query_buddyGroups_members => 'Members';
+
+  @override
+  String get query_entity_buddyGroups => 'Buddy groups';
+
+  @override
+  String get buddies_groups_notFound => 'This group no longer exists';
+
+  @override
+  String get buddies_groups_saveFailed => 'Couldn\'t save the group';
+
+  @override
+  String get buddies_groups_loadFailed => 'Couldn\'t load the group';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Couldn\'t delete the group';
 }

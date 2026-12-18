@@ -49,6 +49,15 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_appliesToCenters,
     FieldKind.boolean,
   ),
+  'appliesToBuddies': ConflictField(
+    (l) => l.settings_conflict_field_appliesToBuddies,
+    FieldKind.boolean,
+  ),
+  // A buddy group's member row (issue #5814).
+  'groupId': ConflictField(
+    (l) => l.settings_conflict_field_groupId,
+    FieldKind.reference,
+  ),
   // Dive centre prices and trip cost lines (issue #5286).
   'amount': ConflictField(
     (l) => l.settings_conflict_field_amount,

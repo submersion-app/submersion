@@ -1119,6 +1119,7 @@ void main() {
 /// that deleteDiverWithReassignment clears itself.
 const _clearedByDelete = {
   'buddies',
+  'buddy_groups',
   'certification_currency_rules',
   'certifications',
   'checklist_templates',

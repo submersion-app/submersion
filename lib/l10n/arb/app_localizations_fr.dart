@@ -4759,6 +4759,45 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inactives';
+
+  @override
+  String get certifications_status_superseded => 'Remplacée';
+
+  @override
+  String get certifications_status_archived => 'Archivée';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Conservée comme trace. Elle ne déclenche plus d\'alerte et n\'est plus comptée.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Remplacée par la carte délivrée le $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Remplacée par une carte plus récente.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archiver';
+
+  @override
+  String get certifications_detail_action_restore => 'Restaurer';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certification archivée';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certification restaurée';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inactives';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'Plus d\'options';
 
   @override
@@ -10136,6 +10175,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Plongeur de soutien';
 
   @override
+  String get diveRoles_builtIn => 'Intégré';
+
+  @override
+  String get diveRoles_custom => 'Personnalisé';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'Réorganiser $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Rétablir l\'ordre par défaut';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Rôles de plongée remis dans l\'ordre par défaut';
+
+  @override
+  String get diveRoles_order_undo => 'Annuler';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Ajouter';
 
   @override
@@ -10156,12 +10216,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Rôles de plongée';
-
-  @override
-  String get diveRoles_builtInHeader => 'Rôles de plongée intégrés';
-
-  @override
-  String get diveRoles_customHeader => 'Rôles de plongée personnalisés';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -18607,6 +18661,9 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_list_partNamesSeparator => ', ';
 
   @override
   String get equipment_location_activeFilter => 'Emplacement';
@@ -36997,6 +37054,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'Avec binôme';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Personne d\'autre n\'était sur ces plongées';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Impossible de charger les données de rôle';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes',
+      one: '$count personne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Plongées où une personne avec qui vous avez plongé tenait chaque rôle';
+
+  @override
+  String get insights_social_othersRoles_title => 'Rôles des autres';
+
+  @override
   String get insights_social_myRole_title => 'Mon rôle';
 
   @override
@@ -37796,7 +37890,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Choisissez au moins une option : plongées, sites, équipement, médias, documents ou centres de plongée';
+      'Choisissez au moins une option : plongées, sites, équipement, médias, documents, centres de plongée ou binômes';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -66948,6 +67042,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Types de plongée favoris';
 
   @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Ordre des rôles de plongée';
+
+  @override
   String get settings_conflict_field_diveTypeOrder =>
       'Ordre des types de plongée';
 
@@ -73864,4 +73962,222 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveIncidents_lessonsLearned =>
       'Ce qui aiderait la prochaine fois';
+
+  @override
+  String get buddies_list_groupBy_none => 'Aucun';
+
+  @override
+  String get buddies_list_groupBy_group => 'Groupe de binômes';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Étiquette';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Binômes : regroupement';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Proposée pour les binômes';
+
+  @override
+  String get settings_conflict_field_groupId => 'Groupe de binômes';
+
+  @override
+  String get tags_manage_scope_buddies => 'Binômes';
+
+  @override
+  String get tags_manage_useForBuddies => 'Utiliser pour les binômes';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+      zero: '0 binôme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cette étiquette est sur $count binômes. Désactiver « Utiliser pour les binômes » la retire de ces binômes.',
+      one:
+          'Cette étiquette est sur $count binôme. Désactiver « Utiliser pour les binômes » la retire de ce binôme.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return '« $tagName » sera retirée de $_temp0. Cette action est irréversible.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return 'Ces étiquettes seront retirées de $_temp0 au total. Cette action est irréversible.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return 'Cela concernera $_temp0 au total.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Regrouper par';
+
+  @override
+  String get buddies_group_noGroup => 'Sans groupe';
+
+  @override
+  String get buddies_group_noTags => 'Sans étiquette';
+
+  @override
+  String get buddies_groups_manage => 'Gérer les groupes';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Créez des groupes pour les centres, clubs et équipes avec qui vous plongez.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Étiquetez vos binômes pour les regrouper ici.';
+
+  @override
+  String get buddies_groups_title => 'Groupes de binômes';
+
+  @override
+  String get buddies_groups_new => 'Nouveau groupe';
+
+  @override
+  String get buddies_groups_edit => 'Modifier le groupe';
+
+  @override
+  String get buddies_groups_name => 'Nom';
+
+  @override
+  String get buddies_groups_nameRequired => 'Saisissez un nom';
+
+  @override
+  String get buddies_groups_duplicateName => 'Un autre groupe porte ce nom';
+
+  @override
+  String get buddies_groups_noCenter => 'Aucun centre de plongée';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Pour les plongées avec ce centre, le sélecteur de binômes affiche ce groupe en premier.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Retirer le centre de plongée';
+
+  @override
+  String get buddies_groups_notes => 'Notes';
+
+  @override
+  String get buddies_groups_members => 'Membres';
+
+  @override
+  String get buddies_groups_addMembers => 'Ajouter des membres';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Rechercher des binômes';
+
+  @override
+  String get buddies_groups_delete => 'Supprimer le groupe';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Supprimer « $name » ? Les binômes restent ; seul le groupe est supprimé.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Regroupez vos binômes';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Retirer $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'Groupes';
+
+  @override
+  String get buddies_groups_addToGroup => 'Ajouter à un groupe';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Nouveau groupe…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Retirer de $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Afficher les binômes avec l\'étiquette $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Tous les binômes';
+
+  @override
+  String get diveCenters_detail_people => 'Personnes';
+
+  @override
+  String get query_buddies_groups => 'Groupes';
+
+  @override
+  String get query_buddies_tags => 'Étiquettes';
+
+  @override
+  String get query_buddyGroups_name => 'Nom';
+
+  @override
+  String get query_buddyGroups_notes => 'Notes';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Nombre de membres';
+
+  @override
+  String get query_buddyGroups_members => 'Membres';
+
+  @override
+  String get query_entity_buddyGroups => 'Groupes de binômes';
+
+  @override
+  String get buddies_groups_notFound => 'Ce groupe n\'existe plus';
+
+  @override
+  String get buddies_groups_saveFailed => 'Impossible d\'enregistrer le groupe';
+
+  @override
+  String get buddies_groups_loadFailed => 'Impossible de charger le groupe';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Impossible de supprimer le groupe';
 }

@@ -91,6 +91,7 @@ abstract final class SyncFactGroups {
       'equipmentListSort': 'equipment_list_sort',
       'siteListGroupBy': 'site_list_group_by',
       'certificationListGroupBy': 'certification_list_group_by',
+      'buddyListGroupBy': 'buddy_list_group_by',
       'equipmentArrangement': 'equipment_arrangement',
       'equipmentGroupByLocation': 'equipment_group_by_location',
       'equipmentCollapsedGroups': 'equipment_collapsed_groups',
@@ -104,6 +105,9 @@ abstract final class SyncFactGroups {
       'certificationListViewMode': 'certification_list_view_mode',
       'courseListViewMode': 'course_list_view_mode',
       'groupTripsInDiveList': 'group_trips_in_dive_list',
+      // The diver's order of dive roles (issue #5581): dragged as often as
+      // a sort is tapped while a diver arranges the list.
+      'diveRoleOrder': 'dive_role_order',
     },
     nullClockIsUnset: true,
   );

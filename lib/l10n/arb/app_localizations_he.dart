@@ -4652,6 +4652,43 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'לא פעילות';
+
+  @override
+  String get certifications_status_superseded => 'הוחלפה';
+
+  @override
+  String get certifications_status_archived => 'בארכיון';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'נשמרה כתיעוד. היא כבר לא מתריעה ולא נספרת.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'הוחלפה בכרטיס שהונפק ב-$date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'הוחלפה בכרטיס חדש יותר.';
+
+  @override
+  String get certifications_detail_action_archive => 'העברה לארכיון';
+
+  @override
+  String get certifications_detail_action_restore => 'שחזור';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'ההסמכה הועברה לארכיון';
+
+  @override
+  String get certifications_detail_snackBar_restored => 'ההסמכה שוחזרה';
+
+  @override
+  String get certifications_summary_stat_inactive => 'לא פעילות';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'אפשרויות נוספות';
 
   @override
@@ -9884,6 +9921,26 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'צולל תמיכה';
 
   @override
+  String get diveRoles_builtIn => 'מובנה';
+
+  @override
+  String get diveRoles_custom => 'מותאם';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'שינוי סדר $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'איפוס לסדר ברירת המחדל';
+
+  @override
+  String get diveRoles_order_resetDone => 'תפקידי הצלילה חזרו לסדר ברירת המחדל';
+
+  @override
+  String get diveRoles_order_undo => 'ביטול';
+
+  @override
   String get diveRoles_addDialog_addButton => 'הוסף';
 
   @override
@@ -9903,12 +9960,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'תפקידי צלילה';
-
-  @override
-  String get diveRoles_builtInHeader => 'תפקידי צלילה מובנים';
-
-  @override
-  String get diveRoles_customHeader => 'תפקידי צלילה מותאמים';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -18197,6 +18248,9 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_list_partNamesSeparator => ', ';
 
   @override
   String get equipment_location_activeFilter => 'מיקום';
@@ -35993,6 +36047,42 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'עם שותף';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'אף אחד אחר לא היה בצלילות האלה';
+
+  @override
+  String get insights_social_othersRoles_error => 'טעינת נתוני התפקידים נכשלה';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אנשים',
+      one: 'אדם אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'צלילות שבהן מישהו שצללת איתו מילא כל תפקיד';
+
+  @override
+  String get insights_social_othersRoles_title => 'תפקידי האחרים';
+
+  @override
   String get insights_social_myRole_title => 'התפקיד שלי';
 
   @override
@@ -36772,7 +36862,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה, מסמכים או מרכזי צלילה';
+      'בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה, מסמכים, מרכזי צלילה או חברי צוללים';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -65440,6 +65530,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'סוגי צלילה מועדפים';
 
   @override
+  String get settings_conflict_field_diveRoleOrder => 'סדר תפקידי הצלילה';
+
+  @override
   String get settings_conflict_field_diveTypeOrder => 'סדר סוגי הצלילה';
 
   @override
@@ -72212,4 +72305,220 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
+
+  @override
+  String get buddies_list_groupBy_none => 'ללא';
+
+  @override
+  String get buddies_list_groupBy_group => 'קבוצת חברי צוללים';
+
+  @override
+  String get buddies_list_groupBy_tag => 'תגית';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'חברי צוללים: קיבוץ';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'מוצעת לחברי צוללים';
+
+  @override
+  String get settings_conflict_field_groupId => 'קבוצת חברי צוללים';
+
+  @override
+  String get tags_manage_scope_buddies => 'חברי צוללים';
+
+  @override
+  String get tags_manage_useForBuddies => 'שימוש לחברי צוללים';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+      zero: '0 חברי צוללים',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'התגית נמצאת על $count חברי צוללים. כיבוי \"שימוש לחברי צוללים\" מסיר אותה מהם.',
+      one:
+          'התגית נמצאת על חבר צולל אחד. כיבוי \"שימוש לחברי צוללים\" מסיר אותה ממנו.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+    );
+    return '\"$tagName\" תוסר מ$_temp0. לא ניתן לבטל פעולה זו.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+    );
+    return 'התגיות יוסרו מ$_temp0 בסך הכול. לא ניתן לבטל פעולה זו.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חברי צוללים',
+      one: 'חבר צולל אחד',
+    );
+    return 'פעולה זו תשפיע על $_temp0 בסך הכול.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'קיבוץ לפי';
+
+  @override
+  String get buddies_group_noGroup => 'ללא קבוצה';
+
+  @override
+  String get buddies_group_noTags => 'ללא תגיות';
+
+  @override
+  String get buddies_groups_manage => 'ניהול קבוצות';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'צרו קבוצות למרכזי הצלילה, למועדונים ולצוותים שאתם צוללים איתם.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'תייגו את חברי הצלילה כדי לקבץ אותם כאן.';
+
+  @override
+  String get buddies_groups_title => 'קבוצות חברי צוללים';
+
+  @override
+  String get buddies_groups_new => 'קבוצה חדשה';
+
+  @override
+  String get buddies_groups_edit => 'עריכת קבוצה';
+
+  @override
+  String get buddies_groups_name => 'שם';
+
+  @override
+  String get buddies_groups_nameRequired => 'הזינו שם';
+
+  @override
+  String get buddies_groups_duplicateName => 'לקבוצה אחרת יש שם זה';
+
+  @override
+  String get buddies_groups_noCenter => 'ללא מרכז צלילה';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'בצלילות עם מרכז זה, בורר חברי הצלילה מציג קבוצה זו ראשונה.';
+
+  @override
+  String get buddies_groups_clearCenter => 'הסרת מרכז הצלילה';
+
+  @override
+  String get buddies_groups_notes => 'הערות';
+
+  @override
+  String get buddies_groups_members => 'חברים';
+
+  @override
+  String get buddies_groups_addMembers => 'הוספת חברים';
+
+  @override
+  String get buddies_groups_searchBuddies => 'חיפוש חברי צוללים';
+
+  @override
+  String get buddies_groups_delete => 'מחיקת קבוצה';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'למחוק את \"$name\"? חברי הצלילה נשארים; רק הקבוצה נמחקת.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'קבצו את חברי הצלילה';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'הסרת $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'קבוצות';
+
+  @override
+  String get buddies_groups_addToGroup => 'הוספה לקבוצה';
+
+  @override
+  String get buddies_groups_newEllipsis => 'קבוצה חדשה…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'הסרה מ$name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'הצגת חברי צוללים עם התגית $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'כל חברי הצלילה';
+
+  @override
+  String get diveCenters_detail_people => 'אנשים';
+
+  @override
+  String get query_buddies_groups => 'קבוצות';
+
+  @override
+  String get query_buddies_tags => 'תגיות';
+
+  @override
+  String get query_buddyGroups_name => 'שם';
+
+  @override
+  String get query_buddyGroups_notes => 'הערות';
+
+  @override
+  String get query_buddyGroups_memberCount => 'מספר חברים';
+
+  @override
+  String get query_buddyGroups_members => 'חברים';
+
+  @override
+  String get query_entity_buddyGroups => 'קבוצות חברי צוללים';
+
+  @override
+  String get buddies_groups_notFound => 'הקבוצה הזו כבר לא קיימת';
+
+  @override
+  String get buddies_groups_saveFailed => 'לא ניתן היה לשמור את הקבוצה';
+
+  @override
+  String get buddies_groups_loadFailed => 'לא ניתן היה לטעון את הקבוצה';
+
+  @override
+  String get buddies_groups_deleteFailed => 'לא ניתן היה למחוק את הקבוצה';
 }

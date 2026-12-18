@@ -690,6 +690,13 @@ extension RungsFromV340 on AppDatabase {
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
 
+    // v438 (issue #5601): certifications.is_archived, a card the diver keeps
+    // as a record that no longer warns or counts. Defaulted off, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 438: main
+    // holds 437 and 439 and left 438 for this change.
+    if (from < 438) await _assertCertificationArchiveColumn();
+    if (from < 438) await reportProgress();
+
     // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
     // dive was spent in, which the Warmest dive record ranks by (issue
     // #5579), and profile_min_temp_c, the profile's coldest reading, which
@@ -759,5 +766,22 @@ extension RungsFromV340 on AppDatabase {
     // beforeOpen. The floor does not move.
     if (from < 447) await _assertBuddyNameSuffixColumn();
     if (from < 447) await reportProgress();
+
+    // v451 (issue #5814): buddy groups, their members, buddy tags,
+    // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
+    // tables and nullable or defaulted columns, re-asserted in beforeOpen.
+    // The floor does not move. Numbered 451: main holds 447 (#5795), and
+    // open #5738, #5846 and #5850 claim 448 to 450.
+    if (from < 451) await _assertBuddyGroupSchema();
+    if (from < 451) await reportProgress();
+
+    // v452 (issue #5581): diver_settings.dive_role_order, each diver's own
+    // order of dive roles. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 437 and then 448
+    // as main moved past them while this was open: a database past a rung
+    // never runs it. Numbered 452: main holds 451 (#5814), and open #5738,
+    // #5846 and #5850 claim 448 to 450.
+    if (from < 452) await _assertDiveRoleOrderColumn();
+    if (from < 452) await reportProgress();
   }
 }

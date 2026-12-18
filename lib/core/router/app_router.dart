@@ -27,6 +27,8 @@ import 'package:submersion/features/import_wizard/presentation/pages/unified_imp
 import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart';
 import 'package:submersion/features/setup_wizard/presentation/pages/setup_wizard_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
+import 'package:submersion/features/buddies/presentation/pages/buddy_group_edit_page.dart';
+import 'package:submersion/features/buddies/presentation/pages/buddy_groups_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_merge_page.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -1019,6 +1021,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => BuddyCardPreviewPage(
                   decoded: state.extra! as BuddyCardDecoded,
                 ),
+              ),
+              // Buddy groups (issue #5814), before :buddyId so "groups" is
+              // never read as a buddy id.
+              GoRoute(
+                path: 'groups',
+                name: 'buddyGroups',
+                builder: (context, state) => const BuddyGroupsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    name: 'newBuddyGroup',
+                    builder: (context, state) => const BuddyGroupEditPage(),
+                  ),
+                  GoRoute(
+                    path: ':groupId',
+                    name: 'buddyGroup',
+                    builder: (context, state) => BuddyGroupEditPage(
+                      groupId: state.pathParameters['groupId'],
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: ':buddyId',
