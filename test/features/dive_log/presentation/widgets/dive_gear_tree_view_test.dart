@@ -87,6 +87,8 @@ void main() {
     List<Diver> divers = const [],
     String? ownerReferenceDiverId,
     String? Function(String equipmentId)? overlapNote,
+    void Function(EquipmentItem)? onTap,
+    Locale locale = const Locale('en'),
   }) => ProviderScope(
     overrides: [
       allDiversProvider.overrideWith((ref) async => divers),
@@ -97,13 +99,14 @@ void main() {
       activeComponentIdsProvider.overrideWith((ref) async => activeParts),
     ],
     child: MaterialApp(
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: DiveGearTreeView(
             links: gear ?? links,
+            onTap: onTap,
             onRemovePart: onRemovePart,
             onRemoveSubtree: onRemoveSubtree,
             onRemoveSet: onRemoveSet,
@@ -153,6 +156,9 @@ void main() {
       ),
     ], const []);
 
+    // A dense row carries the owner as the compact icon (issue #5542),
+    // naming them in its tooltip, so the badge costs the name no width
+    // (issue #5859).
     testWidgets('gear another profile owns shows its owner', (tester) async {
       await tester.pumpWidget(
         build(
@@ -164,10 +170,42 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('equipment-owner-chip-owner')),
+        find.byKey(const ValueKey('equipment-owner-icon-owner')),
         findsOneWidget,
       );
-      expect(find.text('Bill'), findsOneWidget);
+      expect(find.byTooltip('Bill'), findsOneWidget);
+    });
+
+    testWidgets('the owner icon counts toward the room a name keeps', (
+      tester,
+    ) async {
+      // 320 wide leaves this row's name just enough room beside the type
+      // column, until the owner's icon takes its share.
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<Rect> labelOver(String reference) async {
+        await tester.pumpWidget(
+          build(
+            arrangement: EquipmentArrangement.defaults,
+            gear: ownersReg,
+            divers: divers,
+            ownerReferenceDiverId: reference,
+            onTap: (_) {},
+            rowTrailing: (_) => const SizedBox.square(dimension: 48),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getRect(
+          find.byKey(const ValueKey('equipment-group-header-regulator')),
+        );
+      }
+
+      final tile = find.byKey(const ValueKey('gear-row-reg'));
+      final own = await labelOver('owner');
+      expect(own.right, lessThanOrEqualTo(tester.getRect(tile).left));
+      final shared = await labelOver('wife');
+      expect(shared.bottom, lessThanOrEqualTo(tester.getRect(tile).top));
     });
 
     testWidgets('the dive diver own gear shows no chip', (tester) async {
@@ -181,7 +219,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('equipment-owner-chip-owner')),
+        find.byKey(const ValueKey('equipment-owner-icon-owner')),
         findsNothing,
       );
     });
@@ -618,6 +656,29 @@ void main() {
       expect(label.right, lessThanOrEqualTo(tile.left));
       expect(linesSpanned(tester, 'Dive Computer', 0, 13), 2);
       expect(linesSpanned(tester, 'Dive Computer', 5, 13), 1);
+    });
+
+    testWidgets('a Japanese type name wraps between characters, as CJK '
+        'text may', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          locale: const Locale('ja'),
+          gear: gearLinksFor([
+            item('teric', 'Teric black', EquipmentType.computer),
+          ], const []),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // The whole name is no single unbreakable word: the column keeps to
+      // its cap rather than growing to the name's full width.
+      expect(
+        tester.getSize(header(EquipmentType.computer)).width,
+        lessThanOrEqualTo(360 * DiveGearTreeView.maxGutterScreenShare),
+      );
     });
 
     testWidgets('a list too narrow for the column goes back to headings', (

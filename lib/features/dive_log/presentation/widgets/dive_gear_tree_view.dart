@@ -132,6 +132,16 @@ const double _avatarIconSize = 18;
 /// The trailing chevron on a read-only row that opens its item.
 const double _chevronSize = 20;
 
+/// Hiragana, katakana, CJK ideographs and Hangul: scripts whose text may
+/// break between any two characters, unlike a word of spaced script.
+final _breaksBetweenCharacters = RegExp(
+  r'[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]',
+);
+
+/// The owner's icon in a dense row, as the equipment list's dense rows
+/// draw it (issue #5542).
+const double _ownerIconSize = 14;
+
 /// How far a part indents under its assembly, per level.
 const double _depthIndent = Spacing.s24;
 
@@ -141,10 +151,11 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
   /// The type column's width for a list [listWidth] wide: the widest type
   /// label shown, capped at [DiveGearTreeView.maxGutterWidth] and at
   /// [DiveGearTreeView.maxGutterScreenShare] of the list, but never
-  /// narrower than the longest single word of any label, so a name wraps
-  /// between its words and never inside one ("Tauchcomputer",
-  /// "Merülésszámítógép"). Measured in the style the label renders in, at
-  /// the diver's text size.
+  /// narrower than the widest piece of any label that cannot break, so a
+  /// name wraps where its script allows and never inside a word
+  /// ("Tauchcomputer", "Merülésszámítógép"), while Japanese, Chinese and
+  /// Korean, which may break between characters, keep to the cap. Measured in the
+  /// style the label renders in, at the diver's text size.
   double _gutterWidth(
     BuildContext context,
     Iterable<EquipmentType> types,
@@ -174,7 +185,12 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
       final name = type.localizedName(l10n);
       widestLabel = math.max(widestLabel, measure(name));
       for (final word in name.split(RegExp(r'\s+'))) {
-        if (word.isNotEmpty) widestWord = math.max(widestWord, measure(word));
+        // A word in Japanese, Chinese or Korean script may break between
+        // its characters, so it sets no floor. (TextPainter's
+        // minIntrinsicWidth cannot stand in here: it treats a run of
+        // katakana as one unbreakable piece, though layout breaks it.)
+        if (word.isEmpty || _breaksBetweenCharacters.hasMatch(word)) continue;
+        widestWord = math.max(widestWord, measure(word));
       }
     }
     final cap = math.min(
@@ -185,20 +201,28 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
   }
 
   /// The width a row's controls take on its trailing edge, as [_rows]
-  /// draws them: the check-in slot, the update, expand and remove buttons,
-  /// or the chevron. The owner chip and the service dot are left out; the
-  /// margin in [DiveGearTreeView.minNameWidth] covers them.
+  /// draws them: the owner's icon, the check-in slot, the update, expand
+  /// and remove buttons, or the chevron. The service dot is left out: it
+  /// draws only on a present-tense view, and is a few pixels wide.
   double _controlsWidth(
     GearNode node,
     Map<String, AssemblyShortfall> gaps, {
     required int depth,
+    required bool multipleDivers,
   }) {
     const button = kMinInteractiveDimension;
+    final item = node.link.item;
     final hasParts = node.children.isNotEmpty;
     final remove = hasParts || depth == 0
         ? widget.onRemoveSubtree
         : widget.onRemovePart;
-    return (widget.rowTrailing == null ? 0 : button) +
+    final owner = showsOwnerChip(
+      item,
+      widget.ownerReferenceDiverId,
+      multipleDivers: multipleDivers,
+    );
+    return (owner ? _ownerIconSize + Spacing.s4 : 0) +
+        (widget.rowTrailing == null ? 0 : button) +
         (gaps[node.link.item.id] != null && widget.onUpdateAssembly != null
             ? button
             : 0) +
@@ -219,6 +243,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
     Map<String, AssemblyShortfall> gaps, {
     required double gutter,
     required double listWidth,
+    required bool multipleDivers,
     int depth = 0,
   }) {
     const leading = _avatarRadius * 2 + Spacing.s12;
@@ -229,13 +254,19 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
           Spacing.s12 -
           _depthIndent * depth -
           leading -
-          _controlsWidth(node, gaps, depth: depth);
+          _controlsWidth(
+            node,
+            gaps,
+            depth: depth,
+            multipleDivers: multipleDivers,
+          );
       if (room < DiveGearTreeView.minNameWidth) return false;
       if (!_namesFit(
         node.children,
         gaps,
         gutter: gutter,
         listWidth: listWidth,
+        multipleDivers: multipleDivers,
         depth: depth + 1,
       )) {
         return false;
@@ -279,6 +310,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
       typeLabel: (type) => type.localizedName(l10n),
     );
     final types = [for (final group in groups) ?group.type];
+    final multipleDivers = ref.watch(hasMultipleDiversProvider);
 
     // The equipment card never sits in an IntrinsicHeight pair
     // (kDiveDetailSectionPairs), so it may measure its own width here.
@@ -298,6 +330,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
                       shortfalls,
                       gutter: width,
                       listWidth: listWidth,
+                      multipleDivers: multipleDivers,
                     ))
             ? width
             : null;
@@ -310,6 +343,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
           shortfalls: shortfalls,
           labels: labels,
           gutter: gutter,
+          multipleDivers: multipleDivers,
         );
       },
     );
@@ -324,6 +358,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
     required Map<String, AssemblyShortfall> shortfalls,
     required Map<String, EquipmentRowLabel> labels,
     required double? gutter,
+    required bool multipleDivers,
   }) {
     final l10n = context.l10n;
     return Column(
@@ -353,6 +388,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
               showType: group.type == null,
               shortfalls: shortfalls,
               labels: labels,
+              multipleDivers: multipleDivers,
               // A flat list has no type column; a grouped one names the
               // type beside the group's first row only.
               gutter: group.type == null || gutter == null
@@ -376,6 +412,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
     required bool showType,
     required Map<String, AssemblyShortfall> shortfalls,
     required Map<String, EquipmentRowLabel> labels,
+    required bool multipleDivers,
     ({double width, Widget? label})? gutter,
   }) {
     final l10n = context.l10n;
@@ -445,10 +482,12 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
             if (showsOwnerChip(
               item,
               widget.ownerReferenceDiverId,
-              multipleDivers: ref.watch(hasMultipleDiversProvider),
+              multipleDivers: multipleDivers,
             )) ...[
-              EquipmentOwnerChip(ownerId: item.diverId),
-              const SizedBox(width: 4),
+              // The dense row's form, named in its tooltip (issue #5542);
+              // _controlsWidth counts its width.
+              EquipmentOwnerIcon(ownerId: item.diverId, size: _ownerIconSize),
+              const SizedBox(width: Spacing.s4),
             ],
             ServiceStatusIndicatorFor(
               equipmentId: item.id,
@@ -510,6 +549,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
             showType: false,
             shortfalls: shortfalls,
             labels: labels,
+            multipleDivers: multipleDivers,
             // Parts keep the column, empty, so they indent under their
             // assembly's row rather than under its type.
             gutter: gutter == null ? null : (width: gutter.width, label: null),
