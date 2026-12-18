@@ -27811,6 +27811,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Species suggestion clock';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Suggestion level carried over';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

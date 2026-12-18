@@ -105,7 +105,10 @@ void main() {
       expect(levelGroup.clockColumn, 'marine_life_naming_level_hlc');
       expect(levelGroup.columns, {
         'marineLifeNamingLevel': 'marine_life_naming_level',
+        'marineLifeNamingLevelAdopted': 'marine_life_naming_level_adopted',
       });
+      expect(levelGroup.adoptedKey, 'marineLifeNamingLevelAdopted');
+      expect(levelGroup.valueKeys, ['marineLifeNamingLevel']);
       expect(levelGroup.nullClockIsUnset, isTrue);
       expect(levelGroup.rowClockFallback, isFalse);
       expect(levelGroup.nullValueIsUnset, isTrue);
@@ -473,4 +476,167 @@ void main() {
       expect(row.levelClock, isNull);
     });
   });
+
+  // Review on #5846: the value and its clock land together.
+  test('a level whose clock cannot be stamped is not saved', () async {
+    final failing = DiverSettingsRepository(
+      syncRepository: _FailingStampSyncRepository(),
+    );
+    final current = (await failing.getSettingsForDiver('d1'))!;
+
+    await expectLater(
+      failing.updateSettingsForDiver(
+        'd1',
+        current.copyWith(marineLifeNamingLevel: 'surer'),
+        previous: current,
+      ),
+      throwsStateError,
+    );
+
+    expect((await read()).level, isNull);
+  });
+
+  // Review on #5846: a level the diver chose outranks one carried over from
+  // a device's old preference, whatever the clocks say.
+  group('a chosen level outranks a carried-over one', () {
+    Future<bool?> adopted() async =>
+        (await db
+                .customSelect(
+                  'SELECT marine_life_naming_level_adopted AS a FROM diver_settings '
+                  'WHERE id = ?',
+                  variables: [Variable.withString(rowId)],
+                )
+                .getSingle())
+            .read<bool?>('a');
+
+    test('a choice is marked chosen, an adoption carried over', () async {
+      await repository.adoptDeviceLocalValues(
+        'd1',
+        marineLifeNamingLevel: 'surer',
+      );
+      expect(await adopted(), isTrue);
+
+      await save((s) => s.copyWith(marineLifeNamingLevel: 'balanced'));
+      expect(await adopted(), isFalse);
+    });
+
+    test('a newer carried-over level never replaces a choice here', () async {
+      await save((s) => s.copyWith(marineLifeNamingLevel: 'balanced'));
+      final peer = await local();
+
+      await apply({
+        ...peer,
+        'marineLifeNamingLevel': 'surer',
+        'marineLifeNamingLevelAdopted': true,
+        'marineLifeNamingLevelHlc': await laterClock(),
+      });
+
+      expect((await read()).level, 'balanced');
+    });
+
+    test('an older choice replaces a carried-over level here', () async {
+      final choiceClock = await laterClock();
+      await repository.adoptDeviceLocalValues(
+        'd1',
+        marineLifeNamingLevel: 'surer',
+      );
+      final peer = await local();
+
+      await apply({
+        ...peer,
+        'marineLifeNamingLevel': 'balanced',
+        'marineLifeNamingLevelAdopted': false,
+        'marineLifeNamingLevelHlc': choiceClock,
+      });
+
+      final row = await read();
+      expect(row.level, 'balanced');
+      expect(await adopted(), isFalse);
+    });
+
+    test('adopting the library keeps a choice over a later carried-over '
+        'copy', () async {
+      final diver = (await SyncDataSerializer().fetchRecord('divers', 'd1'))!;
+      final row = await local();
+      final chosen = {
+        ...row,
+        'marineLifeNamingLevel': 'balanced',
+        'marineLifeNamingLevelAdopted': false,
+        'marineLifeNamingLevelHlc': await laterClock(),
+      };
+      final carried = {
+        ...row,
+        'marineLifeNamingLevel': 'surer',
+        'marineLifeNamingLevelAdopted': true,
+        'marineLifeNamingLevelHlc': await laterClock(),
+        'hlc': await laterClock(),
+      };
+      SyncPayload at(int t, Map<String, dynamic> r) => SyncPayload(
+        version: 1,
+        exportedAt: t,
+        deviceId: 'peer',
+        checksum: '',
+        data: SyncData(divers: [diver], diverSettings: [r]),
+        deletions: const {},
+      );
+
+      await SyncService(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+      ).debugAdoptInMemory([at(1, chosen), at(2, carried)]);
+
+      expect((await read()).level, 'balanced');
+    });
+  });
+
+  // Review on #5846: two offline devices can each create a settings row for
+  // the diver; cleaning up the twin must not drop the only level.
+  test(
+    'dropping a twin settings row carries its level to the row kept',
+    () async {
+      final twinClock = await laterClock();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await db
+          .into(db.diverSettings)
+          .insert(
+            DiverSettingsCompanion.insert(
+              id: 'twin',
+              diverId: 'd1',
+              createdAt: now,
+              updatedAt: 0,
+              hlc: const Value('000000000000001:000000:twin'),
+              marineLifeNamingLevel: const Value('surer'),
+              marineLifeNamingLevelAdopted: const Value(false),
+              marineLifeNamingLevelHlc: Value(twinClock),
+            ),
+          );
+      final watermark = await laterClock();
+
+      // Any write for the diver collapses the twins first.
+      await save((s) => s.copyWith(depthUnit: DepthUnit.feet));
+
+      final rows = await db.select(db.diverSettings).get();
+      expect(rows.map((r) => r.id), [rowId]);
+      expect(rows.single.marineLifeNamingLevel, 'surer');
+      // Stamped anew, so the carried level reaches peers that drop the twin.
+      final payload = await SyncDataSerializer().exportChangeset(
+        deviceId: 'me',
+        hlcWatermark: watermark,
+        deletions: const [],
+      );
+      final exported = payload.data.diverSettings.single;
+      expect(exported['marineLifeNamingLevel'], 'surer');
+    },
+  );
+}
+
+/// A sync repository whose fact clock stamp fails, as a full disk would.
+class _FailingStampSyncRepository extends SyncRepository {
+  @override
+  Future<void> markFactsPending({
+    required String entityType,
+    required String recordId,
+    required int localUpdatedAt,
+    required SyncFactGroup group,
+  }) async => throw StateError('stamp failed');
 }

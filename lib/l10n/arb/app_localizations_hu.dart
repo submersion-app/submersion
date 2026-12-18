@@ -28115,6 +28115,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Fajjavaslatok órája';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Javaslati szint korábbi beállításból átvéve';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

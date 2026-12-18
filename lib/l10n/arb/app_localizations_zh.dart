@@ -26702,6 +26702,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_marineLifeNamingLevelHlc => '物种建议时钟';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      '沿用旧设置的建议级别';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field，$direction';
   }

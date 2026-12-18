@@ -38,6 +38,15 @@ void main() {
           .read<String?>('marine_life_naming_level');
 
   // The clock the level syncs under (SyncFactGroups.diverSettingsNamingLevel).
+  // Whether the level was carried over from an old preference.
+  Future<bool?> levelAdopted(AppDatabase db) async =>
+      (await db
+              .customSelect(
+                'SELECT marine_life_naming_level_adopted FROM diver_settings',
+              )
+              .getSingle())
+          .read<bool?>('marine_life_naming_level_adopted');
+
   Future<String?> levelClock(AppDatabase db) async =>
       (await db
               .customSelect(
@@ -64,6 +73,7 @@ void main() {
     addTearDown(db.close);
     expect(await level(db), isNull);
     expect(await levelClock(db), isNull);
+    expect(await levelAdopted(db), isNull);
   });
 
   test('beforeOpen heals a database already at v454 that lacks them', () async {
@@ -71,6 +81,7 @@ void main() {
     addTearDown(db.close);
     expect(await level(db), isNull);
     expect(await levelClock(db), isNull);
+    expect(await levelAdopted(db), isNull);
   });
 
   for (final version in [453, 454]) {

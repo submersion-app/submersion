@@ -7921,6 +7921,7 @@
   "settings_conflict_field_recentEquipmentColors": "Couleurs d'équipement récentes",
   "settings_conflict_field_listArrangementHlc": "Journal de l'organisation des listes",
   "settings_conflict_field_marineLifeNamingLevelHlc": "Horloge des suggestions d'espèces",
+  "settings_conflict_field_marineLifeNamingLevelAdopted": "Niveau de suggestion repris d'un ancien réglage",
   "settings_conflict_sortValue": "{field}, {direction}",
   "settings_conflict_field_avgSpeed": "Vitesse moyenne",
   "settings_conflict_field_batteryReserveFraction": "Réserve de batterie",

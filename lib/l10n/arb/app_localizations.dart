@@ -44010,6 +44010,12 @@ abstract class AppLocalizations {
   /// **'Species suggestion clock'**
   String get settings_conflict_field_marineLifeNamingLevelHlc;
 
+  /// Label, in a sync conflict, for the mark that the marine life naming level was carried over from a device's earlier setting rather than chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion level carried over'**
+  String get settings_conflict_field_marineLifeNamingLevelAdopted;
+
   /// A saved list sort in a sync conflict: the sort field, then its direction
   ///
   /// In en, this message translates to:

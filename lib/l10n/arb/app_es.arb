@@ -8203,6 +8203,7 @@
   "settings_conflict_field_recentEquipmentColors": "Colores de equipo recientes",
   "settings_conflict_field_listArrangementHlc": "Registro de organización de listas",
   "settings_conflict_field_marineLifeNamingLevelHlc": "Reloj de las sugerencias de especies",
+  "settings_conflict_field_marineLifeNamingLevelAdopted": "Nivel de sugerencia heredado de un ajuste anterior",
   "settings_conflict_sortValue": "{field}, {direction}",
   "settings_conflict_field_avgSpeed": "Velocidad media",
   "settings_conflict_field_batteryReserveFraction": "Reserva de batería",

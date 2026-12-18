@@ -473,6 +473,13 @@ class DiverSettings extends Table {
   /// a device whose row is newer for another setting still takes a level
   /// chosen elsewhere. Null while the level has never been chosen.
   TextColumn get marineLifeNamingLevelHlc => text().nullable()();
+
+  /// v454 (issue #5844): true when [marineLifeNamingLevel] was carried over
+  /// from this device's old preference rather than chosen. A chosen level
+  /// outranks a carried-over one whatever the clocks say, so a device that
+  /// upgrades late never lets its old preference beat a level picked on
+  /// another device. Syncs with the level, under its clock.
+  BoolColumn get marineLifeNamingLevelAdopted => boolean().nullable()();
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();

@@ -49,8 +49,12 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 part 'diver_settings_incidents_shown.dart';
 
 class DiverSettingsRepository {
+  /// [syncRepository] is for tests that fail a clock stamp.
+  DiverSettingsRepository({SyncRepository? syncRepository})
+    : _syncRepository = syncRepository ?? SyncRepository();
+
   AppDatabase get _db => DatabaseService.instance.database;
-  final SyncRepository _syncRepository = SyncRepository();
+  final SyncRepository _syncRepository;
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(DiverSettingsRepository);
   final _incidentsShown = DiveIncidentsShownStore();
@@ -110,7 +114,37 @@ class DiverSettingsRepository {
       final rows = await _rowsNewestFirst(diverId).get();
       if (rows.length < 2) return;
       final duplicateIds = [for (final row in rows.skip(1)) row.id];
+      // The row kept is the one with the newest row clock, but the naming
+      // level merges by its own clock (issue #5844): a twin may hold the
+      // only level, or a level that outranks the kept row's. Carried over
+      // first, and stamped anew so peers dropping the twin take it too.
+      const level = SyncFactGroups.diverSettingsNamingLevel;
+      final best = winningFactCopy([
+        for (final row in rows) row.toJson(),
+      ], level);
+      final kept = rows.first;
+      final carry = best != null && best['id'] != kept.id ? best : null;
       await _db.transaction(() async {
+        if (carry != null) {
+          await (_db.update(
+            _db.diverSettings,
+          )..where((t) => t.id.equals(kept.id))).write(
+            DiverSettingsCompanion(
+              marineLifeNamingLevel: Value(
+                carry['marineLifeNamingLevel'] as String?,
+              ),
+              marineLifeNamingLevelAdopted: Value(
+                carry['marineLifeNamingLevelAdopted'] as bool?,
+              ),
+            ),
+          );
+          await _syncRepository.markFactsPending(
+            entityType: 'diverSettings',
+            recordId: kept.id,
+            localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+            group: level,
+          );
+        }
         await (_db.delete(
           _db.diverSettings,
         )..where((t) => t.id.isIn(duplicateIds))).go();
@@ -272,6 +306,9 @@ class DiverSettingsRepository {
                   .write(
                     DiverSettingsCompanion(
                       marineLifeNamingLevel: Value(marineLifeNamingLevel),
+                      // Carried over, not chosen: any level the diver
+                      // chooses outranks it (issue #5844).
+                      marineLifeNamingLevelAdopted: const Value(true),
                       updatedAt: Value(now),
                     ),
                   );
@@ -687,35 +724,49 @@ class DiverSettingsRepository {
         return;
       }
       final now = DateTime.now().millisecondsSinceEpoch;
-
-      await (_db.update(
-        _db.diverSettings,
-      )..where((t) => t.diverId.equals(diverId))).write(
-        RawValuesInsertable<DiverSetting>({
-          ...changed,
-          ...DiverSettingsCompanion(updatedAt: Value(now)).toColumns(false),
-        }),
-      );
-      // A list arrangement change stamps only its own clock (issue #3748):
-      // stamping the row clock for a sort would republish this device's
-      // copy of every other setting over a peer's newer change. The marine
-      // life naming level does the same (issue #5844).
-      final arrangement = SyncFactGroups.diverSettingsListArrangement.columns;
-      final namingLevel = SyncFactGroups.diverSettingsNamingLevel.columns;
-      final synced = changed.keys.where(
-        (name) => !isDeviceLocalColumn('diverSettings', name),
-      );
-      await _markSettingsPending(
-        diverId,
-        now,
-        rowClock: !synced.every(
-          (name) =>
-              arrangement.containsValue(name) ||
-              namingLevel.containsValue(name),
-        ),
-        arrangementClock: synced.any(arrangement.containsValue),
-        namingLevelClock: synced.any(namingLevel.containsValue),
-      );
+      // A level saved here is the diver's choice, which outranks one
+      // carried over from an old preference (issue #5844).
+      final choseLevel = changed.containsKey('marine_life_naming_level');
+      // The value and its clocks land in one transaction (issue #5844): a
+      // sync applying a peer's value between them would take the new clock.
+      await _db.transaction(() async {
+        await (_db.update(
+          _db.diverSettings,
+        )..where((t) => t.diverId.equals(diverId))).write(
+          RawValuesInsertable<DiverSetting>({
+            ...changed,
+            ...DiverSettingsCompanion(
+              updatedAt: Value(now),
+              marineLifeNamingLevelAdopted: choseLevel
+                  ? const Value(false)
+                  : const Value.absent(),
+            ).toColumns(false),
+          }),
+        );
+        // A list arrangement change stamps only its own clock (issue #3748):
+        // stamping the row clock for a sort would republish this device's
+        // copy of every other setting over a peer's newer change. The marine
+        // life naming level does the same (issue #5844).
+        final arrangement = SyncFactGroups.diverSettingsListArrangement.columns;
+        final namingLevel = SyncFactGroups.diverSettingsNamingLevel.columns;
+        final synced = changed.keys.where(
+          (name) => !isDeviceLocalColumn('diverSettings', name),
+        );
+        await _markSettingsPending(
+          diverId,
+          now,
+          rowClock: !synced.every(
+            (name) =>
+                arrangement.containsValue(name) ||
+                namingLevel.containsValue(name),
+          ),
+          arrangementClock: synced.any(arrangement.containsValue),
+          namingLevelClock: synced.any(namingLevel.containsValue),
+          notify: false,
+        );
+      });
+      // After the commit, so a sync it starts sees the write.
+      SyncEventBus.notifyLocalChange();
       if (changed.containsKey('dive_detail_sections')) {
         await _recordIncidentsShown(diverId, settings.diveDetailSections);
       }

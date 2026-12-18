@@ -27594,6 +27594,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'שעון הצעת המינים';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'רמת ההצעה הועברה מהגדרה קודמת';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

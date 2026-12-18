@@ -415,7 +415,10 @@ clock, `marine_life_naming_level_hlc` (`SyncFactGroups.diverSettingsNamingLevel`
 not the row's: under the row clock a device whose row was newer for another
 setting refused the older row that carried the level, and the two devices
 kept different levels. A peer on an older build sends no clock and never
-takes the level. A device adopts the level it
+takes the level. A level the diver chooses outranks one carried over from
+a device's old preference (`marine_life_naming_level_adopted`) whatever the
+clocks say, and when twin settings rows collapse the winning level moves to
+the row kept. A device adopts the level it
 held as its own preference before v454 only when that level is not the
 default and the row holds none (the rule in `SettingsNotifier`'s load);
 while no diver exists that preference is the store.

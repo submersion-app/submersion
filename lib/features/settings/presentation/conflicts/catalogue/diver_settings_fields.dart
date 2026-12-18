@@ -400,6 +400,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_marineLifeNamingLevelHlc,
     FieldKind.opaque,
   ),
+  'marineLifeNamingLevelAdopted': ConflictField(
+    (l) => l.settings_conflict_field_marineLifeNamingLevelAdopted,
+    FieldKind.boolean,
+  ),
   'suggestRegulatorFromLastDive': ConflictField(
     (l) => l.settings_conflict_field_suggestRegulatorFromLastDive,
     FieldKind.boolean,

@@ -8238,6 +8238,7 @@
   "settings_conflict_field_recentEquipmentColors": "最近使った器材の色",
   "settings_conflict_field_listArrangementHlc": "一覧の配置の記録",
   "settings_conflict_field_marineLifeNamingLevelHlc": "種の提案のクロック",
+  "settings_conflict_field_marineLifeNamingLevelAdopted": "以前の設定から引き継いだ提案レベル",
   "settings_conflict_sortValue": "{field}、{direction}",
   "settings_conflict_field_avgSpeed": "平均速度",
   "settings_conflict_field_batteryReserveFraction": "バッテリー残量の予備",

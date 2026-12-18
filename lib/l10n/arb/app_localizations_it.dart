@@ -28230,6 +28230,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Orologio dei suggerimenti di specie';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Livello di suggerimento ripreso da un\'impostazione precedente';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

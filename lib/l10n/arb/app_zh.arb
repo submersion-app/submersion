@@ -8355,6 +8355,7 @@
   "settings_conflict_field_recentEquipmentColors": "最近使用的装备颜色",
   "settings_conflict_field_listArrangementHlc": "列表排列记录",
   "settings_conflict_field_marineLifeNamingLevelHlc": "物种建议时钟",
+  "settings_conflict_field_marineLifeNamingLevelAdopted": "沿用旧设置的建议级别",
   "settings_conflict_sortValue": "{field}，{direction}",
   "settings_conflict_field_avgSpeed": "平均速度",
   "settings_conflict_field_batteryReserveFraction": "电池余量",

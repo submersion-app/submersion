@@ -28710,6 +28710,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'ساعة اقتراح الأنواع';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'مستوى الاقتراح منقول من إعداد سابق';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field، $direction';
   }
