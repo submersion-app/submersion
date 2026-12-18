@@ -2,9 +2,9 @@ import 'package:collection/collection.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
-import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The cylinders, switches and pressure series a gas consumption breakdown
@@ -47,13 +47,16 @@ Set<String> cylindersOnlyOthersLogged(
 ///   out rather than counted twice, and a switch onto it lands on the
 ///   cylinder it copies.
 ///
-/// [gasSwitches] are every computer's switches on the dive.
+/// [gasSwitches] are every computer's switches on the dive. [sourceProfiles]
+/// identify when each computer began recording, so a starting-gas declaration
+/// for the other side of a matched pair does not split its breathing window.
 ComputerConsumptionInputs computerConsumptionInputs({
   required List<DiveTank> tanks,
   required String computerId,
   required List<GasSwitchWithTank> gasSwitches,
   required Map<String, List<TankPressurePoint>> ownPressures,
   required Map<String, List<TankPressurePoint>> divePressures,
+  Iterable<SourceProfile> sourceProfiles = const [],
 }) {
   final notSeen = cylindersOnlyOthersLogged(tanks, computerId);
   // A copy's twin: a cylinder in view, else an earlier row only others
@@ -109,15 +112,18 @@ ComputerConsumptionInputs computerConsumptionInputs({
     for (final t in tanks)
       if (othersOnly.contains(twinOf[t.id] ?? t.id)) ..._recordersOf(t),
   };
-  // A computer names its starting gas with a switch at its first sample. On
-  // a pair breathed in turns (a sidemount pair, independent doubles) each
-  // computer names its own side, and the second naming read as a switch
-  // would end the first side's breathing seconds into the dive: it is no
-  // switch, and the pair keeps sharing one window.
-  final diveStart = gasSwitches.map((sw) => sw.gasSwitch.timestamp).minOrNull;
-  bool namesSideOfPair(GasSwitchWithTank sw) {
-    if (diveStart == null ||
-        sw.gasSwitch.timestamp > diveStart + startingSwitchGraceSeconds) {
+  final firstSamples = <String, int>{};
+  for (final source in sourceProfiles) {
+    final recorder = source.computerId;
+    if (recorder == null || !otherRecorders.contains(recorder)) continue;
+    final first = source.points.map((p) => p.timestamp).minOrNull;
+    if (first == null) continue;
+    final previous = firstSamples[recorder];
+    if (previous == null || first < previous) firstSamples[recorder] = first;
+  }
+
+  bool namesSideOfPair(GasSwitchWithTank sw, int? firstSample) {
+    if (firstSample == null || sw.gasSwitch.timestamp > firstSample) {
       return false;
     }
     final tank = keptById[landing(sw)];
@@ -132,10 +138,12 @@ ComputerConsumptionInputs computerConsumptionInputs({
         if (sw.gasSwitch.computerId == recorder) sw,
     ]..sort((x, y) => x.gasSwitch.timestamp.compareTo(y.gasSwitch.timestamp));
     var onOthersOnly = false;
-    for (final (i, sw) in own.indexed) {
-      if (i == 0 && namesSideOfPair(sw)) continue;
+    for (final sw in own) {
       final onto = othersOnly.contains(landing(sw));
-      if (onto || onOthersOnly) stints.add(sw);
+      if ((onto || onOthersOnly) &&
+          !namesSideOfPair(sw, firstSamples[recorder])) {
+        stints.add(sw);
+      }
       onOthersOnly = onto;
     }
   }

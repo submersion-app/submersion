@@ -38,15 +38,20 @@ typedef _SegmentInputs = ({
 /// The source whose samples [key] names, or null when the dive has no
 /// per-source series. Resolved as [sourceProfileAnalysisProvider] does, so a
 /// breakdown never covers a different series from the time chart beside it.
-Future<SourceProfile?> _viewedSource(Ref ref, DiveSourceKey key) async {
+Future<({SourceProfile? viewed, Iterable<SourceProfile> profiles})>
+_viewedSource(Ref ref, DiveSourceKey key) async {
   final sources = await ref.watch(diveDataSourcesProvider(key.diveId).future);
-  if (sources.length < 2) return null;
+  if (sources.length < 2) {
+    return (viewed: null, profiles: const <SourceProfile>[]);
+  }
   final profiles = await ref.watch(sourceProfilesProvider(key.diveId).future);
-  if (!usesPerSourceRendering(sources, profiles.values)) return null;
+  if (!usesPerSourceRendering(sources, profiles.values)) {
+    return (viewed: null, profiles: const <SourceProfile>[]);
+  }
   final source =
       sources.where((s) => s.id == key.sourceId).firstOrNull ??
       primaryDataSource(sources);
-  return profiles[source.id];
+  return (viewed: profiles[source.id], profiles: profiles.values);
 }
 
 /// Scopes a breakdown to the source in view, by the rule
@@ -65,7 +70,7 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
   final tankPressures = await ref.watch(
     tankPressuresProvider(key.diveId).future,
   );
-  final source = await _viewedSource(ref, key);
+  final (viewed: source, :profiles) = await _viewedSource(ref, key);
   final computerId = source?.computerId;
   if (computerId == null) {
     return (
@@ -96,6 +101,7 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
     gasSwitches: gasSwitches,
     ownPressures: ownPressures,
     divePressures: tankPressures,
+    sourceProfiles: profiles,
   );
   return (
     runtimeSeconds: null,

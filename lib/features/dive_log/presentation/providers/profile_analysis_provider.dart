@@ -1621,6 +1621,9 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
             computerId: computerId,
             gasSwitches: await repository.getGasSwitchesForDive(diveId),
             ownPressures: scopedTankPressures ?? const {},
+            sourceProfiles: (await ref.watch(
+              sourceProfilesProvider(diveId).future,
+            )).values,
             divePressures:
                 cylindersOnlyOthersLogged(dive.tanks, computerId).isEmpty
                 ? const {}

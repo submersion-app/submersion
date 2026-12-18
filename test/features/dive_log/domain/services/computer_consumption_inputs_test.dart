@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_consumption_inputs.dart';
 
 void main() {
@@ -364,6 +365,13 @@ void main() {
       expect(inputs.tanks.map((t) => t.id), ['other', 'mine']);
     });
 
+    const offsetProfile = SourceProfile(
+      sourceId: 'source-b',
+      computerId: 'b',
+      isEdited: false,
+      points: [DiveProfilePoint(timestamp: 5, depth: 0)],
+    );
+
     test('another computer naming its side of a pair at the start is no '
         'switch', () {
       final right = tank(
@@ -379,6 +387,7 @@ void main() {
         gasSwitches: [switchTo('right', 0, 'a'), switchTo('left', 5, 'b')],
         ownPressures: const {},
         divePressures: const {},
+        sourceProfiles: const [offsetProfile],
       );
 
       expect(inputs.gasSwitches.map((s) => s.gasSwitch.id), ['right-0-a']);
@@ -402,6 +411,7 @@ void main() {
         ],
         ownPressures: const {},
         divePressures: const {},
+        sourceProfiles: const [offsetProfile],
       );
 
       expect(inputs.gasSwitches.map((s) => s.gasSwitch.id), [
