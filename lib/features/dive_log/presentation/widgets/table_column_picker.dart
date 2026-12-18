@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/constants/entity_field.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Shows the [TableColumnPicker] as a modal bottom sheet.
 void showTableColumnPicker(BuildContext context) {
@@ -93,6 +94,9 @@ class TableColumnPicker extends ConsumerWidget {
                     ),
                   ),
                   ReorderableListView.builder(
+                    onReorderStart: AppHaptics.of(context).reorderLifted,
+                    onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     buildDefaultDragHandles: false,

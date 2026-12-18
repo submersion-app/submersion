@@ -8,6 +8,7 @@ import 'package:submersion/core/services/export/csv/codec/csv_unit.dart';
 import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart';
 import 'package:submersion/core/services/export/csv/dive_csv_columns.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
@@ -201,6 +202,9 @@ class SubmersionDivesCsvParser implements ImportParser {
         'boatName': table.text(row, 'Boat Name'),
         'boatCaptain': table.text(row, 'Boat Captain'),
         'surfaceConditions': table.text(row, 'Surface Conditions'),
+        'weatherConditions': parseWeatherConditionDisplayNames(
+          table.text(row, DiveCsvColumns.weatherConditions),
+        ),
       }..removeWhere((_, value) => value == null);
 
       final typeIds = _diveTypes(table, row, diveTypesBySlug);

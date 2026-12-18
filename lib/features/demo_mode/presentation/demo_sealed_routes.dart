@@ -30,6 +30,7 @@ const demoSealedRoutePrefixes = <String, DemoSealedFeature>{
   '/settings/photos-media': DemoSealedFeature.mediaImport,
   '/settings/media-storage': DemoSealedFeature.mediaImport,
   '/settings/lightroom': DemoSealedFeature.mediaImport,
+  '/settings/immich': DemoSealedFeature.mediaImport,
 };
 
 /// The feature [location] belongs to when it is sealed in demo mode, or null.

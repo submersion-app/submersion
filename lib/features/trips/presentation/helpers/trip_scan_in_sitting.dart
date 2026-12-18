@@ -6,6 +6,7 @@ import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/lightroom_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
@@ -30,12 +31,16 @@ Future<void> scanForTripDivesInSitting(
 ) async {
   final trips = ref.read(tripRepositoryProvider);
   final trip = session.working;
+  // Dives are found in the trip's dates; one with none has no dives to
+  // find (issue #5287).
+  final startDate = trip.startDate, endDate = trip.endDate;
+  if (startDate == null || endDate == null) return;
   final chosen = await chooseTripDives(
     context,
     ref,
     tripId: trip.id,
-    startDate: trip.startDate,
-    endDate: trip.endDate,
+    startDate: startDate,
+    endDate: endDate,
     exclude: {for (final d in scannedDivesOf(session).dives) d.id},
   );
   if (chosen == null || session.isDisposed) return;
@@ -63,6 +68,8 @@ Future<void> scanTripPhotosInSitting(
   EditSession<Trip> session,
 ) async {
   if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) return;
+  // Photos are found by the trip's dates (issue #5287).
+  if (!session.working.hasDates) return;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final importService = ref.read(mediaImportServiceProvider);
@@ -131,4 +138,24 @@ Future<void> scanLightroomForTripInSitting(
     return;
   }
   await runLightroomScanForDivesInSitting(context, ref, session, dives);
+}
+
+/// The Photos card's Immich scan: as [scanLightroomForTripInSitting], over
+/// every signed-in Immich account.
+Future<void> scanImmichForTripInSitting(
+  BuildContext context,
+  WidgetRef ref,
+  EditSession<Trip> session,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final dives = await _sittingDives(ref, session);
+  if (!context.mounted) return;
+  if (dives.isEmpty) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.trips_detail_scan_addDivesFirst)),
+    );
+    return;
+  }
+  await runImmichScanForDivesInSitting(context, ref, session, dives);
 }

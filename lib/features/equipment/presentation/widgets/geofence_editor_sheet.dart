@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/location_pic
 import 'package:submersion/features/equipment/domain/services/geofence_radius_scale.dart';
 import 'package:submersion/features/equipment/presentation/widgets/geofence_edit_map.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Result of the geofence editor: a center + radius (+ optional label).
 class GeofenceDraft {
@@ -207,8 +208,10 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
           // use spread over most of the track (issue #5380).
           Slider(
             value: GeofenceRadiusScale.toPosition(_radiusMeters),
-            onChanged: (v) => setState(
-              () => _radiusMeters = GeofenceRadiusScale.fromPosition(v),
+            onChanged: AppHaptics.of(context).slider(
+              (v) => setState(
+                () => _radiusMeters = GeofenceRadiusScale.fromPosition(v),
+              ),
             ),
             onChangeEnd: (_) => setState(() => _fitGeneration++),
           ),

@@ -72,6 +72,7 @@ final backupServiceProvider = Provider<BackupService>((ref) {
     cloudProvider: ref.watch(backupCopyProviderProvider),
     copyAccountId: ref.watch(pinnedCopyAccountIdProvider),
     extraCopies: ref.watch(extraCopyDestinationsProvider),
+    copyAccountResolver: ref.watch(copyAccountResolverProvider),
     syncRepository: ref.watch(syncRepositoryProvider),
     epochStore: LibraryEpochStore(ref.watch(sharedPreferencesProvider)),
     postRestoreSyncStore: PostRestoreSyncStore(

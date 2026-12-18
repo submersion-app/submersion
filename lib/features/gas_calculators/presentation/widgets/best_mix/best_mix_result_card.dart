@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/deco/gas_density.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -28,7 +29,7 @@ class BestMixResultCard extends ConsumerWidget {
 
     return Semantics(
       label: l10n.gasCalculators_bestMix_semanticsLabel(
-        recommended.mix.name,
+        recommended.mix.localizedName(l10n),
         units.formatDepthFloor(recommended.modMeters, decimals: 0),
       ),
       child: Card(
@@ -45,7 +46,7 @@ class BestMixResultCard extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                recommended.mix.name,
+                recommended.mix.localizedName(l10n),
                 style: textTheme.displaySmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onPrimaryContainer,

@@ -446,7 +446,8 @@ class MediaSpeciesRepository {
     for (var i = 0; i < diveIds.length; i += _chunkSize) {
       final chunk = diveIds.sublist(i, min(i + _chunkSize, diveIds.length));
       // Through the owner links: a photo on two of the dives is a
-      // candidate under each, with that dive's enrichment (issue #5272).
+      // candidate under each, with that dive's enrichment (issue #5272),
+      // the newest row when sync left two for one dive (issue #5787).
       final l = _db.mediaOwnerLinks;
       final e = _db.mediaEnrichment;
       final mediaQuery =
@@ -454,7 +455,9 @@ class MediaSpeciesRepository {
               innerJoin(l, l.mediaId.equalsExp(m.id)),
               leftOuterJoin(
                 e,
-                e.mediaId.equalsExp(m.id) & e.diveId.equalsExp(l.diveId),
+                e.mediaId.equalsExp(m.id) &
+                    e.diveId.equalsExp(l.diveId) &
+                    enrichmentIsNewestOfItsDive(),
               ),
             ])
             ..where(l.diveId.isIn(chunk) & m.id.isNotInQuery(taggedIds))

@@ -10,6 +10,8 @@ import 'package:submersion/features/gps_log/presentation/providers/gps_track_map
 import 'package:submersion/features/gps_log/presentation/widgets/track_camera.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/track_shape_painter.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 
 const double kTrackThumbnailWidth = 88;
 const double kTrackThumbnailHeight = 64;
@@ -52,6 +54,7 @@ class GpsTrackThumbnail extends ConsumerWidget {
       );
     }
 
+    final latLngs = [for (final p in points) LatLng(p.latitude, p.longitude)];
     return RepaintBoundary(
       child: SizedBox(
         width: kTrackThumbnailWidth,
@@ -59,35 +62,34 @@ class GpsTrackThumbnail extends ConsumerWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LockedMapScrollPassthrough(
-            child: FlutterMap(
-              options: MapOptions(
-                // Never interactive: a live map here would fight the parent
-                // ListView for the gesture arena on every drag.
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.none,
+            child: LockedMapInteraction(
+              builder: (locked) => FlutterMap(
+                options: MapOptions(
+                  // Never interactive: a live map here would fight the parent
+                  // ListView for the gesture arena on every drag.
+                  interactionOptions: locked,
+                  initialCameraFit: camera.fit,
+                  initialCenter: camera.center ?? const LatLng(0, 0),
+                  initialZoom: camera.zoom ?? _kThumbMaxZoom,
                 ),
-                initialCameraFit: camera.fit,
-                initialCenter: camera.center ?? const LatLng(0, 0),
-                initialZoom: camera.zoom ?? _kThumbMaxZoom,
+                children: [
+                  const SubmersionMapLayers(
+                    overlays: MapOverlayScope.none,
+                    maxZoomOverride: _kThumbMaxZoom,
+                  ),
+                  PolylineLayer(
+                    key: MapTrackStyle.underlayKey,
+                    polylines: MapTrackStyle.underlay([
+                      latLngs,
+                    ], strokeWidth: 2.5),
+                  ),
+                  PolylineLayer(
+                    polylines: [
+                      MapTrackStyle.line(points: latLngs, strokeWidth: 2.5),
+                    ],
+                  ),
+                ],
               ),
-              children: [
-                const SubmersionMapLayers(
-                  overlays: MapOverlayScope.none,
-                  maxZoomOverride: _kThumbMaxZoom,
-                ),
-                PolylineLayer(
-                  polylines: [
-                    Polyline(
-                      points: [
-                        for (final p in points) LatLng(p.latitude, p.longitude),
-                      ],
-                      color: Theme.of(context).colorScheme.primary,
-                      strokeWidth: 2.5,
-                      strokeCap: StrokeCap.round,
-                    ),
-                  ],
-                ),
-              ],
             ),
           ),
         ),

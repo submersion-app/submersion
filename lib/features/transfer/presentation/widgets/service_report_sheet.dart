@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/trips/domain/services/trip_order.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -71,9 +72,13 @@ class _ServiceReportSheetState extends ConsumerState<ServiceReportSheet> {
       };
 
   /// Newest first: the trip being packed for is usually the latest one.
-  List<Trip> _trips() =>
-      [...?ref.watch(allTripsProvider).value]
-        ..sort((a, b) => b.startDate.compareTo(a.startDate));
+  List<Trip> _trips() => [...?ref.watch(allTripsProvider).value]
+    // A trip with no dates (issue #5287) after the dated ones.
+    ..sort((a, b) {
+      final aStart = a.startDate, bStart = b.startDate;
+      if (aStart != null && bStart != null) return bStart.compareTo(aStart);
+      return compareTripStarts(a, b);
+    });
 
   /// Everything but wishlist gear: selling a retired regulator is a main
   /// reason to print its history.

@@ -31,11 +31,11 @@ class TripItineraryGenerateButton extends StatelessWidget {
   /// Whether any trip date has no row: answered from the dates, so a
   /// rebuild does not build the rows themselves.
   bool _anyMissing() {
+    // A trip with no dates has no days to generate (issue #5287).
+    final startDate = trip.startDate, endDate = trip.endDate;
+    if (startDate == null || endDate == null) return false;
     final covered = _covered();
-    return tripDaysBetween(
-      trip.startDate,
-      trip.endDate,
-    ).any((d) => !covered.contains(d));
+    return tripDaysBetween(startDate, endDate).any((d) => !covered.contains(d));
   }
 
   List<ItineraryDay> _missing() => missingItineraryDays(days, trip);

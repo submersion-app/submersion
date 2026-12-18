@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/screen_awake.dart';
 
+import 'package:submersion/features/dive_computer/data/services/reparse_owner_settings.dart';
 import 'package:submersion/features/dive_computer/domain/services/reported_model_relabel.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
@@ -31,6 +32,8 @@ import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_recorder_provider.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
+
+part 'download_reparse_owner_settings.dart';
 
 /// Provider for the dive computer repository.
 final diveComputerRepositoryProvider = Provider<DiveComputerRepository>((ref) {
@@ -416,17 +419,19 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
 
       // Determine fingerprint for incremental download. A stored fingerprint
       // (from a completed prior download) always wins. With none stored, a
-      // first-sync cutoff is synthesized into a timestamp-floor fingerprint
-      // for Shearwater petrel-family devices (the fork treats an unmatched
-      // fingerprint as a timestamp floor; other backends never receive a
-      // synthesized value).
+      // first-sync cutoff goes to the native download, which ends a
+      // newest-first transfer once its dives reach the cutoff (issue
+      // #5820). Shearwater petrel-family devices deliver oldest-first, so for
+      // them the cutoff is also synthesized into a timestamp-floor
+      // fingerprint (the fork treats an unmatched fingerprint as a timestamp
+      // floor; other backends never receive a synthesized value).
       String? fingerprint;
+      DateTime? cutoff;
       if (state.newDivesOnly) {
         fingerprint = _computer?.lastDiveFingerprint;
-        final cutoff = state.sinceCutoff;
+        if (fingerprint == null) cutoff = state.sinceCutoff;
         final model = device.recognizedModel;
-        if (fingerprint == null &&
-            cutoff != null &&
+        if (cutoff != null &&
             supportsTimestampFingerprintFloor(
               vendor: model?.manufacturer,
               product: model?.model,
@@ -440,6 +445,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
         device.toPigeon(),
         fingerprint: fingerprint,
         syncClock: syncClock,
+        cutoff: cutoff,
       );
     } catch (e, stackTrace) {
       _log.error(

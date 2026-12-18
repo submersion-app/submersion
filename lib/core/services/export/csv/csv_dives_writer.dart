@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_custom_field.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/core/constants/enums.dart';
 
 /// Writes the dives CSV. Every unit-bearing cell and every date and time
 /// goes through [units], so Metric mode reproduces the historical file and
@@ -100,6 +101,8 @@ class CsvDivesWriter {
       units.header(CsvColumns.swellHeight),
       units.header(CsvColumns.swellMin),
       units.header(CsvColumns.swellMax),
+      // Weather conditions (issue #5578), appended for the same reason.
+      DiveCsvColumns.weatherConditions,
       ...sortedCustomKeys.map(
         (key) => sanitizeCsvField('${DiveCsvColumns.customFieldPrefix}$key'),
       ),
@@ -184,6 +187,10 @@ class CsvDivesWriter {
           CsvColumns.swellMax,
           dive.swellHeight == null ? dive.swellMaxMeters : null,
         ),
+        [
+          for (final c in WeatherCondition.values)
+            if (dive.weatherConditions.contains(c)) c.displayName,
+        ].join(DiveCsvColumns.weatherConditionsSeparator),
         ...sortedCustomKeys.map((key) {
           final field = dive.customFields
               .where((f) => f.key == key)

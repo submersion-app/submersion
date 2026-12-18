@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/buddies/presentation/buddy_field_adapter_l10n.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -464,9 +466,8 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
       Uint8List? photo;
       if (rawPhoto != null) {
         // No declaredName: the address book gives no filename and a contact
-        // photo is not guaranteed to be JPEG. decodeNamedImage picks the
-        // decoder purely by extension with no fallback, so claiming '.jpg'
-        // over PNG bytes would report a valid photo as undecodable.
+        // photo is not guaranteed to be JPEG. Null makes the codec probe the
+        // actual bytes rather than try a made-up extension first.
         final encoded = await encodeStoredImage(
           ImageEncodeRequest.fromBytes(
             bytes: rawPhoto,
@@ -745,7 +746,10 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         return EntityTableView<BuddyWithCount, BuddyField>(
           entities: buddies,
           idExtractor: (b) => b.buddy.id,
-          adapter: BuddyFieldAdapter.withCatalog(context.certificationCatalog),
+          adapter: localizedBuddyFieldAdapter(
+            context.certificationCatalog,
+            context.l10n,
+          ),
           config: config,
           units: units,
           // A photo is not a sortable text value, so it rides in the row's
@@ -956,9 +960,9 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     List<BuddyWithDiveCount> buddies,
   ) {
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.invalidate(allBuddiesWithDiveCountProvider);
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final b in buddies) b.buddy.id],
         currentKey: widget.selectedId ?? ref.watch(highlightedBuddyIdProvider),

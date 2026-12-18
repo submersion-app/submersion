@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_registry.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/features/dive_log/query/dive_column_filters.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
@@ -73,11 +75,13 @@ List<CellFilterOption> diveCellFilterOptions({
     return const [];
   }
   // `computer` joins dive_computers, so a link whose row is missing (or not
-  // loaded yet) would drop the dive the cell shows a stored model for.
+  // loaded yet) would drop the dive the cell shows a stored model for. With
+  // no link at all the dive may still have a computer the cell cannot see
+  // (gear or a recording source, #5703), so "no value" is not offered.
   final computerId = dive.computerId;
   if (field == DiveField.diveComputerModel &&
-      computerId != null &&
-      !(knownComputerIds?.contains(computerId) ?? false)) {
+      (computerId == null ||
+          !(knownComputerIds?.contains(computerId) ?? false))) {
     return const [];
   }
   ConditionNode cond(QueryOp op, QueryValue? v) =>
@@ -147,18 +151,44 @@ List<CellFilterOption> diveCellFilterOptions({
       final ref = raw as RefValue;
       return onlyExclude(ref, ref.label);
     case DiveColumnFilterKind.multiRelation:
+      // A buddy reads with its name suffix (issue #5795), so same-named
+      // buddies can be told apart; the rule keeps the bare name.
+      String shown(RefValue ref) => field == DiveField.buddy
+          ? dive.nonGuideBuddies
+                    .where((b) => b.buddy.id == ref.id)
+                    .firstOrNull
+                    ?.buddy
+                    .labelWithSuffix ??
+                ref.label
+          : ref.label;
       return [
         for (final ref in raw as List<RefValue>) ...[
           CellFilterOption(
             CellFilterKind.withValue,
             cond(QueryOp.eq, ref),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
           CellFilterOption(
             CellFilterKind.withoutValue,
             NotNode(cond(QueryOp.eq, ref)),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
+        ],
+      ];
+    case DiveColumnFilterKind.enumSet:
+      return [
+        for (final value in raw as List<Enum>) ...[
+          for (final kind in [
+            CellFilterKind.withValue,
+            CellFilterKind.withoutValue,
+          ])
+            CellFilterOption(
+              kind,
+              kind == CellFilterKind.withValue
+                  ? cond(QueryOp.eq, EnumValue(value.name))
+                  : NotNode(cond(QueryOp.eq, EnumValue(value.name))),
+              valueLabel: _enumSetLabel(value),
+            ),
         ],
       ];
     case DiveColumnFilterKind.integer:
@@ -341,6 +371,17 @@ Object? _queriedValue(
   DiveField.exitMethod => dive.exitMethod,
   DiveField.waterType => dive.effectiveWaterType,
   DiveField.diveMode => dive.diveMode,
+  DiveField.exposureProtection => dive.effectiveExposureProtection,
+  DiveField.weatherConditions => [
+    for (final c in WeatherCondition.values)
+      if (dive.weatherConditions.contains(c)) c,
+  ],
   DiveField.isFavorite => dive.isFavorite,
   _ => null,
+};
+
+/// One member of a set cell as the cell shows it.
+String _enumSetLabel(Enum value) => switch (value) {
+  WeatherCondition() => value.displayName,
+  _ => value.name,
 };

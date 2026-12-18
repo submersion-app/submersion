@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -119,7 +120,7 @@ class DiveBuddiesSection extends ConsumerWidget {
         initials: bwr.buddy.initials,
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       ),
-      title: Text(bwr.buddy.name),
+      title: BuddyName.of(bwr.buddy, maxLines: null),
       subtitle: Text(bwr.roles.joinedLocalizedNames(context.l10n)),
       trailing: const Icon(Icons.chevron_right, size: 20),
       onTap: () => context.push('/buddies/${bwr.buddy.id}'),

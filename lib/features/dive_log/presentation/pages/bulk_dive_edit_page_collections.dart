@@ -295,7 +295,8 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
         for (final id in buddyCounts.keys)
           BulkMembershipItem(
             id: id,
-            label: buddyMap[id]?.name ?? id,
+            // With the suffix, as an added buddy reads (issue #5795).
+            label: buddyMap[id]?.labelWithSuffix ?? id,
             icon: Icons.person_outline,
           ),
       ]..sort(byLabel);
@@ -612,7 +613,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
           if (!existing.contains(bwr.buddy.id))
             BulkMembershipItem(
               id: bwr.buddy.id,
-              label: bwr.buddy.name,
+              label: bwr.buddy.labelWithSuffix,
               icon: Icons.person_outline,
             ),
       ];

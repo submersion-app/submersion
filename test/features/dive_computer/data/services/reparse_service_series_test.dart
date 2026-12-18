@@ -419,12 +419,15 @@ void main() {
       'a parse without a computer cylinder drops it, its switch and series',
       () async {
         await seedTanks();
+        // Unnamed: a cylinder the diver named is kept even when the parse
+        // stops reading it (see reparse_service_owner_cylinders_test).
         await (db.update(
           db.diveTanks,
         )..where((t) => t.id.equals('stage'))).write(
           const DiveTanksCompanion(
             computerId: Value('comp-1'),
             sourceTankIndex: Value(1),
+            tankName: Value(null),
           ),
         );
         await db
@@ -638,4 +641,14 @@ void main() {
       expect(samples[1].trim, isNull);
     },
   );
+
+  test('the re-parsed series is recorded in the history as a computer '
+      'import, as a download records it', () async {
+    await seedDive();
+
+    await apply(makeParsedDive());
+
+    final revisions = await profileSeries.getRevisionsForDive('dive-1');
+    expect(revisions.map((r) => r.revisionKind), ['computer_import']);
+  });
 }

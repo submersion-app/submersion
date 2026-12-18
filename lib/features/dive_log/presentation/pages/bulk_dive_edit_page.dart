@@ -40,6 +40,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_chips.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_equipment_sets.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/weather_conditions_row.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_input.dart';
@@ -60,6 +62,7 @@ import 'package:submersion/features/tags/presentation/widgets/tag_picker_sheet.d
 import 'package:submersion/features/trips/data/repositories/selection_trip_facts.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/trip_draft.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/features/trips/presentation/helpers/new_trip_from_selection.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_date_stretch_message.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -72,6 +75,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/providers/swell_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/tank_row.dart';
 import 'package:submersion/features/weight_presets/domain/entities/weight_preset.dart';
@@ -114,6 +118,9 @@ import 'package:submersion/features/tank_presets/domain/entities/tank_preset_ent
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_weight_entry_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gear_lead_note.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.dart';
@@ -219,12 +226,17 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   EntryMethod? _entryMethod;
   // Exit does not follow entry here: each is its own bulk row.
   EntryMethod? _exitMethod;
+  ExposureProtection? _exposureProtection;
   WaterType? _waterType;
 
   /// Each selected dive's own water type and its site's (issue #5212), so
   /// the Visibility row can tell whether a band reads the same on every
   /// dive. Null until loaded, which claims no single scale.
   Map<String, DiveWaterTypes>? _selectionWaterTypes;
+
+  /// Each selected dive's trip scale (issue #5543), read with the water
+  /// types; a dive whose trip lends none is absent.
+  Map<String, VisibilityScale> _selectionTripScales = const {};
 
   /// Precise swell, in the diver's depth unit. The Range pick lives in
   /// [_swellBand] (issue #5197).
@@ -242,6 +254,7 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   CurrentDirection? _windDirection;
   CloudCover? _cloudCover;
   Precipitation? _precipitation;
+  Set<WeatherCondition> _weatherConditions = const {};
   final _windSpeedController = TextEditingController();
   final _humidityController = TextEditingController();
   final _weatherDescriptionController = TextEditingController();
@@ -344,8 +357,19 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
 
   Future<void> _loadSelectionWaterTypes() async {
     final waterTypes = await readDiveWaterTypesFor(widget.diveIds);
+    // A failed trip read leaves the water types standing: dives read on
+    // their water type's scale, as before trips lent one (issue #5543).
+    var tripScales = const <String, VisibilityScale>{};
+    try {
+      tripScales = await readDiveTripVisibilityScalesFor(widget.diveIds);
+    } catch (e) {
+      _log.warning('Could not read the selection trip scales: $e');
+    }
     if (!mounted) return;
-    _update(() => _selectionWaterTypes = waterTypes);
+    _update(() {
+      _selectionTripScales = tripScales;
+      _selectionWaterTypes = waterTypes;
+    });
   }
 
   Future<void> _loadDefaultPreset() async {

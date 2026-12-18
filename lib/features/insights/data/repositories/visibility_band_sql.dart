@@ -29,42 +29,122 @@ abstract final class VisibilityBandSql {
     return 'CASE WHEN $column IN ($names) THEN $column END';
   }
 
-  /// The WHEN branches over columns prefixed by [prefix] (`''` or `'d.'`),
-  /// each dive read on the scale for its water type, the SQL expression
-  /// [waterType] (see [waterTypeExpr]). Fresh and brackish come first,
-  /// guarded by their water type; salt comes last and unguarded, so it also
-  /// takes a dive whose water type is unknown.
-  static String whenBranches(String prefix, {required String waterType}) => [
-    _branches(prefix, guard: "$waterType = 'fresh' AND "),
-    _branches(prefix, guard: "$waterType = 'brackish' AND "),
-    _branches(prefix, guard: ''),
+  /// The trip joins [whenBranches] reads (issue #5543): the dive's trip as
+  /// [tripAlias] and that trip's valid parent as [parentAlias], by the
+  /// side-trip rule of `side_trip_sql.dart` (the parent exists, has no
+  /// parent of its own, and is not the trip itself). [dive] is the alias of
+  /// `dives` (`d`, or `dives` itself).
+  static String tripJoins(
+    String dive, {
+    String tripAlias = 'vis_trip',
+    String parentAlias = 'vis_parent',
+  }) =>
+      'LEFT JOIN trips $tripAlias ON $tripAlias.id = $dive.trip_id '
+      'LEFT JOIN trips $parentAlias '
+      'ON $parentAlias.id = $tripAlias.parent_trip_id '
+      'AND $parentAlias.parent_trip_id IS NULL '
+      'AND $parentAlias.id <> $tripAlias.id';
+
+  /// The WHEN branches over columns prefixed by [prefix] (`''` or `'d.'`).
+  ///
+  /// A dive on a trip with a usable scale reads on it (issue #5543), else
+  /// on its valid parent trip's, both joined by [tripJoins] under
+  /// [tripAlias] and [parentAlias]. Otherwise each dive reads on the scale
+  /// for its water type, the SQL expression [waterType] (see
+  /// [waterTypeExpr]): fresh and brackish guarded by their water type, salt
+  /// last and unguarded, so it also takes a dive whose water type is
+  /// unknown.
+  static String whenBranches(
+    String prefix, {
+    required String waterType,
+    String tripAlias = 'vis_trip',
+    String parentAlias = 'vis_parent',
+  }) => [
+    _branches(prefix, guard: '${_usable(tripAlias)} AND ', t: _trip(tripAlias)),
+    _branches(
+      prefix,
+      guard: 'NOT ${_usable(tripAlias)} AND ${_usable(parentAlias)} AND ',
+      t: _trip(parentAlias),
+    ),
+    _branches(prefix, guard: "$waterType = 'fresh' AND ", t: _bound),
+    _branches(prefix, guard: "$waterType = 'brackish' AND ", t: _bound),
+    _branches(prefix, guard: '', t: _bound),
   ].join('\n');
 
-  static String _branches(String prefix, {required String guard}) {
+  /// Thresholds bound as parameters, in [params]' order.
+  static const _bound = (excellent: '?', good: '?', moderate: '?');
+
+  /// The thresholds of the trip row [alias]: a preset's, generated from the
+  /// Dart constants so the two cannot drift, else its own custom columns.
+  static ({String excellent, String good, String moderate}) _trip(
+    String alias,
+  ) => (
+    excellent: _threshold(alias, 'excellent', (s) => s.excellentAtOrAboveM),
+    good: _threshold(alias, 'good', (s) => s.goodAtOrAboveM),
+    moderate: _threshold(alias, 'moderate', (s) => s.moderateAtOrAboveM),
+  );
+
+  static String _threshold(
+    String alias,
+    String band,
+    double Function(VisibilityScale) of,
+  ) {
+    final presets = [
+      for (final p in VisibilityScalePreset.values)
+        if (p != VisibilityScalePreset.custom)
+          "WHEN '${p.name}' THEN ${of(VisibilityScale.forPreset(p))}",
+    ].join(' ');
+    return '(CASE $alias.visibility_scale $presets '
+        "WHEN 'custom' THEN $alias.visibility_${band}_m END)";
+  }
+
+  /// Whether the trip row [alias] has a usable scale: a known preset, or
+  /// Custom with all three thresholds present, positive and strictly
+  /// descending (the SQL twin of `Trip.visibilityScale`). False, never
+  /// NULL, so `NOT` reads it safely when there is no trip row.
+  static String _usable(String alias) {
+    final names = VisibilityScalePreset.values
+        .where((p) => p != VisibilityScalePreset.custom)
+        .map((p) => "'${p.name}'")
+        .join(', ');
+    final e = '$alias.visibility_excellent_m';
+    final g = '$alias.visibility_good_m';
+    final m = '$alias.visibility_moderate_m';
+    return '(COALESCE($alias.visibility_scale IN ($names), 0) '
+        "OR COALESCE($alias.visibility_scale = 'custom' AND $m > 0 "
+        'AND $g > $m AND $e > $g, 0))';
+  }
+
+  static String _branches(
+    String prefix, {
+    required String guard,
+    required ({String excellent, String good, String moderate}) t,
+  }) {
     final p = prefix;
     return '''
       WHEN $guard${p}visibility_meters IS NOT NULL THEN
         CASE
-          WHEN ${p}visibility_meters >= ? THEN 'excellent'
-          WHEN ${p}visibility_meters >= ? THEN 'good'
-          WHEN ${p}visibility_meters >= ? THEN 'moderate'
+          WHEN ${p}visibility_meters >= ${t.excellent} THEN 'excellent'
+          WHEN ${p}visibility_meters >= ${t.good} THEN 'good'
+          WHEN ${p}visibility_meters >= ${t.moderate} THEN 'moderate'
           ELSE 'poor'
         END
       WHEN $guard(${p}visibility_min_meters IS NOT NULL
         OR ${p}visibility_max_meters IS NOT NULL) THEN
         CASE
-          WHEN ${p}visibility_min_meters >= ? THEN 'excellent'
-          WHEN ${p}visibility_min_meters >= ?
-            AND ${p}visibility_max_meters <= ? THEN 'good'
-          WHEN ${p}visibility_min_meters >= ?
-            AND ${p}visibility_max_meters <= ? THEN 'moderate'
-          WHEN ${p}visibility_max_meters <= ? THEN 'poor'
+          WHEN ${p}visibility_min_meters >= ${t.excellent} THEN 'excellent'
+          WHEN ${p}visibility_min_meters >= ${t.good}
+            AND ${p}visibility_max_meters <= ${t.excellent} THEN 'good'
+          WHEN ${p}visibility_min_meters >= ${t.moderate}
+            AND ${p}visibility_max_meters <= ${t.good} THEN 'moderate'
+          WHEN ${p}visibility_max_meters <= ${t.moderate} THEN 'poor'
           ELSE '$visibilityRangeSpanningKey'
         END''';
   }
 
   /// The values [whenBranches] binds, in placeholder order: fresh, brackish,
-  /// then salt.
+  /// then salt. The trip branches bind nothing: their thresholds are column
+  /// expressions.
   static List<double> params(VisibilityScales scales) => [
     ..._params(scales.fresh),
     ..._params(scales.brackish),

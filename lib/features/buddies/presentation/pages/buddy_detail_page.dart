@@ -20,6 +20,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_gear_section.dart';
@@ -318,7 +319,9 @@ class _BuddyDetailContent extends ConsumerWidget {
           if (!_creating)
             GearBoughtFromSection(
               buddyId: buddy.id,
-              title: context.l10n.equipment_boughtFrom_title(buddy.name),
+              title: context.l10n.equipment_boughtFrom_title(
+                buddy.labelWithSuffix,
+              ),
             ),
 
           // Notes
@@ -370,7 +373,7 @@ class _BuddyDetailContent extends ConsumerWidget {
     }
 
     final bar = AppBar(
-      title: Text(buddy.name),
+      title: Text(buddy.labelWithSuffix),
       actions: [
         host.lockButton(buddy),
         // The favourite saves at once, locked (issue #5298).
@@ -418,6 +421,16 @@ class _BuddyDetailContent extends ConsumerWidget {
               ),
             ],
           ),
+          // The suffix tells same-named buddies apart (issue #5795); it
+          // sits under the name, muted, never as part of it.
+          if (Buddy.normalizeNameSuffix(buddy.nameSuffix) case final suffix?)
+            Text(
+              suffix,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
         ],
       ),
     );

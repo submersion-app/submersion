@@ -445,6 +445,7 @@ class DiveMirrorService {
         id: '',
         diverId: targetDiverId,
         name: sourceBuddy.name,
+        nameSuffix: sourceBuddy.nameSuffix,
         email: sourceBuddy.email,
         phone: sourceBuddy.phone,
         country: sourceBuddy.country,

@@ -9,6 +9,7 @@ import 'package:submersion/features/agent_access/data/records/record_repositorie
 import 'package:submersion/features/agent_access/data/writes/families/dive_entry_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_link_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_notes_rules.dart';
+import 'package:submersion/features/agent_access/data/writes/families/dive_weather_fields.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_rules.dart'
     show foreignSlotLinks;
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
     show DiveGearPreview;
 import 'package:submersion/features/dive_log/data/repositories/dive_site_snap.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_dive_edit_service.dart';
+import 'package:submersion/features/dive_log/data/services/dive_clock_shift.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/media/data/services/dive_media_enricher.dart';
@@ -105,6 +107,9 @@ class DiveWrites extends WritableEntry {
     'water_type': FieldCodec.enumName(WaterType.values, nullable: true),
     'altitude_m': const FieldCodec.number(min: -500, max: 6000, nullable: true),
     'weather_description': _text,
+    // The weather a conditions fetch writes (fetch_conditions), which a
+    // diver can also enter by hand in the editor.
+    ...weatherFields,
     'buddy_roles': const FieldCodec.idLists(),
     'dive_number': const FieldCodec.integer(
       min: 1,
@@ -268,7 +273,7 @@ class DiveWrites extends WritableEntry {
     RecordUpdate update,
     Map<String, Object?> document,
   ) async {
-    final fields = <String, Object?>{};
+    final fields = weatherEffects(update.values, document);
     final relations = <String, Set<String>>{};
     final siteId = update.relations['site']?.add.firstOrNull;
     final row = siteId == null ? null : await _row(id);
@@ -439,53 +444,56 @@ class DiveWrites extends WritableEntry {
   @override
   Future<String> create(String diverId, Map<String, Object?> v) async {
     final dive = await _r.dives.createDive(
-      domain.Dive(
-        id: '',
-        diverId: diverId,
-        diveNumber:
-            v['dive_number'] as int? ??
-            await _r.dives.getNextDiveNumber(diverId: diverId),
-        dateTime: v['date_time']! as DateTime,
-        exitTime: v['exit_time'] as DateTime?,
-        runtime: _seconds(v['runtime_s']),
-        bottomTime: _seconds(v['bottom_time_s']),
-        surfaceInterval: _seconds(v['surface_interval_s']),
-        visibilityMeters: v['visibility_m'] as double?,
-        visibilityMinMeters: v['visibility_min_m'] as double?,
-        visibilityMaxMeters: v['visibility_max_m'] as double?,
-        name: v['name'] as String?,
-        notes: v['notes'] as String? ?? '',
-        maxDepth: v['max_depth_m'] as double?,
-        avgDepth: v['avg_depth_m'] as double?,
-        waterTemp: v['water_temp_c'] as double?,
-        airTemp: v['air_temp_c'] as double?,
-        visibility: _enum(Visibility.values, v['visibility']),
-        rating: v['rating'] as int?,
-        isFavorite: v['is_favorite'] as bool? ?? false,
-        excludedFromStats: v['excluded_from_stats'] as bool? ?? false,
-        excludedFromGasStats: v['excluded_from_gas_stats'] as bool? ?? false,
-        mediaTimeOffsetSeconds: v['media_time_offset_s'] as int? ?? 0,
-        diveOperator: v['dive_operator'] as String?,
-        boatName: v['boat_name'] as String?,
-        boatCaptain: v['boat_captain'] as String?,
-        cost: (v['cost'] as num?)?.toDouble(),
-        costCurrency: v['cost_currency'] as String?,
-        diveMaster: v['dive_master'] as String?,
-        buddy: v['buddy'] as String?,
-        currentDirection: _enum(
-          CurrentDirection.values,
-          v['current_direction'],
+      withCreatedWeather(
+        domain.Dive(
+          id: '',
+          diverId: diverId,
+          diveNumber:
+              v['dive_number'] as int? ??
+              await _r.dives.getNextDiveNumber(diverId: diverId),
+          dateTime: v['date_time']! as DateTime,
+          exitTime: v['exit_time'] as DateTime?,
+          runtime: _seconds(v['runtime_s']),
+          bottomTime: _seconds(v['bottom_time_s']),
+          surfaceInterval: _seconds(v['surface_interval_s']),
+          visibilityMeters: v['visibility_m'] as double?,
+          visibilityMinMeters: v['visibility_min_m'] as double?,
+          visibilityMaxMeters: v['visibility_max_m'] as double?,
+          name: v['name'] as String?,
+          notes: v['notes'] as String? ?? '',
+          maxDepth: v['max_depth_m'] as double?,
+          avgDepth: v['avg_depth_m'] as double?,
+          waterTemp: v['water_temp_c'] as double?,
+          airTemp: v['air_temp_c'] as double?,
+          visibility: _enum(Visibility.values, v['visibility']),
+          rating: v['rating'] as int?,
+          isFavorite: v['is_favorite'] as bool? ?? false,
+          excludedFromStats: v['excluded_from_stats'] as bool? ?? false,
+          excludedFromGasStats: v['excluded_from_gas_stats'] as bool? ?? false,
+          mediaTimeOffsetSeconds: v['media_time_offset_s'] as int? ?? 0,
+          diveOperator: v['dive_operator'] as String?,
+          boatName: v['boat_name'] as String?,
+          boatCaptain: v['boat_captain'] as String?,
+          cost: (v['cost'] as num?)?.toDouble(),
+          costCurrency: v['cost_currency'] as String?,
+          diveMaster: v['dive_master'] as String?,
+          buddy: v['buddy'] as String?,
+          currentDirection: _enum(
+            CurrentDirection.values,
+            v['current_direction'],
+          ),
+          currentStrength: _enum(CurrentStrength.values, v['current_strength']),
+          swellHeight: v['swell_height_m'] as double?,
+          swellMinMeters: v['swell_min_m'] as double?,
+          swellMaxMeters: v['swell_max_m'] as double?,
+          surfaceConditions: v['surface_conditions'] as String?,
+          entryMethod: _enum(EntryMethod.values, v['entry_method']),
+          exitMethod: _enum(EntryMethod.values, v['exit_method']),
+          waterType: _enum(WaterType.values, v['water_type']),
+          altitude: v['altitude_m'] as double?,
+          weatherDescription: v['weather_description'] as String?,
         ),
-        currentStrength: _enum(CurrentStrength.values, v['current_strength']),
-        swellHeight: v['swell_height_m'] as double?,
-        swellMinMeters: v['swell_min_m'] as double?,
-        swellMaxMeters: v['swell_max_m'] as double?,
-        surfaceConditions: v['surface_conditions'] as String?,
-        entryMethod: _enum(EntryMethod.values, v['entry_method']),
-        exitMethod: _enum(EntryMethod.values, v['exit_method']),
-        waterType: _enum(WaterType.values, v['water_type']),
-        altitude: v['altitude_m'] as double?,
-        weatherDescription: v['weather_description'] as String?,
+        v,
       ),
     );
     return dive.id;
@@ -500,7 +508,8 @@ class DiveWrites extends WritableEntry {
     }
     final trip = update.relations['trip'];
     final center = update.relations['center'];
-    final base = _scalars(update.values, await _runtimeFromExit(id, update));
+    final values = withWeatherEffects(update.values, await _row(id));
+    final base = _scalars(values, await _runtimeFromExit(id, update));
     final scalars = base.copyWith(
       tripId: trip == null ? null : Value(trip.add.firstOrNull),
       diveCenterId: center == null ? null : Value(center.add.firstOrNull),
@@ -553,7 +562,7 @@ class DiveWrites extends WritableEntry {
       // A revert restores the rows, and its media needs the blobs still there.
       _r.dives.bulkDeleteDives([id], holdRemoteMedia: true);
 
-  /// The clock moves as a shift, so entry and exit keep their place in it.
+  /// The clock moves as the editor's Save moves it ([moveDiveClockTo]).
   Future<void> _moveTo(String id, DateTime when) async {
     final times = await _r.dives.getDiveTimesSnapshot([id]);
     if (times.isEmpty) {
@@ -563,10 +572,8 @@ class DiveWrites extends WritableEntry {
         details: {'id': id},
       );
     }
-    final offset = Duration(
-      milliseconds: when.millisecondsSinceEpoch - times.single.diveDateTime,
-    );
-    await _r.dives.bulkShiftDiveTimes([id], offset);
+    final dives = _r.dives;
+    await moveDiveClockTo(id, when, shiftDiveRows: dives.bulkShiftDiveTimes);
   }
 
   /// The runtime a named exit gives the dive, measured from its entry as
@@ -596,7 +603,7 @@ class DiveWrites extends WritableEntry {
         ? Value(null as T)
         : const Value.absent();
     final exit = v['exit_time'] as DateTime?;
-    return DivesCompanion(
+    final scalars = DivesCompanion(
       diveNumber: field('dive_number'),
       exitTime: v.containsKey('exit_time')
           ? Value(exit?.millisecondsSinceEpoch)
@@ -641,6 +648,7 @@ class DiveWrites extends WritableEntry {
       altitude: field('altitude_m'),
       weatherDescription: field('weather_description'),
     );
+    return withUpdatedWeather(scalars, v);
   }
 
   Future<List<BulkCollectionOp>> _ops(

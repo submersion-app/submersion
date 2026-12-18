@@ -13,6 +13,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
 import 'package:submersion/features/settings/presentation/widgets/altitude_distance_unit_pickers.dart';
 import 'package:submersion/features/settings/presentation/widgets/apple_health_settings_section.dart';
+import 'package:submersion/features/settings/presentation/widgets/haptic_feedback_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/notification_permission_card.dart';
 import 'package:submersion/features/settings/presentation/pages/data_section_content.dart';
 import 'package:submersion/features/settings/presentation/pages/manage_section_content.dart';
@@ -416,7 +417,7 @@ class _MobileSettingsTile extends StatelessWidget {
       'units' => context.l10n.settings_section_units_subtitle,
       'appearance' => context.l10n.settings_section_appearance_subtitle,
       'network' => context.l10n.settings_section_network_subtitle,
-      'notifications' => context.l10n.settings_section_notifications_subtitle,
+      'notifications' => notificationsSectionSubtitle(context),
       'manage' => context.l10n.settings_section_manage_subtitle,
       'data' => context.l10n.settings_section_data_tagline,
       'about' => context.l10n.settings_section_about_subtitle,
@@ -1550,6 +1551,7 @@ class _NotificationsSectionContent extends ConsumerWidget {
           // notices of their own, so they stay reachable when it is off.
           // The widget brings its own gap, so a build without it has none.
           const FirmwareSettingsSwitches(),
+          const HapticFeedbackSettingsGroup(),
         ],
       ),
     );

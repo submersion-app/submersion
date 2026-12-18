@@ -56,6 +56,12 @@ enum AttributeGroup {
   /// and on the detail page by the Firmware card, never as a spec row.
   firmware,
 
+  /// When the item left the diver's hands (issue #5588): the date it was
+  /// retired, sold or lost. Drawn by the Details editor under the status,
+  /// labelled by it, and on the detail page under the status row; no
+  /// generic attribute section renders it.
+  ownership,
+
   /// Written by the app, never by a form: identifiers a feature owns, such
   /// as a cylinder's passport id (issue #2334). No form section renders this
   /// group, and the detail page's spec rows skip it, but an item's save
@@ -169,6 +175,9 @@ abstract final class EquipmentAttrKeys {
   static const retailer = 'retailer';
   static const productUrl = 'product_url';
 
+  // Ownership (issue #5588): when a retired, sold or lost item left.
+  static const ownershipEndDate = 'ownership_end_date';
+
   // Child items (o2Cell, battery).
   static const cellSlot = 'cell_slot';
   static const installedDate = 'installed_date';
@@ -261,6 +270,16 @@ abstract final class EquipmentAttributeCatalog {
       key: EquipmentAttrKeys.productUrl,
       kind: AttributeKind.url,
       group: AttributeGroup.purchase,
+    ),
+  ];
+
+  /// When the item left the diver's hands (issue #5588), present for every
+  /// equipment type. Read only while its status says it is gone.
+  static const List<EquipmentAttributeDef> ownership = [
+    EquipmentAttributeDef(
+      key: EquipmentAttrKeys.ownershipEndDate,
+      kind: AttributeKind.date,
+      group: AttributeGroup.ownership,
     ),
   ];
 
@@ -1081,12 +1100,14 @@ abstract final class EquipmentAttributeCatalog {
   };
 
   /// Curated attributes for [type]: type-specific first, then universal,
-  /// then the purchase record, then the item's appearance. Consumers that
-  /// render one block at a time filter on [EquipmentAttributeDef.group].
+  /// then the purchase record and its end, then the item's appearance.
+  /// Consumers that render one block at a time filter on
+  /// [EquipmentAttributeDef.group].
   static List<EquipmentAttributeDef> attributesFor(EquipmentType type) => [
     ...(_byType[type] ?? const []),
     ...universal,
     ...purchase,
+    ...ownership,
     if (!_noAppearance.contains(type)) ...appearance,
     if (firmwareTypes.contains(type)) ...firmware,
   ];
@@ -1104,6 +1125,7 @@ abstract final class EquipmentAttributeCatalog {
       for (final def in defs) def.key: def,
     for (final def in universal) def.key: def,
     for (final def in purchase) def.key: def,
+    for (final def in ownership) def.key: def,
     for (final def in appearance) def.key: def,
     for (final def in firmware) def.key: def,
     // Three types offer Mount through two definitions; the key-only lookup

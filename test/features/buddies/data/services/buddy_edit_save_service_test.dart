@@ -221,6 +221,26 @@ void main() {
     },
   );
 
+  test('the refusal names the holder with its name suffix (#5795)', () async {
+    final session = EditSession(await stored())
+      ..set(buddyLinkedDiverField, 'p1');
+    // A namesake holds the profile: its suffix tells the diver which one.
+    await db.customStatement(
+      "UPDATE buddies SET linked_diver_id = 'p1', name_suffix = 'Dahab' "
+      "WHERE id = 'b2'",
+    );
+
+    final refusal = await save(
+      session,
+    ).then<Object?>((_) => null, onError: (Object error) => error);
+
+    final l = AppLocalizationsEn();
+    expect(
+      (refusal! as RecordSittingRefusal).message(l),
+      l.buddies_linkedProfile_refusedTaken('Sam (Dahab)'),
+    );
+  });
+
   test('linking the diver themselves is refused', () async {
     final session = EditSession(await stored())
       ..set(buddyLinkedDiverField, 'me');

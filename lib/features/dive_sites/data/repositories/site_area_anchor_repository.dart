@@ -60,14 +60,22 @@ class SiteAreaAnchorRepository {
     // The trip's days as dive times are stored, wall clock stamped UTC:
     // from the first day's midnight to the instant before the day after
     // the last.
-    final first = tripDay(trip.startDate);
-    final last = tripDay(trip.endDate);
-    final from = DateTime.utc(first.year, first.month, first.day);
-    final until = DateTime.utc(last.year, last.month, last.day + 1);
-    final unfiledInTrip =
-        dives.tripId.isNull() &
-        when.isBiggerOrEqualValue(from.millisecondsSinceEpoch) &
-        when.isSmallerThanValue(until.millisecondsSinceEpoch);
+    // A trip with no dates has no days, so no unfiled dive falls in it
+    // (issue #5287).
+    final tripStart = trip.startDate, tripEnd = trip.endDate;
+    final Expression<bool> unfiledInTrip;
+    if (tripStart == null || tripEnd == null) {
+      unfiledInTrip = const Constant(false);
+    } else {
+      final first = tripDay(tripStart);
+      final last = tripDay(tripEnd);
+      final from = DateTime.utc(first.year, first.month, first.day);
+      final until = DateTime.utc(last.year, last.month, last.day + 1);
+      unfiledInTrip =
+          dives.tripId.isNull() &
+          when.isBiggerOrEqualValue(from.millisecondsSinceEpoch) &
+          when.isSmallerThanValue(until.millisecondsSinceEpoch);
+    }
 
     final query =
         _db.selectOnly(dives).join([

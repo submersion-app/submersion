@@ -96,6 +96,9 @@ class Dives extends Table {
   TextColumn get exitMethod => text().nullable()();
   // The dive's own water type; null reads dive_sites.water_type
   TextColumn get waterType => text().nullable()();
+  // v437: the exposure protection worn, an [ExposureProtection] name (issue
+  // #5144). Null when not recorded.
+  TextColumn get exposureProtection => text().nullable()();
   // The dive's own altitude in meters; null reads dive_sites.altitude
   RealColumn get altitude => real().nullable()();
   // Surface pressure for altitude/weather corrections
@@ -241,6 +244,9 @@ class Dives extends Table {
       text().nullable()(); // enum: CurrentDirection.name
   TextColumn get cloudCover => text().nullable()();
   TextColumn get precipitation => text().nullable()();
+  // v441: fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition
+  // names written by weather_conditions.dart (issue #5578). Null for none.
+  TextColumn get weatherConditions => text().nullable()();
   RealColumn get humidity => real().nullable()(); // 0-100
   TextColumn get weatherDescription => text().nullable()();
   TextColumn get weatherSource =>
@@ -273,9 +279,9 @@ class Dives extends Table {
   /// dive-computer GPS). Null = never dismissed. Synced with the row.
   IntColumn get siteSuggestionDismissedAt => integer().nullable()();
 
-  /// The photo the diver chose to stand for this dive (issue #2023):
-  /// a soft reference to a media row, no foreign key. A reader treats an id
-  /// that no longer names a qualifying photo as no cover.
+  /// The photo or video the diver chose to stand for this dive (issue
+  /// #2023): a soft reference to a media row, no foreign key. A reader treats
+  /// an id that no longer names a qualifying photo or video as no cover.
   TextColumn get coverMediaId => text().nullable()();
 
   @override

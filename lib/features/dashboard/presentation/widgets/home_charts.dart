@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_bar_edge_axis.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 
 // Small charts for the Home panels. Plain painters rather than a charting
@@ -141,16 +142,34 @@ class HomeBars extends StatelessWidget {
   /// Small text over each bar, such as its count. Empty draws none.
   final List<String> valueLabels;
 
+  /// Labels for the edges between the bars, one more than there are bars,
+  /// in place of [labels]: for bars that are ranges (depth bands), whose
+  /// edges ("40") are shorter than their spans ("40-50m"). Thinned where
+  /// they would collide; see [HomeBarEdgeAxis].
+  final List<String> edgeLabels;
+
+  /// Appended to the last edge label drawn ("m", "ft").
+  final String edgeUnit;
+
   const HomeBars(
     this.values, {
     this.labels = const [],
     this.colors,
     this.valueLabels = const [],
+    this.edgeLabels = const [],
+    this.edgeUnit = '',
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    // One label per edge: a list one short (a label per bar) would
+    // otherwise draw no labels at all, without a word.
+    assert(
+      edgeLabels.isEmpty || edgeLabels.length == values.length + 1,
+      'edgeLabels needs one label per bar edge: ${values.length + 1}, '
+      'not ${edgeLabels.length}',
+    );
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.labelSmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -182,7 +201,7 @@ class HomeBars extends StatelessWidget {
         painter
           ..text = TextSpan(
             text: v,
-            style: DefaultTextStyle.of(context).style.merge(style),
+            style: homeChartMeasureStyle(context, style),
           )
           ..layout();
         if (painter.width > column) return false;
@@ -232,7 +251,9 @@ class HomeBars extends StatelessWidget {
             ),
           ),
         ),
-        if (labels.isNotEmpty) ...[
+        if (edgeLabels.length == values.length + 1)
+          HomeBarEdgeAxis(labels: edgeLabels, unit: edgeUnit, style: labelStyle)
+        else if (labels.isNotEmpty) ...[
           const SizedBox(height: 2),
           // Left to right in every language, as the painter draws the bars:
           // a row mirrored for a right-to-left locale would put each label

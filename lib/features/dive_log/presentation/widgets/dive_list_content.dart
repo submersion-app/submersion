@@ -25,7 +25,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/export/pdf/diver_photo_loader.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_combine.dart';
 import 'package:submersion/features/dive_log/data/services/dive_bulk_delete_service.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -49,6 +49,7 @@ import 'package:submersion/features/species_id/presentation/widgets/find_species
 import 'package:submersion/features/trips/presentation/helpers/new_trip_from_selection.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_bulk_action.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -90,7 +91,6 @@ import 'package:submersion/shared/selection/selection_state.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_list_count_providers.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/shared/models/subtitle_text.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
@@ -805,6 +805,8 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       _deletedDives = deletedDives;
 
       if (mounted) {
+        // Done, with an Undo: confirmed under the finger (issue #5715).
+        if (deletedDives.dives.isNotEmpty) AppHaptics.of(context).confirm();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(
@@ -905,16 +907,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
             try {
               await ref.read(diveMergeServiceProvider).undo(toUndo.snapshot);
               _refreshAfterMerge();
-              // The originals are back and the merged dive is gone; the
-              // condition engine reads their sensor summaries.
-              scheduleSensorSummaryRefresh([
-                ...ids,
-                toUndo.mergedDive.id,
-              ], force: true);
-              scheduleDerivedMetricsRefresh([
-                ...ids,
-                toUndo.mergedDive.id,
-              ], force: true);
+              // The originals are back and the merged dive is gone; their
+              // findings, sensor summaries and metrics are rebuilt.
+              refreshAfterCombine(
+                originalIds: ids,
+                mergedId: toUndo.mergedDive.id,
+              );
               if (mounted) {
                 // The merged dive no longer exists; clear it from the detail
                 // pane and the row highlight if it is still selected.
@@ -2448,7 +2446,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     }
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(paginatedDiveListProvider.notifier).refresh(),
+      onRefresh: AppHaptics.of(context).refreshing(
+        () => ref.read(paginatedDiveListProvider.notifier).refresh(),
+      ),
       child: Column(
         children: [
           Expanded(

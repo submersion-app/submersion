@@ -26,8 +26,8 @@ import 'package:submersion/core/theme/spacing.dart';
 /// it offers Scan for dives, which unlocks a locked page first, and lists
 /// the dives the scan added in the sitting, marked and with Take out.
 ///
-/// On every trip page it offers Plan dive, a new planned dive already on
-/// the trip (issue #5245).
+/// On every trip page it offers Log a dive in advance, a new planned dive
+/// already on the trip (issue #5245).
 class TripDivesTab extends ConsumerWidget {
   final Trip trip;
 
@@ -80,8 +80,9 @@ class TripDivesTab extends ConsumerWidget {
             label: Text(context.l10n.trips_diveScan_findButton),
             onPressed: scan,
           );
-    // Plan dive, and Scan for dives where the page edits in place. With no
-    // dives yet Plan dive is the way in, so it is the filled button there.
+    // Log a dive in advance, and Scan for dives where the page edits in
+    // place. With no dives yet it is the way in, so it is the filled button
+    // there.
     Widget actions({required bool empty}) {
       const icon = Icon(Icons.edit_calendar_outlined);
       final label = Text(context.l10n.trips_detail_dives_planDive);
@@ -144,6 +145,33 @@ class TripDivesTab extends ConsumerWidget {
               return Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: actions(empty: false),
+              );
+            }
+            if (sortedDives.isEmpty && !(session?.working ?? trip).hasDates) {
+              // A trip not dated yet holds no dives: neither a planned one
+              // nor a scan, which would date it (issue #5287).
+              return Padding(
+                padding: const EdgeInsets.all(Spacing.s16),
+                child: Column(
+                  children: [
+                    Text(
+                      context.l10n.trips_detail_dives_undated,
+                      textAlign: TextAlign.center,
+                    ),
+                    if (slots != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Spacing.s12),
+                        child: FilledButton.icon(
+                          key: const Key('trip-dives-set-dates'),
+                          onPressed: () => slots.openCard(TripCardId.header),
+                          icon: const Icon(Icons.calendar_today),
+                          label: Text(
+                            context.l10n.trips_detail_dives_undatedAction,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               );
             }
             if (sortedDives.isEmpty) {

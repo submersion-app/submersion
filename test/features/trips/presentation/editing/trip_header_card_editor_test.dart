@@ -273,7 +273,7 @@ void main() {
         matching: find.text(format.formatDate(date)),
       );
       expect(onStartTile(DateTime(2030, 5, 20)), findsOneWidget);
-      expect(onStartTile(redSea.startDate), findsNothing);
+      expect(onStartTile(redSea.startDate!), findsNothing);
     });
 
     testWidgets('a Day Trip moves its end with a start picked', (tester) async {

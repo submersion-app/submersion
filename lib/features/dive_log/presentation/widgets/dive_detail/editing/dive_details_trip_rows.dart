@@ -178,6 +178,7 @@ class _DiveTripRowState extends ConsumerState<DiveTripRow> {
       context,
       (sheetContext, scroll) => TripPickerSheet(
         scrollController: scroll,
+        datedOnly: true,
         selectedTrip: session.valueOf(diveTripField),
         // The trips the dive's day falls in are listed first.
         diveDate: diveTripSuggestionDay(session.working),
@@ -257,7 +258,15 @@ class _DiveTripRowState extends ConsumerState<DiveTripRow> {
             ),
             if (trip != null)
               _Caption(
-                units.formatDateRange(trip.startDate, trip.endDate, l10n: l10n),
+                // A trip not dated yet (issue #5287): dives win, so this
+                // lasts only until its dates are repaired from its dives.
+                trip.hasDates
+                    ? units.formatDateRange(
+                        trip.startDate,
+                        trip.endDate,
+                        l10n: l10n,
+                      )
+                    : l10n.trips_list_datesNotSet,
               )
             else
               _TripSuggestion(

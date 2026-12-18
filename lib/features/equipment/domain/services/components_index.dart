@@ -35,6 +35,29 @@ class ComponentsIndex {
     return ComponentsIndex(byParent: byParent, byComponent: byComponent);
   }
 
+  /// This index without the edges by which an assembly that has left the
+  /// kit still holds a part in service (issue #5745): tanks taken out of a
+  /// retired twin set and dived as sidemount no longer read as parts of it.
+  ///
+  /// An edge is dropped when its part is in [inService] and its assembly is
+  /// in [leftKit] (retired, sold or lost). An assembly in neither, such as a
+  /// wishlist rig or another profile's gear, keeps its parts. A part retired
+  /// with its assembly keeps its edge, so a decommissioned set still reads
+  /// as one; so does a retired part of an assembly in service. The stored
+  /// edges are untouched, so the assembly's own Components card still lists
+  /// every part. Returns this index itself when nothing is dropped.
+  ComponentsIndex withoutRetiredHolds({
+    required Set<String> inService,
+    required Set<String> leftKit,
+  }) {
+    bool held(EquipmentComponent edge) =>
+        !inService.contains(edge.componentEquipmentId) ||
+        !leftKit.contains(edge.parentEquipmentId);
+    final all = [for (final parts in byParent.values) ...parts];
+    final kept = all.where(held).toList();
+    return kept.length == all.length ? this : ComponentsIndex.fromRows(kept);
+  }
+
   int componentCount(String id) => byParent[id]?.length ?? 0;
 
   bool isAssembly(String id) => componentCount(id) > 0;

@@ -135,6 +135,18 @@ void main() {
       expect(r.resolve(40).gasLabel, 'EAN50'); // end of dive inclusive
     });
 
+    test('names the gas with the namer it is given (issue #5744)', () {
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: tanks,
+        gasSwitches: switches,
+        gasName: (gas) => gas.isAir ? 'Luft' : gas.name,
+      );
+      expect(r.resolve(10).gasLabel, 'Luft');
+      expect(r.resolve(35).gasLabel, 'EAN50');
+      expect(r.resolve(40).gasLabel, 'EAN50');
+    });
+
     test('tank pressure follows the active tank', () {
       final pressures = {
         'tank-air': [

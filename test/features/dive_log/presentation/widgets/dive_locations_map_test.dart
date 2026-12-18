@@ -3,13 +3,16 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_locations_map.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/map_track_finders.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   final overrides = await getBaseOverrides();
@@ -54,7 +57,20 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(PolylineLayer), findsOneWidget);
+    // The drift line, carrying its light edge itself: an underlay would be
+    // a solid stripe under the dots, laid over the surface track.
+    expect(trackLineLayers(), findsOneWidget);
+    expect(trackUnderlayLayers(), findsNothing);
+    final drift = tester
+        .widget<PolylineLayer>(trackLineLayers())
+        .polylines
+        .single;
+    expect(drift.borderColor, MapTrackColors.halo);
+    expect(drift.borderStrokeWidth, MapTrackStyle.haloWidth * 2);
+    // Each dot's light ring clears the next one's, so the edge stays a row
+    // of rings and never joins into a white band over the surface track.
+    final step = drift.strokeWidth * drift.pattern.spacingFactor!;
+    expect(step, greaterThan(drift.strokeWidth + drift.borderStrokeWidth));
   });
 
   testWidgets('entry-only: no track line, no exit/site markers', (

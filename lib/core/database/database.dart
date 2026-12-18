@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 436;
+  static const int currentSchemaVersion = 447;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -597,13 +597,21 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// Raised 411 -> 433 by owner links (#5272): from v433 a photo, video or
   /// document names its owners in media_owner_links and
-  /// document_owner_links, and its old single owner columns are always
-  /// null. A reader below 433 would see every such item as having no owner,
-  /// and its orphan sweep would delete them a day later and sync the
-  /// deletions back. Peers below 433 are held until they update. Their own
-  /// payloads still arrive here: the old columns keep their JSON keys, and
-  /// a trigger turns what they write into links (assertLegacyOwnerTriggers).
-  static const int minimumCompatibleSchemaVersion = 433;
+  /// document_owner_links, and its old single owner columns are null (but
+  /// for an owner a sync has not brought yet, #5719). A reader below 433
+  /// would see every such item as having no owner, and its orphan sweep
+  /// would delete them a day later and sync the deletions back. Peers below
+  /// 433 are held until they update. Their own payloads still arrive here:
+  /// the old columns keep their JSON keys, and a trigger turns what they
+  /// write into links (assertLegacyOwnerTriggers).
+  ///
+  /// Raised 433 -> 442 by trips without dates (#5287): from v442 a trip may
+  /// have no start or end date. A reader below 442 holds both columns as
+  /// NOT NULL, so it would reject such a row or fail to map it. Peers below
+  /// 442 are held until they update. Their own payloads still arrive here:
+  /// they always carry both dates. The same rung adds the synced
+  /// trip_checklist_items.due_offset_days, which older payloads omit.
+  static const int minimumCompatibleSchemaVersion = 442;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2081,6 +2089,47 @@ class AppDatabase extends _$AppDatabase {
     // Data only, so the floor does not move. Numbered 436: open work claims
     // 431 (#5419) and 435 (#5536).
     436,
+    // v437: dives.exposure_protection (issue #5144). A nullable column an
+    // older peer omits, so the floor does not move. Numbered 437: main
+    // holds 436 and open work (#5536) claims 435.
+    437,
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, which the Coldest dive record falls
+    // back to (issue #5663). A device-local cache the sweep refills, so the floor does not
+    // move. Numbered 439: open work claims 437 (#5639) and 438 (#5647).
+    439,
+    // v440: a trip's own visibility scale (issue #5543). Nullable columns an
+    // older peer omits, so the floor does not move. Numbered 440: main holds
+    // 439 and open work claims 438 (#5647).
+    440,
+    // v441: dives.weather_conditions (issue #5578). A nullable column an
+    // older peer omits, so the floor does not move. Numbered 441: main holds
+    // 440 and open work claims 438 (#5647).
+    441,
+    // v442: trips without dates (issue #5287): nullable trip dates (a
+    // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
+    // Numbered 442: main holds 441 (#5578) and open work (#5647) claims 438.
+    442,
+    // v443: a logged dive starts at its entry time where the two disagreed
+    // on the same day (issue #5702). Data only, rewritten alike by every
+    // device, so the floor does not move. Numbered 443: main holds 442
+    // (#5677).
+    443,
+    // v445: notes a Diving Log import stored as RTF become plain text
+    // (issue #5754), each published as an edit. Data only; the floor does
+    // not move. Numbered 445: open work (#5737, #5738) claims 444.
+    445,
+    // v446: dive_plans.overhead_json, the overhead (cave) settings of an
+    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
+    // the floor does not move. Renumbered from 444, which main passed while
+    // this was open: a database at 445 would never run a rung below it.
+    // Numbered 446: main holds 445 (#5754).
+    446,
+    // v447: buddies.name_suffix, an optional label shown after a buddy's
+    // name to tell same-named buddies apart (issue #5795). Additive and
+    // nullable, no backfill; the floor does not move.
+    447,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

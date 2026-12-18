@@ -12,6 +12,7 @@ import 'package:submersion/features/query/presentation/widgets/entity_search_hea
 import 'package:submersion/features/cylinder_passports/presentation/utils/scan_cylinder_tag.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/scan_tag_menu_entries.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_ownership.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_notice.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_default_view_empty_state.dart';
@@ -28,6 +29,7 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
@@ -1307,7 +1309,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final parts = nest
         ? EquipmentPartTree.build(
             components:
-                ref.watch(equipmentComponentsIndexProvider).value ??
+                ref.watch(equipmentInServiceComponentsIndexProvider).value ??
                 ComponentsIndex.empty,
             items: [for (final group in groups) ...group.items],
           )
@@ -1352,7 +1354,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final typeAxis = (
       _typeAxisOf(arrangement, Localizations.localeOf(context)),
       locationSections != null,
-      nest && ref.watch(equipmentComponentsIndexProvider).hasValue,
+      nest && ref.watch(equipmentInServiceComponentsIndexProvider).hasValue,
     );
     _currentTypeAxis = typeAxis;
     if (selectedId != null &&
@@ -1384,9 +1386,9 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         for (final item in group.items) item.id: item,
     };
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         _invalidateCurrentProvider(ref);
-      },
+      }),
       child: KeyboardListNavigator(
         // Headings are folds and stops of their own (issue #4184): Enter
         // toggles one, Right opens it, Left closes it, and Left on an item
@@ -1478,18 +1480,14 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             final isChecked = _selectedIds.contains(item.id);
             void onCheckChanged(bool _) => _selection.toggle(item.id);
             final tile = switch (viewMode) {
-              ListViewMode.detailed ||
-              ListViewMode.compact => EquipmentListTile(
+              ListViewMode.detailed => EquipmentListTile(
                 item: item,
                 isSelected: isSelected,
                 onTap: onRowTap,
                 isSelectionMode: _isSelectionMode,
                 isChecked: isChecked,
                 onCheckChanged: onCheckChanged,
-                // Chips only in the detailed mode; compact stays one line.
-                tags: viewMode == ListViewMode.detailed
-                    ? tagsByEquipment[item.id] ?? const []
-                    : const [],
+                tags: tagsByEquipment[item.id] ?? const [],
                 label: labels[item.id],
                 location: placesById[item.id],
                 partCount: parts == null || row.partCount == 0
@@ -1498,6 +1496,20 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                 hideParentId: row.parentId,
                 rollupInstalledParts: framed,
                 margin: framed ? kFramedEquipmentTileMargin : null,
+                showHoseLength: showHoseLength,
+              ),
+              // Two lines like the other compact cards: no tags or chips.
+              ListViewMode.compact => CompactEquipmentListTile(
+                item: item,
+                isSelected: isSelected,
+                onTap: onRowTap,
+                isSelectionMode: _isSelectionMode,
+                isChecked: isChecked,
+                onCheckChanged: onCheckChanged,
+                label: labels[item.id],
+                location: placesById[item.id],
+                rollupInstalledParts: framed,
+                margin: framed ? kFramedCompactEquipmentTileMargin : null,
                 showHoseLength: showHoseLength,
               ),
               ListViewMode.dense ||
