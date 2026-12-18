@@ -24,6 +24,7 @@ import 'package:submersion/features/equipment/domain/entities/service_schedule.d
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_picker_filter.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_part_tree.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/exposure_thresholds_provider.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_tag_providers.dart';
@@ -985,6 +986,20 @@ final activeEquipmentClocksProvider = FutureProvider<List<EquipmentClocks>>((
     for (final item in items)
       (item: item, statuses: statuses[item.id] ?? const []),
   ];
+});
+
+/// The name each active item goes by in a service alert, by item id: the
+/// plain name, with an identifier added where active items share a name
+/// (issue #5622). See [gearDisplayNames].
+///
+/// Built from the active items alone, not [activeEquipmentClocksProvider]:
+/// the same items, without evaluating every clock just to name them (the
+/// trip sheet watches this where only the packed gear is evaluated).
+final gearDisplayNamesProvider = FutureProvider<Map<String, GearAlertName>>((
+  ref,
+) async {
+  final items = await ref.watch(activeEquipmentProvider.future);
+  return gearDisplayNames(items);
 });
 
 /// Every clock on active gear that is due soon or overdue, overdue first.

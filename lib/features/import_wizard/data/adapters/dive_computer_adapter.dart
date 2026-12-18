@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_computer/data/services/planned_dive_fil
 import 'package:submersion/features/dive_computer/domain/services/fill_target_matcher.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/data/services/fingerprint_utils.dart';
+import 'package:submersion/features/dive_computer/domain/services/download_resume_point.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/domain/entities/clock_sync.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
@@ -331,26 +332,11 @@ class DiveComputerAdapter
   /// enables incremental download (only new dives). Does NOT create a new
   /// computer record -- that happens in [ensureComputer] after the download
   /// completes.
-  Future<void> resolveKnownComputer(DiscoveredDevice device) async {
-    if (computer != null) return;
-    if (_activeDiverId.isNotEmpty && await _resolveByLocalConnection(device)) {
-      return;
-    }
-    if (device.connectionType == DeviceConnectionType.ble ||
-        device.connectionType == DeviceConnectionType.bluetoothClassic) {
-      if (_activeDiverId.isEmpty) return;
-      final existing = await _findAcrossProfiles(
-        (diverId) => _computerRepository.findByBluetoothAddress(
-          device.address,
-          diverId: diverId,
-        ),
-      );
-      if (existing != null) {
-        _computer = existing;
-        _resolvedByAddress = true;
-      }
-    }
-  }
+  ///
+  /// Logs how the computer was found, or that none was (issue #5820): a
+  /// download with no match sends no marker and transfers the whole logbook.
+  Future<void> resolveKnownComputer(DiscoveredDevice device) =>
+      _resolveKnownComputer(device);
 
   Future<void> _reportFirmwareOf(
     DiveComputer computer,
@@ -498,6 +484,10 @@ class DiveComputerAdapter
               bluetoothAddress: device.address,
             );
         await _computerRepository.updateComputer(rebound);
+        _log.info(
+          'Computer match: ${rebound.id} by serial $normalizedSerial after '
+          'the download; its address is now ${device.address}',
+        );
         // Found by serial, so no download notifier had a computer to report
         // this version for (issue #5104).
         await _reportFirmwareOf(
@@ -536,6 +526,13 @@ class DiveComputerAdapter
 
     final created = await _computerRepository.createComputer(newComputer);
     _computer = created;
+    final bySerial = normalizedSerial?.isNotEmpty == true
+        ? 'by serial $normalizedSerial'
+        : 'and no serial reported';
+    _log.info(
+      'Computer match: none $bySerial after the download; created '
+      '${created.id}',
+    );
     // A new registration bound to an item: the item's own version is the
     // one before (issue #5104).
     await _reportFirmwareOf(created, firmwareVersion, null);

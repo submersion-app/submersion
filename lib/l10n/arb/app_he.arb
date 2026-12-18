@@ -3583,6 +3583,7 @@
   "diveLog_cylinders_gasUsed": "גז שנוצל {amount}",
   "diveLog_cylinders_partialSeries": "קריאות המשדר מכסות {covered} מתוך {total} דק׳, ולכן הגז שנוצל והקצבים מבוססים על לחצי ההתחלה והסיום",
   "diveLog_cylinders_loopUse": "צריכה בלולאה {rate}",
+  "diveLog_cylinders_rmvShare": "RMV {share} מתוך {total}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "הלחץ ב-Hydrotank אינו מודד את הגז שנצרך",

@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
+import 'package:submersion/features/dive_log/domain/services/computer_consumption_inputs.dart';
 import 'package:submersion/features/dive_log/domain/services/deco_stop_windows.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -37,21 +38,28 @@ typedef _SegmentInputs = ({
 /// The source whose samples [key] names, or null when the dive has no
 /// per-source series. Resolved as [sourceProfileAnalysisProvider] does, so a
 /// breakdown never covers a different series from the time chart beside it.
-Future<SourceProfile?> _viewedSource(Ref ref, DiveSourceKey key) async {
+Future<({SourceProfile? viewed, Iterable<SourceProfile> profiles})>
+_viewedSource(Ref ref, DiveSourceKey key) async {
   final sources = await ref.watch(diveDataSourcesProvider(key.diveId).future);
-  if (sources.length < 2) return null;
+  if (sources.length < 2) {
+    return (viewed: null, profiles: const <SourceProfile>[]);
+  }
   final profiles = await ref.watch(sourceProfilesProvider(key.diveId).future);
-  if (!usesPerSourceRendering(sources, profiles.values)) return null;
+  if (!usesPerSourceRendering(sources, profiles.values)) {
+    return (viewed: null, profiles: const <SourceProfile>[]);
+  }
   final source =
       sources.where((s) => s.id == key.sourceId).firstOrNull ??
       primaryDataSource(sources);
-  return profiles[source.id];
+  return (viewed: profiles[source.id], profiles: profiles.values);
 }
 
 /// Scopes a breakdown to the source in view, by the rule
 /// [computeAnalysisForProfile] applies: `dive.profile` interleaves every
 /// computer's samples, and a computer's tanks, switches and pressure series
-/// are its own.
+/// are its own. Cylinders only other computers logged still count (see
+/// [computerConsumptionInputs]), so the breakdown adds up to the dive's gas
+/// used whichever computer is in view (issue #5810).
 Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
   final dive = await ref.watch(diveProvider(key.diveId).future);
   if (dive == null) return null;
@@ -62,7 +70,7 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
   final tankPressures = await ref.watch(
     tankPressuresProvider(key.diveId).future,
   );
-  final source = await _viewedSource(ref, key);
+  final (viewed: source, :profiles) = await _viewedSource(ref, key);
   final computerId = source?.computerId;
   if (computerId == null) {
     return (
@@ -85,33 +93,23 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
         computerId,
         sourceId: source!.sourceId,
       );
-  // A computer's breakdown splits its own series' drop on a cylinder it
-  // logged: the logged start and end pressures of a cylinder two computers
-  // shared are the primary's (issue #5308). A cylinder it has no series for
-  // keeps its logged pressures.
-  final tanks = [
-    for (final t in dive.tanks)
-      if (t.isUsedBy(computerId))
-        (ownPressures[t.id]?.isNotEmpty ?? false)
-            ? t.copyWith(clearStartPressure: true, clearEndPressure: true)
-            : t,
-  ];
-  final tankIds = {for (final t in tanks) t.id};
+  // Every cylinder of the dive, the ones only another computer logged
+  // included, so the breakdown adds up to the dive's gas (issue #5810).
+  final scoped = computerConsumptionInputs(
+    tanks: dive.tanks,
+    computerId: computerId,
+    gasSwitches: gasSwitches,
+    ownPressures: ownPressures,
+    divePressures: tankPressures,
+    sourceProfiles: profiles,
+  );
   return (
     runtimeSeconds: null,
     source: source,
     profile: source.points,
-    tanks: tanks,
-    gasSwitches: [
-      for (final sw in gasSwitches)
-        if (tankIds.contains(sw.gasSwitch.tankId) &&
-            sw.gasSwitch.appliesTo(computerId))
-          sw,
-    ],
-    tankPressures: {
-      for (final entry in ownPressures.entries)
-        if (tankIds.contains(entry.key)) entry.key: entry.value,
-    },
+    tanks: scoped.tanks,
+    gasSwitches: scoped.gasSwitches,
+    tankPressures: scoped.tankPressures,
     environment: dive.environment,
     onLoop: dive.isRebreather,
   );
