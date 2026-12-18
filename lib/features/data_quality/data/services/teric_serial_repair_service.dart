@@ -508,6 +508,17 @@ class TericSerialRepairService {
         await _moveDownloadedPlaceholder(entry, diverId, from, to)) {
       return;
     }
+    // A diver-less entry's save is checked against every diver's entries,
+    // and a takeover would hand another diver's row to no diver: an entry
+    // of theirs on [to] is theirs, left as a clash (issue #3049).
+    final foreign = (await _transmitters.getForDiver(diverId))
+        .where(
+          (e) =>
+              e.diverId != diverId &&
+              normalizeTransmitterSerial(e.transmitterSerial) == to,
+        )
+        .firstOrNull;
+    if (foreign != null) throw TransmitterConflictException(foreign);
     final saved = await saveTransmitterKey(
       entry.copyWith(
         transmitterSerial: to,

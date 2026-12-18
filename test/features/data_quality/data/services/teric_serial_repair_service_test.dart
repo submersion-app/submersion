@@ -703,6 +703,58 @@ void main() {
     }, containsPair('entry-me', 'me'));
   });
 
+  test('a diver-less entry never takes over another diver\'s placeholder for '
+      'the corrected serial', () async {
+    await insertDiver(db, 'bob');
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'd9',
+            diveDateTime: 3000,
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await insertPrimarySource('d9', 'teric');
+    await insertTank('t9', 'd9', serial: wrong, computerId: 'teric');
+    await seed([
+      finding('d1', {'t1': right}),
+      finding('d2', {'t2': right}),
+      finding('d9', {'t9': right}),
+    ]);
+    // A diver-less entry the diver set up, and bob's download placeholder
+    // for the corrected serial.
+    await insertItem('item-loose', serial: wrong, diverId: null);
+    await insertEntry(
+      'entry-loose',
+      serial: wrong,
+      label: 'Swift GPS',
+      configured: true,
+      itemId: 'item-loose',
+      diverId: null,
+    );
+    final bobItem = transmitterGearSeedId('bob', right);
+    await insertItem(bobItem, serial: right, diverId: 'bob');
+    final bobRow = autoTransmitterRowId('bob', right);
+    await insertEntry(
+      bobRow,
+      serial: right,
+      label: 'Transmitter $right',
+      configured: false,
+      itemId: bobItem,
+      diverId: 'bob',
+    );
+
+    final result = await service.repairAll();
+
+    expect(await serialsOf('d9'), {'t9': right});
+    final byId = {for (final e in await entries()) e.id: e};
+    expect(byId[bobRow]?.diverId, 'bob');
+    expect(byId['entry-loose']?.transmitterSerial, wrong);
+    expect(result.conflicts, 1);
+  });
+
   test('a planned dive on the reversed serial is no download reading it: the '
       'entry moves and the plan follows', () async {
     await db
