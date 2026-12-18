@@ -9,6 +9,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_legend.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
@@ -42,6 +43,11 @@ const double _cornerControlsClearance = Spacing.s16 + 44 + Spacing.s16;
 
 /// The legend's share of the map's height at most.
 const double _legendShare = 0.4;
+
+/// What a tapped cluster's sites keep clear of on every side, as on the
+/// app's other maps, and what fit-all keeps.
+const double _clusterPadding = 120;
+const double _fitAllPadding = 50;
 
 /// The world view the map opens on when nothing is on it.
 const LatLng _worldCenter = LatLng(20, 0);
@@ -83,6 +89,16 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   /// the widest zoom, so new options on every rebuild would trip it there.
   MapOptions? _options;
 
+  /// The height the bottom panel covers, from the last build: framing keeps
+  /// sites above it.
+  double _bottomInset = 0;
+
+  EdgeInsets _padded(double side) =>
+      EdgeInsets.fromLTRB(side, side, side, side + _bottomInset);
+
+  void _fitAll(List<LatLng> points) =>
+      _camera.fitAll(points, padding: _padded(_fitAllPadding));
+
   MapOptions _mapOptions(List<LatLng> points) => MapOptions(
     initialCenter: _worldCenter,
     initialZoom: _worldZoom,
@@ -119,7 +135,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
       final sites = next.value;
       if (!_refitPending || next.isLoading || sites == null) return;
       _refitPending = false;
-      _camera.fitAll(_points(sites));
+      _fitAll(_points(sites));
     });
 
     final content = LayoutBuilder(
@@ -214,6 +230,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     // With a filter on, an empty map means the filter matched nothing, not
     // that sites lack coordinates.
     final filtered = ref.watch(insightsFilterProvider).hasActiveFilters;
+    _bottomInset = bottomInset;
     if (_options == null) {
       // Opened before the data, or while it reloads for a filter changed
       // elsewhere: frame it when it arrives.
@@ -224,20 +241,26 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     return LayoutBuilder(
       builder: (context, constraints) => Stack(
         children: [
-          TrackpadZoomMap(
-            controller: _mapController,
-            child: FlutterMap(
-              mapController: _mapController,
-              options: _options!,
-              children: [
-                const SubmersionMapLayers(overlays: MapOverlayScope.all),
-                for (final layer in layers)
-                  KeyedSubtree(
-                    key: ValueKey('insights_map_draw_${layer.id}'),
-                    child: layer.buildMapLayer(context),
-                  ),
-                const MapAttribution(),
-              ],
+          InsightsMapFrame(
+            zoomToBounds: (bounds) => _camera.animateToBounds(
+              bounds,
+              padding: _padded(_clusterPadding),
+            ),
+            child: TrackpadZoomMap(
+              controller: _mapController,
+              child: FlutterMap(
+                mapController: _mapController,
+                options: _options!,
+                children: [
+                  const SubmersionMapLayers(overlays: MapOverlayScope.all),
+                  for (final layer in layers)
+                    KeyedSubtree(
+                      key: ValueKey('insights_map_draw_${layer.id}'),
+                      child: layer.buildMapLayer(context),
+                    ),
+                  const MapAttribution(),
+                ],
+              ),
             ),
           ),
           Positioned(
@@ -255,7 +278,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                   onPressed: togglePanel,
                 ),
               ),
-              onFitAll: () => _camera.fitAll(points),
+              onFitAll: () => _fitAll(points),
             ),
           ),
           if (offMap.isNotEmpty)

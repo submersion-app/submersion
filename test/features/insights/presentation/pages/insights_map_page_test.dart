@@ -153,6 +153,86 @@ void main() {
     expect(find.byType(InsightsMapPanel), findsNothing);
   });
 
+  group('framing', () {
+    // Two sites close enough to merge until zoomed in, and one far away so
+    // the opening view is zoomed out.
+    final clustered = [
+      _site('a', 0, 0),
+      _site('b', 0, 0.5),
+      _site('c', 40, 100),
+    ];
+
+    /// The on-screen copies of [id]'s bubble (the layer repeats per world).
+    List<Rect> bubbles(WidgetTester tester, String id) {
+      final map = tester.getRect(find.byType(FlutterMap));
+      return [
+        for (final e in find.byKey(ValueKey('site_bubble_$id')).evaluate())
+          if (tester.getRect(find.byWidget(e.widget)).overlaps(map))
+            tester.getRect(find.byWidget(e.widget)),
+      ];
+    }
+
+    Future<void> tapCluster(WidgetTester tester) async {
+      final map = tester.getRect(find.byType(FlutterMap));
+      final cluster = find
+          .byWidgetPredicate((w) => w is SiteBubble && w.siteCount == 2)
+          .evaluate()
+          .map((e) => tester.getRect(find.byWidget(e.widget)))
+          .firstWhere((r) => map.contains(r.center));
+      await tester.tapAt(cluster.center);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    testWidgets('a tapped cluster frames its sites clear of the map edges', (
+      tester,
+    ) async {
+      await pumpAt(tester, desktop, embedded: true, data: clustered);
+      await tapCluster(tester);
+
+      final map = tester.getRect(find.byType(FlutterMap));
+      for (final id in ['a', 'b']) {
+        final onScreen = bubbles(tester, id);
+        expect(onScreen, isNotEmpty, reason: 'site $id is on screen');
+        for (final r in onScreen) {
+          expect(map.deflate(100).contains(r.center), isTrue, reason: id);
+        }
+      }
+    });
+
+    testWidgets('on a phone with the layers panel open, fit all and a '
+        'tapped cluster keep the sites above the panel', (tester) async {
+      await pumpAt(tester, phone, data: clustered);
+      await tester.tap(find.byTooltip('Show layers'));
+      await settle(tester);
+      final panelTop = tester.getRect(find.byType(InsightsMapPanel)).top;
+
+      await tester.tap(find.byTooltip('Fit All Sites'));
+      await settle(tester);
+      // Every bubble on screen, merged ones included.
+      final map = tester.getRect(find.byType(FlutterMap));
+      final onScreen = [
+        for (final e in find.byType(SiteBubble).evaluate())
+          if (tester.getRect(find.byWidget(e.widget)).overlaps(map))
+            tester.getRect(find.byWidget(e.widget)),
+      ];
+      expect(onScreen, hasLength(2));
+      for (final r in onScreen) {
+        expect(r.bottom, lessThanOrEqualTo(panelTop));
+      }
+
+      await tapCluster(tester);
+      for (final id in ['a', 'b']) {
+        final onScreen = bubbles(tester, id);
+        expect(onScreen, isNotEmpty, reason: 'site $id is on screen');
+        for (final r in onScreen) {
+          expect(r.bottom, lessThanOrEqualTo(panelTop), reason: id);
+        }
+      }
+    });
+  });
+
   group('the legend', () {
     final legend = find.byKey(const ValueKey('insights_map_legend'));
 

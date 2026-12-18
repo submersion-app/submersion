@@ -1,0 +1,26 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_map/flutter_map.dart';
+
+/// How the Insights map's layers ask the page to frame a set of points.
+///
+/// The page owns the camera and knows what covers the map's edges (the
+/// corner controls, and on a phone the layers panel), so a layer hands it
+/// the bounds rather than moving the camera itself.
+class InsightsMapFrame extends InheritedWidget {
+  const InsightsMapFrame({
+    super.key,
+    required this.zoomToBounds,
+    required super.child,
+  });
+
+  /// Eases the camera to show [bounds] with every point clear of the edges.
+  final void Function(LatLngBounds bounds) zoomToBounds;
+
+  /// The nearest frame, read without depending on it: the callback reads
+  /// the page's current insets when it runs, so a new one changes nothing.
+  static InsightsMapFrame? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<InsightsMapFrame>();
+
+  @override
+  bool updateShouldNotify(InsightsMapFrame oldWidget) => false;
+}

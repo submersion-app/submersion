@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
@@ -135,6 +136,12 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       },
       markerChildBehavior: true,
       showPolygon: false,
+      // The plugin's own zoom frames the cluster with no padding, leaving
+      // its outer sites on the map's edges; the page frames it instead,
+      // like every other map in the app.
+      zoomToBoundsOnClick: false,
+      onClusterTap: (node) =>
+          InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
       builder: (context, markers) {
         final members = membersOf(markers);
         final m = merged(members);
