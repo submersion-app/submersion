@@ -316,11 +316,16 @@ class ManifestDuplicateMerger {
     }
     // The twin's own link stays; the missing row's fills one it lacks.
     final linked = had.sightingId ?? carried;
+    // The missing row's "created the sighting" mark goes with a link it
+    // hands the twin (issue #5845), so removing the twin's tag takes it.
+    final carriesMark = carried != null && tag.createdSighting;
     if (had.unconfirmed && !tag.unconfirmed) {
+      final link = had.sightingId == null ? await confirmedLink() : null;
       await _species.confirmTag(
         mediaId: twin.id,
         speciesId: tag.speciesId,
-        sightingId: had.sightingId == null ? await confirmedLink() : null,
+        sightingId: link,
+        createdSighting: carriesMark && link == carried,
       );
       return;
     }
@@ -329,6 +334,7 @@ class ManifestDuplicateMerger {
         mediaId: twin.id,
         speciesId: tag.speciesId,
         sightingId: carried,
+        createdSighting: carriesMark,
       );
     }
     if (had.unconfirmed && tag.unconfirmed) {
