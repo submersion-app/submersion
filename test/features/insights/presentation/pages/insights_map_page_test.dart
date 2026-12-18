@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
@@ -387,6 +388,69 @@ void main() {
     second.complete();
     await settle(tester);
 
+    final camera = MapCamera.of(tester.element(find.byType(MapAttribution)));
+    expect(camera.center.longitude, greaterThan(20));
+  });
+
+  testWidgets('a failed load says so and offers a retry', (tester) async {
+    var calls = 0;
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(withSites: false),
+          siteMapAggregatesProvider.overrideWith((ref) async {
+            calls++;
+            throw StateError('disk on fire');
+          }),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    expect(find.textContaining('disk on fire'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    expect(calls, greaterThan(1));
+  });
+
+  testWidgets('switching diver closes the card and frames the new diver\'s '
+      'sites', (tester) async {
+    final caribbean = [_site('c1', 12, -68), _site('c2', 12.2, -68.3)];
+    final redSea = [_site('r1', 27.8, 33.9), _site('r2', 27.7, 34.3)];
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(withSites: false),
+          siteMapAggregatesProvider.overrideWith((ref) async {
+            final diver = ref.watch(currentDiverIdProvider);
+            return diver == null ? caribbean : redSea;
+          }),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(InsightsMapPage)),
+    );
+    container.read(selectedMapSiteIdProvider.notifier).state = 'c1';
+    await settle(tester);
+
+    await container
+        .read(currentDiverIdProvider.notifier)
+        .setCurrentDiver('diver-2');
+    await settle(tester);
+
+    expect(container.read(selectedMapSiteIdProvider), isNull);
     final camera = MapCamera.of(tester.element(find.byType(MapAttribution)));
     expect(camera.center.longitude, greaterThan(20));
   });

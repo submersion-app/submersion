@@ -316,6 +316,25 @@ void main() {
       expect(find.text('Air'), findsOneWidget);
     });
 
+    testWidgets('a value that only colors a merged bubble is in the legend '
+        'too', (tester) async {
+      // No site's own most common entry is c, but at world zoom the three
+      // merge into a bubble colored as c (6 dives against 3 each).
+      await pumpLegend(
+        tester,
+        sites: spread,
+        color: const SiteMapColorCategory(SiteMapCategory.entry),
+        counts: {
+          SiteMapCategory.entry: {
+            'a': {'a-key': 3, 'c-key': 2},
+            'b': {'b-key': 3, 'c-key': 2},
+            'c': {'d-key': 3, 'c-key': 2},
+          },
+        },
+      );
+      expect(find.text('c-key'), findsOneWidget);
+    });
+
     testWidgets('one color has no color section, same size no size section', (
       tester,
     ) async {

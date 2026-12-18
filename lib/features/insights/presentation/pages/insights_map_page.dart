@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_legend.dart';
@@ -105,10 +106,15 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(insightsFilterProvider, (_, _) {
+    // A new filter or a different diver is a new set of sites: close the
+    // card and frame the new set when it arrives.
+    void startOver() {
       ref.read(selectedMapSiteIdProvider.notifier).state = null;
       _refitPending = true;
-    });
+    }
+
+    ref.listen(insightsFilterProvider, (_, _) => startOver());
+    ref.listen(currentDiverIdProvider, (_, _) => startOver());
     ref.listen(siteMapAggregatesProvider, (_, next) {
       final sites = next.value;
       if (!_refitPending || next.isLoading || sites == null) return;
@@ -284,6 +290,41 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
               bottom: Spacing.s16 + bottomInset,
               child: InsightsMapLegend(
                 maxHeight: constraints.maxHeight * _legendShare,
+              ),
+            ),
+          if (sitesAsync case AsyncError(
+            :final error,
+          ) when !sitesAsync.hasValue)
+            Center(
+              child: Card(
+                key: const ValueKey('insights_map_error'),
+                margin: const EdgeInsets.all(Spacing.s32),
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.s24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: Spacing.s48,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      const SizedBox(height: Spacing.s16),
+                      Text(
+                        l10n.diveLog_map_errorLoading(error),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: Spacing.s16),
+                      FilledButton(
+                        onPressed: () {
+                          ref.invalidate(siteMapAggregatesProvider);
+                          ref.invalidate(offMapDiveIdsProvider);
+                        },
+                        child: Text(l10n.diveLog_error_retry),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           if (sitesAsync.hasValue && !sitesAsync.isLoading && sites.isEmpty)

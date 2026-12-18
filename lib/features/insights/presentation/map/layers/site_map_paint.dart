@@ -67,13 +67,14 @@ class SiteMapPaint {
         }
       case SiteMapColorCategory(:final category):
         final perSite = [for (final s in sites) counts[s.siteId] ?? const {}];
+        // Every value recorded anywhere, not only each site's most common:
+        // sites merged into one bubble take the most common of their
+        // combined counts, which can be a value no single site leads with.
         final shown = <String>{};
         for (final c in perSite) {
-          final key = dominantKey(c);
-          if (key == null) {
-            hasNoData = true;
-          } else {
-            shown.add(key);
+          if (dominantKey(c) == null) hasNoData = true;
+          for (final MapEntry(:key, :value) in c.entries) {
+            if (key != kSiteMapNoValueKey && value > 0) shown.add(key);
           }
         }
         final fixed = siteMapFixedKeyOrder(category);
