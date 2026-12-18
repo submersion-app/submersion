@@ -90,8 +90,7 @@ Future<bool> undoTericSerialRepair(
 }
 
 /// Corrects the transmitter serials a Shearwater Teric stored reversed, on
-/// the dives the Teric serial check flagged that the inbox shows (issue
-/// #5782):
+/// every dive of the diver's the Teric serial check flagged (issue #5782):
 ///
 /// 1. Each flagged cylinder takes the serial printed on its transmitter,
 ///    unless it was edited since the scan.
@@ -164,14 +163,12 @@ class TericSerialRepairService {
 
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
 
-  /// Answers the open Teric serial findings the inbox shows: those on
-  /// [diverId]'s dives, every diver's when null, and only on [diveIds] when
-  /// the inbox is scoped to them. Each profile acts on its own dives alone
-  /// (issue #3049).
-  Future<TericSerialRepairResult> repairAll({
-    String? diverId,
-    Set<String>? diveIds,
-  }) async {
+  /// Answers every open Teric serial finding on [diverId]'s dives, every
+  /// diver's when null, as the inbox lists them: each profile acts on its own
+  /// dives alone (issue #3049). All of them at once, wherever the inbox was
+  /// opened from: the registry is per diver, so correcting some of a
+  /// transmitter's dives would leave the rest on a serial it no longer has.
+  Future<TericSerialRepairResult> repairAll({String? diverId}) async {
     final found = [
       for (final f in await _findings.getFindings(status: QualityStatus.open))
         if (f.detectorId == tericSerialOrderDetectorId) f,
@@ -187,8 +184,7 @@ class TericSerialRepairService {
     final open = [
       for (final f in found)
         if (diverOf.containsKey(f.diveId) &&
-            (diverId == null || diverOf[f.diveId] == diverId) &&
-            (diveIds == null || diveIds.contains(f.diveId)))
+            (diverId == null || diverOf[f.diveId] == diverId))
           f,
     ];
     final corrections = <String, ({String diveId, String serial})>{};
@@ -205,19 +201,6 @@ class TericSerialRepairService {
       if (f.params['serials'] is Map) {
         (serialsByDiver[diverOf[f.diveId]] ??= {}).addAll(_pairsOf(f));
       }
-    }
-    // The diver's findings this run leaves to a later one, outside the
-    // inbox's dive scope. Their dives still carry the reversed serials, so
-    // an entry on one waits for them, and their pairs still say which
-    // serials undo each other.
-    final inRun = {for (final f in open) f.id};
-    final waiting = <String?, Map<String, String>>{};
-    for (final f in found) {
-      if (inRun.contains(f.id) || !diverOf.containsKey(f.diveId)) continue;
-      final owner = diverOf[f.diveId];
-      if (diverId != null && owner != diverId) continue;
-      final pairs = _pairsOf(f);
-      if (pairs.isNotEmpty) (waiting[owner] ??= {}).addAll(pairs);
     }
 
     // A pair whose two numbers both have an entry the diver set up is theirs
@@ -278,7 +261,6 @@ class TericSerialRepairService {
           final (:done, :clashes, plans: moved) = await _rekeyRegistry(
             owner,
             serials,
-            waiting: waiting[owner] ?? const {},
           );
           rekeyed += done;
           conflicts += clashes;
@@ -415,16 +397,10 @@ class TericSerialRepairService {
   /// cylinders followed a moved entry. Never throws: the cylinders are
   /// corrected already, so an entry it cannot read or move is left for the
   /// diver, as a clash is, and the run keeps its Undo.
-  ///
-  /// [waiting] holds the pairs of the diver's findings outside this run: an
-  /// entry on one of their reversed serials waits for that run, which the
-  /// diver has yet to make, and their pairs count when telling which
-  /// serials undo each other.
   Future<({int done, int clashes, Set<String> plans})> _rekeyRegistry(
     String? diverId,
-    Map<String, String> serials, {
-    Map<String, String> waiting = const {},
-  }) async {
+    Map<String, String> serials,
+  ) async {
     var done = 0;
     var clashes = 0;
     final plans = <String>{};
@@ -451,7 +427,7 @@ class TericSerialRepairService {
     // other, so both serials' entries stay for the diver.
     final ambiguous = {
       for (final MapEntry(key: from, value: to) in serials.entries)
-        if (serials.containsKey(to) || waiting.containsKey(to)) ...{from, to},
+        if (serials.containsKey(to)) ...{from, to},
     };
     for (final first in initial) {
       // Only an entry on a reversed serial moves. A move writes a corrected
@@ -471,9 +447,6 @@ class TericSerialRepairService {
         final from = normalizeTransmitterSerial(entry.transmitterSerial);
         final to = from == null ? null : serials[from];
         if (from == null || to == null) continue;
-        // A dive outside this run still carries [from]: the entry waits for
-        // that dive's own repair, rather than leave it naming no entry.
-        if (waiting.containsKey(from)) continue;
         // Another download reads a transmitter labelled [from]: the entry
         // may be that one rather than the Teric's reversed [to], and the
         // raw bytes cannot say which. Left for the diver, as is an entry

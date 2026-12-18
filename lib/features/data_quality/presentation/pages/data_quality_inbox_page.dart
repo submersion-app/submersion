@@ -591,7 +591,7 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
           );
         }
       case CorrectTericSerialsRepair():
-        await runCorrectTericSerials(context, ref, scopeDiveIds: _filterIds);
+        await runCorrectTericSerials(context, ref);
       case GoToDiveRepair(:final diveId):
         if (context.mounted) context.push('/dives/$diveId');
     }

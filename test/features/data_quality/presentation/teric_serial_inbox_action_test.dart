@@ -233,18 +233,61 @@ void main() {
     expect(find.text('Nothing to repair here'), findsOneWidget);
   });
 
-  testWidgets('a deep link scoped to other dives repairs none of these', (
-    tester,
-  ) async {
-    await tester.runAsync(seedReversedTank);
+  testWidgets('corrects every one of the active diver\'s flagged dives, as '
+      'one transmitter\'s dives move with its registry entry', (tester) async {
+    await tester.runAsync(() async {
+      await seedReversedTank();
+      await insertDive(db, 'd2', diverId: 'me');
+      await db
+          .into(db.diveTanks)
+          .insert(
+            DiveTanksCompanion.insert(
+              id: 't2',
+              diveId: 'd2',
+              transmitterSerial: const Value('770718'),
+              computerId: const Value('teric'),
+            ),
+          );
+      await QualityFindingsRepository().applyScanResults(
+        scopeDiveIds: {'d2'},
+        ranDetectorIds: {'teric_serial_order'},
+        produced: [
+          QualityFinding(
+            id: qualityFindingId(
+              diveId: 'd2',
+              detectorId: 'teric_serial_order',
+              discriminator: '',
+            ),
+            diveId: 'd2',
+            computerId: 'teric',
+            detectorId: 'teric_serial_order',
+            detectorVersion: 1,
+            category: QualityCategory.tank,
+            severity: QualitySeverity.warning,
+            status: QualityStatus.open,
+            params: const {
+              'tanks': {'t2': '180777'},
+              'serials': {'770718': '180777'},
+            },
+            createdAt: DateTime.utc(2026, 12, 15),
+            updatedAt: DateTime.utc(2026, 12, 15),
+          ),
+        ],
+      );
+    });
     final (context, ref) = await pumpHost(tester);
 
-    await tester.runAsync(
-      () => runCorrectTericSerials(context, ref, scopeDiveIds: {'d9'}),
-    );
+    await tester.runAsync(() => runCorrectTericSerials(context, ref));
     await tester.pump();
 
-    expect(await tester.runAsync(serialOfTank), '770718');
+    final serials = await tester.runAsync(
+      () async => {
+        for (final t in await db.select(db.diveTanks).get())
+          t.id: t.transmitterSerial,
+      },
+    );
+    expect(serials, {'t1': '180777', 't2': '180777'});
+    expect(find.text('Serials corrected on 2 dives'), findsOneWidget);
   });
 
   testWidgets('a second tap while a run is in flight starts no second run', (

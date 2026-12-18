@@ -220,15 +220,12 @@ String tericSerialRepairSummary(
 /// library, so a second tap waits for nothing rather than racing the first.
 bool _tericRepairRunning = false;
 
-/// Corrects the reversed Teric serials on every flagged dive the inbox
-/// shows: the active diver's, within [scopeDiveIds] when the inbox is scoped
-/// to them. One Undo covers all of it (issue #5782). Placeholders are named
-/// in the app's language, as the download that made them was.
-Future<void> runCorrectTericSerials(
-  BuildContext context,
-  WidgetRef ref, {
-  Set<String>? scopeDiveIds,
-}) async {
+/// Corrects the reversed Teric serials on every one of the active diver's
+/// flagged dives, wherever the inbox was opened from: the registry is per
+/// diver, so the dives of one transmitter move together. One Undo covers all
+/// of it (issue #5782). Placeholders are named in the app's language, as the
+/// download that made them was.
+Future<void> runCorrectTericSerials(BuildContext context, WidgetRef ref) async {
   if (_tericRepairRunning) return;
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -242,7 +239,7 @@ Future<void> runCorrectTericSerials(
     result = await TericSerialRepairService(
       findings: ref.read(qualityFindingsRepositoryProvider),
       nameFor: (serial) => l10nForLocaleTag(locale).transmitters_serial(serial),
-    ).repairAll(diverId: diverId, diveIds: scopeDiveIds);
+    ).repairAll(diverId: diverId);
   } catch (e) {
     _repairFailed(messenger, l10n, e);
     return;
