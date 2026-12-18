@@ -23954,6 +23954,23 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'פתרון בעיה';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'היפרקפניה';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'לחץ';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'דקו';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -28603,7 +28620,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'תצפית שנרשמה על ידי האפליקציה';
+      'תצפית שנרשמה עבור תיוג זה';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -59411,6 +59428,30 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'מין אחר';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'לא $name: ציינו את המין הנכון';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'מה זה?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'חיפוש בכל המינים';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'מתויג כ-$name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'מין אחר ב-$count מתוך $total';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'כן לכולם';
 
   @override
@@ -62164,6 +62205,65 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'המשדר $serial משויך לפריט ציוד הרשום עם מספר סידורי שונה';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'מספר סידורי הפוך של Teric';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'ה-Teric שמר את המספרים הסידוריים של המשדרים עם זוגות ספרות הפוכים: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored הוא $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'תיקון המספרים הסידוריים של Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'המספרים הסידוריים תוקנו ב-$count צלילות',
+      one: 'המספרים הסידוריים תוקנו בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'בלונים כפולים אוחדו ב-$count צלילות',
+      one: 'בלונים כפולים אוחדו בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לא ניתן היה לאחד בלונים כפולים ב-$count צלילות',
+      one: 'לא ניתן היה לאחד בלונים כפולים בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'רשומות משדר לבדיקה: $count';
   }
 
   @override

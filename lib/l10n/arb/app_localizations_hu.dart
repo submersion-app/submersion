@@ -24382,6 +24382,23 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Problémamegoldás';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hiperkapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stressz';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Dekó';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -29162,7 +29179,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Az alkalmazás rögzítette az észlelést';
+      'A címkéhez rögzített észlelés';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -60336,6 +60353,30 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Másik faj';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Nem $name: add meg a helyes fajt';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Mi ez?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Keresés az összes faj között';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Megjelölve: $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Másik faj $count / $total fotón';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Igen mindre';
 
   @override
@@ -63149,6 +63190,65 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'A(z) $serial jeladó egy olyan felszerelési elemhez van kapcsolva, amely eltérő sorozatszámmal van rögzítve';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Fordított Teric sorozatszám';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'A Teric fordított számjegypárokkal tárolta a jeladók sorozatszámát: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored valójában $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric sorozatszámok javítása';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sorozatszámok javítva $count merülésen',
+      one: 'Sorozatszámok javítva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ismétlődő palackok összevonva $count merülésen',
+      one: 'Ismétlődő palackok összevonva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az ismétlődő palackokat nem sikerült összevonni $count merülésen',
+      one: 'Az ismétlődő palackokat nem sikerült összevonni 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Ellenőrizendő jeladóbejegyzések: $count';
   }
 
   @override

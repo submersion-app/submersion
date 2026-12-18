@@ -15742,6 +15742,16 @@
       }
     }
   },
+  "plannerCanvas_rmvPhase_problemSolving": "Problem solving",
+  "@plannerCanvas_rmvPhase_problemSolving": {"description": "Bailout chart scrub readout: the problem-solving hold at the failure depth"},
+  "plannerCanvas_rmvPhase_hypercapnia": "Hypercapnia",
+  "@plannerCanvas_rmvPhase_hypercapnia": {"description": "Bailout chart scrub readout: the hypercapnia breathing-rate phase"},
+  "plannerCanvas_rmvPhase_stressed": "Stressed",
+  "@plannerCanvas_rmvPhase_stressed": {"description": "Bailout chart scrub readout: the stressed breathing-rate phase"},
+  "plannerCanvas_rmvPhase_deco": "Deco",
+  "@plannerCanvas_rmvPhase_deco": {"description": "Bailout chart scrub readout: the deco breathing-rate phase"},
+  "plannerCanvas_scrub_rmv": "{phase} {rate}",
+  "@plannerCanvas_scrub_rmv": {"description": "Bailout chart scrub readout: breathing-rate phase and its rate", "placeholders": {"phase": {"type": "String"}, "rate": {"type": "String"}}},
   "plannerCanvas_scrub_readout": "RT {minutes}′ · {depth}",
   "@plannerCanvas_scrub_readout": {
     "placeholders": {
@@ -17789,7 +17799,7 @@
   "settings_conflict_field_maxSpeed": "Top speed",
   "settings_conflict_field_measuredAt": "Measured",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Tag not yet confirmed",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Sighting logged by the app",
+  "settings_conflict_field_mediaSpecies_createdSighting": "Sighting logged for this tag",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Species added by the app",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Model pack version",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Detector",
@@ -36308,6 +36318,18 @@
   "speciesReview_resultNotTagged": "Not tagged",
   "speciesReview_resultSplit": "Tagged on {tagged} of {total}",
   "@speciesReview_resultSplit": {"description": "A species whose photos got different answers: tagged on some.", "placeholders": {"tagged": {"type": "int"}, "total": {"type": "int"}}},
+  "speciesReview_another": "Another species",
+  "@speciesReview_another": {"description": "The third answer beside Yes and No on Species to review: the app named the wrong species, and the diver names the right one (issue #5854)."},
+  "speciesReview_anotherTooltip": "Not {name}: name the right species",
+  "@speciesReview_anotherTooltip": {"description": "Tooltip on the Another species button: name is the species the app suggested.", "placeholders": {"name": {"type": "String"}}},
+  "speciesReview_anotherTitle": "What is it?",
+  "@speciesReview_anotherTitle": {"description": "Title of the sheet where the diver names the species a photo really shows, from the app's possible matches or a search (issue #5854)."},
+  "speciesReview_searchAllSpecies": "Search all species",
+  "@speciesReview_searchAllSpecies": {"description": "Button on the Another species sheet that opens a search of every species."},
+  "speciesReview_resultNamedAs": "Tagged as {name}",
+  "@speciesReview_resultNamedAs": {"description": "A photo or row answered with another species: tagged as the species the diver named.", "placeholders": {"name": {"type": "String"}}},
+  "speciesReview_resultAnother": "Another species on {count} of {total}",
+  "@speciesReview_resultAnother": {"description": "A row where some photos were answered with another species, of how many.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "speciesReview_yesToAll": "Yes to all",
   "speciesReview_yesToAllDives": "Yes to all dives",
   "speciesReview_noToAll": "No to all",
@@ -37963,6 +37985,58 @@
   "@dataQuality_msg_transmitterGearSerialMismatch": {
     "placeholders": {
       "serial": { "type": "String" }
+    }
+  },
+  "dataQuality_detector_teric_serial_order": "Reversed Teric serial",
+  "dataQuality_msg_tericSerialOrder": "The Teric stored transmitter serials with their digit pairs reversed: {pairs}",
+  "@dataQuality_msg_tericSerialOrder": {
+    "description": "A Teric serial finding: the stored serials and the serials printed on the transmitters, as dataQuality_msg_tericSerialPair pieces joined by the locale's list separator (issue #5782).",
+    "placeholders": {
+      "pairs": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialPair": "{stored} is {corrected}",
+  "@dataQuality_msg_tericSerialPair": {
+    "description": "One stored serial and the serial it really is, in a Teric serial finding.",
+    "placeholders": {
+      "stored": { "type": "String" },
+      "corrected": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialListSeparator": ", ",
+  "@dataQuality_msg_tericSerialListSeparator": {
+    "description": "Joins the dataQuality_msg_tericSerialPair pieces of one Teric serial finding, space included where the language puts one."
+  },
+  "dataQuality_repairLabel_correctTericSerials": "Correct Teric serials",
+  "@dataQuality_repairLabel_correctTericSerials": {
+    "description": "Repair button: corrects the reversed Teric serials on every flagged dive."
+  },
+  "dataQuality_tericSerials_done": "{count, plural, =1{Serials corrected on 1 dive} other{Serials corrected on {count} dives}}",
+  "@dataQuality_tericSerials_done": {
+    "description": "Summary after correcting Teric serials: how many dives changed.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_merged": "{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}",
+  "@dataQuality_tericSerials_merged": {
+    "description": "Added to the Teric serial summary: dives where two cylinders turned out to be one and were merged.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{Duplicate cylinders could not be merged on 1 dive} other{Duplicate cylinders could not be merged on {count} dives}}",
+  "@dataQuality_tericSerials_mergeFailed": {
+    "description": "Added to the Teric serial summary: dives whose duplicate cylinders could not be merged, left to their duplicate cylinder finding.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_conflicts": "Transmitter entries to review: {count}",
+  "@dataQuality_tericSerials_conflicts": {
+    "description": "Added to the Teric serial summary: registry entries left for the diver, because another set-up entry already has the corrected serial or another download still reads a transmitter labelled with the reversed one.",
+    "placeholders": {
+      "count": { "type": "int" }
     }
   },
   "dataQuality_repairLabel_useAsBailout": "Use as bailout",

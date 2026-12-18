@@ -157,6 +157,35 @@ void main() {
       expect(tag!.unconfirmed, isFalse);
       expect(tag.createdSpecies, isFalse);
       expect(tag.sightingId, sightings.single.id);
+      // Issue #5845: confirming logged the sighting for this tag.
+      expect(tag.createdSighting, isTrue);
+    });
+
+    test('keeps the mark of a sighting logged straight away', () async {
+      await service.applyAppTag(
+        mediaId: 'p1',
+        speciesId: 'sp_a',
+        timing: SightingTiming.straightAway,
+        createdSpecies: false,
+      );
+
+      await service.confirmTag(mediaId: 'p1', speciesId: 'sp_a');
+
+      expect((await tags.findTag('p1', 'sp_a'))!.createdSighting, isTrue);
+    });
+
+    test('linking a sighting the diver logged marks nothing', () async {
+      await service.applyAppTag(
+        mediaId: 'p1',
+        speciesId: 'sp_a',
+        timing: SightingTiming.onConfirm,
+        createdSpecies: false,
+      );
+      await species.addSighting(diveId: 'd1', speciesId: 'sp_a');
+
+      await service.confirmTag(mediaId: 'p1', speciesId: 'sp_a');
+
+      expect((await tags.findTag('p1', 'sp_a'))!.createdSighting, isFalse);
     });
   });
 
@@ -256,7 +285,8 @@ void main() {
       expect(await species.getSpeciesById(own.id), isNotNull);
     });
 
-    test('a confirmed tag never takes its sighting', () async {
+    // Issue #5845: Yes on Species to review, then the tag removed.
+    test('a confirmed tag takes the sighting it created', () async {
       await service.applyAppTag(
         mediaId: 'p1',
         speciesId: 'sp_a',
@@ -268,7 +298,70 @@ void main() {
       await service.rejectTag(mediaId: 'p1', speciesId: 'sp_a');
 
       expect(await tags.findTag('p1', 'sp_a'), isNull);
-      expect(await species.getSightingsForDive('d1'), hasLength(1));
+      expect(await species.getSightingsForDive('d1'), isEmpty);
+    });
+
+    test('a confirmed tag keeps the species it created', () async {
+      final own = await species.createSpecies(
+        commonName: 'Creole Wrasse',
+        scientificName: 'Clepticus parrae',
+        category: SpeciesCategory.fish,
+      );
+      await service.applyAppTag(
+        mediaId: 'p1',
+        speciesId: own.id,
+        timing: SightingTiming.straightAway,
+        createdSpecies: true,
+      );
+      await service.confirmTag(mediaId: 'p1', speciesId: own.id);
+
+      await service.untagPhoto(mediaId: 'p1', speciesId: own.id);
+
+      expect(await species.getSightingsForDive('d1'), isEmpty);
+      expect(await species.getSpeciesById(own.id), isNotNull);
+    });
+  });
+
+  // Issue #5845: the preview of an untag names what the removal takes.
+  group('untagReach', () {
+    test('names the sighting and species an app tag created', () async {
+      final own = await species.createSpecies(
+        commonName: 'Creole Wrasse',
+        scientificName: 'Clepticus parrae',
+        category: SpeciesCategory.fish,
+      );
+      await service.applyAppTag(
+        mediaId: 'p1',
+        speciesId: own.id,
+        timing: SightingTiming.straightAway,
+        createdSpecies: true,
+      );
+
+      expect(await service.untagReach('p1', [own.id]), {
+        'sightings': 1,
+        'species': 1,
+      });
+      await service.untagPhoto(mediaId: 'p1', speciesId: own.id);
+      expect(await species.getSightingsForDive('d1'), isEmpty);
+      expect(await species.getSpeciesById(own.id), isNull);
+    });
+
+    test('names nothing while another tag uses them', () async {
+      final own = await species.createSpecies(
+        commonName: 'Creole Wrasse',
+        scientificName: 'Clepticus parrae',
+        category: SpeciesCategory.fish,
+      );
+      for (final mediaId in ['p1', 'p2']) {
+        await service.applyAppTag(
+          mediaId: mediaId,
+          speciesId: own.id,
+          timing: SightingTiming.straightAway,
+          createdSpecies: mediaId == 'p1',
+        );
+      }
+
+      expect(await service.untagReach('p1', [own.id]), isEmpty);
     });
   });
 
@@ -305,7 +398,8 @@ void main() {
       });
     }
 
-    test('a confirmed tag left behind keeps both, and takes no mark', () async {
+    test('a confirmed tag left behind keeps both, and takes the sighting\'s '
+        'mark only', () async {
       await service.confirmTag(mediaId: 'p2', speciesId: own);
 
       await service.rejectTag(mediaId: 'p1', speciesId: own);
@@ -313,8 +407,46 @@ void main() {
       expect(await species.getSightingsForDive('d1'), hasLength(1));
       expect(await species.getSpeciesById(own), isNotNull);
       final kept = await tags.findTag('p2', own);
-      expect(kept!.createdSighting, isFalse);
+      expect(kept!.createdSighting, isTrue);
       expect(kept.createdSpecies, isFalse);
+
+      // Issue #5845: the last tag of the sighting takes it.
+      await service.untagPhoto(mediaId: 'p2', speciesId: own);
+      expect(await species.getSightingsForDive('d1'), isEmpty);
+      expect(await species.getSpeciesById(own), isNotNull);
+    });
+
+    // A confirmed tag makes the species the diver's, whichever tag is
+    // removed first (PR #5848 review).
+    for (final order in [
+      ['p1', 'p2'],
+      ['p2', 'p1'],
+    ]) {
+      test('a confirmed tag keeps the species whatever the order '
+          '(${order.join(' then ')})', () async {
+        await service.confirmTag(mediaId: 'p2', speciesId: own);
+        expect(await service.untagReach('p1', [own]), isEmpty);
+
+        for (final mediaId in order) {
+          await service.untagPhoto(mediaId: mediaId, speciesId: own);
+        }
+
+        expect(await species.getSpeciesById(own), isNotNull);
+      });
+    }
+
+    // Tags from before the claim: a confirmed tag beside an app tag that
+    // still holds the species mark.
+    test('removing a confirmed tag claims the species for the diver', () async {
+      await service.confirmTag(mediaId: 'p2', speciesId: own);
+      final p1 = (await tags.findTag('p1', own))!;
+      await tags.handOverCreatedMarks(p1.id, species: true);
+
+      await service.untagPhoto(mediaId: 'p2', speciesId: own);
+      expect((await tags.findTag('p1', own))!.createdSpecies, isFalse);
+      await service.untagPhoto(mediaId: 'p1', speciesId: own);
+
+      expect(await species.getSpeciesById(own), isNotNull);
     });
 
     test('removing the creating tag hands its marks on', () async {

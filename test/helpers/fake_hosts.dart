@@ -30,24 +30,38 @@ class FakeResponse {
     this.body = '',
     this.contentType = 'text/plain; charset=utf-8',
     this.location,
-  });
+  }) : bodyBytes = null;
+
+  /// [bodyBytes] sent as they are, for a body that is not text, such as an
+  /// image (a map tile).
+  const FakeResponse.bytes(
+    List<int> this.bodyBytes, {
+    required this.contentType,
+    this.statusCode = 200,
+  }) : body = '',
+       location = null;
 
   /// [data] encoded as JSON, with a JSON content type.
   FakeResponse.json(Object? data, {this.statusCode = 200})
     : body = jsonEncode(data),
       contentType = 'application/json; charset=utf-8',
-      location = null;
+      location = null,
+      bodyBytes = null;
 
   /// A redirect to [location], absolute or relative to the request's URL.
   const FakeResponse.redirect(String this.location, {this.statusCode = 302})
     : body = '',
-      contentType = 'text/plain; charset=utf-8';
+      contentType = 'text/plain; charset=utf-8',
+      bodyBytes = null;
 
   /// What a service answers when it is unavailable.
   static const offline = FakeResponse(503, body: 'Offline: a fake host.');
 
   final int statusCode;
   final String body;
+
+  /// The body as bytes, sent in place of [body] when set.
+  final List<int>? bodyBytes;
   final String contentType;
 
   /// The Location header, which a redirect status sends the client on to.
@@ -208,7 +222,7 @@ class _FakeHostResponse extends Stream<List<int>>
     implements HttpClientResponse {
   _FakeHostResponse(FakeResponse answer)
     : statusCode = answer.statusCode,
-      _bytes = utf8.encode(answer.body) {
+      _bytes = answer.bodyBytes ?? utf8.encode(answer.body) {
     headers.set(HttpHeaders.contentTypeHeader, answer.contentType);
     headers.set(HttpHeaders.contentLengthHeader, '${_bytes.length}');
     if (answer.location case final location?) {

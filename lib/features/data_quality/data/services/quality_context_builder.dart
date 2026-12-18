@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/domain/services/profile_series_merg
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/data_quality/data/services/diver_data_sql.dart';
 import 'package:submersion/features/data_quality/data/services/quality_source_samples.dart';
+import 'package:submersion/features/data_quality/data/services/quality_teric_serials.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
@@ -309,6 +310,11 @@ class QualityContextBuilder {
           ? await _mismatchedSerials(dive.diverId)
           : const {},
       sharedGearOverlaps: await _sharedGearOverlaps(dive),
+      tericSerialCorrections: await loadTericSerialCorrections(
+        _db,
+        diveId: dive.id,
+        tanks: dive.tanks,
+      ),
       starterCylinder: await _starter(dive.diverId),
     );
   }

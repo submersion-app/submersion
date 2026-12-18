@@ -24128,6 +24128,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Problem solving';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hypercapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stressed';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -28838,7 +28855,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Sighting logged by the app';
+      'Sighting logged for this tag';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -59752,6 +59769,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Another species';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Not $name: name the right species';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'What is it?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Search all species';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Tagged as $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Another species on $count of $total';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Yes to all';
 
   @override
@@ -62532,6 +62573,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Transmitter $serial is linked to a gear item recorded with a different serial';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order => 'Reversed Teric serial';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'The Teric stored transmitter serials with their digit pairs reversed: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored is $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Correct Teric serials';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serials corrected on $count dives',
+      one: 'Serials corrected on 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Duplicate cylinders merged on $count dives',
+      one: 'Duplicate cylinders merged on 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Duplicate cylinders could not be merged on $count dives',
+      one: 'Duplicate cylinders could not be merged on 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Transmitter entries to review: $count';
   }
 
   @override

@@ -306,6 +306,15 @@ class GoToDiveRepair extends QualityRepairAction {
   final String diveId;
 }
 
+/// Correct the transmitter serials a Shearwater Teric stored reversed, on
+/// every one of the active diver's flagged dives, re-key the registry
+/// entries and merge the cylinders that then share a serial (issue #5782).
+/// One fix for all of them: the cause is one parser bug, not anything about
+/// one dive, and the registry it re-keys is per diver.
+class CorrectTericSerialsRepair extends QualityRepairAction {
+  const CorrectTericSerialsRepair();
+}
+
 /// Open the Equipment page of the transmitter [serial] names, to set up the
 /// cylinder it feeds (issue #3676).
 class SetUpTransmitterRepair extends QualityRepairAction {
@@ -684,6 +693,9 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
         ];
       }
       return [GoToDiveRepair(diveId)];
+
+    case 'teric_serial_order':
+      return [const CorrectTericSerialsRepair(), GoToDiveRepair(diveId)];
 
     case 'source_conflict':
       final sourceId = p['sourceId'] as String?;

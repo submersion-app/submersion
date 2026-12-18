@@ -13,6 +13,7 @@ import 'package:submersion/features/species_id/domain/value_objects/species_revi
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_photo.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_preview.dart';
+import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 
 import '../../media/presentation/support/media_widget_harness.dart';
 import '../data/identification_fixtures.dart';
@@ -471,4 +472,103 @@ void main() {
     expect(find.text('elsewhere'), findsOne);
     expect(find.byType(Dialog), findsNothing);
   });
+
+  // Another species (issue #5854). The file's own group() builds a
+  // ReviewGroup, so these share a block instead.
+  {
+    final another = find.byKey(
+      const ValueKey('species_review_preview_another'),
+    );
+
+    testWidgets(
+      'Another species names the photo from the app\'s possible matches, held '
+      'until Save, with Undo',
+      (tester) async {
+        await pump(tester, rowKey: 'g:1', initial: 's1');
+
+        await tester.tap(another);
+        await tester.pumpAndSettle();
+        expect(find.text('What is it?'), findsOne);
+        // The suggestion's own species is not offered as its correction.
+        expect(
+          find.byKey(const ValueKey('species_review_match_2393681')),
+          findsNothing,
+        );
+        await tester.tap(find.byKey(const ValueKey('species_review_match_5')));
+        await tester.pumpAndSettle();
+
+        expect(edits.value.decisionFor('g:1', 's1'), ReviewDecision.another);
+        expect(
+          edits.value.namedFor('g:1', 's1')!.candidate!.scientificName,
+          'Sparisoma viride',
+        );
+        expect(find.text('Tagged as Stoplight Parrotfish'), findsOne);
+        expect(another, findsNothing);
+
+        await tester.tap(
+          find.byKey(const ValueKey('species_review_preview_undo')),
+        );
+        await tester.pumpAndSettle();
+        expect(edits.value.isEmpty, isTrue);
+        expect(another, findsOne);
+      },
+    );
+
+    testWidgets(
+      'closing the Another species sheet without naming one leaves the photo '
+      'open',
+      (tester) async {
+        await pump(tester, rowKey: 'g:1', initial: 's1');
+
+        await tester.tap(another);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('species_review_search_all')),
+          findsOne,
+        );
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+
+        expect(edits.value.isEmpty, isTrue);
+        expect(another, findsOne);
+      },
+    );
+
+    testWidgets('Yes, No and Another species share a small phone in a '
+        'long language', (tester) async {
+      await pump(tester, width: 320, locale: const Locale('fr'));
+
+      expect(tester.takeException(), isNull);
+      for (final key in ['yes', 'no', 'another']) {
+        expect(
+          find.byKey(ValueKey('species_review_preview_$key')),
+          findsOne,
+          reason: key,
+        );
+      }
+      expect(find.text('Autre espèce'), findsOne);
+      // Open in viewer is too long to fit as text here: an icon that reads
+      // it as its tooltip.
+      final viewer = find.byKey(
+        const ValueKey('species_review_preview_open_viewer'),
+      );
+      expect(tester.widget(viewer), isA<IconButton>());
+      expect(find.byTooltip('Ouvrir dans la visionneuse'), findsOne);
+      await tester.tap(viewer);
+      await tester.pumpAndSettle();
+      expect(find.byType(MediaViewerPage), findsOne);
+    });
+
+    testWidgets('Open in viewer keeps its label where it fits', (tester) async {
+      // The test font draws every glyph a full em wide, so the label needs
+      // a tablet's width here; a phone's real font fits it at 360.
+      await pump(tester, width: 700);
+      expect(
+        tester.widget(
+          find.byKey(const ValueKey('species_review_preview_open_viewer')),
+        ),
+        isA<AppBarTextAction>(),
+      );
+    });
+  }
 }

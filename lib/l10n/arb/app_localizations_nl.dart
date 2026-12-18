@@ -24343,6 +24343,23 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Probleem oplossen';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hypercapnie';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stress';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -29128,7 +29145,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Waarneming vastgelegd door de app';
+      'Waarneming vastgelegd voor deze tag';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -60311,6 +60328,30 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Andere soort';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Niet $name: geef de juiste soort op';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Wat is het?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Alle soorten doorzoeken';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Getagd als $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Andere soort op $count van de $total foto\'s';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Ja voor alle';
 
   @override
@@ -63118,6 +63159,66 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Zender $serial is gekoppeld aan een uitrustingsitem dat met een ander serienummer is vastgelegd';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Omgekeerd Teric-serienummer';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'De Teric heeft serienummers van zenders opgeslagen met omgekeerde cijferparen: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored is $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric-serienummers corrigeren';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serienummers gecorrigeerd bij $count duiken',
+      one: 'Serienummers gecorrigeerd bij 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dubbele flessen samengevoegd bij $count duiken',
+      one: 'Dubbele flessen samengevoegd bij 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dubbele flessen konden bij $count duiken niet worden samengevoegd',
+      one: 'Dubbele flessen konden bij 1 duik niet worden samengevoegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Zendervermeldingen om te controleren: $count';
   }
 
   @override
