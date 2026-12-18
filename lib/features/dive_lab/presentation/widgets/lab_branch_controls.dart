@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_lab/presentation/lab_format.dart';
 import 'package:submersion/features/dive_lab/presentation/providers/lab_draft_provider.dart';
 import 'package:submersion/features/dive_lab/presentation/providers/lab_request_inputs_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Branch readout, slider over the dive and fine steppers.
 class LabBranchControls extends ConsumerWidget {
@@ -66,9 +67,13 @@ class LabBranchControls extends ConsumerWidget {
           value: branch.toDouble(),
           min: 0,
           max: max <= 0 ? 1 : max.toDouble(),
-          onChanged: max <= 0
-              ? null
-              : (v) => notifier.setBranchSeconds(v.round(), maxSeconds: max),
+          onChanged: AppHaptics.of(context).slider(
+            max <= 0
+                ? null
+                : (v) => notifier.setBranchSeconds(v.round(), maxSeconds: max),
+            min: 0,
+            max: max <= 0 ? 1 : max.toDouble(),
+          ),
         ),
         Wrap(
           spacing: 6,

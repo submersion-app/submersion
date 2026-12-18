@@ -15,11 +15,13 @@ import 'package:submersion/features/dive_planner/presentation/widgets/simple_pla
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_editor_rows.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_results_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_setup_accordion.dart';
+import 'package:submersion/features/planner/presentation/plan_issue_haptics.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
@@ -55,6 +57,7 @@ import 'package:submersion/features/planner/presentation/widgets/plan_dive_detai
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 part 'plan_canvas_layouts.dart';
 part 'plan_canvas_log_flows.dart';
@@ -95,6 +98,11 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
   /// Whether the saved plan this page was pushed for is still loading.
   var _opening = false;
 
+  /// The plan the last outcome belonged to, and that outcome, so only an
+  /// edit of that plan, not opening or switching plans, can warn (#5715).
+  String? _hapticsPlanId;
+  PlanOutcome? _hapticsOutcome;
+
   @override
   void initState() {
     super.initState();
@@ -130,6 +138,28 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
         }
       });
     }, fireImmediately: true);
+    // An edit that makes the live plan cross a limit warns (issue #5715). The
+    // live plan only: previewing a contingency is not an edit.
+    // The plan id is tracked apart from the outcome: a plan that opens with
+    // an outcome equal to the last one sends no outcome change, and its first
+    // edit must still count as an edit of it.
+    _hapticsPlanId = ref.read(divePlanNotifierProvider).id;
+    _hapticsOutcome = ref.read(planOutcomeProvider);
+    ref.listenManual<String>(
+      divePlanNotifierProvider.select((plan) => plan.id),
+      (_, planId) {
+        _hapticsPlanId = planId;
+        _hapticsOutcome = ref.read(planOutcomeProvider);
+      },
+    );
+    ref.listenManual<PlanOutcome>(planOutcomeProvider, (_, next) {
+      final planId = ref.read(divePlanNotifierProvider).id;
+      final previous = planId == _hapticsPlanId ? _hapticsOutcome : null;
+      _hapticsPlanId = planId;
+      _hapticsOutcome = next;
+      if (previous == null || !mounted) return;
+      planIssueHaptics(AppHaptics.of(context), previous, next);
+    });
   }
 
   @override

@@ -10,6 +10,7 @@ import 'package:submersion/features/dashboard/presentation/providers/gauge_provi
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Appearance settings for Home: a layout preset to start from, the panel
 /// list to show, hide and reorder (which makes the layout Custom), and the
@@ -166,6 +167,9 @@ class HomeAppearancePage extends ConsumerWidget {
           child: sectionHeader(l10n.settings_homePanels_sectionTitle),
         ),
         SliverReorderableList(
+          onReorderStart: AppHaptics.of(context).reorderLifted,
+          onReorderEnd: AppHaptics.of(context).reorderDropped,
+
           itemCount: layout.order.length,
           proxyDecorator: (child, index, animation) =>
               Material(elevation: 4, child: child),

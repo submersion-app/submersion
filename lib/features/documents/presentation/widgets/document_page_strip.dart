@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/documents/domain/entities/document_page.dart';
 import 'package:submersion/features/documents/presentation/providers/document_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The editor's pages: card types first show a Front and a Back slot, then
 /// any further pages in a reorderable row, then an "Add page" tile.
@@ -81,6 +82,9 @@ class DocumentPageStrip extends StatelessWidget {
           ],
           Expanded(
             child: ReorderableListView.builder(
+              onReorderStart: AppHaptics.of(context).reorderLifted,
+              onReorderEnd: AppHaptics.of(context).reorderDropped,
+
               scrollDirection: Axis.horizontal,
               buildDefaultDragHandles: false,
               itemCount: extras.length,

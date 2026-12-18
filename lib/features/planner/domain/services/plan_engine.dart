@@ -576,18 +576,22 @@ class PlanEngineConfig extends Equatable {
   };
 
   /// Surface liters of [plan]'s problem-solving time at max depth, breathed in
-  /// [mode] and shared with a buddy, except on a constant-mass-flow loop, whose
-  /// draw no breathing rate changes; nothing when the plan sets none or never
-  /// leaves the surface.
+  /// [mode] at the stressed SAC, as rock bottom charges the same minutes
+  /// (#5628), except on a constant-mass-flow loop, whose draw no breathing
+  /// rate changes; nothing when the plan sets none or never leaves the
+  /// surface. Shared with a buddy ([buddyFactor]) only on an open-circuit
+  /// plan: on a loop plan a buddy breathing your gas while your own loop
+  /// fails would be two failures at once.
   double problemSolvingLiters(
     domain.DivePlan plan,
     DiveEnvironment environment, {
     required domain.PlanMode mode,
   }) {
     if (problemSolvingMinutes <= 0 || plan.maxDepth <= 0) return 0;
+    final shared = plan.mode == domain.PlanMode.oc ? buddyFactor : 1.0;
     return cylinderLiters(
       mode,
-      sac: sacBottom * buddyFactor,
+      sac: sacStressedFor(plan) * shared,
       minutes: problemSolvingMinutes.toDouble(),
       ambientBar: environment.pressureAtDepth(plan.maxDepth),
     );
@@ -1991,7 +1995,8 @@ class PlanEngine {
     }
 
     // Problem-solving time: N minutes at max depth on the working gas, at
-    // bottom SAC x SAC factor. Shown as its own figure, not charged to gas
+    // the stressed SAC x SAC factor (#5628). Shown as its own figure, not
+    // charged to gas
     // used: the dive does not always spend it, and rock bottom already holds
     // it back (#4475).
     final bottomLeg = _lastLegAtMaxDepth(plan, legs);

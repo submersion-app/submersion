@@ -98,7 +98,11 @@ void main() {
 
     setUp(() {
       when(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).thenAnswer((_) async {});
     });
 
@@ -116,6 +120,7 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
@@ -132,6 +137,7 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
@@ -148,6 +154,7 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
@@ -168,11 +175,85 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
 
       expect(captured, isNull);
+    });
+
+    // Issue #5820: only Shearwater stopped at the cutoff, through the
+    // synthesized fingerprint, so an OSTC transferred its whole logbook.
+    // The cutoff itself now reaches the native download, which ends a
+    // newest-first transfer there.
+    final ostcDevice = DiscoveredDevice(
+      id: 'ostc-1',
+      name: 'OSTC Sport',
+      connectionType: DeviceConnectionType.ble,
+      address: '00:11:22:33:44:77',
+      discoveredAt: DateTime(2026, 1, 1),
+      recognizedModel: const DeviceModel(
+        id: 'hw_ostc_sport',
+        manufacturer: 'Heinrichs Weikamp',
+        model: 'OSTC Sport',
+        connectionTypes: [DeviceConnectionType.ble],
+      ),
+    );
+
+    Future<DateTime?> capturedCutoff() async {
+      return verify(
+            mockService.startDownload(
+              any,
+              fingerprint: anyNamed('fingerprint'),
+              syncClock: anyNamed('syncClock'),
+              cutoff: captureAnyNamed('cutoff'),
+            ),
+          ).captured.single
+          as DateTime?;
+    }
+
+    test('sends the cutoff to the download of any computer', () async {
+      final cutoff = DateTime.utc(2026, 6, 12);
+      notifier.setSinceCutoff(cutoff);
+      await notifier.startDownload(ostcDevice, computer: computerWithoutFp);
+
+      expect(await capturedCutoff(), cutoff);
+    });
+
+    test(
+      'sends the cutoff alongside a synthesized Shearwater fingerprint',
+      () async {
+        final cutoff = DateTime.utc(2026, 6, 12, 14, 30, 5);
+        notifier.setSinceCutoff(cutoff);
+        await notifier.startDownload(
+          shearwaterDevice,
+          computer: computerWithoutFp,
+        );
+
+        expect(await capturedCutoff(), cutoff);
+      },
+    );
+
+    test('a stored fingerprint sends no cutoff', () async {
+      notifier.setSinceCutoff(DateTime.utc(2026, 6, 12));
+      await notifier.startDownload(ostcDevice, computer: computerWithFp);
+
+      expect(await capturedCutoff(), isNull);
+    });
+
+    test('no cutoff when newDivesOnly is off', () async {
+      notifier.setNewDivesOnly(false);
+      notifier.setSinceCutoff(DateTime.utc(2026, 6, 12));
+      await notifier.startDownload(ostcDevice, computer: computerWithoutFp);
+
+      expect(await capturedCutoff(), isNull);
+    });
+
+    test('no cutoff when none was set', () async {
+      await notifier.startDownload(ostcDevice, computer: computerWithoutFp);
+
+      expect(await capturedCutoff(), isNull);
     });
 
     test('reset clears sinceCutoff', () {

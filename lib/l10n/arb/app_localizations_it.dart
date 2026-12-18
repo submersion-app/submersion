@@ -3791,6 +3791,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get buddies_field_nameHint => 'Inserisci nome compagno';
 
   @override
+  String get buddies_field_nameSuffix => 'Suffisso';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Distingue i compagni con lo stesso nome';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Sposta \"$suffix\" nel suffisso';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Escludi dalle classifiche dei compagni';
 
@@ -17357,6 +17369,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Posseduto da';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Ritirato il';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Venduto il';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Perso il';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -24485,6 +24506,24 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving =>
+      'Risoluzione del problema';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Ipercapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stress';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -29710,6 +29749,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Nome utente social';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Suffisso del nome';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tempo di immersione prima di questo logbook';
 
@@ -34588,7 +34630,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_category_gas_title => 'Consumo aria';
 
   @override
-  String get insights_category_geographic_subtitle => 'Paesi e regioni';
+  String get insights_category_geographic_subtitle =>
+      'Paesi, regioni e specchi d\'acqua';
 
   @override
   String get insights_category_geographic_title => 'Geografiche';
@@ -35830,6 +35873,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Immersioni per viaggio';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Nessuna immersione in un sito con specchio d\'acqua';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Impossibile caricare i dati degli specchi d\'acqua';
+
+  @override
+  String get insights_geographic_waters_subtitle =>
+      'Immersioni per specchio d\'acqua';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count specchi d\'acqua. In testa: $topName con $topCount immersioni';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Specchi d\'acqua';
 
   @override
   String get insights_listContent_selectedSuffix => ', selezionato';
@@ -43317,6 +43384,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra le lunghe pause senza immersioni come una banda tratteggiata stretta';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Feedback aptico';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Brevi vibrazioni confermano le azioni e segnalano la fine di un elenco';
+
+  @override
+  String get settings_notifications_header_haptics => 'Aptica';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Promemoria manutenzione e aptica';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Bandiere dei paesi';
 
   @override
@@ -45773,6 +45854,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Installata il';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Fine del possesso';
 
   @override
   String get attrLabel_rechargeable => 'Ricaricabile';
@@ -48827,6 +48911,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'La bombola $tankNumber è la bombola predefinita con cui inizia ogni nuova immersione, mai modificata, e nessun computer di questa immersione ne ha registrato il gas. Conta comunque nel consumo di gas e nelle statistiche.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Il cambio gas a $depth supera la MOD di quel gas di $mod';
   }
@@ -49140,6 +49229,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Correggi in $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'Rimuovi bombola';
 
   @override
   String get dataQuality_repairLabel_recompute => 'Ricalcola dal profilo';
@@ -63370,6 +63462,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Numero di serie del trasmettitore non corrispondente';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Bombola predefinita inutilizzata';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Il trasmettitore $serial è collegato a un articolo di attrezzatura registrato con un numero di serie diverso';
   }
@@ -65023,6 +65119,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Nome';
+
+  @override
+  String get query_sites_bodyOfWater => 'Specchio d\'acqua';
 
   @override
   String get query_sites_city => 'Città';

@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/divelogs/divelogs_api_client.dart';
 import 'package:submersion/core/services/divelogs/divelogs_models.dart';
@@ -215,6 +216,19 @@ class DivelogsImportService {
               ? EquipmentStatus.retired
               : EquipmentStatus.active,
           'isActive': item.discardDate == null,
+          // When it left the diver's hands (issue #5588), as the calendar
+          // day divelogs gives, so no time zone moves it to the day before.
+          if (item.discardDate case final d?)
+            'attributes': [
+              {
+                'key': EquipmentAttrKeys.ownershipEndDate,
+                'valueNum': DateTime(
+                  d.year,
+                  d.month,
+                  d.day,
+                ).millisecondsSinceEpoch.toDouble(),
+              },
+            ],
         },
     ];
 

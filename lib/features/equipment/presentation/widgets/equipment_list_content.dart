@@ -29,6 +29,7 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
@@ -1385,9 +1386,9 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         for (final item in group.items) item.id: item,
     };
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         _invalidateCurrentProvider(ref);
-      },
+      }),
       child: KeyboardListNavigator(
         // Headings are folds and stops of their own (issue #4184): Enter
         // toggles one, Right opens it, Left closes it, and Left on an item

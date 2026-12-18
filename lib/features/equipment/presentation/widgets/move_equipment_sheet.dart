@@ -225,7 +225,7 @@ class _MoveEquipmentSheetState extends ConsumerState<_MoveEquipmentSheet> {
               subtitle: Text(switch (pick) {
                 PlacePick(:final location) => location.name,
                 NoLocationPick() => l10n.equipment_location_noLocation,
-                BuddyPick(:final buddy) => buddy.name,
+                BuddyPick(:final buddy) => buddy.labelWithSuffix,
                 null => l10n.equipment_location_move_choose,
               }),
               trailing: const Icon(Icons.chevron_right),

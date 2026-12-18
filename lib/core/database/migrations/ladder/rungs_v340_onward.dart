@@ -754,12 +754,18 @@ extension RungsFromV340 on AppDatabase {
     if (from < 446) await _assertPlanOverheadColumn();
     if (from < 446) await reportProgress();
 
-    // v447 (issue #5734): certifications.credential_card_numbers, the card
+    // v447 (issue #5795): buddies.name_suffix, an optional label shown after
+    // a buddy's name. Additive and nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 447) await _assertBuddyNameSuffixColumn();
+    if (from < 447) await reportProgress();
+
+    // v448 (issue #5734): certifications.credential_card_numbers, the card
     // numbers of a card's extra credentials keyed by agency id. A nullable
     // column, no backfill; re-asserted in beforeOpen. An older peer omits
     // it and the apply keeps the local value, so the floor does not move.
-    // Renumbered from 444, which main passed while this was open.
-    if (from < 447) await _assertCertificationCredentialCardNumbersColumn();
-    if (from < 447) await reportProgress();
+    // Renumbered from 444 and 447, which main passed while this was open.
+    if (from < 448) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 448) await reportProgress();
   }
 }

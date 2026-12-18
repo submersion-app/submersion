@@ -17,6 +17,7 @@ Map<String, Object?> buddyDocument(Buddy b) => {
   'diver_id': b.diverId,
   'linked_diver_id': b.linkedDiverId,
   'name': b.name,
+  'name_suffix': b.nameSuffix,
   'email': b.email,
   'phone': b.phone,
   'country': b.country,

@@ -64,4 +64,20 @@ void main() {
       ..set(buddyNotesField, 'Hi');
     expect(session.changedCardIds, {'header', 'statistics', 'notes'});
   });
+
+  test('the name suffix field stores a trimmed value, blank as none', () {
+    final session = EditSession(alex())..set(buddyNameSuffixField, ' Egypt ');
+    expect(session.working.nameSuffix, 'Egypt');
+    expect(session.changedCardIds, {'header'});
+    session.set(buddyNameSuffixField, '  ');
+    expect(session.working.nameSuffix, isNull);
+  });
+
+  test('every other field keeps the name suffix (issue #5795)', () {
+    final session = EditSession(alex().copyWith(nameSuffix: 'Egypt'))
+      ..set(buddyEmailField, 'new@example.com')
+      ..set(buddyNameField, 'Alexander')
+      ..set(buddyPhotoField, null);
+    expect(session.working.nameSuffix, 'Egypt');
+  });
 }

@@ -3781,6 +3781,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get buddies_field_nameHint => 'Tauchpartnername eingeben';
 
   @override
+  String get buddies_field_nameSuffix => 'Zusatz';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Unterscheidet Buddys mit gleichem Namen';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '„$suffix“ in den Zusatz verschieben';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Nicht in Buddy-Ranglisten anzeigen';
 
@@ -17349,6 +17361,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Im Besitz seit';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Ausgemustert am';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Verkauft am';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Verloren am';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -24455,6 +24476,23 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Problemlösung';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hyperkapnie';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stress';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deko';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -29648,6 +29686,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Social-Media-Name';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Namenszusatz';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tauchzeit vor diesem Logbuch';
 
@@ -34509,7 +34550,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_category_gas_title => 'Luftverbrauch';
 
   @override
-  String get insights_category_geographic_subtitle => 'Länder & Regionen';
+  String get insights_category_geographic_subtitle =>
+      'Länder, Regionen & Gewässer';
 
   @override
   String get insights_category_geographic_title => 'Geografie';
@@ -35748,6 +35790,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Tauchgänge pro Reise';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Keine Tauchgänge an einem Platz mit Gewässer';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Gewässerdaten konnten nicht geladen werden';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Tauchgänge nach Gewässer';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count Gewässer. Spitzenreiter: $topName mit $topCount Tauchgängen';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Gewässer';
 
   @override
   String get insights_listContent_selectedSuffix => ', ausgewählt';
@@ -43215,6 +43280,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lange Tauchpausen als schmales schraffiertes Band anzeigen';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptisches Feedback';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Kurze Vibrationen bestätigen Aktionen und markieren das Ende einer Liste';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptik';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Serviceerinnerungen & Haptik';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Länderflaggen';
 
   @override
@@ -45670,6 +45749,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Eingebaut am';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Besitz beendet am';
 
   @override
   String get attrLabel_rechargeable => 'Wiederaufladbar';
@@ -48724,6 +48806,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Flasche $tankNumber ist die Standardflasche, mit der ein neuer Tauchgang beginnt: nie bearbeitet, und kein Computer dieses Tauchgangs hat ihr Gas aufgezeichnet. Trotzdem zählt die Flasche zu Gasverbrauch und Statistiken.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gaswechsel auf $depth liegt über der MOD dieses Gases von $mod';
   }
@@ -49036,6 +49123,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Auf $gas korrigieren';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Flasche entfernen';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -63234,6 +63325,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Abweichende Sender-Seriennummer';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Ungenutzte Standardflasche';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Sender $serial ist mit einem Ausrüstungsgegenstand verknüpft, der eine andere Seriennummer trägt';
   }
@@ -64876,6 +64971,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Name';
+
+  @override
+  String get query_sites_bodyOfWater => 'Gewässer';
 
   @override
   String get query_sites_city => 'Stadt';

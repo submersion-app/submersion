@@ -380,6 +380,85 @@ void main() {
     expect(find.text('Cylinder 2 · Perdix'), findsOneWidget);
   });
 
+  testWidgets('a gap two computers recorded names both, primary first '
+      '(#5804)', (tester) async {
+    DiveDataSource source(String id, String name, {required bool primary}) =>
+        DiveDataSource(
+          id: 'src-$id',
+          diveId: 'd7',
+          computerId: id,
+          isPrimary: primary,
+          computerName: name,
+          importedAt: at,
+          createdAt: at,
+        );
+    // The Perdix was imported first and owns the cylinder; the Petrel,
+    // which shares it, is the primary computer.
+    await pump(
+      tester,
+      recordOf(
+        unlinked: [
+          TripUnlinkedTank(
+            tankId: 'n1',
+            diveId: 'd7',
+            entryTime: at,
+            siteName: 'Klein Bonaire',
+            computerId: 'perdix',
+            sharedComputerIds: const ['petrel'],
+          ),
+        ],
+      ),
+      sourcesByDive: {
+        'd7': [
+          source('perdix', 'Perdix', primary: false),
+          source('petrel', 'Petrel', primary: true),
+        ],
+      },
+    );
+    await tester.tap(find.byKey(const Key('record-gaps')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cylinder 1 · Petrel · Perdix'), findsOneWidget);
+  });
+
+  testWidgets('a gap whose owner is gone still names its sharer (#5804)', (
+    tester,
+  ) async {
+    DiveDataSource source(String id, String name, {required bool primary}) =>
+        DiveDataSource(
+          id: 'src-$id',
+          diveId: 'd7',
+          computerId: id,
+          isPrimary: primary,
+          computerName: name,
+          importedAt: at,
+          createdAt: at,
+        );
+    await pump(
+      tester,
+      recordOf(
+        unlinked: [
+          TripUnlinkedTank(
+            tankId: 'n1',
+            diveId: 'd7',
+            entryTime: at,
+            siteName: 'Klein Bonaire',
+            computerId: 'gone',
+            sharedComputerIds: const ['petrel'],
+          ),
+        ],
+      ),
+      sourcesByDive: {
+        'd7': [
+          source('teric', 'Teric', primary: true),
+          source('petrel', 'Petrel', primary: false),
+        ],
+      },
+    );
+    await tester.tap(find.byKey(const Key('record-gaps')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cylinder 1 · Petrel'), findsOneWidget);
+  });
+
   testWidgets('sources naming no computer are named by their file', (
     tester,
   ) async {

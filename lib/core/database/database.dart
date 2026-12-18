@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 447;
+  static const int currentSchemaVersion = 448;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2126,10 +2126,14 @@ class AppDatabase extends _$AppDatabase {
     // this was open: a database at 445 would never run a rung below it.
     // Numbered 446: main holds 445 (#5754).
     446,
-    // v447: certifications.credential_card_numbers (issue #5734). A nullable
-    // column an older peer omits, so the floor does not move. Renumbered
-    // from 444, which main passed while this was open (#5754, #5534).
+    // v447: buddies.name_suffix, an optional label shown after a buddy's
+    // name to tell same-named buddies apart (issue #5795). Additive and
+    // nullable, no backfill; the floor does not move.
     447,
+    // v448: certifications.credential_card_numbers (issue #5734). A nullable
+    // column an older peer omits, so the floor does not move. Renumbered
+    // from 444 and 447, which main passed while this was open.
+    448,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -211,7 +211,7 @@ dive:
 |-------|----------|
 | **Decompression** | **GF Low** and **GF High** (10 to 100; a new plan starts from your settings, 50/85 by default), the **Last stop** depth (3, 4, 5 or 6 m), and **Air breaks** for long oxygen stops |
 | **Rates** | **Descent rate** 18 m/min, **Ascent rate** 9 m/min, slower rates between and at shallow stops, and a **Final ascent rate (last 3 m)** of 1 m/min |
-| **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan |
+| **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums and the rebreather bailout, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan |
 | **Environment** | Altitude, **Water type** (salt, fresh, or a custom salinity), and **Treat O₂ as narcotic**, which here changes your setting for every plan and calculator (the switch under **Gas options** applies to this plan only) |
 | **CCR** | Low and high setpoints (0.7 and 1.3 bar from your settings) and the depth to switch between them (10 m) |
 | **SCR** | **Injection rate** and **VO₂** (12 and 1.3 L/min from your settings; leave a box empty to follow them), with the loop oxygen they give at that VO₂, at rest and at hard work |
@@ -270,6 +270,17 @@ an empty spot of the sketch, to let go.
   bailout cylinders hold above the reserve, and **total** their full content.
   Each bailout cylinder must keep the reserve on its own: one that ends below
   it is marked red and raises a warning, even when the sum would do.
+  The bailout starts with your **problem-solving time**, held at the depth
+  where the loop fails on the richest bailout gas that stays within your
+  working ppO₂ there (a deco gas only allowed at the deco limit waits for
+  the ascent), and only then ascends. Its gas is charged in phases from the moment the loop
+  fails: the hypercapnia rate while that phase lasts (when it is on), then
+  your stressed RMV until the end of the first decompression stop, then your
+  deco RMV to the surface. A bailout that owes no stop stays on the stressed
+  RMV to the surface. The bailout plans for you alone: the SAC factor for a
+  buddy sharing your gas does not apply here. With **Bailout** on, a coloured
+  band along the bottom of the chart marks these phases, and the readout
+  under your cursor names the phase and its rate.
 - **Contingencies** recompute the dive deeper, longer, and both, and with each
   deco or stage gas lost. Select one to preview it on the chart; every headline
   figure switches to it.

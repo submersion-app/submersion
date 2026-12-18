@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/ccr_switch_depth_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The "ppO2 limits CCR" entry of the decompression settings: the current
 /// setpoints and Dil MOD, opening [CcrPpO2LimitDialog] to edit them.
@@ -285,7 +286,12 @@ class _CcrSliderRow extends StatelessWidget {
             min: SettingsNotifier.ccrPpO2Min,
             max: SettingsNotifier.ccrPpO2Max,
             divisions: divisions,
-            onChanged: onChanged,
+            onChanged: AppHaptics.of(context).slider(
+              onChanged,
+              min: SettingsNotifier.ccrPpO2Min,
+              max: SettingsNotifier.ccrPpO2Max,
+              stepped: true,
+            ),
             semanticFormatterCallback: (v) =>
                 '${formatFixedForDisplay(v, 1)} bar',
           ),

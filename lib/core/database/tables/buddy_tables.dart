@@ -23,6 +23,10 @@ class Buddies extends Table {
   TextColumn get linkedDiverId =>
       text().nullable().references(Divers, #id, onDelete: KeyAction.setNull)();
   TextColumn get name => text()();
+
+  /// An optional label shown after the name to tell buddies with the same
+  /// name apart (v447, issue #5795). Never part of the name.
+  TextColumn get nameSuffix => text().nullable()();
   TextColumn get email => text().nullable()();
   TextColumn get phone => text().nullable()();
 
@@ -139,7 +143,7 @@ class Certifications extends Table {
   /// this holds the rest. Null / "[]" means a single-agency card.
   TextColumn get additionalCredentials => text().nullable()();
 
-  /// v447: the card numbers of the extra credentials in
+  /// v448: the card numbers of the extra credentials in
   /// [additionalCredentials], as a JSON object keyed by agency id, like
   /// `{"cmas":"GER/F00-123456"}` (issue #5734). The primary credential's
   /// number stays in [cardNumber]. Free text, no format check. A separate

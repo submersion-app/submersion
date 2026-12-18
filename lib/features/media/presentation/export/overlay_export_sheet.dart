@@ -17,6 +17,7 @@ import 'package:submersion/features/media/presentation/helpers/share_preparation
 import 'package:submersion/features/media/presentation/providers/overlay_export_choices_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -324,7 +325,10 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                     max: preview.durationSeconds! * 1000.0,
                     label: _clock(_scrubMs),
                     semanticFormatterCallback: (v) => _clock(v.round()),
-                    onChanged: (v) => setState(() => _scrubMs = v.round()),
+                    onChanged: AppHaptics.of(context).slider(
+                      (v) => setState(() => _scrubMs = v.round()),
+                      max: preview.durationSeconds! * 1000.0,
+                    ),
                     onChangeEnd: (v) => setState(() => _positionMs = v.round()),
                   ),
                 ),

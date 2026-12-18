@@ -6,6 +6,7 @@ import 'package:submersion/features/courses/presentation/pages/course_edit_route
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -720,9 +721,9 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
 
   Widget _buildCourseList(BuildContext context, List<Course> courses) {
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.read(courseListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final c in courses) c.id],
         currentKey: widget.selectedId ?? ref.watch(highlightedCourseIdProvider),
