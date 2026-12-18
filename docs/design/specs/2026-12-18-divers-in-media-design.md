@@ -292,14 +292,29 @@ Unit tests, written first:
 
 Cross-engine check, done by hand and recorded in the pull request: the
 published weights converted to Core ML and ONNX in a scratch folder, then the
-Swift pipeline, the Dart pipeline and the original model run over the 78
-trial photos. The bar, the one the pack pipeline's engine comparison uses:
+Swift pipeline, the Dart pipeline and a reference run over the 78 trial
+photos. The bar (amended 2026-12-18, accepted by the author):
 
-- Against the original model, which applies no overlap suppression, each
-  engine's boxes after step 3 (threshold and clamp) are the same boxes,
-  matched at an IoU of 0.9 or more, with the score differences reported.
-- Swift against Dart, after all five steps: the same boxes by the same
-  measure.
+- The inputs are identical for every side: each photo pre-drawn at the
+  model's input size (384 px), so no engine resamples, and colour-converted
+  to sRGB in the reference as the engines convert it.
+- The reference is the same ONNX model run by ONNX Runtime in Python, read
+  one class as `readPeople` reads it, and capped at the block's `maxBoxes`
+  as both engines are.
+- Each engine against the reference, and Swift against Dart, give the same
+  boxes, matched at an IoU of 0.9 or more, with the score differences
+  reported.
+
+The first bar, each engine against the original PyTorch model's `predict` on
+the JPEGs, is not used: `predict` resamples and decodes differently from both
+engines, and the animal path already shipping differs between Swift and Dart
+on the same JPEGs as much as the people path does. On it both engines missed
+alike (18 and 19 photos of 78) for that reason alone.
+
+Result for slice 1: Swift against Dart, 185 boxes, no photo differing,
+largest score difference 0.027; the reference against each engine, 184
+boxes, no photo differing, largest score difference 0.011 against Dart and
+0.027 against Swift.
 
 A photo that fails the bar is investigated and fixed before the pull request
 merges. The app repository has no Swift test target; the macOS and iOS builds
