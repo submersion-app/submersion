@@ -151,6 +151,107 @@ class ChineseTest(unittest.TestCase):
         self.assertEqual(chk.names_for(OCTOPUS, gbif, inat)["zh"], "普通章鱼")
 
 
+def wd(taxon, lang, text):
+    return {"name": {"value": taxon}, "lang": {"value": lang}, "text": {"value": text}}
+
+
+class WikidataParseTest(unittest.TestCase):
+    def test_label_and_common_names_by_locale(self):
+        got = chk.parse_wikidata(
+            [
+                wd("Octopus vulgaris", "de", "Gemeiner Krake"),
+                wd("Octopus vulgaris", "de", "gewoehnlicher krake, Pulpo"),
+                wd("Octopus vulgaris", "fr", "Poulpe commun"),
+                wd("Octopus vulgaris", "sv", "Vanlig bläckfisk"),
+            ]
+        )
+        self.assertEqual(
+            got["Octopus vulgaris"],
+            {"de": {"Gemeiner Krake", "Gewoehnlicher krake"}, "fr": {"Poulpe commun"}},
+        )
+
+    def test_chinese_variants(self):
+        got = chk.parse_wikidata(
+            [
+                wd("A b", "zh-hans", "章鱼"),
+                wd("A b", "zh-cn", "真章鱼"),
+                wd("A b", "zh-hant", "章魚"),
+                wd("A b", "zh-tw", "章魚"),
+                wd("A b", "zh-hk", "八爪魚"),
+                wd("A b", "zh", "章魚"),
+            ]
+        )
+        self.assertEqual(got["A b"]["zh"], {"章鱼", "真章鱼"})
+
+    def test_malformed_rows_are_skipped(self):
+        self.assertEqual(chk.parse_wikidata([{}, {"name": {"value": "A b"}}, wd("A b", "de", "")]), {})
+
+    def test_latin_label_is_ignored_by_signals(self):
+        names = chk.parse_wikidata([wd("Octopus vulgaris", "de", "Octopus vulgaris")])
+        sig = chk.source_signals(OCTOPUS, "de", [], [], names["Octopus vulgaris"])
+        self.assertEqual(sig["wikidata"], set())
+
+    def test_query_lists_names_and_languages(self):
+        query = chk.wikidata_query(["Octopus vulgaris", 'Odd "x"'])
+        self.assertIn('"Octopus vulgaris"', query)
+        self.assertIn('"Odd \\"x\\""', query)
+        self.assertIn('"zh-hans"', query)
+        self.assertNotIn("zh-hant", query)
+
+    def test_fetch_wikidata_batches_and_merges(self):
+        rows = {"results": {"bindings": [wd("A b", "de", "Alpha")]}}
+        more = {"results": {"bindings": [wd("A b", "de", "Beta"), wd("C d", "fr", "Gamma")]}}
+        with mock.patch.object(chk, "_WIKIDATA_BATCH", 1), mock.patch.object(
+            chk, "_WIKIDATA_INTERVAL", 0
+        ), mock.patch.object(chk, "_get_json", side_effect=[rows, more]) as get:
+            got = chk.fetch_wikidata(["A b", "C d", "A b"], "unused")
+        self.assertEqual(get.call_count, 2)
+        self.assertEqual(got, {"A b": {"de": {"Alpha", "Beta"}}, "C d": {"fr": {"Gamma"}}})
+
+
+class ConfidenceTest(unittest.TestCase):
+    def signals(self, inat=(), curated=(), wikidata=()):
+        return {"inat": set(inat), "gbif_curated": set(curated), "wikidata": set(wikidata)}
+
+    def test_two_sources_are_high(self):
+        tier, src = chk.confidence("Alt", "Neu", self.signals(inat=["neu"], wikidata=["neu"]))
+        self.assertEqual((tier, src), ("high", ["inat", "wikidata"]))
+
+    def test_one_source_is_review(self):
+        tier, src = chk.confidence("Alt", "Neu", self.signals(curated=["neu"]))
+        self.assertEqual((tier, src), ("review", ["gbif_curated"]))
+
+    def test_no_source_is_review(self):
+        self.assertEqual(chk.confidence("Alt", "Neu", self.signals()), ("review", []))
+
+    def test_source_backing_current_name_demotes(self):
+        sig = self.signals(inat=["neu"], curated=["neu"], wikidata=["alt"])
+        self.assertEqual(chk.confidence("Alt", "Neu", sig)[0], "review")
+
+    def test_comparison_ignores_case(self):
+        sig = self.signals(inat=["gemeiner krake"], curated=["gemeiner krake"])
+        self.assertEqual(chk.confidence("x", "Gemeiner Krake", sig)[0], "high")
+
+    def test_signals_use_curated_gbif_only(self):
+        gbif = [v("Krake", source="Some Dataset"), v("Pulpo", source=WORMS), v("Oktopus", source=COL)]
+        sig = chk.source_signals(OCTOPUS, "de", gbif, [], {"de": {"Tintenfisch"}})
+        self.assertEqual(sig["gbif_curated"], {"pulpo", "oktopus"})
+        self.assertEqual(sig["wikidata"], {"tintenfisch"})
+
+    def test_row_gets_tier_only_when_it_differs(self):
+        gbif = [v("Gemeiner Krake", source=WORMS)]
+        inat = [{"locale": "de", "name": "Gemeiner Krake", "position": 0}]
+        rows = chk.check_species(
+            OCTOPUS, {"key": 1}, gbif, inat, {"de": "Alt"}, {"de": {"Gemeiner Krake"}}
+        )
+        self.assertEqual(rows["de"]["confidence"], "high")
+        self.assertEqual(rows["de"]["sources"], "inat+gbif_curated+wikidata")
+        same = chk.check_species(OCTOPUS, {"key": 1}, gbif, inat, {"de": "Gemeiner Krake"})
+        self.assertEqual((same["de"]["confidence"], same["de"]["sources"]), ("", ""))
+        none = chk.check_species(OCTOPUS, None, [], [], {"de": "Alt"})
+        self.assertEqual(none["de"]["confidence"], "")
+
+
 class RunCheckTest(unittest.TestCase):
     def test_synonym_queries_inat_with_accepted_name(self):
         arbs = {"de": {"species_common_octopus_name": "x"}}
@@ -161,14 +262,18 @@ class RunCheckTest(unittest.TestCase):
         asked = []
         with mock.patch.object(chk, "fetch_gbif_match", return_value=match), mock.patch.object(
             chk, "fetch_gbif_vernacular", return_value=[]
-        ), mock.patch.object(chk, "fetch_inat_names", side_effect=lambda n, w: asked.append(n) or []):
+        ), mock.patch.object(chk, "fetch_wikidata", return_value={}), mock.patch.object(
+            chk, "fetch_inat_names", side_effect=lambda n, w: asked.append(n) or []
+        ):
             _, synonyms, _ = chk.run_check([OCTOPUS], arbs, "unused")
         self.assertEqual(asked, ["Octopus nova"])
         self.assertEqual(synonyms, {"sp_common_octopus": "Octopus nova"})
 
     def test_unmatched_is_recorded(self):
         arbs = {"de": {}}
-        with mock.patch.object(chk, "fetch_gbif_match", return_value={"matchType": "FUZZY", "status": "ACCEPTED"}):
+        with mock.patch.object(
+            chk, "fetch_gbif_match", return_value={"matchType": "FUZZY", "status": "ACCEPTED"}
+        ), mock.patch.object(chk, "fetch_wikidata", return_value={}):
             rows, _, unmatched = chk.run_check([OCTOPUS], arbs, "unused")
         self.assertEqual(rows["de"][0]["status"], "no_gbif_match")
         self.assertEqual(unmatched["sp_common_octopus"]["matchType"], "FUZZY")
@@ -178,9 +283,15 @@ class RunCheckTest(unittest.TestCase):
         match = {"matchType": "EXACT", "rank": "SPECIES", "status": "ACCEPTED", "usageKey": 5, "canonicalName": "Octopus vulgaris"}
         with mock.patch.object(chk, "fetch_gbif_match", return_value=match), mock.patch.object(
             chk, "fetch_gbif_vernacular", return_value=[v("Gemeiner Krake")]
-        ), mock.patch.object(chk, "fetch_inat_names", return_value=[]):
+        ), mock.patch.object(chk, "fetch_inat_names", return_value=[]), mock.patch.object(
+            chk, "fetch_wikidata", return_value={"Octopus vulgaris": {"de": {"Gemeiner Krake"}}}
+        ):
             rows, synonyms, unmatched = chk.run_check([OCTOPUS], arbs, "unused")
         self.assertEqual(rows["de"][0]["status"], "differs")
+        # GBIF's source is not curated and iNaturalist has nothing: only
+        # Wikidata confirms.
+        self.assertEqual(rows["de"][0]["confidence"], "review")
+        self.assertEqual(rows["de"][0]["sources"], "wikidata")
         self.assertEqual(synonyms, {})
         self.assertEqual(unmatched, {})
 

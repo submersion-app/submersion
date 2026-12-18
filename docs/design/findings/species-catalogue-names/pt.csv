@@ -1,685 +1,685 @@
-id,scientificName,englishName,currentName,sourceName,status
-sp_achilles_tang,Acanthurus achilles,Achilles Tang,Cirurgião-de-Aquiles,Cirurgião-aquiles,differs
-sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,Peixe-tigre-africano,,no_source
-sp_alewife,Alosa pseudoharengus,Alewife,Alosa-cinzenta,Alosa-cinzenta,same
-sp_alligator_gar,Atractosteus spatula,Alligator Gar,Peixe-jacaré,Peixe-jacaré,same
-sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,Tartaruga-aligátor,Tartaruga-crocodilo,differs
-sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,Boto-cor-de-rosa,Boto-cor-de-rosa,same
-sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,Peixe-boi-da-amazônia,Peixe-boi-da-Amazônia,same
-sp_american_alligator,Alligator mississippiensis,American Alligator,Aligátor-americano,Aligátor-americano,same
-sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,Rã-touro,Rã-touro,same
-sp_american_eel,Anguilla rostrata,American Eel,Enguia-americana,Enguia-americana,same
-sp_american_eelgrass,Vallisneria americana,American Eelgrass,Valisnéria-americana,,no_source
-sp_american_paddlefish,Polyodon spathula,American Paddlefish,Peixe-espátula-americano,Peixe-espatula,differs
-sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,Camarão-de-anémona-magnífico,,no_source
-sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,Nudibrânquio-roboastra,,no_source
-sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,Antias-de-cauda-de-lira,Anthias-dourado,differs
-sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,Peixe-anjo-arábico,Peixe-anjo-árabe,differs
-sp_arapaima,Arapaima gigas,Arapaima,Pirarucu,Pirarucu,same
-sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,Peixe-falcão-de-arco-ocular,Peixe-falcão-de-olho-anelado,differs
-sp_arctic_char,Salvelinus alpinus,Arctic Char,Salvelino-árctico,Salvelino-árctico,same
-sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,Caranguejo-flecha,Caranguejo-aranha,differs
-sp_asian_arowana,Scleropages formosus,Asian Arowana,Aruanã-dourado,Aruanã-dourado,same
-sp_atlantic_salmon,Salmo salar,Atlantic Salmon,Salmão-do-Atlântico,Salmão-do-Atlântico,same
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Tremelga-do-Atlântico,Tremelga-negra,differs
-sp_australian_bass,Macquaria novemaculeata,Australian Bass,Perca-australiana,,no_source
-sp_axolotl,Ambystoma mexicanum,Axolotl,Axolote,Axolote,same
-sp_ayu,Plecoglossus altivelis,Ayu,Ayu,,no_source
-sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,Esponja-vaso-azul,Esponja-vaso-do-golfo,differs
-sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,Golomianka,,no_source
-sp_baikal_omul,Coregonus migratorius,Baikal Omul,Omul-do-Baikal,,no_source
-sp_baikal_seal,Pusa sibirica,Baikal Seal,Foca-do-Baikal,,no_source
-sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,Tubarão-bambu-de-bandas-castanhas,Tubarão-bambu-comum,differs
-sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,Peixe-borboleta-de-bandas,Peixe-borboleta-listrado,differs
-sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,Camarão-limpador-de-bandas,Camarão-palhaço,differs
-sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,Serpente-marinha-de-bandas,Serpente-marinha-de-faixas,differs
-sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,Peixe-cardeal-de-Banggai,Cardeal-de-Banggai,differs
-sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,Peixe-bandeira-do-mar-Vermelho,Peixe-bandeira-do-Mar-Vermelho,same
-sp_bar_jack,Carangoides ruber,Bar Jack,Xaréu-de-barra,Xaréu-de-dorso-neon,differs
-sp_barbel,Barbus barbus,Barbel,Barbo,Barbo,same
-sp_barramundi,Lates calcarifer,Barramundi,Barramunda,Barramundi-comum,differs
-sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,Garoupa-barramundi,,no_source
-sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,Alforreca-barril,,no_source
-sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,Esponja-barril-gigante,,no_source
-sp_basket_star,Astroboa nuda,Basket Star,Estrela-cesto,Estrela-medusa-delicada,differs
-sp_basking_shark,Cetorhinus maximus,Basking Shark,Tubarão-frade,Tubarão-frade,same
-sp_bat_ray,Myliobatis californica,Bat Ray,Raia-morcego,Raia-morcego,same
-sp_bat_star,Patiria miniata,Bat Star,Estrela-morcego,Estrela-do-mar-morcego,differs
-sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,Peixe-morcego-orbicular,Peixe-bumerangue-costeiro,differs
-sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,Peixe-morcego-pinado,Peixe-bumerangue-do-coral,differs
-sp_batfish_teira,Platax teira,Longfin Batfish,Peixe-morcego-de-barbatana-longa,Peixe-bumerangue-bandeira,differs
-sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,Anémona-de-contas,Anêmona-carpete-aurora,differs
-sp_beluga_whale,Delphinapterus leucas,Beluga Whale,Beluga,Baleia-branca,differs
-sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,Caboz-bicolor,Blênio-bicolor,differs
-sp_bigeye,Heteropriacanthus cruentatus,Glasseye,Olho-de-vidro,Fura-vasos,differs
-sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,Xaréu-olhudo,Xaréu-olhudo,same
-sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,Lula-de-recife-de-barbatanas-grandes,Lula-de-recife-do-Indo-Pacífico,differs
-sp_bird_wrasse,Gomphosus varius,Bird Wrasse,Bodião-pássaro,Bodião-passarinho,differs
-sp_black_caiman,Melanosuchus niger,Black Caiman,Jacaré-açu,Jacaré-açu,same
-sp_black_coral,Antipathes dichotoma,Black Coral,Coral-negro,,no_source
-sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,Achigã-nebuloso,Achigã-nebuloso,same
-sp_black_feather_star,Himerometra robustipinna,Black Feather Star,Estrela-pena-negra,,no_source
-sp_black_piranha,Serrasalmus rhombeus,Black Piranha,Piranha preta,Piranha preta,same
-sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,Pepino-do-mar-negro,Pepino-do-mar-manchado,differs
-sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,Barracuda-de-barbatanas-negras,Barracuda-crioula,differs
-sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,Tubarão-de-pontas-negras-do-recife,Fungu,differs
-sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,Tubarão-de-pontas-negras,Tubarão-de-pontas-negras,same
-sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,Bodelha,Bodelha,same
-sp_blood_star,Henricia leviuscula,Blood Star,Estrela-sangue,,no_source
-sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,Alforreca-azul,Água-viva-mosaico,differs
-sp_blue_button,Porpita porpita,Blue Button,Botão-azul,Botão-azul,same
-sp_blue_chromis,Chromis cyanea,Blue Chromis,Castanheta-azul,,no_source
-sp_blue_coral,Heliopora coerulea,Blue Coral,Coral-azul,,no_source
-sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,Nudibrânquio-dragão-azul,,no_source
-sp_blue_groper,Achoerodus viridis,Blue Groper,Bodião-azul-australiano,Bodião-azul-oriental,differs
-sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,Líncia-azul,Estrela-azul,differs
-sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,Platelminte-pseudoceros-azul,,no_source
-sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,Peixe-anjo-de-anel-azul,Peixe-anjo-de-anel-azul,same
-sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,Polvo-de-anéis-azuis,Polvo-de-anéis-azuis-grande,differs
-sp_blue_sea_star,Linckia multifora,Blue Sea Star,Estrela-do-mar-azul,Estrela-coralina-pintada,differs
-sp_blue_shark,Prionace glauca,Blue Shark,Tubarão-azul,Tintureira,differs
-sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,Caranguejo-nadador-de-pintas-azuis,,no_source
-sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,Raia-fita-de-pintas-azuis,Raia de pintas azuis,differs
-sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,Uge-de-pintas-azuis,Uge ponteado,differs
-sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,Roncador-de-riscas-azuis,Cocoroca-boca-de-fogo,differs
-sp_blue_tang,Acanthurus coeruleus,Blue Tang,Cirurgião-azul-das-Caraíbas,Cirugião-azul,differs
-sp_blue_whale,Balaenoptera musculus,Blue Whale,Baleia-azul,Baleia-azul,same
-sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,Xaréu-de-barbatanas-azuis,Xaréu-de-barbatana-azul,differs
-sp_bluegill,Lepomis macrochirus,Bluegill,Guelra-azul,Guelra-azul,same
-sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,Bodião-de-cabeça-azul,Bodião-de-cabeça-azul,same
-sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,Luciano-de-riscas-azuis,Caranha-de-linhas-azuis,differs
-sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,Caboz-de-presas-de-riscas-azuis,Blênio-sabre-de-focinho-arredondado,differs
-sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,Verme-bobbit,,no_source
-sp_bobtail_squid,Euprymna berryi,Bobtail Squid,Sépiola,Choco-de-berry,differs
-sp_boring_clam,Tridacna crocea,Boring Clam,Tridacna-perfuradora,Bivalve,differs
-sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,Golfinho-roaz,Roaz-corvineiro,differs
-sp_bowfin,Amia calva,Bowfin,Alcaraz,Alcaraz,same
-sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,Alforreca-caixa,Vespa-do-mar,differs
-sp_boxfish,Ostracion cubicus,Yellow Boxfish,Peixe-cofre-amarelo,,no_source
-sp_brain_coral,Diploria labyrinthiformis,Brain Coral,Coral-cérebro,Coral-cérebro-de-Netuno,differs
-sp_brittle_star,Ophiolepis superba,Banded Brittle Star,Ofiúra-de-bandas,,no_source
-sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,Choco-de-clava-larga,Choco-gigante-de-recife,differs
-sp_brook_trout,Salvelinus fontinalis,Brook Trout,Truta das fontes,Truta das fontes,same
-sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,Bagre-touro-castanho,Bagre-touro-castanho,same
-sp_brown_trout,Salmo trutta,Brown Trout,Truta,Truta,same
-sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,Coral-bolha,,no_source
-sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,Anémona-de-pontas-em-bolha,Anêmona-bolha,differs
-sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,Kelp-touro,Kelp-rabo-de-boi,differs
-sp_bull_shark,Carcharhinus leucas,Bull Shark,Tubarão-touro,Tubarão-buldogue,differs
-sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,Peixe-papagaio-de-cabeça-gibosa,Peixe-papagaio-testudo,differs
-sp_burbot,Lota lota,Burbot,Lota-de-água-doce,Lota-de-água-doce,same
-sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,Veleiro-do-vento,Veleiro,differs
-sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,Coral-couve,,no_source
-sp_california_sea_lion,Zalophus californianus,California Sea Lion,Leão-marinho-da-Califórnia,Leão-marinho-da-Califórnia,same
-sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,Elódea,,no_gbif_match
-sp_candy_crab,Hoplophrys oatesi,Candy Crab,Caranguejo-rebuçado,,no_gbif_match
-sp_capybara,Hydrochoerus hydrochaeris,Capybara,Capivara,Capivara,same
-sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,Tetra cardinal,Tetra cardinal,same
-sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,Tubarão-do-recife-das-Caraíbas,,no_gbif_match
-sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,Lula-de-recife-das-Caraíbas,Lula-de-recifes-do-caribe,differs
-sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,Coral-cravo,,no_source
-sp_caulerpa,Caulerpa racemosa,Green Grape Algae,Alga-uva-verde,Uva-do-mar,differs
-sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,Coral-couve-flor,,no_source
-sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,Nudibrânquio-trilobado,,no_source
-sp_chain_pickerel,Esox niger,Chain Pickerel,Lúcio-corrente,,no_source
-sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,Náutilo,Náutilo-imperador,differs
-sp_channel_catfish,Ictalurus punctatus,Channel Catfish,Bagre-de-canal,Bagre-de-canal,same
-sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,Caranguejo-aranha-das-Caraíbas,,no_source
-sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,Aruá,Aruá,same
-sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,Bodião-xadrez,Bodião-mármore,differs
-sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,Salamandra-gigante-da-China,Salamandra-gigante-da-China,same
-sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,Caranguejo-de-Shanghai,Caranguejo-de-Shanghai,same
-sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,Mexilhão-chinês,,no_source
-sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,Salmão-real,Salmão-real,same
-sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,Estrela-do-mar-pepita-de-chocolate,Estrela-gotas-de-chocolate,differs
-sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,Verme-árvore-de-Natal,Poliqueta árvore-de-Natal,differs
-sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,Castanheta-verde-azulada,Donzela-esverdeada,differs
-sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,Cromodóris-de-Anna,,no_source
-sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,Cromodóris-de-Diana,,no_source
-sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,Cromodóris-de-Elizabeth,,no_source
-sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,Cromodóris-de-Loch,,no_source
-sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,Cromodóris-magnífica,,no_source
-sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,Cromodóris-de-Willan,,no_source
-sp_chub,Squalius cephalus,Chub,Chub,,no_source
-sp_cisco,Coregonus artedi,Cisco,Cisco,,no_source
-sp_citron_goby,Gobiodon citrinus,Citron Goby,Góbio-citrino,Góbio-do-coral-limão,differs
-sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,Peixe-palhaço-de-Clark,Peixe-palhaço-de-cauda-amarela,differs
-sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,Camarão-limpador-escarlate,,no_source
-sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,Bodião-limpador,Bodião-limpador-comum,differs
-sp_climbing_perch,Anabas testudineus,Climbing Perch,Perca-trepadora,,no_source
-sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,Peixe-lima-de-pintas-laranja,Peixe-porco-arlequim-do-Pacífico,differs
-sp_clown_knifefish,Chitala ornata,Clown Knifefish,Peixe-faca-palhaço,Peixe-faca-palhaço,same
-sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,Nudibrânquio-palhaço,,no_gbif_match
-sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,Peixe-porco-palhaço,Cangulo-palhaço,differs
-sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,Polvo-do-coco,Polvo venoso,differs
-sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,Salmão-prateado,Salmão-prateado,same
-sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,Camarão-de-Coleman,,no_source
-sp_collector_urchin,Tripneustes gratilla,Collector Urchin,Ouriço-coletor,Ouriço-do-mar-decorador,differs
-sp_colt_coral,Cladiella australis,Colt Coral,Coral-colt,,no_source
-sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,Groselha-do-mar,,no_source
-sp_common_bream,Abramis brama,Common Bream,Brema,Brema,same
-sp_common_carp,Cyprinus carpio,Common Carp,Carpa,Carpa,same
-sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,Choco-comum,Choco,differs
-sp_common_dolphin,Delphinus delphis,Common Dolphin,Golfinho-comum,Golfinho-comum,same
-sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,Raia-águia-comum,Ratão-águia,differs
-sp_common_frog,Rana temporaria,Common Frog,Rã-europeia,Rã-europeia,same
-sp_common_lionfish,Pterois volitans,Common Lionfish,Peixe-leão-comum,Peixe-leão-vermelho,differs
-sp_common_minnow,Phoxinus phoxinus,Common Minnow,Vairão,,no_source
-sp_common_octopus,Octopus vulgaris,Common Octopus,Polvo-comum,Polvo-comum,same
-sp_common_reed,Phragmites australis,Common Reed,Caniço,Caniço,same
-sp_common_seahorse,Hippocampus kuda,Common Seahorse,Cavalo-marinho-comum,Cavalo-marinho-de-Singapura,differs
-sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,Tartaruga-mordedora,Tartaruga-mordedora,same
-sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,Alforreca-bússola,Medusa-radiada,differs
-sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,Anémona-gigante-das-Caraíbas,Anêmona-gigante,differs
-sp_convict_tang,Acanthurus triostegus,Convict Tang,Cirurgião-condenado,Cirurgião-convicto,differs
-sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,Tubarão-charuto,Tubarão-charuto,same
-sp_coontail,Ceratophyllum demersum,Coontail,erva-do-peixe-dourado,Erva-do-peixe-dourado,same
-sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,Cantarilho-cobre,Cantarilho-cobre,same
-sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,Peixe-borboleta-de-bandas-de-cobre,Peixe-borboleta-de-listras-prateadas,differs
-sp_coral_crab,Trapezia tigrina,Coral Guard Crab,Caranguejo-guarda-do-coral,Caranguejo-cardinal-morango,differs
-sp_coral_grouper,Cephalopholis miniata,Coral Grouper,Garoupa-de-coral,Garoupa-de-coral,same
-sp_coral_trout,Plectropomus leopardus,Coral Trout,Truta-de-coral,Garoupa-leopardo-vermelho,differs
-sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,Algas-coralinas,,no_source
-sp_cornetfish,Fistularia commersonii,Cornetfish,Peixe-corneta,Corneta Pintada,differs
-sp_cowfish,Lactoria cornuta,Longhorn Cowfish,Peixe-vaca-de-chifres-longos,Peixe-vaca-comum,differs
-sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,Raia-nariz-de-vaca,Gavião-do-mar-americano,differs
-sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,Uge-rabo-de-vaca,Raia-cauda-de-banana,differs
-sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,Peixe-crocodilo,Peixe-crocodilo-do-Pacífico,differs
-sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,Alforreca-coroa,Água-viva-imperador,differs
-sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,Estrela-do-mar-coroa-de-espinhos,Coroa-de-espinhos,differs
-sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,Coral-taça-laranja,Coral-sol-do-Indo-Pacífico,differs
-sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,Colher-de-folha-crespa,Colher-de-folha-crespa,same
-sp_cushion_star,Culcita novaeguineae,Cushion Star,Estrela-almofada,Estrela-almofada-de-recife,differs
-sp_day_octopus,Octopus cyanea,Day Octopus,Polvo-diurno,Polvo-de-recife-do-Indo-Pacífico,differs
-sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,Dedos-de-defunto,Mão-de-morto,differs
-sp_decorator_crab,Camposcia retusa,Decorator Crab,Caranguejo-decorador,,no_source
-sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,Gorgónia-de-águas-profundas,,no_source
-sp_devil_ray,Mobula mobular,Giant Devil Ray,Jamanta,Jamanta,same
-sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,Peixe-escorpião-diabo,,no_source
-sp_discus,Symphysodon discus,Discus,Acará disco,Acará disco,same
-sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,Platelminte-dividido,,no_source
-sp_doctorfish,Acanthurus chirurgus,Doctorfish,Cirurgião-doutor,Peixe-doutor,differs
-sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,Atum-dentudo,Atum-mesofótico,differs
-sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,Dórido-de-Batávia,,no_source
-sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,Limão-do-mar,Limão-do-mar-comum,differs
-sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,Pseudocromis-orquídea,Pseudodonzela-do-Mar-Vermelho,differs
-sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Pseudocromis-real,Pseudodonzela-bicolor,differs
-sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,Moreia-dragão,Moréia-dragão-do-Pacífico,differs
-sp_dugong,Dugong dugon,Dugong,Dugongo,Dugongo,same
-sp_dulse,Palmaria palmata,Dulse,Dulse,Botelho-comprido,differs
-sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,Pelangia-do-deserto,Pelangia-do-deserto,same
-sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,Bagre-enguia-kenaru,Bagre-enguia-kenaru,same
-sp_eelgrass,Zostera marina,Eelgrass,Zostera,Fita,differs
-sp_electric_catfish,Malapterurus electricus,Electric Catfish,Bagre-elétrico,Bagre-elétrico,same
-sp_electric_eel,Electrophorus electricus,Electric Eel,Poraquê,Poraquê,same
-sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,Esponja-orelha-de-elefante,,no_source
-sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,Coral-chifre-de-alce,Acropora-caribenha,differs
-sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,Peixe-anjo-imperador,Lebre imperador,differs
-sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,Camarão-imperador,,no_source
-sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,Tubarão-charreteira,Tubarão-epaulette-comum,differs
-sp_eurasian_beaver,Castor fiber,Eurasian Beaver,Castor-europeu,Castor-europeu,same
-sp_eurasian_otter,Lutra lutra,Eurasian Otter,Lontra-europeia,Lontra-europeia,same
-sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,Milefólio-de-espiga,Milefólio-de-espiga,same
-sp_european_eel,Anguilla anguilla,European Eel,Enguia-comum,Enguia-comum,same
-sp_european_grayling,Thymallus thymallus,European Grayling,Peixe-sombra,Peixe-sombra,same
-sp_european_perch,Perca fluviatilis,European Perch,Perca,Perca,same
-sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,Cágado-de-carapaça-estriada,Cágado-de-carapaça-estriada,same
-sp_european_sturgeon,Acipenser sturio,European Sturgeon,Esturjão,Esturjão,same
-sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,Falsa-orca,Falsa-orca,same
-sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,Verme-espanador,,no_source
-sp_feather_star,Oxycomanthus bennetti,Feather Star,Estrela-pena,,no_source
-sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,Peixe-lima-rabiscado,Cangulo,differs
-sp_finger_coral,Porites porites,Finger Coral,Coral-dedo,,no_source
-sp_finger_kelp,Laminaria digitata,Oarweed,Laminária-digitada,Kelp-do-Atlântico,differs
-sp_fire_coral,Millepora dichotoma,Fire Coral,Coral-de-fogo,,no_source
-sp_fire_goby,Nemateleotris magnifica,Fire Goby,Góbio-de-fogo,Peixe-fogo-vermelho,differs
-sp_fire_urchin,Asthenosoma varium,Fire Urchin,Ouriço-de-fogo,,no_source
-sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,Verme-de-fogo-barbudo,Verme-de-fogo,differs
-sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,Flabelina-desejável,,no_source
-sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,Choco-flamejante,Choco-do-paraíso,differs
-sp_flame_angelfish,Centropyge loricula,Flame Angelfish,Peixe-anjo-chama,,no_gbif_match
-sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,Peixe-falcão-chama,Peixe-falcão-flamejante,differs
-sp_flame_scallop,Ctenoides ales,Flame Scallop,Vieira-de-chama,,no_source
-sp_flamefish,Apogon maculatus,Flamefish,Peixe-cardeal-chama,Cardeal-fogo,differs
-sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,Tartaruga-de-dorso-plano,Tartaruga-marinha-australiana,differs
-sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,Bagre-cabeça-chata,,no_source
-sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,Tartaruga-de-casco-mole-americana,Tartaruga-de-casco-mole-americana,same
-sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,Coral-vaso-de-flores,,no_source
-sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,Peixe-borboleta-de-quatro-olhos,Peixe-borboleta-de-quatro-olhos,same
-sp_french_angelfish,Pomacanthus paru,French Angelfish,Peixe-anjo-francês,Paru,differs
-sp_french_grunt,Haemulon flavolineatum,French Grunt,Roncador-francês,Cambuba,differs
-sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,Acará-bandeira,Acará bandeira,differs
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Crocodilo-de-água-doce-australiano,Crocodilo-de-água-doce-australiano,same
-sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,Corvina-de-água-doce-norte-americana,Corvina-de-água-doce-norte-americana,same
-sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,Água-viva-de-água-doce,Água-viva-de-água-doce,same
-sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,Peroleiro-de-rio,Peroleiro-de-rio,same
-sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,Esponja-de-água-doce,,no_source
-sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,Alforreca-ovo-estrelado,Água-viva-ovo-frito,differs
-sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,Coral-ovas-de-rã,,no_source
-sp_fromia_starfish,Fromia monilis,Elegant Starfish,Estrela-do-mar-elegante,Estrela-do-mar-apimentada,differs
-sp_frontosa,Cyphotilapia frontosa,Frontosa,Ciclídeo-cabeçudo,Ciclídeo-cabeçudo,same
-sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,Mbuna-azul,Mbuna-azul,same
-sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,Fuzileiro-de-risca-azul,Fuzileiro-neon,differs
-sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,Fuzileiro-de-dorso-amarelo,Fuzileiro-de-dorso-amarelo,same
-sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,Tubarão-dos-Galápagos,Tubarão-das-Galápagos,differs
-sp_garibaldi,Hypsypops rubicundus,Garibaldi,Garibaldi,,no_source
-sp_giant_barb,Catlocarpio siamensis,Giant Barb,Barbo-gigante,,no_source
-sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,Anémona-tapete-gigante,Anêmona-carpete-gigante,differs
-sp_giant_clam,Tridacna gigas,Giant Clam,Tridacna-gigante,Ostra-gigante,differs
-sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,Choco-gigante,Choco-gigante-australiano,differs
-sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,Camarão-gigante-da-Malásia,Camarão-gigante-da-Malásia,same
-sp_giant_frogfish,Antennarius commerson,Giant Frogfish,Peixe-sapo-gigante,Peixe-sapo-gigante,same
-sp_giant_gourami,Osphronemus goramy,Giant Gourami,Gourami-gigante,Gourami-gigante,same
-sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,Mero-gigante,Garoupa-gigante,differs
-sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,Peixe-viola-gigante,Peixe-guitarra-gigante,differs
-sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,Kelp-gigante,Kelp-gigante,same
-sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,Moreia-gigante,Moreia-gigante,same
-sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,Manta-gigante-oceânica,Jamanta,differs
-sp_giant_otter,Pteronura brasiliensis,Giant Otter,Ariranha,Ariranha,same
-sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,Polvo-gigante-do-Pacífico,Polvo-gigante-do-Pacífico,same
-sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,Robalo-gigante,Garoupa-da-Califórnia,differs
-sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,Lebre-do-mar-gigante,Lebre-do-mar-vaca,differs
-sp_giant_snakehead,Channa micropeltes,Giant Snakehead,Cabeça-de-cobra-gigante,Cabeça-de-cobra-gigante,same
-sp_giant_trevally,Caranx ignobilis,Giant Trevally,Xaréu-gigante,Xaréu gigante,differs
-sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,Cesto-de-flores-de-Vénus,,no_source
-sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,Nudibrânquio-sombrio,,no_source
-sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,Nudibrânquio-glossodóris,,no_source
-sp_golden_mahseer,Tor putitora,Golden Mahseer,Barbeso,Barbeso,same
-sp_golden_perch,Macquaria ambigua,Golden Perch,Perca-dourada,Perca-dourada,same
-sp_goldfish,Carassius auratus,Goldfish,Peixinho-vermelho,Peixinho-vermelho,same
-sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,Mero-golias,Mero,differs
-sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,Nudibrânquio-de-Kunie,,no_source
-sp_grass_carp,Ctenopharyngodon idella,Grass Carp,Carpa-capim,Carpa-capim,same
-sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,Peixe-anjo-cinzento,Frade,differs
-sp_great_barracuda,Sphyraena barracuda,Great Barracuda,Barracuda-gigante,Barracuda Bicuda,differs
-sp_great_crested_newt,Triturus cristatus,Great Crested Newt,Tritão-de-crista,Tritão-de-crista,same
-sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,Tubarão-martelo-gigante,Tubarão-martelo-gigante,same
-sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,caramujo-dos-Pauis,Caramujo-dos-Pauis,same
-sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,Planórbia-Maior,Planórbia-Maior,same
-sp_great_white_shark,Carcharodon carcharias,Great White Shark,Tubarão-branco,Tubarão-de-São-Tomé,differs
-sp_green_anaconda,Eunectes murinus,Green Anaconda,Sucuri,Sucuri,same
-sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,Moreia-verde,Moréia-verde,differs
-sp_green_sawfish,Pristis zijsron,Green Sawfish,Peixe-serra-verde,Peixe-serra-do-Indo-Pacífico,differs
-sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,Tartaruga-verde,Tartaruga-Verde,same
-sp_greenland_shark,Somniosus microcephalus,Greenland Shark,Tubarão-da-Gronelândia,Tubarao da Gronelândia,differs
-sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,Tubarão-cinzento-do-recife,Tubarão cinzento de recife,differs
-sp_grey_seal,Halichoerus grypus,Grey Seal,Foca-cinzenta,Foca-cinzenta,same
-sp_grey_whale,Eschrichtius robustus,Grey Whale,Baleia-cinzenta,Baleia-cinzenta,same
-sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,Peixe-balão-de-pintas-brancas,Baiacu-pintado,differs
-sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,aruanã-pérola,Aruanã-pérola,same
-sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,Anémona-tapete-de-Haddon,Anêmona-carpete-de-Haddon,differs
-sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,Peixe-sapo-peludo,Peixe-sapo-peludo,same
-sp_halimeda,Halimeda tuna,Halimeda,Halimeda,,no_source
-sp_hammer_coral,Euphyllia ancora,Hammer Coral,Coral-martelo,,no_source
-sp_harbor_seal,Phoca vitulina,Harbor Seal,Foca-comum,Foca-vitulina,differs
-sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,Camarão-arlequim,Camarão-arlequim,same
-sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,Peixe-lábios-doces-arlequim,Peixe-arlequim-gracioso,differs
-sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,Bodião-arlequim-de-presas,Bodião-dentuço-arlequim,differs
-sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,Foca-monge-do-Havaí,Foca-monge-do-havaí,same
-sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,Tartaruga-de-pente,Tartaruga-de-Escamas,differs
-sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,Anémona-fogo-do-inferno,Anêmona-pluma-do-inferno,differs
-sp_hellbender,Cryptobranchus alleganiensis,Hellbender,Salamandra-gigante-americana,Salamandra-gigante-americana,same
-sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,Ermita-de-patas-azuis,Caranguejo-eremita-azul,differs
-sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,Hipopótamo,Hipopótamo,same
-sp_hogfish,Lachnolaimus maximus,Hogfish,Bodião-porco,Bodião-porco,same
-sp_horn_shark,Heterodontus francisci,Horn Shark,Tubarão-corno,Tubarão-cornudo,differs
-sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,Xaréu-olho-de-boi,Caraximbora,differs
-sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,Límulo,Límulo,same
-sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,Baleia-de-bossa,Jubarte,differs
-sp_humphead_snapper,Macolor macularis,Midnight Snapper,Luciano-da-meia-noite,Macolor-do-norte,differs
-sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,Hipselodóris-roxa,,no_source
-sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,Hipselodóris-de-Bullock,Nudibrânquio-de-Bullock,differs
-sp_irish_moss,Chondrus crispus,Irish Moss,Musgo-da-Irlanda,Musgo-gordo,differs
-sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,Peixe-canivete,Bacalhau,differs
-sp_japanese_eel,Anguilla japonica,Japanese Eel,Enguia-japonesa,Enguia-japonesa,same
-sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,Nudibrânquio-pontilhado,,no_source
-sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,Kelp-ecklonia,Kelp-austral,differs
-sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,Tartaruga-de-Kemp,Tartaruga-de-Kemp,same
-sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,Coral-árvore-do-Quénia,,no_source
-sp_king_angelfish,Holacanthus passer,King Angelfish,Peixe-anjo-rei,Peixe-anjo-rei,same
-sp_koi,Cyprinus rubrofuscus,Koi,Koi,Carpa-comum,differs
-sp_lace_coral,Stylaster roseus,Lace Coral,Coral-renda,,no_source
-sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,Esturjão-de-lago,Esturjão-de-lago,same
-sp_lake_trout,Salvelinus namaycush,Lake Trout,Salvelino-lacustre,Salvelino-lacustre,same
-sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,Peixe-branco-de-lago,,no_source
-sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,Achigã,,no_gbif_match
-sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,Peixe-escorpião-folha,Peixe-escorpião-folha,same
-sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,Dragão-marinho-folhado,Dragão-marinho,differs
-sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,Coral-couro,,no_source
-sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,Tartaruga-de-couro,Tartaruga-de-Couro,same
-sp_lemon_shark,Negaprion brevirostris,Lemon Shark,Tubarão-limão,Tubarão-Limão,same
-sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,Platelminte-leopardo,,no_source
-sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,Pepino-do-mar-leopardo,Pepino-do-mar-leopardo,same
-sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,Foca-leopardo,Foca-leopardo,same
-sp_leopard_shark,Triakis semifasciata,Leopard Shark,Tubarão-leopardo,Tubarão-leopardo,same
-sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,Jamanta-pigmeia,Manta-anã,differs
-sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,Coral-alface,,no_source
-sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,Lesma-do-mar-alface,,no_source
-sp_lingcod,Ophiodon elongatus,Lingcod,Lingcod,Lorcha-azul,differs
-sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,Alforreca-juba-de-leão,,no_source
-sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,Tartaruga-comum,Tartaruga-comum,same
-sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,Ouriço-de-espinhos-longos,Ouriço-do-mar-gigante,differs
-sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,Anémona-de-tentáculos-longos,,no_source
-sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,Peixe-bandeira-de-barbatana-longa,Peixe-bandeira-comum,differs
-sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,Peixe-borboleta-de-focinho-comprido,Peixe-borboleta-de-focinho-comprido-do-Pacífico,differs
-sp_longnose_gar,Lepisosteus osseus,Longnose Gar,Gar-agulha,Gar-agulha,same
-sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,Peixe-falcão-de-focinho-comprido,Peixe-falcão-de-focinho-comprido,same
-sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,Peixe-esquilo-de-espinho-longo,Peixe-esquilo-espinhoso,differs
-sp_lyretail_grouper,Variola louti,Lyretail Grouper,Garoupa-de-cauda-de-lira,Garoupa-papagaio,differs
-sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,Briozoário-magnífico,,no_source
-sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,Anémona-magnífica,Anêmona-gigante-do-Indo-Pacífico,differs
-sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,Dourado,Dourado,same
-sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,Ciclídeo pavão borboleta,,no_source
-sp_manatee_grass,Syringodium filiforme,Manatee Grass,Erva-de-peixe-boi,,no_source
-sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,Peixe-mandarim,Peixe-mandarim,same
-sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,Luciano-do-mangal,Caranha,differs
-sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,Camarão-louva-a-deus-pavão,Lagosta-boxeadora,differs
-sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,Camarão-louva-a-deus-arpoador,,no_source
-sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,Bodião-maori,Bodião-coralino,differs
-sp_map_pufferfish,Arothron mappa,Map Pufferfish,Peixe-balão-mapa,Baiacu-mapa,differs
-sp_marble_ray,Taeniurops meyeni,Marble Ray,Uge-marmoreada,Raia-de-manchas-pretas-de-recife,differs
-sp_marble_shrimp,Saron marmoratus,Marble Shrimp,Camarão-marmoreado,,no_source
-sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,Tremelga-marmoreada,Tremelga-marmoreada,same
-sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,Peixe-pulmonado-marmorado,Peixe-pulmonado-marmorado,same
-sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,Iguana-marinha,Iguana-marinha,same
-sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,Tartaruga-do-rio-Mary,,no_source
-sp_massive_porites,Porites lobata,Massive Porites Coral,Coral-porites-maciço,,no_source
-sp_maxima_clam,Tridacna maxima,Maxima Clam,Tridacna-máxima,Bivalve,differs
-sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,Mero,Mero,same
-sp_mediterranean_moray,Muraena helena,Mediterranean Moray,Moreia-do-Mediterrâneo,Moreia-pintada,differs
-sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,Veja,Veja,same
-sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,Bagre-gigante-do-Mekong,Peixe-gato-gigante-do-Mekong,differs
-sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,Leque-de-sereia,,no_source
-sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,Lambari-cego,Lambari-cego,same
-sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,Nudibrânquio-multituberculado,,no_source
-sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,Polvo-mímico,Polvo-mímico,same
-sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,Baleia-anã,Baleia-anã,same
-sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,Alforreca-da-lua,Medusa-da-lua,differs
-sp_moorish_idol,Zanclus cornutus,Moorish Idol,Ídolo-mourisco,Ídolo-mourisco,same
-sp_mudpuppy,Necturus maculosus,Mudpuppy,Mudpuppy,,no_source
-sp_murray_cod,Maccullochella peelii,Murray Cod,Bacalhau-do-Murray,,no_source
-sp_mushroom_coral,Fungia fungites,Mushroom Coral,Coral-cogumelo,,no_source
-sp_muskellunge,Esox masquinongy,Muskellunge,Muskellunge,,no_source
-sp_muskgrass,Chara vulgaris,Muskgrass,Chara,,no_source
-sp_muskrat,Ondatra zibethicus,Muskrat,Rato-almiscarado,Rato-almiscarado,same
-sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,Bodião-napoleão,Peixe-napoleão,differs
-sp_narwhal,Monodon monoceros,Narwhal,Narval,Narval,same
-sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,Garoupa-de-Nassau,Garoupa-de-trindade,differs
-sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,Nembrota-crista,,no_source
-sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,Lesma-néon-variável,,no_source
-sp_neon_goby,Elacatinus oceanops,Neon Goby,Góbio-néon,Góbio-neon-oceânico,differs
-sp_neptune_grass,Posidonia oceanica,Neptune Grass,Posidónia,,no_source
-sp_nile_perch,Lates niloticus,Nile Perch,Perca-do-Nilo,Perca-do-Nilo,same
-sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,Tilápia-do-Nilo,Tilápia-do-Nilo,same
-sp_noble_crayfish,Astacus astacus,Noble Crayfish,Lagostim-europeu,,no_source
-sp_north_american_beaver,Castor canadensis,North American Beaver,Castor-americano,Castor-americano,same
-sp_north_american_river_otter,Lontra canadensis,North American River Otter,Lontra-canadense,Lontra-canadense,same
-sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,Elefante-marinho-do-norte,Elefante-marinho-do-norte,same
-sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,Tartaruga-geográfica,Tartaruga-geográfica,same
-sp_northern_pike,Esox lucius,Northern Pike,Lúcio,Lúcio,same
-sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,Cobra-d'água-do-norte,Cobra-d'água-do-norte,same
-sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,Nudibrânquio-bérghia,Nudibrânquio-azul-celeste,differs
-sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,Tubarão-lixa,Tubarão-dormedor,differs
-sp_ocean_sunfish,Mola mola,Ocean Sunfish,Peixe-lua,Peixe-lua,same
-sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,Tubarão-de-pontas-brancas-oceânico,Tubarão-de-pontas-brancas,differs
-sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,Peixe-palhaço-ocelar,Peixe-Palhaço-Comum,differs
-sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,Raia-motoro,Raia-olho-de-pavão,differs
-sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,Nudibrânquio-de-linhas-oceladas,,no_source
-sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,Tartaruga-oliva,Tartaruga-Oliva,same
-sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,Serpente-marinha-oliva,Serpente-marinha-oliva,same
-sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,Nudibrânquio-opalescente,,no_source
-sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,Cirurgião-de-banda-laranja,Cirurgião-de-mancha-laranja,differs
-sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,Caranguejo-orangotango,,no_source
-sp_orca,Orcinus orca,Orca,Orca,Roaz-de-bandeira,differs
-sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,Coral-tubo-de-órgão,,no_source
-sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,Peixe-lábios-doces-oriental,Peixe-arlequim-oriental,differs
-sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,Peixe-cachimbo-fantasma-ornamentado,Peixe-cachimbo-fantasma-paradoxo,differs
-sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,Peixe-verde,Rainha,differs
-sp_oscar,Astronotus ocellatus,Oscar,Acará-grande,Acará-grande,same
-sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,Anjo-do-mar-do-Pacífico,,no_source
-sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,Urtiga-do-mar-do-Pacífico,Água-viva-laranja-do-Pacífico,differs
-sp_paddle_grass,Halophila decipiens,Paddle Grass,Erva-remo,Grama-marinha,differs
-sp_painted_frogfish,Antennarius pictus,Painted Frogfish,Peixe-sapo-pintado,Peixe-sapo-pintado,same
-sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,Lagosta-pintada,Lagosta pintada,differs
-sp_painted_turtle,Chrysemys picta,Painted Turtle,Tartaruga-pintada,Tartaruga-pintada,same
-sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,Peixe-cardeal-pijama,Cardeal-de-pijama,differs
-sp_peacock_bass,Cichla ocellaris,Peacock Bass,Tucunaré,Tucunaré,same
-sp_peacock_flounder,Bothus lunatus,Peacock Flounder,Linguado-pavão,Linguado-pavão-do-Atlântico,differs
-sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,Garoupa-pavão,Garoupa pavão,differs
-sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,Camarão-limpador-de-Pederson,Camarão-limpador-de-Pederson,same
-sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,Tubarão-raposo-pelágico,Tubarão-raposo-do-índico,differs
-sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,Ouriço-lápis,Ouriço-satélite-vermelho,differs
-sp_permit,Trachinotus falcatus,Permit,Pampo-real,Arabebéu,differs
-sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,Platelminte-tapete-persa,,no_source
-sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,Choco-faraó,Choco-faraó,same
-sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,Filídia-ocelada,,no_source
-sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,Filídia-varicosa,,no_source
-sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,Nudibrânquio-solar,,no_source
-sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,Peixe-porco-picasso,Peixe-gatilho,differs
-sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,Tartaruga-nariz-de-porco,,no_source
-sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,Nudibrânquio-pikachu,Lesma-do-mar-do-Pacífico,differs
-sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,Coral-pilar,Coral-pilar,same
-sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,Baleia-piloto-de-barbatanas-curtas,Baleia piloto de peitoral curta,differs
-sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,Pepino-do-mar-ananás,Pepino-do-mar-abacaxi,differs
-sp_plate_coral,Montipora capricornis,Plate Coral,Coral-prato,,no_source
-sp_platypus,Ornithorhynchus anatinus,Platypus,Ornitorrinco,Ornitorrinco,same
-sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,Caranguejo-porcelana-de-anémona,Caranguejo-porcelana-de-anêmona,differs
-sp_porcupinefish,Diodon hystrix,Porcupinefish,Peixe-ouriço,Spotfin Porcupinefish,differs
-sp_porkfish,Anisotremus virginicus,Porkfish,Roncador-porco,Salema,differs
-sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,Tubarão-de-Port Jackson,Tubarão-de-Port-Jackson,differs
-sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,Caravela-portuguesa,Caravela-portuguesa-do-Atlântico,differs
-sp_potato_grouper,Epinephelus tukula,Potato Grouper,Garoupa-batata,Garoupa-batata,same
-sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,Cirurgião-azul-celeste,Cirurgião-azul-claro,differs
-sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,Princesa do Burundi,,no_source
-sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,Xénia-pulsante,,no_source
-sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,Perca-sol,Perca-sol,same
-sp_purple_firefish,Nemateleotris decora,Purple Firefish,Peixe-de-fogo-roxo,Peixe-fogo-elegante,differs
-sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,Ouriço-do-mar-roxo,Ouriço-do-mar-lavanda,differs
-sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,Cavalo-marinho-pigmeu-de-Bargibant,Cavalo-marinho-pigmeu,differs
-sp_pyjama_shark,Poroderma africanum,Pyjama Shark,Tubarão-pijama,Tubarão-gato-listado,differs
-sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,Mexilhão-quagga,,no_source
-sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,Peixe-anjo-rainha,Peixe-anjo-rainha,same
-sp_queen_conch,Aliger gigas,Queen Conch,Búzio-rainha,,no_source
-sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,Peixe-papagaio-rainha,Peixe-papagaio-rainha,same
-sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,Peixe-porco-rainha,Cangulo-rei,differs
-sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,Peixe-borboleta-guaxinim,Peixe-borboleta-guaxinim,same
-sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,Platelminte-de-risca-central,,no_source
-sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,Truta-arco-íris,Truta-arco-íris,same
-sp_razorfish,Aeoliscus strigatus,Razorfish,Peixe-navalha,Peixe-navalha-do-coral,differs
-sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,Pacu,Pacu,same
-sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,Piranha caju,Piranha caju,same
-sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,Tartaruga-de-orelhas-vermelhas,,no_gbif_match
-sp_red_emperor,Lutjanus sebae,Red Emperor,Imperador-vermelho,Caranha-imperador,differs
-sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,Estrela-do-mar-de-nódulos-vermelhos,,no_gbif_match
-sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,Peixe-morcego-de-lábios-vermelhos,Peixe-morcego-de-Galápagos,differs
-sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,Rascasso-vermelho,Rascasso-vermelho,same
-sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,Peixe-palhaço-do-mar-Vermelho,Peixe-palhaço-do-Mar-Vermelho,same
-sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,Peixe-borboleta-mascarado,Peixe-borboleta-mascarado,same
-sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,Lagostim-vermelho-do-Louisiana,Lagostim-vermelho-do-Louisiana,same
-sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,Caboz-de-lábios-vermelhos,Blênio-do-coral-caribenho,differs
-sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,Cajaro,Cajaro,same
-sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,Manta-de-recife,Manta-dos-recifes,differs
-sp_reef_squid,Sepioteuthis australis,Reef Squid,Lula-de-recife,Lula-de-recife-da-Nova-Zelândia,differs
-sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,Peixe-anjo-real,Peixe-anjo-real,same
-sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,Cirurgião-azul-real,Cirurgião-patela,differs
-sp_remora,Echeneis naucrates,Remora,Rémora,Rêmora-oceânica,differs
-sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,Moreia-fita,Moréia-de-faixa,differs
-sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,Peixe-cachimbo-anelado,Peixe-cachimbo-listrado,differs
-sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,Risbécia-de-Tryon,,no_source
-sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,Golfinho-de-Risso,Grampo,differs
-sp_roach,Rutilus rutilus,Roach,Gardon,Pardelha-dos-Alpes,differs
-sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Peixe-cachimbo-fantasma-robusto,Peixe-cachimbo-fantasma-comum,differs
-sp_rock_bass,Ambloplites rupestris,Rock Bass,Achigã-da-rocha,Achigã-da-rocha,same
-sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Peixe-anjo-tricolor,Tricolor,differs
-sp_rope_sponge,Amphimedon compressa,Rope Sponge,Esponja-corda,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,Uge-redonda,,no_source
-sp_royal_gramma,Gramma loreto,Royal Gramma,Gramma-real,Peixe-royal-gramma,differs
-sp_rudd,Scardinius erythrophthalmus,Rudd,Olho-vermelho,Olho-vermelho,same
-sp_ruffe,Gymnocephalus cernua,Ruffe,Perca-porco-espinho,Perca-porco-espinho,same
-sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,Caboz-de-vela,Tubícula-dragão,differs
-sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,Cascudo-pintado-amazônico,Cascudo-pintado-amazônico,same
-sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,Luciano-de-vela,Caranha-vela-ornata,differs
-sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,Crocodilo-de-água-salgada,Crocodilo-de-água-salgada,same
-sp_sand_anemone,Heteractis malu,Sand Anemone,Anémona-da-areia,,no_source
-sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,Bolacha-do-mar,,no_source
-sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,Tubarão-de-areia,Tubarão-touro,differs
-sp_sargassum,Sargassum natans,Sargassum,Sargaço,Sargaço-frondoso,differs
-sp_sauger,Sander canadensis,Sauger,Sander-canadense,Sander-canadense,same
-sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,Tubarão-martelo-recortado,Tubarão-martelo-recortado,same
-sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,Luciano-mestre-escola,Caranha,differs
-sp_scroll_coral,Turbinaria reniformis,Scroll Coral,Coral-pergaminho,,no_source
-sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,Maçã-do-mar,Pepino-do-mar-arco-íris,differs
-sp_sea_fan,Gorgonia ventalina,Common Sea Fan,Gorgónia-leque-comum,,no_source
-sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,Lebre-do-mar-pintada,Lebre-do-mar-ocelada,differs
-sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,Lampreia-marinha,Lampreia-marinha,same
-sp_sea_lettuce,Ulva lactuca,Sea Lettuce,Alface-do-mar,Alface-do-mar,same
-sp_sea_lily,Metacrinus rotundus,Sea Lily,Lírio-do-mar,,no_source
-sp_sea_otter,Enhydra lutris,Sea Otter,Lontra-marinha,Lontra-marinha,same
-sp_sea_pen,Virgularia gustaviana,Sea Pen,Pena-do-mar,,no_source
-sp_sea_plume,Pseudopterogorgia americana,Sea Plume,Gorgónia-pluma,,no_source
-sp_sea_spider,Nymphon gracile,Sea Spider,Aranha-do-mar,,no_source
-sp_sea_whip,Leptogorgia virgulata,Sea Whip,Gorgónia-chicote,,no_source
-sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,Sargento,Castanheta-das-rochas,differs
-sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,Tubarão-de-sete-guelras-de-focinho-largo,Cação-bruxa,differs
-sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,Camarão-sensual,Camarão-da-anémona,differs
-sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,Peixe-balão-de-focinho-afiado,Peixe-balao,differs
-sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,Alga-pincel-de-barba,,no_source
-sp_sheephead,Semicossyphus pulcher,California Sheephead,Bodião-da-Califórnia,,no_source
-sp_shoal_grass,Halodule wrightii,Shoal Grass,Erva-de-baixio,Grama-marinha,differs
-sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,Uge-de-cauda-curta,Raia-gigante-da-Nova-Zelândia,differs
-sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,Tubarão-anequim,Tubarão-anequim,same
-sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,Peixe-viola-de-focinho-de-pá,Raia-viola-focinho-de-pá,differs
-sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,Góbio-de-camarão-de-Steinitz,,no_source
-sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,Lagostim-Sinal,Lagostim-Sinal,same
-sp_silky_shark,Carcharhinus falciformis,Silky Shark,Tubarão-lombo-preto,Tubarão-luzidio,differs
-sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,Aruanã,Aruanã,same
-sp_silver_perch,Bidyanus bidyanus,Silver Perch,Perca-prateada,,no_source
-sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,Tubarão-de-pontas-prateadas,Tubarão de pontas brancas de recife,differs
-sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,Ouriço-lápis-de-ardósia,Ouriço-satélite,differs
-sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,Bodião-de-mandíbula-projetável,Bodião-estilingue,differs
-sp_slipper_lobster,Scyllarides latus,Slipper Lobster,Cavaco,Cavaco,same
-sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,Achigã-boca-pequena,Achigã-boca-pequena,same
-sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,Peixe-serra-de-dentes-pequenos,Peixe-serra,differs
-sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,Tubarão-martelo-liso,Tubarão-martelo,differs
-sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,Tritão-comum,Tritão-comum,same
-sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,Camarão-de-estalo,,no_source
-sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,Moreia-floco-de-neve,Moreia estrelada,differs
-sp_social_feather_duster,Bispira brunnea,Social Feather Duster,Verme-espanador-social,Poliqueta-pom-pom,differs
-sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,Salmão-vermelho,Salmão-vermelho,same
-sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,Cirurgião-sohal,Cirurgião-de-Sohal,differs
-sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,Peixe-soldado-de-escamas-grandes,Soldado-olho-manchado,differs
-sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,Roncador-preto,,no_source
-sp_southern_stingray,Hypanus americanus,Southern Stingray,Uge-do-sul,Uge-americana,differs
-sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,Peixe-enxada-do-Atlântico,Peixe-enxada-do-Atlântico,same
-sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,Perca-lantejoula,,no_source
-sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,Bailarina-espanhola,Bailarina-espanhola,same
-sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,Bodião-espanhol,Bodião-papagaio,differs
-sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,Jacaretinga,Jacaretinga,same
-sp_sperm_whale,Physeter macrocephalus,Sperm Whale,Cachalote,Cachalote,same
-sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,Caranguejo-aranha-decorador,,no_gbif_match
-sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,Jamanta-de-cauda-espinhosa,,no_source
-sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,Golfinho-rotador,Golfinho-rotador,same
-sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,Peixe-diabo-espinhoso,,no_source
-sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,Galhudo-malhado,Galhudo-malhado,same
-sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,Lagosta-das-Caraíbas,Lagosta-espinhosa,differs
-sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,Estrela-do-mar-espinhosa,Estrela-do-mar-espinhosa-comum,differs
-sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,Tartaruga-de-casco-mole-espinhosa,Tartaruga-de-casco-mole-espinhosa,same
-sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,Enguia-de-jardim-esplêndida,Enguia-de-jardim-listrada,differs
-sp_sponge_crab,Dromia personata,Sponge Crab,Caranguejo-esponja,Caranguejo-esponja-do-Mediterrâneo,differs
-sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,Peixe-borboleta-de-barbatana-manchada,Peixe-borboleta-ocelado,differs
-sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,Golfinho-pintado-do-Atlântico,Golfinho pintado do Atlantico,differs
-sp_spotted_drum,Equetus punctatus,Spotted Drum,Peixe-tambor-pintado,Bacalhau,differs
-sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,Raia-águia-pintada,Raia-pintada,differs
-sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,Enguia-de-jardim-pintada,Enguia-de-jardim-pintada,same
-sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,Alforreca-pintada,Água-viva-pintada-de-laguna,differs
-sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,Moreia-pintada,Moréia-pintada,differs
-sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,Tubarão-tapete-malhado,Tubarão-wobbegong-comum,differs
-sp_squat_lobster,Lauriea siagiani,Squat Lobster,Galateia,,no_source
-sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,Coral-chifre-de-veado,Acropora-chifre-de-veado,differs
-sp_star_coral,Orbicella annularis,Star Coral,Coral-estrela,,no_source
-sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,Peixe-olha-estrelas-de-bordo-branco,,no_source
-sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,Leão-marinho-de-Steller,Leão-marinho-de-steller,same
-sp_stonefish,Synanceia verrucosa,Reef Stonefish,Peixe-pedra,Peixe-pedra-dos-recifes,differs
-sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,Peixe-papagaio-semáforo,Peixe-papagaio-das-caraíbas,differs
-sp_striped_catfish,Plotosus lineatus,Striped Catfish,Bagre-listado,Bagre-enguia-do-coral,differs
-sp_striped_snakehead,Channa striata,Striped Snakehead,Cabeça-de-cobra-asiático,Cabeça-de-cobra-asiático,same
-sp_sun_coral,Tubastraea faulkneri,Sun Coral,Coral-sol,,no_source
-sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,Estrela-girassol,,no_source
-sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,Cirurgião-de-vela,Canivete Veleiro,differs
-sp_swan_mussel,Anodonta cygnea,Swan Mussel,Ameijão-grande,Ameijão-grande,same
-sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,Imperador-salpicado,Imperador-nebuloso,differs
-sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,Tubarão-balão,Tubarão-balão-do-Pacífico,differs
-sp_table_coral,Acropora hyacinthus,Table Coral,Coral-mesa,,no_source
-sp_tambaqui,Colossoma macropomum,Tambaqui,Tambaqui,Bocó,differs
-sp_tarpon,Megalops atlanticus,Atlantic Tarpon,Tarpão-do-Atlântico,Tarpão-do-Atlântico,same
-sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,Lagostim-gigante-da-Tasmânia,,no_source
-sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,Tubarão-tapete-franjado,Tubarão-wobbegong-rajado,differs
-sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,Tubarão-lixa-fulvo,Tubarão-lixa-do-Indo-Pacífico,differs
-sp_tench,Tinca tinca,Tench,Tenca,Tenca,same
-sp_thornback_ray,Raja clavata,Thornback Ray,Raia-lenga,Raia-lenga,same
-sp_thorny_oyster,Spondylus varians,Thorny Oyster,Ostra-espinhosa,,no_source
-sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,Cavalo-marinho-espinhoso,Cavalo marinho,differs
-sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,Peixe-borboleta-de-filamento,Peixe-borboleta-de-barbatana-filamentosa,differs
-sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,Esganagata,Esganagata,same
-sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,Donzela-de-três-manchas,Donzela-de-três-pintas,differs
-sp_thresher_shark,Alopias vulpinus,Thresher Shark,Tubarão-raposo,Tubarão-raposo,same
-sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,Búzio-tigre,Búzio-tigre,same
-sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,Tubarão-tigre,Tubarão-tigre,same
-sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,Cachara,Cachara,same
-sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,Camarão-tigre,Camarão-tigre-gigante,differs
-sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,Peixe-azulejo-da-areia,Pirá,differs
-sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,Peixe-porco-titã,Cangulo-titã,differs
-sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,Coral-couro-cogumelo,,no_source
-sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,Peixe-palhaço-tomate,Peixe-palhaço-tomate,same
-sp_torch_coral,Euphyllia glabrescens,Torch Coral,Coral-tocha,,no_source
-sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,Ouriço-flor,Ouriço-flor-do-Indo-Pacífico,differs
-sp_tree_coral,Dendronephthya hemprichi,Tree Coral,Coral-árvore,,no_source
-sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,Trombeta-de-tritão,Búzio,differs
-sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,Tropheus moorii,,no_source
-sp_trumpetfish,Aulostomus maculatus,Trumpetfish,Peixe-trombeta,Trombeta,differs
-sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,Anémona-de-tubo,Cerianto,differs
-sp_turtle_grass,Thalassia testudinum,Turtle Grass,Erva-de-tartaruga,,no_source
-sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,Luciano-de-duas-manchas,Caranha-dominó,differs
-sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,Safia,Safia,same
-sp_undulate_ray,Raja undulata,Undulate Ray,Raia-curva,Raia-riscada,differs
-sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,Moreia-ondulada,Moréia-undulada,differs
-sp_unicornfish,Naso unicornis,Bluespine Unicornfish,Peixe-unicórnio-de-espinho-azul,Rufia Espigão Azul,differs
-sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,Alforreca-invertida,Água-viva-de-ponta-cabeça-do-Indo-Pacífico,differs
-sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,Leque-do-mar-de-Vénus,,no_source
-sp_walking_catfish,Clarias batrachus,Walking Catfish,Peixe-gato-andador,Peixe-gato-andador,same
-sp_walleye,Sander vitreus,Walleye,Sander-dourado,Sander-dourado,same
-sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,Lesma-do-mar-verrugosa,,no_source
-sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,Peixe-vespa-cacatua,,no_source
-sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,Jacinto-d'água,Aguapé,differs
-sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,Dragão-marinho-comum,Dragão-marinho-comum,same
-sp_wels_catfish,Silurus glanis,Wels Catfish,Peixe-gato-europeu,Peixe-gato-europeu,same
-sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,Peixe-boi-das-Caraíbas,Peixe-boi-marinho,differs
-sp_whale_shark,Rhincodon typus,Whale Shark,Tubarão-baleia,Tubarão-baleia,same
-sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,Lagostim-de-patas-brancas,Lagostim-de-patas-brancas,same
-sp_white_crappie,Pomoxis annularis,White Crappie,Achigã-preteado,Achigã-preteado,same
-sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,Esturjão-branco,Esturjão-branco,same
-sp_white_sucker,Catostomus commersonii,White Sucker,Sugador-branco,,no_source
-sp_white_water_lily,Nymphaea alba,White Water Lily,Nenúfar-branco,Nenúfar-branco,same
-sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,Moreia-de-boca-branca,Moréia-de-boca-branca,differs
-sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,Tubarão-de-pontas-brancas-do-recife,Galha-branca-dos-recifes,differs
-sp_wire_coral,Cirrhipathes spiralis,Wire Coral,Coral-arame,,no_source
-sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,Peixe-lobo-do-Pacífico,Enguia-Lobo,differs
-sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,Polvo-wonderpus,Polvo-fotogênico,differs
-sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,Serpente-marinha-de-ventre-amarelo,Serpente-marinha-pelágica,differs
-sp_yellow_perch,Perca flavescens,Yellow Perch,Perca-americana,Perca-americana,same
-sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,Golfão-amarelo,Golfão-amarelo,same
-sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,Tracajá,Tracajá,same
-sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,Cirurgião-amarelo,Cirurgião-amarelo,same
-sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,Esponja-tubo-amarela,,no_source
-sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,Peixe-anjo-de-barra-amarela,Peixe-anjo-meia-lua,differs
-sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,Atum-albacora,Atum-albacora,same
-sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,Peixe-mandíbula-de-cabeça-amarela,Bocão-de-rosto-amarelo,differs
-sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,Peixe-porco-de-margem-amarela,Cangulo-de-margem-amarela,differs
-sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,Góbio-de-focinho-amarelo,Góbio-neon-de-focinho-amarelo,differs
-sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,Coris-de-cauda-amarela,Bodião-de-Gaimard,differs
-sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,Donzela-de-cauda-amarela,Donzela-florescente,differs
-sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,Luciano-de-cauda-amarela,Luciano-cauda-amarela,differs
-sp_zander,Sander lucioperca,Zander,Lúcioperca,Lúcio perca,differs
-sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,Mbuna-zebra,Mbuna-zebra,same
-sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,Mexilhão-zebra,Mexilhão-zebra,same
-sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,Tubarão-zebra,,no_gbif_match
+id,scientificName,englishName,currentName,sourceName,status,confidence,sources
+sp_achilles_tang,Acanthurus achilles,Achilles Tang,Cirurgião-de-Aquiles,Cirurgião-aquiles,differs,high,inat+gbif_curated+wikidata
+sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,Peixe-tigre-africano,,no_source,,
+sp_alewife,Alosa pseudoharengus,Alewife,Alosa-cinzenta,Alosa-cinzenta,same,,
+sp_alligator_gar,Atractosteus spatula,Alligator Gar,Peixe-jacaré,Peixe-jacaré,same,,
+sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,Tartaruga-aligátor,Tartaruga-crocodilo,differs,review,
+sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,Boto-cor-de-rosa,Boto-cor-de-rosa,same,,
+sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,Peixe-boi-da-amazônia,Peixe-boi-da-Amazônia,same,,
+sp_american_alligator,Alligator mississippiensis,American Alligator,Aligátor-americano,Aligátor-americano,same,,
+sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,Rã-touro,Rã-touro,same,,
+sp_american_eel,Anguilla rostrata,American Eel,Enguia-americana,Enguia-americana,same,,
+sp_american_eelgrass,Vallisneria americana,American Eelgrass,Valisnéria-americana,,no_source,,
+sp_american_paddlefish,Polyodon spathula,American Paddlefish,Peixe-espátula-americano,Peixe-espatula,differs,review,
+sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,Camarão-de-anémona-magnífico,,no_source,,
+sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,Nudibrânquio-roboastra,,no_source,,
+sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,Antias-de-cauda-de-lira,Anthias-dourado,differs,high,inat+wikidata
+sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,Peixe-anjo-arábico,Peixe-anjo-árabe,differs,high,inat+gbif_curated
+sp_arapaima,Arapaima gigas,Arapaima,Pirarucu,Pirarucu,same,,
+sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,Peixe-falcão-de-arco-ocular,Peixe-falcão-de-olho-anelado,differs,high,inat+gbif_curated
+sp_arctic_char,Salvelinus alpinus,Arctic Char,Salvelino-árctico,Salvelino-árctico,same,,
+sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,Caranguejo-flecha,Caranguejo-aranha,differs,high,inat+gbif_curated
+sp_asian_arowana,Scleropages formosus,Asian Arowana,Aruanã-dourado,Aruanã-dourado,same,,
+sp_atlantic_salmon,Salmo salar,Atlantic Salmon,Salmão-do-Atlântico,Salmão-do-Atlântico,same,,
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Tremelga-do-Atlântico,Tremelga-negra,differs,high,inat+gbif_curated
+sp_australian_bass,Macquaria novemaculeata,Australian Bass,Perca-australiana,,no_source,,
+sp_axolotl,Ambystoma mexicanum,Axolotl,Axolote,Axolote,same,,
+sp_ayu,Plecoglossus altivelis,Ayu,Ayu,,no_source,,
+sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,Esponja-vaso-azul,Esponja-vaso-do-golfo,differs,review,inat
+sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,Golomianka,,no_source,,
+sp_baikal_omul,Coregonus migratorius,Baikal Omul,Omul-do-Baikal,,no_source,,
+sp_baikal_seal,Pusa sibirica,Baikal Seal,Foca-do-Baikal,,no_source,,
+sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,Tubarão-bambu-de-bandas-castanhas,Tubarão-bambu-comum,differs,high,inat+gbif_curated
+sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,Peixe-borboleta-de-bandas,Peixe-borboleta-listrado,differs,high,inat+gbif_curated
+sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,Camarão-limpador-de-bandas,Camarão-palhaço,differs,high,inat+gbif_curated
+sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,Serpente-marinha-de-bandas,Serpente-marinha-de-faixas,differs,high,inat+gbif_curated
+sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,Peixe-cardeal-de-Banggai,Cardeal-de-Banggai,differs,high,inat+gbif_curated
+sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,Peixe-bandeira-do-mar-Vermelho,Peixe-bandeira-do-Mar-Vermelho,same,,
+sp_bar_jack,Carangoides ruber,Bar Jack,Xaréu-de-barra,Xaréu-de-dorso-neon,differs,high,inat+gbif_curated
+sp_barbel,Barbus barbus,Barbel,Barbo,Barbo,same,,
+sp_barramundi,Lates calcarifer,Barramundi,Barramunda,Barramundi-comum,differs,review,gbif_curated
+sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,Garoupa-barramundi,,no_source,,
+sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,Alforreca-barril,,no_source,,
+sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,Esponja-barril-gigante,,no_source,,
+sp_basket_star,Astroboa nuda,Basket Star,Estrela-cesto,Estrela-medusa-delicada,differs,high,inat+gbif_curated
+sp_basking_shark,Cetorhinus maximus,Basking Shark,Tubarão-frade,Tubarão-frade,same,,
+sp_bat_ray,Myliobatis californica,Bat Ray,Raia-morcego,Raia-morcego,same,,
+sp_bat_star,Patiria miniata,Bat Star,Estrela-morcego,Estrela-do-mar-morcego,differs,high,inat+gbif_curated+wikidata
+sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,Peixe-morcego-orbicular,Peixe-bumerangue-costeiro,differs,high,inat+gbif_curated
+sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,Peixe-morcego-pinado,Peixe-bumerangue-do-coral,differs,high,inat+gbif_curated
+sp_batfish_teira,Platax teira,Longfin Batfish,Peixe-morcego-de-barbatana-longa,Peixe-bumerangue-bandeira,differs,high,inat+gbif_curated
+sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,Anémona-de-contas,Anêmona-carpete-aurora,differs,high,inat+gbif_curated
+sp_beluga_whale,Delphinapterus leucas,Beluga Whale,Beluga,Baleia-branca,differs,review,gbif_curated+wikidata
+sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,Caboz-bicolor,Blênio-bicolor,differs,high,inat+gbif_curated
+sp_bigeye,Heteropriacanthus cruentatus,Glasseye,Olho-de-vidro,Fura-vasos,differs,high,inat+gbif_curated
+sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,Xaréu-olhudo,Xaréu-olhudo,same,,
+sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,Lula-de-recife-de-barbatanas-grandes,Lula-de-recife-do-Indo-Pacífico,differs,review,inat
+sp_bird_wrasse,Gomphosus varius,Bird Wrasse,Bodião-pássaro,Bodião-passarinho,differs,high,inat+gbif_curated
+sp_black_caiman,Melanosuchus niger,Black Caiman,Jacaré-açu,Jacaré-açu,same,,
+sp_black_coral,Antipathes dichotoma,Black Coral,Coral-negro,,no_source,,
+sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,Achigã-nebuloso,Achigã-nebuloso,same,,
+sp_black_feather_star,Himerometra robustipinna,Black Feather Star,Estrela-pena-negra,,no_source,,
+sp_black_piranha,Serrasalmus rhombeus,Black Piranha,Piranha preta,Piranha preta,same,,
+sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,Pepino-do-mar-negro,Pepino-do-mar-manchado,differs,review,inat
+sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,Barracuda-de-barbatanas-negras,Barracuda-crioula,differs,high,inat+gbif_curated
+sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,Tubarão-de-pontas-negras-do-recife,Fungu,differs,review,inat+gbif_curated
+sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,Tubarão-de-pontas-negras,Tubarão-de-pontas-negras,same,,
+sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,Bodelha,Bodelha,same,,
+sp_blood_star,Henricia leviuscula,Blood Star,Estrela-sangue,,no_source,,
+sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,Alforreca-azul,Água-viva-mosaico,differs,high,inat+gbif_curated
+sp_blue_button,Porpita porpita,Blue Button,Botão-azul,Botão-azul,same,,
+sp_blue_chromis,Chromis cyanea,Blue Chromis,Castanheta-azul,,no_source,,
+sp_blue_coral,Heliopora coerulea,Blue Coral,Coral-azul,,no_source,,
+sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,Nudibrânquio-dragão-azul,,no_source,,
+sp_blue_groper,Achoerodus viridis,Blue Groper,Bodião-azul-australiano,Bodião-azul-oriental,differs,high,inat+gbif_curated
+sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,Líncia-azul,Estrela-azul,differs,high,inat+gbif_curated
+sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,Platelminte-pseudoceros-azul,,no_source,,
+sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,Peixe-anjo-de-anel-azul,Peixe-anjo-de-anel-azul,same,,
+sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,Polvo-de-anéis-azuis,Polvo-de-anéis-azuis-grande,differs,high,inat+gbif_curated
+sp_blue_sea_star,Linckia multifora,Blue Sea Star,Estrela-do-mar-azul,Estrela-coralina-pintada,differs,high,inat+gbif_curated
+sp_blue_shark,Prionace glauca,Blue Shark,Tubarão-azul,Tintureira,differs,review,inat+gbif_curated
+sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,Caranguejo-nadador-de-pintas-azuis,,no_source,,
+sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,Raia-fita-de-pintas-azuis,Raia de pintas azuis,differs,high,inat+gbif_curated
+sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,Uge-de-pintas-azuis,Uge ponteado,differs,high,inat+gbif_curated
+sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,Roncador-de-riscas-azuis,Cocoroca-boca-de-fogo,differs,high,inat+gbif_curated
+sp_blue_tang,Acanthurus coeruleus,Blue Tang,Cirurgião-azul-das-Caraíbas,Cirugião-azul,differs,high,inat+gbif_curated
+sp_blue_whale,Balaenoptera musculus,Blue Whale,Baleia-azul,Baleia-azul,same,,
+sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,Xaréu-de-barbatanas-azuis,Xaréu-de-barbatana-azul,differs,high,inat+gbif_curated
+sp_bluegill,Lepomis macrochirus,Bluegill,Guelra-azul,Guelra-azul,same,,
+sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,Bodião-de-cabeça-azul,Bodião-de-cabeça-azul,same,,
+sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,Luciano-de-riscas-azuis,Caranha-de-linhas-azuis,differs,high,inat+gbif_curated+wikidata
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,Caboz-de-presas-de-riscas-azuis,Blênio-sabre-de-focinho-arredondado,differs,review,inat
+sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,Verme-bobbit,,no_source,,
+sp_bobtail_squid,Euprymna berryi,Bobtail Squid,Sépiola,Choco-de-berry,differs,high,inat+gbif_curated
+sp_boring_clam,Tridacna crocea,Boring Clam,Tridacna-perfuradora,Bivalve,differs,review,
+sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,Golfinho-roaz,Roaz-corvineiro,differs,review,inat+gbif_curated
+sp_bowfin,Amia calva,Bowfin,Alcaraz,Alcaraz,same,,
+sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,Alforreca-caixa,Vespa-do-mar,differs,high,inat+gbif_curated+wikidata
+sp_boxfish,Ostracion cubicus,Yellow Boxfish,Peixe-cofre-amarelo,,no_source,,
+sp_brain_coral,Diploria labyrinthiformis,Brain Coral,Coral-cérebro,Coral-cérebro-de-Netuno,differs,review,inat+gbif_curated
+sp_brittle_star,Ophiolepis superba,Banded Brittle Star,Ofiúra-de-bandas,,no_source,,
+sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,Choco-de-clava-larga,Choco-gigante-de-recife,differs,high,inat+gbif_curated
+sp_brook_trout,Salvelinus fontinalis,Brook Trout,Truta das fontes,Truta das fontes,same,,
+sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,Bagre-touro-castanho,Bagre-touro-castanho,same,,
+sp_brown_trout,Salmo trutta,Brown Trout,Truta,Truta,same,,
+sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,Coral-bolha,,no_source,,
+sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,Anémona-de-pontas-em-bolha,Anêmona-bolha,differs,high,inat+gbif_curated
+sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,Kelp-touro,Kelp-rabo-de-boi,differs,high,inat+gbif_curated
+sp_bull_shark,Carcharhinus leucas,Bull Shark,Tubarão-touro,Tubarão-buldogue,differs,review,inat+gbif_curated
+sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,Peixe-papagaio-de-cabeça-gibosa,Peixe-papagaio-testudo,differs,review,inat
+sp_burbot,Lota lota,Burbot,Lota-de-água-doce,Lota-de-água-doce,same,,
+sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,Veleiro-do-vento,Veleiro,differs,high,inat+gbif_curated
+sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,Coral-couve,,no_source,,
+sp_california_sea_lion,Zalophus californianus,California Sea Lion,Leão-marinho-da-Califórnia,Leão-marinho-da-Califórnia,same,,
+sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,Elódea,,no_gbif_match,,
+sp_candy_crab,Hoplophrys oatesi,Candy Crab,Caranguejo-rebuçado,,no_gbif_match,,
+sp_capybara,Hydrochoerus hydrochaeris,Capybara,Capivara,Capivara,same,,
+sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,Tetra cardinal,Tetra cardinal,same,,
+sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,Tubarão-do-recife-das-Caraíbas,,no_gbif_match,,
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,Lula-de-recife-das-Caraíbas,Lula-de-recifes-do-caribe,differs,high,inat+gbif_curated
+sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,Coral-cravo,,no_source,,
+sp_caulerpa,Caulerpa racemosa,Green Grape Algae,Alga-uva-verde,Uva-do-mar,differs,high,inat+gbif_curated
+sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,Coral-couve-flor,,no_source,,
+sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,Nudibrânquio-trilobado,,no_source,,
+sp_chain_pickerel,Esox niger,Chain Pickerel,Lúcio-corrente,,no_source,,
+sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,Náutilo,Náutilo-imperador,differs,review,inat+gbif_curated
+sp_channel_catfish,Ictalurus punctatus,Channel Catfish,Bagre-de-canal,Bagre-de-canal,same,,
+sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,Caranguejo-aranha-das-Caraíbas,,no_source,,
+sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,Aruá,Aruá,same,,
+sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,Bodião-xadrez,Bodião-mármore,differs,high,inat+gbif_curated
+sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,Salamandra-gigante-da-China,Salamandra-gigante-da-China,same,,
+sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,Caranguejo-de-Shanghai,Caranguejo-de-Shanghai,same,,
+sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,Mexilhão-chinês,,no_source,,
+sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,Salmão-real,Salmão-real,same,,
+sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,Estrela-do-mar-pepita-de-chocolate,Estrela-gotas-de-chocolate,differs,high,inat+gbif_curated
+sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,Verme-árvore-de-Natal,Poliqueta árvore-de-Natal,differs,review,
+sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,Castanheta-verde-azulada,Donzela-esverdeada,differs,high,inat+gbif_curated+wikidata
+sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,Cromodóris-de-Anna,,no_source,,
+sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,Cromodóris-de-Diana,,no_source,,
+sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,Cromodóris-de-Elizabeth,,no_source,,
+sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,Cromodóris-de-Loch,,no_source,,
+sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,Cromodóris-magnífica,,no_source,,
+sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,Cromodóris-de-Willan,,no_source,,
+sp_chub,Squalius cephalus,Chub,Chub,,no_source,,
+sp_cisco,Coregonus artedi,Cisco,Cisco,,no_source,,
+sp_citron_goby,Gobiodon citrinus,Citron Goby,Góbio-citrino,Góbio-do-coral-limão,differs,high,inat+gbif_curated
+sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,Peixe-palhaço-de-Clark,Peixe-palhaço-de-cauda-amarela,differs,review,inat
+sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,Camarão-limpador-escarlate,,no_source,,
+sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,Bodião-limpador,Bodião-limpador-comum,differs,review,inat+gbif_curated
+sp_climbing_perch,Anabas testudineus,Climbing Perch,Perca-trepadora,,no_source,,
+sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,Peixe-lima-de-pintas-laranja,Peixe-porco-arlequim-do-Pacífico,differs,high,inat+gbif_curated
+sp_clown_knifefish,Chitala ornata,Clown Knifefish,Peixe-faca-palhaço,Peixe-faca-palhaço,same,,
+sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,Nudibrânquio-palhaço,,no_gbif_match,,
+sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,Peixe-porco-palhaço,Cangulo-palhaço,differs,high,inat+gbif_curated
+sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,Polvo-do-coco,Polvo venoso,differs,high,inat+gbif_curated
+sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,Salmão-prateado,Salmão-prateado,same,,
+sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,Camarão-de-Coleman,,no_source,,
+sp_collector_urchin,Tripneustes gratilla,Collector Urchin,Ouriço-coletor,Ouriço-do-mar-decorador,differs,high,inat+gbif_curated
+sp_colt_coral,Cladiella australis,Colt Coral,Coral-colt,,no_source,,
+sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,Groselha-do-mar,,no_source,,
+sp_common_bream,Abramis brama,Common Bream,Brema,Brema,same,,
+sp_common_carp,Cyprinus carpio,Common Carp,Carpa,Carpa,same,,
+sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,Choco-comum,Choco,differs,high,inat+gbif_curated
+sp_common_dolphin,Delphinus delphis,Common Dolphin,Golfinho-comum,Golfinho-comum,same,,
+sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,Raia-águia-comum,Ratão-águia,differs,high,inat+gbif_curated+wikidata
+sp_common_frog,Rana temporaria,Common Frog,Rã-europeia,Rã-europeia,same,,
+sp_common_lionfish,Pterois volitans,Common Lionfish,Peixe-leão-comum,Peixe-leão-vermelho,differs,high,inat+gbif_curated+wikidata
+sp_common_minnow,Phoxinus phoxinus,Common Minnow,Vairão,,no_source,,
+sp_common_octopus,Octopus vulgaris,Common Octopus,Polvo-comum,Polvo-comum,same,,
+sp_common_reed,Phragmites australis,Common Reed,Caniço,Caniço,same,,
+sp_common_seahorse,Hippocampus kuda,Common Seahorse,Cavalo-marinho-comum,Cavalo-marinho-de-Singapura,differs,high,inat+gbif_curated
+sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,Tartaruga-mordedora,Tartaruga-mordedora,same,,
+sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,Alforreca-bússola,Medusa-radiada,differs,review,inat
+sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,Anémona-gigante-das-Caraíbas,Anêmona-gigante,differs,review,inat
+sp_convict_tang,Acanthurus triostegus,Convict Tang,Cirurgião-condenado,Cirurgião-convicto,differs,high,inat+gbif_curated
+sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,Tubarão-charuto,Tubarão-charuto,same,,
+sp_coontail,Ceratophyllum demersum,Coontail,erva-do-peixe-dourado,Erva-do-peixe-dourado,same,,
+sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,Cantarilho-cobre,Cantarilho-cobre,same,,
+sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,Peixe-borboleta-de-bandas-de-cobre,Peixe-borboleta-de-listras-prateadas,differs,high,inat+gbif_curated
+sp_coral_crab,Trapezia tigrina,Coral Guard Crab,Caranguejo-guarda-do-coral,Caranguejo-cardinal-morango,differs,high,inat+gbif_curated+wikidata
+sp_coral_grouper,Cephalopholis miniata,Coral Grouper,Garoupa-de-coral,Garoupa-de-coral,same,,
+sp_coral_trout,Plectropomus leopardus,Coral Trout,Truta-de-coral,Garoupa-leopardo-vermelho,differs,high,inat+gbif_curated
+sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,Algas-coralinas,,no_source,,
+sp_cornetfish,Fistularia commersonii,Cornetfish,Peixe-corneta,Corneta Pintada,differs,review,
+sp_cowfish,Lactoria cornuta,Longhorn Cowfish,Peixe-vaca-de-chifres-longos,Peixe-vaca-comum,differs,review,inat
+sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,Raia-nariz-de-vaca,Gavião-do-mar-americano,differs,high,inat+gbif_curated
+sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,Uge-rabo-de-vaca,Raia-cauda-de-banana,differs,high,inat+gbif_curated
+sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,Peixe-crocodilo,Peixe-crocodilo-do-Pacífico,differs,high,inat+gbif_curated
+sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,Alforreca-coroa,Água-viva-imperador,differs,high,inat+gbif_curated
+sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,Estrela-do-mar-coroa-de-espinhos,Coroa-de-espinhos,differs,high,inat+gbif_curated
+sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,Coral-taça-laranja,Coral-sol-do-Indo-Pacífico,differs,high,inat+gbif_curated
+sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,Colher-de-folha-crespa,Colher-de-folha-crespa,same,,
+sp_cushion_star,Culcita novaeguineae,Cushion Star,Estrela-almofada,Estrela-almofada-de-recife,differs,high,inat+gbif_curated
+sp_day_octopus,Octopus cyanea,Day Octopus,Polvo-diurno,Polvo-de-recife-do-Indo-Pacífico,differs,review,inat
+sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,Dedos-de-defunto,Mão-de-morto,differs,high,inat+gbif_curated
+sp_decorator_crab,Camposcia retusa,Decorator Crab,Caranguejo-decorador,,no_source,,
+sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,Gorgónia-de-águas-profundas,,no_source,,
+sp_devil_ray,Mobula mobular,Giant Devil Ray,Jamanta,Jamanta,same,,
+sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,Peixe-escorpião-diabo,,no_source,,
+sp_discus,Symphysodon discus,Discus,Acará disco,Acará disco,same,,
+sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,Platelminte-dividido,,no_source,,
+sp_doctorfish,Acanthurus chirurgus,Doctorfish,Cirurgião-doutor,Peixe-doutor,differs,high,inat+gbif_curated
+sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,Atum-dentudo,Atum-mesofótico,differs,high,inat+gbif_curated
+sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,Dórido-de-Batávia,,no_source,,
+sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,Limão-do-mar,Limão-do-mar-comum,differs,high,inat+gbif_curated
+sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,Pseudocromis-orquídea,Pseudodonzela-do-Mar-Vermelho,differs,high,inat+gbif_curated
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Pseudocromis-real,Pseudodonzela-bicolor,differs,review,inat
+sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,Moreia-dragão,Moréia-dragão-do-Pacífico,differs,high,inat+gbif_curated
+sp_dugong,Dugong dugon,Dugong,Dugongo,Dugongo,same,,
+sp_dulse,Palmaria palmata,Dulse,Dulse,Botelho-comprido,differs,review,inat
+sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,Pelangia-do-deserto,Pelangia-do-deserto,same,,
+sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,Bagre-enguia-kenaru,Bagre-enguia-kenaru,same,,
+sp_eelgrass,Zostera marina,Eelgrass,Zostera,Fita,differs,high,inat+gbif_curated
+sp_electric_catfish,Malapterurus electricus,Electric Catfish,Bagre-elétrico,Bagre-elétrico,same,,
+sp_electric_eel,Electrophorus electricus,Electric Eel,Poraquê,Poraquê,same,,
+sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,Esponja-orelha-de-elefante,,no_source,,
+sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,Coral-chifre-de-alce,Acropora-caribenha,differs,review,inat
+sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,Peixe-anjo-imperador,Lebre imperador,differs,review,inat+gbif_curated
+sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,Camarão-imperador,,no_source,,
+sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,Tubarão-charreteira,Tubarão-epaulette-comum,differs,high,inat+gbif_curated
+sp_eurasian_beaver,Castor fiber,Eurasian Beaver,Castor-europeu,Castor-europeu,same,,
+sp_eurasian_otter,Lutra lutra,Eurasian Otter,Lontra-europeia,Lontra-europeia,same,,
+sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,Milefólio-de-espiga,Milefólio-de-espiga,same,,
+sp_european_eel,Anguilla anguilla,European Eel,Enguia-comum,Enguia-comum,same,,
+sp_european_grayling,Thymallus thymallus,European Grayling,Peixe-sombra,Peixe-sombra,same,,
+sp_european_perch,Perca fluviatilis,European Perch,Perca,Perca,same,,
+sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,Cágado-de-carapaça-estriada,Cágado-de-carapaça-estriada,same,,
+sp_european_sturgeon,Acipenser sturio,European Sturgeon,Esturjão,Esturjão,same,,
+sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,Falsa-orca,Falsa-orca,same,,
+sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,Verme-espanador,,no_source,,
+sp_feather_star,Oxycomanthus bennetti,Feather Star,Estrela-pena,,no_source,,
+sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,Peixe-lima-rabiscado,Cangulo,differs,review,
+sp_finger_coral,Porites porites,Finger Coral,Coral-dedo,,no_source,,
+sp_finger_kelp,Laminaria digitata,Oarweed,Laminária-digitada,Kelp-do-Atlântico,differs,high,inat+gbif_curated
+sp_fire_coral,Millepora dichotoma,Fire Coral,Coral-de-fogo,,no_source,,
+sp_fire_goby,Nemateleotris magnifica,Fire Goby,Góbio-de-fogo,Peixe-fogo-vermelho,differs,high,inat+wikidata
+sp_fire_urchin,Asthenosoma varium,Fire Urchin,Ouriço-de-fogo,,no_source,,
+sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,Verme-de-fogo-barbudo,Verme-de-fogo,differs,high,inat+gbif_curated
+sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,Flabelina-desejável,,no_source,,
+sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,Choco-flamejante,Choco-do-paraíso,differs,high,inat+gbif_curated
+sp_flame_angelfish,Centropyge loricula,Flame Angelfish,Peixe-anjo-chama,,no_gbif_match,,
+sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,Peixe-falcão-chama,Peixe-falcão-flamejante,differs,high,inat+gbif_curated
+sp_flame_scallop,Ctenoides ales,Flame Scallop,Vieira-de-chama,,no_source,,
+sp_flamefish,Apogon maculatus,Flamefish,Peixe-cardeal-chama,Cardeal-fogo,differs,high,inat+gbif_curated
+sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,Tartaruga-de-dorso-plano,Tartaruga-marinha-australiana,differs,high,inat+gbif_curated
+sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,Bagre-cabeça-chata,,no_source,,
+sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,Tartaruga-de-casco-mole-americana,Tartaruga-de-casco-mole-americana,same,,
+sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,Coral-vaso-de-flores,,no_source,,
+sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,Peixe-borboleta-de-quatro-olhos,Peixe-borboleta-de-quatro-olhos,same,,
+sp_french_angelfish,Pomacanthus paru,French Angelfish,Peixe-anjo-francês,Paru,differs,high,inat+gbif_curated
+sp_french_grunt,Haemulon flavolineatum,French Grunt,Roncador-francês,Cambuba,differs,high,inat+gbif_curated
+sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,Acará-bandeira,Acará bandeira,differs,review,gbif_curated
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Crocodilo-de-água-doce-australiano,Crocodilo-de-água-doce-australiano,same,,
+sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,Corvina-de-água-doce-norte-americana,Corvina-de-água-doce-norte-americana,same,,
+sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,Água-viva-de-água-doce,Água-viva-de-água-doce,same,,
+sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,Peroleiro-de-rio,Peroleiro-de-rio,same,,
+sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,Esponja-de-água-doce,,no_source,,
+sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,Alforreca-ovo-estrelado,Água-viva-ovo-frito,differs,high,inat+gbif_curated
+sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,Coral-ovas-de-rã,,no_source,,
+sp_fromia_starfish,Fromia monilis,Elegant Starfish,Estrela-do-mar-elegante,Estrela-do-mar-apimentada,differs,high,inat+gbif_curated
+sp_frontosa,Cyphotilapia frontosa,Frontosa,Ciclídeo-cabeçudo,Ciclídeo-cabeçudo,same,,
+sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,Mbuna-azul,Mbuna-azul,same,,
+sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,Fuzileiro-de-risca-azul,Fuzileiro-neon,differs,high,inat+gbif_curated
+sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,Fuzileiro-de-dorso-amarelo,Fuzileiro-de-dorso-amarelo,same,,
+sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,Tubarão-dos-Galápagos,Tubarão-das-Galápagos,differs,high,inat+gbif_curated+wikidata
+sp_garibaldi,Hypsypops rubicundus,Garibaldi,Garibaldi,,no_source,,
+sp_giant_barb,Catlocarpio siamensis,Giant Barb,Barbo-gigante,,no_source,,
+sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,Anémona-tapete-gigante,Anêmona-carpete-gigante,differs,high,inat+gbif_curated
+sp_giant_clam,Tridacna gigas,Giant Clam,Tridacna-gigante,Ostra-gigante,differs,review,inat
+sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,Choco-gigante,Choco-gigante-australiano,differs,high,inat+gbif_curated
+sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,Camarão-gigante-da-Malásia,Camarão-gigante-da-Malásia,same,,
+sp_giant_frogfish,Antennarius commerson,Giant Frogfish,Peixe-sapo-gigante,Peixe-sapo-gigante,same,,
+sp_giant_gourami,Osphronemus goramy,Giant Gourami,Gourami-gigante,Gourami-gigante,same,,
+sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,Mero-gigante,Garoupa-gigante,differs,high,inat+gbif_curated+wikidata
+sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,Peixe-viola-gigante,Peixe-guitarra-gigante,differs,review,inat
+sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,Kelp-gigante,Kelp-gigante,same,,
+sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,Moreia-gigante,Moreia-gigante,same,,
+sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,Manta-gigante-oceânica,Jamanta,differs,high,gbif_curated+wikidata
+sp_giant_otter,Pteronura brasiliensis,Giant Otter,Ariranha,Ariranha,same,,
+sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,Polvo-gigante-do-Pacífico,Polvo-gigante-do-Pacífico,same,,
+sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,Robalo-gigante,Garoupa-da-Califórnia,differs,high,inat+gbif_curated
+sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,Lebre-do-mar-gigante,Lebre-do-mar-vaca,differs,review,inat
+sp_giant_snakehead,Channa micropeltes,Giant Snakehead,Cabeça-de-cobra-gigante,Cabeça-de-cobra-gigante,same,,
+sp_giant_trevally,Caranx ignobilis,Giant Trevally,Xaréu-gigante,Xaréu gigante,differs,review,inat+gbif_curated
+sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,Cesto-de-flores-de-Vénus,,no_source,,
+sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,Nudibrânquio-sombrio,,no_source,,
+sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,Nudibrânquio-glossodóris,,no_source,,
+sp_golden_mahseer,Tor putitora,Golden Mahseer,Barbeso,Barbeso,same,,
+sp_golden_perch,Macquaria ambigua,Golden Perch,Perca-dourada,Perca-dourada,same,,
+sp_goldfish,Carassius auratus,Goldfish,Peixinho-vermelho,Peixinho-vermelho,same,,
+sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,Mero-golias,Mero,differs,high,inat+wikidata
+sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,Nudibrânquio-de-Kunie,,no_source,,
+sp_grass_carp,Ctenopharyngodon idella,Grass Carp,Carpa-capim,Carpa-capim,same,,
+sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,Peixe-anjo-cinzento,Frade,differs,review,inat+gbif_curated
+sp_great_barracuda,Sphyraena barracuda,Great Barracuda,Barracuda-gigante,Barracuda Bicuda,differs,review,inat+gbif_curated+wikidata
+sp_great_crested_newt,Triturus cristatus,Great Crested Newt,Tritão-de-crista,Tritão-de-crista,same,,
+sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,Tubarão-martelo-gigante,Tubarão-martelo-gigante,same,,
+sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,caramujo-dos-Pauis,Caramujo-dos-Pauis,same,,
+sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,Planórbia-Maior,Planórbia-Maior,same,,
+sp_great_white_shark,Carcharodon carcharias,Great White Shark,Tubarão-branco,Tubarão-de-São-Tomé,differs,review,inat+gbif_curated
+sp_green_anaconda,Eunectes murinus,Green Anaconda,Sucuri,Sucuri,same,,
+sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,Moreia-verde,Moréia-verde,differs,high,inat+gbif_curated
+sp_green_sawfish,Pristis zijsron,Green Sawfish,Peixe-serra-verde,Peixe-serra-do-Indo-Pacífico,differs,review,inat
+sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,Tartaruga-verde,Tartaruga-Verde,same,,
+sp_greenland_shark,Somniosus microcephalus,Greenland Shark,Tubarão-da-Gronelândia,Tubarao da Gronelândia,differs,review,
+sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,Tubarão-cinzento-do-recife,Tubarão cinzento de recife,differs,review,inat
+sp_grey_seal,Halichoerus grypus,Grey Seal,Foca-cinzenta,Foca-cinzenta,same,,
+sp_grey_whale,Eschrichtius robustus,Grey Whale,Baleia-cinzenta,Baleia-cinzenta,same,,
+sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,Peixe-balão-de-pintas-brancas,Baiacu-pintado,differs,high,inat+gbif_curated+wikidata
+sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,aruanã-pérola,Aruanã-pérola,same,,
+sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,Anémona-tapete-de-Haddon,Anêmona-carpete-de-Haddon,differs,high,inat+gbif_curated
+sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,Peixe-sapo-peludo,Peixe-sapo-peludo,same,,
+sp_halimeda,Halimeda tuna,Halimeda,Halimeda,,no_source,,
+sp_hammer_coral,Euphyllia ancora,Hammer Coral,Coral-martelo,,no_source,,
+sp_harbor_seal,Phoca vitulina,Harbor Seal,Foca-comum,Foca-vitulina,differs,review,
+sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,Camarão-arlequim,Camarão-arlequim,same,,
+sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,Peixe-lábios-doces-arlequim,Peixe-arlequim-gracioso,differs,high,inat+gbif_curated+wikidata
+sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,Bodião-arlequim-de-presas,Bodião-dentuço-arlequim,differs,high,inat+gbif_curated
+sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,Foca-monge-do-Havaí,Foca-monge-do-havaí,same,,
+sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,Tartaruga-de-pente,Tartaruga-de-Escamas,differs,review,inat+gbif_curated
+sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,Anémona-fogo-do-inferno,Anêmona-pluma-do-inferno,differs,review,inat
+sp_hellbender,Cryptobranchus alleganiensis,Hellbender,Salamandra-gigante-americana,Salamandra-gigante-americana,same,,
+sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,Ermita-de-patas-azuis,Caranguejo-eremita-azul,differs,high,inat+gbif_curated
+sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,Hipopótamo,Hipopótamo,same,,
+sp_hogfish,Lachnolaimus maximus,Hogfish,Bodião-porco,Bodião-porco,same,,
+sp_horn_shark,Heterodontus francisci,Horn Shark,Tubarão-corno,Tubarão-cornudo,differs,high,inat+gbif_curated
+sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,Xaréu-olho-de-boi,Caraximbora,differs,high,inat+gbif_curated
+sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,Límulo,Límulo,same,,
+sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,Baleia-de-bossa,Jubarte,differs,review,inat+gbif_curated
+sp_humphead_snapper,Macolor macularis,Midnight Snapper,Luciano-da-meia-noite,Macolor-do-norte,differs,high,inat+gbif_curated
+sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,Hipselodóris-roxa,,no_source,,
+sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,Hipselodóris-de-Bullock,Nudibrânquio-de-Bullock,differs,high,inat+gbif_curated
+sp_irish_moss,Chondrus crispus,Irish Moss,Musgo-da-Irlanda,Musgo-gordo,differs,review,inat+gbif_curated
+sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,Peixe-canivete,Bacalhau,differs,review,
+sp_japanese_eel,Anguilla japonica,Japanese Eel,Enguia-japonesa,Enguia-japonesa,same,,
+sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,Nudibrânquio-pontilhado,,no_source,,
+sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,Kelp-ecklonia,Kelp-austral,differs,high,inat+gbif_curated
+sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,Tartaruga-de-Kemp,Tartaruga-de-Kemp,same,,
+sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,Coral-árvore-do-Quénia,,no_source,,
+sp_king_angelfish,Holacanthus passer,King Angelfish,Peixe-anjo-rei,Peixe-anjo-rei,same,,
+sp_koi,Cyprinus rubrofuscus,Koi,Koi,Carpa-comum,differs,review,gbif_curated
+sp_lace_coral,Stylaster roseus,Lace Coral,Coral-renda,,no_source,,
+sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,Esturjão-de-lago,Esturjão-de-lago,same,,
+sp_lake_trout,Salvelinus namaycush,Lake Trout,Salvelino-lacustre,Salvelino-lacustre,same,,
+sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,Peixe-branco-de-lago,,no_source,,
+sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,Achigã,,no_gbif_match,,
+sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,Peixe-escorpião-folha,Peixe-escorpião-folha,same,,
+sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,Dragão-marinho-folhado,Dragão-marinho,differs,review,inat+gbif_curated
+sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,Coral-couro,,no_source,,
+sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,Tartaruga-de-couro,Tartaruga-de-Couro,same,,
+sp_lemon_shark,Negaprion brevirostris,Lemon Shark,Tubarão-limão,Tubarão-Limão,same,,
+sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,Platelminte-leopardo,,no_source,,
+sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,Pepino-do-mar-leopardo,Pepino-do-mar-leopardo,same,,
+sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,Foca-leopardo,Foca-leopardo,same,,
+sp_leopard_shark,Triakis semifasciata,Leopard Shark,Tubarão-leopardo,Tubarão-leopardo,same,,
+sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,Jamanta-pigmeia,Manta-anã,differs,high,inat+gbif_curated
+sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,Coral-alface,,no_source,,
+sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,Lesma-do-mar-alface,,no_source,,
+sp_lingcod,Ophiodon elongatus,Lingcod,Lingcod,Lorcha-azul,differs,high,inat+gbif_curated
+sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,Alforreca-juba-de-leão,,no_source,,
+sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,Tartaruga-comum,Tartaruga-comum,same,,
+sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,Ouriço-de-espinhos-longos,Ouriço-do-mar-gigante,differs,high,inat+gbif_curated
+sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,Anémona-de-tentáculos-longos,,no_source,,
+sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,Peixe-bandeira-de-barbatana-longa,Peixe-bandeira-comum,differs,review,inat
+sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,Peixe-borboleta-de-focinho-comprido,Peixe-borboleta-de-focinho-comprido-do-Pacífico,differs,high,inat+gbif_curated
+sp_longnose_gar,Lepisosteus osseus,Longnose Gar,Gar-agulha,Gar-agulha,same,,
+sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,Peixe-falcão-de-focinho-comprido,Peixe-falcão-de-focinho-comprido,same,,
+sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,Peixe-esquilo-de-espinho-longo,Peixe-esquilo-espinhoso,differs,high,inat+gbif_curated
+sp_lyretail_grouper,Variola louti,Lyretail Grouper,Garoupa-de-cauda-de-lira,Garoupa-papagaio,differs,high,inat+gbif_curated
+sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,Briozoário-magnífico,,no_source,,
+sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,Anémona-magnífica,Anêmona-gigante-do-Indo-Pacífico,differs,high,inat+gbif_curated
+sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,Dourado,Dourado,same,,
+sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,Ciclídeo pavão borboleta,,no_source,,
+sp_manatee_grass,Syringodium filiforme,Manatee Grass,Erva-de-peixe-boi,,no_source,,
+sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,Peixe-mandarim,Peixe-mandarim,same,,
+sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,Luciano-do-mangal,Caranha,differs,high,inat+gbif_curated
+sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,Camarão-louva-a-deus-pavão,Lagosta-boxeadora,differs,high,inat+gbif_curated
+sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,Camarão-louva-a-deus-arpoador,,no_source,,
+sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,Bodião-maori,Bodião-coralino,differs,review,inat
+sp_map_pufferfish,Arothron mappa,Map Pufferfish,Peixe-balão-mapa,Baiacu-mapa,differs,high,inat+gbif_curated
+sp_marble_ray,Taeniurops meyeni,Marble Ray,Uge-marmoreada,Raia-de-manchas-pretas-de-recife,differs,high,inat+gbif_curated
+sp_marble_shrimp,Saron marmoratus,Marble Shrimp,Camarão-marmoreado,,no_source,,
+sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,Tremelga-marmoreada,Tremelga-marmoreada,same,,
+sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,Peixe-pulmonado-marmorado,Peixe-pulmonado-marmorado,same,,
+sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,Iguana-marinha,Iguana-marinha,same,,
+sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,Tartaruga-do-rio-Mary,,no_source,,
+sp_massive_porites,Porites lobata,Massive Porites Coral,Coral-porites-maciço,,no_source,,
+sp_maxima_clam,Tridacna maxima,Maxima Clam,Tridacna-máxima,Bivalve,differs,review,
+sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,Mero,Mero,same,,
+sp_mediterranean_moray,Muraena helena,Mediterranean Moray,Moreia-do-Mediterrâneo,Moreia-pintada,differs,high,inat+gbif_curated
+sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,Veja,Veja,same,,
+sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,Bagre-gigante-do-Mekong,Peixe-gato-gigante-do-Mekong,differs,review,gbif_curated
+sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,Leque-de-sereia,,no_source,,
+sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,Lambari-cego,Lambari-cego,same,,
+sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,Nudibrânquio-multituberculado,,no_source,,
+sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,Polvo-mímico,Polvo-mímico,same,,
+sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,Baleia-anã,Baleia-anã,same,,
+sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,Alforreca-da-lua,Medusa-da-lua,differs,high,inat+gbif_curated+wikidata
+sp_moorish_idol,Zanclus cornutus,Moorish Idol,Ídolo-mourisco,Ídolo-mourisco,same,,
+sp_mudpuppy,Necturus maculosus,Mudpuppy,Mudpuppy,,no_source,,
+sp_murray_cod,Maccullochella peelii,Murray Cod,Bacalhau-do-Murray,,no_source,,
+sp_mushroom_coral,Fungia fungites,Mushroom Coral,Coral-cogumelo,,no_source,,
+sp_muskellunge,Esox masquinongy,Muskellunge,Muskellunge,,no_source,,
+sp_muskgrass,Chara vulgaris,Muskgrass,Chara,,no_source,,
+sp_muskrat,Ondatra zibethicus,Muskrat,Rato-almiscarado,Rato-almiscarado,same,,
+sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,Bodião-napoleão,Peixe-napoleão,differs,review,inat+gbif_curated
+sp_narwhal,Monodon monoceros,Narwhal,Narval,Narval,same,,
+sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,Garoupa-de-Nassau,Garoupa-de-trindade,differs,review,inat+gbif_curated
+sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,Nembrota-crista,,no_source,,
+sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,Lesma-néon-variável,,no_source,,
+sp_neon_goby,Elacatinus oceanops,Neon Goby,Góbio-néon,Góbio-neon-oceânico,differs,high,inat+gbif_curated
+sp_neptune_grass,Posidonia oceanica,Neptune Grass,Posidónia,,no_source,,
+sp_nile_perch,Lates niloticus,Nile Perch,Perca-do-Nilo,Perca-do-Nilo,same,,
+sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,Tilápia-do-Nilo,Tilápia-do-Nilo,same,,
+sp_noble_crayfish,Astacus astacus,Noble Crayfish,Lagostim-europeu,,no_source,,
+sp_north_american_beaver,Castor canadensis,North American Beaver,Castor-americano,Castor-americano,same,,
+sp_north_american_river_otter,Lontra canadensis,North American River Otter,Lontra-canadense,Lontra-canadense,same,,
+sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,Elefante-marinho-do-norte,Elefante-marinho-do-norte,same,,
+sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,Tartaruga-geográfica,Tartaruga-geográfica,same,,
+sp_northern_pike,Esox lucius,Northern Pike,Lúcio,Lúcio,same,,
+sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,Cobra-d'água-do-norte,Cobra-d'água-do-norte,same,,
+sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,Nudibrânquio-bérghia,Nudibrânquio-azul-celeste,differs,high,inat+gbif_curated
+sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,Tubarão-lixa,Tubarão-dormedor,differs,review,inat+gbif_curated
+sp_ocean_sunfish,Mola mola,Ocean Sunfish,Peixe-lua,Peixe-lua,same,,
+sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,Tubarão-de-pontas-brancas-oceânico,Tubarão-de-pontas-brancas,differs,high,inat+gbif_curated
+sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,Peixe-palhaço-ocelar,Peixe-Palhaço-Comum,differs,high,inat+gbif_curated
+sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,Raia-motoro,Raia-olho-de-pavão,differs,high,inat+gbif_curated
+sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,Nudibrânquio-de-linhas-oceladas,,no_source,,
+sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,Tartaruga-oliva,Tartaruga-Oliva,same,,
+sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,Serpente-marinha-oliva,Serpente-marinha-oliva,same,,
+sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,Nudibrânquio-opalescente,,no_source,,
+sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,Cirurgião-de-banda-laranja,Cirurgião-de-mancha-laranja,differs,high,inat+gbif_curated+wikidata
+sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,Caranguejo-orangotango,,no_source,,
+sp_orca,Orcinus orca,Orca,Orca,Roaz-de-bandeira,differs,high,inat+gbif_curated
+sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,Coral-tubo-de-órgão,,no_source,,
+sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,Peixe-lábios-doces-oriental,Peixe-arlequim-oriental,differs,high,inat+gbif_curated
+sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,Peixe-cachimbo-fantasma-ornamentado,Peixe-cachimbo-fantasma-paradoxo,differs,high,inat+gbif_curated
+sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,Peixe-verde,Rainha,differs,high,inat+gbif_curated
+sp_oscar,Astronotus ocellatus,Oscar,Acará-grande,Acará-grande,same,,
+sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,Anjo-do-mar-do-Pacífico,,no_source,,
+sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,Urtiga-do-mar-do-Pacífico,Água-viva-laranja-do-Pacífico,differs,high,inat+gbif_curated
+sp_paddle_grass,Halophila decipiens,Paddle Grass,Erva-remo,Grama-marinha,differs,review,
+sp_painted_frogfish,Antennarius pictus,Painted Frogfish,Peixe-sapo-pintado,Peixe-sapo-pintado,same,,
+sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,Lagosta-pintada,Lagosta pintada,differs,review,gbif_curated
+sp_painted_turtle,Chrysemys picta,Painted Turtle,Tartaruga-pintada,Tartaruga-pintada,same,,
+sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,Peixe-cardeal-pijama,Cardeal-de-pijama,differs,high,inat+gbif_curated
+sp_peacock_bass,Cichla ocellaris,Peacock Bass,Tucunaré,Tucunaré,same,,
+sp_peacock_flounder,Bothus lunatus,Peacock Flounder,Linguado-pavão,Linguado-pavão-do-Atlântico,differs,high,inat+gbif_curated
+sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,Garoupa-pavão,Garoupa pavão,differs,review,inat+gbif_curated
+sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,Camarão-limpador-de-Pederson,Camarão-limpador-de-Pederson,same,,
+sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,Tubarão-raposo-pelágico,Tubarão-raposo-do-índico,differs,high,inat+gbif_curated
+sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,Ouriço-lápis,Ouriço-satélite-vermelho,differs,review,inat
+sp_permit,Trachinotus falcatus,Permit,Pampo-real,Arabebéu,differs,review,gbif_curated
+sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,Platelminte-tapete-persa,,no_source,,
+sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,Choco-faraó,Choco-faraó,same,,
+sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,Filídia-ocelada,,no_source,,
+sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,Filídia-varicosa,,no_source,,
+sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,Nudibrânquio-solar,,no_source,,
+sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,Peixe-porco-picasso,Peixe-gatilho,differs,high,inat+gbif_curated
+sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,Tartaruga-nariz-de-porco,,no_source,,
+sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,Nudibrânquio-pikachu,Lesma-do-mar-do-Pacífico,differs,high,inat+gbif_curated
+sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,Coral-pilar,Coral-pilar,same,,
+sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,Baleia-piloto-de-barbatanas-curtas,Baleia piloto de peitoral curta,differs,review,gbif_curated
+sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,Pepino-do-mar-ananás,Pepino-do-mar-abacaxi,differs,high,inat+gbif_curated
+sp_plate_coral,Montipora capricornis,Plate Coral,Coral-prato,,no_source,,
+sp_platypus,Ornithorhynchus anatinus,Platypus,Ornitorrinco,Ornitorrinco,same,,
+sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,Caranguejo-porcelana-de-anémona,Caranguejo-porcelana-de-anêmona,differs,high,inat+gbif_curated
+sp_porcupinefish,Diodon hystrix,Porcupinefish,Peixe-ouriço,Spotfin Porcupinefish,differs,review,
+sp_porkfish,Anisotremus virginicus,Porkfish,Roncador-porco,Salema,differs,high,inat+gbif_curated
+sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,Tubarão-de-Port Jackson,Tubarão-de-Port-Jackson,differs,high,inat+gbif_curated
+sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,Caravela-portuguesa,Caravela-portuguesa-do-Atlântico,differs,review,inat+gbif_curated
+sp_potato_grouper,Epinephelus tukula,Potato Grouper,Garoupa-batata,Garoupa-batata,same,,
+sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,Cirurgião-azul-celeste,Cirurgião-azul-claro,differs,high,inat+gbif_curated
+sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,Princesa do Burundi,,no_source,,
+sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,Xénia-pulsante,,no_source,,
+sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,Perca-sol,Perca-sol,same,,
+sp_purple_firefish,Nemateleotris decora,Purple Firefish,Peixe-de-fogo-roxo,Peixe-fogo-elegante,differs,high,inat+gbif_curated+wikidata
+sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,Ouriço-do-mar-roxo,Ouriço-do-mar-lavanda,differs,high,inat+gbif_curated
+sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,Cavalo-marinho-pigmeu-de-Bargibant,Cavalo-marinho-pigmeu,differs,high,inat+gbif_curated
+sp_pyjama_shark,Poroderma africanum,Pyjama Shark,Tubarão-pijama,Tubarão-gato-listado,differs,high,inat+gbif_curated
+sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,Mexilhão-quagga,,no_source,,
+sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,Peixe-anjo-rainha,Peixe-anjo-rainha,same,,
+sp_queen_conch,Aliger gigas,Queen Conch,Búzio-rainha,,no_source,,
+sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,Peixe-papagaio-rainha,Peixe-papagaio-rainha,same,,
+sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,Peixe-porco-rainha,Cangulo-rei,differs,high,inat+gbif_curated
+sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,Peixe-borboleta-guaxinim,Peixe-borboleta-guaxinim,same,,
+sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,Platelminte-de-risca-central,,no_source,,
+sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,Truta-arco-íris,Truta-arco-íris,same,,
+sp_razorfish,Aeoliscus strigatus,Razorfish,Peixe-navalha,Peixe-navalha-do-coral,differs,high,inat+gbif_curated
+sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,Pacu,Pacu,same,,
+sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,Piranha caju,Piranha caju,same,,
+sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,Tartaruga-de-orelhas-vermelhas,,no_gbif_match,,
+sp_red_emperor,Lutjanus sebae,Red Emperor,Imperador-vermelho,Caranha-imperador,differs,high,inat+gbif_curated
+sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,Estrela-do-mar-de-nódulos-vermelhos,,no_gbif_match,,
+sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,Peixe-morcego-de-lábios-vermelhos,Peixe-morcego-de-Galápagos,differs,high,inat+gbif_curated
+sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,Rascasso-vermelho,Rascasso-vermelho,same,,
+sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,Peixe-palhaço-do-mar-Vermelho,Peixe-palhaço-do-Mar-Vermelho,same,,
+sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,Peixe-borboleta-mascarado,Peixe-borboleta-mascarado,same,,
+sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,Lagostim-vermelho-do-Louisiana,Lagostim-vermelho-do-Louisiana,same,,
+sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,Caboz-de-lábios-vermelhos,Blênio-do-coral-caribenho,differs,high,inat+gbif_curated
+sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,Cajaro,Cajaro,same,,
+sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,Manta-de-recife,Manta-dos-recifes,differs,high,inat+gbif_curated
+sp_reef_squid,Sepioteuthis australis,Reef Squid,Lula-de-recife,Lula-de-recife-da-Nova-Zelândia,differs,high,inat+gbif_curated
+sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,Peixe-anjo-real,Peixe-anjo-real,same,,
+sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,Cirurgião-azul-real,Cirurgião-patela,differs,high,inat+gbif_curated+wikidata
+sp_remora,Echeneis naucrates,Remora,Rémora,Rêmora-oceânica,differs,review,gbif_curated
+sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,Moreia-fita,Moréia-de-faixa,differs,high,inat+gbif_curated
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,Peixe-cachimbo-anelado,Peixe-cachimbo-listrado,differs,high,inat+gbif_curated
+sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,Risbécia-de-Tryon,,no_source,,
+sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,Golfinho-de-Risso,Grampo,differs,review,inat+gbif_curated
+sp_roach,Rutilus rutilus,Roach,Gardon,Pardelha-dos-Alpes,differs,review,gbif_curated+wikidata
+sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Peixe-cachimbo-fantasma-robusto,Peixe-cachimbo-fantasma-comum,differs,high,inat+gbif_curated
+sp_rock_bass,Ambloplites rupestris,Rock Bass,Achigã-da-rocha,Achigã-da-rocha,same,,
+sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Peixe-anjo-tricolor,Tricolor,differs,high,inat+gbif_curated
+sp_rope_sponge,Amphimedon compressa,Rope Sponge,Esponja-corda,,no_source,,
+sp_round_stingray,Urobatis halleri,Round Stingray,Uge-redonda,,no_source,,
+sp_royal_gramma,Gramma loreto,Royal Gramma,Gramma-real,Peixe-royal-gramma,differs,review,inat+gbif_curated+wikidata
+sp_rudd,Scardinius erythrophthalmus,Rudd,Olho-vermelho,Olho-vermelho,same,,
+sp_ruffe,Gymnocephalus cernua,Ruffe,Perca-porco-espinho,Perca-porco-espinho,same,,
+sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,Caboz-de-vela,Tubícula-dragão,differs,high,inat+gbif_curated
+sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,Cascudo-pintado-amazônico,Cascudo-pintado-amazônico,same,,
+sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,Luciano-de-vela,Caranha-vela-ornata,differs,high,inat+gbif_curated
+sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,Crocodilo-de-água-salgada,Crocodilo-de-água-salgada,same,,
+sp_sand_anemone,Heteractis malu,Sand Anemone,Anémona-da-areia,,no_source,,
+sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,Bolacha-do-mar,,no_source,,
+sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,Tubarão-de-areia,Tubarão-touro,differs,high,inat+gbif_curated
+sp_sargassum,Sargassum natans,Sargassum,Sargaço,Sargaço-frondoso,differs,high,inat+gbif_curated
+sp_sauger,Sander canadensis,Sauger,Sander-canadense,Sander-canadense,same,,
+sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,Tubarão-martelo-recortado,Tubarão-martelo-recortado,same,,
+sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,Luciano-mestre-escola,Caranha,differs,high,inat+gbif_curated
+sp_scroll_coral,Turbinaria reniformis,Scroll Coral,Coral-pergaminho,,no_source,,
+sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,Maçã-do-mar,Pepino-do-mar-arco-íris,differs,high,inat+gbif_curated
+sp_sea_fan,Gorgonia ventalina,Common Sea Fan,Gorgónia-leque-comum,,no_source,,
+sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,Lebre-do-mar-pintada,Lebre-do-mar-ocelada,differs,review,inat
+sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,Lampreia-marinha,Lampreia-marinha,same,,
+sp_sea_lettuce,Ulva lactuca,Sea Lettuce,Alface-do-mar,Alface-do-mar,same,,
+sp_sea_lily,Metacrinus rotundus,Sea Lily,Lírio-do-mar,,no_source,,
+sp_sea_otter,Enhydra lutris,Sea Otter,Lontra-marinha,Lontra-marinha,same,,
+sp_sea_pen,Virgularia gustaviana,Sea Pen,Pena-do-mar,,no_source,,
+sp_sea_plume,Pseudopterogorgia americana,Sea Plume,Gorgónia-pluma,,no_source,,
+sp_sea_spider,Nymphon gracile,Sea Spider,Aranha-do-mar,,no_source,,
+sp_sea_whip,Leptogorgia virgulata,Sea Whip,Gorgónia-chicote,,no_source,,
+sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,Sargento,Castanheta-das-rochas,differs,review,inat+gbif_curated+wikidata
+sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,Tubarão-de-sete-guelras-de-focinho-largo,Cação-bruxa,differs,high,inat+gbif_curated+wikidata
+sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,Camarão-sensual,Camarão-da-anémona,differs,high,inat+gbif_curated
+sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,Peixe-balão-de-focinho-afiado,Peixe-balao,differs,review,
+sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,Alga-pincel-de-barba,,no_source,,
+sp_sheephead,Semicossyphus pulcher,California Sheephead,Bodião-da-Califórnia,,no_source,,
+sp_shoal_grass,Halodule wrightii,Shoal Grass,Erva-de-baixio,Grama-marinha,differs,review,
+sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,Uge-de-cauda-curta,Raia-gigante-da-Nova-Zelândia,differs,high,inat+gbif_curated
+sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,Tubarão-anequim,Tubarão-anequim,same,,
+sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,Peixe-viola-de-focinho-de-pá,Raia-viola-focinho-de-pá,differs,high,inat+gbif_curated
+sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,Góbio-de-camarão-de-Steinitz,,no_source,,
+sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,Lagostim-Sinal,Lagostim-Sinal,same,,
+sp_silky_shark,Carcharhinus falciformis,Silky Shark,Tubarão-lombo-preto,Tubarão-luzidio,differs,high,inat+gbif_curated
+sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,Aruanã,Aruanã,same,,
+sp_silver_perch,Bidyanus bidyanus,Silver Perch,Perca-prateada,,no_source,,
+sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,Tubarão-de-pontas-prateadas,Tubarão de pontas brancas de recife,differs,review,inat+gbif_curated
+sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,Ouriço-lápis-de-ardósia,Ouriço-satélite,differs,high,inat+gbif_curated
+sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,Bodião-de-mandíbula-projetável,Bodião-estilingue,differs,high,inat+gbif_curated+wikidata
+sp_slipper_lobster,Scyllarides latus,Slipper Lobster,Cavaco,Cavaco,same,,
+sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,Achigã-boca-pequena,Achigã-boca-pequena,same,,
+sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,Peixe-serra-de-dentes-pequenos,Peixe-serra,differs,review,
+sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,Tubarão-martelo-liso,Tubarão-martelo,differs,review,inat
+sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,Tritão-comum,Tritão-comum,same,,
+sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,Camarão-de-estalo,,no_source,,
+sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,Moreia-floco-de-neve,Moreia estrelada,differs,high,inat+gbif_curated
+sp_social_feather_duster,Bispira brunnea,Social Feather Duster,Verme-espanador-social,Poliqueta-pom-pom,differs,high,inat+gbif_curated
+sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,Salmão-vermelho,Salmão-vermelho,same,,
+sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,Cirurgião-sohal,Cirurgião-de-Sohal,differs,high,inat+gbif_curated
+sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,Peixe-soldado-de-escamas-grandes,Soldado-olho-manchado,differs,high,inat+gbif_curated
+sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,Roncador-preto,,no_source,,
+sp_southern_stingray,Hypanus americanus,Southern Stingray,Uge-do-sul,Uge-americana,differs,high,inat+gbif_curated
+sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,Peixe-enxada-do-Atlântico,Peixe-enxada-do-Atlântico,same,,
+sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,Perca-lantejoula,,no_source,,
+sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,Bailarina-espanhola,Bailarina-espanhola,same,,
+sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,Bodião-espanhol,Bodião-papagaio,differs,high,inat+gbif_curated
+sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,Jacaretinga,Jacaretinga,same,,
+sp_sperm_whale,Physeter macrocephalus,Sperm Whale,Cachalote,Cachalote,same,,
+sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,Caranguejo-aranha-decorador,,no_gbif_match,,
+sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,Jamanta-de-cauda-espinhosa,,no_source,,
+sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,Golfinho-rotador,Golfinho-rotador,same,,
+sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,Peixe-diabo-espinhoso,,no_source,,
+sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,Galhudo-malhado,Galhudo-malhado,same,,
+sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,Lagosta-das-Caraíbas,Lagosta-espinhosa,differs,high,inat+gbif_curated
+sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,Estrela-do-mar-espinhosa,Estrela-do-mar-espinhosa-comum,differs,high,inat+gbif_curated
+sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,Tartaruga-de-casco-mole-espinhosa,Tartaruga-de-casco-mole-espinhosa,same,,
+sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,Enguia-de-jardim-esplêndida,Enguia-de-jardim-listrada,differs,high,inat+gbif_curated
+sp_sponge_crab,Dromia personata,Sponge Crab,Caranguejo-esponja,Caranguejo-esponja-do-Mediterrâneo,differs,high,inat+gbif_curated
+sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,Peixe-borboleta-de-barbatana-manchada,Peixe-borboleta-ocelado,differs,high,inat+gbif_curated
+sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,Golfinho-pintado-do-Atlântico,Golfinho pintado do Atlantico,differs,review,gbif_curated
+sp_spotted_drum,Equetus punctatus,Spotted Drum,Peixe-tambor-pintado,Bacalhau,differs,review,gbif_curated
+sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,Raia-águia-pintada,Raia-pintada,differs,high,inat+gbif_curated+wikidata
+sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,Enguia-de-jardim-pintada,Enguia-de-jardim-pintada,same,,
+sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,Alforreca-pintada,Água-viva-pintada-de-laguna,differs,high,inat+gbif_curated
+sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,Moreia-pintada,Moréia-pintada,differs,high,inat+gbif_curated
+sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,Tubarão-tapete-malhado,Tubarão-wobbegong-comum,differs,high,inat+gbif_curated
+sp_squat_lobster,Lauriea siagiani,Squat Lobster,Galateia,,no_source,,
+sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,Coral-chifre-de-veado,Acropora-chifre-de-veado,differs,review,inat
+sp_star_coral,Orbicella annularis,Star Coral,Coral-estrela,,no_source,,
+sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,Peixe-olha-estrelas-de-bordo-branco,,no_source,,
+sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,Leão-marinho-de-Steller,Leão-marinho-de-steller,same,,
+sp_stonefish,Synanceia verrucosa,Reef Stonefish,Peixe-pedra,Peixe-pedra-dos-recifes,differs,high,inat+gbif_curated
+sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,Peixe-papagaio-semáforo,Peixe-papagaio-das-caraíbas,differs,high,inat+gbif_curated
+sp_striped_catfish,Plotosus lineatus,Striped Catfish,Bagre-listado,Bagre-enguia-do-coral,differs,review,inat
+sp_striped_snakehead,Channa striata,Striped Snakehead,Cabeça-de-cobra-asiático,Cabeça-de-cobra-asiático,same,,
+sp_sun_coral,Tubastraea faulkneri,Sun Coral,Coral-sol,,no_source,,
+sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,Estrela-girassol,,no_source,,
+sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,Cirurgião-de-vela,Canivete Veleiro,differs,review,
+sp_swan_mussel,Anodonta cygnea,Swan Mussel,Ameijão-grande,Ameijão-grande,same,,
+sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,Imperador-salpicado,Imperador-nebuloso,differs,high,inat+gbif_curated
+sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,Tubarão-balão,Tubarão-balão-do-Pacífico,differs,high,inat+gbif_curated+wikidata
+sp_table_coral,Acropora hyacinthus,Table Coral,Coral-mesa,,no_source,,
+sp_tambaqui,Colossoma macropomum,Tambaqui,Tambaqui,Bocó,differs,review,gbif_curated
+sp_tarpon,Megalops atlanticus,Atlantic Tarpon,Tarpão-do-Atlântico,Tarpão-do-Atlântico,same,,
+sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,Lagostim-gigante-da-Tasmânia,,no_source,,
+sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,Tubarão-tapete-franjado,Tubarão-wobbegong-rajado,differs,high,inat+gbif_curated
+sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,Tubarão-lixa-fulvo,Tubarão-lixa-do-Indo-Pacífico,differs,review,inat
+sp_tench,Tinca tinca,Tench,Tenca,Tenca,same,,
+sp_thornback_ray,Raja clavata,Thornback Ray,Raia-lenga,Raia-lenga,same,,
+sp_thorny_oyster,Spondylus varians,Thorny Oyster,Ostra-espinhosa,,no_source,,
+sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,Cavalo-marinho-espinhoso,Cavalo marinho,differs,review,gbif_curated
+sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,Peixe-borboleta-de-filamento,Peixe-borboleta-de-barbatana-filamentosa,differs,high,inat+gbif_curated
+sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,Esganagata,Esganagata,same,,
+sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,Donzela-de-três-manchas,Donzela-de-três-pintas,differs,high,inat+gbif_curated
+sp_thresher_shark,Alopias vulpinus,Thresher Shark,Tubarão-raposo,Tubarão-raposo,same,,
+sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,Búzio-tigre,Búzio-tigre,same,,
+sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,Tubarão-tigre,Tubarão-tigre,same,,
+sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,Cachara,Cachara,same,,
+sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,Camarão-tigre,Camarão-tigre-gigante,differs,high,inat+gbif_curated
+sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,Peixe-azulejo-da-areia,Pirá,differs,high,gbif_curated+wikidata
+sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,Peixe-porco-titã,Cangulo-titã,differs,high,inat+gbif_curated+wikidata
+sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,Coral-couro-cogumelo,,no_source,,
+sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,Peixe-palhaço-tomate,Peixe-palhaço-tomate,same,,
+sp_torch_coral,Euphyllia glabrescens,Torch Coral,Coral-tocha,,no_source,,
+sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,Ouriço-flor,Ouriço-flor-do-Indo-Pacífico,differs,review,inat
+sp_tree_coral,Dendronephthya hemprichi,Tree Coral,Coral-árvore,,no_source,,
+sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,Trombeta-de-tritão,Búzio,differs,review,gbif_curated
+sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,Tropheus moorii,,no_source,,
+sp_trumpetfish,Aulostomus maculatus,Trumpetfish,Peixe-trombeta,Trombeta,differs,review,inat+gbif_curated
+sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,Anémona-de-tubo,Cerianto,differs,review,inat
+sp_turtle_grass,Thalassia testudinum,Turtle Grass,Erva-de-tartaruga,,no_source,,
+sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,Luciano-de-duas-manchas,Caranha-dominó,differs,high,inat+gbif_curated
+sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,Safia,Safia,same,,
+sp_undulate_ray,Raja undulata,Undulate Ray,Raia-curva,Raia-riscada,differs,review,inat+gbif_curated
+sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,Moreia-ondulada,Moréia-undulada,differs,review,inat
+sp_unicornfish,Naso unicornis,Bluespine Unicornfish,Peixe-unicórnio-de-espinho-azul,Rufia Espigão Azul,differs,review,gbif_curated
+sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,Alforreca-invertida,Água-viva-de-ponta-cabeça-do-Indo-Pacífico,differs,high,inat+gbif_curated
+sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,Leque-do-mar-de-Vénus,,no_source,,
+sp_walking_catfish,Clarias batrachus,Walking Catfish,Peixe-gato-andador,Peixe-gato-andador,same,,
+sp_walleye,Sander vitreus,Walleye,Sander-dourado,Sander-dourado,same,,
+sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,Lesma-do-mar-verrugosa,,no_source,,
+sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,Peixe-vespa-cacatua,,no_source,,
+sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,Jacinto-d'água,Aguapé,differs,review,
+sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,Dragão-marinho-comum,Dragão-marinho-comum,same,,
+sp_wels_catfish,Silurus glanis,Wels Catfish,Peixe-gato-europeu,Peixe-gato-europeu,same,,
+sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,Peixe-boi-das-Caraíbas,Peixe-boi-marinho,differs,high,inat+gbif_curated+wikidata
+sp_whale_shark,Rhincodon typus,Whale Shark,Tubarão-baleia,Tubarão-baleia,same,,
+sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,Lagostim-de-patas-brancas,Lagostim-de-patas-brancas,same,,
+sp_white_crappie,Pomoxis annularis,White Crappie,Achigã-preteado,Achigã-preteado,same,,
+sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,Esturjão-branco,Esturjão-branco,same,,
+sp_white_sucker,Catostomus commersonii,White Sucker,Sugador-branco,,no_source,,
+sp_white_water_lily,Nymphaea alba,White Water Lily,Nenúfar-branco,Nenúfar-branco,same,,
+sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,Moreia-de-boca-branca,Moréia-de-boca-branca,differs,high,inat+gbif_curated
+sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,Tubarão-de-pontas-brancas-do-recife,Galha-branca-dos-recifes,differs,high,inat+gbif_curated
+sp_wire_coral,Cirrhipathes spiralis,Wire Coral,Coral-arame,,no_source,,
+sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,Peixe-lobo-do-Pacífico,Enguia-Lobo,differs,high,inat+gbif_curated+wikidata
+sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,Polvo-wonderpus,Polvo-fotogênico,differs,high,inat+gbif_curated
+sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,Serpente-marinha-de-ventre-amarelo,Serpente-marinha-pelágica,differs,high,inat+gbif_curated
+sp_yellow_perch,Perca flavescens,Yellow Perch,Perca-americana,Perca-americana,same,,
+sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,Golfão-amarelo,Golfão-amarelo,same,,
+sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,Tracajá,Tracajá,same,,
+sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,Cirurgião-amarelo,Cirurgião-amarelo,same,,
+sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,Esponja-tubo-amarela,,no_source,,
+sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,Peixe-anjo-de-barra-amarela,Peixe-anjo-meia-lua,differs,high,inat+gbif_curated
+sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,Atum-albacora,Atum-albacora,same,,
+sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,Peixe-mandíbula-de-cabeça-amarela,Bocão-de-rosto-amarelo,differs,high,inat+gbif_curated
+sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,Peixe-porco-de-margem-amarela,Cangulo-de-margem-amarela,differs,high,inat+gbif_curated
+sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,Góbio-de-focinho-amarelo,Góbio-neon-de-focinho-amarelo,differs,high,inat+gbif_curated
+sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,Coris-de-cauda-amarela,Bodião-de-Gaimard,differs,high,inat+wikidata
+sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,Donzela-de-cauda-amarela,Donzela-florescente,differs,high,inat+gbif_curated
+sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,Luciano-de-cauda-amarela,Luciano-cauda-amarela,differs,high,inat+gbif_curated
+sp_zander,Sander lucioperca,Zander,Lúcioperca,Lúcio perca,differs,review,gbif_curated
+sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,Mbuna-zebra,Mbuna-zebra,same,,
+sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,Mexilhão-zebra,Mexilhão-zebra,same,,
+sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,Tubarão-zebra,,no_gbif_match,,

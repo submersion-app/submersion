@@ -1,10 +1,10 @@
-# Species catalogue names against GBIF and iNaturalist
+# Species catalogue names against GBIF, iNaturalist and Wikidata
 
 Issue: #5881. Date: 2026-12-18.
 
 ## What was checked
 
-The built-in catalogue (`assets/data/species.json`, 684 species) has one English name per species. Its names in the other app languages live in the ARB files under `species_<id without the sp_ prefix>_name` and were translated from the English. This check compares each of them with vernacular names from GBIF and iNaturalist, using the same selection rule as the species pack (`names.py` of submersion-app/species-pack).
+The built-in catalogue (`assets/data/species.json`, 684 species) has one English name per species. Its names in the other app languages live in the ARB files under `species_<id without the sp_ prefix>_name` and were translated from the English. This check compares each of them with vernacular names from GBIF and iNaturalist, using the same selection rule as the species pack (`names.py` of submersion-app/species-pack). Wikidata is read as a third, independent source to grade how far a suggestion can be trusted.
 
 The check is repeatable: `scripts/datasets/species_names/check_catalogue_names.py --out <dir>` (cached responses make a re-run cheap; tests in `check_catalogue_names_test.py`). No ARB file was changed.
 
@@ -16,36 +16,49 @@ The check is repeatable: `scripts/datasets/species_names/check_catalogue_names.p
 4. One name per language: iNaturalist's preferred name when GBIF lists it too; otherwise the name the most GBIF datasets list, ties to WoRMS, then Catalogue of Life, then alphabetical; otherwise iNaturalist's alone. Of a comma list only the first name counts, with its first letter upper-cased.
 5. Chinese: the app's Chinese is Simplified, but many GBIF datasets are Traditional. GBIF names with Traditional-only characters are dropped before the pick (a heuristic: a character Big5 encodes and GB2312 does not). iNaturalist's `zh-CN` is Simplified already.
 6. Status per species and language: `same` (source equals the current name, case ignored), `differs` (source has a name and it differs), `no_source` (source has none; the current name stays), `no_gbif_match` (no species match, nothing was looked up).
+7. Wikidata: the taxon item is found by its taxon name (P225), using the accepted name for a synonym, through the SPARQL endpoint (50 names per request, cached). Per language the item's label (`rdfs:label`) and its "taxon common name" values (P1843) are read. A label equal to the scientific or English name is ignored. For Chinese only `zh-hans`, `zh-cn`, `zh-sg` and plain `zh` count (plain `zh` goes through the same Traditional filter); `zh-hant`, `zh-tw` and `zh-hk` are ignored.
+
+### Confidence tiers
+
+Each `differs` row gets a tier from three sources that are read separately: (a) iNaturalist's preferred name, (b) GBIF names from curated checklists only (a source containing "World Register of Marine Species" or "Catalogue of Life"), (c) Wikidata's label or P1843 names. A source confirms the suggestion when it lists the same name, compared case-insensitively after the usual normalisation. The CSV column `sources` lists which of `inat`, `gbif_curated`, `wikidata` confirm it.
+
+- `high`: at least two sources confirm the suggestion, and no source confirms the current name. A candidate for an automatic correction.
+- `review`: everything else, that is fewer than two confirming sources, or a source that backs the current name (the sources disagree).
+- `same`, `no_source` and `no_gbif_match` rows have no tier.
+
+Note that (a) and (b) are not fully independent: the suggestion is picked from them in the first place, and iNaturalist and GBIF share some name sources. Wikidata is the only source outside that pick. Across all languages 932 of the 1,530 `high` rows (61 %) rest on `inat+gbif_curated` alone; 598 have Wikidata among their confirming sources.
 
 Languages: ar, de, es, fr, he, hu, it, ja, nl, pt, zh.
 
 ## Results
 
-| Locale | same | differs | no_source | no_gbif_match |
-| --- | ---: | ---: | ---: | ---: |
-| ar | 65 | 159 | 450 | 10 |
-| de | 304 | 231 | 139 | 10 |
-| es | 223 | 288 | 163 | 10 |
-| fr | 260 | 316 | 98 | 10 |
-| he | 50 | 148 | 476 | 10 |
-| hu | 135 | 73 | 466 | 10 |
-| it | 212 | 238 | 224 | 10 |
-| ja | 318 | 164 | 192 | 10 |
-| nl | 218 | 148 | 308 | 10 |
-| pt | 221 | 296 | 157 | 10 |
-| zh | 254 | 298 | 122 | 10 |
+| Locale | same | differs: high | differs: review | no_source | no_gbif_match |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ar | 65 | 102 | 57 | 450 | 10 |
+| de | 304 | 140 | 91 | 139 | 10 |
+| es | 223 | 174 | 114 | 163 | 10 |
+| fr | 260 | 204 | 112 | 98 | 10 |
+| he | 50 | 120 | 28 | 476 | 10 |
+| hu | 135 | 70 | 3 | 466 | 10 |
+| it | 212 | 160 | 78 | 224 | 10 |
+| ja | 318 | 132 | 32 | 192 | 10 |
+| nl | 218 | 114 | 34 | 308 | 10 |
+| pt | 221 | 205 | 91 | 157 | 10 |
+| zh | 254 | 109 | 189 | 122 | 10 |
 
-The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientificName, englishName, currentName, sourceName, status).
+The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientificName, englishName, currentName, sourceName, status, confidence, sources).
 
 ## Limitations
 
-- A `differs` row is a lead, not a correction. GBIF vernacular names can be regional, outdated, a name for a whole genus or group, or simply wrong; the current name may be the better one.
+- A `high` row is a strong lead, a `review` row a weak one; neither is applied without a look. A `differs` row is a lead, not a correction. GBIF vernacular names can be regional, outdated, a name for a whole genus or group, or simply wrong; the current name may be the better one.
 - A source name can differ only in wording or spelling (for example a regional variant or a different word order) while meaning the same animal.
 - `same` does not mean the most common name. *Octopus vulgaris* shows that the source can agree with a translation that looks literal ("Gewöhnlicher Krake").
 - `no_source` is the largest group for several languages: the catalogue's translation is then the only name available and stays unverified.
 - Scientific names that GBIF treats as synonyms were read through the accepted species. Names of a different taxonomic concept may then be suggested.
 - The Traditional/Simplified filter for Chinese is a heuristic. A Traditional name made only of characters both scripts share passes it.
 - Species whose scientific name has no exact species match are not checked at all.
+- Wikidata labels are community-edited and sometimes a plain translation of the English name, so a label can repeat a wrong catalogue name; P1843 values are sparse and often missing for the less common species and languages. Agreement of two sources is therefore evidence, not proof, and the sources are partly dependent (see the tiers).
+- Capitalisation of a source name is kept as listed apart from the first letter, so a suggestion can have odd capitals (for example "Poisson Loup à Ocelles").
 
 ## Species with no exact GBIF species match (10)
 
@@ -97,236 +110,236 @@ The names of the accepted species are read.
 
 ## German: all 231 rows with a different source name
 
-| id | scientific name | current | suggested |
-| --- | --- | --- | --- |
-| sp_amazon_river_dolphin | Inia geoffrensis | Amazonasdelfin | Amazonas-Delphin |
-| sp_arabian_angelfish | Pomacanthus asfur | Arabischer Kaiserfisch | Halbmond-Kaiserfisch |
-| sp_arapaima | Arapaima gigas | Pirarucu | Piracurù |
-| sp_arc_eye_hawkfish | Paracirrhites arcatus | Bogenaugen-Büschelbarsch | Monokel-Korallenwächter |
-| sp_arrow_crab | Stenorhynchus seticornis | Pfeilkrabbe | Karibische Spinnenkrabbe |
-| sp_banded_butterflyfish | Chaetodon striatus | Gebänderter Falterfisch | Gestreifter Falterfisch |
-| sp_banded_sea_krait | Laticauda colubrina | Gebänderter Plattschwanz | Nattern-Plattschwanz |
-| sp_bar_jack | Carangoides ruber | Blaustreifen-Stachelmakrele | Seitenstreifen-Stachelmakrele |
-| sp_barrel_sponge | Xestospongia muta | Riesen-Fassschwamm | Gigantischer Tonnenschwamm |
-| sp_basket_star | Astroboa nuda | Gorgonenhaupt | Nacktes Gorgonenhaupt |
-| sp_bat_ray | Myliobatis californica | Fledermausrochen | Kalifornischer Adlerrochen |
-| sp_batfish_pinnatus | Platax pinnatus | Rotsaum-Fledermausfisch | Spitzkopf-Fledermausfisch |
-| sp_beaded_sea_anemone | Heteractis aurora | Perlen-Seeanemone | Glasperlenanemone |
-| sp_bigeye | Heteropriacanthus cruentatus | Glasaugenbarsch | Glasauge |
-| sp_bigeye_trevally | Caranx sexfasciatus | Großaugen-Stachelmakrele | Großaugen-Makrele |
-| sp_bird_wrasse | Gomphosus varius | Vogel-Lippfisch | Grüner Vogel-Lippfisch |
-| sp_black_piranha | Serrasalmus rhombeus | Schwarzer Piranha | Roter Piranha |
-| sp_blackfin_barracuda | Sphyraena qenie | Schwarzflossen-Barrakuda | Dunkelflossen-Barrakuda |
-| sp_blacktip_shark | Carcharhinus limbatus | Schwarzspitzenhai | Kleiner Schwarzspitzenhai |
-| sp_blue_blubber_jellyfish | Catostylus mosaicus | Blaue Blubberqualle | Kreuzqualle |
-| sp_blue_button | Porpita porpita | Blauer Knopf | Blauknopf |
-| sp_blue_coral | Heliopora coerulea | Blaue Koralle | Blaue Feuerkoralle |
-| sp_blue_groper | Achoerodus viridis | Blauer Riesenlippfisch | Östlicher Riesenlippfisch |
-| sp_blue_ringed_angelfish | Pomacanthus annularis | Blauring-Kaiserfisch | Ringkaiserfisch |
-| sp_blue_ringed_octopus | Hapalochlaena lunulata | Blaugeringelter Krake | Großer Blaugeringelter Krake |
-| sp_blue_sea_star | Linckia multifora | Vielfarbiger Seestern | Kometenstern |
-| sp_blue_spotted_crab | Portunus pelagicus | Blaupunkt-Schwimmkrabbe | Große Pazifische Schwimmkrabbe |
-| sp_blue_spotted_stingray | Neotrygon kuhlii | Blaupunkt-Stechrochen | Grauer Stechrochen |
-| sp_blue_striped_grunt | Haemulon sciurus | Blaustreifen-Grunzer | Blaustreifen-Grunzerfisch |
-| sp_bluefin_trevally | Caranx melampygus | Blaupunkt-Stachelmakrele | Blauflossen-Makrele |
-| sp_bluehead_wrasse | Thalassoma bifasciatum | Blaukopf-Lippfisch | Blaukopf-Junker |
-| sp_bobbit_worm | Eunice aphroditois | Bobbit-Wurm | Wunderwurm |
-| sp_boring_clam | Tridacna crocea | Bohrmuschel | Eingewachsene Riesenmuschel |
-| sp_brain_coral | Diploria labyrinthiformis | Hirnkoralle | Feine Atlantische Hirnkoralle |
-| sp_broadclub_cuttlefish | Sepia latimanus | Breitkeulen-Sepia | Breitarm-Sepia |
-| sp_bull_kelp | Nereocystis luetkeana | Riesenblasentang | Bullentang |
-| sp_cauliflower_coral | Pocillopora damicornis | Blumenkohlkoralle | Himbeer-Koralle |
-| sp_chambered_nautilus | Nautilus pompilius | Perlboot | Gemeines Perlboot |
-| sp_channel_clinging_crab | Mithrax spinosissimus | Karibische Riesenspinnenkrabbe | Stachelige Seespinne |
-| sp_checkerboard_wrasse | Halichoeres hortulanus | Schachbrett-Lippfisch | Schachbrett-Junker |
-| sp_chocolate_chip_starfish | Protoreaster nodosus | Knotenseestern | Knotiger Walzen-Seestern |
-| sp_christmas_tree_worm | Spirobranchus giganteus | Weihnachtsbaumwurm | Bunter Spiralröhrenwurm |
-| sp_chromis_viridis | Chromis viridis | Blaugrüner Riffbarsch | Grünes Schwalbenschwänzchen |
-| sp_citron_goby | Gobiodon citrinus | Zitronen-Korallengrundel | Zitronen-Grundel |
-| sp_cleaner_shrimp | Lysmata amboinensis | Weißband-Putzergarnele | Indopazifische Weißband-Putzergarnele |
-| sp_clown_filefish | Oxymonacanthus longirostris | Orangepunkt-Feilenfisch | Palettenfeilenfisch |
-| sp_clown_triggerfish | Balistoides conspicillum | Leoparden-Drückerfisch | Leopard-Drückerfisch |
-| sp_collector_urchin | Tripneustes gratilla | Sammler-Seeigel | Gift-Seeigel |
-| sp_comb_jelly | Pleurobrachia bachei | Seestachelbeere | Pazifische Seestachelbeere |
-| sp_common_cuttlefish | Sepia officinalis | Gemeine Sepia | Gewöhnlicher Tintenfisch |
-| sp_common_eagle_ray | Myliobatis aquila | Gemeiner Adlerrochen | Gewöhnlicher Adlerrochen |
-| sp_common_lionfish | Pterois volitans | Rotfeuerfisch | Pazifischer Rotfeuerfisch |
-| sp_condylactis_anemone | Condylactis gigantea | Karibische Riesenanemone | Karibische Goldrose |
-| sp_convict_tang | Acanthurus triostegus | Sträflings-Doktorfisch | Gitter-Doktorfisch |
-| sp_copper_rockfish | Sebastes caurinus | Kupfer-Rotbarsch | Kupferfelsenbarsch |
-| sp_coral_trout | Plectropomus leopardus | Forellen-Zackenbarsch | Leopard-Forellenbarsch |
-| sp_cowfish | Lactoria cornuta | Langhorn-Kuhfisch | Gehörnter Kuhkofferfisch |
-| sp_cownose_ray | Rhinoptera bonasus | Kuhnasenrochen | Atlantischer Kuhnasenrochen |
-| sp_cowtail_stingray | Pastinachus ater | Kuhschwanz-Stechrochen | Breiter Federschwanzrochen |
-| sp_crocodilefish | Cymbacephalus beauforti | Krokodilfisch | Braunkopf-Plattkopf |
-| sp_cup_coral | Tubastraea coccinea | Orange Kelchkoralle | Goldene Kelchkoralle |
-| sp_cushion_star | Culcita novaeguineae | Kissenseestern | Großer Kissenstern |
-| sp_day_octopus | Octopus cyanea | Tagkrake | Großer Blauer Krake |
-| sp_devil_ray | Mobula mobular | Riesenteufelsrochen | Ostatlantischer Teufelsrochen |
-| sp_devil_scorpionfish | Scorpaenopsis diabolus | Teufels-Drachenkopf | Buckel-Drachenkopf |
-| sp_divided_flatworm | Pseudoceros dimidiatus | Geteilter Plattwurm | Symmetrischer Strudelwurm |
-| sp_doctorfish | Acanthurus chirurgus | Karibischer Doktorfisch | Streifen-Doktorfisch |
-| sp_dogtooth_tuna | Gymnosarda unicolor | Hundszahn-Thunfisch | Einfarben-Thun |
-| sp_dottyback_orchid | Pseudochromis fridmani | Orchideen-Zwergbarsch | König Salomonfisch |
-| sp_dottyback_royal | Pseudochromis paccagnellae | Königs-Zwergbarsch | Nymphen-Zwergbarsch |
-| sp_dugong | Dugong dugon | Dugong | Gabelschwanzseekuh |
-| sp_dulse | Palmaria palmata | Lappentang | Roter Lappentang |
-| sp_eelgrass | Zostera marina | Gemeines Seegras | Gewöhnliches Seegras |
-| sp_emperor_shrimp | Periclimenes imperator | Kaisergarnele | Imperator-Garnele |
-| sp_epaulette_shark | Hemiscyllium ocellatum | Epaulettenhai | Schwarzfleckiger Bambushai |
-| sp_filefish_scrawled | Aluterus scriptus | Gekritzelter Feilenfisch | Schrift-Feilenfisch |
-| sp_finger_coral | Porites porites | Fingerkoralle | Fingerförmige Porenkoralle |
-| sp_fire_coral | Millepora dichotoma | Feuerkoralle | Netz-Feuerkoralle |
-| sp_fire_goby | Nemateleotris magnifica | Feuergrundel | Pracht-Flügelgrundel |
-| sp_fire_worm | Hermodice carunculata | Bärtiger Feuerwurm | Bart-Feuerborstenwurm |
-| sp_flamboyant_cuttlefish | Metasepia pfefferi | Pfeffers Prachtsepia | Prachtsepia |
-| sp_flatback_sea_turtle | Natator depressus | Australische Plattrückenschildkröte | Wallriffschildkröte |
-| sp_flower_pot_coral | Goniopora lobata | Blumentopfkoralle | Margeritenkoralle |
-| sp_french_grunt | Haemulon flavolineatum | Franzosen-Grunzer | Französischer Grunzer |
-| sp_freshwater_crocodile | Crocodylus johnstoni | Australien-Krokodil | Australisches Süßwasserkrokodil |
-| sp_fromia_starfish | Fromia monilis | Eleganter Seestern | Perlenseestern |
-| sp_fusilier_bluestreak | Pterocaesio tile | Blaustreifen-Füsilier | Neon-Füsilier |
-| sp_garibaldi | Hypsypops rubicundus | Garibaldi | Garibaldifisch |
-| sp_giant_carpet_anemone | Stichodactyla gigantea | Riesen-Teppichanemone | Riesenanemone |
-| sp_giant_clam | Tridacna gigas | Riesenmuschel | Große Riesenmuschel |
-| sp_giant_freshwater_prawn | Macrobrachium rosenbergii | Riesensüßwassergarnele | Hummerkrabbe |
-| sp_giant_grouper | Epinephelus lanceolatus | Riesenzackenbarsch | Riesen-Zackenbarsch |
-| sp_giant_guitarfish | Rhynchobatus djiddensis | Riesen-Geigenrochen | Großer Geigenrochen |
-| sp_giant_pacific_octopus | Enteroctopus dofleini | Riesenkrake | Pazifischer Riesenkrake |
-| sp_giant_sea_bass | Stereolepis gigas | Kalifornischer Riesenbarsch | Kalifornischer Judenfisch |
-| sp_giant_trevally | Caranx ignobilis | Riesen-Stachelmakrele | Dickkopf-Makrele |
-| sp_glass_sponge | Euplectella aspergillum | Venuskörbchen | Gießkannenschwamm |
-| sp_golden_mahseer | Tor putitora | Goldener Mahseer | Riesen barbe |
-| sp_goliath_grouper | Epinephelus itajara | Goliath-Zackenbarsch | Riesenzackenbarsch |
-| sp_great_barracuda | Sphyraena barracuda | Großer Barrakuda | Amerikanischer pfeilhecht |
-| sp_green_sawfish | Pristis zijsron | Grüner Sägefisch | Langkamm-Sägerochen |
-| sp_haddon_carpet_anemone | Stichodactyla haddoni | Haddons Teppichanemone | Teppichanemone |
-| sp_hairy_frogfish | Antennarius striatus | Haariger Anglerfisch | Gestreifter Anglerfisch |
-| sp_halimeda | Halimeda tuna | Halimeda-Kalkalge | Pfennigalge |
-| sp_hawaiian_monk_seal | Neomonachus schauinslandi | Hawaii-Mönchsrobbe | Hawaiimönchsrobbe |
-| sp_hell_fire_anemone | Actinodendron plumosum | Höllenfeuer-Anemone | Gefiederte Anemone |
-| sp_hogfish | Lachnolaimus maximus | Schweinslippfisch | Eber-Lippfisch |
-| sp_horse_eye_jack | Caranx latus | Pferdeaugen-Stachelmakrele | Großaugenmakrele |
-| sp_humphead_snapper | Macolor macularis | Mitternachts-Schnapper | Gelbaugenschnapper |
-| sp_king_angelfish | Holacanthus passer | Königs-Kaiserfisch | Kalifornischer Engelfisch |
-| sp_lake_sturgeon | Acipenser fulvescens | Seestör | See-Stör |
-| sp_lake_whitefish | Coregonus clupeaformis | Nordamerikanische Renke | Heringsmaräne |
-| sp_leafy_seadragon | Phycodurus eques | Fetzenfisch | Großer Fetzenfisch |
-| sp_leather_coral | Sarcophyton trocheliophorum | Lederkoralle | Elefantenohrkoralle |
-| sp_lettuce_coral | Agaricia agaricites | Salatkoralle | Lärchenpilzkoralle |
-| sp_lettuce_sea_slug | Elysia crispata | Salat-Meeresschnecke | Kräuselschnecke |
-| sp_longfin_bannerfish | Heniochus acuminatus | Gemeiner Wimpelfisch | Wimpelfisch |
-| sp_longnose_butterflyfish | Forcipiger flavissimus | Gelber Pinzettfisch | Gelber Masken-Pinzettfisch |
-| sp_longnose_hawkfish | Oxycirrhites typus | Langnasen-Büschelbarsch | Langschnauzen-Korallenwächter |
-| sp_longspine_squirrelfish | Holocentrus rufus | Langstachel-Husarenfisch | Langstachelhusar |
-| sp_lyretail_grouper | Variola louti | Mondsichel-Zackenbarsch | Mondsichel-Juwelenbarsch |
-| sp_mahi_mahi | Coryphaena hippurus | Goldmakrele | Gemeine Goldmakrele |
-| sp_mandarin_dragonet | Synchiropus splendidus | Mandarinfisch | Mandarin-Leierfisch |
-| sp_mangrove_snapper | Lutjanus griseus | Mangroven-Schnapper | Grauer Schnapper |
-| sp_mantis_shrimp | Odontodactylus scyllarus | Pfauen-Fangschreckenkrebs | Clown-Fangschreckenkrebs |
-| sp_mantis_shrimp_lysiosquilla | Lysiosquillina maculata | Speer-Fangschreckenkrebs | Gepunkteter Fangschreckenkrebs |
-| sp_maori_wrasse | Oxycheilinus unifasciatus | Maori-Lippfisch | Banderolen-Prachtlippfisch |
-| sp_map_pufferfish | Arothron mappa | Landkarten-Kugelfisch | Mappa-Kugelfisch |
-| sp_marble_ray | Taeniurops meyeni | Marmor-Stechrochen | Schwarzflecken-Stechrochen |
-| sp_marble_shrimp | Saron marmoratus | Marmorgarnele | Gemeine Marmorgarnele |
-| sp_marbled_electric_ray | Torpedo marmorata | Marmorierter Zitterrochen | Marmor-Zitterrochen |
-| sp_maxima_clam | Tridacna maxima | Maxima-Riesenmuschel | Kleine Riesenmuschel |
-| sp_mimic_octopus | Thaumoctopus mimicus | Mimik-Krake | Mimik-Oktopus |
-| sp_nile_tilapia | Oreochromis niloticus | Nil-Tilapie | Nilbuntbarsch |
-| sp_nurse_shark | Ginglymostoma cirratum | Ammenhai | Atlantischer Ammenhai |
-| sp_ocellate_river_stingray | Potamotrygon motoro | Motoro-Stechrochen | Pfauenaugen-Stechrochen |
-| sp_olive_sea_snake | Aipysurus laevis | Olivgrüne Seeschlange | Olive Seeschlange |
-| sp_orangeband_surgeonfish | Acanthurus olivaceus | Orangeband-Doktorfisch | Orangefleck-Doktorfisch |
-| sp_painted_frogfish | Antennarius pictus | Bemalter Anglerfisch | Rundflecken-Anglerfisch |
-| sp_painted_spiny_lobster | Panulirus versicolor | Bunte Languste | Vielfarbige Languste |
-| sp_peacock_flounder | Bothus lunatus | Pfauenaugen-Flunder | Pfauenbutt |
-| sp_pelagic_thresher_shark | Alopias pelagicus | Pelagischer Fuchshai | Pazifischer Fuchshai |
-| sp_pencil_urchin | Heterocentrotus mamillatus | Griffelseeigel | Griffel-Seeigel |
-| sp_permit | Trachinotus falcatus | Permit | Pompano |
-| sp_phyllidia_varicosa | Phyllidia varicosa | Warzige Phyllidia | Warzenschnecke |
-| sp_pikachu_nudibranch | Thecacera pacifica | Pikachu-Nacktschnecke | Pazifische Thecacera |
-| sp_pineapple_sea_cucumber | Thelenota ananas | Ananas-Seegurke | Ananas-Seewalze |
-| sp_porcelain_crab | Neopetrolisthes maculatus | Anemonen-Porzellankrebs | Punkttupfen-Anemonenkrabbe |
-| sp_porcupinefish | Diodon hystrix | Igelfisch | Gepunkteter Igelfisch |
-| sp_porkfish | Anisotremus virginicus | Ferkelfisch | Virginia-Grunzer |
-| sp_port_jackson_shark | Heterodontus portusjacksoni | Portjackson-Stierkopfhai | Port-Jackson-Stierkopfhai |
-| sp_pulsing_xenia | Xenia umbellata | Pulsierende Xenia | Pump-Koralle |
-| sp_purple_firefish | Nemateleotris decora | Purpur-Feuergrundel | Veilchenschwanz-Flügelgrundel |
-| sp_purple_sea_urchin | Strongylocentrotus purpuratus | Violetter Seeigel | Purpur-Seeigel |
-| sp_pygmy_seahorse | Hippocampus bargibanti | Bargibants Zwergseepferdchen | Zwerg-Seepferdchen |
-| sp_pyjama_shark | Poroderma africanum | Pyjama-Katzenhai | Pyjamahai |
-| sp_quagga_mussel | Dreissena bugensis | Quagga-Muschel | Quagga-Dreikantmuschel |
-| sp_queen_angelfish | Holacanthus ciliaris | Königin-Kaiserfisch | Diadem-Kaiserfisch |
-| sp_queen_parrotfish | Scarus vetula | Königin-Papageifisch | Königinpapageifisch |
-| sp_raccoon_butterflyfish | Chaetodon lunula | Waschbär-Falterfisch | Mondsichel-Falterfisch |
-| sp_razorfish | Aeoliscus strigatus | Rasiermesserfisch | Gestreifter Schnepfenmesserfisch |
-| sp_red_bellied_piranha | Pygocentrus nattereri | Roter Piranha | Diamant-Piranha |
-| sp_regal_angelfish | Pygoplites diacanthus | Pfauen-Kaiserfisch | Pfauenaugen-Kaiserfisch |
-| sp_ribbon_eel | Rhinomuraena quaesita | Bandmuräne | Nasenmuräne |
-| sp_ringed_pipefish | Doryrhamphus dactyliophorus | Ringel-Seenadel | Gebänderte Seenadel |
-| sp_robust_ghost_pipefish | Solenostomus cyanopterus | Robuster Geisterpfeifenfisch | Seegrasgeisterfisch |
-| sp_sauger | Sander canadensis | Kanadischer Zander | Kanadische Zander |
-| sp_scroll_coral | Turbinaria reniformis | Schriftrollenkoralle | Gelbe Salatkoralle |
-| sp_sea_hare | Aplysia dactylomela | Gefleckter Seehase | Geringelter Seehase |
-| sp_sea_whip | Leptogorgia virgulata | Peitschengorgonie | Peitschen-Gorgonie |
-| sp_sergeant_major | Abudefduf saxatilis | Fünfbinden-Riffbarsch | Gestreifter Sergeant |
-| sp_sexy_shrimp | Thor amboinensis | Sexy-Garnele | Hohlkreuzgarnele |
-| sp_sharpnose_pufferfish | Canthigaster rostrata | Spitzkopf-Kugelfisch | Karibik-Spitzkopfkugelfisch |
-| sp_shortfin_mako_shark | Isurus oxyrinchus | Kurzflossen-Makohai | Kurzflossen-Mako |
-| sp_shovelnose_guitarfish | Pseudobatos productus | Schaufelnasen-Geigenrochen | Pazifischer Geigenrochen |
-| sp_sling_jaw_wrasse | Epibulus insidiator | Schleuderkiefer-Lippfisch | Stülpmaul-Lippfisch |
-| sp_slipper_lobster | Scyllarides latus | Bärenkrebs | Großer Bärenkrebs |
-| sp_smalltooth_sawfish | Pristis pectinata | Kleinzahn-Sägefisch | Kammsägefisch |
-| sp_snapping_shrimp | Alpheus bellulus | Knallkrebs | Hübscher Knallkrebs |
-| sp_snowflake_moray | Echidna nebulosa | Schneeflocken-Muräne | Sternfleckenmuräne |
-| sp_social_feather_duster | Bispira brunnea | Geselliger Federbuschwurm | Kolonialer Fächerröhrenwurm |
-| sp_sohal_surgeonfish | Acanthurus sohal | Sohal-Doktorfisch | Arabischer Doktorfisch |
-| sp_southern_stingray | Hypanus americanus | Südlicher Stechrochen | Amerikanischer Stechrochen |
-| sp_spadefish_atlantic | Chaetodipterus faber | Atlantischer Fledermausfisch | Atlantischer Spatenfisch |
-| sp_spinner_dolphin | Stenella longirostris | Spinnerdelfin | Ostpazifischer Delfin |
-| sp_spiny_lobster | Panulirus argus | Karibische Languste | Karibik-Languste |
-| sp_spiny_sea_star | Marthasterias glacialis | Dorniger Seestern | Eisstern |
-| sp_splendid_garden_eel | Gorgasia preclara | Prächtiger Röhrenaal | Prachtröhrenaal |
-| sp_spotfin_butterflyfish | Chaetodon ocellatus | Fleckflossen-Falterfisch | Nördlicher Falterfisch |
-| sp_spotted_dolphin | Stenella frontalis | Atlantischer Fleckendelfin | Zügeldelfin |
-| sp_spotted_garden_eel | Heteroconger hassi | Gefleckter Röhrenaal | Ohrfleck-Röhrenaal |
-| sp_spotted_jellyfish | Mastigias papua | Gefleckte Qualle | Palau-Qualle |
-| sp_spotted_wobbegong | Orectolobus maculatus | Gefleckter Teppichhai | Gemeiner Teppichhai |
-| sp_staghorn_coral | Acropora cervicornis | Geweihkoralle | Hirschgeweihkoralle |
-| sp_star_coral | Orbicella annularis | Sternkoralle | Knopfkoralle |
-| sp_stonefish | Synanceia verrucosa | Riff-Steinfisch | Echter Steinfisch |
-| sp_sweetlip_emperor | Lethrinus nebulosus | Gefleckte Kaiserbrasse | Langnasen-Straßenkehrer |
-| sp_table_coral | Acropora hyacinthus | Tischkoralle | Hyazinthen-Tischkoralle |
-| sp_tawny_nurse_shark | Nebrius ferrugineus | Großer Ammenhai | Indopazifischer Ammenhai |
-| sp_three_spot_damselfish | Stegastes planifrons | Dreipunkt-Riffbarsch | Dreifleck-Gregory |
-| sp_thresher_shark | Alopias vulpinus | Fuchshai | Gemeiner Fuchshai |
-| sp_tiger_cowrie | Cypraea tigris | Tiger-Kaurischnecke | Tigerkauri |
-| sp_tiger_shrimp | Penaeus monodon | Tigergarnele | Bärengarnele |
-| sp_titan_triggerfish | Balistoides viridescens | Riesendrückerfisch | Grüner Riesendrückerfisch |
-| sp_toadstool_leather_coral | Sarcophyton glaucum | Pilz-Lederkoralle | Blaue Pilzkoralle |
-| sp_tomato_clownfish | Amphiprion frenatus | Tomaten-Anemonenfisch | Weißbinden-Glühkohlen-Anemonenfisch |
-| sp_torch_coral | Euphyllia glabrescens | Fackelkoralle | Anemonenkoralle |
-| sp_tree_coral | Dendronephthya hemprichi | Baumkoralle | Hemprichs Bäumchenkoralle |
-| sp_tritons_trumpet | Charonia tritonis | Tritonshorn | Echtes Tritonshorn |
-| sp_trumpetfish | Aulostomus maculatus | Trompetenfisch | Westatlantischer Trompetenfisch |
-| sp_tube_anemone | Cerianthus membranaceus | Zylinderrose | Mittelmeer-Zylinderrose |
-| sp_twinspot_snapper | Lutjanus bohar | Zweifleck-Schnapper | Doppelfleck-Schnapper |
-| sp_undulated_moray | Gymnothorax undulatus | Wellenlinien-Muräne | Marmormuräne |
-| sp_unicornfish | Naso unicornis | Blaudorn-Nasendoktorfisch | Blauklingen-Nasendoktorfisch |
-| sp_upside_down_jellyfish | Cassiopea andromeda | Kopfüber-Qualle | Mangrovenqualle |
-| sp_venus_sea_fan | Gorgonia flabellum | Venus-Fächergorgonie | Große Fächerkoralle |
-| sp_walking_catfish | Clarias batrachus | Wanderwels | Froschwels |
-| sp_waspfish | Ablabys taenianotus | Kakadu-Wespenfisch | Kakadu-Stirnflosser |
-| sp_weedy_seadragon | Phyllopteryx taeniolatus | Gemeiner Seedrache | Seedrache |
-| sp_west_indian_manatee | Trichechus manatus | Karibik-Manati | Karibische Seekuh |
-| sp_whitemouth_moray | Gymnothorax meleagris | Weißmaul-Muräne | Perlenmuräne |
-| sp_wire_coral | Cirrhipathes spiralis | Drahtkoralle | Spiralen-Dörnchenkoralle |
-| sp_yellow_bellied_sea_snake | Hydrophis platurus | Gelbbauch-Seeschlange | Plättchen Seeschlange |
-| sp_yellow_tang | Zebrasoma flavescens | Gelber Segelflossen-Doktorfisch | Gelber Segelflossendoktor |
-| sp_yellow_tube_sponge | Aplysina fistularis | Gelber Röhrenschwamm | Gelber Tubenschwamm |
-| sp_yellowbar_angelfish | Pomacanthus maculosus | Gelbband-Kaiserfisch | Arabischer Kaiserfisch |
-| sp_yellowfin_tuna | Thunnus albacares | Gelbflossen-Thunfisch | Gelbflossenthun |
-| sp_yellowhead_jawfish | Opistognathus aurifrons | Gelbkopf-Kieferfisch | Goldstirn-Kieferfisch |
-| sp_yellowtail_coris | Coris gaimard | Gelbschwanz-Junker | Clown-Junker |
-| sp_yellowtail_damselfish | Microspathodon chrysurus | Gelbschwanz-Riffbarsch | Gelbschwanz-Demoisellefisch |
-| sp_zander | Sander lucioperca | Zander | Amaul |
+| id | scientific name | current | suggested | confidence | sources |
+| --- | --- | --- | --- | --- | --- |
+| sp_amazon_river_dolphin | Inia geoffrensis | Amazonasdelfin | Amazonas-Delphin | review | gbif_curated |
+| sp_arabian_angelfish | Pomacanthus asfur | Arabischer Kaiserfisch | Halbmond-Kaiserfisch | high | inat+gbif_curated |
+| sp_arapaima | Arapaima gigas | Pirarucu | Piracurù | review | inat |
+| sp_arc_eye_hawkfish | Paracirrhites arcatus | Bogenaugen-Büschelbarsch | Monokel-Korallenwächter | high | inat+gbif_curated+wikidata |
+| sp_arrow_crab | Stenorhynchus seticornis | Pfeilkrabbe | Karibische Spinnenkrabbe | high | inat+gbif_curated |
+| sp_banded_butterflyfish | Chaetodon striatus | Gebänderter Falterfisch | Gestreifter Falterfisch | high | inat+gbif_curated+wikidata |
+| sp_banded_sea_krait | Laticauda colubrina | Gebänderter Plattschwanz | Nattern-Plattschwanz | high | inat+gbif_curated+wikidata |
+| sp_bar_jack | Carangoides ruber | Blaustreifen-Stachelmakrele | Seitenstreifen-Stachelmakrele | high | inat+gbif_curated |
+| sp_barrel_sponge | Xestospongia muta | Riesen-Fassschwamm | Gigantischer Tonnenschwamm | review | gbif_curated |
+| sp_basket_star | Astroboa nuda | Gorgonenhaupt | Nacktes Gorgonenhaupt | high | inat+gbif_curated |
+| sp_bat_ray | Myliobatis californica | Fledermausrochen | Kalifornischer Adlerrochen | high | inat+wikidata |
+| sp_batfish_pinnatus | Platax pinnatus | Rotsaum-Fledermausfisch | Spitzkopf-Fledermausfisch | high | inat+gbif_curated+wikidata |
+| sp_beaded_sea_anemone | Heteractis aurora | Perlen-Seeanemone | Glasperlenanemone | high | inat+gbif_curated |
+| sp_bigeye | Heteropriacanthus cruentatus | Glasaugenbarsch | Glasauge | review | gbif_curated |
+| sp_bigeye_trevally | Caranx sexfasciatus | Großaugen-Stachelmakrele | Großaugen-Makrele | high | inat+gbif_curated |
+| sp_bird_wrasse | Gomphosus varius | Vogel-Lippfisch | Grüner Vogel-Lippfisch | high | inat+gbif_curated |
+| sp_black_piranha | Serrasalmus rhombeus | Schwarzer Piranha | Roter Piranha | review | inat+gbif_curated |
+| sp_blackfin_barracuda | Sphyraena qenie | Schwarzflossen-Barrakuda | Dunkelflossen-Barrakuda | high | inat+gbif_curated |
+| sp_blacktip_shark | Carcharhinus limbatus | Schwarzspitzenhai | Kleiner Schwarzspitzenhai | review | inat+gbif_curated+wikidata |
+| sp_blue_blubber_jellyfish | Catostylus mosaicus | Blaue Blubberqualle | Kreuzqualle | high | inat+gbif_curated |
+| sp_blue_button | Porpita porpita | Blauer Knopf | Blauknopf | high | inat+gbif_curated |
+| sp_blue_coral | Heliopora coerulea | Blaue Koralle | Blaue Feuerkoralle | review | gbif_curated |
+| sp_blue_groper | Achoerodus viridis | Blauer Riesenlippfisch | Östlicher Riesenlippfisch | high | inat+gbif_curated |
+| sp_blue_ringed_angelfish | Pomacanthus annularis | Blauring-Kaiserfisch | Ringkaiserfisch | high | inat+gbif_curated+wikidata |
+| sp_blue_ringed_octopus | Hapalochlaena lunulata | Blaugeringelter Krake | Großer Blaugeringelter Krake | high | inat+gbif_curated |
+| sp_blue_sea_star | Linckia multifora | Vielfarbiger Seestern | Kometenstern | high | inat+gbif_curated+wikidata |
+| sp_blue_spotted_crab | Portunus pelagicus | Blaupunkt-Schwimmkrabbe | Große Pazifische Schwimmkrabbe | high | inat+gbif_curated |
+| sp_blue_spotted_stingray | Neotrygon kuhlii | Blaupunkt-Stechrochen | Grauer Stechrochen | high | inat+gbif_curated |
+| sp_blue_striped_grunt | Haemulon sciurus | Blaustreifen-Grunzer | Blaustreifen-Grunzerfisch | high | inat+gbif_curated |
+| sp_bluefin_trevally | Caranx melampygus | Blaupunkt-Stachelmakrele | Blauflossen-Makrele | high | inat+gbif_curated |
+| sp_bluehead_wrasse | Thalassoma bifasciatum | Blaukopf-Lippfisch | Blaukopf-Junker | high | inat+gbif_curated |
+| sp_bobbit_worm | Eunice aphroditois | Bobbit-Wurm | Wunderwurm | review | gbif_curated |
+| sp_boring_clam | Tridacna crocea | Bohrmuschel | Eingewachsene Riesenmuschel | high | inat+gbif_curated |
+| sp_brain_coral | Diploria labyrinthiformis | Hirnkoralle | Feine Atlantische Hirnkoralle | review | gbif_curated |
+| sp_broadclub_cuttlefish | Sepia latimanus | Breitkeulen-Sepia | Breitarm-Sepia | high | inat+gbif_curated+wikidata |
+| sp_bull_kelp | Nereocystis luetkeana | Riesenblasentang | Bullentang | review | inat |
+| sp_cauliflower_coral | Pocillopora damicornis | Blumenkohlkoralle | Himbeer-Koralle | high | inat+gbif_curated |
+| sp_chambered_nautilus | Nautilus pompilius | Perlboot | Gemeines Perlboot | high | inat+gbif_curated+wikidata |
+| sp_channel_clinging_crab | Mithrax spinosissimus | Karibische Riesenspinnenkrabbe | Stachelige Seespinne | review | gbif_curated |
+| sp_checkerboard_wrasse | Halichoeres hortulanus | Schachbrett-Lippfisch | Schachbrett-Junker | high | inat+gbif_curated |
+| sp_chocolate_chip_starfish | Protoreaster nodosus | Knotenseestern | Knotiger Walzen-Seestern | high | inat+gbif_curated |
+| sp_christmas_tree_worm | Spirobranchus giganteus | Weihnachtsbaumwurm | Bunter Spiralröhrenwurm | review | inat+gbif_curated |
+| sp_chromis_viridis | Chromis viridis | Blaugrüner Riffbarsch | Grünes Schwalbenschwänzchen | high | inat+gbif_curated+wikidata |
+| sp_citron_goby | Gobiodon citrinus | Zitronen-Korallengrundel | Zitronen-Grundel | high | inat+gbif_curated |
+| sp_cleaner_shrimp | Lysmata amboinensis | Weißband-Putzergarnele | Indopazifische Weißband-Putzergarnele | review | inat+gbif_curated+wikidata |
+| sp_clown_filefish | Oxymonacanthus longirostris | Orangepunkt-Feilenfisch | Palettenfeilenfisch | review | inat+gbif_curated |
+| sp_clown_triggerfish | Balistoides conspicillum | Leoparden-Drückerfisch | Leopard-Drückerfisch | high | inat+gbif_curated+wikidata |
+| sp_collector_urchin | Tripneustes gratilla | Sammler-Seeigel | Gift-Seeigel | review | gbif_curated |
+| sp_comb_jelly | Pleurobrachia bachei | Seestachelbeere | Pazifische Seestachelbeere | review | gbif_curated |
+| sp_common_cuttlefish | Sepia officinalis | Gemeine Sepia | Gewöhnlicher Tintenfisch | review | inat+gbif_curated+wikidata |
+| sp_common_eagle_ray | Myliobatis aquila | Gemeiner Adlerrochen | Gewöhnlicher Adlerrochen | high | inat+gbif_curated+wikidata |
+| sp_common_lionfish | Pterois volitans | Rotfeuerfisch | Pazifischer Rotfeuerfisch | high | inat+gbif_curated+wikidata |
+| sp_condylactis_anemone | Condylactis gigantea | Karibische Riesenanemone | Karibische Goldrose | high | gbif_curated+wikidata |
+| sp_convict_tang | Acanthurus triostegus | Sträflings-Doktorfisch | Gitter-Doktorfisch | review | inat+gbif_curated |
+| sp_copper_rockfish | Sebastes caurinus | Kupfer-Rotbarsch | Kupferfelsenbarsch | review | inat |
+| sp_coral_trout | Plectropomus leopardus | Forellen-Zackenbarsch | Leopard-Forellenbarsch | high | inat+gbif_curated |
+| sp_cowfish | Lactoria cornuta | Langhorn-Kuhfisch | Gehörnter Kuhkofferfisch | review | inat |
+| sp_cownose_ray | Rhinoptera bonasus | Kuhnasenrochen | Atlantischer Kuhnasenrochen | high | inat+gbif_curated |
+| sp_cowtail_stingray | Pastinachus ater | Kuhschwanz-Stechrochen | Breiter Federschwanzrochen | high | inat+gbif_curated |
+| sp_crocodilefish | Cymbacephalus beauforti | Krokodilfisch | Braunkopf-Plattkopf | high | inat+gbif_curated+wikidata |
+| sp_cup_coral | Tubastraea coccinea | Orange Kelchkoralle | Goldene Kelchkoralle | high | inat+gbif_curated |
+| sp_cushion_star | Culcita novaeguineae | Kissenseestern | Großer Kissenstern | high | inat+gbif_curated+wikidata |
+| sp_day_octopus | Octopus cyanea | Tagkrake | Großer Blauer Krake | high | inat+gbif_curated+wikidata |
+| sp_devil_ray | Mobula mobular | Riesenteufelsrochen | Ostatlantischer Teufelsrochen | high | inat+gbif_curated |
+| sp_devil_scorpionfish | Scorpaenopsis diabolus | Teufels-Drachenkopf | Buckel-Drachenkopf | high | inat+wikidata |
+| sp_divided_flatworm | Pseudoceros dimidiatus | Geteilter Plattwurm | Symmetrischer Strudelwurm | review | gbif_curated |
+| sp_doctorfish | Acanthurus chirurgus | Karibischer Doktorfisch | Streifen-Doktorfisch | high | inat+gbif_curated |
+| sp_dogtooth_tuna | Gymnosarda unicolor | Hundszahn-Thunfisch | Einfarben-Thun | high | inat+gbif_curated+wikidata |
+| sp_dottyback_orchid | Pseudochromis fridmani | Orchideen-Zwergbarsch | König Salomonfisch | high | inat+gbif_curated |
+| sp_dottyback_royal | Pseudochromis paccagnellae | Königs-Zwergbarsch | Nymphen-Zwergbarsch | high | inat+wikidata |
+| sp_dugong | Dugong dugon | Dugong | Gabelschwanzseekuh | high | inat+gbif_curated+wikidata |
+| sp_dulse | Palmaria palmata | Lappentang | Roter Lappentang | review | inat |
+| sp_eelgrass | Zostera marina | Gemeines Seegras | Gewöhnliches Seegras | review | inat+gbif_curated+wikidata |
+| sp_emperor_shrimp | Periclimenes imperator | Kaisergarnele | Imperator-Garnele | review | gbif_curated |
+| sp_epaulette_shark | Hemiscyllium ocellatum | Epaulettenhai | Schwarzfleckiger Bambushai | review | inat+gbif_curated |
+| sp_filefish_scrawled | Aluterus scriptus | Gekritzelter Feilenfisch | Schrift-Feilenfisch | high | inat+wikidata |
+| sp_finger_coral | Porites porites | Fingerkoralle | Fingerförmige Porenkoralle | review | gbif_curated |
+| sp_fire_coral | Millepora dichotoma | Feuerkoralle | Netz-Feuerkoralle | high | inat+gbif_curated |
+| sp_fire_goby | Nemateleotris magnifica | Feuergrundel | Pracht-Flügelgrundel | review | inat |
+| sp_fire_worm | Hermodice carunculata | Bärtiger Feuerwurm | Bart-Feuerborstenwurm | high | inat+gbif_curated+wikidata |
+| sp_flamboyant_cuttlefish | Metasepia pfefferi | Pfeffers Prachtsepia | Prachtsepia | high | inat+gbif_curated |
+| sp_flatback_sea_turtle | Natator depressus | Australische Plattrückenschildkröte | Wallriffschildkröte | high | inat+gbif_curated+wikidata |
+| sp_flower_pot_coral | Goniopora lobata | Blumentopfkoralle | Margeritenkoralle | high | inat+gbif_curated |
+| sp_french_grunt | Haemulon flavolineatum | Franzosen-Grunzer | Französischer Grunzer | high | inat+gbif_curated+wikidata |
+| sp_freshwater_crocodile | Crocodylus johnstoni | Australien-Krokodil | Australisches Süßwasserkrokodil | review | gbif_curated |
+| sp_fromia_starfish | Fromia monilis | Eleganter Seestern | Perlenseestern | high | inat+gbif_curated |
+| sp_fusilier_bluestreak | Pterocaesio tile | Blaustreifen-Füsilier | Neon-Füsilier | high | inat+gbif_curated |
+| sp_garibaldi | Hypsypops rubicundus | Garibaldi | Garibaldifisch | high | inat+wikidata |
+| sp_giant_carpet_anemone | Stichodactyla gigantea | Riesen-Teppichanemone | Riesenanemone | high | inat+gbif_curated+wikidata |
+| sp_giant_clam | Tridacna gigas | Riesenmuschel | Große Riesenmuschel | high | inat+gbif_curated |
+| sp_giant_freshwater_prawn | Macrobrachium rosenbergii | Riesensüßwassergarnele | Hummerkrabbe | review | gbif_curated |
+| sp_giant_grouper | Epinephelus lanceolatus | Riesenzackenbarsch | Riesen-Zackenbarsch | review | inat+gbif_curated |
+| sp_giant_guitarfish | Rhynchobatus djiddensis | Riesen-Geigenrochen | Großer Geigenrochen | high | inat+wikidata |
+| sp_giant_pacific_octopus | Enteroctopus dofleini | Riesenkrake | Pazifischer Riesenkrake | high | inat+gbif_curated+wikidata |
+| sp_giant_sea_bass | Stereolepis gigas | Kalifornischer Riesenbarsch | Kalifornischer Judenfisch | high | gbif_curated+wikidata |
+| sp_giant_trevally | Caranx ignobilis | Riesen-Stachelmakrele | Dickkopf-Makrele | high | inat+gbif_curated |
+| sp_glass_sponge | Euplectella aspergillum | Venuskörbchen | Gießkannenschwamm | high | gbif_curated+wikidata |
+| sp_golden_mahseer | Tor putitora | Goldener Mahseer | Riesen barbe | high | inat+gbif_curated |
+| sp_goliath_grouper | Epinephelus itajara | Goliath-Zackenbarsch | Riesenzackenbarsch | high | inat+gbif_curated |
+| sp_great_barracuda | Sphyraena barracuda | Großer Barrakuda | Amerikanischer pfeilhecht | review | gbif_curated+wikidata |
+| sp_green_sawfish | Pristis zijsron | Grüner Sägefisch | Langkamm-Sägerochen | high | inat+wikidata |
+| sp_haddon_carpet_anemone | Stichodactyla haddoni | Haddons Teppichanemone | Teppichanemone | high | inat+gbif_curated+wikidata |
+| sp_hairy_frogfish | Antennarius striatus | Haariger Anglerfisch | Gestreifter Anglerfisch | high | inat+gbif_curated+wikidata |
+| sp_halimeda | Halimeda tuna | Halimeda-Kalkalge | Pfennigalge | review | inat |
+| sp_hawaiian_monk_seal | Neomonachus schauinslandi | Hawaii-Mönchsrobbe | Hawaiimönchsrobbe | high | inat+gbif_curated |
+| sp_hell_fire_anemone | Actinodendron plumosum | Höllenfeuer-Anemone | Gefiederte Anemone | review | gbif_curated |
+| sp_hogfish | Lachnolaimus maximus | Schweinslippfisch | Eber-Lippfisch | high | inat+gbif_curated+wikidata |
+| sp_horse_eye_jack | Caranx latus | Pferdeaugen-Stachelmakrele | Großaugenmakrele | review | inat+gbif_curated |
+| sp_humphead_snapper | Macolor macularis | Mitternachts-Schnapper | Gelbaugenschnapper | high | inat+gbif_curated+wikidata |
+| sp_king_angelfish | Holacanthus passer | Königs-Kaiserfisch | Kalifornischer Engelfisch | high | inat+gbif_curated+wikidata |
+| sp_lake_sturgeon | Acipenser fulvescens | Seestör | See-Stör | review | gbif_curated+wikidata |
+| sp_lake_whitefish | Coregonus clupeaformis | Nordamerikanische Renke | Heringsmaräne | high | gbif_curated+wikidata |
+| sp_leafy_seadragon | Phycodurus eques | Fetzenfisch | Großer Fetzenfisch | high | inat+gbif_curated+wikidata |
+| sp_leather_coral | Sarcophyton trocheliophorum | Lederkoralle | Elefantenohrkoralle | review | gbif_curated |
+| sp_lettuce_coral | Agaricia agaricites | Salatkoralle | Lärchenpilzkoralle | review | gbif_curated |
+| sp_lettuce_sea_slug | Elysia crispata | Salat-Meeresschnecke | Kräuselschnecke | review | gbif_curated |
+| sp_longfin_bannerfish | Heniochus acuminatus | Gemeiner Wimpelfisch | Wimpelfisch | review | gbif_curated |
+| sp_longnose_butterflyfish | Forcipiger flavissimus | Gelber Pinzettfisch | Gelber Masken-Pinzettfisch | high | inat+gbif_curated+wikidata |
+| sp_longnose_hawkfish | Oxycirrhites typus | Langnasen-Büschelbarsch | Langschnauzen-Korallenwächter | high | inat+gbif_curated+wikidata |
+| sp_longspine_squirrelfish | Holocentrus rufus | Langstachel-Husarenfisch | Langstachelhusar | high | inat+gbif_curated+wikidata |
+| sp_lyretail_grouper | Variola louti | Mondsichel-Zackenbarsch | Mondsichel-Juwelenbarsch | high | inat+gbif_curated |
+| sp_mahi_mahi | Coryphaena hippurus | Goldmakrele | Gemeine Goldmakrele | review | inat+gbif_curated+wikidata |
+| sp_mandarin_dragonet | Synchiropus splendidus | Mandarinfisch | Mandarin-Leierfisch | review | inat+gbif_curated |
+| sp_mangrove_snapper | Lutjanus griseus | Mangroven-Schnapper | Grauer Schnapper | high | inat+gbif_curated+wikidata |
+| sp_mantis_shrimp | Odontodactylus scyllarus | Pfauen-Fangschreckenkrebs | Clown-Fangschreckenkrebs | review | inat+gbif_curated |
+| sp_mantis_shrimp_lysiosquilla | Lysiosquillina maculata | Speer-Fangschreckenkrebs | Gepunkteter Fangschreckenkrebs | review | gbif_curated |
+| sp_maori_wrasse | Oxycheilinus unifasciatus | Maori-Lippfisch | Banderolen-Prachtlippfisch | high | inat+wikidata |
+| sp_map_pufferfish | Arothron mappa | Landkarten-Kugelfisch | Mappa-Kugelfisch | review | inat+gbif_curated |
+| sp_marble_ray | Taeniurops meyeni | Marmor-Stechrochen | Schwarzflecken-Stechrochen | high | inat+gbif_curated |
+| sp_marble_shrimp | Saron marmoratus | Marmorgarnele | Gemeine Marmorgarnele | review | gbif_curated |
+| sp_marbled_electric_ray | Torpedo marmorata | Marmorierter Zitterrochen | Marmor-Zitterrochen | high | inat+gbif_curated+wikidata |
+| sp_maxima_clam | Tridacna maxima | Maxima-Riesenmuschel | Kleine Riesenmuschel | review | gbif_curated |
+| sp_mimic_octopus | Thaumoctopus mimicus | Mimik-Krake | Mimik-Oktopus | high | inat+gbif_curated |
+| sp_nile_tilapia | Oreochromis niloticus | Nil-Tilapie | Nilbuntbarsch | review | gbif_curated |
+| sp_nurse_shark | Ginglymostoma cirratum | Ammenhai | Atlantischer Ammenhai | high | inat+gbif_curated+wikidata |
+| sp_ocellate_river_stingray | Potamotrygon motoro | Motoro-Stechrochen | Pfauenaugen-Stechrochen | high | inat+gbif_curated+wikidata |
+| sp_olive_sea_snake | Aipysurus laevis | Olivgrüne Seeschlange | Olive Seeschlange | review | gbif_curated |
+| sp_orangeband_surgeonfish | Acanthurus olivaceus | Orangeband-Doktorfisch | Orangefleck-Doktorfisch | high | inat+gbif_curated+wikidata |
+| sp_painted_frogfish | Antennarius pictus | Bemalter Anglerfisch | Rundflecken-Anglerfisch | high | inat+gbif_curated |
+| sp_painted_spiny_lobster | Panulirus versicolor | Bunte Languste | Vielfarbige Languste | review | inat+gbif_curated+wikidata |
+| sp_peacock_flounder | Bothus lunatus | Pfauenaugen-Flunder | Pfauenbutt | high | inat+gbif_curated+wikidata |
+| sp_pelagic_thresher_shark | Alopias pelagicus | Pelagischer Fuchshai | Pazifischer Fuchshai | review | inat+gbif_curated+wikidata |
+| sp_pencil_urchin | Heterocentrotus mamillatus | Griffelseeigel | Griffel-Seeigel | review | inat+gbif_curated |
+| sp_permit | Trachinotus falcatus | Permit | Pompano | review | inat |
+| sp_phyllidia_varicosa | Phyllidia varicosa | Warzige Phyllidia | Warzenschnecke | high | inat+gbif_curated |
+| sp_pikachu_nudibranch | Thecacera pacifica | Pikachu-Nacktschnecke | Pazifische Thecacera | high | inat+gbif_curated |
+| sp_pineapple_sea_cucumber | Thelenota ananas | Ananas-Seegurke | Ananas-Seewalze | high | inat+gbif_curated+wikidata |
+| sp_porcelain_crab | Neopetrolisthes maculatus | Anemonen-Porzellankrebs | Punkttupfen-Anemonenkrabbe | review | gbif_curated |
+| sp_porcupinefish | Diodon hystrix | Igelfisch | Gepunkteter Igelfisch | high | inat+wikidata |
+| sp_porkfish | Anisotremus virginicus | Ferkelfisch | Virginia-Grunzer | high | inat+gbif_curated+wikidata |
+| sp_port_jackson_shark | Heterodontus portusjacksoni | Portjackson-Stierkopfhai | Port-Jackson-Stierkopfhai | high | inat+gbif_curated+wikidata |
+| sp_pulsing_xenia | Xenia umbellata | Pulsierende Xenia | Pump-Koralle | review | gbif_curated |
+| sp_purple_firefish | Nemateleotris decora | Purpur-Feuergrundel | Veilchenschwanz-Flügelgrundel | high | inat+gbif_curated |
+| sp_purple_sea_urchin | Strongylocentrotus purpuratus | Violetter Seeigel | Purpur-Seeigel | high | inat+gbif_curated |
+| sp_pygmy_seahorse | Hippocampus bargibanti | Bargibants Zwergseepferdchen | Zwerg-Seepferdchen | high | inat+gbif_curated+wikidata |
+| sp_pyjama_shark | Poroderma africanum | Pyjama-Katzenhai | Pyjamahai | high | inat+gbif_curated |
+| sp_quagga_mussel | Dreissena bugensis | Quagga-Muschel | Quagga-Dreikantmuschel | review | gbif_curated+wikidata |
+| sp_queen_angelfish | Holacanthus ciliaris | Königin-Kaiserfisch | Diadem-Kaiserfisch | high | inat+gbif_curated |
+| sp_queen_parrotfish | Scarus vetula | Königin-Papageifisch | Königinpapageifisch | high | inat+gbif_curated |
+| sp_raccoon_butterflyfish | Chaetodon lunula | Waschbär-Falterfisch | Mondsichel-Falterfisch | high | inat+gbif_curated+wikidata |
+| sp_razorfish | Aeoliscus strigatus | Rasiermesserfisch | Gestreifter Schnepfenmesserfisch | review | inat+gbif_curated+wikidata |
+| sp_red_bellied_piranha | Pygocentrus nattereri | Roter Piranha | Diamant-Piranha | review | inat+gbif_curated |
+| sp_regal_angelfish | Pygoplites diacanthus | Pfauen-Kaiserfisch | Pfauenaugen-Kaiserfisch | review | inat+gbif_curated |
+| sp_ribbon_eel | Rhinomuraena quaesita | Bandmuräne | Nasenmuräne | high | inat+gbif_curated+wikidata |
+| sp_ringed_pipefish | Doryrhamphus dactyliophorus | Ringel-Seenadel | Gebänderte Seenadel | high | inat+gbif_curated+wikidata |
+| sp_robust_ghost_pipefish | Solenostomus cyanopterus | Robuster Geisterpfeifenfisch | Seegrasgeisterfisch | review | inat+gbif_curated |
+| sp_sauger | Sander canadensis | Kanadischer Zander | Kanadische Zander | review | inat+gbif_curated |
+| sp_scroll_coral | Turbinaria reniformis | Schriftrollenkoralle | Gelbe Salatkoralle | high | inat+gbif_curated |
+| sp_sea_hare | Aplysia dactylomela | Gefleckter Seehase | Geringelter Seehase | high | inat+gbif_curated |
+| sp_sea_whip | Leptogorgia virgulata | Peitschengorgonie | Peitschen-Gorgonie | review | gbif_curated |
+| sp_sergeant_major | Abudefduf saxatilis | Fünfbinden-Riffbarsch | Gestreifter Sergeant | high | inat+gbif_curated |
+| sp_sexy_shrimp | Thor amboinensis | Sexy-Garnele | Hohlkreuzgarnele | high | inat+gbif_curated+wikidata |
+| sp_sharpnose_pufferfish | Canthigaster rostrata | Spitzkopf-Kugelfisch | Karibik-Spitzkopfkugelfisch | review | inat |
+| sp_shortfin_mako_shark | Isurus oxyrinchus | Kurzflossen-Makohai | Kurzflossen-Mako | review | inat+gbif_curated |
+| sp_shovelnose_guitarfish | Pseudobatos productus | Schaufelnasen-Geigenrochen | Pazifischer Geigenrochen | review | inat+gbif_curated |
+| sp_sling_jaw_wrasse | Epibulus insidiator | Schleuderkiefer-Lippfisch | Stülpmaul-Lippfisch | high | inat+gbif_curated |
+| sp_slipper_lobster | Scyllarides latus | Bärenkrebs | Großer Bärenkrebs | high | inat+gbif_curated+wikidata |
+| sp_smalltooth_sawfish | Pristis pectinata | Kleinzahn-Sägefisch | Kammsägefisch | review | gbif_curated |
+| sp_snapping_shrimp | Alpheus bellulus | Knallkrebs | Hübscher Knallkrebs | review | gbif_curated |
+| sp_snowflake_moray | Echidna nebulosa | Schneeflocken-Muräne | Sternfleckenmuräne | high | inat+gbif_curated+wikidata |
+| sp_social_feather_duster | Bispira brunnea | Geselliger Federbuschwurm | Kolonialer Fächerröhrenwurm | review | gbif_curated |
+| sp_sohal_surgeonfish | Acanthurus sohal | Sohal-Doktorfisch | Arabischer Doktorfisch | high | inat+gbif_curated+wikidata |
+| sp_southern_stingray | Hypanus americanus | Südlicher Stechrochen | Amerikanischer Stechrochen | review | inat+gbif_curated |
+| sp_spadefish_atlantic | Chaetodipterus faber | Atlantischer Fledermausfisch | Atlantischer Spatenfisch | high | inat+gbif_curated+wikidata |
+| sp_spinner_dolphin | Stenella longirostris | Spinnerdelfin | Ostpazifischer Delfin | review | inat+gbif_curated+wikidata |
+| sp_spiny_lobster | Panulirus argus | Karibische Languste | Karibik-Languste | review | inat+gbif_curated+wikidata |
+| sp_spiny_sea_star | Marthasterias glacialis | Dorniger Seestern | Eisstern | high | inat+gbif_curated |
+| sp_splendid_garden_eel | Gorgasia preclara | Prächtiger Röhrenaal | Prachtröhrenaal | review | inat |
+| sp_spotfin_butterflyfish | Chaetodon ocellatus | Fleckflossen-Falterfisch | Nördlicher Falterfisch | high | inat+gbif_curated+wikidata |
+| sp_spotted_dolphin | Stenella frontalis | Atlantischer Fleckendelfin | Zügeldelfin | review | inat+gbif_curated+wikidata |
+| sp_spotted_garden_eel | Heteroconger hassi | Gefleckter Röhrenaal | Ohrfleck-Röhrenaal | high | inat+gbif_curated+wikidata |
+| sp_spotted_jellyfish | Mastigias papua | Gefleckte Qualle | Palau-Qualle | high | inat+gbif_curated |
+| sp_spotted_wobbegong | Orectolobus maculatus | Gefleckter Teppichhai | Gemeiner Teppichhai | review | inat+gbif_curated+wikidata |
+| sp_staghorn_coral | Acropora cervicornis | Geweihkoralle | Hirschgeweihkoralle | review | gbif_curated |
+| sp_star_coral | Orbicella annularis | Sternkoralle | Knopfkoralle | review | gbif_curated |
+| sp_stonefish | Synanceia verrucosa | Riff-Steinfisch | Echter Steinfisch | high | inat+gbif_curated+wikidata |
+| sp_sweetlip_emperor | Lethrinus nebulosus | Gefleckte Kaiserbrasse | Langnasen-Straßenkehrer | high | inat+gbif_curated |
+| sp_table_coral | Acropora hyacinthus | Tischkoralle | Hyazinthen-Tischkoralle | review | gbif_curated |
+| sp_tawny_nurse_shark | Nebrius ferrugineus | Großer Ammenhai | Indopazifischer Ammenhai | high | inat+wikidata |
+| sp_three_spot_damselfish | Stegastes planifrons | Dreipunkt-Riffbarsch | Dreifleck-Gregory | high | inat+gbif_curated |
+| sp_thresher_shark | Alopias vulpinus | Fuchshai | Gemeiner Fuchshai | review | inat+gbif_curated+wikidata |
+| sp_tiger_cowrie | Cypraea tigris | Tiger-Kaurischnecke | Tigerkauri | review | gbif_curated |
+| sp_tiger_shrimp | Penaeus monodon | Tigergarnele | Bärengarnele | review | gbif_curated |
+| sp_titan_triggerfish | Balistoides viridescens | Riesendrückerfisch | Grüner Riesendrückerfisch | high | inat+gbif_curated |
+| sp_toadstool_leather_coral | Sarcophyton glaucum | Pilz-Lederkoralle | Blaue Pilzkoralle | high | inat+gbif_curated |
+| sp_tomato_clownfish | Amphiprion frenatus | Tomaten-Anemonenfisch | Weißbinden-Glühkohlen-Anemonenfisch | high | inat+gbif_curated+wikidata |
+| sp_torch_coral | Euphyllia glabrescens | Fackelkoralle | Anemonenkoralle | review | inat |
+| sp_tree_coral | Dendronephthya hemprichi | Baumkoralle | Hemprichs Bäumchenkoralle | high | inat+gbif_curated |
+| sp_tritons_trumpet | Charonia tritonis | Tritonshorn | Echtes Tritonshorn | review | gbif_curated |
+| sp_trumpetfish | Aulostomus maculatus | Trompetenfisch | Westatlantischer Trompetenfisch | high | inat+gbif_curated+wikidata |
+| sp_tube_anemone | Cerianthus membranaceus | Zylinderrose | Mittelmeer-Zylinderrose | review | inat+gbif_curated |
+| sp_twinspot_snapper | Lutjanus bohar | Zweifleck-Schnapper | Doppelfleck-Schnapper | high | inat+gbif_curated |
+| sp_undulated_moray | Gymnothorax undulatus | Wellenlinien-Muräne | Marmormuräne | review | inat |
+| sp_unicornfish | Naso unicornis | Blaudorn-Nasendoktorfisch | Blauklingen-Nasendoktorfisch | review | inat |
+| sp_upside_down_jellyfish | Cassiopea andromeda | Kopfüber-Qualle | Mangrovenqualle | high | inat+gbif_curated |
+| sp_venus_sea_fan | Gorgonia flabellum | Venus-Fächergorgonie | Große Fächerkoralle | review | gbif_curated |
+| sp_walking_catfish | Clarias batrachus | Wanderwels | Froschwels | high | gbif_curated+wikidata |
+| sp_waspfish | Ablabys taenianotus | Kakadu-Wespenfisch | Kakadu-Stirnflosser | high | inat+gbif_curated |
+| sp_weedy_seadragon | Phyllopteryx taeniolatus | Gemeiner Seedrache | Seedrache | high | inat+gbif_curated+wikidata |
+| sp_west_indian_manatee | Trichechus manatus | Karibik-Manati | Karibische Seekuh | review | inat+gbif_curated |
+| sp_whitemouth_moray | Gymnothorax meleagris | Weißmaul-Muräne | Perlenmuräne | high | inat+gbif_curated |
+| sp_wire_coral | Cirrhipathes spiralis | Drahtkoralle | Spiralen-Dörnchenkoralle | review | gbif_curated |
+| sp_yellow_bellied_sea_snake | Hydrophis platurus | Gelbbauch-Seeschlange | Plättchen Seeschlange | review | gbif_curated |
+| sp_yellow_tang | Zebrasoma flavescens | Gelber Segelflossen-Doktorfisch | Gelber Segelflossendoktor | high | inat+gbif_curated+wikidata |
+| sp_yellow_tube_sponge | Aplysina fistularis | Gelber Röhrenschwamm | Gelber Tubenschwamm | review | gbif_curated |
+| sp_yellowbar_angelfish | Pomacanthus maculosus | Gelbband-Kaiserfisch | Arabischer Kaiserfisch | high | inat+gbif_curated |
+| sp_yellowfin_tuna | Thunnus albacares | Gelbflossen-Thunfisch | Gelbflossenthun | review | gbif_curated |
+| sp_yellowhead_jawfish | Opistognathus aurifrons | Gelbkopf-Kieferfisch | Goldstirn-Kieferfisch | high | inat+gbif_curated |
+| sp_yellowtail_coris | Coris gaimard | Gelbschwanz-Junker | Clown-Junker | review | inat |
+| sp_yellowtail_damselfish | Microspathodon chrysurus | Gelbschwanz-Riffbarsch | Gelbschwanz-Demoisellefisch | high | inat+gbif_curated |
+| sp_zander | Sander lucioperca | Zander | Amaul | high | inat+gbif_curated |

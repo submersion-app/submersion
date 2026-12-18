@@ -1,685 +1,685 @@
-id,scientificName,englishName,currentName,sourceName,status
-sp_achilles_tang,Acanthurus achilles,Achilles Tang,アキレスタング,アカツキハギ,differs
-sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,タイガーフィッシュ,,no_source
-sp_alewife,Alosa pseudoharengus,Alewife,エールワイフ,,no_source
-sp_alligator_gar,Atractosteus spatula,Alligator Gar,アリゲーターガー,アリゲーターガー,same
-sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,ワニガメ,ワニガメ,same
-sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,アマゾンカワイルカ,アマゾンカワイルカ,same
-sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,アマゾンマナティー,アマゾンマナティー,same
-sp_american_alligator,Alligator mississippiensis,American Alligator,アメリカアリゲーター,ミシシッピアリゲーター,differs
-sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,ウシガエル,ウシガエル,same
-sp_american_eel,Anguilla rostrata,American Eel,アメリカウナギ,アメリカウナギ,same
-sp_american_eelgrass,Vallisneria americana,American Eelgrass,アメリカセキショウモ,アメリカセキショウモ,same
-sp_american_paddlefish,Polyodon spathula,American Paddlefish,ヘラチョウザメ,ヘラチョウザメ,same
-sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,マグニフィセントアネモネシュリンプ,オドリカクレエビ,differs
-sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,ロボアストラウミウシ,リュウグウウミウシ,differs
-sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,キンギョハナダイ,キンギョハナダイ,same
-sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,アラビアンエンゼルフィッシュ,,no_source
-sp_arapaima,Arapaima gigas,Arapaima,ピラルク,ピラルクー,differs
-sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,メガネゴンベ,メガネゴンベ,same
-sp_arctic_char,Salvelinus alpinus,Arctic Char,ホッキョクイワナ,ホッキョクイワナ,same
-sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,アロークラブ,ノコギリイッカクガニ（アロークラブ）,differs
-sp_asian_arowana,Scleropages formosus,Asian Arowana,アジアアロワナ,アジアアロワナ,same
-sp_atlantic_salmon,Salmo salar,Atlantic Salmon,タイセイヨウサケ,タイセイヨウサケ,same
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,アトランティックトーピードレイ,アンコシビレエイ,differs
-sp_australian_bass,Macquaria novemaculeata,Australian Bass,オーストラリアンバス,,no_source
-sp_axolotl,Ambystoma mexicanum,Axolotl,メキシコサンショウウオ,メキシコサンショウウオ,same
-sp_ayu,Plecoglossus altivelis,Ayu,アユ,アユ,same
-sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,アズールベースポンジ,,no_source
-sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,ゴロミャンカ,,no_source
-sp_baikal_omul,Coregonus migratorius,Baikal Omul,バイカルオームリ,,no_source
-sp_baikal_seal,Pusa sibirica,Baikal Seal,バイカルアザラシ,バイカルアザラシ,same
-sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,イヌザメ,イヌザメ,same
-sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,バンデッドバタフライフィッシュ,,no_source
-sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,オトヒメエビ,オトヒメエビ,same
-sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,アオマダラウミヘビ,アオマダラウミヘビ,same
-sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,アマノガワテンジクダイ,プテラポゴン・カウデルニィー,differs
-sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,レッドシーバナーフィッシュ,,no_source
-sp_bar_jack,Carangoides ruber,Bar Jack,バージャック,,no_source
-sp_barbel,Barbus barbus,Barbel,バーベル,バーベル,same
-sp_barramundi,Lates calcarifer,Barramundi,バラマンディ,,no_source
-sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,サラサハタ,サラサハタ,same
-sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,バレルクラゲ,,no_source
-sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,ジャイアントバレルスポンジ,,no_source
-sp_basket_star,Astroboa nuda,Basket Star,テヅルモヅル,,no_source
-sp_basking_shark,Cetorhinus maximus,Basking Shark,ウバザメ,ウバザメ,same
-sp_bat_ray,Myliobatis californica,Bat Ray,バットレイ,コウモリエイ,differs
-sp_bat_star,Patiria miniata,Bat Star,バットスター,,no_source
-sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,ミカヅキツバメウオ,ナンヨウツバメウオ,differs
-sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,アカククリ,アカククリ,same
-sp_batfish_teira,Platax teira,Longfin Batfish,ツバメウオ,ツバメウオ,same
-sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,ビーデッドイソギンチャク,ジュズダマイソギンチャク,differs
-sp_beluga_whale,Delphinapterus leucas,Beluga Whale,シロイルカ,シロイルカ,same
-sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,フタイロカエルウオ,フタイロカエルウオ,same
-sp_bigeye,Heteropriacanthus cruentatus,Glasseye,グラスアイ,ゴマヒレキントキ,differs
-sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,ギンガメアジ,ギンガメアジ,same
-sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,アオリイカ,アオリイカ,same
-sp_bird_wrasse,Gomphosus varius,Bird Wrasse,クギベラ,クギベラ,same
-sp_black_caiman,Melanosuchus niger,Black Caiman,クロカイマン,クロカイマン,same
-sp_black_coral,Antipathes dichotoma,Black Coral,ブラックコーラル,,no_source
-sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,ブラッククラッピー,,no_source
-sp_black_feather_star,Himerometra robustipinna,Black Feather Star,ブラックフェザースター,ジャバラハネウミシダ,differs
-sp_black_piranha,Serrasalmus rhombeus,Black Piranha,ブラックピラニア,,no_source
-sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,クロナマコ,クロナマコ,same
-sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,ブラックフィンバラクーダ,タツカマス,differs
-sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,ツマグロ,ツマグロ,same
-sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,カマストガリザメ,カマストガリザメ,same
-sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,ブラダーラック,,no_source
-sp_blood_star,Henricia leviuscula,Blood Star,ブラッドスター,シュイロヒメヒトデ,differs
-sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,ブルーブラバークラゲ,ナキツラクラゲ,differs
-sp_blue_button,Porpita porpita,Blue Button,ギンカクラゲ,ギンカクラゲ,same
-sp_blue_chromis,Chromis cyanea,Blue Chromis,ブルークロミス,,no_source
-sp_blue_coral,Heliopora coerulea,Blue Coral,アオサンゴ,アオサンゴ,same
-sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,ムカデミノウミウシ,ムカデミノウミウシ,same
-sp_blue_groper,Achoerodus viridis,Blue Groper,ブルーグローパー,,no_source
-sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,アオヒトデ,アオヒトデ,same
-sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,ブルーシュードセロスヒラムシ,,no_source
-sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,ワヌケヤッコ,ワヌケヤッコ,same
-sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,ヒョウモンダコ,オオマルモンダコ,differs
-sp_blue_sea_star,Linckia multifora,Blue Sea Star,ブルーシースター,ゴマフヒトデ,differs
-sp_blue_shark,Prionace glauca,Blue Shark,ヨシキリザメ,ヨシキリザメ,same
-sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,ブルースポッテッドスイミングクラブ,タイワンガザミ,differs
-sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,ブルースポッテッドリボンテールレイ,アオマダラエイ,differs
-sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,ヤッコエイ,ヤッコエイ,same
-sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,ブルーストライプドグラント,,no_source
-sp_blue_tang,Acanthurus coeruleus,Blue Tang,ブルータン,,no_source
-sp_blue_whale,Balaenoptera musculus,Blue Whale,シロナガスクジラ,シロナガスクジラ,same
-sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,カスミアジ,カスミアジ,same
-sp_bluegill,Lepomis macrochirus,Bluegill,ブルーギル,ブルーギル,same
-sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,ブルーヘッドラス,,no_source
-sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,ヨスジフエダイ,ヨスジフエダイ,same
-sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,テンクロスジギンポ,ミナミギンポ,differs
-sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,オニイソメ,オニイソメ,same
-sp_bobtail_squid,Euprymna berryi,Bobtail Squid,ミミイカ,ニヨリミミイカ,differs
-sp_boring_clam,Tridacna crocea,Boring Clam,ヒメシャコガイ,ヒメシャコガイ,same
-sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,ハンドウイルカ,ハンドウイルカ,same
-sp_bowfin,Amia calva,Bowfin,アミア,アミア,same
-sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,ハコクラゲ,オーストラリアウンバチクラゲ,differs
-sp_boxfish,Ostracion cubicus,Yellow Boxfish,ミナミハコフグ,ミナミハコフグ,same
-sp_brain_coral,Diploria labyrinthiformis,Brain Coral,ノウサンゴ,,no_source
-sp_brittle_star,Ophiolepis superba,Banded Brittle Star,バンデッドブリットルスター,ワモンクモヒトデ,differs
-sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,コブシメ,コブシメ,same
-sp_brook_trout,Salvelinus fontinalis,Brook Trout,カワマス,カワマス,same
-sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,ブラウンブルヘッド,,no_source
-sp_brown_trout,Salmo trutta,Brown Trout,ブラウントラウト,ブラウントラウト,same
-sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,ミズタマサンゴ,ミズタマサンゴ,same
-sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,タマイタダキイソギンチャク,サンゴイソギンチャク,differs
-sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,ブルケルプ,,no_source
-sp_bull_shark,Carcharhinus leucas,Bull Shark,オオメジロザメ,オオメジロザメ,same
-sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,カンムリブダイ,カンムリブダイ,same
-sp_burbot,Lota lota,Burbot,カワメンタイ,カワメンタイ,same
-sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,カツオノカンムリ,カツオノカンムリ,same
-sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,キャベツコーラル,オオスリバチサンゴ,differs
-sp_california_sea_lion,Zalophus californianus,California Sea Lion,カリフォルニアアシカ,カリフォルニアアシカ,same
-sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,カナダモ,,no_gbif_match
-sp_candy_crab,Hoplophrys oatesi,Candy Crab,イボイソバナガニ,,no_gbif_match
-sp_capybara,Hydrochoerus hydrochaeris,Capybara,カピバラ,オニテンジクネズミ,differs
-sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,カージナルテトラ,カージナルテトラ,same
-sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,カリビアンリーフシャーク,,no_gbif_match
-sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,カリビアンリーフスクイッド,アメリカアオリイカ,differs
-sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,トゲトサカ,,no_source
-sp_caulerpa,Caulerpa racemosa,Green Grape Algae,フサイワズタ,,no_source
-sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,ハナヤサイサンゴ,ハナヤサイサンゴ,same
-sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,トリロベイトウミウシ,ニシキウミウシ,differs
-sp_chain_pickerel,Esox niger,Chain Pickerel,チェーンピッケレル,,no_source
-sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,オウムガイ,オウムガイ,same
-sp_channel_catfish,Ictalurus punctatus,Channel Catfish,アメリカナマズ,チャネルキャットフィッシュ,differs
-sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,チャネルクリンギングクラブ,,no_source
-sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,スクミリンゴガイ,スクミリンゴガイ,same
-sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,カノコベラ,トカラベラ,differs
-sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,チュウゴクオオサンショウウオ,チュウゴクオオサンショウウオ,same
-sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,チュウゴクモクズガニ,チュウゴクモクズガニ,same
-sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,チャイニーズポンドマッスル,ドブガイ,differs
-sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,マスノスケ,マスノスケ,same
-sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,コブヒトデ,コブヒトデ,same
-sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,イバラカンザシ,イバラカンザシ,same
-sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,デバスズメダイ,デバスズメダイ,same
-sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,アンナウミウシ,アンナウミウシ,same
-sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,ダイアナズクロモドーリス,ダイアナウミウシ,differs
-sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,エリザベスズクロモドーリス,エリザベスウミウシ,differs
-sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,ロッホズクロモドーリス,ミスジアオイロウミウシ,differs
-sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,シライトウミウシ,シライトウミウシ,same
-sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,ウィランズクロモドーリス,ミゾレウミウシ,differs
-sp_chub,Squalius cephalus,Chub,チャブ,チャブ,same
-sp_cisco,Coregonus artedi,Cisco,シスコ,,no_source
-sp_citron_goby,Gobiodon citrinus,Citron Goby,シトロンゴビー,,no_source
-sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,クマノミ,クマノミ,same
-sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,スカーレットクリーナーシュリンプ,アカシマシラヒゲエビ,differs
-sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,ホンソメワケベラ,ホンソメワケベラ,same
-sp_climbing_perch,Anabas testudineus,Climbing Perch,キノボリウオ,キノボリウオ,same
-sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,テングカワハギ,テングカワハギ,same
-sp_clown_knifefish,Chitala ornata,Clown Knifefish,クラウンナイフフィッシュ,スポッテッド・ナイフフィッシュ,differs
-sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,クラウンウミウシ,,no_gbif_match
-sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,モンガラカワハギ,モンガラカワハギ,same
-sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,メジロダコ,メジロダコ,same
-sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,ギンザケ,ギンザケ,same
-sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,コールマンシュリンプ,コールマンズシュリンプ,differs
-sp_collector_urchin,Tripneustes gratilla,Collector Urchin,シラヒゲウニ,シラヒゲウニ,same
-sp_colt_coral,Cladiella australis,Colt Coral,コルトコーラル,センジュノウトサカ,differs
-sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,テマリクラゲ,,no_source
-sp_common_bream,Abramis brama,Common Bream,ブリーム,ブリーム,same
-sp_common_carp,Cyprinus carpio,Common Carp,コイ,コイ,same
-sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,ヨーロッパコウイカ,ヨーロッパコウイカ,same
-sp_common_dolphin,Delphinus delphis,Common Dolphin,マイルカ,マイルカ,same
-sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,コモンイーグルレイ,,no_source
-sp_common_frog,Rana temporaria,Common Frog,ヨーロッパアカガエル,ヨーロッパアカガエル,same
-sp_common_lionfish,Pterois volitans,Common Lionfish,ハナミノカサゴ,ハナミノカサゴ,same
-sp_common_minnow,Phoxinus phoxinus,Common Minnow,ミノー,ヒメハヤ,differs
-sp_common_octopus,Octopus vulgaris,Common Octopus,マダコ,Ma-dako tako,differs
-sp_common_reed,Phragmites australis,Common Reed,ヨシ,ヨシ,same
-sp_common_seahorse,Hippocampus kuda,Common Seahorse,クロウミウマ,クロウミウマ,same
-sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,カミツキガメ,カミツキガメ,same
-sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,コンパスクラゲ,,no_source
-sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,ジャイアントカリビアンイソギンチャク,,no_source
-sp_convict_tang,Acanthurus triostegus,Convict Tang,シマハギ,シマハギ,same
-sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,ダルマザメ,ダルマザメ,same
-sp_coontail,Ceratophyllum demersum,Coontail,マツモ,マツモ,same
-sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,カッパーロックフィッシュ,,no_source
-sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,ハシナガチョウチョウウオ,ハシナガチョウチョウウオ,same
-sp_coral_crab,Trapezia tigrina,Coral Guard Crab,サンゴガニ,アカホシサンゴガニ,differs
-sp_coral_grouper,Cephalopholis miniata,Coral Grouper,ユカタハタ,ユカタハタ,same
-sp_coral_trout,Plectropomus leopardus,Coral Trout,スジアラ,スジアラ,same
-sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,サンゴモ,,no_source
-sp_cornetfish,Fistularia commersonii,Cornetfish,アオヤガラ,アオヤガラ,same
-sp_cowfish,Lactoria cornuta,Longhorn Cowfish,コンゴウフグ,コンゴウフグ,same
-sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,カウノーズレイ,クロガネウシバナトビエイ,differs
-sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,ツカエイ,ツカエイ,same
-sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,クロコダイルフィッシュ,エンマゴチ,differs
-sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,クラウンクラゲ,イボクラゲ,differs
-sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,オニヒトデ,オニヒトデ,same
-sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,イボヤギ,ヒメイボヤギ,differs
-sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,エビモ,エビモ,same
-sp_cushion_star,Culcita novaeguineae,Cushion Star,マンジュウヒトデ,マンジュウヒトデ,same
-sp_day_octopus,Octopus cyanea,Day Octopus,ワモンダコ,ワモンダコ,same
-sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,デッドマンズフィンガー,,no_source
-sp_decorator_crab,Camposcia retusa,Decorator Crab,デコレータークラブ,モクズセオイ,differs
-sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,ディープウォーターシーファン,,no_source
-sp_devil_ray,Mobula mobular,Giant Devil Ray,ジャイアントデビルレイ,イトマキエイ,differs
-sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,ニセフサカサゴ,ニライカサゴ,differs
-sp_discus,Symphysodon discus,Discus,ディスカス,,no_source
-sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,ディバイデッドヒラムシ,,no_source
-sp_doctorfish,Acanthurus chirurgus,Doctorfish,ドクターフィッシュ,ヨコシマハギ,differs
-sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,イソマグロ,イソマグロ,same
-sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,バタヴィアンドリッド,ホンクロシタナシウミウシ,differs
-sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,シーレモン,,no_source
-sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,オーキッドドッティーバック,,no_source
-sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,ロイヤルドッティーバック,,no_source
-sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,トラウツボ,トラウツボ,same
-sp_dugong,Dugong dugon,Dugong,ジュゴン,ジュゴン,same
-sp_dulse,Palmaria palmata,Dulse,ダルス,ダルス,same
-sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,イースタンレインボーフィッシュ,,no_source
-sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,イールテールキャットフィッシュ,,no_source
-sp_eelgrass,Zostera marina,Eelgrass,アマモ,アマモ,same
-sp_electric_catfish,Malapterurus electricus,Electric Catfish,デンキナマズ,デンキナマズ,same
-sp_electric_eel,Electrophorus electricus,Electric Eel,デンキウナギ,デンキウナギ,same
-sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,エレファントイヤースポンジ,,no_source
-sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,エルクホーンコーラル,,no_source
-sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,タテジマキンチャクダイ,タテジマキンチャクダイ,same
-sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,ウミウシカクレエビ,ウミウシカクレエビ,same
-sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,モンツキテンジクザメ,マモンツキテンジクザメ,differs
-sp_eurasian_beaver,Castor fiber,Eurasian Beaver,ヨーロッパビーバー,ヨーロッパビーバー,same
-sp_eurasian_otter,Lutra lutra,Eurasian Otter,ユーラシアカワウソ,ユーラシアカワウソ,same
-sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,ホザキノフサモ,ホザキノフサモ,same
-sp_european_eel,Anguilla anguilla,European Eel,ヨーロッパウナギ,ヨーロッパウナギ,same
-sp_european_grayling,Thymallus thymallus,European Grayling,ヨーロピアングレイリング,,no_source
-sp_european_perch,Perca fluviatilis,European Perch,ヨーロピアンパーチ,,no_source
-sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,ヨーロッパヌマガメ,ヨーロッパヌマガメ,same
-sp_european_sturgeon,Acipenser sturio,European Sturgeon,ヨーロッパチョウザメ,バルチックチョウザメ,differs
-sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,オキゴンドウ,オキゴンドウ,same
-sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,ケヤリムシ,,no_source
-sp_feather_star,Oxycomanthus bennetti,Feather Star,ウミシダ,リュウキュウウミシダ,differs
-sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,ソウシハギ,ソウシハギ,same
-sp_finger_coral,Porites porites,Finger Coral,フィンガーコーラル,,no_source
-sp_finger_kelp,Laminaria digitata,Oarweed,オアウィード,,no_source
-sp_fire_coral,Millepora dichotoma,Fire Coral,アナサンゴモドキ,,no_source
-sp_fire_goby,Nemateleotris magnifica,Fire Goby,ハタタテハゼ,ハタタテハゼ,same
-sp_fire_urchin,Asthenosoma varium,Fire Urchin,ファイヤーアーチン,,no_source
-sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,ベアデッドファイヤーワーム,ウミケムシ,differs
-sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,デザイラブルフラベリナ,アデヤカミノウミウシ,differs
-sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,ミナミハナイカ,ミナミハナイカ,same
-sp_flame_angelfish,Centropyge loricula,Flame Angelfish,フレームエンゼルフィッシュ,,no_gbif_match
-sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,ベニゴンベ,ベニゴンベ,same
-sp_flame_scallop,Ctenoides ales,Flame Scallop,フレイムスカロップ,ウコンハネガイ,differs
-sp_flamefish,Apogon maculatus,Flamefish,フレームフィッシュ,,no_source
-sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,ヒラタウミガメ,ヒラタウミガメ,same
-sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,フラットヘッドキャットフィッシュ,,no_source
-sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,フロリダスッポン,フロリダスッポン,same
-sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,ハナガササンゴ,ハナガササンゴ,same
-sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,フォーアイバタフライフィッシュ,,no_source
-sp_french_angelfish,Pomacanthus paru,French Angelfish,フレンチエンゼルフィッシュ,キホシヤッコ,differs
-sp_french_grunt,Haemulon flavolineatum,French Grunt,フレンチグラント,,no_source
-sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,エンゼルフィッシュ,エンゼルフィッシュ,same
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,ジョンストンワニ,オーストラリアワニ,differs
-sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,フレッシュウォータードラム,,no_source
-sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,マミズクラゲ,マミズクラゲ,same
-sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,カワシンジュガイ,ホンカワシンジュガイ,differs
-sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,タンスイカイメン,ヌマカイメン,differs
-sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,フライドエッグクラゲ,,no_source
-sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,フロッグスポーンコーラル,コエダナガレハナサンゴ,differs
-sp_fromia_starfish,Fromia monilis,Elegant Starfish,エレガントスターフィッシュ,ジュズベリヒトデ,differs
-sp_frontosa,Cyphotilapia frontosa,Frontosa,フロントーサ,,no_source
-sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,フエルボルニー,,no_source
-sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,ハナタカサゴ,クマササハナムロ,differs
-sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,イエローバックフュージリア,,no_source
-sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,ガラパゴスザメ,ガラパゴスザメ,same
-sp_garibaldi,Hypsypops rubicundus,Garibaldi,ガリバルディ,,no_source
-sp_giant_barb,Catlocarpio siamensis,Giant Barb,パーカーホ,メコンオオゴイ／パーカーホー,differs
-sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,ハタゴイソギンチャク,ハタゴイソギンチャク,same
-sp_giant_clam,Tridacna gigas,Giant Clam,オオシャコガイ,オオシャコガイ,same
-sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,ジャイアントカトルフィッシュ,オーストラリアコウイカ,differs
-sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,オニテナガエビ,オニテナガエビ,same
-sp_giant_frogfish,Antennarius commerson,Giant Frogfish,オオモンカエルアンコウ,オオモンカエルアンコウ,same
-sp_giant_gourami,Osphronemus goramy,Giant Gourami,ジャイアントグラミー,,no_source
-sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,タマカイ,タマカイ,same
-sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,ジャイアントギターフィッシュ,トンガリサカタザメ,differs
-sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,ジャイアントケルプ,ジャイアントケルプ,same
-sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,ドクウツボ,ドクウツボ,same
-sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,オニイトマキエイ,オニイトマキエイ,same
-sp_giant_otter,Pteronura brasiliensis,Giant Otter,オオカワウソ,オオカワウソ,same
-sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,ミズダコ,ミズダコ,same
-sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,ジャイアントシーバス,コクチイシナギ,differs
-sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,ジャイアントアメフラシ,,no_source
-sp_giant_snakehead,Channa micropeltes,Giant Snakehead,ジャイアント・スネークヘッド,レッドスネークヘッド,differs
-sp_giant_trevally,Caranx ignobilis,Giant Trevally,ロウニンアジ,ロウニンアジ,same
-sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,カイロウドウケツ,カイロウドウケツ,same
-sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,グルーミーウミウシ,アオスジリュウグウウミウシ,differs
-sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,グロッソドーリスウミウシ,モンジャウミウシ,differs
-sp_golden_mahseer,Tor putitora,Golden Mahseer,ゴールデンマハシール,,no_source
-sp_golden_perch,Macquaria ambigua,Golden Perch,ゴールデンパーチ,,no_source
-sp_goldfish,Carassius auratus,Goldfish,キンギョ,キンギョ,same
-sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,ゴライアスグルーパー,,no_source
-sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,クニエズウミウシ,オトヒメウミウシ,differs
-sp_grass_carp,Ctenopharyngodon idella,Grass Carp,ソウギョ,ソウギョ,same
-sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,グレーエンゼルフィッシュ,ネズミヤッコ,differs
-sp_great_barracuda,Sphyraena barracuda,Great Barracuda,オニカマス,オニカマス,same
-sp_great_crested_newt,Triturus cristatus,Great Crested Newt,クシイモリ,ホクオウクシイモリ,differs
-sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,ヒラシュモクザメ,ヒラシュモクザメ,same
-sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,ヨーロッパモノアラガイ,,no_source
-sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,グレートラムズホーンスネイル,,no_source
-sp_great_white_shark,Carcharodon carcharias,Great White Shark,ホホジロザメ,ホホジロザメ,same
-sp_green_anaconda,Eunectes murinus,Green Anaconda,オオアナコンダ,オオアナコンダ,same
-sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,グリーンモレイ,,no_source
-sp_green_sawfish,Pristis zijsron,Green Sawfish,グリーンソーフィッシュ,,no_source
-sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,アオウミガメ,アオウミガメ,same
-sp_greenland_shark,Somniosus microcephalus,Greenland Shark,ニシオンデンザメ,ニシオンデンザメ,same
-sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,オグロメジロザメ,オグロメジロザメ,same
-sp_grey_seal,Halichoerus grypus,Grey Seal,ハイイロアザラシ,ハイイロアザラシ,same
-sp_grey_whale,Eschrichtius robustus,Grey Whale,コククジラ,コククジラ,same
-sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,コクテンフグ,ミゾレフグ,differs
-sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,ガルフサラトガ,ノーザンバラムンディ,differs
-sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,イボハタゴイソギンチャク,イボハタゴイソギンチャク,same
-sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,カエルアンコウ,カエルアンコウ,same
-sp_halimeda,Halimeda tuna,Halimeda,サボテングサ,,no_source
-sp_hammer_coral,Euphyllia ancora,Hammer Coral,ハンマーコーラル,ホソナガレハナサンゴ,differs
-sp_harbor_seal,Phoca vitulina,Harbor Seal,ゼニガタアザラシ,ゼニガタアザラシ,same
-sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,フリソデエビ,フリソデエビ,same
-sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,チョウチョウコショウダイ,チョウチョウコショウダイ,same
-sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,シチセンベラ,シチセンベラ,same
-sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,ハワイモンクアザラシ,ハワイモンクアザラシ,same
-sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,タイマイ,タイマイ,same
-sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,ヘルズファイヤーイソギンチャク,,no_source
-sp_hellbender,Cryptobranchus alleganiensis,Hellbender,ヘルベンダー,ヘルベンダー,same
-sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,ブルーレッグドハーミットクラブ,,no_source
-sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,カバ,カバ,same
-sp_hogfish,Lachnolaimus maximus,Hogfish,ホッグフィッシュ,,no_source
-sp_horn_shark,Heterodontus francisci,Horn Shark,ホーンシャーク,カリフォルニアネコザメ,differs
-sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,ホースアイジャック,,no_source
-sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,アメリカカブトガニ,アメリカカブトガニ,same
-sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,ザトウクジラ,ザトウクジラ,same
-sp_humphead_snapper,Macolor macularis,Midnight Snapper,マダラタルミ,ホホスジタルミ,differs
-sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,パープルヒプセロドーリス,シンデレラウミウシ,differs
-sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,ブロックズヒプセロドーリス,ゾウゲイロウミウシ,differs
-sp_irish_moss,Chondrus crispus,Irish Moss,ヤハズツノマタ,ヤハズツノマタ,same
-sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,ジャックナイフフィッシュ,,no_source
-sp_japanese_eel,Anguilla japonica,Japanese Eel,ニホンウナギ,ニホンウナギ,same
-sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,ドッテッドウミウシ,ブチウミウシ,differs
-sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,エクロニアケルプ,,no_source
-sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,ケンプヒメウミガメ,ケンプヒメウミガメ,same
-sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,ケニアツリーコーラル,カワラフサトカサ,differs
-sp_king_angelfish,Holacanthus passer,King Angelfish,キングエンゼルフィッシュ,,no_source
-sp_koi,Cyprinus rubrofuscus,Koi,ニシキゴイ,コイ(飼育型),differs
-sp_lace_coral,Stylaster roseus,Lace Coral,レースコーラル,,no_source
-sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,レイクスタージョン,,no_source
-sp_lake_trout,Salvelinus namaycush,Lake Trout,レイクトラウト,レイクトラウト,same
-sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,レイクホワイトフィッシュ,,no_source
-sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,オオクチバス,,no_gbif_match
-sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,ハダカハオコゼ,ハダカハオコゼ,same
-sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,リーフィーシードラゴン,リーフィーシードラゴン,same
-sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,レザーコーラル,ヒダベリウミキノコ,differs
-sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,オサガメ,オサガメ,same
-sp_lemon_shark,Negaprion brevirostris,Lemon Shark,レモンザメ,ニシレモンザメ,differs
-sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,レパードヒラムシ,,no_source
-sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,ジャノメナマコ,ジャノメナマコ,same
-sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,ヒョウアザラシ,ヒョウアザラシ,same
-sp_leopard_shark,Triakis semifasciata,Leopard Shark,レパードシャーク,カリフォルニアドチザメ,differs
-sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,ピグミーデビルレイ,,no_source
-sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,レタスコーラル,,no_source
-sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,レタスシースラッグ,,no_source
-sp_lingcod,Ophiodon elongatus,Lingcod,リングコッド,キバアイナメ,differs
-sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,キタユウレイクラゲ,キタユウレイクラゲ,same
-sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,アカウミガメ,アカウミガメ,same
-sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,ロングスパインドシーアーチン,,no_source
-sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,ロングテンタクルイソギンチャク,,no_source
-sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,ハタタテダイ,ハタタテダイ,same
-sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,フエヤッコダイ,フエヤッコダイ,same
-sp_longnose_gar,Lepisosteus osseus,Longnose Gar,ロングノーズガー,ロングノーズガー,same
-sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,クダゴンベ,クダゴンベ,same
-sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,ロングスパインスクワーレルフィッシュ,,no_source
-sp_lyretail_grouper,Variola louti,Lyretail Grouper,バラハタ,バラハタ,same
-sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,オオマリコケムシ,オオマリコケムシ,same
-sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,センジュイソギンチャク,センジュイソギンチャク,same
-sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,シイラ,シイラ,same
-sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,マラウイバタフライピーコック,,no_source
-sp_manatee_grass,Syringodium filiforme,Manatee Grass,マナティーグラス,,no_source
-sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,ニシキテグリ,ニシキテグリ,same
-sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,マングローブスナッパー,ネズミフエダイ,differs
-sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,モンハナシャコ,モンハナシャコ,same
-sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,トラフシャコ,トラフシャコ,same
-sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,マオリラス,ヒトスジモチノウオ,differs
-sp_map_pufferfish,Arothron mappa,Map Pufferfish,モヨウフグ,ケショウフグ,differs
-sp_marble_ray,Taeniurops meyeni,Marble Ray,マダラエイ,マダラエイ,same
-sp_marble_shrimp,Saron marmoratus,Marble Shrimp,フシウデサンゴモエビ,フシウデサンゴモエビ,same
-sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,マーブルドエレクトリックレイ,,no_source
-sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,マーブルハイギョ,,no_source
-sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,ウミイグアナ,ウミイグアナ,same
-sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,メアリーリバータートル,,no_source
-sp_massive_porites,Porites lobata,Massive Porites Coral,塊状ハマサンゴ,フカアナハマサンゴ,differs
-sp_maxima_clam,Tridacna maxima,Maxima Clam,シラナミガイ,シラナミガイ,same
-sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,ダスキーグルーパー,,no_source
-sp_mediterranean_moray,Muraena helena,Mediterranean Moray,メディテラニアンモレイ,,no_source
-sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,メディテレーニアンパロットフィッシュ,,no_source
-sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,メコンオオナマズ,メコンオオナマズ,same
-sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,マーメイドファン,,no_source
-sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,メキシカンテトラ,ブラインドケーブカラシン,differs
-sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,マルチチューバーキュレイテッドウミウシ,レンゲウミウシ,differs
-sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,ミミックオクトパス,ミミックオクトパス,same
-sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,ミンククジラ,ミンククジラ,same
-sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,ミズクラゲ,ミズクラゲ,same
-sp_moorish_idol,Zanclus cornutus,Moorish Idol,ツノダシ,ツノダシ,same
-sp_mudpuppy,Necturus maculosus,Mudpuppy,マッドパピー,マッドパピー,same
-sp_murray_cod,Maccullochella peelii,Murray Cod,マーレーコッド,マーレーコッド,same
-sp_mushroom_coral,Fungia fungites,Mushroom Coral,クサビライシ,シタザラクサビライシ,differs
-sp_muskellunge,Esox masquinongy,Muskellunge,マスキールンジ,,no_source
-sp_muskgrass,Chara vulgaris,Muskgrass,シャジクモ,クサシャジクモ,differs
-sp_muskrat,Ondatra zibethicus,Muskrat,マスクラット,マスクラット,same
-sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,メガネモチノウオ,メガネモチノウオ,same
-sp_narwhal,Monodon monoceros,Narwhal,イッカク,イッカク,same
-sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,ナッソーグルーパー,,no_source
-sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,クレステッドネンブロタ,トサカリュウグウウミウシ,differs
-sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,ミアミラウミウシ,アカフチリュウグウウミウシ,differs
-sp_neon_goby,Elacatinus oceanops,Neon Goby,ネオンゴビー,,no_source
-sp_neptune_grass,Posidonia oceanica,Neptune Grass,ネプチューングラス,,no_source
-sp_nile_perch,Lates niloticus,Nile Perch,ナイルパーチ,ナイルアカメ,differs
-sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,ナイルティラピア,ナイルティラピア,same
-sp_noble_crayfish,Astacus astacus,Noble Crayfish,ヨーロッパザリガニ,ヨーロッパザリガニ,same
-sp_north_american_beaver,Castor canadensis,North American Beaver,アメリカビーバー,アメリカビーバー,same
-sp_north_american_river_otter,Lontra canadensis,North American River Otter,カナダカワウソ,カナダカワウソ,same
-sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,キタゾウアザラシ,キタゾウアザラシ,same
-sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,キタチズガメ,ヒラチズガメ,differs
-sp_northern_pike,Esox lucius,Northern Pike,ノーザンパイク,ノーザンパイク,same
-sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,ノーザンウォータースネーク,,no_source
-sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,ベルギアウミウシ,,no_source
-sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,コモリザメ,コモリザメ,same
-sp_ocean_sunfish,Mola mola,Ocean Sunfish,マンボウ,マンボウ,same
-sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,ヨゴレ,ヨゴレ,same
-sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,カクレクマノミ,カクレクマノミ,same
-sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,オセレイトリバースティングレイ,オレンジスポットタンスイエイ,differs
-sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,オセラインドウミウシ,,no_source
-sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,ヒメウミガメ,ヒメウミガメ,same
-sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,オリーブウミヘビ,オリーブミナミウミヘビ,differs
-sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,オパールセントウミウシ,,no_source
-sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,モンツキハギ,モンツキハギ,same
-sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,オランウータンクラブ,アケウス,differs
-sp_orca,Orcinus orca,Orca,シャチ,シャチ,same
-sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,クダサンゴ,クダサンゴ,same
-sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,アジアコショウダイ,ムスジコショウダイ,differs
-sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,ニシキフウライウオ,ニシキフウライウオ,same
-sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,オーネイトラス,,no_source
-sp_oscar,Astronotus ocellatus,Oscar,オスカー,,no_source
-sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,パシフィックエンジェルシャーク,カリフォルニアカスザメ,differs
-sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,パシフィックシーネットル,ヤナギクラゲ,differs
-sp_paddle_grass,Halophila decipiens,Paddle Grass,パドルグラス,トゲウミヒルモ,differs
-sp_painted_frogfish,Antennarius pictus,Painted Frogfish,イロカエルアンコウ,イロカエルアンコウ,same
-sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,ニシキエビ,ゴシキエビ,differs
-sp_painted_turtle,Chrysemys picta,Painted Turtle,ニシキガメ,ニシキガメ,same
-sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,マンジュウイシモチ,マンジュウイシモチ,same
-sp_peacock_bass,Cichla ocellaris,Peacock Bass,ピーコックバス,,no_source
-sp_peacock_flounder,Bothus lunatus,Peacock Flounder,ピーコックフラウンダー,,no_source
-sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,アオノメハタ,アオノメハタ,same
-sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,ペダーソンクリーナーシュリンプ,,no_source
-sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,ニタリ,ニタリ,same
-sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,パイプウニ,パイプウニ,same
-sp_permit,Trachinotus falcatus,Permit,パーミット,,no_source
-sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,ペルシャンカーペットヒラムシ,ナンカイニセツノヒラムシ,differs
-sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,トラフコウイカ,トラフコウイカ,same
-sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,オセレイテッドフィリディア,キイロイボウミウシ,differs
-sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,タテヒダイボウミウシ,タテヒダイボウミウシ,same
-sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,ソーラーパワードウミウシ,ハナビラミノウミウシ,differs
-sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,ムラサメモンガラ,ムラサメモンガラ,same
-sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,スッポンモドキ,スッポンモドキ,same
-sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,ウデフリツノザヤウミウシ,ウデフリツノザヤウミウシ,same
-sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,ピラーコーラル,,no_source
-sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,コビレゴンドウ,コビレゴンドウ,same
-sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,バイカナマコ,バイカナマコ,same
-sp_plate_coral,Montipora capricornis,Plate Coral,プレートコーラル,,no_source
-sp_platypus,Ornithorhynchus anatinus,Platypus,カモノハシ,カモノハシ,same
-sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,イソギンチャクカニダマシ,アカホシカニダマシ,differs
-sp_porcupinefish,Diodon hystrix,Porcupinefish,ネズミフグ,ネズミフグ,same
-sp_porkfish,Anisotremus virginicus,Porkfish,ポークフィッシュ,クロオビダイ,differs
-sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,ポートジャクソンネコザメ,ポートジャクソンネコザメ,same
-sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,カツオノエボシ,カツオノエボシ,same
-sp_potato_grouper,Epinephelus tukula,Potato Grouper,ポテトグルーパー,カスリハタ,differs
-sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,パウダーブルーサージョンフィッシュ,,no_source
-sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,プリンセスオブブルンジ,,no_source
-sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,ウミアザミ,コダチウミアザミ,differs
-sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,パンプキンシード,パンプキンシードサンフィッシュ,differs
-sp_purple_firefish,Nemateleotris decora,Purple Firefish,アケボノハゼ,アケボノハゼ,same
-sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,パープルシーアーチン,,no_source
-sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,ピグミーシーホース,コダマタツ,differs
-sp_pyjama_shark,Poroderma africanum,Pyjama Shark,パジャマシャーク,タテスジトラザメ,differs
-sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,クワッガガイ,,no_source
-sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,クイーンエンゼルフィッシュ,ホクロヤッコ,differs
-sp_queen_conch,Aliger gigas,Queen Conch,ピンクガイ,ピンクガイ,same
-sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,クイーンパロットフィッシュ,,no_source
-sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,クイーントリガーフィッシュ,ケショウモンガラ,differs
-sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,チョウハン,チョウハン,same
-sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,レーシングストライプヒラムシ,アデヤカニセツノヒラムシ,differs
-sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,ニジマス,ニジマス,same
-sp_razorfish,Aeoliscus strigatus,Razorfish,ヘコアユ,ヘコアユ,same
-sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,レッドベリーパクー,,no_source
-sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,ピラニアナッテリー,ピラニア・ナッテリー,differs
-sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,ミシシッピアカミミガメ,,no_gbif_match
-sp_red_emperor,Lutjanus sebae,Red Emperor,センネンダイ,センネンダイ,same
-sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,レッドノブスターフィッシュ,,no_gbif_match
-sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,レッドリップバットフィッシュ,,no_source
-sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,レッドスコーピオンフィッシュ,,no_source
-sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,レッドシーアネモネフィッシュ,,no_source
-sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,マスクドバタフライフィッシュ,,no_source
-sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,アメリカザリガニ,アメリカザリガニ,same
-sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,レッドリップブレニー,,no_source
-sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,レッドテールキャットフィッシュ,レッドテールキャットフィッシュ,same
-sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,ナンヨウマンタ,ナンヨウマンタ,same
-sp_reef_squid,Sepioteuthis australis,Reef Squid,リーフスクイッド,オーストラリアアオリイカ,differs
-sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,ニシキヤッコ,ニシキヤッコ,same
-sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,ナンヨウハギ,ナンヨウハギ,same
-sp_remora,Echeneis naucrates,Remora,コバンザメ,コバンザメ,same
-sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,ハナヒゲウツボ,ハナヒゲウツボ,same
-sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,オイランヨウジ,オイランヨウジ,same
-sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,トライオンズリスベシア,マダライロウミウシ,differs
-sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,ハナゴンドウ,ハナゴンドウ,same
-sp_roach,Rutilus rutilus,Roach,ローチ,ローチ,same
-sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,カミソリウオ,カミソリウオ,same
-sp_rock_bass,Ambloplites rupestris,Rock Bass,ロックバス,,no_source
-sp_rock_beauty,Holacanthus tricolor,Rock Beauty,ロックビューティー,ヌリワケヤッコ,differs
-sp_rope_sponge,Amphimedon compressa,Rope Sponge,ロープスポンジ,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,ラウンドスティングレイ,,no_source
-sp_royal_gramma,Gramma loreto,Royal Gramma,ロイヤルグラマ,ロイヤルグラマ,same
-sp_rudd,Scardinius erythrophthalmus,Rudd,ラッド,ラッド,same
-sp_ruffe,Gymnocephalus cernua,Ruffe,ラッフ,,no_source
-sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,セイルフィンブレニー,,no_source
-sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,セイルフィンプレコ,アマゾンセイルフィンキャットフィッシュ,differs
-sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,セイルフィンスナッパー,イレズミフエダイ,differs
-sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,イリエワニ,イリエワニ,same
-sp_sand_anemone,Heteractis malu,Sand Anemone,サンドイソギンチャク,,no_source
-sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,サンドダラー,,no_source
-sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,シロワニ,シロワニ,same
-sp_sargassum,Sargassum natans,Sargassum,ホンダワラ,,no_source
-sp_sauger,Sander canadensis,Sauger,ソーガー,,no_source
-sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,アカシュモクザメ,アカシュモクザメ,same
-sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,スクールマスタースナッパー,,no_source
-sp_scroll_coral,Turbinaria reniformis,Scroll Coral,スリバチサンゴ,ヨコミゾスリバチサンゴ,differs
-sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,シーアップル,キンコナマコ,differs
-sp_sea_fan,Gorgonia ventalina,Common Sea Fan,コモンシーファン,,no_source
-sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,スポッテッドアメフラシ,ジャノメアメフラシ,differs
-sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,ウミヤツメ,ウミヤツメ,same
-sp_sea_lettuce,Ulva lactuca,Sea Lettuce,アオサ,オオバアオサ,differs
-sp_sea_lily,Metacrinus rotundus,Sea Lily,ウミユリ,トリノアシ,differs
-sp_sea_otter,Enhydra lutris,Sea Otter,ラッコ,ラッコ,same
-sp_sea_pen,Virgularia gustaviana,Sea Pen,ウミエラ,ヤナギウミエラ,differs
-sp_sea_plume,Pseudopterogorgia americana,Sea Plume,シープルーム,,no_source
-sp_sea_spider,Nymphon gracile,Sea Spider,ウミグモ,,no_source
-sp_sea_whip,Leptogorgia virgulata,Sea Whip,ムチヤギ,,no_source
-sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,サージェントメジャー,,no_source
-sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,エビスザメ,エビスザメ,same
-sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,イソギンチャクモエビ,イソギンチャクモエビ,same
-sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,シャープノーズパファー,,no_source
-sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,シェービングブラシアルジー,,no_source
-sp_sheephead,Semicossyphus pulcher,California Sheephead,カリフォルニアシープヘッド,,no_source
-sp_shoal_grass,Halodule wrightii,Shoal Grass,ショールグラス,,no_source
-sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,ショートテールスティングレイ,ホシエイ,differs
-sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,アオザメ,アオザメ,same
-sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,ショベルノーズギターフィッシュ,,no_source
-sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,シュタイニッツシュリンプゴビー,ヒメダテハゼ,differs
-sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,ウチダザリガニ,ウチダザリガニ,same
-sp_silky_shark,Carcharhinus falciformis,Silky Shark,クロトガリザメ,クロトガリザメ,same
-sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,シルバーアロワナ,シルバーアロワナ,same
-sp_silver_perch,Bidyanus bidyanus,Silver Perch,シルバーパーチ,,no_source
-sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,ツマジロ,ツマジロ,same
-sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,スレートペンシルアーチン,,no_source
-sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,ギチベラ,ギチベラ,same
-sp_slipper_lobster,Scyllarides latus,Slipper Lobster,セミエビ,,no_source
-sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,コクチバス,コクチバス,same
-sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,スモールトゥースソーフィッシュ,,no_source
-sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,シロシュモクザメ,シロシュモクザメ,same
-sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,スムースニュート,スベイモリ,differs
-sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,テッポウエビ,ニシキテッポウエビ,differs
-sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,アラシウツボ,クモウツボ,differs
-sp_social_feather_duster,Bispira brunnea,Social Feather Duster,ソーシャルフェザーダスター,,no_source
-sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,ベニザケ,ベニザケ,same
-sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,ソハールサージョンフィッシュ,,no_source
-sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,アカマツカサ,アカマツカサ,same
-sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,スーティーグランター,,no_source
-sp_southern_stingray,Hypanus americanus,Southern Stingray,サザンスティングレイ,アメリカアカエイ,differs
-sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,アトランティックスペードフィッシュ,シロガネツバメウオ,differs
-sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,スパングルドパーチ,,no_source
-sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,ミカドウミウシ,ミカドウミウシ,same
-sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,スパニッシュホグフィッシュ,,no_source
-sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,メガネカイマン,メガネカイマン,same
-sp_sperm_whale,Physeter macrocephalus,Sperm Whale,マッコウクジラ,マッコウクジラ,same
-sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,スパイダーデコレータークラブ,,no_gbif_match
-sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,イトマキエイ,イトマキエイ,same
-sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,ハシナガイルカ,ハシナガイルカ,same
-sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,ヒメオニオコゼ,ヒメオニオコゼ,same
-sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,アブラツノザメ,アブラツノザメ,same
-sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,カリビアンスパイニーロブスター,アメリカイセエビ,differs
-sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,スパイニーシースター,,no_source
-sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,トゲスッポン,トゲスッポン,same
-sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,ニシキアナゴ,ニシキアナゴ,same
-sp_sponge_crab,Dromia personata,Sponge Crab,カイメンガニ,,no_source
-sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,スポットフィンバタフライフィッシュ,ツマグロチョウチョウウオ,differs
-sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,タイセイヨウマダライルカ,タイセイヨウマダライルカ,same
-sp_spotted_drum,Equetus punctatus,Spotted Drum,スポッテッドドラム,,no_source
-sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,マダラトビエイ,マダラトビエイ,same
-sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,チンアナゴ,チンアナゴ,same
-sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,タコクラゲ,タコクラゲ,same
-sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,スポッテッドモレイ,,no_source
-sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,スポッテッドウォビゴン,Kumohada oose,differs
-sp_squat_lobster,Lauriea siagiani,Squat Lobster,コシオリエビ,サクラコシオリエビ,differs
-sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,スタッグホーンコーラル,,no_source
-sp_star_coral,Orbicella annularis,Star Coral,スターコーラル,,no_source
-sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,ホワイトマージンスターゲイザー,,no_source
-sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,トド,トド,same
-sp_stonefish,Synanceia verrucosa,Reef Stonefish,オニダルマオコゼ,オニダルマオコゼ,same
-sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,ストップライトパロットフィッシュ,ストップライトパロットフィッシュ,same
-sp_striped_catfish,Plotosus lineatus,Striped Catfish,ゴンズイ,ミナミゴンズイ,differs
-sp_striped_snakehead,Channa striata,Striped Snakehead,ストライプド・スネークヘッド,ストライプスネークヘッド,differs
-sp_sun_coral,Tubastraea faulkneri,Sun Coral,サンコーラル,イボヤギ,differs
-sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,ヒマワリヒトデ,,no_source
-sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,ヒレナガハギ,ヒレナガハギ,same
-sp_swan_mussel,Anodonta cygnea,Swan Mussel,スワンマッスル,シラトリドブガイ,differs
-sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,ハマフエフキ,ハマフエフキ,same
-sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,スウェルシャーク,アメリカナヌカザメ,differs
-sp_table_coral,Acropora hyacinthus,Table Coral,テーブルサンゴ,クシハダミドリイシ,differs
-sp_tambaqui,Colossoma macropomum,Tambaqui,タンバキー,,no_source
-sp_tarpon,Megalops atlanticus,Atlantic Tarpon,ターポン,ターポン,same
-sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,タスマニアオオザリガニ,タスマニアオオザリガニ,same
-sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,アラフラオオセ,アラフラオオセ,same
-sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,オオテンジクザメ,オオテンジクザメ,same
-sp_tench,Tinca tinca,Tench,テンチ,テンチ,same
-sp_thornback_ray,Raja clavata,Thornback Ray,ソーンバックレイ,,no_source
-sp_thorny_oyster,Spondylus varians,Thorny Oyster,ソーニーオイスター,ミズイリショウジョウ,differs
-sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,イバラタツ,イバラタツ,same
-sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,トゲチョウチョウウオ,トゲチョウチョウウオ,same
-sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,イトヨ,イトヨ,same
-sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,スリースポットダムゼル,,no_source
-sp_thresher_shark,Alopias vulpinus,Thresher Shark,マオナガ,マオナガ,same
-sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,ホシダカラ,ホシダカラ,same
-sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,イタチザメ,イタチザメ,same
-sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,タイガーショベルノーズキャットフィッシュ,タイガーショベルノーズキャットフィッシュ,same
-sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,ウシエビ,ウシエビ,same
-sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,サンドタイルフィッシュ,,no_source
-sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,ゴマモンガラ,ゴマモンガラ,same
-sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,ウミキノコ,オオウミキノコ,differs
-sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,ハマクマノミ,ハマクマノミ,same
-sp_torch_coral,Euphyllia glabrescens,Torch Coral,トーチコーラル,ハナサンゴ,differs
-sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,ラッパウニ,ラッパウニ,same
-sp_tree_coral,Dendronephthya hemprichi,Tree Coral,ツリーコーラル,,no_source
-sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,ホラガイ,ホラガイ,same
-sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,トロフェウスモーリー,,no_source
-sp_trumpetfish,Aulostomus maculatus,Trumpetfish,トランペットフィッシュ,,no_source
-sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,ハナギンチャク,,no_source
-sp_turtle_grass,Thalassia testudinum,Turtle Grass,タートルグラス,,no_source
-sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,バラフエダイ,バラフエダイ,same
-sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,アフリカチヌ,アフリカチヌ,same
-sp_undulate_ray,Raja undulata,Undulate Ray,アンジュレートレイ,,no_source
-sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,アミメウツボ,ナミウツボ,differs
-sp_unicornfish,Naso unicornis,Bluespine Unicornfish,テングハギ,テングハギ,same
-sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,サカサクラゲ,,no_source
-sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,ヴィーナスシーファン,,no_source
-sp_walking_catfish,Clarias batrachus,Walking Catfish,ヒレナマズ,ウォーキングキャットフィッシュ,differs
-sp_walleye,Sander vitreus,Walleye,ウォールアイ,ウォールアイ,same
-sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,ワーティーウミウシ,ソライロイボウミウシ,differs
-sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,ツマジロオコゼ,ツマジロオコゼ,same
-sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,ホテイアオイ,ホテイアオイ,same
-sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,ウィーディーシードラゴン,ウィーディ・シードラゴン,differs
-sp_wels_catfish,Silurus glanis,Wels Catfish,ヨーロッパオオナマズ,ヨーロッパオオナマズ,same
-sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,アメリカマナティー,ニシインドマナティー,differs
-sp_whale_shark,Rhincodon typus,Whale Shark,ジンベエザメ,ジンベエザメ,same
-sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,ホワイトクロード・クレイフィッシュ,,no_source
-sp_white_crappie,Pomoxis annularis,White Crappie,ホワイトクラッピー,,no_source
-sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,シロチョウザメ,シロチョウザメ,same
-sp_white_sucker,Catostomus commersonii,White Sucker,ホワイトサッカー,,no_source
-sp_white_water_lily,Nymphaea alba,White Water Lily,ヨーロッパスイレン,セイヨウスイレン,differs
-sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,ワカウツボ,ハナビラウツボ,differs
-sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,ネムリブカ,ネムリブカ,same
-sp_wire_coral,Cirrhipathes spiralis,Wire Coral,ネジレカラマツ,ネジレカラマツ,same
-sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,ウルフイール,,no_source
-sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,ワンダーパス,,no_source
-sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,セグロウミヘビ,セグロウミヘビ,same
-sp_yellow_perch,Perca flavescens,Yellow Perch,イエローパーチ,イエローパーチ,same
-sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,セイヨウコウホネ,,no_source
-sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,モンキヨコクビガメ,モンキヨコクビガメ,same
-sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,キイロハギ,キイロハギ,same
-sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,イエローチューブスポンジ,クダカイメン,differs
-sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,イエローバーエンゼルフィッシュ,セダカヤッコ,differs
-sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,キハダ,キハダ,same
-sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,イエローヘッドジョーフィッシュ,,no_source
-sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,キヘリモンガラ,キヘリモンガラ,same
-sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,イエローノーズゴビー,,no_source
-sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,ツユベラ,ツユベラ,same
-sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,イエローテールダムゼル,,no_source
-sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,イエローテールスナッパー,,no_source
-sp_zander,Sander lucioperca,Zander,ザンダー,パイクパーチ,differs
-sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,ゼブラムブナ,,no_source
-sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,カワホトトギスガイ,,no_source
-sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,トラフザメ,,no_gbif_match
+id,scientificName,englishName,currentName,sourceName,status,confidence,sources
+sp_achilles_tang,Acanthurus achilles,Achilles Tang,アキレスタング,アカツキハギ,differs,high,inat+gbif_curated+wikidata
+sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,タイガーフィッシュ,,no_source,,
+sp_alewife,Alosa pseudoharengus,Alewife,エールワイフ,,no_source,,
+sp_alligator_gar,Atractosteus spatula,Alligator Gar,アリゲーターガー,アリゲーターガー,same,,
+sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,ワニガメ,ワニガメ,same,,
+sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,アマゾンカワイルカ,アマゾンカワイルカ,same,,
+sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,アマゾンマナティー,アマゾンマナティー,same,,
+sp_american_alligator,Alligator mississippiensis,American Alligator,アメリカアリゲーター,ミシシッピアリゲーター,differs,review,inat+gbif_curated
+sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,ウシガエル,ウシガエル,same,,
+sp_american_eel,Anguilla rostrata,American Eel,アメリカウナギ,アメリカウナギ,same,,
+sp_american_eelgrass,Vallisneria americana,American Eelgrass,アメリカセキショウモ,アメリカセキショウモ,same,,
+sp_american_paddlefish,Polyodon spathula,American Paddlefish,ヘラチョウザメ,ヘラチョウザメ,same,,
+sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,マグニフィセントアネモネシュリンプ,オドリカクレエビ,differs,high,inat+gbif_curated
+sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,ロボアストラウミウシ,リュウグウウミウシ,differs,high,inat+gbif_curated
+sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,キンギョハナダイ,キンギョハナダイ,same,,
+sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,アラビアンエンゼルフィッシュ,,no_source,,
+sp_arapaima,Arapaima gigas,Arapaima,ピラルク,ピラルクー,differs,high,inat+wikidata
+sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,メガネゴンベ,メガネゴンベ,same,,
+sp_arctic_char,Salvelinus alpinus,Arctic Char,ホッキョクイワナ,ホッキョクイワナ,same,,
+sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,アロークラブ,ノコギリイッカクガニ（アロークラブ）,differs,review,gbif_curated
+sp_asian_arowana,Scleropages formosus,Asian Arowana,アジアアロワナ,アジアアロワナ,same,,
+sp_atlantic_salmon,Salmo salar,Atlantic Salmon,タイセイヨウサケ,タイセイヨウサケ,same,,
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,アトランティックトーピードレイ,アンコシビレエイ,differs,high,inat+gbif_curated
+sp_australian_bass,Macquaria novemaculeata,Australian Bass,オーストラリアンバス,,no_source,,
+sp_axolotl,Ambystoma mexicanum,Axolotl,メキシコサンショウウオ,メキシコサンショウウオ,same,,
+sp_ayu,Plecoglossus altivelis,Ayu,アユ,アユ,same,,
+sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,アズールベースポンジ,,no_source,,
+sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,ゴロミャンカ,,no_source,,
+sp_baikal_omul,Coregonus migratorius,Baikal Omul,バイカルオームリ,,no_source,,
+sp_baikal_seal,Pusa sibirica,Baikal Seal,バイカルアザラシ,バイカルアザラシ,same,,
+sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,イヌザメ,イヌザメ,same,,
+sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,バンデッドバタフライフィッシュ,,no_source,,
+sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,オトヒメエビ,オトヒメエビ,same,,
+sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,アオマダラウミヘビ,アオマダラウミヘビ,same,,
+sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,アマノガワテンジクダイ,プテラポゴン・カウデルニィー,differs,review,inat+gbif_curated+wikidata
+sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,レッドシーバナーフィッシュ,,no_source,,
+sp_bar_jack,Carangoides ruber,Bar Jack,バージャック,,no_source,,
+sp_barbel,Barbus barbus,Barbel,バーベル,バーベル,same,,
+sp_barramundi,Lates calcarifer,Barramundi,バラマンディ,,no_source,,
+sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,サラサハタ,サラサハタ,same,,
+sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,バレルクラゲ,,no_source,,
+sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,ジャイアントバレルスポンジ,,no_source,,
+sp_basket_star,Astroboa nuda,Basket Star,テヅルモヅル,,no_source,,
+sp_basking_shark,Cetorhinus maximus,Basking Shark,ウバザメ,ウバザメ,same,,
+sp_bat_ray,Myliobatis californica,Bat Ray,バットレイ,コウモリエイ,differs,review,inat
+sp_bat_star,Patiria miniata,Bat Star,バットスター,,no_source,,
+sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,ミカヅキツバメウオ,ナンヨウツバメウオ,differs,high,inat+gbif_curated+wikidata
+sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,アカククリ,アカククリ,same,,
+sp_batfish_teira,Platax teira,Longfin Batfish,ツバメウオ,ツバメウオ,same,,
+sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,ビーデッドイソギンチャク,ジュズダマイソギンチャク,differs,high,inat+gbif_curated
+sp_beluga_whale,Delphinapterus leucas,Beluga Whale,シロイルカ,シロイルカ,same,,
+sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,フタイロカエルウオ,フタイロカエルウオ,same,,
+sp_bigeye,Heteropriacanthus cruentatus,Glasseye,グラスアイ,ゴマヒレキントキ,differs,high,inat+gbif_curated+wikidata
+sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,ギンガメアジ,ギンガメアジ,same,,
+sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,アオリイカ,アオリイカ,same,,
+sp_bird_wrasse,Gomphosus varius,Bird Wrasse,クギベラ,クギベラ,same,,
+sp_black_caiman,Melanosuchus niger,Black Caiman,クロカイマン,クロカイマン,same,,
+sp_black_coral,Antipathes dichotoma,Black Coral,ブラックコーラル,,no_source,,
+sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,ブラッククラッピー,,no_source,,
+sp_black_feather_star,Himerometra robustipinna,Black Feather Star,ブラックフェザースター,ジャバラハネウミシダ,differs,high,inat+gbif_curated
+sp_black_piranha,Serrasalmus rhombeus,Black Piranha,ブラックピラニア,,no_source,,
+sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,クロナマコ,クロナマコ,same,,
+sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,ブラックフィンバラクーダ,タツカマス,differs,high,inat+gbif_curated+wikidata
+sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,ツマグロ,ツマグロ,same,,
+sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,カマストガリザメ,カマストガリザメ,same,,
+sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,ブラダーラック,,no_source,,
+sp_blood_star,Henricia leviuscula,Blood Star,ブラッドスター,シュイロヒメヒトデ,differs,review,inat
+sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,ブルーブラバークラゲ,ナキツラクラゲ,differs,high,inat+gbif_curated
+sp_blue_button,Porpita porpita,Blue Button,ギンカクラゲ,ギンカクラゲ,same,,
+sp_blue_chromis,Chromis cyanea,Blue Chromis,ブルークロミス,,no_source,,
+sp_blue_coral,Heliopora coerulea,Blue Coral,アオサンゴ,アオサンゴ,same,,
+sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,ムカデミノウミウシ,ムカデミノウミウシ,same,,
+sp_blue_groper,Achoerodus viridis,Blue Groper,ブルーグローパー,,no_source,,
+sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,アオヒトデ,アオヒトデ,same,,
+sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,ブルーシュードセロスヒラムシ,,no_source,,
+sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,ワヌケヤッコ,ワヌケヤッコ,same,,
+sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,ヒョウモンダコ,オオマルモンダコ,differs,high,inat+gbif_curated
+sp_blue_sea_star,Linckia multifora,Blue Sea Star,ブルーシースター,ゴマフヒトデ,differs,high,inat+gbif_curated
+sp_blue_shark,Prionace glauca,Blue Shark,ヨシキリザメ,ヨシキリザメ,same,,
+sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,ブルースポッテッドスイミングクラブ,タイワンガザミ,differs,high,inat+gbif_curated+wikidata
+sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,ブルースポッテッドリボンテールレイ,アオマダラエイ,differs,high,inat+gbif_curated
+sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,ヤッコエイ,ヤッコエイ,same,,
+sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,ブルーストライプドグラント,,no_source,,
+sp_blue_tang,Acanthurus coeruleus,Blue Tang,ブルータン,,no_source,,
+sp_blue_whale,Balaenoptera musculus,Blue Whale,シロナガスクジラ,シロナガスクジラ,same,,
+sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,カスミアジ,カスミアジ,same,,
+sp_bluegill,Lepomis macrochirus,Bluegill,ブルーギル,ブルーギル,same,,
+sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,ブルーヘッドラス,,no_source,,
+sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,ヨスジフエダイ,ヨスジフエダイ,same,,
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,テンクロスジギンポ,ミナミギンポ,differs,high,inat+gbif_curated
+sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,オニイソメ,オニイソメ,same,,
+sp_bobtail_squid,Euprymna berryi,Bobtail Squid,ミミイカ,ニヨリミミイカ,differs,high,inat+gbif_curated+wikidata
+sp_boring_clam,Tridacna crocea,Boring Clam,ヒメシャコガイ,ヒメシャコガイ,same,,
+sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,ハンドウイルカ,ハンドウイルカ,same,,
+sp_bowfin,Amia calva,Bowfin,アミア,アミア,same,,
+sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,ハコクラゲ,オーストラリアウンバチクラゲ,differs,high,gbif_curated+wikidata
+sp_boxfish,Ostracion cubicus,Yellow Boxfish,ミナミハコフグ,ミナミハコフグ,same,,
+sp_brain_coral,Diploria labyrinthiformis,Brain Coral,ノウサンゴ,,no_source,,
+sp_brittle_star,Ophiolepis superba,Banded Brittle Star,バンデッドブリットルスター,ワモンクモヒトデ,differs,high,inat+gbif_curated
+sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,コブシメ,コブシメ,same,,
+sp_brook_trout,Salvelinus fontinalis,Brook Trout,カワマス,カワマス,same,,
+sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,ブラウンブルヘッド,,no_source,,
+sp_brown_trout,Salmo trutta,Brown Trout,ブラウントラウト,ブラウントラウト,same,,
+sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,ミズタマサンゴ,ミズタマサンゴ,same,,
+sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,タマイタダキイソギンチャク,サンゴイソギンチャク,differs,review,inat+gbif_curated+wikidata
+sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,ブルケルプ,,no_source,,
+sp_bull_shark,Carcharhinus leucas,Bull Shark,オオメジロザメ,オオメジロザメ,same,,
+sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,カンムリブダイ,カンムリブダイ,same,,
+sp_burbot,Lota lota,Burbot,カワメンタイ,カワメンタイ,same,,
+sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,カツオノカンムリ,カツオノカンムリ,same,,
+sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,キャベツコーラル,オオスリバチサンゴ,differs,high,inat+gbif_curated
+sp_california_sea_lion,Zalophus californianus,California Sea Lion,カリフォルニアアシカ,カリフォルニアアシカ,same,,
+sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,カナダモ,,no_gbif_match,,
+sp_candy_crab,Hoplophrys oatesi,Candy Crab,イボイソバナガニ,,no_gbif_match,,
+sp_capybara,Hydrochoerus hydrochaeris,Capybara,カピバラ,オニテンジクネズミ,differs,review,inat+gbif_curated
+sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,カージナルテトラ,カージナルテトラ,same,,
+sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,カリビアンリーフシャーク,,no_gbif_match,,
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,カリビアンリーフスクイッド,アメリカアオリイカ,differs,high,inat+gbif_curated
+sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,トゲトサカ,,no_source,,
+sp_caulerpa,Caulerpa racemosa,Green Grape Algae,フサイワズタ,,no_source,,
+sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,ハナヤサイサンゴ,ハナヤサイサンゴ,same,,
+sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,トリロベイトウミウシ,ニシキウミウシ,differs,high,inat+gbif_curated
+sp_chain_pickerel,Esox niger,Chain Pickerel,チェーンピッケレル,,no_source,,
+sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,オウムガイ,オウムガイ,same,,
+sp_channel_catfish,Ictalurus punctatus,Channel Catfish,アメリカナマズ,チャネルキャットフィッシュ,differs,review,inat+gbif_curated
+sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,チャネルクリンギングクラブ,,no_source,,
+sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,スクミリンゴガイ,スクミリンゴガイ,same,,
+sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,カノコベラ,トカラベラ,differs,high,inat+gbif_curated
+sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,チュウゴクオオサンショウウオ,チュウゴクオオサンショウウオ,same,,
+sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,チュウゴクモクズガニ,チュウゴクモクズガニ,same,,
+sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,チャイニーズポンドマッスル,ドブガイ,differs,high,inat+wikidata
+sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,マスノスケ,マスノスケ,same,,
+sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,コブヒトデ,コブヒトデ,same,,
+sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,イバラカンザシ,イバラカンザシ,same,,
+sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,デバスズメダイ,デバスズメダイ,same,,
+sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,アンナウミウシ,アンナウミウシ,same,,
+sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,ダイアナズクロモドーリス,ダイアナウミウシ,differs,high,inat+gbif_curated
+sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,エリザベスズクロモドーリス,エリザベスウミウシ,differs,high,inat+gbif_curated
+sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,ロッホズクロモドーリス,ミスジアオイロウミウシ,differs,high,gbif_curated+wikidata
+sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,シライトウミウシ,シライトウミウシ,same,,
+sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,ウィランズクロモドーリス,ミゾレウミウシ,differs,high,inat+gbif_curated
+sp_chub,Squalius cephalus,Chub,チャブ,チャブ,same,,
+sp_cisco,Coregonus artedi,Cisco,シスコ,,no_source,,
+sp_citron_goby,Gobiodon citrinus,Citron Goby,シトロンゴビー,,no_source,,
+sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,クマノミ,クマノミ,same,,
+sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,スカーレットクリーナーシュリンプ,アカシマシラヒゲエビ,differs,high,inat+gbif_curated+wikidata
+sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,ホンソメワケベラ,ホンソメワケベラ,same,,
+sp_climbing_perch,Anabas testudineus,Climbing Perch,キノボリウオ,キノボリウオ,same,,
+sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,テングカワハギ,テングカワハギ,same,,
+sp_clown_knifefish,Chitala ornata,Clown Knifefish,クラウンナイフフィッシュ,スポッテッド・ナイフフィッシュ,differs,high,inat+gbif_curated
+sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,クラウンウミウシ,,no_gbif_match,,
+sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,モンガラカワハギ,モンガラカワハギ,same,,
+sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,メジロダコ,メジロダコ,same,,
+sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,ギンザケ,ギンザケ,same,,
+sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,コールマンシュリンプ,コールマンズシュリンプ,differs,high,inat+gbif_curated
+sp_collector_urchin,Tripneustes gratilla,Collector Urchin,シラヒゲウニ,シラヒゲウニ,same,,
+sp_colt_coral,Cladiella australis,Colt Coral,コルトコーラル,センジュノウトサカ,differs,high,inat+gbif_curated
+sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,テマリクラゲ,,no_source,,
+sp_common_bream,Abramis brama,Common Bream,ブリーム,ブリーム,same,,
+sp_common_carp,Cyprinus carpio,Common Carp,コイ,コイ,same,,
+sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,ヨーロッパコウイカ,ヨーロッパコウイカ,same,,
+sp_common_dolphin,Delphinus delphis,Common Dolphin,マイルカ,マイルカ,same,,
+sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,コモンイーグルレイ,,no_source,,
+sp_common_frog,Rana temporaria,Common Frog,ヨーロッパアカガエル,ヨーロッパアカガエル,same,,
+sp_common_lionfish,Pterois volitans,Common Lionfish,ハナミノカサゴ,ハナミノカサゴ,same,,
+sp_common_minnow,Phoxinus phoxinus,Common Minnow,ミノー,ヒメハヤ,differs,review,inat
+sp_common_octopus,Octopus vulgaris,Common Octopus,マダコ,Ma-dako tako,differs,review,gbif_curated
+sp_common_reed,Phragmites australis,Common Reed,ヨシ,ヨシ,same,,
+sp_common_seahorse,Hippocampus kuda,Common Seahorse,クロウミウマ,クロウミウマ,same,,
+sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,カミツキガメ,カミツキガメ,same,,
+sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,コンパスクラゲ,,no_source,,
+sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,ジャイアントカリビアンイソギンチャク,,no_source,,
+sp_convict_tang,Acanthurus triostegus,Convict Tang,シマハギ,シマハギ,same,,
+sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,ダルマザメ,ダルマザメ,same,,
+sp_coontail,Ceratophyllum demersum,Coontail,マツモ,マツモ,same,,
+sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,カッパーロックフィッシュ,,no_source,,
+sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,ハシナガチョウチョウウオ,ハシナガチョウチョウウオ,same,,
+sp_coral_crab,Trapezia tigrina,Coral Guard Crab,サンゴガニ,アカホシサンゴガニ,differs,high,inat+gbif_curated
+sp_coral_grouper,Cephalopholis miniata,Coral Grouper,ユカタハタ,ユカタハタ,same,,
+sp_coral_trout,Plectropomus leopardus,Coral Trout,スジアラ,スジアラ,same,,
+sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,サンゴモ,,no_source,,
+sp_cornetfish,Fistularia commersonii,Cornetfish,アオヤガラ,アオヤガラ,same,,
+sp_cowfish,Lactoria cornuta,Longhorn Cowfish,コンゴウフグ,コンゴウフグ,same,,
+sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,カウノーズレイ,クロガネウシバナトビエイ,differs,high,inat+gbif_curated+wikidata
+sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,ツカエイ,ツカエイ,same,,
+sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,クロコダイルフィッシュ,エンマゴチ,differs,high,inat+gbif_curated
+sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,クラウンクラゲ,イボクラゲ,differs,high,inat+gbif_curated+wikidata
+sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,オニヒトデ,オニヒトデ,same,,
+sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,イボヤギ,ヒメイボヤギ,differs,review,inat+gbif_curated
+sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,エビモ,エビモ,same,,
+sp_cushion_star,Culcita novaeguineae,Cushion Star,マンジュウヒトデ,マンジュウヒトデ,same,,
+sp_day_octopus,Octopus cyanea,Day Octopus,ワモンダコ,ワモンダコ,same,,
+sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,デッドマンズフィンガー,,no_source,,
+sp_decorator_crab,Camposcia retusa,Decorator Crab,デコレータークラブ,モクズセオイ,differs,high,inat+gbif_curated
+sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,ディープウォーターシーファン,,no_source,,
+sp_devil_ray,Mobula mobular,Giant Devil Ray,ジャイアントデビルレイ,イトマキエイ,differs,high,inat+gbif_curated+wikidata
+sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,ニセフサカサゴ,ニライカサゴ,differs,high,inat+gbif_curated
+sp_discus,Symphysodon discus,Discus,ディスカス,,no_source,,
+sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,ディバイデッドヒラムシ,,no_source,,
+sp_doctorfish,Acanthurus chirurgus,Doctorfish,ドクターフィッシュ,ヨコシマハギ,differs,high,inat+gbif_curated
+sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,イソマグロ,イソマグロ,same,,
+sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,バタヴィアンドリッド,ホンクロシタナシウミウシ,differs,high,inat+gbif_curated
+sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,シーレモン,,no_source,,
+sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,オーキッドドッティーバック,,no_source,,
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,ロイヤルドッティーバック,,no_source,,
+sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,トラウツボ,トラウツボ,same,,
+sp_dugong,Dugong dugon,Dugong,ジュゴン,ジュゴン,same,,
+sp_dulse,Palmaria palmata,Dulse,ダルス,ダルス,same,,
+sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,イースタンレインボーフィッシュ,,no_source,,
+sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,イールテールキャットフィッシュ,,no_source,,
+sp_eelgrass,Zostera marina,Eelgrass,アマモ,アマモ,same,,
+sp_electric_catfish,Malapterurus electricus,Electric Catfish,デンキナマズ,デンキナマズ,same,,
+sp_electric_eel,Electrophorus electricus,Electric Eel,デンキウナギ,デンキウナギ,same,,
+sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,エレファントイヤースポンジ,,no_source,,
+sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,エルクホーンコーラル,,no_source,,
+sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,タテジマキンチャクダイ,タテジマキンチャクダイ,same,,
+sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,ウミウシカクレエビ,ウミウシカクレエビ,same,,
+sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,モンツキテンジクザメ,マモンツキテンジクザメ,differs,high,inat+gbif_curated
+sp_eurasian_beaver,Castor fiber,Eurasian Beaver,ヨーロッパビーバー,ヨーロッパビーバー,same,,
+sp_eurasian_otter,Lutra lutra,Eurasian Otter,ユーラシアカワウソ,ユーラシアカワウソ,same,,
+sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,ホザキノフサモ,ホザキノフサモ,same,,
+sp_european_eel,Anguilla anguilla,European Eel,ヨーロッパウナギ,ヨーロッパウナギ,same,,
+sp_european_grayling,Thymallus thymallus,European Grayling,ヨーロピアングレイリング,,no_source,,
+sp_european_perch,Perca fluviatilis,European Perch,ヨーロピアンパーチ,,no_source,,
+sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,ヨーロッパヌマガメ,ヨーロッパヌマガメ,same,,
+sp_european_sturgeon,Acipenser sturio,European Sturgeon,ヨーロッパチョウザメ,バルチックチョウザメ,differs,high,inat+gbif_curated+wikidata
+sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,オキゴンドウ,オキゴンドウ,same,,
+sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,ケヤリムシ,,no_source,,
+sp_feather_star,Oxycomanthus bennetti,Feather Star,ウミシダ,リュウキュウウミシダ,differs,high,inat+gbif_curated
+sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,ソウシハギ,ソウシハギ,same,,
+sp_finger_coral,Porites porites,Finger Coral,フィンガーコーラル,,no_source,,
+sp_finger_kelp,Laminaria digitata,Oarweed,オアウィード,,no_source,,
+sp_fire_coral,Millepora dichotoma,Fire Coral,アナサンゴモドキ,,no_source,,
+sp_fire_goby,Nemateleotris magnifica,Fire Goby,ハタタテハゼ,ハタタテハゼ,same,,
+sp_fire_urchin,Asthenosoma varium,Fire Urchin,ファイヤーアーチン,,no_source,,
+sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,ベアデッドファイヤーワーム,ウミケムシ,differs,high,gbif_curated+wikidata
+sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,デザイラブルフラベリナ,アデヤカミノウミウシ,differs,high,inat+gbif_curated
+sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,ミナミハナイカ,ミナミハナイカ,same,,
+sp_flame_angelfish,Centropyge loricula,Flame Angelfish,フレームエンゼルフィッシュ,,no_gbif_match,,
+sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,ベニゴンベ,ベニゴンベ,same,,
+sp_flame_scallop,Ctenoides ales,Flame Scallop,フレイムスカロップ,ウコンハネガイ,differs,high,inat+gbif_curated
+sp_flamefish,Apogon maculatus,Flamefish,フレームフィッシュ,,no_source,,
+sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,ヒラタウミガメ,ヒラタウミガメ,same,,
+sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,フラットヘッドキャットフィッシュ,,no_source,,
+sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,フロリダスッポン,フロリダスッポン,same,,
+sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,ハナガササンゴ,ハナガササンゴ,same,,
+sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,フォーアイバタフライフィッシュ,,no_source,,
+sp_french_angelfish,Pomacanthus paru,French Angelfish,フレンチエンゼルフィッシュ,キホシヤッコ,differs,review,inat+gbif_curated
+sp_french_grunt,Haemulon flavolineatum,French Grunt,フレンチグラント,,no_source,,
+sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,エンゼルフィッシュ,エンゼルフィッシュ,same,,
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,ジョンストンワニ,オーストラリアワニ,differs,high,gbif_curated+wikidata
+sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,フレッシュウォータードラム,,no_source,,
+sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,マミズクラゲ,マミズクラゲ,same,,
+sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,カワシンジュガイ,ホンカワシンジュガイ,differs,high,inat+wikidata
+sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,タンスイカイメン,ヌマカイメン,differs,high,inat+gbif_curated+wikidata
+sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,フライドエッグクラゲ,,no_source,,
+sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,フロッグスポーンコーラル,コエダナガレハナサンゴ,differs,high,inat+gbif_curated
+sp_fromia_starfish,Fromia monilis,Elegant Starfish,エレガントスターフィッシュ,ジュズベリヒトデ,differs,high,inat+gbif_curated
+sp_frontosa,Cyphotilapia frontosa,Frontosa,フロントーサ,,no_source,,
+sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,フエルボルニー,,no_source,,
+sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,ハナタカサゴ,クマササハナムロ,differs,high,inat+gbif_curated+wikidata
+sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,イエローバックフュージリア,,no_source,,
+sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,ガラパゴスザメ,ガラパゴスザメ,same,,
+sp_garibaldi,Hypsypops rubicundus,Garibaldi,ガリバルディ,,no_source,,
+sp_giant_barb,Catlocarpio siamensis,Giant Barb,パーカーホ,メコンオオゴイ／パーカーホー,differs,review,inat+gbif_curated
+sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,ハタゴイソギンチャク,ハタゴイソギンチャク,same,,
+sp_giant_clam,Tridacna gigas,Giant Clam,オオシャコガイ,オオシャコガイ,same,,
+sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,ジャイアントカトルフィッシュ,オーストラリアコウイカ,differs,high,inat+gbif_curated
+sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,オニテナガエビ,オニテナガエビ,same,,
+sp_giant_frogfish,Antennarius commerson,Giant Frogfish,オオモンカエルアンコウ,オオモンカエルアンコウ,same,,
+sp_giant_gourami,Osphronemus goramy,Giant Gourami,ジャイアントグラミー,,no_source,,
+sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,タマカイ,タマカイ,same,,
+sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,ジャイアントギターフィッシュ,トンガリサカタザメ,differs,high,inat+gbif_curated
+sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,ジャイアントケルプ,ジャイアントケルプ,same,,
+sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,ドクウツボ,ドクウツボ,same,,
+sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,オニイトマキエイ,オニイトマキエイ,same,,
+sp_giant_otter,Pteronura brasiliensis,Giant Otter,オオカワウソ,オオカワウソ,same,,
+sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,ミズダコ,ミズダコ,same,,
+sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,ジャイアントシーバス,コクチイシナギ,differs,high,inat+gbif_curated+wikidata
+sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,ジャイアントアメフラシ,,no_source,,
+sp_giant_snakehead,Channa micropeltes,Giant Snakehead,ジャイアント・スネークヘッド,レッドスネークヘッド,differs,high,inat+gbif_curated
+sp_giant_trevally,Caranx ignobilis,Giant Trevally,ロウニンアジ,ロウニンアジ,same,,
+sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,カイロウドウケツ,カイロウドウケツ,same,,
+sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,グルーミーウミウシ,アオスジリュウグウウミウシ,differs,review,gbif_curated
+sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,グロッソドーリスウミウシ,モンジャウミウシ,differs,high,inat+gbif_curated
+sp_golden_mahseer,Tor putitora,Golden Mahseer,ゴールデンマハシール,,no_source,,
+sp_golden_perch,Macquaria ambigua,Golden Perch,ゴールデンパーチ,,no_source,,
+sp_goldfish,Carassius auratus,Goldfish,キンギョ,キンギョ,same,,
+sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,ゴライアスグルーパー,,no_source,,
+sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,クニエズウミウシ,オトヒメウミウシ,differs,high,inat+gbif_curated
+sp_grass_carp,Ctenopharyngodon idella,Grass Carp,ソウギョ,ソウギョ,same,,
+sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,グレーエンゼルフィッシュ,ネズミヤッコ,differs,high,inat+gbif_curated
+sp_great_barracuda,Sphyraena barracuda,Great Barracuda,オニカマス,オニカマス,same,,
+sp_great_crested_newt,Triturus cristatus,Great Crested Newt,クシイモリ,ホクオウクシイモリ,differs,high,inat+gbif_curated+wikidata
+sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,ヒラシュモクザメ,ヒラシュモクザメ,same,,
+sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,ヨーロッパモノアラガイ,,no_source,,
+sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,グレートラムズホーンスネイル,,no_source,,
+sp_great_white_shark,Carcharodon carcharias,Great White Shark,ホホジロザメ,ホホジロザメ,same,,
+sp_green_anaconda,Eunectes murinus,Green Anaconda,オオアナコンダ,オオアナコンダ,same,,
+sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,グリーンモレイ,,no_source,,
+sp_green_sawfish,Pristis zijsron,Green Sawfish,グリーンソーフィッシュ,,no_source,,
+sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,アオウミガメ,アオウミガメ,same,,
+sp_greenland_shark,Somniosus microcephalus,Greenland Shark,ニシオンデンザメ,ニシオンデンザメ,same,,
+sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,オグロメジロザメ,オグロメジロザメ,same,,
+sp_grey_seal,Halichoerus grypus,Grey Seal,ハイイロアザラシ,ハイイロアザラシ,same,,
+sp_grey_whale,Eschrichtius robustus,Grey Whale,コククジラ,コククジラ,same,,
+sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,コクテンフグ,ミゾレフグ,differs,high,inat+gbif_curated+wikidata
+sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,ガルフサラトガ,ノーザンバラムンディ,differs,high,inat+wikidata
+sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,イボハタゴイソギンチャク,イボハタゴイソギンチャク,same,,
+sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,カエルアンコウ,カエルアンコウ,same,,
+sp_halimeda,Halimeda tuna,Halimeda,サボテングサ,,no_source,,
+sp_hammer_coral,Euphyllia ancora,Hammer Coral,ハンマーコーラル,ホソナガレハナサンゴ,differs,review,gbif_curated
+sp_harbor_seal,Phoca vitulina,Harbor Seal,ゼニガタアザラシ,ゼニガタアザラシ,same,,
+sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,フリソデエビ,フリソデエビ,same,,
+sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,チョウチョウコショウダイ,チョウチョウコショウダイ,same,,
+sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,シチセンベラ,シチセンベラ,same,,
+sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,ハワイモンクアザラシ,ハワイモンクアザラシ,same,,
+sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,タイマイ,タイマイ,same,,
+sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,ヘルズファイヤーイソギンチャク,,no_source,,
+sp_hellbender,Cryptobranchus alleganiensis,Hellbender,ヘルベンダー,ヘルベンダー,same,,
+sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,ブルーレッグドハーミットクラブ,,no_source,,
+sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,カバ,カバ,same,,
+sp_hogfish,Lachnolaimus maximus,Hogfish,ホッグフィッシュ,,no_source,,
+sp_horn_shark,Heterodontus francisci,Horn Shark,ホーンシャーク,カリフォルニアネコザメ,differs,high,inat+gbif_curated+wikidata
+sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,ホースアイジャック,,no_source,,
+sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,アメリカカブトガニ,アメリカカブトガニ,same,,
+sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,ザトウクジラ,ザトウクジラ,same,,
+sp_humphead_snapper,Macolor macularis,Midnight Snapper,マダラタルミ,ホホスジタルミ,differs,high,inat+gbif_curated+wikidata
+sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,パープルヒプセロドーリス,シンデレラウミウシ,differs,high,inat+gbif_curated
+sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,ブロックズヒプセロドーリス,ゾウゲイロウミウシ,differs,high,inat+gbif_curated
+sp_irish_moss,Chondrus crispus,Irish Moss,ヤハズツノマタ,ヤハズツノマタ,same,,
+sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,ジャックナイフフィッシュ,,no_source,,
+sp_japanese_eel,Anguilla japonica,Japanese Eel,ニホンウナギ,ニホンウナギ,same,,
+sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,ドッテッドウミウシ,ブチウミウシ,differs,high,inat+gbif_curated
+sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,エクロニアケルプ,,no_source,,
+sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,ケンプヒメウミガメ,ケンプヒメウミガメ,same,,
+sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,ケニアツリーコーラル,カワラフサトカサ,differs,high,inat+gbif_curated
+sp_king_angelfish,Holacanthus passer,King Angelfish,キングエンゼルフィッシュ,,no_source,,
+sp_koi,Cyprinus rubrofuscus,Koi,ニシキゴイ,コイ(飼育型),differs,review,inat+gbif_curated
+sp_lace_coral,Stylaster roseus,Lace Coral,レースコーラル,,no_source,,
+sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,レイクスタージョン,,no_source,,
+sp_lake_trout,Salvelinus namaycush,Lake Trout,レイクトラウト,レイクトラウト,same,,
+sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,レイクホワイトフィッシュ,,no_source,,
+sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,オオクチバス,,no_gbif_match,,
+sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,ハダカハオコゼ,ハダカハオコゼ,same,,
+sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,リーフィーシードラゴン,リーフィーシードラゴン,same,,
+sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,レザーコーラル,ヒダベリウミキノコ,differs,high,inat+gbif_curated
+sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,オサガメ,オサガメ,same,,
+sp_lemon_shark,Negaprion brevirostris,Lemon Shark,レモンザメ,ニシレモンザメ,differs,high,inat+gbif_curated+wikidata
+sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,レパードヒラムシ,,no_source,,
+sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,ジャノメナマコ,ジャノメナマコ,same,,
+sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,ヒョウアザラシ,ヒョウアザラシ,same,,
+sp_leopard_shark,Triakis semifasciata,Leopard Shark,レパードシャーク,カリフォルニアドチザメ,differs,high,inat+wikidata
+sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,ピグミーデビルレイ,,no_source,,
+sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,レタスコーラル,,no_source,,
+sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,レタスシースラッグ,,no_source,,
+sp_lingcod,Ophiodon elongatus,Lingcod,リングコッド,キバアイナメ,differs,high,inat+gbif_curated
+sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,キタユウレイクラゲ,キタユウレイクラゲ,same,,
+sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,アカウミガメ,アカウミガメ,same,,
+sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,ロングスパインドシーアーチン,,no_source,,
+sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,ロングテンタクルイソギンチャク,,no_source,,
+sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,ハタタテダイ,ハタタテダイ,same,,
+sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,フエヤッコダイ,フエヤッコダイ,same,,
+sp_longnose_gar,Lepisosteus osseus,Longnose Gar,ロングノーズガー,ロングノーズガー,same,,
+sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,クダゴンベ,クダゴンベ,same,,
+sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,ロングスパインスクワーレルフィッシュ,,no_source,,
+sp_lyretail_grouper,Variola louti,Lyretail Grouper,バラハタ,バラハタ,same,,
+sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,オオマリコケムシ,オオマリコケムシ,same,,
+sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,センジュイソギンチャク,センジュイソギンチャク,same,,
+sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,シイラ,シイラ,same,,
+sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,マラウイバタフライピーコック,,no_source,,
+sp_manatee_grass,Syringodium filiforme,Manatee Grass,マナティーグラス,,no_source,,
+sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,ニシキテグリ,ニシキテグリ,same,,
+sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,マングローブスナッパー,ネズミフエダイ,differs,high,inat+gbif_curated
+sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,モンハナシャコ,モンハナシャコ,same,,
+sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,トラフシャコ,トラフシャコ,same,,
+sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,マオリラス,ヒトスジモチノウオ,differs,high,inat+gbif_curated+wikidata
+sp_map_pufferfish,Arothron mappa,Map Pufferfish,モヨウフグ,ケショウフグ,differs,high,inat+gbif_curated+wikidata
+sp_marble_ray,Taeniurops meyeni,Marble Ray,マダラエイ,マダラエイ,same,,
+sp_marble_shrimp,Saron marmoratus,Marble Shrimp,フシウデサンゴモエビ,フシウデサンゴモエビ,same,,
+sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,マーブルドエレクトリックレイ,,no_source,,
+sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,マーブルハイギョ,,no_source,,
+sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,ウミイグアナ,ウミイグアナ,same,,
+sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,メアリーリバータートル,,no_source,,
+sp_massive_porites,Porites lobata,Massive Porites Coral,塊状ハマサンゴ,フカアナハマサンゴ,differs,high,inat+gbif_curated
+sp_maxima_clam,Tridacna maxima,Maxima Clam,シラナミガイ,シラナミガイ,same,,
+sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,ダスキーグルーパー,,no_source,,
+sp_mediterranean_moray,Muraena helena,Mediterranean Moray,メディテラニアンモレイ,,no_source,,
+sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,メディテレーニアンパロットフィッシュ,,no_source,,
+sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,メコンオオナマズ,メコンオオナマズ,same,,
+sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,マーメイドファン,,no_source,,
+sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,メキシカンテトラ,ブラインドケーブカラシン,differs,review,inat+gbif_curated
+sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,マルチチューバーキュレイテッドウミウシ,レンゲウミウシ,differs,high,inat+gbif_curated
+sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,ミミックオクトパス,ミミックオクトパス,same,,
+sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,ミンククジラ,ミンククジラ,same,,
+sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,ミズクラゲ,ミズクラゲ,same,,
+sp_moorish_idol,Zanclus cornutus,Moorish Idol,ツノダシ,ツノダシ,same,,
+sp_mudpuppy,Necturus maculosus,Mudpuppy,マッドパピー,マッドパピー,same,,
+sp_murray_cod,Maccullochella peelii,Murray Cod,マーレーコッド,マーレーコッド,same,,
+sp_mushroom_coral,Fungia fungites,Mushroom Coral,クサビライシ,シタザラクサビライシ,differs,high,inat+gbif_curated
+sp_muskellunge,Esox masquinongy,Muskellunge,マスキールンジ,,no_source,,
+sp_muskgrass,Chara vulgaris,Muskgrass,シャジクモ,クサシャジクモ,differs,high,inat+gbif_curated
+sp_muskrat,Ondatra zibethicus,Muskrat,マスクラット,マスクラット,same,,
+sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,メガネモチノウオ,メガネモチノウオ,same,,
+sp_narwhal,Monodon monoceros,Narwhal,イッカク,イッカク,same,,
+sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,ナッソーグルーパー,,no_source,,
+sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,クレステッドネンブロタ,トサカリュウグウウミウシ,differs,high,inat+gbif_curated
+sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,ミアミラウミウシ,アカフチリュウグウウミウシ,differs,high,inat+gbif_curated
+sp_neon_goby,Elacatinus oceanops,Neon Goby,ネオンゴビー,,no_source,,
+sp_neptune_grass,Posidonia oceanica,Neptune Grass,ネプチューングラス,,no_source,,
+sp_nile_perch,Lates niloticus,Nile Perch,ナイルパーチ,ナイルアカメ,differs,review,inat+gbif_curated
+sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,ナイルティラピア,ナイルティラピア,same,,
+sp_noble_crayfish,Astacus astacus,Noble Crayfish,ヨーロッパザリガニ,ヨーロッパザリガニ,same,,
+sp_north_american_beaver,Castor canadensis,North American Beaver,アメリカビーバー,アメリカビーバー,same,,
+sp_north_american_river_otter,Lontra canadensis,North American River Otter,カナダカワウソ,カナダカワウソ,same,,
+sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,キタゾウアザラシ,キタゾウアザラシ,same,,
+sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,キタチズガメ,ヒラチズガメ,differs,high,inat+gbif_curated+wikidata
+sp_northern_pike,Esox lucius,Northern Pike,ノーザンパイク,ノーザンパイク,same,,
+sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,ノーザンウォータースネーク,,no_source,,
+sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,ベルギアウミウシ,,no_source,,
+sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,コモリザメ,コモリザメ,same,,
+sp_ocean_sunfish,Mola mola,Ocean Sunfish,マンボウ,マンボウ,same,,
+sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,ヨゴレ,ヨゴレ,same,,
+sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,カクレクマノミ,カクレクマノミ,same,,
+sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,オセレイトリバースティングレイ,オレンジスポットタンスイエイ,differs,high,gbif_curated+wikidata
+sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,オセラインドウミウシ,,no_source,,
+sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,ヒメウミガメ,ヒメウミガメ,same,,
+sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,オリーブウミヘビ,オリーブミナミウミヘビ,differs,high,inat+gbif_curated
+sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,オパールセントウミウシ,,no_source,,
+sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,モンツキハギ,モンツキハギ,same,,
+sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,オランウータンクラブ,アケウス,differs,high,inat+gbif_curated
+sp_orca,Orcinus orca,Orca,シャチ,シャチ,same,,
+sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,クダサンゴ,クダサンゴ,same,,
+sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,アジアコショウダイ,ムスジコショウダイ,differs,high,inat+gbif_curated
+sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,ニシキフウライウオ,ニシキフウライウオ,same,,
+sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,オーネイトラス,,no_source,,
+sp_oscar,Astronotus ocellatus,Oscar,オスカー,,no_source,,
+sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,パシフィックエンジェルシャーク,カリフォルニアカスザメ,differs,high,inat+gbif_curated+wikidata
+sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,パシフィックシーネットル,ヤナギクラゲ,differs,review,inat+gbif_curated
+sp_paddle_grass,Halophila decipiens,Paddle Grass,パドルグラス,トゲウミヒルモ,differs,high,inat+gbif_curated
+sp_painted_frogfish,Antennarius pictus,Painted Frogfish,イロカエルアンコウ,イロカエルアンコウ,same,,
+sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,ニシキエビ,ゴシキエビ,differs,high,inat+gbif_curated+wikidata
+sp_painted_turtle,Chrysemys picta,Painted Turtle,ニシキガメ,ニシキガメ,same,,
+sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,マンジュウイシモチ,マンジュウイシモチ,same,,
+sp_peacock_bass,Cichla ocellaris,Peacock Bass,ピーコックバス,,no_source,,
+sp_peacock_flounder,Bothus lunatus,Peacock Flounder,ピーコックフラウンダー,,no_source,,
+sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,アオノメハタ,アオノメハタ,same,,
+sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,ペダーソンクリーナーシュリンプ,,no_source,,
+sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,ニタリ,ニタリ,same,,
+sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,パイプウニ,パイプウニ,same,,
+sp_permit,Trachinotus falcatus,Permit,パーミット,,no_source,,
+sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,ペルシャンカーペットヒラムシ,ナンカイニセツノヒラムシ,differs,high,inat+gbif_curated+wikidata
+sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,トラフコウイカ,トラフコウイカ,same,,
+sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,オセレイテッドフィリディア,キイロイボウミウシ,differs,high,inat+gbif_curated
+sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,タテヒダイボウミウシ,タテヒダイボウミウシ,same,,
+sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,ソーラーパワードウミウシ,ハナビラミノウミウシ,differs,high,inat+gbif_curated
+sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,ムラサメモンガラ,ムラサメモンガラ,same,,
+sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,スッポンモドキ,スッポンモドキ,same,,
+sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,ウデフリツノザヤウミウシ,ウデフリツノザヤウミウシ,same,,
+sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,ピラーコーラル,,no_source,,
+sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,コビレゴンドウ,コビレゴンドウ,same,,
+sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,バイカナマコ,バイカナマコ,same,,
+sp_plate_coral,Montipora capricornis,Plate Coral,プレートコーラル,,no_source,,
+sp_platypus,Ornithorhynchus anatinus,Platypus,カモノハシ,カモノハシ,same,,
+sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,イソギンチャクカニダマシ,アカホシカニダマシ,differs,high,inat+gbif_curated
+sp_porcupinefish,Diodon hystrix,Porcupinefish,ネズミフグ,ネズミフグ,same,,
+sp_porkfish,Anisotremus virginicus,Porkfish,ポークフィッシュ,クロオビダイ,differs,high,inat+gbif_curated
+sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,ポートジャクソンネコザメ,ポートジャクソンネコザメ,same,,
+sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,カツオノエボシ,カツオノエボシ,same,,
+sp_potato_grouper,Epinephelus tukula,Potato Grouper,ポテトグルーパー,カスリハタ,differs,high,inat+gbif_curated+wikidata
+sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,パウダーブルーサージョンフィッシュ,,no_source,,
+sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,プリンセスオブブルンジ,,no_source,,
+sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,ウミアザミ,コダチウミアザミ,differs,high,inat+gbif_curated
+sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,パンプキンシード,パンプキンシードサンフィッシュ,differs,review,inat+gbif_curated
+sp_purple_firefish,Nemateleotris decora,Purple Firefish,アケボノハゼ,アケボノハゼ,same,,
+sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,パープルシーアーチン,,no_source,,
+sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,ピグミーシーホース,コダマタツ,differs,review,inat+gbif_curated
+sp_pyjama_shark,Poroderma africanum,Pyjama Shark,パジャマシャーク,タテスジトラザメ,differs,high,inat+gbif_curated+wikidata
+sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,クワッガガイ,,no_source,,
+sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,クイーンエンゼルフィッシュ,ホクロヤッコ,differs,high,inat+gbif_curated+wikidata
+sp_queen_conch,Aliger gigas,Queen Conch,ピンクガイ,ピンクガイ,same,,
+sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,クイーンパロットフィッシュ,,no_source,,
+sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,クイーントリガーフィッシュ,ケショウモンガラ,differs,high,inat+gbif_curated+wikidata
+sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,チョウハン,チョウハン,same,,
+sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,レーシングストライプヒラムシ,アデヤカニセツノヒラムシ,differs,high,inat+gbif_curated
+sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,ニジマス,ニジマス,same,,
+sp_razorfish,Aeoliscus strigatus,Razorfish,ヘコアユ,ヘコアユ,same,,
+sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,レッドベリーパクー,,no_source,,
+sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,ピラニアナッテリー,ピラニア・ナッテリー,differs,high,inat+gbif_curated+wikidata
+sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,ミシシッピアカミミガメ,,no_gbif_match,,
+sp_red_emperor,Lutjanus sebae,Red Emperor,センネンダイ,センネンダイ,same,,
+sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,レッドノブスターフィッシュ,,no_gbif_match,,
+sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,レッドリップバットフィッシュ,,no_source,,
+sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,レッドスコーピオンフィッシュ,,no_source,,
+sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,レッドシーアネモネフィッシュ,,no_source,,
+sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,マスクドバタフライフィッシュ,,no_source,,
+sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,アメリカザリガニ,アメリカザリガニ,same,,
+sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,レッドリップブレニー,,no_source,,
+sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,レッドテールキャットフィッシュ,レッドテールキャットフィッシュ,same,,
+sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,ナンヨウマンタ,ナンヨウマンタ,same,,
+sp_reef_squid,Sepioteuthis australis,Reef Squid,リーフスクイッド,オーストラリアアオリイカ,differs,high,inat+gbif_curated
+sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,ニシキヤッコ,ニシキヤッコ,same,,
+sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,ナンヨウハギ,ナンヨウハギ,same,,
+sp_remora,Echeneis naucrates,Remora,コバンザメ,コバンザメ,same,,
+sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,ハナヒゲウツボ,ハナヒゲウツボ,same,,
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,オイランヨウジ,オイランヨウジ,same,,
+sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,トライオンズリスベシア,マダライロウミウシ,differs,high,inat+gbif_curated
+sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,ハナゴンドウ,ハナゴンドウ,same,,
+sp_roach,Rutilus rutilus,Roach,ローチ,ローチ,same,,
+sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,カミソリウオ,カミソリウオ,same,,
+sp_rock_bass,Ambloplites rupestris,Rock Bass,ロックバス,,no_source,,
+sp_rock_beauty,Holacanthus tricolor,Rock Beauty,ロックビューティー,ヌリワケヤッコ,differs,high,inat+gbif_curated
+sp_rope_sponge,Amphimedon compressa,Rope Sponge,ロープスポンジ,,no_source,,
+sp_round_stingray,Urobatis halleri,Round Stingray,ラウンドスティングレイ,,no_source,,
+sp_royal_gramma,Gramma loreto,Royal Gramma,ロイヤルグラマ,ロイヤルグラマ,same,,
+sp_rudd,Scardinius erythrophthalmus,Rudd,ラッド,ラッド,same,,
+sp_ruffe,Gymnocephalus cernua,Ruffe,ラッフ,,no_source,,
+sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,セイルフィンブレニー,,no_source,,
+sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,セイルフィンプレコ,アマゾンセイルフィンキャットフィッシュ,differs,high,inat+gbif_curated
+sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,セイルフィンスナッパー,イレズミフエダイ,differs,high,inat+gbif_curated+wikidata
+sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,イリエワニ,イリエワニ,same,,
+sp_sand_anemone,Heteractis malu,Sand Anemone,サンドイソギンチャク,,no_source,,
+sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,サンドダラー,,no_source,,
+sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,シロワニ,シロワニ,same,,
+sp_sargassum,Sargassum natans,Sargassum,ホンダワラ,,no_source,,
+sp_sauger,Sander canadensis,Sauger,ソーガー,,no_source,,
+sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,アカシュモクザメ,アカシュモクザメ,same,,
+sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,スクールマスタースナッパー,,no_source,,
+sp_scroll_coral,Turbinaria reniformis,Scroll Coral,スリバチサンゴ,ヨコミゾスリバチサンゴ,differs,high,inat+gbif_curated
+sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,シーアップル,キンコナマコ,differs,review,gbif_curated
+sp_sea_fan,Gorgonia ventalina,Common Sea Fan,コモンシーファン,,no_source,,
+sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,スポッテッドアメフラシ,ジャノメアメフラシ,differs,review,gbif_curated
+sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,ウミヤツメ,ウミヤツメ,same,,
+sp_sea_lettuce,Ulva lactuca,Sea Lettuce,アオサ,オオバアオサ,differs,high,inat+gbif_curated+wikidata
+sp_sea_lily,Metacrinus rotundus,Sea Lily,ウミユリ,トリノアシ,differs,high,inat+gbif_curated+wikidata
+sp_sea_otter,Enhydra lutris,Sea Otter,ラッコ,ラッコ,same,,
+sp_sea_pen,Virgularia gustaviana,Sea Pen,ウミエラ,ヤナギウミエラ,differs,high,inat+gbif_curated
+sp_sea_plume,Pseudopterogorgia americana,Sea Plume,シープルーム,,no_source,,
+sp_sea_spider,Nymphon gracile,Sea Spider,ウミグモ,,no_source,,
+sp_sea_whip,Leptogorgia virgulata,Sea Whip,ムチヤギ,,no_source,,
+sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,サージェントメジャー,,no_source,,
+sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,エビスザメ,エビスザメ,same,,
+sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,イソギンチャクモエビ,イソギンチャクモエビ,same,,
+sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,シャープノーズパファー,,no_source,,
+sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,シェービングブラシアルジー,,no_source,,
+sp_sheephead,Semicossyphus pulcher,California Sheephead,カリフォルニアシープヘッド,,no_source,,
+sp_shoal_grass,Halodule wrightii,Shoal Grass,ショールグラス,,no_source,,
+sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,ショートテールスティングレイ,ホシエイ,differs,high,inat+gbif_curated
+sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,アオザメ,アオザメ,same,,
+sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,ショベルノーズギターフィッシュ,,no_source,,
+sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,シュタイニッツシュリンプゴビー,ヒメダテハゼ,differs,high,inat+gbif_curated
+sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,ウチダザリガニ,ウチダザリガニ,same,,
+sp_silky_shark,Carcharhinus falciformis,Silky Shark,クロトガリザメ,クロトガリザメ,same,,
+sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,シルバーアロワナ,シルバーアロワナ,same,,
+sp_silver_perch,Bidyanus bidyanus,Silver Perch,シルバーパーチ,,no_source,,
+sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,ツマジロ,ツマジロ,same,,
+sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,スレートペンシルアーチン,,no_source,,
+sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,ギチベラ,ギチベラ,same,,
+sp_slipper_lobster,Scyllarides latus,Slipper Lobster,セミエビ,,no_source,,
+sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,コクチバス,コクチバス,same,,
+sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,スモールトゥースソーフィッシュ,,no_source,,
+sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,シロシュモクザメ,シロシュモクザメ,same,,
+sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,スムースニュート,スベイモリ,differs,high,inat+gbif_curated+wikidata
+sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,テッポウエビ,ニシキテッポウエビ,differs,high,inat+gbif_curated+wikidata
+sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,アラシウツボ,クモウツボ,differs,high,inat+gbif_curated+wikidata
+sp_social_feather_duster,Bispira brunnea,Social Feather Duster,ソーシャルフェザーダスター,,no_source,,
+sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,ベニザケ,ベニザケ,same,,
+sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,ソハールサージョンフィッシュ,,no_source,,
+sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,アカマツカサ,アカマツカサ,same,,
+sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,スーティーグランター,,no_source,,
+sp_southern_stingray,Hypanus americanus,Southern Stingray,サザンスティングレイ,アメリカアカエイ,differs,high,inat+gbif_curated
+sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,アトランティックスペードフィッシュ,シロガネツバメウオ,differs,high,inat+gbif_curated
+sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,スパングルドパーチ,,no_source,,
+sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,ミカドウミウシ,ミカドウミウシ,same,,
+sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,スパニッシュホグフィッシュ,,no_source,,
+sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,メガネカイマン,メガネカイマン,same,,
+sp_sperm_whale,Physeter macrocephalus,Sperm Whale,マッコウクジラ,マッコウクジラ,same,,
+sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,スパイダーデコレータークラブ,,no_gbif_match,,
+sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,イトマキエイ,イトマキエイ,same,,
+sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,ハシナガイルカ,ハシナガイルカ,same,,
+sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,ヒメオニオコゼ,ヒメオニオコゼ,same,,
+sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,アブラツノザメ,アブラツノザメ,same,,
+sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,カリビアンスパイニーロブスター,アメリカイセエビ,differs,high,inat+gbif_curated+wikidata
+sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,スパイニーシースター,,no_source,,
+sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,トゲスッポン,トゲスッポン,same,,
+sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,ニシキアナゴ,ニシキアナゴ,same,,
+sp_sponge_crab,Dromia personata,Sponge Crab,カイメンガニ,,no_source,,
+sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,スポットフィンバタフライフィッシュ,ツマグロチョウチョウウオ,differs,high,inat+gbif_curated
+sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,タイセイヨウマダライルカ,タイセイヨウマダライルカ,same,,
+sp_spotted_drum,Equetus punctatus,Spotted Drum,スポッテッドドラム,,no_source,,
+sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,マダラトビエイ,マダラトビエイ,same,,
+sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,チンアナゴ,チンアナゴ,same,,
+sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,タコクラゲ,タコクラゲ,same,,
+sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,スポッテッドモレイ,,no_source,,
+sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,スポッテッドウォビゴン,Kumohada oose,differs,review,gbif_curated
+sp_squat_lobster,Lauriea siagiani,Squat Lobster,コシオリエビ,サクラコシオリエビ,differs,high,inat+gbif_curated
+sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,スタッグホーンコーラル,,no_source,,
+sp_star_coral,Orbicella annularis,Star Coral,スターコーラル,,no_source,,
+sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,ホワイトマージンスターゲイザー,,no_source,,
+sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,トド,トド,same,,
+sp_stonefish,Synanceia verrucosa,Reef Stonefish,オニダルマオコゼ,オニダルマオコゼ,same,,
+sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,ストップライトパロットフィッシュ,ストップライトパロットフィッシュ,same,,
+sp_striped_catfish,Plotosus lineatus,Striped Catfish,ゴンズイ,ミナミゴンズイ,differs,high,inat+gbif_curated+wikidata
+sp_striped_snakehead,Channa striata,Striped Snakehead,ストライプド・スネークヘッド,ストライプスネークヘッド,differs,review,inat
+sp_sun_coral,Tubastraea faulkneri,Sun Coral,サンコーラル,イボヤギ,differs,high,inat+gbif_curated
+sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,ヒマワリヒトデ,,no_source,,
+sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,ヒレナガハギ,ヒレナガハギ,same,,
+sp_swan_mussel,Anodonta cygnea,Swan Mussel,スワンマッスル,シラトリドブガイ,differs,review,inat
+sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,ハマフエフキ,ハマフエフキ,same,,
+sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,スウェルシャーク,アメリカナヌカザメ,differs,high,inat+gbif_curated
+sp_table_coral,Acropora hyacinthus,Table Coral,テーブルサンゴ,クシハダミドリイシ,differs,high,inat+gbif_curated+wikidata
+sp_tambaqui,Colossoma macropomum,Tambaqui,タンバキー,,no_source,,
+sp_tarpon,Megalops atlanticus,Atlantic Tarpon,ターポン,ターポン,same,,
+sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,タスマニアオオザリガニ,タスマニアオオザリガニ,same,,
+sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,アラフラオオセ,アラフラオオセ,same,,
+sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,オオテンジクザメ,オオテンジクザメ,same,,
+sp_tench,Tinca tinca,Tench,テンチ,テンチ,same,,
+sp_thornback_ray,Raja clavata,Thornback Ray,ソーンバックレイ,,no_source,,
+sp_thorny_oyster,Spondylus varians,Thorny Oyster,ソーニーオイスター,ミズイリショウジョウ,differs,high,inat+gbif_curated
+sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,イバラタツ,イバラタツ,same,,
+sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,トゲチョウチョウウオ,トゲチョウチョウウオ,same,,
+sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,イトヨ,イトヨ,same,,
+sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,スリースポットダムゼル,,no_source,,
+sp_thresher_shark,Alopias vulpinus,Thresher Shark,マオナガ,マオナガ,same,,
+sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,ホシダカラ,ホシダカラ,same,,
+sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,イタチザメ,イタチザメ,same,,
+sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,タイガーショベルノーズキャットフィッシュ,タイガーショベルノーズキャットフィッシュ,same,,
+sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,ウシエビ,ウシエビ,same,,
+sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,サンドタイルフィッシュ,,no_source,,
+sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,ゴマモンガラ,ゴマモンガラ,same,,
+sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,ウミキノコ,オオウミキノコ,differs,review,gbif_curated
+sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,ハマクマノミ,ハマクマノミ,same,,
+sp_torch_coral,Euphyllia glabrescens,Torch Coral,トーチコーラル,ハナサンゴ,differs,high,inat+gbif_curated
+sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,ラッパウニ,ラッパウニ,same,,
+sp_tree_coral,Dendronephthya hemprichi,Tree Coral,ツリーコーラル,,no_source,,
+sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,ホラガイ,ホラガイ,same,,
+sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,トロフェウスモーリー,,no_source,,
+sp_trumpetfish,Aulostomus maculatus,Trumpetfish,トランペットフィッシュ,,no_source,,
+sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,ハナギンチャク,,no_source,,
+sp_turtle_grass,Thalassia testudinum,Turtle Grass,タートルグラス,,no_source,,
+sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,バラフエダイ,バラフエダイ,same,,
+sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,アフリカチヌ,アフリカチヌ,same,,
+sp_undulate_ray,Raja undulata,Undulate Ray,アンジュレートレイ,,no_source,,
+sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,アミメウツボ,ナミウツボ,differs,high,inat+gbif_curated
+sp_unicornfish,Naso unicornis,Bluespine Unicornfish,テングハギ,テングハギ,same,,
+sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,サカサクラゲ,,no_source,,
+sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,ヴィーナスシーファン,,no_source,,
+sp_walking_catfish,Clarias batrachus,Walking Catfish,ヒレナマズ,ウォーキングキャットフィッシュ,differs,high,inat+gbif_curated+wikidata
+sp_walleye,Sander vitreus,Walleye,ウォールアイ,ウォールアイ,same,,
+sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,ワーティーウミウシ,ソライロイボウミウシ,differs,high,inat+gbif_curated
+sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,ツマジロオコゼ,ツマジロオコゼ,same,,
+sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,ホテイアオイ,ホテイアオイ,same,,
+sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,ウィーディーシードラゴン,ウィーディ・シードラゴン,differs,review,inat+gbif_curated
+sp_wels_catfish,Silurus glanis,Wels Catfish,ヨーロッパオオナマズ,ヨーロッパオオナマズ,same,,
+sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,アメリカマナティー,ニシインドマナティー,differs,review,inat+gbif_curated
+sp_whale_shark,Rhincodon typus,Whale Shark,ジンベエザメ,ジンベエザメ,same,,
+sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,ホワイトクロード・クレイフィッシュ,,no_source,,
+sp_white_crappie,Pomoxis annularis,White Crappie,ホワイトクラッピー,,no_source,,
+sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,シロチョウザメ,シロチョウザメ,same,,
+sp_white_sucker,Catostomus commersonii,White Sucker,ホワイトサッカー,,no_source,,
+sp_white_water_lily,Nymphaea alba,White Water Lily,ヨーロッパスイレン,セイヨウスイレン,differs,high,inat+gbif_curated+wikidata
+sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,ワカウツボ,ハナビラウツボ,differs,review,inat+gbif_curated
+sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,ネムリブカ,ネムリブカ,same,,
+sp_wire_coral,Cirrhipathes spiralis,Wire Coral,ネジレカラマツ,ネジレカラマツ,same,,
+sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,ウルフイール,,no_source,,
+sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,ワンダーパス,,no_source,,
+sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,セグロウミヘビ,セグロウミヘビ,same,,
+sp_yellow_perch,Perca flavescens,Yellow Perch,イエローパーチ,イエローパーチ,same,,
+sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,セイヨウコウホネ,,no_source,,
+sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,モンキヨコクビガメ,モンキヨコクビガメ,same,,
+sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,キイロハギ,キイロハギ,same,,
+sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,イエローチューブスポンジ,クダカイメン,differs,review,inat
+sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,イエローバーエンゼルフィッシュ,セダカヤッコ,differs,high,inat+gbif_curated
+sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,キハダ,キハダ,same,,
+sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,イエローヘッドジョーフィッシュ,,no_source,,
+sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,キヘリモンガラ,キヘリモンガラ,same,,
+sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,イエローノーズゴビー,,no_source,,
+sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,ツユベラ,ツユベラ,same,,
+sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,イエローテールダムゼル,,no_source,,
+sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,イエローテールスナッパー,,no_source,,
+sp_zander,Sander lucioperca,Zander,ザンダー,パイクパーチ,differs,review,inat+gbif_curated
+sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,ゼブラムブナ,,no_source,,
+sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,カワホトトギスガイ,,no_source,,
+sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,トラフザメ,,no_gbif_match,,

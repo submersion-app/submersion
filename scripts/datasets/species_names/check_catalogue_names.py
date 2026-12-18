@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compares the built-in species catalogue's localized names with vernacular
-names from GBIF and iNaturalist (issue #5881).
+names from GBIF, iNaturalist and Wikidata (issue #5881).
 
 The catalogue (assets/data/species.json) keeps one English name per species;
 its names in the other app languages live in the ARB files under
@@ -23,6 +23,18 @@ Per species and locale the check reports one status:
 Chinese: the app's is Simplified, so GBIF names with Traditional-only
 characters are dropped (`is_traditional`, a Big5/GB2312 heuristic) before
 the pick; iNaturalist's zh-CN is Simplified already.
+
+Each `differs` row also gets a confidence tier. Three sources are read
+independently: (a) iNaturalist's preferred name, (b) GBIF names from curated
+checklists only (WoRMS, Catalogue of Life), (c) Wikidata's label and
+"taxon common name" (P1843) in the language, found by the taxon name (P225).
+`sources` lists those that confirm the suggested name (case ignored, after
+`normalise`):
+
+- high: at least two sources confirm the suggestion and none confirms the
+  current name; a candidate for an automatic correction
+- review: anything else (fewer than two sources, or a source that backs the
+  current name)
 
 Nothing is written to the ARB files; the report is for a human to review.
 GBIF vernacular names can be regional or plain wrong, so a suggestion is a
@@ -53,6 +65,7 @@ _ARB_DIR = os.path.join(_REPO, "lib", "l10n", "arb")
 
 GBIF_API = "https://api.gbif.org/v1"
 INAT_API = "https://api.inaturalist.org/v1"
+WIKIDATA_SPARQL = "https://query.wikidata.org/sparql"
 USER_AGENT = "submersion-species-name-check"
 
 # App locale: (GBIF ISO 639-3 codes, iNaturalist locales in preference
@@ -72,7 +85,27 @@ LOCALES = {
     "zh": (("zho", "chi"), ("zh-CN",)),
 }
 
+# App locale: Wikidata language codes, preferred first. Chinese reads only
+# the Simplified variants (plain `zh` labels are filtered like GBIF's).
+WIKIDATA_LANGS = {
+    "ar": ("ar",),
+    "de": ("de",),
+    "es": ("es",),
+    "fr": ("fr",),
+    "he": ("he",),
+    "hu": ("hu",),
+    "it": ("it",),
+    "ja": ("ja",),
+    "nl": ("nl",),
+    "pt": ("pt", "pt-br"),
+    "zh": ("zh-hans", "zh-cn", "zh-sg", "zh"),
+}
+_WIKIDATA_BATCH = 50
+_WIKIDATA_INTERVAL = 2.0
+_last_wikidata = [0.0]
+
 STATUSES = ("same", "differs", "no_source", "no_gbif_match")
+SOURCE_ORDER = ("inat", "gbif_curated", "wikidata")
 
 _WORMS = "World Register of Marine Species"
 _COL = "Catalogue of Life"
@@ -165,28 +198,38 @@ def is_traditional(name):
     return False
 
 
-def names_for(candidate, gbif_results, inat_names, locales=None):
-    """`candidate`'s names by app locale, without English, and without a
-    name that is only its English or scientific name again."""
-    same = {
+def _same_names(candidate):
+    return {
         (candidate.get("commonName") or "").casefold(),
         (candidate.get("scientificName") or "").casefold(),
     }
+
+
+def _gbif_listed(gbif_results, locale, same):
+    """GBIF's names in `locale`'s language, without English or scientific
+    duplicates and, for Chinese, without Traditional-only names (the app's
+    Chinese is Simplified; many GBIF datasets are Traditional)."""
+    gbif_codes = LOCALES[locale][0]
+    return [
+        r
+        for r in gbif_results
+        if r.get("language") in gbif_codes
+        and normalise(r.get("vernacularName")).casefold() not in same
+        and not (locale == "zh" and is_traditional(r.get("vernacularName") or ""))
+    ]
+
+
+def names_for(candidate, gbif_results, inat_names, locales=None):
+    """`candidate`'s names by app locale, without English, and without a
+    name that is only its English or scientific name again."""
+    same = _same_names(candidate)
     out = {}
     # Left out before choosing, so an English or scientific duplicate that
     # many sources list never wins and leaves the language with no name.
     for locale, (gbif_codes, inat_locales) in LOCALES.items():
         if locales is not None and locale not in locales:
             continue
-        listed = [
-            r
-            for r in gbif_results
-            if r.get("language") in gbif_codes
-            and normalise(r.get("vernacularName")).casefold() not in same
-            # The app's Chinese is Simplified; many GBIF datasets are
-            # Traditional, so those names are left out.
-            and not (locale == "zh" and is_traditional(r.get("vernacularName") or ""))
-        ]
+        listed = _gbif_listed(gbif_results, locale, same)
         name = pick_name(listed, _inat_preferred(inat_names, inat_locales, same))
         if name:
             out[locale] = name
@@ -211,10 +254,72 @@ def classify(current, source, matched=True):
     return "differs"
 
 
-def check_species(species, gbif_match, gbif_results, inat_names, current_by_locale):
+def parse_wikidata(bindings):
+    """Wikidata names from SPARQL result `bindings` (rows with `name`, `lang`
+    and `text`): {taxon name: {locale: set of names}}. A row's language
+    code is mapped to an app locale through WIKIDATA_LANGS, so Traditional
+    Chinese variants (zh-hant, zh-tw, zh-hk) are ignored; plain `zh` text
+    with Traditional-only characters is dropped. Names are `normalise`d."""
+    by_lang = {}
+    for locale, langs in WIKIDATA_LANGS.items():
+        for lang in langs:
+            by_lang[lang] = locale
+    out = {}
+    for row in bindings:
+        try:
+            taxon = row["name"]["value"]
+            lang = row["lang"]["value"].lower()
+            text = row["text"]["value"]
+        except (KeyError, TypeError):
+            continue
+        locale = by_lang.get(lang)
+        name = normalise(text)
+        if not locale or not name:
+            continue
+        if locale == "zh" and is_traditional(name):
+            continue
+        out.setdefault(taxon, {}).setdefault(locale, set()).add(name)
+    return out
+
+
+def source_signals(species, locale, gbif_results, inat_names, wikidata_names):
+    """The names the three independent sources give `species` in `locale`,
+    as case-folded sets: {"inat", "gbif_curated", "wikidata"}. English and
+    scientific duplicates are dropped as in `names_for`."""
+    same = _same_names(species)
+    inat = normalise(_inat_preferred(inat_names, LOCALES[locale][1], same))
+    curated = {
+        normalise(r.get("vernacularName")).casefold()
+        for r in _gbif_listed(gbif_results, locale, same)
+        if _WORMS in (r.get("source") or "") or _COL in (r.get("source") or "")
+    }
+    wikidata = {
+        n.casefold() for n in (wikidata_names or {}).get(locale, ()) if n.casefold() not in same
+    }
+    return {
+        "inat": {inat.casefold()} if inat else set(),
+        "gbif_curated": curated,
+        "wikidata": wikidata,
+    }
+
+
+def confidence(current, suggestion, signals):
+    """(tier, confirming sources) for a `differs` row. `high` when at least
+    two sources confirm `suggestion` and none confirms `current`; `review`
+    otherwise. `signals` is the result of `source_signals`."""
+    want = normalise(suggestion).casefold()
+    have = normalise(current).casefold()
+    confirming = [s for s in SOURCE_ORDER if want in signals.get(s, ())]
+    backs_current = any(have in signals.get(s, ()) for s in SOURCE_ORDER)
+    tier = "high" if len(confirming) >= 2 and not backs_current else "review"
+    return tier, confirming
+
+
+def check_species(species, gbif_match, gbif_results, inat_names, current_by_locale, wikidata_names=None):
     """One report row per locale for `species`. `gbif_match` is the
     result of `match_gbif` (None for no match); `current_by_locale` maps a
-    locale to the species' ARB name."""
+    locale to the species' ARB name; `wikidata_names` maps a locale to the
+    Wikidata names of the species (see `parse_wikidata`)."""
     rows = {}
     if gbif_match is None:
         sources = {}
@@ -222,13 +327,20 @@ def check_species(species, gbif_match, gbif_results, inat_names, current_by_loca
         sources = names_for(species, gbif_results, inat_names, set(current_by_locale))
     for locale, current in current_by_locale.items():
         source = sources.get(locale, "")
+        status = classify(current, source, gbif_match is not None)
+        tier, confirming = "", []
+        if status == "differs":
+            signals = source_signals(species, locale, gbif_results, inat_names, wikidata_names)
+            tier, confirming = confidence(current, source, signals)
         rows[locale] = {
             "id": species["id"],
             "scientificName": species.get("scientificName", ""),
             "englishName": species.get("commonName", ""),
             "currentName": current,
             "sourceName": source,
-            "status": classify(current, source, gbif_match is not None),
+            "status": status,
+            "confidence": tier,
+            "sources": "+".join(confirming),
         }
     return rows
 
@@ -350,6 +462,50 @@ def fetch_inat_names(scientific_name, work):
     return []
 
 
+def _sparql_literal(text):
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def wikidata_query(taxon_names):
+    """SPARQL for the labels and common names (P1843) of the taxon items
+    whose taxon name (P225) is one of `taxon_names`."""
+    langs = sorted({lang for langs in WIKIDATA_LANGS.values() for lang in langs})
+    in_langs = ", ".join(_sparql_literal(lang) for lang in langs)
+    values = " ".join(_sparql_literal(n) for n in taxon_names)
+    return (
+        "SELECT ?name ?lang ?text WHERE { "
+        f"VALUES ?name {{ {values} }} "
+        "?item wdt:P225 ?name . "
+        "{ ?item rdfs:label ?text } UNION { ?item wdt:P1843 ?text } "
+        "BIND(LANG(?text) AS ?lang) "
+        f"FILTER(?lang IN ({in_langs})) }}"
+    )
+
+
+def fetch_wikidata(taxon_names, work):
+    """Wikidata names of `taxon_names` in batches: the merged result of
+    `parse_wikidata`. Every batch response is cached under the work folder;
+    uncached requests are paced."""
+    out = {}
+    names = sorted(set(taxon_names))
+    for start in range(0, len(names), _WIKIDATA_BATCH):
+        batch = names[start : start + _WIKIDATA_BATCH]
+        cache = os.path.join(work, "wikidata", f"{_digest(chr(10).join(batch))}.json")
+        if not os.path.exists(cache):
+            wait = _WIKIDATA_INTERVAL - (time.monotonic() - _last_wikidata[0])
+            if wait > 0:
+                time.sleep(wait)
+            _last_wikidata[0] = time.monotonic()
+        query = urllib.parse.urlencode({"query": wikidata_query(batch), "format": "json"})
+        data = _get_json(f"{WIKIDATA_SPARQL}?{query}", cache)
+        bindings = ((data or {}).get("results") or {}).get("bindings") or []
+        for taxon, by_locale in parse_wikidata(bindings).items():
+            merged = out.setdefault(taxon, {})
+            for locale, found in by_locale.items():
+                merged.setdefault(locale, set()).update(found)
+    return out
+
+
 def load_species(path=_SPECIES):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)["species"]
@@ -376,6 +532,7 @@ def run_check(species_list, arbs, work):
     rows = {locale: [] for locale in arbs}
     synonyms = {}
     unmatched = {}
+    fetched = []
     for i, species in enumerate(species_list, 1):
         sci = species.get("scientificName") or ""
         response = fetch_gbif_match(sci, work) if sci else None
@@ -389,20 +546,27 @@ def run_check(species_list, arbs, work):
             gbif = fetch_gbif_vernacular(match["key"], work)
             # iNaturalist files a synonym under its accepted name.
             inat = fetch_inat_names(match["name"], work)
+        fetched.append((species, match, gbif, inat))
+        if i % 50 == 0:
+            print(f"species: {i} of {len(species_list)}", flush=True)
+    wikidata = fetch_wikidata([m["name"] for _, m, _, _ in fetched if m], work)
+    for species, match, gbif, inat in fetched:
         current = {
             locale: arb.get(arb_key(species["id"]), "") for locale, arb in arbs.items()
         }
-        for locale, row in check_species(species, match, gbif, inat, current).items():
+        wd = wikidata.get(match["name"], {}) if match else {}
+        for locale, row in check_species(species, match, gbif, inat, current, wd).items():
             rows[locale].append(row)
-        if i % 50 == 0:
-            print(f"species: {i} of {len(species_list)}", flush=True)
     for locale in rows:
         rows[locale].sort(key=lambda r: r["id"])
     return rows, synonyms, unmatched
 
 
 def write_csv(path, rows):
-    fields = ["id", "scientificName", "englishName", "currentName", "sourceName", "status"]
+    fields = [
+        "id", "scientificName", "englishName", "currentName", "sourceName",
+        "status", "confidence", "sources",
+    ]
     with open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
@@ -411,8 +575,11 @@ def write_csv(path, rows):
 
 def counts(rows):
     out = {status: 0 for status in STATUSES}
+    out.update({"high": 0, "review": 0})
     for row in rows:
         out[row["status"]] += 1
+        if row.get("confidence"):
+            out[row["confidence"]] += 1
     return out
 
 
@@ -434,11 +601,14 @@ def main(argv=None):
     rows, synonyms, unmatched = run_check(species_list, arbs, args.work)
 
     os.makedirs(args.out, exist_ok=True)
-    print("locale  same differs no_source no_gbif_match")
+    print("locale  same differs(high review) no_source no_gbif_match")
     for locale, locale_rows in rows.items():
         write_csv(os.path.join(args.out, f"{locale}.csv"), locale_rows)
         c = counts(locale_rows)
-        print(f"{locale:6} {c['same']:5} {c['differs']:7} {c['no_source']:9} {c['no_gbif_match']:13}")
+        print(
+            f"{locale:6} {c['same']:5} {c['differs']:7} ({c['high']:4} {c['review']:4})"
+            f" {c['no_source']:9} {c['no_gbif_match']:13}"
+        )
     print(f"synonym matches: {len(synonyms)}")
     os.makedirs(args.work, exist_ok=True)
     with open(os.path.join(args.work, "matches.json"), "w", encoding="utf-8") as fh:

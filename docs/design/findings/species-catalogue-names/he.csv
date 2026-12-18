@@ -1,685 +1,685 @@
-id,scientificName,englishName,currentName,sourceName,status
-sp_achilles_tang,Acanthurus achilles,Achilles Tang,דג כירורג אכילס,,no_source
-sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,דג נמר אפריקאי,,no_source
-sp_alewife,Alosa pseudoharengus,Alewife,אלווייף,,no_source
-sp_alligator_gar,Atractosteus spatula,Alligator Gar,גאר תנין,,no_source
-sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,צב נושך תנין,,no_source
-sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,דולפין נהר האמזונס,דולפין האמזונאס,differs
-sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,פרת ים אמזונית,,no_source
-sp_american_alligator,Alligator mississippiensis,American Alligator,אליגטור אמריקאי,אליגטור אמריקני,differs
-sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,צפרדע השור,צפרדע השור,same
-sp_american_eel,Anguilla rostrata,American Eel,צלופח אמריקאי,,no_source
-sp_american_eelgrass,Vallisneria americana,American Eelgrass,ואליסנריה אמריקאית,,no_source
-sp_american_paddlefish,Polyodon spathula,American Paddlefish,דג משוט אמריקאי,,no_source
-sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,חסילון שושנת ים מפואר,,no_source
-sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,חשופית רובואסטרה,,no_source
-sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,אנתיאס נבל-זנב,פזית ים סוף,differs
-sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,דג מלאך ערבי,,no_source
-sp_arapaima,Arapaima gigas,Arapaima,פיררוקו,פיררוקו,same
-sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,דג נץ קשת-עין,,no_source
-sp_arctic_char,Salvelinus alpinus,Arctic Char,שאר ארקטי,,no_source
-sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,סרטן חץ,,no_source
-sp_asian_arowana,Scleropages formosus,Asian Arowana,ארוואנה אסייתית,,no_source
-sp_atlantic_salmon,Salmo salar,Atlantic Salmon,סלמון אטלנטי,,no_source
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,טריגון חשמלי אטלנטי,חשמלן סגול,differs
-sp_australian_bass,Macquaria novemaculeata,Australian Bass,בס אוסטרלי,,no_source
-sp_axolotl,Ambystoma mexicanum,Axolotl,אמביסטומה מקסיקנית,אמביסטומה מקסיקנית,same
-sp_ayu,Plecoglossus altivelis,Ayu,איו,,no_source
-sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,ספוג אגרטל תכול,,no_source
-sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,גולומיאנקה,,no_source
-sp_baikal_omul,Coregonus migratorius,Baikal Omul,אומול באיקל,,no_source
-sp_baikal_seal,Pusa sibirica,Baikal Seal,כלב ים באיקל,,no_source
-sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,כריש במבוק חום-פסים,,no_source
-sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,דג פרפר מפוספס,,no_source
-sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,חסילון אלמוגים מפוספס,,no_source
-sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,נחש ים מפוספס,,no_source
-sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,דג חשמן בנגאי,,no_source
-sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,דגלן ים סוף,שרביטית השונית,differs
-sp_bar_jack,Carangoides ruber,Bar Jack,ג'ק מפוספס,,no_source
-sp_barbel,Barbus barbus,Barbel,ברבל מצוי,בינית,differs
-sp_barramundi,Lates calcarifer,Barramundi,ברמונדי,ברמונדי,same
-sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,דקר ברמונדי,,no_source
-sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,מדוזת חבית,כחולת-שולים חלקה,differs
-sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,ספוג חבית ענק,,no_source
-sp_basket_star,Astroboa nuda,Basket Star,כוכב סל,,no_source
-sp_basking_shark,Cetorhinus maximus,Basking Shark,כריש מתחמם,Karish anak,differs
-sp_bat_ray,Myliobatis californica,Bat Ray,טריגון עטלף,,no_source
-sp_bat_star,Patiria miniata,Bat Star,כוכב ים עטלף,,no_source
-sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,דג עטלף עגול,,no_source
-sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,דג עטלף מכונף,,no_source
-sp_batfish_teira,Platax teira,Longfin Batfish,דג עטלף ארוך-סנפיר,,no_source
-sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,שושנת ים חרוזים,,no_source
-sp_beluga_whale,Delphinapterus leucas,Beluga Whale,בלוגה,לבנתן לבן,differs
-sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,בלני דו-גוני,,no_source
-sp_bigeye,Heteropriacanthus cruentatus,Glasseye,עין-זכוכית,,no_source
-sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,טרוואלי גדול-עין,דפדוף שש-פסי,differs
-sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,דיונון שונית גדול-סנפיר,לוליגו אילתי,differs
-sp_bird_wrasse,Gomphosus varius,Bird Wrasse,דג נסיכה ציפור,,no_source
-sp_black_caiman,Melanosuchus niger,Black Caiman,קיימן שחור,קיימן שחור,same
-sp_black_coral,Antipathes dichotoma,Black Coral,אלמוג שחור,,no_source
-sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,קראפי שחור,,no_source
-sp_black_feather_star,Himerometra robustipinna,Black Feather Star,כוכב נוצה שחור,,no_source
-sp_black_piranha,Serrasalmus rhombeus,Black Piranha,פיראנה שחורה,,no_source
-sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,מלפפון ים שחור,גלילן שחור,differs
-sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,ברקודה שחורת-סנפיר,אספירנה שחורת-סנפירים,differs
-sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,כריש שונית שחור-קצה,כריש שחור-סנפירים,differs
-sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,כריש שחור-קצה,כריש שחור-שוליים,differs
-sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,פוקוס שלפוחי,,no_source
-sp_blood_star,Henricia leviuscula,Blood Star,כוכב ים דם,,no_source
-sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,מדוזה כחולה אוסטרלית,חלקלקה כחולה,differs
-sp_blue_button,Porpita porpita,Blue Button,כפתור כחול,,no_source
-sp_blue_chromis,Chromis cyanea,Blue Chromis,כרומיס כחול,,no_source
-sp_blue_coral,Heliopora coerulea,Blue Coral,אלמוג כחול,,no_source
-sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,חשופית דרקון כחול,,no_source
-sp_blue_groper,Achoerodus viridis,Blue Groper,גרופר כחול,,no_source
-sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,כוכב ים לינקיה כחול,,no_source
-sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,תולעת שטוחה פסאודוצרוס כחולה,,no_source
-sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,דג מלאך כחול-טבעת,,no_source
-sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,תמנון כחול-טבעות,תמנון כחול-טבעות גדול,differs
-sp_blue_sea_star,Linckia multifora,Blue Sea Star,כוכב ים כחול,,no_source
-sp_blue_shark,Prionace glauca,Blue Shark,כריש כחול,כריש כחול,same
-sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,סרטן שחייה כחול-נקודות,שייט נודד,differs
-sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,טריגון סרט-זנב כחול-נקודות,מחבטן הספירים,differs
-sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,טריגון כחול-נקודות,,no_source
-sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,דג נוהם כחול-פסים,,no_source
-sp_blue_tang,Acanthurus coeruleus,Blue Tang,דג כירורג כחול,,no_source
-sp_blue_whale,Balaenoptera musculus,Blue Whale,לווייתן כחול,לויתן ענק,differs
-sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,טרוואלי כחול-סנפיר,,no_source
-sp_bluegill,Lepomis macrochirus,Bluegill,דג שמש כחול זימים,,no_source
-sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,דג נסיכה כחול-ראש,,no_source
-sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,לוציאן כחול-פסים,,no_source
-sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,בלני ניבים כחול-פס,,no_source
-sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,תולעת בוביט,,no_source
-sp_bobtail_squid,Euprymna berryi,Bobtail Squid,דיונון קטום-זנב,,no_source
-sp_boring_clam,Tridacna crocea,Boring Clam,צדפה קודחת,,no_source
-sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,דולפין אף-בקבוק,Dolphinan yam hatichon,differs
-sp_bowfin,Amia calva,Bowfin,בואופין,,no_source
-sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,מדוזת קופסה,קטלנית אוסטרלית,differs
-sp_boxfish,Ostracion cubicus,Yellow Boxfish,דג קופסה צהוב,,no_source
-sp_brain_coral,Diploria labyrinthiformis,Brain Coral,אלמוג מוח,,no_source
-sp_brittle_star,Ophiolepis superba,Banded Brittle Star,כוכב שביר מפוספס,,no_source
-sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,ספיה רחבת-אלה,,no_source
-sp_brook_trout,Salvelinus fontinalis,Brook Trout,פורל נחלים,,no_source
-sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,בולהד חום,,no_source
-sp_brown_trout,Salmo trutta,Brown Trout,פורל חום,,no_source
-sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,אלמוג בועות,,no_source
-sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,שושנת ים בועות,,no_source
-sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,קלפ שור,,no_source
-sp_bull_shark,Carcharhinus leucas,Bull Shark,כריש שור,כריש שורי,differs
-sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,דג תוכי גבנוני,תוכינון מצחתן,differs
-sp_burbot,Lota lota,Burbot,בורבוט,,no_source
-sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,מפרשן הרוח,,no_source
-sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,אלמוג כרוב,,no_source
-sp_california_sea_lion,Zalophus californianus,California Sea Lion,אריה ים קליפורני,אריה ים קליפורני,same
-sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,אלודאה קנדית,,no_gbif_match
-sp_candy_crab,Hoplophrys oatesi,Candy Crab,סרטן סוכריות,,no_gbif_match
-sp_capybara,Hydrochoerus hydrochaeris,Capybara,קפיבארה מצויה,קפיבארה מצויה,same
-sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,טטרה קרדינל,,no_source
-sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,כריש שונית קריבי,,no_gbif_match
-sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,דיונון שונית קריבי,דיונון-רחף אילתי,differs
-sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,אלמוג ציפורן,,no_source
-sp_caulerpa,Caulerpa racemosa,Green Grape Algae,אצת ענבי ים,שלוחית האשכולות,differs
-sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,אלמוג כרובית,,no_source
-sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,חשופית תלת-אונתית,,no_source
-sp_chain_pickerel,Esox niger,Chain Pickerel,זאב מים שרשרת,,no_source
-sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,נאוטילוס תאי,,no_source
-sp_channel_catfish,Ictalurus punctatus,Channel Catfish,שפמנון תעלות,שפמנון הערוצים,differs
-sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,סרטן נאחז,,no_source
-sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,חילזון תפוח,,no_source
-sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,דג נסיכה משבצות,יפעתן משובץ,differs
-sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,סלמנדרת ענק סינית,סלמנדרת ענק סינית,same
-sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,סרטן כפפות סיני,,no_source
-sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,צדפת בריכות סינית,,no_source
-sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,סלמון צ'ינוק,,no_source
-sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,כוכב ים שוקולד צ'יפס,,no_source
-sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,תולעת עץ חג המולד,,no_source
-sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,כרומיס כחול-ירוק,כרומית ירקרקת,differs
-sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,כרומודוריס של אנה,,no_source
-sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,כרומודוריס של דיאנה,,no_source
-sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,כרומודוריס של אליזבת,,no_source
-sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,כרומודוריס של לוך,,no_source
-sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,כרומודוריס מפואר,,no_source
-sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,כרומודוריס של וילן,,no_source
-sp_chub,Squalius cephalus,Chub,צ'אב אירופי,,no_source
-sp_cisco,Coregonus artedi,Cisco,סיסקו,,no_source
-sp_citron_goby,Gobiodon citrinus,Citron Goby,גובי לימוני,קברנונית לימונית,differs
-sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,דג ליצן של קלארק,,no_source
-sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,חסילון מנקה ארגמן,,no_source
-sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,דג מנקה כחול-פס,נקאי אילתי,differs
-sp_climbing_perch,Anabas testudineus,Climbing Perch,דקר מטפס,,no_source
-sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,דג פצירה כתום-נקודות,,no_source
-sp_clown_knifefish,Chitala ornata,Clown Knifefish,דג סכין ליצן,,no_source
-sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,חשופית ליצן,,no_gbif_match
-sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,דג הדק ליצן,,no_source
-sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,תמנון קוקוס,תמנון הווריד,differs
-sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,סלמון קוהו,,no_source
-sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,חסילון קולמן,,no_source
-sp_collector_urchin,Tripneustes gratilla,Collector Urchin,קיפוד ים אספן,,no_source
-sp_colt_coral,Cladiella australis,Colt Coral,אלמוג סייח,,no_source
-sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,דומדמנית ים,,no_source
-sp_common_bream,Abramis brama,Common Bream,אברמיס מצוי,,no_source
-sp_common_carp,Cyprinus carpio,Common Carp,קרפיון מצוי,קרפיון מצוי,same
-sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,ספיה מצויה,דיונון רוקחים,differs
-sp_common_dolphin,Delphinus delphis,Common Dolphin,דולפין מצוי,דולפין מצוי,same
-sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,טריגון נשר מצוי,טחן עיטי,differs
-sp_common_frog,Rana temporaria,Common Frog,צפרדע מצויה,,no_source
-sp_common_lionfish,Pterois volitans,Common Lionfish,דג אריה מצוי,זהרון וליטאנס,differs
-sp_common_minnow,Phoxinus phoxinus,Common Minnow,מינו אירופי,,no_source
-sp_common_octopus,Octopus vulgaris,Common Octopus,תמנון מצוי,תמנון סלעים,differs
-sp_common_reed,Phragmites australis,Common Reed,קנה מצוי,קנה מצוי,same
-sp_common_seahorse,Hippocampus kuda,Common Seahorse,סוסון ים מצוי,סוסון-ים חלק,differs
-sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,צב נושך מצוי,,no_source
-sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,מדוזת מצפן,,no_source
-sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,שושנת ים קריבית ענקית,,no_source
-sp_convict_tang,Acanthurus triostegus,Convict Tang,דג כירורג אסיר,,no_source
-sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,כריש חותך העוגיות,,no_source
-sp_coontail,Ceratophyllum demersum,Coontail,קרנן טבוע,קרנן טבוע,same
-sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,דג סלע נחושתי,,no_source
-sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,דג פרפר נחושת-פסים,,no_source
-sp_coral_crab,Trapezia tigrina,Coral Guard Crab,סרטן שומר אלמוגים,,no_source
-sp_coral_grouper,Cephalopholis miniata,Coral Grouper,דקר אלמוגים,דקרן אדום,differs
-sp_coral_trout,Plectropomus leopardus,Coral Trout,דקר נמרי,,no_source
-sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,אצות גיריות,,no_source
-sp_cornetfish,Fistularia commersonii,Cornetfish,דג חליל,חלילון חלק,differs
-sp_cowfish,Lactoria cornuta,Longhorn Cowfish,דג פרה ארוך-קרניים,,no_source
-sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,טריגון אף-פרה,,no_source
-sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,טריגון זנב-פרה,,no_source
-sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,דג תנין,,no_source
-sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,מדוזת כתר,,no_source
-sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,כוכב ים כתר הקוצים,כיפת קוצים קטלנית,differs
-sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,אלמוג גביע כתום,,no_source
-sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,נהרונית מסולסלת,נהרונית מסולסלת,same
-sp_cushion_star,Culcita novaeguineae,Cushion Star,כוכב ים כרית,,no_source
-sp_day_octopus,Octopus cyanea,Day Octopus,תמנון יום,תמנון שונית,differs
-sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,אצבעות המת,,no_source
-sp_decorator_crab,Camposcia retusa,Decorator Crab,סרטן מקשט,,no_source
-sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,מניפת ים של מים עמוקים,,no_source
-sp_devil_ray,Mobula mobular,Giant Devil Ray,טריגון שטן ענק,כנפתן ים-תיכוני,differs
-sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,דג עקרב שטן,עקרבן שדי,differs
-sp_discus,Symphysodon discus,Discus,דיסקוס,,no_source
-sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,תולעת שטוחה מחולקת,,no_source
-sp_doctorfish,Acanthurus chirurgus,Doctorfish,דג רופא,,no_source
-sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,טונה שיני-כלב,,no_source
-sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,דורית בטאבית,,no_source
-sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,לימון ים,,no_source
-sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,דוטיבק סחלב,צבעון פרידמן,differs
-sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,דוטיבק מלכותי,,no_source
-sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,מורנת דרקון,ניבן נמרי,differs
-sp_dugong,Dugong dugon,Dugong,דוגונג,תחש המשכן,differs
-sp_dulse,Palmaria palmata,Dulse,דולסה,,no_source
-sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,דג קשת מזרחי,,no_source
-sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,שפמנון זנב צלופח,,no_source
-sp_eelgrass,Zostera marina,Eelgrass,זוסטרה,,no_source
-sp_electric_catfish,Malapterurus electricus,Electric Catfish,שפמנון חשמלי,,no_source
-sp_electric_eel,Electrophorus electricus,Electric Eel,צלופח חשמלי,צלופח חשמלי,same
-sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,ספוג אוזן פיל,,no_source
-sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,אלמוג קרן איל,,no_source
-sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,דג מלאך קיסרי,קיסר הדור,differs
-sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,חסילון קיסרי,,no_source
-sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,כריש כתפייה,,no_source
-sp_eurasian_beaver,Castor fiber,Eurasian Beaver,בונה אירופי,בונה אירופי,same
-sp_eurasian_otter,Lutra lutra,Eurasian Otter,לוטרה אירופית,לוטרה אירופית,same
-sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,אלף-עלה משובל,אלף-עלה משובל,same
-sp_european_eel,Anguilla anguilla,European Eel,צלופח אירופי,צלופח אירופי,same
-sp_european_grayling,Thymallus thymallus,European Grayling,גרייילינג אירופי,,no_source
-sp_european_perch,Perca fluviatilis,European Perch,דקר אירופי,,no_source
-sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,צב-אגמים אירופי,צב-אגמים אירופי,same
-sp_european_sturgeon,Acipenser sturio,European Sturgeon,חדקן אירופי,חדקן מצוי,differs
-sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,לווייתן קטלן מדומה,עבשן קטלני,differs
-sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,תולעת מטאטא נוצות,,no_source
-sp_feather_star,Oxycomanthus bennetti,Feather Star,כוכב נוצה,,no_source
-sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,דג פצירה משורבט,דקוץ עדין,differs
-sp_finger_coral,Porites porites,Finger Coral,אלמוג אצבע,,no_source
-sp_finger_kelp,Laminaria digitata,Oarweed,אצת משוט,,no_source
-sp_fire_coral,Millepora dichotoma,Fire Coral,אלמוג אש,,no_source
-sp_fire_goby,Nemateleotris magnifica,Fire Goby,גובי אש,,no_source
-sp_fire_urchin,Asthenosoma varium,Fire Urchin,קיפוד ים אש,שלפוחיתן ארסי,differs
-sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,תולעת אש מזוקנת,זכוכיתית אדומת זימים,differs
-sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,פלבלינה נחשקת,,no_source
-sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,ספיה ראוותנית,,no_source
-sp_flame_angelfish,Centropyge loricula,Flame Angelfish,דג מלאך להבה,,no_gbif_match
-sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,דג נץ להבה,,no_source
-sp_flame_scallop,Ctenoides ales,Flame Scallop,צדפת להבה,,no_source
-sp_flamefish,Apogon maculatus,Flamefish,דג להבה,,no_source
-sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,צב ים שטוח-גב,צב ים שטוח-גב,same
-sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,שפמנון שטוח ראש,,no_source
-sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,צב רך פלורידה,,no_source
-sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,אלמוג עציץ,,no_source
-sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,דג פרפר ארבע-עיניים,,no_source
-sp_french_angelfish,Pomacanthus paru,French Angelfish,דג מלאך צרפתי,,no_source
-sp_french_grunt,Haemulon flavolineatum,French Grunt,דג נוהם צרפתי,,no_source
-sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,דג מלאך מים מתוקים,,no_source
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,תנין מים מתוקים,,no_source
-sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,דג תוף מים מתוקים,,no_source
-sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,מדוזת מים מתוקים,,no_source
-sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,צדפת פנינים מים מתוקים,,no_source
-sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,ספוג מים מתוקים,,no_source
-sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,מדוזת ביצת עין,ביצת-עין ים-תיכונית,differs
-sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,אלמוג ביצי צפרדע,,no_source
-sp_fromia_starfish,Fromia monilis,Elegant Starfish,כוכב ים אלגנטי,,no_source
-sp_frontosa,Cyphotilapia frontosa,Frontosa,פרונטוזה,,no_source
-sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,ציקליד פילבורן,,no_source
-sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,פוזיליר כחול-פס,,no_source
-sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,פוזיליר צהוב-גב,,no_source
-sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,כריש גלפגוס,,no_source
-sp_garibaldi,Hypsypops rubicundus,Garibaldi,גריבלדי,,no_source
-sp_giant_barb,Catlocarpio siamensis,Giant Barb,ברבל ענק,,no_source
-sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,שושנת ים שטיח ענקית,,no_source
-sp_giant_clam,Tridacna gigas,Giant Clam,צדפת ענק,,no_source
-sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,ספיה ענקית,,no_source
-sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,שרימפס נהר ענק,,no_source
-sp_giant_frogfish,Antennarius commerson,Giant Frogfish,דג צפרדע ענק,פיתיונאי קומרסון,differs
-sp_giant_gourami,Osphronemus goramy,Giant Gourami,גוראמי ענק,,no_source
-sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,דקר ענק,דקר ענק,same
-sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,דג גיטרה ענק,כינורן ברוד,differs
-sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,קלפ ענק,,no_source
-sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,מורנה ענקית,ניבן ענקי,differs
-sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,מנטה אוקיינית ענקית,מנטה ענק,differs
-sp_giant_otter,Pteronura brasiliensis,Giant Otter,לוטרה ענקית,,no_source
-sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,תמנון פסיפי ענק,תמנון פסיפי ענק,same
-sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,בס ים ענק,,no_source
-sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,ארנבת ים ענקית,,no_source
-sp_giant_snakehead,Channa micropeltes,Giant Snakehead,ראש נחש ענק,,no_source
-sp_giant_trevally,Caranx ignobilis,Giant Trevally,טרוואלי ענק,צנינית ענק,differs
-sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,סל הפרחים של ונוס,,no_source
-sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,חשופית קודרת,,no_source
-sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,חשופית גלוסודוריס,,no_source
-sp_golden_mahseer,Tor putitora,Golden Mahseer,מהסיר זהוב,,no_source
-sp_golden_perch,Macquaria ambigua,Golden Perch,דקר זהוב,,no_source
-sp_goldfish,Carassius auratus,Goldfish,דג זהב,דג זהב,same
-sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,דקר גוליית,,no_source
-sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,חשופית של קוניה,,no_source
-sp_grass_carp,Ctenopharyngodon idella,Grass Carp,קרפיון עשב,,no_source
-sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,דג מלאך אפור,,no_source
-sp_great_barracuda,Sphyraena barracuda,Great Barracuda,ברקודה גדולה,אספירנה ברקודה,differs
-sp_great_crested_newt,Triturus cristatus,Great Crested Newt,טריטון הרכס,טריטון הרכס,same
-sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,כריש פטיש גדול,,no_source
-sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,חילזון בריכות גדול,,no_source
-sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,חילזון קרן איל גדול,,no_source
-sp_great_white_shark,Carcharodon carcharias,Great White Shark,כריש לבן,עמלץ לבן,differs
-sp_green_anaconda,Eunectes murinus,Green Anaconda,אנקונדה ירוקה,,no_source
-sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,מורנה ירוקה,,no_source
-sp_green_sawfish,Pristis zijsron,Green Sawfish,דג מסור ירוק,,no_source
-sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,צב ים ירוק,צב-ים ירוק,differs
-sp_greenland_shark,Somniosus microcephalus,Greenland Shark,כריש גרינלנד,ישנונן גרינלנדי,differs
-sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,כריש שונית אפור,כריש שונית אפור,same
-sp_grey_seal,Halichoerus grypus,Grey Seal,כלב ים אפור,כלב ים אפור,same
-sp_grey_whale,Eschrichtius robustus,Grey Whale,לווייתן אפור,לוויתן אפור,differs
-sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,דג נפוח פנינייה,,no_source
-sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,סרטוגה צפונית,,no_source
-sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,שושנת ים שטיח של האדון,,no_source
-sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,דג צפרדע שעיר,פיתיונאי מקווקו,differs
-sp_halimeda,Halimeda tuna,Halimeda,הלימדה,צברית מצויה,differs
-sp_hammer_coral,Euphyllia ancora,Hammer Coral,אלמוג פטיש,,no_source
-sp_harbor_seal,Phoca vitulina,Harbor Seal,כלב ים נמל,פוקת המפרץ,differs
-sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,חסילון הרלקין,,no_source
-sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,דג שפתיים מתוקות הרלקין,,no_source
-sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,דג ניבים הרלקין,,no_source
-sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,כלב ים נזירי הוואי,כלב ים נזירי הוואי,same
-sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,צב ים חד-מקור,צב ים קרני,differs
-sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,שושנת ים אש הגיהינום,,no_source
-sp_hellbender,Cryptobranchus alleganiensis,Hellbender,סלמנדרת ענק אמריקנית,סלמנדרת ענק אמריקנית,same
-sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,סרטן נזיר כחול-רגליים,,no_source
-sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,היפופוטם,היפופוטם,same
-sp_hogfish,Lachnolaimus maximus,Hogfish,דג חזיר,,no_source
-sp_horn_shark,Heterodontus francisci,Horn Shark,כריש קרן,,no_source
-sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,ג'ק עין-סוס,,no_source
-sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,סרטן פרסה,,no_source
-sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,לווייתן גדול-סנפיר,לווייתן גדול-סנפיר,same
-sp_humphead_snapper,Macolor macularis,Midnight Snapper,לוציאן חצות,,no_source
-sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,היפסלודוריס סגולה,,no_source
-sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,היפסלודוריס של בולוק,,no_source
-sp_irish_moss,Chondrus crispus,Irish Moss,טחב אירי,,no_source
-sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,דג אולר,,no_source
-sp_japanese_eel,Anguilla japonica,Japanese Eel,צלופח יפני,,no_source
-sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,חשופית מנוקדת,,no_source
-sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,קלפ אקלוניה,,no_source
-sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,צב ים של קמפ,צב ים רידלי,differs
-sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,אלמוג עץ קניה,,no_source
-sp_king_angelfish,Holacanthus passer,King Angelfish,דג מלאך מלך,,no_source
-sp_koi,Cyprinus rubrofuscus,Koi,קוי,,no_source
-sp_lace_coral,Stylaster roseus,Lace Coral,אלמוג תחרה,,no_source
-sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,חדקן אגמים,,no_source
-sp_lake_trout,Salvelinus namaycush,Lake Trout,פורל אגמים,,no_source
-sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,דג לבן אגמים,,no_source
-sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,בס גדול פה,,no_gbif_match
-sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,דג עקרב עלה,,no_source
-sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,דרקון ים עלים,סוסון האצה,differs
-sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,אלמוג עור,,no_source
-sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,צב ים עורי,צב ים גילדי,differs
-sp_lemon_shark,Negaprion brevirostris,Lemon Shark,כריש לימון,כריש לימוני,differs
-sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,תולעת שטוחה מנומרת,,no_source
-sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,מלפפון ים מנומר,,no_source
-sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,כלב ים מנומר,כלב-ים נמרי,differs
-sp_leopard_shark,Triakis semifasciata,Leopard Shark,כריש נמר,,no_source
-sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,טריגון שטן גמדי,,no_source
-sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,אלמוג חסה,,no_source
-sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,חשופית חסה,,no_source
-sp_lingcod,Ophiodon elongatus,Lingcod,לינגקוד,,no_source
-sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,מדוזת רעמת האריה,מדוזת רעמת-אריה,differs
-sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,צב ים חום,צב ים חום,same
-sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,קיפוד ים ארוך-קוצים,,no_source
-sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,שושנת ים ארוכת-זרועות,,no_source
-sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,דגלן ארוך-סנפיר,,no_source
-sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,דג פרפר ארוך-חרטום,פרפרף כתום,differs
-sp_longnose_gar,Lepisosteus osseus,Longnose Gar,גאר ארוך חרטום,,no_source
-sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,דג נץ ארוך-חרטום,,no_source
-sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,דג סנאי ארוך-קוץ,,no_source
-sp_lyretail_grouper,Variola louti,Lyretail Grouper,דקר נבל-זנב,וריולה סיסית,differs
-sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,טחביון מפואר,,no_source
-sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,שושנת ים מפוארת,,no_source
-sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,מהי-מהי,רעמתן כחלחל,differs
-sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,ציקליד טווס פרפר,,no_source
-sp_manatee_grass,Syringodium filiforme,Manatee Grass,עשב פרות ים,,no_source
-sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,דרקונית מנדרין,מנדרין,differs
-sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,לוציאן מנגרובים,,no_source
-sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,חסילון גמל שלמה טווסי,חסילון גמל שלמה טווסי,same
-sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,חסילון גמל שלמה דוקרן,,no_source
-sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,דג נסיכה מאורי,,no_source
-sp_map_pufferfish,Arothron mappa,Map Pufferfish,דג נפוח מפה,,no_source
-sp_marble_ray,Taeniurops meyeni,Marble Ray,טריגון משויש,מחבטן עגול,differs
-sp_marble_shrimp,Saron marmoratus,Marble Shrimp,חסילון שיש,,no_source
-sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,טריגון חשמלי משויש,חשמלן משויש,differs
-sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,דג ריאות משויש,,no_source
-sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,איגואנה ימית,איגואנה ימית,same
-sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,צב נהר מרי,,no_source
-sp_massive_porites,Porites lobata,Massive Porites Coral,אלמוג פוריטס מסיבי,,no_source
-sp_maxima_clam,Tridacna maxima,Maxima Clam,צדפת מקסימה,צדפת-ענק מוארכת,differs
-sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,לוקוס,דקר הסלעים,differs
-sp_mediterranean_moray,Muraena helena,Mediterranean Moray,מורנה ים-תיכונית,מורנה ים-תיכונית,same
-sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,תוכידג כרתי,תוכידג כרתי,same
-sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,שפמנון המקונג הענק,,no_source
-sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,מניפת בת הים,,no_source
-sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,טטרה מקסיקנית,,no_source
-sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,חשופית רבת-פקעיות,,no_source
-sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,תמנון מחקה,תמנון חקיין,differs
-sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,לווייתן מינקי,לווייתן מינקי,same
-sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,מדוזת ירח,ירחית ארבע-קשתות,differs
-sp_moorish_idol,Zanclus cornutus,Moorish Idol,אליל מורי,,no_source
-sp_mudpuppy,Necturus maculosus,Mudpuppy,כלב בוץ,,no_source
-sp_murray_cod,Maccullochella peelii,Murray Cod,קוד המורי,,no_source
-sp_mushroom_coral,Fungia fungites,Mushroom Coral,אלמוג פטרייה,,no_source
-sp_muskellunge,Esox masquinongy,Muskellunge,מסקלנג',,no_source
-sp_muskgrass,Chara vulgaris,Muskgrass,כארה,,no_source
-sp_muskrat,Ondatra zibethicus,Muskrat,אונדטרה,אונדטרה,same
-sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,דג נפוליאון,תפאר ענק,differs
-sp_narwhal,Monodon monoceros,Narwhal,נרוול,חדשן חדקרן,differs
-sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,דקר נסאו,,no_source
-sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,נמברותה מצויצת,,no_source
-sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,חשופית ניאון משתנה,,no_source
-sp_neon_goby,Elacatinus oceanops,Neon Goby,גובי ניאון,,no_source
-sp_neptune_grass,Posidonia oceanica,Neptune Grass,עשב נפטון,,no_source
-sp_nile_perch,Lates niloticus,Nile Perch,נסיכת הנילוס,נסיכת הנילוס,same
-sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,אמנון הנילוס,,no_source
-sp_noble_crayfish,Astacus astacus,Noble Crayfish,סרטן נהרות אציל,,no_source
-sp_north_american_beaver,Castor canadensis,North American Beaver,בונה קנדי,בונה קנדי,same
-sp_north_american_river_otter,Lontra canadensis,North American River Otter,לוטרה צפון-אמריקנית,לוטרה צפון-אמריקנית,same
-sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,פיל ים צפוני,,no_source
-sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,צב מפה צפוני,,no_source
-sp_northern_pike,Esox lucius,Northern Pike,זאב מים צפוני,זאב המים,differs
-sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,נחש מים צפוני,,no_source
-sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,חשופית ברגיה,,no_source
-sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,כריש אומנת,,no_source
-sp_ocean_sunfish,Mola mola,Ocean Sunfish,דג שמש,דג שמש מגובשש,differs
-sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,כריש לבן-קצה אוקייני,כריש ארך-גף,differs
-sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,דג ליצן מצוי,,no_source
-sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,טריגון נהרות עינוני,,no_source
-sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,חשופית מקווקוות,,no_source
-sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,צב ים זיתי,צב ים זיתני,differs
-sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,נחש ים זיתי,,no_source
-sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,חשופית אופלית,,no_source
-sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,דג כירורג כתום-פס,,no_source
-sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,סרטן אורנגאוטן,,no_source
-sp_orca,Orcinus orca,Orca,לווייתן קטלן,לוויתן קטלן,differs
-sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,אלמוג עוגב,,no_source
-sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,דג שפתיים מתוקות מזרחי,,no_source
-sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,דג צינור רפאים מקושט,זרבובית מפוארת,differs
-sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,דג נסיכה מקושט,טווסון ים-תיכוני,differs
-sp_oscar,Astronotus ocellatus,Oscar,אוסקר,,no_source
-sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,כריש מלאך פסיפי,,no_source
-sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,סרפד ים פסיפי,,no_source
-sp_paddle_grass,Halophila decipiens,Paddle Grass,עשב משוט,,no_source
-sp_painted_frogfish,Antennarius pictus,Painted Frogfish,דג צפרדע מצויר,פיתיונאי כתם,differs
-sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,לובסטר קוצני מצויר,,no_source
-sp_painted_turtle,Chrysemys picta,Painted Turtle,צב מצויר,,no_source
-sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,דג חשמן פיג'מה,,no_source
-sp_peacock_bass,Cichla ocellaris,Peacock Bass,בס טווס,,no_source
-sp_peacock_flounder,Bothus lunatus,Peacock Flounder,דג שטוח טווסי,,no_source
-sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,דקר טווס,דקרן פניני,differs
-sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,חסילון מנקה של פדרסון,,no_source
-sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,כריש שועל פלגי,כרישועל שיטן,differs
-sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,קיפוד ים עיפרון,עפרונן גלילי,differs
-sp_permit,Trachinotus falcatus,Permit,פרמיט,,no_source
-sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,תולעת שטוחה שטיח פרסי,,no_source
-sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,ספיית פרעה,דיונון-רוקחים פרעוני,differs
-sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,פילידיה עינונית,,no_source
-sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,פילידיה מגובששת,,no_source
-sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,חשופית סולארית,,no_source
-sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,דג הדק פיקאסו,,no_source
-sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,צב אף החזיר,צב אף החזיר,same
-sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,חשופית פיקאצ'ו,,no_source
-sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,אלמוג עמוד,,no_source
-sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,לווייתן טייס קצר-סנפיר,גלובי שחור קצר-סנפיר,differs
-sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,מלפפון ים אננס,,no_source
-sp_plate_coral,Montipora capricornis,Plate Coral,אלמוג צלחת,,no_source
-sp_platypus,Ornithorhynchus anatinus,Platypus,ברווזן,ברווזן,same
-sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,סרטן חרסינה של שושנות ים,,no_source
-sp_porcupinefish,Diodon hystrix,Porcupinefish,דג דורבן,דוּ-שֵׁן דָּרְבָּנִי,differs
-sp_porkfish,Anisotremus virginicus,Porkfish,דג נוהם חזירי,,no_source
-sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,כריש פורט ג'קסון,כריש מפרץ ג'קסון,differs
-sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,ספינת המלחמה הפורטוגזית,,no_source
-sp_potato_grouper,Epinephelus tukula,Potato Grouper,דקר תפוח אדמה,,no_source
-sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,דג כירורג תכול,בתרן כחול,differs
-sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,נסיכת בורונדי,,no_source
-sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,קסניה פועמת,,no_source
-sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,דג שמש זרע דלעת,,no_source
-sp_purple_firefish,Nemateleotris decora,Purple Firefish,דג אש סגול,,no_source
-sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,קיפוד ים סגול,,no_source
-sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,סוסון ים גמדי של ברגיבנט,,no_source
-sp_pyjama_shark,Poroderma africanum,Pyjama Shark,כריש פיג'מה,,no_source
-sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,צדפת קוואגה,,no_source
-sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,דג מלאך מלכה,,no_source
-sp_queen_conch,Aliger gigas,Queen Conch,קונכיית המלכה,,no_source
-sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,דג תוכי מלכותי,,no_source
-sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,דג הדק מלכותי,,no_source
-sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,דג פרפר רקון,,no_source
-sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,תולעת שטוחה פס מרוץ,,no_source
-sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,טרוטת עין-הקשת,טרוטת עין-הקשת,same
-sp_razorfish,Aeoliscus strigatus,Razorfish,דג תער,,no_source
-sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,פאקו אדום בטן,,no_source
-sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,פיראנה אדומת בטן,,no_source
-sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,צב אדום אוזן,,no_gbif_match
-sp_red_emperor,Lutjanus sebae,Red Emperor,קיסר אדום,,no_source
-sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,כוכב ים אדום-פקעות,,no_gbif_match
-sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,דג עטלף אדום-שפתיים,,no_source
-sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,עקרבון אדום,עקרבנון מדובלל,differs
-sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,דג שושנון ים סוף,שושנון אילתי,differs
-sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,דג פרפר ממוסך,פרפרון אפור-לחי,differs
-sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,סרטן ביצות אדום,סרטן ביצות אדום,same
-sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,בלני אדום-שפתיים,,no_source
-sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,שפמנון אדום זנב,,no_source
-sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,מנטת שונית,מנטת השונית,differs
-sp_reef_squid,Sepioteuthis australis,Reef Squid,דיונון שונית,,no_source
-sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,דג מלאך מלכותי,פסון מרהיב,differs
-sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,דג כירורג כחול מלכותי,,no_source
-sp_remora,Echeneis naucrates,Remora,רמורה,דבק הכרישים,differs
-sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,צלופח סרט,,no_source
-sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,דג צינור טבעות,,no_source
-sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,ריסבקיה של טריון,,no_source
-sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,דולפין של ריסו,גרמפוס אפור,differs
-sp_roach,Rutilus rutilus,Roach,רואץ',,no_source
-sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,דג צינור רפאים חסון,,no_source
-sp_rock_bass,Ambloplites rupestris,Rock Bass,בס סלעים,,no_source
-sp_rock_beauty,Holacanthus tricolor,Rock Beauty,יפהפיית הסלעים,,no_source
-sp_rope_sponge,Amphimedon compressa,Rope Sponge,ספוג חבל,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,טריגון עגול,,no_source
-sp_royal_gramma,Gramma loreto,Royal Gramma,גרמה מלכותית,,no_source
-sp_rudd,Scardinius erythrophthalmus,Rudd,ראד,,no_source
-sp_ruffe,Gymnocephalus cernua,Ruffe,רוף,,no_source
-sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,בלני מפרשי,,no_source
-sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,פלקו מפרש,,no_source
-sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,לוציאן מפרשי,,no_source
-sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,תנין ימי,תנין הים,differs
-sp_sand_anemone,Heteractis malu,Sand Anemone,שושנת ים חולית,,no_source
-sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,דולר החול,,no_source
-sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,כריש חול,כריש-שן שורי,differs
-sp_sargassum,Sargassum natans,Sargassum,סרגסום,,no_source
-sp_sauger,Sander canadensis,Sauger,סאוגר,,no_source
-sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,כריש פטיש משונן,פטישן כד-חרטום,differs
-sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,לוציאן מורה,,no_source
-sp_scroll_coral,Turbinaria reniformis,Scroll Coral,אלמוג מגילה,,no_source
-sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,תפוח ים,,no_source
-sp_sea_fan,Gorgonia ventalina,Common Sea Fan,מניפת ים מצויה,,no_source
-sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,ארנבת ים מנוקדת,,no_source
-sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,לימפרית ים,,no_source
-sp_sea_lettuce,Ulva lactuca,Sea Lettuce,חסת ים,,no_source
-sp_sea_lily,Metacrinus rotundus,Sea Lily,שושן ים,,no_source
-sp_sea_otter,Enhydra lutris,Sea Otter,לוטרת ים,לוטרת הים,differs
-sp_sea_pen,Virgularia gustaviana,Sea Pen,עט ים,,no_source
-sp_sea_plume,Pseudopterogorgia americana,Sea Plume,נוצת ים,,no_source
-sp_sea_spider,Nymphon gracile,Sea Spider,עכביש ים,,no_source
-sp_sea_whip,Leptogorgia virgulata,Sea Whip,שוט ים,,no_source
-sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,דג סמל,,no_source
-sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,כריש שבעת הזימים רחב-חוטם,,no_source
-sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,חסילון סקסי,נקיין השושנות,differs
-sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,דג נפוח חד-חרטום,,no_source
-sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,אצת מברשת גילוח,,no_source
-sp_sheephead,Semicossyphus pulcher,California Sheephead,דג ראש-כבש קליפורני,,no_source
-sp_shoal_grass,Halodule wrightii,Shoal Grass,עשב שרטון,,no_source
-sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,טריגון קצר-זנב,,no_source
-sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,כריש מאקו קצר-סנפיר,עמלץ כחול,differs
-sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,דג גיטרה חוטם-את,,no_source
-sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,גובי חסילונים של שטייניץ,סרטנונית שטייניץ,differs
-sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,סרטן נהרות סימן,,no_source
-sp_silky_shark,Carcharhinus falciformis,Silky Shark,כריש משיי,,no_source
-sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,ארוואנה כסופה,,no_source
-sp_silver_perch,Bidyanus bidyanus,Silver Perch,דקר כסוף,,no_source
-sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,כריש כסוף-קצה,,no_source
-sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,קיפוד ים עיפרון צפחה,,no_source
-sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,דג נסיכה מקלע-לסת,,no_source
-sp_slipper_lobster,Scyllarides latus,Slipper Lobster,לובסטר נעל,,no_source
-sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,בס קטן פה,,no_source
-sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,דג מסור קטן-שיניים,מסורן ארך-שן,differs
-sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,כריש פטיש חלק,פטישן תמים-חרטום,differs
-sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,טריטון חלק,,no_source
-sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,חסילון מקיש,,no_source
-sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,מורנת פתית שלג,עכנון כוכבני,differs
-sp_social_feather_duster,Bispira brunnea,Social Feather Duster,תולעת מטאטא נוצות חברתית,,no_source
-sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,סלמון אדום,,no_source
-sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,דג כירורג ים סוף,בתרן סוהל,differs
-sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,דג חייל גדול-קשקש,,no_source
-sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,נוהם שחור,,no_source
-sp_southern_stingray,Hypanus americanus,Southern Stingray,טריגון דרומי,,no_source
-sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,דג את אטלנטי,,no_source
-sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,דקר נוצץ,,no_source
-sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,הרקדנית הספרדייה,רקדנית ספרדייה,differs
-sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,דג חזיר ספרדי,,no_source
-sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,קיימן משקפיים,קיימן ממושקף,differs
-sp_sperm_whale,Physeter macrocephalus,Sperm Whale,לווייתן הזרע,ראשתן גדול-ראש,differs
-sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,סרטן עכביש מקשט,,no_gbif_match
-sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,טריגון שטן קוץ-זנב,,no_source
-sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,דולפין מסתחרר,סטנלה ארוכת חרטום,differs
-sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,עוקצן שד,,no_source
-sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,כלבתן קוצני,קוצן נקוד,differs
-sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,לובסטר קוצני קריבי,,no_source
-sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,כוכב ים קוצני,,no_source
-sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,צב רך קוצני,,no_source
-sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,צלופח גן מפואר,,no_source
-sp_sponge_crab,Dromia personata,Sponge Crab,סרטן ספוג,,no_source
-sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,דג פרפר מנוקד-סנפיר,,no_source
-sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,דולפין מנוקד אטלנטי,סטנלה אטלנטית,differs
-sp_spotted_drum,Equetus punctatus,Spotted Drum,דג תוף מנוקד,,no_source
-sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,טריגון נשר מנוקד,,no_source
-sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,צלופח גן מנוקד,,no_source
-sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,מדוזה מנוקדת,,no_source
-sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,מורנה מנוקדת,,no_source
-sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,וובגונג מנוקד,כרישטיח מנומר,differs
-sp_squat_lobster,Lauriea siagiani,Squat Lobster,לובסטר גוץ,,no_source
-sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,אלמוג קרן צבי,,no_source
-sp_star_coral,Orbicella annularis,Star Coral,אלמוג כוכב,,no_source
-sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,צופה בכוכבים לבן-שוליים,,no_source
-sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,אריה ים של שטלר,,no_source
-sp_stonefish,Synanceia verrucosa,Reef Stonefish,דג אבן,אבנון מגושם,differs
-sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,דג תוכי רמזור,,no_source
-sp_striped_catfish,Plotosus lineatus,Striped Catfish,שפמנון ים מפוספס,שפמית ארסית,differs
-sp_striped_snakehead,Channa striata,Striped Snakehead,ראש נחש מפוספס,,no_source
-sp_sun_coral,Tubastraea faulkneri,Sun Coral,אלמוג שמש,,no_source
-sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,כוכב ים חמנייה,,no_source
-sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,דג כירורג מפרשי,,no_source
-sp_swan_mussel,Anodonta cygnea,Swan Mussel,צדפת ברבור,,no_source
-sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,דג קיסר מנצנץ,שורי ערפילי,differs
-sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,כריש מתנפח,,no_source
-sp_table_coral,Acropora hyacinthus,Table Coral,אלמוג שולחן,,no_source
-sp_tambaqui,Colossoma macropomum,Tambaqui,טמבקי,,no_source
-sp_tarpon,Megalops atlanticus,Atlantic Tarpon,טרפון אטלנטי,,no_source
-sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,סרטן הנהרות הענק של טסמניה,,no_source
-sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,וובגונג מצויץ,,no_source
-sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,כריש אומנת שחום,זנבתן חלודי,differs
-sp_tench,Tinca tinca,Tench,טנץ',,no_source
-sp_thornback_ray,Raja clavata,Thornback Ray,טריגון קוצני,תריסנית קוצנית,differs
-sp_thorny_oyster,Spondylus varians,Thorny Oyster,צדפת קוצים,,no_source
-sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,סוסון ים קוצני,,no_source
-sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,דג פרפר חוטי-סנפיר,פרפרון החוט,differs
-sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,דג הקוצים תלת קוצי,,no_source
-sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,דג עלמה תלת-נקודה,,no_source
-sp_thresher_shark,Alopias vulpinus,Thresher Shark,כריש שועל,כרישועל זנבתן,differs
-sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,קאורית טיגריס,,no_source
-sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,כריש טיגריס,כריש טיגרי,differs
-sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,שפמנון נמר,,no_source
-sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,חסילון טיגריס,,no_source
-sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,דג אריח חולי,,no_source
-sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,דג הדק טיטאן,,no_source
-sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,אלמוג עור פטרייה,,no_source
-sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,דג ליצן עגבנייה,,no_source
-sp_torch_coral,Euphyllia glabrescens,Torch Coral,אלמוג לפיד,,no_source
-sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,קיפוד ים פרח,,no_source
-sp_tree_coral,Dendronephthya hemprichi,Tree Coral,אלמוג עץ,,no_source
-sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,חצוצרת טריטון,חצוצרה אצילה,differs
-sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,טרופאוס מורי,,no_source
-sp_trumpetfish,Aulostomus maculatus,Trumpetfish,דג חצוצרה,,no_source
-sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,שושנת ים צינורית,,no_source
-sp_turtle_grass,Thalassia testudinum,Turtle Grass,עשב צבים,,no_source
-sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,לוציאן דו-כתמי,לוטיין נחושתי,differs
-sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,סרגוס כתפי,סרגוס כתפי,same
-sp_undulate_ray,Raja undulata,Undulate Ray,טריגון גלי,תריסנית גלית,differs
-sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,מורנה גלית,ניבן מנומר,differs
-sp_unicornfish,Naso unicornis,Bluespine Unicornfish,דג חד-קרן כחול-קוץ,קרנפון קצר-קרן,differs
-sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,מדוזה הפוכה,מדוזה-הפוכה מטמיעה,differs
-sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,מניפת ים של ונוס,,no_source
-sp_walking_catfish,Clarias batrachus,Walking Catfish,שפמנון מהלך,,no_source
-sp_walleye,Sander vitreus,Walleye,וואליי,,no_source
-sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,חשופית ים יבלולית,,no_source
-sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,דג צרעה קקדו,,no_source
-sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,איכהורניה עבת-רגל,איכהורניה עבת-רגל,same
-sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,דרקון ים עשבי,סוסון העשב,differs
-sp_wels_catfish,Silurus glanis,Wels Catfish,שפמנון אירופי,שפמנון אירופי,same
-sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,פרת ים מערב-הודית,תחש נהרות קאריבי,differs
-sp_whale_shark,Rhincodon typus,Whale Shark,כריש לווייתן,כריש לוויתני,differs
-sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,סרטן נהרות לבן צבתות,,no_source
-sp_white_crappie,Pomoxis annularis,White Crappie,קראפי לבן,,no_source
-sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,חדקן לבן,,no_source
-sp_white_sucker,Catostomus commersonii,White Sucker,מוצץ לבן,,no_source
-sp_white_water_lily,Nymphaea alba,White Water Lily,נימפאה לבנה,נימפאה לבנה,same
-sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,מורנה לבנת-פה,,no_source
-sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,כריש שונית לבן-קצה,כרישון לבן-קצוות,differs
-sp_wire_coral,Cirrhipathes spiralis,Wire Coral,אלמוג חוט,,no_source
-sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,צלופח זאב,,no_source
-sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,תמנון וונדרפוס,,no_source
-sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,נחש ים צהוב-בטן,,no_source
-sp_yellow_perch,Perca flavescens,Yellow Perch,דקר צהוב,,no_source
-sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,נופר צהוב,נופר צהוב,same
-sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,צב נהר צהוב כתמים,,no_source
-sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,דג כירורג צהוב,נתחן צהוב,differs
-sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,ספוג צינור צהוב,,no_source
-sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,דג מלאך צהוב-פס,קיסר הכתם,differs
-sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,טונה צהובת-סנפיר,טונה זהובה,differs
-sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,דג לסת צהוב-ראש,,no_source
-sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,דג הדק צהוב-שוליים,,no_source
-sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,גובי צהוב-חרטום,,no_source
-sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,קוריס צהוב-זנב,יולית אדומה,differs
-sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,דג עלמה צהוב-זנב,,no_source
-sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,לוציאן צהוב-זנב,,no_source
-sp_zander,Sander lucioperca,Zander,זנדר,,no_source
-sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,מבונה זברה,,no_source
-sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,צדפת זברה,,no_source
-sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,כריש זברה,,no_gbif_match
+id,scientificName,englishName,currentName,sourceName,status,confidence,sources
+sp_achilles_tang,Acanthurus achilles,Achilles Tang,דג כירורג אכילס,,no_source,,
+sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,דג נמר אפריקאי,,no_source,,
+sp_alewife,Alosa pseudoharengus,Alewife,אלווייף,,no_source,,
+sp_alligator_gar,Atractosteus spatula,Alligator Gar,גאר תנין,,no_source,,
+sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,צב נושך תנין,,no_source,,
+sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,דולפין נהר האמזונס,דולפין האמזונאס,differs,high,gbif_curated+wikidata
+sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,פרת ים אמזונית,,no_source,,
+sp_american_alligator,Alligator mississippiensis,American Alligator,אליגטור אמריקאי,אליגטור אמריקני,differs,high,gbif_curated+wikidata
+sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,צפרדע השור,צפרדע השור,same,,
+sp_american_eel,Anguilla rostrata,American Eel,צלופח אמריקאי,,no_source,,
+sp_american_eelgrass,Vallisneria americana,American Eelgrass,ואליסנריה אמריקאית,,no_source,,
+sp_american_paddlefish,Polyodon spathula,American Paddlefish,דג משוט אמריקאי,,no_source,,
+sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,חסילון שושנת ים מפואר,,no_source,,
+sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,חשופית רובואסטרה,,no_source,,
+sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,אנתיאס נבל-זנב,פזית ים סוף,differs,high,inat+wikidata
+sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,דג מלאך ערבי,,no_source,,
+sp_arapaima,Arapaima gigas,Arapaima,פיררוקו,פיררוקו,same,,
+sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,דג נץ קשת-עין,,no_source,,
+sp_arctic_char,Salvelinus alpinus,Arctic Char,שאר ארקטי,,no_source,,
+sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,סרטן חץ,,no_source,,
+sp_asian_arowana,Scleropages formosus,Asian Arowana,ארוואנה אסייתית,,no_source,,
+sp_atlantic_salmon,Salmo salar,Atlantic Salmon,סלמון אטלנטי,,no_source,,
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,טריגון חשמלי אטלנטי,חשמלן סגול,differs,high,inat+gbif_curated
+sp_australian_bass,Macquaria novemaculeata,Australian Bass,בס אוסטרלי,,no_source,,
+sp_axolotl,Ambystoma mexicanum,Axolotl,אמביסטומה מקסיקנית,אמביסטומה מקסיקנית,same,,
+sp_ayu,Plecoglossus altivelis,Ayu,איו,,no_source,,
+sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,ספוג אגרטל תכול,,no_source,,
+sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,גולומיאנקה,,no_source,,
+sp_baikal_omul,Coregonus migratorius,Baikal Omul,אומול באיקל,,no_source,,
+sp_baikal_seal,Pusa sibirica,Baikal Seal,כלב ים באיקל,,no_source,,
+sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,כריש במבוק חום-פסים,,no_source,,
+sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,דג פרפר מפוספס,,no_source,,
+sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,חסילון אלמוגים מפוספס,,no_source,,
+sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,נחש ים מפוספס,,no_source,,
+sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,דג חשמן בנגאי,,no_source,,
+sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,דגלן ים סוף,שרביטית השונית,differs,high,inat+wikidata
+sp_bar_jack,Carangoides ruber,Bar Jack,ג'ק מפוספס,,no_source,,
+sp_barbel,Barbus barbus,Barbel,ברבל מצוי,בינית,differs,review,gbif_curated
+sp_barramundi,Lates calcarifer,Barramundi,ברמונדי,ברמונדי,same,,
+sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,דקר ברמונדי,,no_source,,
+sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,מדוזת חבית,כחולת-שולים חלקה,differs,high,inat+gbif_curated
+sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,ספוג חבית ענק,,no_source,,
+sp_basket_star,Astroboa nuda,Basket Star,כוכב סל,,no_source,,
+sp_basking_shark,Cetorhinus maximus,Basking Shark,כריש מתחמם,Karish anak,differs,high,inat+gbif_curated
+sp_bat_ray,Myliobatis californica,Bat Ray,טריגון עטלף,,no_source,,
+sp_bat_star,Patiria miniata,Bat Star,כוכב ים עטלף,,no_source,,
+sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,דג עטלף עגול,,no_source,,
+sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,דג עטלף מכונף,,no_source,,
+sp_batfish_teira,Platax teira,Longfin Batfish,דג עטלף ארוך-סנפיר,,no_source,,
+sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,שושנת ים חרוזים,,no_source,,
+sp_beluga_whale,Delphinapterus leucas,Beluga Whale,בלוגה,לבנתן לבן,differs,high,inat+gbif_curated
+sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,בלני דו-גוני,,no_source,,
+sp_bigeye,Heteropriacanthus cruentatus,Glasseye,עין-זכוכית,,no_source,,
+sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,טרוואלי גדול-עין,דפדוף שש-פסי,differs,review,gbif_curated
+sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,דיונון שונית גדול-סנפיר,לוליגו אילתי,differs,review,inat
+sp_bird_wrasse,Gomphosus varius,Bird Wrasse,דג נסיכה ציפור,,no_source,,
+sp_black_caiman,Melanosuchus niger,Black Caiman,קיימן שחור,קיימן שחור,same,,
+sp_black_coral,Antipathes dichotoma,Black Coral,אלמוג שחור,,no_source,,
+sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,קראפי שחור,,no_source,,
+sp_black_feather_star,Himerometra robustipinna,Black Feather Star,כוכב נוצה שחור,,no_source,,
+sp_black_piranha,Serrasalmus rhombeus,Black Piranha,פיראנה שחורה,,no_source,,
+sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,מלפפון ים שחור,גלילן שחור,differs,high,inat+wikidata
+sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,ברקודה שחורת-סנפיר,אספירנה שחורת-סנפירים,differs,high,inat+gbif_curated+wikidata
+sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,כריש שונית שחור-קצה,כריש שחור-סנפירים,differs,high,inat+gbif_curated+wikidata
+sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,כריש שחור-קצה,כריש שחור-שוליים,differs,high,inat+gbif_curated+wikidata
+sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,פוקוס שלפוחי,,no_source,,
+sp_blood_star,Henricia leviuscula,Blood Star,כוכב ים דם,,no_source,,
+sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,מדוזה כחולה אוסטרלית,חלקלקה כחולה,differs,high,inat+gbif_curated+wikidata
+sp_blue_button,Porpita porpita,Blue Button,כפתור כחול,,no_source,,
+sp_blue_chromis,Chromis cyanea,Blue Chromis,כרומיס כחול,,no_source,,
+sp_blue_coral,Heliopora coerulea,Blue Coral,אלמוג כחול,,no_source,,
+sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,חשופית דרקון כחול,,no_source,,
+sp_blue_groper,Achoerodus viridis,Blue Groper,גרופר כחול,,no_source,,
+sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,כוכב ים לינקיה כחול,,no_source,,
+sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,תולעת שטוחה פסאודוצרוס כחולה,,no_source,,
+sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,דג מלאך כחול-טבעת,,no_source,,
+sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,תמנון כחול-טבעות,תמנון כחול-טבעות גדול,differs,high,inat+gbif_curated+wikidata
+sp_blue_sea_star,Linckia multifora,Blue Sea Star,כוכב ים כחול,,no_source,,
+sp_blue_shark,Prionace glauca,Blue Shark,כריש כחול,כריש כחול,same,,
+sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,סרטן שחייה כחול-נקודות,שייט נודד,differs,high,inat+wikidata
+sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,טריגון סרט-זנב כחול-נקודות,מחבטן הספירים,differs,high,inat+gbif_curated+wikidata
+sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,טריגון כחול-נקודות,,no_source,,
+sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,דג נוהם כחול-פסים,,no_source,,
+sp_blue_tang,Acanthurus coeruleus,Blue Tang,דג כירורג כחול,,no_source,,
+sp_blue_whale,Balaenoptera musculus,Blue Whale,לווייתן כחול,לויתן ענק,differs,review,gbif_curated
+sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,טרוואלי כחול-סנפיר,,no_source,,
+sp_bluegill,Lepomis macrochirus,Bluegill,דג שמש כחול זימים,,no_source,,
+sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,דג נסיכה כחול-ראש,,no_source,,
+sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,לוציאן כחול-פסים,,no_source,,
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,בלני ניבים כחול-פס,,no_source,,
+sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,תולעת בוביט,,no_source,,
+sp_bobtail_squid,Euprymna berryi,Bobtail Squid,דיונון קטום-זנב,,no_source,,
+sp_boring_clam,Tridacna crocea,Boring Clam,צדפה קודחת,,no_source,,
+sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,דולפין אף-בקבוק,Dolphinan yam hatichon,differs,review,gbif_curated
+sp_bowfin,Amia calva,Bowfin,בואופין,,no_source,,
+sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,מדוזת קופסה,קטלנית אוסטרלית,differs,high,inat+gbif_curated
+sp_boxfish,Ostracion cubicus,Yellow Boxfish,דג קופסה צהוב,,no_source,,
+sp_brain_coral,Diploria labyrinthiformis,Brain Coral,אלמוג מוח,,no_source,,
+sp_brittle_star,Ophiolepis superba,Banded Brittle Star,כוכב שביר מפוספס,,no_source,,
+sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,ספיה רחבת-אלה,,no_source,,
+sp_brook_trout,Salvelinus fontinalis,Brook Trout,פורל נחלים,,no_source,,
+sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,בולהד חום,,no_source,,
+sp_brown_trout,Salmo trutta,Brown Trout,פורל חום,,no_source,,
+sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,אלמוג בועות,,no_source,,
+sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,שושנת ים בועות,,no_source,,
+sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,קלפ שור,,no_source,,
+sp_bull_shark,Carcharhinus leucas,Bull Shark,כריש שור,כריש שורי,differs,high,inat+gbif_curated+wikidata
+sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,דג תוכי גבנוני,תוכינון מצחתן,differs,review,inat
+sp_burbot,Lota lota,Burbot,בורבוט,,no_source,,
+sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,מפרשן הרוח,,no_source,,
+sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,אלמוג כרוב,,no_source,,
+sp_california_sea_lion,Zalophus californianus,California Sea Lion,אריה ים קליפורני,אריה ים קליפורני,same,,
+sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,אלודאה קנדית,,no_gbif_match,,
+sp_candy_crab,Hoplophrys oatesi,Candy Crab,סרטן סוכריות,,no_gbif_match,,
+sp_capybara,Hydrochoerus hydrochaeris,Capybara,קפיבארה מצויה,קפיבארה מצויה,same,,
+sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,טטרה קרדינל,,no_source,,
+sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,כריש שונית קריבי,,no_gbif_match,,
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,דיונון שונית קריבי,דיונון-רחף אילתי,differs,review,gbif_curated
+sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,אלמוג ציפורן,,no_source,,
+sp_caulerpa,Caulerpa racemosa,Green Grape Algae,אצת ענבי ים,שלוחית האשכולות,differs,high,inat+gbif_curated
+sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,אלמוג כרובית,,no_source,,
+sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,חשופית תלת-אונתית,,no_source,,
+sp_chain_pickerel,Esox niger,Chain Pickerel,זאב מים שרשרת,,no_source,,
+sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,נאוטילוס תאי,,no_source,,
+sp_channel_catfish,Ictalurus punctatus,Channel Catfish,שפמנון תעלות,שפמנון הערוצים,differs,review,gbif_curated
+sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,סרטן נאחז,,no_source,,
+sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,חילזון תפוח,,no_source,,
+sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,דג נסיכה משבצות,יפעתן משובץ,differs,high,inat+gbif_curated+wikidata
+sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,סלמנדרת ענק סינית,סלמנדרת ענק סינית,same,,
+sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,סרטן כפפות סיני,,no_source,,
+sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,צדפת בריכות סינית,,no_source,,
+sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,סלמון צ'ינוק,,no_source,,
+sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,כוכב ים שוקולד צ'יפס,,no_source,,
+sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,תולעת עץ חג המולד,,no_source,,
+sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,כרומיס כחול-ירוק,כרומית ירקרקת,differs,high,inat+gbif_curated+wikidata
+sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,כרומודוריס של אנה,,no_source,,
+sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,כרומודוריס של דיאנה,,no_source,,
+sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,כרומודוריס של אליזבת,,no_source,,
+sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,כרומודוריס של לוך,,no_source,,
+sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,כרומודוריס מפואר,,no_source,,
+sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,כרומודוריס של וילן,,no_source,,
+sp_chub,Squalius cephalus,Chub,צ'אב אירופי,,no_source,,
+sp_cisco,Coregonus artedi,Cisco,סיסקו,,no_source,,
+sp_citron_goby,Gobiodon citrinus,Citron Goby,גובי לימוני,קברנונית לימונית,differs,high,inat+gbif_curated+wikidata
+sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,דג ליצן של קלארק,,no_source,,
+sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,חסילון מנקה ארגמן,,no_source,,
+sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,דג מנקה כחול-פס,נקאי אילתי,differs,high,inat+gbif_curated+wikidata
+sp_climbing_perch,Anabas testudineus,Climbing Perch,דקר מטפס,,no_source,,
+sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,דג פצירה כתום-נקודות,,no_source,,
+sp_clown_knifefish,Chitala ornata,Clown Knifefish,דג סכין ליצן,,no_source,,
+sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,חשופית ליצן,,no_gbif_match,,
+sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,דג הדק ליצן,,no_source,,
+sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,תמנון קוקוס,תמנון הווריד,differs,high,inat+gbif_curated+wikidata
+sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,סלמון קוהו,,no_source,,
+sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,חסילון קולמן,,no_source,,
+sp_collector_urchin,Tripneustes gratilla,Collector Urchin,קיפוד ים אספן,,no_source,,
+sp_colt_coral,Cladiella australis,Colt Coral,אלמוג סייח,,no_source,,
+sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,דומדמנית ים,,no_source,,
+sp_common_bream,Abramis brama,Common Bream,אברמיס מצוי,,no_source,,
+sp_common_carp,Cyprinus carpio,Common Carp,קרפיון מצוי,קרפיון מצוי,same,,
+sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,ספיה מצויה,דיונון רוקחים,differs,high,inat+gbif_curated
+sp_common_dolphin,Delphinus delphis,Common Dolphin,דולפין מצוי,דולפין מצוי,same,,
+sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,טריגון נשר מצוי,טחן עיטי,differs,high,gbif_curated+wikidata
+sp_common_frog,Rana temporaria,Common Frog,צפרדע מצויה,,no_source,,
+sp_common_lionfish,Pterois volitans,Common Lionfish,דג אריה מצוי,זהרון וליטאנס,differs,high,inat+gbif_curated
+sp_common_minnow,Phoxinus phoxinus,Common Minnow,מינו אירופי,,no_source,,
+sp_common_octopus,Octopus vulgaris,Common Octopus,תמנון מצוי,תמנון סלעים,differs,review,inat+gbif_curated
+sp_common_reed,Phragmites australis,Common Reed,קנה מצוי,קנה מצוי,same,,
+sp_common_seahorse,Hippocampus kuda,Common Seahorse,סוסון ים מצוי,סוסון-ים חלק,differs,high,inat+gbif_curated+wikidata
+sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,צב נושך מצוי,,no_source,,
+sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,מדוזת מצפן,,no_source,,
+sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,שושנת ים קריבית ענקית,,no_source,,
+sp_convict_tang,Acanthurus triostegus,Convict Tang,דג כירורג אסיר,,no_source,,
+sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,כריש חותך העוגיות,,no_source,,
+sp_coontail,Ceratophyllum demersum,Coontail,קרנן טבוע,קרנן טבוע,same,,
+sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,דג סלע נחושתי,,no_source,,
+sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,דג פרפר נחושת-פסים,,no_source,,
+sp_coral_crab,Trapezia tigrina,Coral Guard Crab,סרטן שומר אלמוגים,,no_source,,
+sp_coral_grouper,Cephalopholis miniata,Coral Grouper,דקר אלמוגים,דקרן אדום,differs,high,inat+wikidata
+sp_coral_trout,Plectropomus leopardus,Coral Trout,דקר נמרי,,no_source,,
+sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,אצות גיריות,,no_source,,
+sp_cornetfish,Fistularia commersonii,Cornetfish,דג חליל,חלילון חלק,differs,high,inat+gbif_curated+wikidata
+sp_cowfish,Lactoria cornuta,Longhorn Cowfish,דג פרה ארוך-קרניים,,no_source,,
+sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,טריגון אף-פרה,,no_source,,
+sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,טריגון זנב-פרה,,no_source,,
+sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,דג תנין,,no_source,,
+sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,מדוזת כתר,,no_source,,
+sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,כוכב ים כתר הקוצים,כיפת קוצים קטלנית,differs,high,inat+gbif_curated
+sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,אלמוג גביע כתום,,no_source,,
+sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,נהרונית מסולסלת,נהרונית מסולסלת,same,,
+sp_cushion_star,Culcita novaeguineae,Cushion Star,כוכב ים כרית,,no_source,,
+sp_day_octopus,Octopus cyanea,Day Octopus,תמנון יום,תמנון שונית,differs,review,inat
+sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,אצבעות המת,,no_source,,
+sp_decorator_crab,Camposcia retusa,Decorator Crab,סרטן מקשט,,no_source,,
+sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,מניפת ים של מים עמוקים,,no_source,,
+sp_devil_ray,Mobula mobular,Giant Devil Ray,טריגון שטן ענק,כנפתן ים-תיכוני,differs,high,inat+gbif_curated+wikidata
+sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,דג עקרב שטן,עקרבן שדי,differs,high,inat+wikidata
+sp_discus,Symphysodon discus,Discus,דיסקוס,,no_source,,
+sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,תולעת שטוחה מחולקת,,no_source,,
+sp_doctorfish,Acanthurus chirurgus,Doctorfish,דג רופא,,no_source,,
+sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,טונה שיני-כלב,,no_source,,
+sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,דורית בטאבית,,no_source,,
+sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,לימון ים,,no_source,,
+sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,דוטיבק סחלב,צבעון פרידמן,differs,high,inat+gbif_curated+wikidata
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,דוטיבק מלכותי,,no_source,,
+sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,מורנת דרקון,ניבן נמרי,differs,high,inat+gbif_curated+wikidata
+sp_dugong,Dugong dugon,Dugong,דוגונג,תחש המשכן,differs,high,inat+gbif_curated+wikidata
+sp_dulse,Palmaria palmata,Dulse,דולסה,,no_source,,
+sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,דג קשת מזרחי,,no_source,,
+sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,שפמנון זנב צלופח,,no_source,,
+sp_eelgrass,Zostera marina,Eelgrass,זוסטרה,,no_source,,
+sp_electric_catfish,Malapterurus electricus,Electric Catfish,שפמנון חשמלי,,no_source,,
+sp_electric_eel,Electrophorus electricus,Electric Eel,צלופח חשמלי,צלופח חשמלי,same,,
+sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,ספוג אוזן פיל,,no_source,,
+sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,אלמוג קרן איל,,no_source,,
+sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,דג מלאך קיסרי,קיסר הדור,differs,high,inat+gbif_curated+wikidata
+sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,חסילון קיסרי,,no_source,,
+sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,כריש כתפייה,,no_source,,
+sp_eurasian_beaver,Castor fiber,Eurasian Beaver,בונה אירופי,בונה אירופי,same,,
+sp_eurasian_otter,Lutra lutra,Eurasian Otter,לוטרה אירופית,לוטרה אירופית,same,,
+sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,אלף-עלה משובל,אלף-עלה משובל,same,,
+sp_european_eel,Anguilla anguilla,European Eel,צלופח אירופי,צלופח אירופי,same,,
+sp_european_grayling,Thymallus thymallus,European Grayling,גרייילינג אירופי,,no_source,,
+sp_european_perch,Perca fluviatilis,European Perch,דקר אירופי,,no_source,,
+sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,צב-אגמים אירופי,צב-אגמים אירופי,same,,
+sp_european_sturgeon,Acipenser sturio,European Sturgeon,חדקן אירופי,חדקן מצוי,differs,review,gbif_curated
+sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,לווייתן קטלן מדומה,עבשן קטלני,differs,high,inat+gbif_curated+wikidata
+sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,תולעת מטאטא נוצות,,no_source,,
+sp_feather_star,Oxycomanthus bennetti,Feather Star,כוכב נוצה,,no_source,,
+sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,דג פצירה משורבט,דקוץ עדין,differs,high,inat+wikidata
+sp_finger_coral,Porites porites,Finger Coral,אלמוג אצבע,,no_source,,
+sp_finger_kelp,Laminaria digitata,Oarweed,אצת משוט,,no_source,,
+sp_fire_coral,Millepora dichotoma,Fire Coral,אלמוג אש,,no_source,,
+sp_fire_goby,Nemateleotris magnifica,Fire Goby,גובי אש,,no_source,,
+sp_fire_urchin,Asthenosoma varium,Fire Urchin,קיפוד ים אש,שלפוחיתן ארסי,differs,high,inat+gbif_curated
+sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,תולעת אש מזוקנת,זכוכיתית אדומת זימים,differs,high,inat+gbif_curated
+sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,פלבלינה נחשקת,,no_source,,
+sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,ספיה ראוותנית,,no_source,,
+sp_flame_angelfish,Centropyge loricula,Flame Angelfish,דג מלאך להבה,,no_gbif_match,,
+sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,דג נץ להבה,,no_source,,
+sp_flame_scallop,Ctenoides ales,Flame Scallop,צדפת להבה,,no_source,,
+sp_flamefish,Apogon maculatus,Flamefish,דג להבה,,no_source,,
+sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,צב ים שטוח-גב,צב ים שטוח-גב,same,,
+sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,שפמנון שטוח ראש,,no_source,,
+sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,צב רך פלורידה,,no_source,,
+sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,אלמוג עציץ,,no_source,,
+sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,דג פרפר ארבע-עיניים,,no_source,,
+sp_french_angelfish,Pomacanthus paru,French Angelfish,דג מלאך צרפתי,,no_source,,
+sp_french_grunt,Haemulon flavolineatum,French Grunt,דג נוהם צרפתי,,no_source,,
+sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,דג מלאך מים מתוקים,,no_source,,
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,תנין מים מתוקים,,no_source,,
+sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,דג תוף מים מתוקים,,no_source,,
+sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,מדוזת מים מתוקים,,no_source,,
+sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,צדפת פנינים מים מתוקים,,no_source,,
+sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,ספוג מים מתוקים,,no_source,,
+sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,מדוזת ביצת עין,ביצת-עין ים-תיכונית,differs,high,inat+gbif_curated
+sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,אלמוג ביצי צפרדע,,no_source,,
+sp_fromia_starfish,Fromia monilis,Elegant Starfish,כוכב ים אלגנטי,,no_source,,
+sp_frontosa,Cyphotilapia frontosa,Frontosa,פרונטוזה,,no_source,,
+sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,ציקליד פילבורן,,no_source,,
+sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,פוזיליר כחול-פס,,no_source,,
+sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,פוזיליר צהוב-גב,,no_source,,
+sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,כריש גלפגוס,,no_source,,
+sp_garibaldi,Hypsypops rubicundus,Garibaldi,גריבלדי,,no_source,,
+sp_giant_barb,Catlocarpio siamensis,Giant Barb,ברבל ענק,,no_source,,
+sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,שושנת ים שטיח ענקית,,no_source,,
+sp_giant_clam,Tridacna gigas,Giant Clam,צדפת ענק,,no_source,,
+sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,ספיה ענקית,,no_source,,
+sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,שרימפס נהר ענק,,no_source,,
+sp_giant_frogfish,Antennarius commerson,Giant Frogfish,דג צפרדע ענק,פיתיונאי קומרסון,differs,high,inat+wikidata
+sp_giant_gourami,Osphronemus goramy,Giant Gourami,גוראמי ענק,,no_source,,
+sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,דקר ענק,דקר ענק,same,,
+sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,דג גיטרה ענק,כינורן ברוד,differs,review,inat
+sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,קלפ ענק,,no_source,,
+sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,מורנה ענקית,ניבן ענקי,differs,high,inat+gbif_curated+wikidata
+sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,מנטה אוקיינית ענקית,מנטה ענק,differs,high,inat+gbif_curated+wikidata
+sp_giant_otter,Pteronura brasiliensis,Giant Otter,לוטרה ענקית,,no_source,,
+sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,תמנון פסיפי ענק,תמנון פסיפי ענק,same,,
+sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,בס ים ענק,,no_source,,
+sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,ארנבת ים ענקית,,no_source,,
+sp_giant_snakehead,Channa micropeltes,Giant Snakehead,ראש נחש ענק,,no_source,,
+sp_giant_trevally,Caranx ignobilis,Giant Trevally,טרוואלי ענק,צנינית ענק,differs,high,inat+gbif_curated+wikidata
+sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,סל הפרחים של ונוס,,no_source,,
+sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,חשופית קודרת,,no_source,,
+sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,חשופית גלוסודוריס,,no_source,,
+sp_golden_mahseer,Tor putitora,Golden Mahseer,מהסיר זהוב,,no_source,,
+sp_golden_perch,Macquaria ambigua,Golden Perch,דקר זהוב,,no_source,,
+sp_goldfish,Carassius auratus,Goldfish,דג זהב,דג זהב,same,,
+sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,דקר גוליית,,no_source,,
+sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,חשופית של קוניה,,no_source,,
+sp_grass_carp,Ctenopharyngodon idella,Grass Carp,קרפיון עשב,,no_source,,
+sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,דג מלאך אפור,,no_source,,
+sp_great_barracuda,Sphyraena barracuda,Great Barracuda,ברקודה גדולה,אספירנה ברקודה,differs,review,inat
+sp_great_crested_newt,Triturus cristatus,Great Crested Newt,טריטון הרכס,טריטון הרכס,same,,
+sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,כריש פטיש גדול,,no_source,,
+sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,חילזון בריכות גדול,,no_source,,
+sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,חילזון קרן איל גדול,,no_source,,
+sp_great_white_shark,Carcharodon carcharias,Great White Shark,כריש לבן,עמלץ לבן,differs,high,inat+gbif_curated+wikidata
+sp_green_anaconda,Eunectes murinus,Green Anaconda,אנקונדה ירוקה,,no_source,,
+sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,מורנה ירוקה,,no_source,,
+sp_green_sawfish,Pristis zijsron,Green Sawfish,דג מסור ירוק,,no_source,,
+sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,צב ים ירוק,צב-ים ירוק,differs,review,inat+gbif_curated
+sp_greenland_shark,Somniosus microcephalus,Greenland Shark,כריש גרינלנד,ישנונן גרינלנדי,differs,high,inat+wikidata
+sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,כריש שונית אפור,כריש שונית אפור,same,,
+sp_grey_seal,Halichoerus grypus,Grey Seal,כלב ים אפור,כלב ים אפור,same,,
+sp_grey_whale,Eschrichtius robustus,Grey Whale,לווייתן אפור,לוויתן אפור,differs,review,inat+gbif_curated
+sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,דג נפוח פנינייה,,no_source,,
+sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,סרטוגה צפונית,,no_source,,
+sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,שושנת ים שטיח של האדון,,no_source,,
+sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,דג צפרדע שעיר,פיתיונאי מקווקו,differs,review,inat
+sp_halimeda,Halimeda tuna,Halimeda,הלימדה,צברית מצויה,differs,review,inat
+sp_hammer_coral,Euphyllia ancora,Hammer Coral,אלמוג פטיש,,no_source,,
+sp_harbor_seal,Phoca vitulina,Harbor Seal,כלב ים נמל,פוקת המפרץ,differs,high,inat+wikidata
+sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,חסילון הרלקין,,no_source,,
+sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,דג שפתיים מתוקות הרלקין,,no_source,,
+sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,דג ניבים הרלקין,,no_source,,
+sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,כלב ים נזירי הוואי,כלב ים נזירי הוואי,same,,
+sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,צב ים חד-מקור,צב ים קרני,differs,high,inat+gbif_curated+wikidata
+sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,שושנת ים אש הגיהינום,,no_source,,
+sp_hellbender,Cryptobranchus alleganiensis,Hellbender,סלמנדרת ענק אמריקנית,סלמנדרת ענק אמריקנית,same,,
+sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,סרטן נזיר כחול-רגליים,,no_source,,
+sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,היפופוטם,היפופוטם,same,,
+sp_hogfish,Lachnolaimus maximus,Hogfish,דג חזיר,,no_source,,
+sp_horn_shark,Heterodontus francisci,Horn Shark,כריש קרן,,no_source,,
+sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,ג'ק עין-סוס,,no_source,,
+sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,סרטן פרסה,,no_source,,
+sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,לווייתן גדול-סנפיר,לווייתן גדול-סנפיר,same,,
+sp_humphead_snapper,Macolor macularis,Midnight Snapper,לוציאן חצות,,no_source,,
+sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,היפסלודוריס סגולה,,no_source,,
+sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,היפסלודוריס של בולוק,,no_source,,
+sp_irish_moss,Chondrus crispus,Irish Moss,טחב אירי,,no_source,,
+sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,דג אולר,,no_source,,
+sp_japanese_eel,Anguilla japonica,Japanese Eel,צלופח יפני,,no_source,,
+sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,חשופית מנוקדת,,no_source,,
+sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,קלפ אקלוניה,,no_source,,
+sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,צב ים של קמפ,צב ים רידלי,differs,high,inat+gbif_curated+wikidata
+sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,אלמוג עץ קניה,,no_source,,
+sp_king_angelfish,Holacanthus passer,King Angelfish,דג מלאך מלך,,no_source,,
+sp_koi,Cyprinus rubrofuscus,Koi,קוי,,no_source,,
+sp_lace_coral,Stylaster roseus,Lace Coral,אלמוג תחרה,,no_source,,
+sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,חדקן אגמים,,no_source,,
+sp_lake_trout,Salvelinus namaycush,Lake Trout,פורל אגמים,,no_source,,
+sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,דג לבן אגמים,,no_source,,
+sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,בס גדול פה,,no_gbif_match,,
+sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,דג עקרב עלה,,no_source,,
+sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,דרקון ים עלים,סוסון האצה,differs,high,inat+gbif_curated+wikidata
+sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,אלמוג עור,,no_source,,
+sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,צב ים עורי,צב ים גילדי,differs,high,inat+gbif_curated+wikidata
+sp_lemon_shark,Negaprion brevirostris,Lemon Shark,כריש לימון,כריש לימוני,differs,high,inat+gbif_curated+wikidata
+sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,תולעת שטוחה מנומרת,,no_source,,
+sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,מלפפון ים מנומר,,no_source,,
+sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,כלב ים מנומר,כלב-ים נמרי,differs,high,inat+gbif_curated+wikidata
+sp_leopard_shark,Triakis semifasciata,Leopard Shark,כריש נמר,,no_source,,
+sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,טריגון שטן גמדי,,no_source,,
+sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,אלמוג חסה,,no_source,,
+sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,חשופית חסה,,no_source,,
+sp_lingcod,Ophiodon elongatus,Lingcod,לינגקוד,,no_source,,
+sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,מדוזת רעמת האריה,מדוזת רעמת-אריה,differs,review,inat+gbif_curated
+sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,צב ים חום,צב ים חום,same,,
+sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,קיפוד ים ארוך-קוצים,,no_source,,
+sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,שושנת ים ארוכת-זרועות,,no_source,,
+sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,דגלן ארוך-סנפיר,,no_source,,
+sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,דג פרפר ארוך-חרטום,פרפרף כתום,differs,high,inat+gbif_curated+wikidata
+sp_longnose_gar,Lepisosteus osseus,Longnose Gar,גאר ארוך חרטום,,no_source,,
+sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,דג נץ ארוך-חרטום,,no_source,,
+sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,דג סנאי ארוך-קוץ,,no_source,,
+sp_lyretail_grouper,Variola louti,Lyretail Grouper,דקר נבל-זנב,וריולה סיסית,differs,high,inat+gbif_curated+wikidata
+sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,טחביון מפואר,,no_source,,
+sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,שושנת ים מפוארת,,no_source,,
+sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,מהי-מהי,רעמתן כחלחל,differs,high,gbif_curated+wikidata
+sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,ציקליד טווס פרפר,,no_source,,
+sp_manatee_grass,Syringodium filiforme,Manatee Grass,עשב פרות ים,,no_source,,
+sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,דרקונית מנדרין,מנדרין,differs,high,inat+gbif_curated+wikidata
+sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,לוציאן מנגרובים,,no_source,,
+sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,חסילון גמל שלמה טווסי,חסילון גמל שלמה טווסי,same,,
+sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,חסילון גמל שלמה דוקרן,,no_source,,
+sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,דג נסיכה מאורי,,no_source,,
+sp_map_pufferfish,Arothron mappa,Map Pufferfish,דג נפוח מפה,,no_source,,
+sp_marble_ray,Taeniurops meyeni,Marble Ray,טריגון משויש,מחבטן עגול,differs,high,inat+gbif_curated
+sp_marble_shrimp,Saron marmoratus,Marble Shrimp,חסילון שיש,,no_source,,
+sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,טריגון חשמלי משויש,חשמלן משויש,differs,high,inat+gbif_curated
+sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,דג ריאות משויש,,no_source,,
+sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,איגואנה ימית,איגואנה ימית,same,,
+sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,צב נהר מרי,,no_source,,
+sp_massive_porites,Porites lobata,Massive Porites Coral,אלמוג פוריטס מסיבי,,no_source,,
+sp_maxima_clam,Tridacna maxima,Maxima Clam,צדפת מקסימה,צדפת-ענק מוארכת,differs,review,inat
+sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,לוקוס,דקר הסלעים,differs,high,inat+gbif_curated+wikidata
+sp_mediterranean_moray,Muraena helena,Mediterranean Moray,מורנה ים-תיכונית,מורנה ים-תיכונית,same,,
+sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,תוכידג כרתי,תוכידג כרתי,same,,
+sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,שפמנון המקונג הענק,,no_source,,
+sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,מניפת בת הים,,no_source,,
+sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,טטרה מקסיקנית,,no_source,,
+sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,חשופית רבת-פקעיות,,no_source,,
+sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,תמנון מחקה,תמנון חקיין,differs,high,inat+gbif_curated+wikidata
+sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,לווייתן מינקי,לווייתן מינקי,same,,
+sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,מדוזת ירח,ירחית ארבע-קשתות,differs,high,inat+gbif_curated
+sp_moorish_idol,Zanclus cornutus,Moorish Idol,אליל מורי,,no_source,,
+sp_mudpuppy,Necturus maculosus,Mudpuppy,כלב בוץ,,no_source,,
+sp_murray_cod,Maccullochella peelii,Murray Cod,קוד המורי,,no_source,,
+sp_mushroom_coral,Fungia fungites,Mushroom Coral,אלמוג פטרייה,,no_source,,
+sp_muskellunge,Esox masquinongy,Muskellunge,מסקלנג',,no_source,,
+sp_muskgrass,Chara vulgaris,Muskgrass,כארה,,no_source,,
+sp_muskrat,Ondatra zibethicus,Muskrat,אונדטרה,אונדטרה,same,,
+sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,דג נפוליאון,תפאר ענק,differs,high,inat+gbif_curated+wikidata
+sp_narwhal,Monodon monoceros,Narwhal,נרוול,חדשן חדקרן,differs,high,inat+gbif_curated
+sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,דקר נסאו,,no_source,,
+sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,נמברותה מצויצת,,no_source,,
+sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,חשופית ניאון משתנה,,no_source,,
+sp_neon_goby,Elacatinus oceanops,Neon Goby,גובי ניאון,,no_source,,
+sp_neptune_grass,Posidonia oceanica,Neptune Grass,עשב נפטון,,no_source,,
+sp_nile_perch,Lates niloticus,Nile Perch,נסיכת הנילוס,נסיכת הנילוס,same,,
+sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,אמנון הנילוס,,no_source,,
+sp_noble_crayfish,Astacus astacus,Noble Crayfish,סרטן נהרות אציל,,no_source,,
+sp_north_american_beaver,Castor canadensis,North American Beaver,בונה קנדי,בונה קנדי,same,,
+sp_north_american_river_otter,Lontra canadensis,North American River Otter,לוטרה צפון-אמריקנית,לוטרה צפון-אמריקנית,same,,
+sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,פיל ים צפוני,,no_source,,
+sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,צב מפה צפוני,,no_source,,
+sp_northern_pike,Esox lucius,Northern Pike,זאב מים צפוני,זאב המים,differs,review,gbif_curated
+sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,נחש מים צפוני,,no_source,,
+sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,חשופית ברגיה,,no_source,,
+sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,כריש אומנת,,no_source,,
+sp_ocean_sunfish,Mola mola,Ocean Sunfish,דג שמש,דג שמש מגובשש,differs,high,inat+gbif_curated+wikidata
+sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,כריש לבן-קצה אוקייני,כריש ארך-גף,differs,high,inat+gbif_curated+wikidata
+sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,דג ליצן מצוי,,no_source,,
+sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,טריגון נהרות עינוני,,no_source,,
+sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,חשופית מקווקוות,,no_source,,
+sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,צב ים זיתי,צב ים זיתני,differs,high,inat+gbif_curated+wikidata
+sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,נחש ים זיתי,,no_source,,
+sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,חשופית אופלית,,no_source,,
+sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,דג כירורג כתום-פס,,no_source,,
+sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,סרטן אורנגאוטן,,no_source,,
+sp_orca,Orcinus orca,Orca,לווייתן קטלן,לוויתן קטלן,differs,high,inat+gbif_curated
+sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,אלמוג עוגב,,no_source,,
+sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,דג שפתיים מתוקות מזרחי,,no_source,,
+sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,דג צינור רפאים מקושט,זרבובית מפוארת,differs,high,inat+gbif_curated
+sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,דג נסיכה מקושט,טווסון ים-תיכוני,differs,high,inat+gbif_curated
+sp_oscar,Astronotus ocellatus,Oscar,אוסקר,,no_source,,
+sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,כריש מלאך פסיפי,,no_source,,
+sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,סרפד ים פסיפי,,no_source,,
+sp_paddle_grass,Halophila decipiens,Paddle Grass,עשב משוט,,no_source,,
+sp_painted_frogfish,Antennarius pictus,Painted Frogfish,דג צפרדע מצויר,פיתיונאי כתם,differs,high,inat+wikidata
+sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,לובסטר קוצני מצויר,,no_source,,
+sp_painted_turtle,Chrysemys picta,Painted Turtle,צב מצויר,,no_source,,
+sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,דג חשמן פיג'מה,,no_source,,
+sp_peacock_bass,Cichla ocellaris,Peacock Bass,בס טווס,,no_source,,
+sp_peacock_flounder,Bothus lunatus,Peacock Flounder,דג שטוח טווסי,,no_source,,
+sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,דקר טווס,דקרן פניני,differs,high,inat+gbif_curated
+sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,חסילון מנקה של פדרסון,,no_source,,
+sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,כריש שועל פלגי,כרישועל שיטן,differs,high,inat+gbif_curated+wikidata
+sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,קיפוד ים עיפרון,עפרונן גלילי,differs,high,inat+wikidata
+sp_permit,Trachinotus falcatus,Permit,פרמיט,,no_source,,
+sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,תולעת שטוחה שטיח פרסי,,no_source,,
+sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,ספיית פרעה,דיונון-רוקחים פרעוני,differs,high,inat+gbif_curated
+sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,פילידיה עינונית,,no_source,,
+sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,פילידיה מגובששת,,no_source,,
+sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,חשופית סולארית,,no_source,,
+sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,דג הדק פיקאסו,,no_source,,
+sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,צב אף החזיר,צב אף החזיר,same,,
+sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,חשופית פיקאצ'ו,,no_source,,
+sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,אלמוג עמוד,,no_source,,
+sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,לווייתן טייס קצר-סנפיר,גלובי שחור קצר-סנפיר,differs,review,inat
+sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,מלפפון ים אננס,,no_source,,
+sp_plate_coral,Montipora capricornis,Plate Coral,אלמוג צלחת,,no_source,,
+sp_platypus,Ornithorhynchus anatinus,Platypus,ברווזן,ברווזן,same,,
+sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,סרטן חרסינה של שושנות ים,,no_source,,
+sp_porcupinefish,Diodon hystrix,Porcupinefish,דג דורבן,דוּ-שֵׁן דָּרְבָּנִי,differs,review,inat
+sp_porkfish,Anisotremus virginicus,Porkfish,דג נוהם חזירי,,no_source,,
+sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,כריש פורט ג'קסון,כריש מפרץ ג'קסון,differs,high,inat+gbif_curated+wikidata
+sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,ספינת המלחמה הפורטוגזית,,no_source,,
+sp_potato_grouper,Epinephelus tukula,Potato Grouper,דקר תפוח אדמה,,no_source,,
+sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,דג כירורג תכול,בתרן כחול,differs,high,inat+gbif_curated+wikidata
+sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,נסיכת בורונדי,,no_source,,
+sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,קסניה פועמת,,no_source,,
+sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,דג שמש זרע דלעת,,no_source,,
+sp_purple_firefish,Nemateleotris decora,Purple Firefish,דג אש סגול,,no_source,,
+sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,קיפוד ים סגול,,no_source,,
+sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,סוסון ים גמדי של ברגיבנט,,no_source,,
+sp_pyjama_shark,Poroderma africanum,Pyjama Shark,כריש פיג'מה,,no_source,,
+sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,צדפת קוואגה,,no_source,,
+sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,דג מלאך מלכה,,no_source,,
+sp_queen_conch,Aliger gigas,Queen Conch,קונכיית המלכה,,no_source,,
+sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,דג תוכי מלכותי,,no_source,,
+sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,דג הדק מלכותי,,no_source,,
+sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,דג פרפר רקון,,no_source,,
+sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,תולעת שטוחה פס מרוץ,,no_source,,
+sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,טרוטת עין-הקשת,טרוטת עין-הקשת,same,,
+sp_razorfish,Aeoliscus strigatus,Razorfish,דג תער,,no_source,,
+sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,פאקו אדום בטן,,no_source,,
+sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,פיראנה אדומת בטן,,no_source,,
+sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,צב אדום אוזן,,no_gbif_match,,
+sp_red_emperor,Lutjanus sebae,Red Emperor,קיסר אדום,,no_source,,
+sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,כוכב ים אדום-פקעות,,no_gbif_match,,
+sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,דג עטלף אדום-שפתיים,,no_source,,
+sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,עקרבון אדום,עקרבנון מדובלל,differs,review,gbif_curated
+sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,דג שושנון ים סוף,שושנון אילתי,differs,high,inat+gbif_curated+wikidata
+sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,דג פרפר ממוסך,פרפרון אפור-לחי,differs,high,inat+gbif_curated+wikidata
+sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,סרטן ביצות אדום,סרטן ביצות אדום,same,,
+sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,בלני אדום-שפתיים,,no_source,,
+sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,שפמנון אדום זנב,,no_source,,
+sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,מנטת שונית,מנטת השונית,differs,high,inat+gbif_curated
+sp_reef_squid,Sepioteuthis australis,Reef Squid,דיונון שונית,,no_source,,
+sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,דג מלאך מלכותי,פסון מרהיב,differs,high,inat+gbif_curated+wikidata
+sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,דג כירורג כחול מלכותי,,no_source,,
+sp_remora,Echeneis naucrates,Remora,רמורה,דבק הכרישים,differs,high,inat+gbif_curated
+sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,צלופח סרט,,no_source,,
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,דג צינור טבעות,,no_source,,
+sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,ריסבקיה של טריון,,no_source,,
+sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,דולפין של ריסו,גרמפוס אפור,differs,high,inat+gbif_curated+wikidata
+sp_roach,Rutilus rutilus,Roach,רואץ',,no_source,,
+sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,דג צינור רפאים חסון,,no_source,,
+sp_rock_bass,Ambloplites rupestris,Rock Bass,בס סלעים,,no_source,,
+sp_rock_beauty,Holacanthus tricolor,Rock Beauty,יפהפיית הסלעים,,no_source,,
+sp_rope_sponge,Amphimedon compressa,Rope Sponge,ספוג חבל,,no_source,,
+sp_round_stingray,Urobatis halleri,Round Stingray,טריגון עגול,,no_source,,
+sp_royal_gramma,Gramma loreto,Royal Gramma,גרמה מלכותית,,no_source,,
+sp_rudd,Scardinius erythrophthalmus,Rudd,ראד,,no_source,,
+sp_ruffe,Gymnocephalus cernua,Ruffe,רוף,,no_source,,
+sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,בלני מפרשי,,no_source,,
+sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,פלקו מפרש,,no_source,,
+sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,לוציאן מפרשי,,no_source,,
+sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,תנין ימי,תנין הים,differs,high,inat+gbif_curated+wikidata
+sp_sand_anemone,Heteractis malu,Sand Anemone,שושנת ים חולית,,no_source,,
+sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,דולר החול,,no_source,,
+sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,כריש חול,כריש-שן שורי,differs,high,inat+gbif_curated
+sp_sargassum,Sargassum natans,Sargassum,סרגסום,,no_source,,
+sp_sauger,Sander canadensis,Sauger,סאוגר,,no_source,,
+sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,כריש פטיש משונן,פטישן כד-חרטום,differs,high,inat+gbif_curated+wikidata
+sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,לוציאן מורה,,no_source,,
+sp_scroll_coral,Turbinaria reniformis,Scroll Coral,אלמוג מגילה,,no_source,,
+sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,תפוח ים,,no_source,,
+sp_sea_fan,Gorgonia ventalina,Common Sea Fan,מניפת ים מצויה,,no_source,,
+sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,ארנבת ים מנוקדת,,no_source,,
+sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,לימפרית ים,,no_source,,
+sp_sea_lettuce,Ulva lactuca,Sea Lettuce,חסת ים,,no_source,,
+sp_sea_lily,Metacrinus rotundus,Sea Lily,שושן ים,,no_source,,
+sp_sea_otter,Enhydra lutris,Sea Otter,לוטרת ים,לוטרת הים,differs,high,gbif_curated+wikidata
+sp_sea_pen,Virgularia gustaviana,Sea Pen,עט ים,,no_source,,
+sp_sea_plume,Pseudopterogorgia americana,Sea Plume,נוצת ים,,no_source,,
+sp_sea_spider,Nymphon gracile,Sea Spider,עכביש ים,,no_source,,
+sp_sea_whip,Leptogorgia virgulata,Sea Whip,שוט ים,,no_source,,
+sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,דג סמל,,no_source,,
+sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,כריש שבעת הזימים רחב-חוטם,,no_source,,
+sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,חסילון סקסי,נקיין השושנות,differs,high,inat+gbif_curated+wikidata
+sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,דג נפוח חד-חרטום,,no_source,,
+sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,אצת מברשת גילוח,,no_source,,
+sp_sheephead,Semicossyphus pulcher,California Sheephead,דג ראש-כבש קליפורני,,no_source,,
+sp_shoal_grass,Halodule wrightii,Shoal Grass,עשב שרטון,,no_source,,
+sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,טריגון קצר-זנב,,no_source,,
+sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,כריש מאקו קצר-סנפיר,עמלץ כחול,differs,high,inat+gbif_curated+wikidata
+sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,דג גיטרה חוטם-את,,no_source,,
+sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,גובי חסילונים של שטייניץ,סרטנונית שטייניץ,differs,high,inat+gbif_curated+wikidata
+sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,סרטן נהרות סימן,,no_source,,
+sp_silky_shark,Carcharhinus falciformis,Silky Shark,כריש משיי,,no_source,,
+sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,ארוואנה כסופה,,no_source,,
+sp_silver_perch,Bidyanus bidyanus,Silver Perch,דקר כסוף,,no_source,,
+sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,כריש כסוף-קצה,,no_source,,
+sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,קיפוד ים עיפרון צפחה,,no_source,,
+sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,דג נסיכה מקלע-לסת,,no_source,,
+sp_slipper_lobster,Scyllarides latus,Slipper Lobster,לובסטר נעל,,no_source,,
+sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,בס קטן פה,,no_source,,
+sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,דג מסור קטן-שיניים,מסורן ארך-שן,differs,review,gbif_curated
+sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,כריש פטיש חלק,פטישן תמים-חרטום,differs,high,inat+gbif_curated+wikidata
+sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,טריטון חלק,,no_source,,
+sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,חסילון מקיש,,no_source,,
+sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,מורנת פתית שלג,עכנון כוכבני,differs,high,inat+gbif_curated+wikidata
+sp_social_feather_duster,Bispira brunnea,Social Feather Duster,תולעת מטאטא נוצות חברתית,,no_source,,
+sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,סלמון אדום,,no_source,,
+sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,דג כירורג ים סוף,בתרן סוהל,differs,high,inat+gbif_curated+wikidata
+sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,דג חייל גדול-קשקש,,no_source,,
+sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,נוהם שחור,,no_source,,
+sp_southern_stingray,Hypanus americanus,Southern Stingray,טריגון דרומי,,no_source,,
+sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,דג את אטלנטי,,no_source,,
+sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,דקר נוצץ,,no_source,,
+sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,הרקדנית הספרדייה,רקדנית ספרדייה,differs,high,inat+gbif_curated
+sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,דג חזיר ספרדי,,no_source,,
+sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,קיימן משקפיים,קיימן ממושקף,differs,high,gbif_curated+wikidata
+sp_sperm_whale,Physeter macrocephalus,Sperm Whale,לווייתן הזרע,ראשתן גדול-ראש,differs,high,inat+gbif_curated+wikidata
+sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,סרטן עכביש מקשט,,no_gbif_match,,
+sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,טריגון שטן קוץ-זנב,,no_source,,
+sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,דולפין מסתחרר,סטנלה ארוכת חרטום,differs,high,inat+gbif_curated
+sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,עוקצן שד,,no_source,,
+sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,כלבתן קוצני,קוצן נקוד,differs,high,gbif_curated+wikidata
+sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,לובסטר קוצני קריבי,,no_source,,
+sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,כוכב ים קוצני,,no_source,,
+sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,צב רך קוצני,,no_source,,
+sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,צלופח גן מפואר,,no_source,,
+sp_sponge_crab,Dromia personata,Sponge Crab,סרטן ספוג,,no_source,,
+sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,דג פרפר מנוקד-סנפיר,,no_source,,
+sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,דולפין מנוקד אטלנטי,סטנלה אטלנטית,differs,high,inat+wikidata
+sp_spotted_drum,Equetus punctatus,Spotted Drum,דג תוף מנוקד,,no_source,,
+sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,טריגון נשר מנוקד,,no_source,,
+sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,צלופח גן מנוקד,,no_source,,
+sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,מדוזה מנוקדת,,no_source,,
+sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,מורנה מנוקדת,,no_source,,
+sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,וובגונג מנוקד,כרישטיח מנומר,differs,high,inat+gbif_curated+wikidata
+sp_squat_lobster,Lauriea siagiani,Squat Lobster,לובסטר גוץ,,no_source,,
+sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,אלמוג קרן צבי,,no_source,,
+sp_star_coral,Orbicella annularis,Star Coral,אלמוג כוכב,,no_source,,
+sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,צופה בכוכבים לבן-שוליים,,no_source,,
+sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,אריה ים של שטלר,,no_source,,
+sp_stonefish,Synanceia verrucosa,Reef Stonefish,דג אבן,אבנון מגושם,differs,high,inat+gbif_curated+wikidata
+sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,דג תוכי רמזור,,no_source,,
+sp_striped_catfish,Plotosus lineatus,Striped Catfish,שפמנון ים מפוספס,שפמית ארסית,differs,high,inat+gbif_curated+wikidata
+sp_striped_snakehead,Channa striata,Striped Snakehead,ראש נחש מפוספס,,no_source,,
+sp_sun_coral,Tubastraea faulkneri,Sun Coral,אלמוג שמש,,no_source,,
+sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,כוכב ים חמנייה,,no_source,,
+sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,דג כירורג מפרשי,,no_source,,
+sp_swan_mussel,Anodonta cygnea,Swan Mussel,צדפת ברבור,,no_source,,
+sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,דג קיסר מנצנץ,שורי ערפילי,differs,high,inat+gbif_curated+wikidata
+sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,כריש מתנפח,,no_source,,
+sp_table_coral,Acropora hyacinthus,Table Coral,אלמוג שולחן,,no_source,,
+sp_tambaqui,Colossoma macropomum,Tambaqui,טמבקי,,no_source,,
+sp_tarpon,Megalops atlanticus,Atlantic Tarpon,טרפון אטלנטי,,no_source,,
+sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,סרטן הנהרות הענק של טסמניה,,no_source,,
+sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,וובגונג מצויץ,,no_source,,
+sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,כריש אומנת שחום,זנבתן חלודי,differs,high,inat+wikidata
+sp_tench,Tinca tinca,Tench,טנץ',,no_source,,
+sp_thornback_ray,Raja clavata,Thornback Ray,טריגון קוצני,תריסנית קוצנית,differs,high,gbif_curated+wikidata
+sp_thorny_oyster,Spondylus varians,Thorny Oyster,צדפת קוצים,,no_source,,
+sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,סוסון ים קוצני,,no_source,,
+sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,דג פרפר חוטי-סנפיר,פרפרון החוט,differs,high,inat+gbif_curated+wikidata
+sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,דג הקוצים תלת קוצי,,no_source,,
+sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,דג עלמה תלת-נקודה,,no_source,,
+sp_thresher_shark,Alopias vulpinus,Thresher Shark,כריש שועל,כרישועל זנבתן,differs,review,gbif_curated
+sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,קאורית טיגריס,,no_source,,
+sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,כריש טיגריס,כריש טיגרי,differs,review,gbif_curated
+sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,שפמנון נמר,,no_source,,
+sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,חסילון טיגריס,,no_source,,
+sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,דג אריח חולי,,no_source,,
+sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,דג הדק טיטאן,,no_source,,
+sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,אלמוג עור פטרייה,,no_source,,
+sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,דג ליצן עגבנייה,,no_source,,
+sp_torch_coral,Euphyllia glabrescens,Torch Coral,אלמוג לפיד,,no_source,,
+sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,קיפוד ים פרח,,no_source,,
+sp_tree_coral,Dendronephthya hemprichi,Tree Coral,אלמוג עץ,,no_source,,
+sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,חצוצרת טריטון,חצוצרה אצילה,differs,high,inat+gbif_curated
+sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,טרופאוס מורי,,no_source,,
+sp_trumpetfish,Aulostomus maculatus,Trumpetfish,דג חצוצרה,,no_source,,
+sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,שושנת ים צינורית,,no_source,,
+sp_turtle_grass,Thalassia testudinum,Turtle Grass,עשב צבים,,no_source,,
+sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,לוציאן דו-כתמי,לוטיין נחושתי,differs,high,inat+gbif_curated+wikidata
+sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,סרגוס כתפי,סרגוס כתפי,same,,
+sp_undulate_ray,Raja undulata,Undulate Ray,טריגון גלי,תריסנית גלית,differs,review,gbif_curated
+sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,מורנה גלית,ניבן מנומר,differs,high,inat+wikidata
+sp_unicornfish,Naso unicornis,Bluespine Unicornfish,דג חד-קרן כחול-קוץ,קרנפון קצר-קרן,differs,high,inat+wikidata
+sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,מדוזה הפוכה,מדוזה-הפוכה מטמיעה,differs,high,inat+gbif_curated
+sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,מניפת ים של ונוס,,no_source,,
+sp_walking_catfish,Clarias batrachus,Walking Catfish,שפמנון מהלך,,no_source,,
+sp_walleye,Sander vitreus,Walleye,וואליי,,no_source,,
+sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,חשופית ים יבלולית,,no_source,,
+sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,דג צרעה קקדו,,no_source,,
+sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,איכהורניה עבת-רגל,איכהורניה עבת-רגל,same,,
+sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,דרקון ים עשבי,סוסון העשב,differs,high,inat+gbif_curated+wikidata
+sp_wels_catfish,Silurus glanis,Wels Catfish,שפמנון אירופי,שפמנון אירופי,same,,
+sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,פרת ים מערב-הודית,תחש נהרות קאריבי,differs,review,gbif_curated
+sp_whale_shark,Rhincodon typus,Whale Shark,כריש לווייתן,כריש לוויתני,differs,high,inat+gbif_curated
+sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,סרטן נהרות לבן צבתות,,no_source,,
+sp_white_crappie,Pomoxis annularis,White Crappie,קראפי לבן,,no_source,,
+sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,חדקן לבן,,no_source,,
+sp_white_sucker,Catostomus commersonii,White Sucker,מוצץ לבן,,no_source,,
+sp_white_water_lily,Nymphaea alba,White Water Lily,נימפאה לבנה,נימפאה לבנה,same,,
+sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,מורנה לבנת-פה,,no_source,,
+sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,כריש שונית לבן-קצה,כרישון לבן-קצוות,differs,high,inat+gbif_curated+wikidata
+sp_wire_coral,Cirrhipathes spiralis,Wire Coral,אלמוג חוט,,no_source,,
+sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,צלופח זאב,,no_source,,
+sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,תמנון וונדרפוס,,no_source,,
+sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,נחש ים צהוב-בטן,,no_source,,
+sp_yellow_perch,Perca flavescens,Yellow Perch,דקר צהוב,,no_source,,
+sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,נופר צהוב,נופר צהוב,same,,
+sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,צב נהר צהוב כתמים,,no_source,,
+sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,דג כירורג צהוב,נתחן צהוב,differs,high,inat+gbif_curated+wikidata
+sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,ספוג צינור צהוב,,no_source,,
+sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,דג מלאך צהוב-פס,קיסר הכתם,differs,high,inat+gbif_curated+wikidata
+sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,טונה צהובת-סנפיר,טונה זהובה,differs,high,inat+wikidata
+sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,דג לסת צהוב-ראש,,no_source,,
+sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,דג הדק צהוב-שוליים,,no_source,,
+sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,גובי צהוב-חרטום,,no_source,,
+sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,קוריס צהוב-זנב,יולית אדומה,differs,high,inat+wikidata
+sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,דג עלמה צהוב-זנב,,no_source,,
+sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,לוציאן צהוב-זנב,,no_source,,
+sp_zander,Sander lucioperca,Zander,זנדר,,no_source,,
+sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,מבונה זברה,,no_source,,
+sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,צדפת זברה,,no_source,,
+sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,כריש זברה,,no_gbif_match,,
