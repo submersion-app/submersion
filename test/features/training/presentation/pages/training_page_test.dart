@@ -99,10 +99,10 @@ GoRouter _router(String initialLocation) => GoRouter(
           ),
         ),
         GoRoute(
-          path: '/signals',
+          path: '/reference',
           pageBuilder: (_, _) => trainingHostPage(
             const TrainingPage(
-              tab: TrainingTab.signals,
+              tab: TrainingTab.reference,
               tabBodyBuilder: _stubBody,
             ),
           ),
@@ -462,33 +462,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the switch names all three tabs and Signals has an address', (
+  testWidgets('the switch names all three tabs and Reference has an address', (
     tester,
   ) async {
     final router = await _pump(tester);
 
-    expect(find.text('Signals'), findsWidgets);
-    await _tapTab(tester, 'Signals');
+    expect(find.text('Reference'), findsWidgets);
+    await _tapTab(tester, 'Reference');
 
-    expect(_location(router), '/signals');
-    expect(find.text('built-signals'), findsOneWidget);
-    expect(_controller(tester).index, TrainingTab.signals.index);
+    expect(_location(router), '/reference');
+    expect(find.text('built-reference'), findsOneWidget);
+    expect(_controller(tester).index, TrainingTab.reference.index);
   });
 
-  testWidgets('Signals keeps its scroll across a switch', (tester) async {
-    await _pump(tester, initialLocation: '/signals');
+  testWidgets('Reference keeps its scroll across a switch', (tester) async {
+    await _pump(tester, initialLocation: '/reference');
     await tester.scrollUntilVisible(
-      find.text('signals item 60'),
+      find.text('reference item 60'),
       200,
       scrollable: find.descendant(
-        of: find.byKey(const ValueKey('list-signals')),
+        of: find.byKey(const ValueKey('list-reference')),
         matching: find.byType(Scrollable),
       ),
     );
 
     await _tapTab(tester, 'Courses', last: true);
-    await _tapTab(tester, 'Signals', last: true);
+    await _tapTab(tester, 'Reference', last: true);
 
-    expect(find.text('signals item 60'), findsOneWidget);
+    expect(find.text('reference item 60'), findsOneWidget);
   });
 }

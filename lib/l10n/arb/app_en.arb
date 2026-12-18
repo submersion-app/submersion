@@ -14128,9 +14128,21 @@
   "nav_buddies": "Buddies",
   "nav_certifications": "Certifications",
   "nav_courses": "Courses",
-  "nav_signals": "Signals",
-  "@nav_signals": {
-    "description": "Training tab label for the dive hand signals reference"
+  "nav_reference": "Reference",
+  "@nav_reference": {
+    "description": "Training tab label for the reference topics, such as the dive hand signals"
+  },
+  "training_reference_handSignals_title": "Hand signals",
+  "@training_reference_handSignals_title": {
+    "description": "Name of the hand signals topic in the Training Reference tab"
+  },
+  "training_reference_handSignals_subtitle": "Underwater, at the surface and with a light",
+  "@training_reference_handSignals_subtitle": {
+    "description": "Line under the hand signals topic: the kinds of signal it covers"
+  },
+  "training_reference_pickTopic": "Choose a topic to read it.",
+  "@training_reference_pickTopic": {
+    "description": "Shown in the desktop detail pane when no reference topic is open"
   },
   "training_signals_briefingNote": "Signals vary between agencies and regions. Agree on them with your buddy at the briefing.",
   "@training_signals_briefingNote": {

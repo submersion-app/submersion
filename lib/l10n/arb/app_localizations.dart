@@ -35919,11 +35919,29 @@ abstract class AppLocalizations {
   /// **'Courses'**
   String get nav_courses;
 
-  /// Training tab label for the dive hand signals reference
+  /// Training tab label for the reference topics, such as the dive hand signals
   ///
   /// In en, this message translates to:
-  /// **'Signals'**
-  String get nav_signals;
+  /// **'Reference'**
+  String get nav_reference;
+
+  /// Name of the hand signals topic in the Training Reference tab
+  ///
+  /// In en, this message translates to:
+  /// **'Hand signals'**
+  String get training_reference_handSignals_title;
+
+  /// Line under the hand signals topic: the kinds of signal it covers
+  ///
+  /// In en, this message translates to:
+  /// **'Underwater, at the surface and with a light'**
+  String get training_reference_handSignals_subtitle;
+
+  /// Shown in the desktop detail pane when no reference topic is open
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a topic to read it.'**
+  String get training_reference_pickTopic;
 
   /// Note at the top of the Signals tab: signals vary, agree on them at the briefing
   ///

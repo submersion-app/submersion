@@ -23478,7 +23478,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_courses => 'الدورات';
 
   @override
-  String get nav_signals => 'الإشارات';
+  String get nav_reference => 'المرجع';
+
+  @override
+  String get training_reference_handSignals_title => 'إشارات اليد';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'تحت الماء وعلى السطح وبالمصباح';
+
+  @override
+  String get training_reference_pickTopic => 'اختر موضوعًا لقراءته.';
 
   @override
   String get training_signals_briefingNote =>

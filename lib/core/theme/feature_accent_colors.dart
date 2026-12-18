@@ -50,10 +50,10 @@ class FeatureAccentColors extends ThemeExtension<FeatureAccentColors> {
       'certifications': Color(0xFFB45309),
       'documents': Color(0xFF1565C0),
       'courses': Color(0xFF303F9F),
-      // Training's Signals tab (#5864): teal stands apart from the amber and
-      // indigo of the two tabs beside it, and Signals has no nav icon to be
-      // confused with Insights.
-      'signals': Color(0xFF00695C),
+      // Training's Reference tab (#5864): teal stands apart from the amber
+      // and indigo of the two tabs beside it, and Reference has no nav icon
+      // to be confused with Insights.
+      'reference': Color(0xFF00695C),
       'insights': Color(0xFF00796B),
       'connections': Color(0xFF00838F),
       // Buddy nodes on the Connections map. The app-wide sage above sits
@@ -98,7 +98,7 @@ class FeatureAccentColors extends ThemeExtension<FeatureAccentColors> {
       'certifications': Color(0xFFFFD54F),
       'documents': Color(0xFF90CAF9),
       'courses': Color(0xFF7986CB),
-      'signals': Color(0xFF80CBC4),
+      'reference': Color(0xFF80CBC4),
       'insights': Color(0xFF4DB6AC),
       'connections': Color(0xFF4DD0E1),
       'connections-buddy': Color(0xFFF48FB1),

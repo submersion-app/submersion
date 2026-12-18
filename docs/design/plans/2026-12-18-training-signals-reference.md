@@ -16,6 +16,10 @@ The artwork approval gate (Task 2) changed the design. The spec and the tasks
 below describe what shipped; this note records what changed from the first
 version of this plan:
 
+- The tab is **Reference**, not Signals (maintainer's review of the first
+  build): `TrainingTab.reference` at `/reference` lists topics, and hand
+  signals is the first, at `/reference/hand-signals` on a phone and beside the
+  list on desktop. Task 7 below; Tasks 4 and 5 keep their original wording.
 - No flags: `SignalGroup.flags`, `isFlag`, the two flag entries, flag strings
   and flag tests are gone. The catalogue has 25 entries in six groups.
 - Illustrations are PNGs (`assets/signals/<id>.png`, 500 x 500), not themed
@@ -117,3 +121,14 @@ version of this plan:
 ### Task 6: Screenshots and finish
 
 - [x] Before and after shots of the Training header (phone light and dark, desktop) and after shots of the Signals tab, rendered with real fonts; PR opened with them attached.
+
+### Task 7: Reference tab with topics
+
+**Files:**
+- Create: `lib/features/training/presentation/reference_topics.dart` (`ReferenceTopic`, its words, page and `referenceTopicRoute()`), `lib/features/training/presentation/pages/reference_page.dart`, `lib/features/training/presentation/widgets/reference_topic_list.dart`
+- Move: `signals_reference_page.dart` to `hand_signals_page.dart` (`HandSignalsPage({bool embedded})`), and its test
+- Modify: tab, route, nav, icon (`Icons.menu_book`), accent and strings (`nav_reference`, `training_reference_handSignals_title|_subtitle`, `training_reference_pickTopic`)
+- Test: `test/features/training/presentation/pages/reference_page_test.dart`
+
+- [x] **Tests:** every topic has an address under the tab; phone lists every topic and opens one on its own page, Back returns; no overflow at text scale 2; desktop shows the list and the first topic side by side; a topic address opens the split on it; an unknown topic returns to the list. The renamed tab tests, strings in every locale.
+- [x] **Commit** `feat(training): Reference tab with hand signals as its first topic`.

@@ -229,6 +229,7 @@ import 'package:submersion/core/router/media_documents_locations.dart';
 import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/media_documents/presentation/pages/media_documents_page.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
+import 'package:submersion/features/training/presentation/reference_topics.dart';
 import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_map_page.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_page.dart';
@@ -1193,13 +1194,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
-          // Training Signals, the hand signals reference (#5864). Read-only:
-          // no records, so no leave guard and no sub-routes.
+          // Training Reference, the reference topics such as hand signals
+          // (#5864). Read-only: no records, so no leave guard. Each topic
+          // opens at its own address under the tab's, as a phone shows it.
           GoRoute(
-            path: '/signals',
-            name: 'signals',
-            pageBuilder: (context, state) =>
-                trainingHostPage(const TrainingPage(tab: TrainingTab.signals)),
+            path: '/reference',
+            name: 'reference',
+            pageBuilder: (context, state) => trainingHostPage(
+              const TrainingPage(tab: TrainingTab.reference),
+            ),
+            routes: [referenceTopicRoute()],
           ),
 
           // Dive Centers

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/training/domain/signal_catalogue.dart';
+import 'package:submersion/features/training/presentation/reference_topics.dart';
 import 'package:submersion/features/training/presentation/signal_strings.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -17,7 +18,12 @@ void main() {
       for (final g in SignalGroup.values) {
         expect(signalGroupTitle(l10n, g).trim(), isNotEmpty);
       }
-      expect(l10n.nav_signals.trim(), isNotEmpty);
+      expect(l10n.nav_reference.trim(), isNotEmpty);
+      for (final topic in ReferenceTopic.values) {
+        expect(referenceTopicTitle(l10n, topic).trim(), isNotEmpty);
+        expect(referenceTopicSubtitle(l10n, topic).trim(), isNotEmpty);
+      }
+      expect(l10n.training_reference_pickTopic.trim(), isNotEmpty);
       expect(l10n.training_signals_briefingNote.trim(), isNotEmpty);
       expect(l10n.training_signals_credit, contains('CC BY-SA 3.0'));
     });
@@ -44,6 +50,14 @@ void main() {
         l10n.training_signals_briefingNote,
         isNot(en.training_signals_briefingNote),
       );
+      for (final topic in ReferenceTopic.values) {
+        expect(
+          referenceTopicSubtitle(l10n, topic),
+          isNot(referenceTopicSubtitle(en, topic)),
+          reason: '$locale ${topic.id}',
+        );
+      }
+      expect(l10n.nav_reference, isNot(en.nav_reference), reason: '$locale');
     }
   });
 

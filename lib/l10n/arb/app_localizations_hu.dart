@@ -22928,7 +22928,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nav_courses => 'Tanfolyamok';
 
   @override
-  String get nav_signals => 'Jelek';
+  String get nav_reference => 'Referencia';
+
+  @override
+  String get training_reference_handSignals_title => 'Kézjelek';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Víz alatt, a felszínen és lámpával';
+
+  @override
+  String get training_reference_pickTopic => 'Válassz egy témát az olvasáshoz.';
 
   @override
   String get training_signals_briefingNote =>

@@ -17,7 +17,9 @@ is why dive briefings go over signals. The screen says so.
 
 ## Goals
 
-- A third Training tab, **Signals**, beside Certifications and Courses.
+- A third Training tab, **Reference**, beside Certifications and Courses,
+  listing reference topics. Hand signals is its first topic; later topics join
+  the list without another tab.
 - An illustration of every signal, all in one consistent style.
 - Each entry shows its illustration, its name, one line on how to make it and
   one line on what it means.
@@ -49,10 +51,21 @@ is why dive briefings go over signals. The screen says so.
 **Where it lives.**
 
 1. A third tab of Training's `SectionTabsHost` (chosen). The host already
-   takes any number of tabs, so Signals gets its own address, the phone swipe
+   takes any number of tabs, so the tab gets its own address, the phone swipe
    between tabs and kept scroll position with no change to the host. Training
    is where a diver already looks for training material. Cost: three tabs, one
    of them read-only.
+
+**What the tab holds** (chosen from mockups after the first build, which
+called the tab Signals): the maintainer wanted room for more reference
+material, so the tab is **Reference** and hand signals is a topic under it.
+
+1. A topic list; a topic opens on its own page on a phone and beside the list
+   on desktop (chosen). Scales to many topics, gives each topic an address,
+   and works like Certifications and Courses. Cost: one more tap today.
+2. One long page with a section per topic. No extra tap now, but grows into a
+   long scroll.
+3. A chip row switching topics. Looks odd with a single topic.
 2. A button in the Training header opening a separate page. Leaves the tabs
    alone but is easy to miss and works unlike anything else in Training.
 3. A new nav entry. Rejected as far more weight than 25 entries need.
@@ -77,19 +90,29 @@ grid, because recognising the hand shape is the point of a refresher.
 
 ### Navigation
 
-- `TrainingTab` gains a third value, `signals('/signals', 'signals')`, after
-  `courses`. Its address is `/signals`, route name `signals`, built through
-  `trainingHostPage` like the other two tabs, so the host stays mounted across
-  switches.
-- `TrainingPage.labels` gains a third label, "Signals" (new string). The tab's
-  body is the new `SignalsReferencePage`.
+- `TrainingTab` gains a third value, `reference('/reference', 'reference')`,
+  after `courses`. Its address is `/reference`, route name `reference`, built
+  through `trainingHostPage` like the other two tabs, so the host stays
+  mounted across switches.
+- `TrainingPage.labels` gains a third label, "Reference" (new string). The
+  tab's body is `ReferencePage`: the topics (`ReferenceTopic`, with
+  `handSignals` at id `hand-signals`) as a list of rows, each with an icon, a
+  name and a line on what it covers.
+- Phone: tapping a topic goes to `/reference/<id>` (route `referenceTopic`),
+  the topic's page with a back arrow. An unknown id returns to `/reference`.
+- Desktop: `MasterDetailScaffold`, the list on the left and the topic on the
+  right under its own pane header, selected by `?selected=<id>`. The first
+  topic opens with the tab; the pane with none open says "Choose a topic to
+  read it."
+- The hand signals page is `HandSignalsPage`, its own page on a phone and
+  embedded in the desktop pane.
 - `/training` still redirects to Certifications.
-- A new `signals` accent in `FeatureAccentColors` (light and dark), a hue that
+- A new `reference` accent in `FeatureAccentColors` (light and dark), a hue that
   stays distinct from `certifications` (amber) and `courses` (indigo) and
   meets the same contrast bar the file's comments describe.
 - The Training header's per-tab icon (`FeatureAppBarTitle`) and the nav
-  entry's matched paths gain `signals` and `/signals`, so the Training nav item
-  stays highlighted on the new tab.
+  entry's matched paths gain `reference` and `/reference`, so the Training nav
+  item stays highlighted on the tab and its topics.
 
 ### The screen
 
@@ -176,11 +199,12 @@ Wikimedia set does. The briefing note covers regional variations.
 
 ## Left to the builder
 
-- The accent colour value for `signals`.
+- The accent colour value for `reference`.
 - Widget structure of the grid, provided rows share a height and grow with
   text.
 - Test structure, provided it covers: every catalogue entry has a square PNG
   that is registered and credited, and has all three strings in every locale;
-  `/signals` selects the Signals tab and the switch shows three labels; the
-  screen renders every group, the briefing note and the credit line, and
+  `/reference` selects the Reference tab and the switch shows three labels;
+  a topic opens on its own page on a phone and beside the list on desktop; the
+  hand signals screen renders every group, the briefing note and the credit line, and
   survives the largest text scale at phone width.

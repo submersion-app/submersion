@@ -23028,7 +23028,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nav_courses => 'Corsi';
 
   @override
-  String get nav_signals => 'Segnali';
+  String get nav_reference => 'Riferimento';
+
+  @override
+  String get training_reference_handSignals_title => 'Segnali con le mani';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Sott\'acqua, in superficie e con la torcia';
+
+  @override
+  String get training_reference_pickTopic =>
+      'Scegliete un argomento da leggere.';
 
   @override
   String get training_signals_briefingNote =>

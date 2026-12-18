@@ -21845,7 +21845,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_courses => '课程';
 
   @override
-  String get nav_signals => '手势';
+  String get nav_reference => '参考资料';
+
+  @override
+  String get training_reference_handSignals_title => '潜水手势';
+
+  @override
+  String get training_reference_handSignals_subtitle => '水下、水面和灯光手势';
+
+  @override
+  String get training_reference_pickTopic => '选择一个主题来阅读。';
 
   @override
   String get training_signals_briefingNote => '手势因培训机构和地区而异。请在潜水简报时与潜伴确认。';

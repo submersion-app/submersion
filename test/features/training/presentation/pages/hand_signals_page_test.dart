@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/training/domain/signal_catalogue.dart';
-import 'package:submersion/features/training/presentation/pages/training_page.dart';
+import 'package:submersion/features/training/presentation/pages/hand_signals_page.dart';
 import 'package:submersion/features/training/presentation/signal_strings.dart';
 import 'package:submersion/features/training/presentation/widgets/signal_card.dart';
 import 'package:submersion/features/training/presentation/widgets/signal_group_grid.dart';
@@ -19,28 +17,18 @@ Future<AppLocalizations> _pump(
   Size size = const Size(390, 844),
   double textScale = 1,
   Locale locale = const Locale('en'),
+  bool embedded = false,
 }) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
-  final router = GoRouter(
-    initialLocation: TrainingTab.signals.path,
-    routes: [
-      for (final tab in TrainingTab.values)
-        GoRoute(
-          path: tab.path,
-          pageBuilder: (_, _) => trainingHostPage(TrainingPage(tab: tab)),
-        ),
-    ],
-  );
-  addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       ],
-      child: MaterialApp.router(
-        routerConfig: router,
+      child: MaterialApp(
+        home: HandSignalsPage(embedded: embedded),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -57,7 +45,7 @@ Future<AppLocalizations> _pump(
   return AppLocalizations.delegate.load(locale);
 }
 
-Finder get _list => find.byKey(const ValueKey('signals_reference_list'));
+Finder get _list => find.byKey(const ValueKey('hand_signals_list'));
 
 /// Scrolls the list until [finder] shows. At large text in the test font
 /// the list runs to tens of thousands of pixels, past the default 50 steps.
@@ -151,12 +139,37 @@ void main() {
     }
   });
 
-  testWidgets('desktop: the pane header and four or more cards a row', (
+  testWidgets('on its own page: an app bar titled Hand signals', (
     tester,
   ) async {
-    await _pump(tester, size: const Size(1400, 900));
+    final l10n = await _pump(tester);
 
-    expect(find.byType(PaneHeaderBar), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text(l10n.training_reference_handSignals_title),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(PaneHeaderBar), findsNothing);
+  });
+
+  testWidgets('in the desktop pane: a header titled Hand signals and four or '
+      'more cards a row', (tester) async {
+    final l10n = await _pump(
+      tester,
+      size: const Size(1400, 900),
+      embedded: true,
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(PaneHeaderBar),
+        matching: find.text(l10n.training_reference_handSignals_title),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(AppBar), findsNothing);
     final top = tester.getRect(_card('ok')).top;
     for (final id in ['problem', 'up', 'down']) {
       expect(tester.getRect(_card(id)).top, top, reason: id);

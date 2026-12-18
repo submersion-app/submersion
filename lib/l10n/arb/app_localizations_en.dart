@@ -22690,7 +22690,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_courses => 'Courses';
 
   @override
-  String get nav_signals => 'Signals';
+  String get nav_reference => 'Reference';
+
+  @override
+  String get training_reference_handSignals_title => 'Hand signals';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Underwater, at the surface and with a light';
+
+  @override
+  String get training_reference_pickTopic => 'Choose a topic to read it.';
 
   @override
   String get training_signals_briefingNote =>

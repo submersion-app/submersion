@@ -256,7 +256,7 @@ void main() {
       for (final (id, glyph) in const [
         ('certifications', Icons.card_membership),
         ('courses', Icons.school),
-        ('signals', Icons.front_hand),
+        ('reference', Icons.menu_book),
       ]) {
         await tester.pumpWidget(
           _harness(

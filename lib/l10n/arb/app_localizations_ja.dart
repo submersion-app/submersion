@@ -22159,7 +22159,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nav_courses => 'コース';
 
   @override
-  String get nav_signals => 'サイン';
+  String get nav_reference => 'リファレンス';
+
+  @override
+  String get training_reference_handSignals_title => 'ハンドシグナル';
+
+  @override
+  String get training_reference_handSignals_subtitle => '水中、水面、ライトでのサイン';
+
+  @override
+  String get training_reference_pickTopic => '読みたいトピックを選んでください。';
 
   @override
   String get training_signals_briefingNote =>

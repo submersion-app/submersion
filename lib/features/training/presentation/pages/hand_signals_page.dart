@@ -6,48 +6,39 @@ import 'package:submersion/features/training/presentation/signal_strings.dart';
 import 'package:submersion/features/training/presentation/widgets/signal_group_grid.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/pane_header_bar.dart';
-import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
-import 'package:submersion/shared/widgets/section_header_title.dart';
-import 'package:submersion/shared/widgets/section_title_toggle.dart';
 
-/// Training's Signals tab (#5864): a read-only reference of dive hand,
-/// surface and light signals, for refreshing them before a trip.
+/// The hand signals topic of Training's Reference tab (#5864): a read-only
+/// reference of dive hand, surface and light signals, for refreshing them
+/// before a trip.
 ///
 /// It opens with a note that signals vary, then each group under its heading
-/// as a grid of cards, and closes with the illustrations' credit. There is
-/// nothing to add or select, so the header shows the tab switch alone: in
-/// the app bar on a phone, in a pane bar on a wide window, as the other
-/// tabs' headers are.
-class SignalsReferencePage extends StatelessWidget {
-  const SignalsReferencePage({super.key, required this.headerTitle});
+/// as a grid of cards, and closes with the illustrations' credit. On its own
+/// page (a phone) it has an app bar with a back arrow; [embedded] in the
+/// desktop detail pane beside the topic list it has a pane header instead.
+class HandSignalsPage extends StatelessWidget {
+  const HandSignalsPage({super.key, this.embedded = false});
 
-  final SectionHeaderTitle headerTitle;
+  /// Whether this shows in the desktop detail pane rather than as a page of
+  /// its own.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
+    final title = context.l10n.training_reference_handSignals_title;
     final list = _list(context);
-    if (ResponsiveBreakpoints.isMasterDetail(context)) {
-      return Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PaneHeaderBar(
-              title: headerTitle.build(context, SectionHeaderSlot.pane, null),
-              titleWidth: headerTitle.paneTitleWidth?.call(context),
-            ),
-            Expanded(child: list),
-          ],
-        ),
+    if (embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PaneHeaderBar(
+            title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          Expanded(child: list),
+        ],
       );
     }
     return Scaffold(
-      appBar: headerTitle.pinAppBar(
-        AppBar(
-          titleSpacing: SectionTitleToggle.appBarTitleSpacing,
-          title: headerTitle.build(context, SectionHeaderSlot.appBar, null),
-          toolbarHeight: headerTitle.appBarHeight(context, null),
-        ),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: list,
     );
   }
@@ -57,7 +48,7 @@ class SignalsReferencePage extends StatelessWidget {
     final l10n = context.l10n;
     const side = EdgeInsets.symmetric(horizontal: Spacing.s16);
     return CustomScrollView(
-      key: const ValueKey('signals_reference_list'),
+      key: const ValueKey('hand_signals_list'),
       slivers: [
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(

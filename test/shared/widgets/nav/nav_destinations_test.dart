@@ -68,7 +68,7 @@ void main() {
       expect(training.extraMatchPaths, [
         '/certifications',
         '/courses',
-        '/signals',
+        '/reference',
       ]);
       expect(training.icon, Icons.school_outlined);
       expect(training.selectedIcon, Icons.school);
@@ -88,7 +88,9 @@ void main() {
         '/courses',
         '/courses/abc',
         '/courses?selected=abc',
-        '/signals',
+        '/reference',
+        '/reference/hand-signals',
+        '/reference?selected=hand-signals',
       ]) {
         expect(
           bestNavMatchIndex(kNavDestinations, Uri.parse(location)),

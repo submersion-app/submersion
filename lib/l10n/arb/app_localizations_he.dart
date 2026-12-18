@@ -22524,7 +22524,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nav_courses => 'קורסים';
 
   @override
-  String get nav_signals => 'סימנים';
+  String get nav_reference => 'עיון';
+
+  @override
+  String get training_reference_handSignals_title => 'סימני ידיים';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'מתחת למים, על פני המים ועם פנס';
+
+  @override
+  String get training_reference_pickTopic => 'בחרו נושא כדי לקרוא אותו.';
 
   @override
   String get training_signals_briefingNote =>
