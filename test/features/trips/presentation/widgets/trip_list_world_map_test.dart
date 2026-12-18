@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,8 +84,10 @@ Future<void> _pump(
   Map<String, List<TripMapPoint>>? points,
   ListViewMode mode = ListViewMode.detailed,
   String? highlighted,
+  Future<Map<String, List<TripMapPoint>>>? pointsLater,
+  Size size = const Size(430, 900),
 }) async {
-  tester.view.physicalSize = const Size(430, 900);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final trips = [
@@ -117,7 +121,9 @@ Future<void> _pump(
         ),
         tripListViewModeProvider.overrideWith((ref) => mode),
         tripTableConfigProvider.overrideWith((ref) => _TableConfig()),
-        tripMapPointsProvider.overrideWith((ref) async => points ?? _points),
+        tripMapPointsProvider.overrideWith(
+          (ref) => pointsLater ?? Future.value(points ?? _points),
+        ),
         if (highlighted != null)
           highlightedTripIdProvider.overrideWith((ref) => highlighted),
         for (final t in trips)
@@ -269,6 +275,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('detail bonaire'), findsOneWidget);
+    });
+  });
+
+  // Copilot review (#5894): the map's places can arrive after the rows. The
+  // list waits for them before coming back to the remembered trip, or the
+  // map would push that trip down off a short screen.
+  testWidgets('the list comes back to the remembered trip when the map '
+      'arrives after the rows', (tester) async {
+    await withClock(Clock.fixed(_now), () async {
+      final many = [
+        for (var i = 0; i < 60; i++)
+          _trip('t$i', DateTime(2025, 12, 1).subtract(Duration(days: i * 9))),
+      ];
+      final places = Completer<Map<String, List<TripMapPoint>>>();
+      await _pump(
+        tester,
+        listed: many,
+        highlighted: 't50',
+        pointsLater: places.future,
+        size: const Size(430, 420),
+      );
+      await tester.pumpAndSettle();
+
+      places.complete({for (final t in many) t.id: _at(t.id, 12.1, -68.2)});
+      await tester.pumpAndSettle();
+
+      // The restore puts the trip a third of the way down the list; a map
+      // arriving after it pushed the trip 190 px further, near the bottom.
+      final row = tester.getRect(find.text('Trip t50'));
+      expect(row.top, lessThan(420 / 2), reason: '$row');
     });
   });
 }

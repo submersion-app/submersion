@@ -147,7 +147,13 @@ class _TripListContentState extends ConsumerState<TripListContent> {
   @override
   void initState() {
     super.initState();
-    _positionRestorer.start(ref, sortedFilteredTripsProvider);
+    // The world map above the rows loads on its own; the trip is scrolled to
+    // once it has, so the map arriving later does not push it down.
+    _positionRestorer.start(
+      ref,
+      sortedFilteredTripsProvider,
+      alsoOn: [tripMapPointsProvider],
+    );
   }
 
   @override
@@ -179,6 +185,14 @@ class _TripListContentState extends ConsumerState<TripListContent> {
   /// its top unless its address names one.
   bool _restoreRememberedTrip() {
     if (!mounted) return true;
+    // The world map leads every layout but the table, and its height is only
+    // known once its places have loaded (or failed to).
+    final places = ref.read(tripMapPointsProvider);
+    if (ref.read(tripListViewModeProvider) != ListViewMode.table &&
+        places.isLoading &&
+        !places.hasValue) {
+      return false;
+    }
     return restoreListPosition(
       context,
       items: ref.read(sortedFilteredTripsProvider),
