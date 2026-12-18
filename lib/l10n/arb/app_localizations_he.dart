@@ -44254,6 +44254,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn הוא חשבון שונה מזה ש-Submersion משתמש בו, גם אם כתובת הדוא\"ל שלו זהה.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'שום דבר לא סונכרן, ו-$signedIn לא חובר.';
   }

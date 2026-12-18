@@ -44616,6 +44616,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn is a different account from the one Submersion uses, even if its email address is the same.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Nothing was synced, and $signedIn was not connected.';
   }

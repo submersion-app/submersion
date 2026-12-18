@@ -22,6 +22,7 @@ void main() {
   late ConnectedAccountsRepository accounts;
   late int accountCalls;
   late bool refuse;
+  late Future<void> Function()? duringLookup;
 
   setUp(() async {
     await setUpTestDatabase();
@@ -29,6 +30,7 @@ void main() {
     accounts = ConnectedAccountsRepository();
     accountCalls = 0;
     refuse = false;
+    duringLookup = null;
   });
 
   tearDown(tearDownTestDatabase);
@@ -51,6 +53,7 @@ void main() {
         }
         if (request.url.path == '/2/users/get_current_account') {
           accountCalls++;
+          await duringLookup?.call();
           return json({
             'account_id': 'dbid:personal',
             'email': 'diver@example.com',
@@ -61,16 +64,25 @@ void main() {
     ),
   );
 
-  Future<String> signedInRow({String? storedId}) async {
+  Future<String> signedInRow({
+    String? storedId,
+    String? identifier = 'diver@example.com',
+  }) async {
     final row = await accounts.create(
       kind: AccountKind.dropbox,
       label: 'Dropbox',
-      accountIdentifier: 'diver@example.com',
+      accountIdentifier: identifier,
     );
     await DropboxAuthStore(
       storage: keychain,
       storageKey: AccountCredentialsStore.keyFor(row.id),
-    ).save(DropboxAuthData(refreshToken: 'rt', accountId: storedId));
+    ).save(
+      DropboxAuthData(
+        refreshToken: 'rt',
+        email: 'diver@example.com',
+        accountId: storedId,
+      ),
+    );
     return row.id;
   }
 
@@ -80,6 +92,38 @@ void main() {
     await backfill().run();
 
     expect((await accounts.getById(id))!.providerAccountId, 'dbid:personal');
+  });
+
+  // A row seeded from the pre-account config has no email: one is recorded
+  // with the id, so a refused sign-in can name the account on record.
+  test('records the email of a row that has none', () async {
+    final id = await signedInRow(identifier: null);
+
+    await backfill().run();
+
+    final row = (await accounts.getById(id))!;
+    expect(row.providerAccountId, 'dbid:personal');
+    expect(row.accountIdentifier, 'diver@example.com');
+  });
+
+  test('keeps the email a row already has', () async {
+    final id = await signedInRow(identifier: 'other@example.com');
+
+    await backfill().run();
+
+    expect(
+      (await accounts.getById(id))!.accountIdentifier,
+      'other@example.com',
+    );
+  });
+
+  test('an id recorded while it asks Dropbox is not replaced', () async {
+    final id = await signedInRow();
+    duringLookup = () => accounts.setProviderAccountId(id, 'dbid:signed-in');
+
+    await backfill().run();
+
+    expect((await accounts.getById(id))!.providerAccountId, 'dbid:signed-in');
   });
 
   test('takes a stored id without asking Dropbox', () async {

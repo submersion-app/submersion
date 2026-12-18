@@ -61,6 +61,69 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the personal account behind a work account\'s email is not '
+      'named as the same address twice', (tester) async {
+    final group = accountGroup(
+      kind: AccountKind.dropbox,
+      identifier: 'diver@example.com',
+      providerAccountId: 'dbid:work',
+    );
+    final host = await h.pumpHost(
+      tester,
+      group: group,
+      dropbox: fakeDropbox(
+        email: 'diver@example.com',
+        accountId: 'dbid:personal',
+      ),
+    );
+
+    unawaited(signInAgain(host.$1, host.$2, group));
+    await connect(tester);
+
+    expect(find.text("That's a different account"), findsOneWidget);
+    expect(
+      find.text(
+        'diver@example.com is a different account from the one Submersion '
+        'uses, even if its email address is the same.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Submersion uses diver@'), findsNothing);
+
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('an account on record by id alone names only the new one', (
+    tester,
+  ) async {
+    final group = accountGroup(
+      kind: AccountKind.dropbox,
+      identifier: null,
+      providerAccountId: 'dbid:personal',
+    );
+    final host = await h.pumpHost(
+      tester,
+      group: group,
+      dropbox: fakeDropbox(accountId: 'dbid:other'),
+    );
+
+    unawaited(signInAgain(host.$1, host.$2, group));
+    await connect(tester);
+
+    expect(
+      find.text(
+        'other@example.com is a different account from the one Submersion '
+        'uses, even if its email address is the same.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Submersion uses ,'), findsNothing);
+
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('the same account signs in although its email changed', (
     tester,
   ) async {

@@ -45088,6 +45088,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn nem az a fiók, amelyet a Submersion használ, még ha az e-mail-címe ugyanaz is.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Semmi sem lett szinkronizálva, és a(z) $signedIn fiók nem lett csatlakoztatva.';
   }

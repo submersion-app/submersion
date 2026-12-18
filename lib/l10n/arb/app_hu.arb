@@ -12799,6 +12799,7 @@
   "settings_accounts_signInAgain": "Bejelentkezés újra",
   "settings_accounts_differentAccount_title": "Ez egy másik fiók",
   "settings_accounts_differentAccount_body": "A Submersion a(z) {expected} fiókot használja, de te a(z) {signedIn} fiókkal jelentkeztél be.",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} nem az a fiók, amelyet a Submersion használ, még ha az e-mail-címe ugyanaz is.",
   "settings_accounts_differentAccount_nothingSynced": "Semmi sem lett szinkronizálva, és a(z) {signedIn} fiók nem lett csatlakoztatva.",
   "settings_accounts_usedHere": "Ezen az eszközön használva: {features}",
   "settings_accounts_folders": "Mappák",

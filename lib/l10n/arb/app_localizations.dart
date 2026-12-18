@@ -70420,6 +70420,12 @@ abstract class AppLocalizations {
     String signedIn,
   );
 
+  /// First paragraph of that dialog when the other account cannot be told apart by its address (the same email, or none on record); signedIn is the other account
+  ///
+  /// In en, this message translates to:
+  /// **'{signedIn} is a different account from the one Submersion uses, even if its email address is the same.'**
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn);
+
   /// Second paragraph of that dialog; signedIn is the other address
   ///
   /// In en, this message translates to:

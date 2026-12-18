@@ -1,6 +1,7 @@
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/adapters/dropbox_account_adapter.dart';
+import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_manager.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
 /// Records the Dropbox `account_id` on every Dropbox roster row this device
@@ -10,7 +11,9 @@ import 'package:submersion/core/services/logger_service.dart';
 /// Dropbox has refused the token, when the id can no longer be read. So it
 /// is read here, at startup, while the token still works. A row with an id
 /// costs one database read; one without asks Dropbox once, through the
-/// row's own stored connection, which then keeps the answer.
+/// row's own stored connection, which then keeps the answer. A row with no
+/// email on record (one seeded from the pre-account config) gets the stored
+/// connection's email too, so a refused sign-in can name the account.
 class DropboxAccountIdBackfill {
   DropboxAccountIdBackfill({
     ConnectedAccountsRepository? accounts,
@@ -33,11 +36,17 @@ class DropboxAccountIdBackfill {
           continue;
         }
         try {
-          final accountId = await _adapter
-              .authManagerFor(row)
-              .currentAccountId();
+          final manager = _adapter.authManagerFor(row);
+          final accountId = await manager.currentAccountId();
           if (accountId == null) continue;
-          await _accounts.setProviderAccountId(row.id, accountId);
+          // Only where still unset: a sign-in or a sync may have recorded an
+          // id while this one was being asked for.
+          final recorded = await _accounts.setProviderAccountId(
+            row.id,
+            accountId,
+            onlyIfUnset: true,
+          );
+          if (recorded) await _recordEmailIfMissing(row.id, manager);
         } catch (e) {
           _log.warning('Could not read the Dropbox account id: $e');
         }
@@ -49,5 +58,17 @@ class DropboxAccountIdBackfill {
         stackTrace: stack,
       );
     }
+  }
+
+  Future<void> _recordEmailIfMissing(
+    String rowId,
+    DropboxAuthManager manager,
+  ) async {
+    final held = (await _accounts.getById(rowId))?.accountIdentifier?.trim();
+    if (held != null && held.isNotEmpty) return;
+    final auth = await manager.loadAuth();
+    final email = (auth?.email ?? auth?.displayName)?.trim();
+    if (email == null || email.isEmpty) return;
+    await _accounts.updateLabels(rowId, accountIdentifier: email);
   }
 }

@@ -13281,6 +13281,7 @@
   "settings_accounts_signInAgain": "再度サインイン",
   "settings_accounts_differentAccount_title": "別のアカウントです",
   "settings_accounts_differentAccount_body": "Submersionは{expected}を使用していますが、{signedIn}でサインインしました。",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn}は、メールアドレスが同じでも、Submersionが使用しているアカウントとは別のアカウントです。",
   "settings_accounts_differentAccount_nothingSynced": "何も同期されておらず、{signedIn}も接続されていません。",
   "settings_accounts_usedHere": "このデバイスで{features}に使用中",
   "settings_accounts_folders": "フォルダー",

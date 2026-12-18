@@ -252,23 +252,36 @@ class ConnectedAccountsRepository {
   /// check a sign-in against it. A new account replaces it; an unchanged or
   /// blank id writes nothing, since a blank one is no answer and must not
   /// clear the account the row was made for.
-  Future<void> setProviderAccountId(String id, String accountId) async {
+  ///
+  /// With [onlyIfUnset], a row that already holds an id is left alone, and
+  /// the check is part of the write itself: an id a sign-in or a sync
+  /// records while the caller was asking the provider is never replaced by
+  /// the caller's older answer. True when the id was written.
+  Future<bool> setProviderAccountId(
+    String id,
+    String accountId, {
+    bool onlyIfUnset = false,
+  }) async {
     final value = accountId.trim();
-    if (value.isEmpty) return;
+    if (value.isEmpty) return false;
     final row = await (_db.select(
       _db.connectedAccounts,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
-    if (row == null || row.providerAccountId == value) return;
+    if (row == null || row.providerAccountId == value) return false;
+    if (onlyIfUnset && row.providerAccountId != null) return false;
     final now = DateTime.now().millisecondsSinceEpoch;
-    await (_db.update(
-      _db.connectedAccounts,
-    )..where((t) => t.id.equals(id))).write(
+    final update = _db.update(_db.connectedAccounts)
+      ..where((t) => t.id.equals(id));
+    if (onlyIfUnset) update.where((t) => t.providerAccountId.isNull());
+    final written = await update.write(
       ConnectedAccountsCompanion(
         providerAccountId: Value(value),
         updatedAt: Value(now),
       ),
     );
+    if (written == 0) return false;
     await _markPending(id, now);
+    return true;
   }
 
   /// [setNickname] for every row of one account, in one transaction: one

@@ -108,11 +108,18 @@ Future<bool> _showDifferentAccountDialog(
   required String signedIn,
 }) {
   final l10n = context.l10n;
+  // An account told apart by its id can share the expected one's address,
+  // or be on record by id alone: naming both would then read as the same
+  // account, or as an empty name.
+  final wanted = expected.trim().toLowerCase();
+  final indistinct = wanted.isEmpty || wanted == signedIn.trim().toLowerCase();
   return confirmAccountAction(
     context,
     title: l10n.settings_accounts_differentAccount_title,
     paragraphs: [
-      l10n.settings_accounts_differentAccount_body(expected, signedIn),
+      indistinct
+          ? l10n.settings_accounts_differentAccount_otherAccountBody(signedIn)
+          : l10n.settings_accounts_differentAccount_body(expected, signedIn),
       l10n.settings_accounts_differentAccount_nothingSynced(signedIn),
     ],
     usages: const [],

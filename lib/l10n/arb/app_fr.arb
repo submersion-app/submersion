@@ -12799,6 +12799,7 @@
   "settings_accounts_signInAgain": "Se reconnecter",
   "settings_accounts_differentAccount_title": "C'est un autre compte",
   "settings_accounts_differentAccount_body": "Submersion utilise {expected}, mais vous vous êtes connecté avec {signedIn}.",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} est un compte différent de celui qu'utilise Submersion, même si son adresse e-mail est la même.",
   "settings_accounts_differentAccount_nothingSynced": "Rien n'a été synchronisé et {signedIn} n'a pas été associé.",
   "settings_accounts_usedHere": "Utilisé sur cet appareil pour {features}",
   "settings_accounts_folders": "Dossiers",

@@ -12799,6 +12799,7 @@
   "settings_accounts_signInAgain": "Entrar novamente",
   "settings_accounts_differentAccount_title": "É uma conta diferente",
   "settings_accounts_differentAccount_body": "O Submersion usa {expected}, mas você entrou com {signedIn}.",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} é uma conta diferente da que o Submersion usa, mesmo que o endereço de e-mail seja o mesmo.",
   "settings_accounts_differentAccount_nothingSynced": "Nada foi sincronizado e {signedIn} não foi conectada.",
   "settings_accounts_usedHere": "Usada neste dispositivo para {features}",
   "settings_accounts_folders": "Pastas",

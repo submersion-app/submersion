@@ -75,6 +75,37 @@ void main() {
     expect(await isPending(a.id), isFalse);
   });
 
+  test('onlyIfUnset records an id where none is held', () async {
+    final a = await repo.create(kind: AccountKind.dropbox, label: 'Dropbox');
+    await sync.clearPendingRecords();
+
+    final written = await repo.setProviderAccountId(
+      a.id,
+      'dbid:personal',
+      onlyIfUnset: true,
+    );
+
+    expect(written, isTrue);
+    expect((await repo.getById(a.id))!.providerAccountId, 'dbid:personal');
+    expect(await isPending(a.id), isTrue);
+  });
+
+  test('onlyIfUnset never replaces an id already held', () async {
+    final a = await repo.create(kind: AccountKind.dropbox, label: 'Dropbox');
+    await repo.setProviderAccountId(a.id, 'dbid:recorded');
+    await sync.clearPendingRecords();
+
+    final written = await repo.setProviderAccountId(
+      a.id,
+      'dbid:stale',
+      onlyIfUnset: true,
+    );
+
+    expect(written, isFalse);
+    expect((await repo.getById(a.id))!.providerAccountId, 'dbid:recorded');
+    expect(await isPending(a.id), isFalse);
+  });
+
   test('a row that is gone is left alone', () async {
     await repo.setProviderAccountId('missing', 'dbid:personal');
 
