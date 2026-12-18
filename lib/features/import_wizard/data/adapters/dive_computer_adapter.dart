@@ -721,6 +721,7 @@ class DiveComputerAdapter
         type: ImportSourceType.diveComputer,
         displayName: _displayName,
         currentComputerId: computer?.id,
+        savesDownloadPosition: true,
         details: diveComputerSourceDetails(
           customName: _customDeviceName,
           stored: computer,

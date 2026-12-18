@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/currency_catalog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 const _tilePadding = EdgeInsetsDirectional.only(start: 8, end: 16);
 
@@ -140,6 +141,9 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
             ),
           ),
           SliverReorderableList(
+            onReorderStart: AppHaptics.of(context).reorderLifted,
+            onReorderEnd: AppHaptics.of(context).reorderDropped,
+
             itemCount: enabled.length,
             onReorderItem: (oldIndex, newIndex) =>
                 _reorder(enabled, oldIndex, newIndex),

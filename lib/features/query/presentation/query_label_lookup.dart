@@ -15,6 +15,18 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_buddies_diveCount;
     case 'query_buddies_dives':
       return l10n.query_buddies_dives;
+    case 'query_buddies_groups':
+      return l10n.query_buddies_groups;
+    case 'query_buddies_tags':
+      return l10n.query_buddies_tags;
+    case 'query_buddyGroups_name':
+      return l10n.query_buddyGroups_name;
+    case 'query_buddyGroups_notes':
+      return l10n.query_buddyGroups_notes;
+    case 'query_buddyGroups_memberCount':
+      return l10n.query_buddyGroups_memberCount;
+    case 'query_buddyGroups_members':
+      return l10n.query_buddyGroups_members;
     case 'query_buddies_email':
       return l10n.query_buddies_email;
     case 'query_buddies_favorite':
@@ -375,6 +387,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_entity_divePlans;
     case 'query_entity_diveRoles':
       return l10n.query_entity_diveRoles;
+    case 'query_entity_buddyGroups':
+      return l10n.query_entity_buddyGroups;
     case 'query_entity_diveTypes':
       return l10n.query_entity_diveTypes;
     case 'query_entity_dives':
@@ -599,6 +613,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_sightings_species;
     case 'query_siteTypes_name':
       return l10n.query_siteTypes_name;
+    case 'query_sites_bodyOfWater':
+      return l10n.query_sites_bodyOfWater;
     case 'query_sites_city':
       return l10n.query_sites_city;
     case 'query_sites_coordinates':

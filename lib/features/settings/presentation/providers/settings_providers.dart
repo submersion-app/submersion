@@ -235,6 +235,8 @@ class SettingsKeys {
   // Whether the isobaric counterdiffusion overlay shows every range or only
   // the flagged ones (device-local viewing preference, issue #4530).
   static const String counterdiffusionShowAll = 'counterdiffusion_show_all';
+  // Whether the app gives haptic feedback (device-local, issue #5715).
+  static const String hapticFeedbackEnabled = 'haptic_feedback_enabled';
 
   // Perdix-style media overlay preferences (device-local, stored directly in
   // SharedPreferences rather than per-diver in the DB).
@@ -884,6 +886,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Null means alphabetical by the name shown on screen.
   final List<String>? diveTypeOrder;
 
+  /// This diver's own order of dive roles, as dive role ids (issue #5581).
+  /// Null means the default order: built-in roles, then custom ones.
+  final List<String>? diveRoleOrder;
+
   /// Whether synthesized ("(est.)") tank pressure lines are drawn on the dive
   /// profile at all. Off means the estimate is never built, so no legend chip,
   /// tooltip row, or chart-options entry appears for it (issue #731).
@@ -1047,6 +1053,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Whether the isobaric counterdiffusion overlay draws every range rather
   /// than only the flagged ones. Device-local (issue #4530).
   final bool counterdiffusionShowAll;
+
+  /// Whether the app gives haptic feedback on iOS and Android. Device-local:
+  /// it is about the phone in hand, not the diver (issue #5715).
+  final bool hapticFeedbackEnabled;
 
   /// Perdix-style media overlay: shown over photos/videos when enabled.
   /// Device-local, not per-diver.
@@ -1239,6 +1249,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
     this.diveTypeOrder,
+    this.diveRoleOrder,
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
     // Notification defaults
@@ -1300,6 +1311,7 @@ class AppSettings implements UnitFormatterSettings {
     this.profileZoomTimeOnly = false,
     this.o2CellUnit = O2CellUnit.ppO2,
     this.counterdiffusionShowAll = false,
+    this.hapticFeedbackEnabled = true,
     this.perdixOverlayEnabled = false,
     this.perdixOverlayX,
     this.perdixOverlayY,
@@ -1508,6 +1520,8 @@ class AppSettings implements UnitFormatterSettings {
     Set<String>? favouriteDiveTypeIds,
     List<String>? diveTypeOrder,
     bool clearDiveTypeOrder = false,
+    List<String>? diveRoleOrder,
+    bool clearDiveRoleOrder = false,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
     bool? notificationsEnabled,
@@ -1575,6 +1589,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? profileZoomTimeOnly,
     O2CellUnit? o2CellUnit,
     bool? counterdiffusionShowAll,
+    bool? hapticFeedbackEnabled,
     bool? perdixOverlayEnabled,
     double? perdixOverlayX,
     double? perdixOverlayY,
@@ -1806,6 +1821,9 @@ class AppSettings implements UnitFormatterSettings {
       diveTypeOrder: clearDiveTypeOrder
           ? null
           : (diveTypeOrder ?? this.diveTypeOrder),
+      diveRoleOrder: clearDiveRoleOrder
+          ? null
+          : (diveRoleOrder ?? this.diveRoleOrder),
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
           this.defaultShowEstimatedTankPressure,
@@ -1907,6 +1925,8 @@ class AppSettings implements UnitFormatterSettings {
       o2CellUnit: o2CellUnit ?? this.o2CellUnit,
       counterdiffusionShowAll:
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
+      hapticFeedbackEnabled:
+          hapticFeedbackEnabled ?? this.hapticFeedbackEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled ?? this.perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX ?? this.perdixOverlayX,
       perdixOverlayY: perdixOverlayY ?? this.perdixOverlayY,
@@ -2214,6 +2234,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     homeQuickActionsPlaced: state.homeQuickActionsPlaced,
     o2CellUnit: state.o2CellUnit,
     counterdiffusionShowAll: state.counterdiffusionShowAll,
+    hapticFeedbackEnabled: state.hapticFeedbackEnabled,
     perdixOverlayEnabled: state.perdixOverlayEnabled,
     perdixOverlayX: state.perdixOverlayX,
     perdixOverlayY: state.perdixOverlayY,
@@ -2302,6 +2323,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     final counterdiffusionShowAll =
         prefs.getBool(SettingsKeys.counterdiffusionShowAll) ?? false;
+    final hapticFeedbackEnabled =
+        prefs.getBool(SettingsKeys.hapticFeedbackEnabled) ?? true;
     final perdixOverlayEnabled =
         prefs.getBool(SettingsKeys.perdixOverlayEnabled) ?? false;
     final perdixOverlayX = prefs.getDouble(SettingsKeys.perdixOverlayX);
@@ -2329,6 +2352,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         profileZoomTimeOnly: zoomTimeOnlyPref ?? false,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
+        hapticFeedbackEnabled: hapticFeedbackEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2355,6 +2379,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         homeQuickActionsPlaced: homeQuickActionsPlaced,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
+        hapticFeedbackEnabled: hapticFeedbackEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2442,6 +2467,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       homeQuickActionsPlaced: homeQuickActionsPlaced,
       o2CellUnit: o2CellUnit,
       counterdiffusionShowAll: counterdiffusionShowAll,
+      hapticFeedbackEnabled: hapticFeedbackEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX,
       perdixOverlayY: perdixOverlayY,
@@ -2533,6 +2559,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         await prefs.setBool(
           SettingsKeys.homeQuickActionsPlaced,
           state.homeQuickActionsPlaced,
+        );
+        await prefs.setBool(
+          SettingsKeys.hapticFeedbackEnabled,
+          state.hapticFeedbackEnabled,
         );
         final hiddenTiles = state.hiddenHomeKeyNumbers;
         if (hiddenTiles != null) {
@@ -2948,6 +2978,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   /// Returns the dive types to alphabetical order (issue #5418).
   Future<void> resetDiveTypeOrder() =>
       _update((s) => s.copyWith(clearDiveTypeOrder: true));
+
+  /// Sets this diver's own order of dive roles (issue #5581), as dive role
+  /// ids in order.
+  Future<void> setDiveRoleOrder(List<String> ids) {
+    final copy = List<String>.unmodifiable(ids);
+    return _update((s) => s.copyWith(diveRoleOrder: copy));
+  }
+
+  /// Returns the dive roles to their default order (issue #5581).
+  Future<void> resetDiveRoleOrder() =>
+      _update((s) => s.copyWith(clearDiveRoleOrder: true));
 
   Future<void> setApplyDefaultTankToImports(bool value) =>
       _update((s) => s.copyWith(applyDefaultTankToImports: value));
@@ -3949,6 +3990,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setCounterdiffusionShowAll(bool value) =>
       _update((s) => s.copyWith(counterdiffusionShowAll: value));
+
+  /// Turns the app's haptic feedback on or off on this device.
+  Future<void> setHapticFeedbackEnabled(bool value) =>
+      _update((s) => s.copyWith(hapticFeedbackEnabled: value));
 
   Future<void> setPerdixOverlayEnabled(bool value) =>
       _update((s) => s.copyWith(perdixOverlayEnabled: value));

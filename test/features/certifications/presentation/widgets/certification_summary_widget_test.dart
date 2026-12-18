@@ -63,6 +63,54 @@ Future<void> _pump(WidgetTester tester, Certification cert) async {
 }
 
 void main() {
+  group('overview counts (#5601)', () {
+    testWidgets('archived and superseded cards count only as Inactive', (
+      tester,
+    ) async {
+      Certification card(
+        String id, {
+        DateTime? issued,
+        DateTime? expiry,
+        bool archived = false,
+      }) => Certification(
+        id: id,
+        name: 'Club Licence',
+        agency: 'padi',
+        issueDate: issued,
+        expiryDate: expiry,
+        isArchived: archived,
+        createdAt: _now,
+        updatedAt: _now,
+      );
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            certificationListNotifierProvider.overrideWith(
+              (ref) => _MockCertListNotifier([
+                // Superseded by the next one, though expired.
+                card('old', issued: DateTime(2020), expiry: DateTime(2021)),
+                card('new', issued: DateTime(2024)),
+                // Archived, though expired.
+                card(
+                  'archived',
+                  expiry: DateTime(2021),
+                  archived: true,
+                ).copyWith(name: 'Other'),
+              ]),
+            ),
+          ],
+          child: const CertificationSummaryWidget(),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Inactive: 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Valid: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Expired')), findsNothing);
+    });
+  });
+
   group('recent certification preview', () {
     testWidgets('a custom name keeps the certification in the subtitle', (
       tester,

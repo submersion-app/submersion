@@ -111,7 +111,11 @@ void main() {
     mockService = MockDiveComputerService();
     when(mockService.downloadEvents).thenAnswer((_) => const Stream.empty());
     when(
-      mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+      mockService.startDownload(
+        any,
+        fingerprint: anyNamed('fingerprint'),
+        cutoff: anyNamed('cutoff'),
+      ),
     ).thenAnswer((_) async {});
 
     container = _buildContainer(mockService);
@@ -138,7 +142,11 @@ void main() {
         expect(find.text('Download new dives'), findsOneWidget);
         expect(find.text('Download all dives'), findsOneWidget);
         verifyNever(
-          mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+          mockService.startDownload(
+            any,
+            fingerprint: anyNamed('fingerprint'),
+            cutoff: anyNamed('cutoff'),
+          ),
         );
       },
     );
@@ -153,7 +161,11 @@ void main() {
       await tester.pump();
 
       verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).called(1);
       expect(find.text('Download new dives'), findsNothing);
       expect(find.text('Download all dives'), findsNothing);
@@ -171,7 +183,11 @@ void main() {
       await tester.pump();
 
       verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).called(1);
       expect(find.text('Download new dives'), findsNothing);
     });
@@ -187,7 +203,11 @@ void main() {
       await tester.pump();
 
       verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).called(1);
       expect(find.text('Download new dives'), findsNothing);
     });
@@ -207,9 +227,16 @@ void main() {
       await tester.tap(find.text('Download new dives'));
       await tester.pump();
 
-      verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
-      ).called(1);
+      // The cutoff reaches the native download, which ends a newest-first
+      // transfer there (issue #5820).
+      final sent = verify(
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: captureAnyNamed('cutoff'),
+        ),
+      ).captured;
+      expect(sent, [cutoff]);
       expect(container.read(downloadNotifierProvider).sinceCutoff, cutoff);
     });
 
@@ -226,9 +253,14 @@ void main() {
       await tester.tap(find.text('Download all dives'));
       await tester.pump();
 
-      verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
-      ).called(1);
+      final sent = verify(
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: captureAnyNamed('cutoff'),
+        ),
+      ).captured;
+      expect(sent, [null]);
       final state = container.read(downloadNotifierProvider);
       expect(state.sinceCutoff, isNull);
       // "Download all dives" must not touch newDivesOnly (unlike

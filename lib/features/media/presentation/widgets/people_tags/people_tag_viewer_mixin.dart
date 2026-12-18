@@ -262,7 +262,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
         createdAt: now,
         updatedAt: now,
       ),
-      buddyName: choice is BuddyChoice ? choice.buddy.name : null,
+      buddyName: choice is BuddyChoice ? choice.buddy.labelWithSuffix : null,
     );
     _holdPeople(
       session,
@@ -296,7 +296,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
         diverId: choice is MeChoice ? choice.diverId : null,
         updatedAt: DateTime.now(),
       ),
-      buddyName: choice is BuddyChoice ? choice.buddy.name : null,
+      buddyName: choice is BuddyChoice ? choice.buddy.labelWithSuffix : null,
     );
     _holdPeople(
       session,

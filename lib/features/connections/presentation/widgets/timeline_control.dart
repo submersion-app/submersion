@@ -5,6 +5,7 @@ import 'package:submersion/features/connections/domain/views/timeline_days.dart'
 import 'package:submersion/features/connections/presentation/providers/connections_providers.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_timeline_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Play or pause the sweep of the range's end to the last dive day.
 class TimelinePlayButton extends ConsumerWidget {
@@ -56,18 +57,27 @@ class TimelineRangeSlider extends ConsumerWidget {
       start: dayAt(span.start, v.start.round()),
       end: dayAt(span.start, v.end.round()),
     );
+    final max = dayIndex(span.start, span.end).toDouble();
+    final values = RangeValues(
+      dayIndex(span.start, range.start).toDouble(),
+      dayIndex(span.start, range.end).toDouble(),
+    );
+    // The thumbs show whole days, so the haptics compare whole days: a raw
+    // value half a day from an end already shows as the end, and comparing
+    // it raw would miss the arrival.
+    final onDays = AppHaptics.of(
+      context,
+    ).rangeSlider((v) => notifier.dragTo(days(v)), values: values, max: max)!;
     return RangeSlider(
       key: const ValueKey('timeline-slider'),
       min: 0,
-      max: dayIndex(span.start, span.end).toDouble(),
-      values: RangeValues(
-        dayIndex(span.start, range.start).toDouble(),
-        dayIndex(span.start, range.end).toDouble(),
-      ),
+      max: max,
+      values: values,
       semanticFormatterCallback: (v) =>
           units.formatDate(dayAt(span.start, v.round())),
       onChangeStart: (_) => notifier.dragStart(),
-      onChanged: (v) => notifier.dragTo(days(v)),
+      onChanged: (v) =>
+          onDays(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
       onChangeEnd: (v) => notifier.dragEnd(days(v)),
     );
   }

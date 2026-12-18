@@ -2335,10 +2335,68 @@ class DiveComputerRepository {
               );
             }
           }
-          // Its gas switches go to its own cylinders only: on a dive other
-          // computers recorded too, a stored cylinder of the same mix can be
-          // one of theirs (#2582).
-          final claimed = {for (final row in matches.values) row.id};
+          // A cylinder the diver removed is not added back, as a re-parse
+          // does not add it (issue #5520): its entry names this computer's
+          // index, which a re-download reads again.
+          final removed = (await RemovedCylinders.read(_db, diveId)).removed;
+          bool wasRemoved(TankData tank) => removed.any(
+            (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+          );
+          // A gas with no row of its own may be one a combine folded into
+          // another computer's cylinder, which records this computer as
+          // sharing it: the reading goes there, not to a second copy of
+          // the cylinder (issue #5799). The cylinders still on the dive are
+          // matched first, through every rule, so a removed one never takes
+          // a shared row one of them fits; alone, a removed one still pairs,
+          // as the diver may have removed the duplicate this bug left.
+          final unmatched = [
+            for (final tank in tanks)
+              if (!matches.containsKey(tank.index)) tank,
+          ];
+          Map<int, db.DiveTank> matchShared(
+            Iterable<TankData> group,
+            Iterable<db.DiveTank> taken,
+          ) => matchSharedTanks(
+            existingTanks,
+            [
+              for (final tank in group)
+                (
+                  index: tank.index,
+                  o2Percent: tank.o2Percent,
+                  hePercent: tank.hePercent,
+                  role: tank.role,
+                  transmitterSerial: tank.transmitterSerial,
+                  startPressure: tank.startPressure,
+                  endPressure: tank.endPressure,
+                ),
+            ],
+            computerId: computerId,
+            taken: {for (final row in taken) row.id},
+            readingSerials: [for (final tank in tanks) tank.transmitterSerial],
+          );
+          final keptMatches = matchShared(
+            unmatched.where((t) => !wasRemoved(t)),
+            matches.values,
+          );
+          final sharedMatches = {
+            ...keptMatches,
+            ...matchShared(unmatched.where(wasRemoved), [
+              ...matches.values,
+              ...keptMatches.values,
+            ]),
+          };
+          for (final MapEntry(key: index, value: row)
+              in sharedMatches.entries) {
+            tankIdsByIndex[index] = row.id;
+            slotMatched.add(index);
+          }
+          // Its gas switches go to its own cylinders and those it shares
+          // only: on a dive other computers recorded too, a stored cylinder
+          // of the same mix can be one of theirs alone (#2582).
+          final claimed = {
+            for (final row in matches.values) row.id,
+            for (final row in sharedMatches.values) row.id,
+          };
           for (final tank in existingTanks) {
             if (!claimed.contains(tank.id)) continue;
             tankIdByGas.putIfAbsent((
@@ -2346,19 +2404,9 @@ class DiveComputerRepository {
               tank.hePercent,
             ), () => tank.id);
           }
-          // A cylinder the diver removed is not added back, as a re-parse
-          // does not add it (issue #5520): its entry names this computer's
-          // index, which a re-download reads again.
-          final removed = (await RemovedCylinders.read(_db, diveId)).removed;
           final missing = [
             for (final tank in tanks)
-              if (!tankIdsByIndex.containsKey(tank.index) &&
-                  !removed.any(
-                    (c) => c.isParsedTank(
-                      computerId: computerId,
-                      index: tank.index,
-                    ),
-                  ))
+              if (!tankIdsByIndex.containsKey(tank.index) && !wasRemoved(tank))
                 tank,
           ];
           if (missing.isNotEmpty) {

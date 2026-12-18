@@ -768,6 +768,10 @@ class UddfImportParsers {
     tag['appliesToCenters'] = _parseBool(
       getElementText(tagElement, 'appliestocenters'),
     );
+    // Buddy scope (issue #5814), the same way.
+    tag['appliesToBuddies'] = _parseBool(
+      getElementText(tagElement, 'appliestobuddies'),
+    );
 
     return tag;
   }
@@ -1379,6 +1383,15 @@ class UddfImportParsers {
     final serviceDate = getElementText(recordElement, 'servicedate');
     if (serviceDate != null) {
       record['serviceDate'] = DateTime.tryParse(serviceDate);
+    }
+
+    // Wall-clock minutes after midnight (#5851); out-of-range text is no
+    // time at all.
+    final minutes = int.tryParse(
+      getElementText(recordElement, 'servicetimeminutes') ?? '',
+    );
+    if (minutes != null && minutes >= 0 && minutes < 24 * 60) {
+      record['serviceTimeMinutes'] = minutes;
     }
 
     record['provider'] = getElementText(recordElement, 'provider');

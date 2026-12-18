@@ -14,6 +14,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_name_order.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
@@ -140,8 +141,9 @@ List<BuddyWithDiveCount> applyBuddyWithDiveCountSorting(
   // Folds each name once for the whole sort, not once per comparison.
   final collator = TextCollator();
 
+  // Namesakes by their suffix (issue #5795).
   int byNameAscending(BuddyWithDiveCount a, BuddyWithDiveCount b) =>
-      collator.compare(a.buddy.name, b.buddy.name);
+      compareBuddyNames(a.buddy, b.buddy, collator.compare);
 
   sorted.sort((a, b) {
     switch (sort.field) {
@@ -220,7 +222,8 @@ List<Buddy> applyBuddySorting(
     // alphabet. Only the direction differs between the fields, so that is all
     // the switch decides. It stays exhaustive, so a new BuddySortField has to
     // be considered in this function too.
-    final comparison = collator.compare(a.name, b.name);
+    // Namesakes by their suffix (issue #5795).
+    final comparison = compareBuddyNames(a, b, collator.compare);
     final invertForText = switch (sort.field) {
       // For text fields, invert direction (user expects descending = A→Z)
       BuddySortField.name => true,

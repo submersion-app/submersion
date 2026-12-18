@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
@@ -78,9 +79,15 @@ class CertificationSummaryWidget extends ConsumerWidget {
     int expiredCount = 0;
     int expiringSoonCount = 0;
     int validCount = 0;
+    int inactiveCount = 0;
+    // Archived and superseded cards count only as inactive (issue #5601).
+    final superseding = supersedingCertifications(certs);
 
     for (final cert in certs) {
-      if (cert.isExpired) {
+      if (certificationActivity(cert, superseding) !=
+          CertificationActivity.active) {
+        inactiveCount++;
+      } else if (cert.isExpired) {
         expiredCount++;
       } else if (cert.expiresWithin(90)) {
         expiringSoonCount++;
@@ -132,6 +139,14 @@ class CertificationSummaryWidget extends ConsumerWidget {
                 value: '$expiredCount',
                 label: context.l10n.certifications_summary_stat_expired,
                 color: Colors.red,
+              ),
+            if (inactiveCount > 0)
+              _buildStatCard(
+                context,
+                icon: Icons.inventory_2_outlined,
+                value: '$inactiveCount',
+                label: context.l10n.certifications_summary_stat_inactive,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
           ],
         ),

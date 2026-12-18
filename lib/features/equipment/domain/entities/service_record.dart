@@ -11,6 +11,11 @@ class ServiceRecord extends Equatable {
   /// Which service kind (clock) this record fulfills; null = untagged.
   final String? serviceKindId;
   final DateTime serviceDate;
+
+  /// The wall-clock time of day the service was done, in minutes after
+  /// midnight (issue #5851); null when no time was given. Hours and dives
+  /// clocks count usage from it, else from the start of [serviceDate].
+  final int? serviceTimeMinutes;
   final String? provider;
   final double? cost;
   final String currency;
@@ -29,6 +34,7 @@ class ServiceRecord extends Equatable {
     required this.serviceCategory,
     this.serviceKindId,
     required this.serviceDate,
+    this.serviceTimeMinutes,
     this.provider,
     this.cost,
     this.currency = 'USD',
@@ -58,6 +64,7 @@ class ServiceRecord extends Equatable {
     ServiceCategory? serviceCategory,
     String? serviceKindId,
     DateTime? serviceDate,
+    Object? serviceTimeMinutes = _undefined,
     String? provider,
     double? cost,
     String? currency,
@@ -73,6 +80,9 @@ class ServiceRecord extends Equatable {
       serviceCategory: serviceCategory ?? this.serviceCategory,
       serviceKindId: serviceKindId ?? this.serviceKindId,
       serviceDate: serviceDate ?? this.serviceDate,
+      serviceTimeMinutes: identical(serviceTimeMinutes, _undefined)
+          ? this.serviceTimeMinutes
+          : serviceTimeMinutes as int?,
       provider: provider ?? this.provider,
       cost: cost ?? this.cost,
       currency: currency ?? this.currency,
@@ -106,6 +116,7 @@ class ServiceRecord extends Equatable {
     serviceCategory,
     serviceKindId,
     serviceDate,
+    serviceTimeMinutes,
     provider,
     cost,
     currency,
@@ -118,5 +129,6 @@ class ServiceRecord extends Equatable {
 }
 
 /// Marks a [ServiceRecord.copyWith] argument the caller left out, so
-/// `firmwareVersion: null` can clear the version.
+/// `firmwareVersion: null` can clear the version and `serviceTimeMinutes:
+/// null` the time.
 const Object _undefined = Object();

@@ -3874,6 +3874,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get buddies_field_nameHint => 'أدخل اسم الرفيق';
 
   @override
+  String get buddies_field_nameSuffix => 'لاحقة';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'يميّز بين الرفاق الذين يحملون الاسم نفسه';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'نقل \"$suffix\" إلى اللاحقة';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'استبعاد من تصنيفات الرفاق';
 
   @override
@@ -4851,6 +4863,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String certifications_detail_status_expiresOn(Object date) {
     return 'تنتهي الصلاحية في $date';
   }
+
+  @override
+  String get certifications_list_section_inactive => 'غير نشطة';
+
+  @override
+  String get certifications_status_superseded => 'مستبدلة';
+
+  @override
+  String get certifications_status_archived => 'مؤرشفة';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'محفوظة كسجل. لم تعد تنبّه أو تُحتسب.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'استُبدلت بالبطاقة الصادرة في $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'استُبدلت ببطاقة أحدث.';
+
+  @override
+  String get certifications_detail_action_archive => 'أرشفة';
+
+  @override
+  String get certifications_detail_action_restore => 'استعادة';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'تمت أرشفة الشهادة';
+
+  @override
+  String get certifications_detail_snackBar_restored => 'تمت استعادة الشهادة';
+
+  @override
+  String get certifications_summary_stat_inactive => 'غير نشطة';
 
   @override
   String get certifications_detail_tooltip_moreOptions => 'خيارات إضافية';
@@ -10270,6 +10319,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'غواص دعم';
 
   @override
+  String get diveRoles_builtIn => 'مدمج';
+
+  @override
+  String get diveRoles_custom => 'مخصص';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'إعادة ترتيب $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'إعادة التعيين إلى الترتيب الافتراضي';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'عادت أدوار الغوص إلى ترتيبها الافتراضي';
+
+  @override
+  String get diveRoles_order_undo => 'تراجع';
+
+  @override
   String get diveRoles_addDialog_addButton => 'إضافة';
 
   @override
@@ -10289,12 +10359,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'أدوار الغوص';
-
-  @override
-  String get diveRoles_builtInHeader => 'أدوار الغوص المدمجة';
-
-  @override
-  String get diveRoles_customHeader => 'أدوار الغوص المخصصة';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -17635,6 +17699,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'مدة الملكية';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'تاريخ الإيقاف';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'تاريخ البيع';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'تاريخ الفقدان';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -18912,6 +18985,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => '، ';
+
+  @override
   String get equipment_location_activeFilter => 'الموقع';
 
   @override
@@ -19211,6 +19287,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel =>
       'اختيار تاريخ الصيانة';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => 'مسح الوقت';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'تُحتسب الغوصات من هذا الوقت فصاعدًا ضمن الفترة الجديدة. بدون وقت، تُحتسب كل غوصات ذلك اليوم.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'الوقت';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'غير محدد';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'اختيار وقت الصيانة';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'نوع الصيانة';
@@ -24931,6 +25024,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'حل المشكلة';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'فرط ثاني أكسيد الكربون';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'إجهاد';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'تخفيف الضغط';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -29705,7 +29815,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'مشاهدة سجّلها التطبيق';
+      'مشاهدة سُجّلت لهذا الوسم';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -30095,6 +30205,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسم المستخدم على مواقع التواصل';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'لاحقة الاسم';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'وقت الغوص قبل هذا السجل';
 
@@ -30305,6 +30418,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'تاريخ الصيانة';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'وقت الصيانة';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>
@@ -34943,7 +35059,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_category_gas_title => 'استهلاك الهواء';
 
   @override
-  String get insights_category_geographic_subtitle => 'الدول والمناطق';
+  String get insights_category_geographic_subtitle =>
+      'الدول والمناطق والمسطحات المائية';
 
   @override
   String get insights_category_geographic_title => 'جغرافي';
@@ -36221,6 +36338,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_geographic_trips_title => 'الغوصات لكل رحلة';
 
   @override
+  String get insights_geographic_waters_empty =>
+      'لا توجد غطسات في موقع له مسطح مائي';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'فشل تحميل بيانات المسطحات المائية';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'الغطسات حسب المسطح المائي';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count مسطحات مائية. الأعلى: $topName بـ $topCount غطسات';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'المسطحات المائية';
+
+  @override
   String get insights_listContent_selectedSuffix => '، محدد';
 
   @override
@@ -37123,6 +37263,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'مع رفيق';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'لم يكن أحد غيرك في هذه الغوصات';
+
+  @override
+  String get insights_social_othersRoles_error => 'تعذّر تحميل بيانات الأدوار';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'الغوصات التي شغل فيها أحد رفاقك كل دور';
+
+  @override
+  String get insights_social_othersRoles_title => 'أدوار الآخرين';
+
+  @override
   String get insights_social_myRole_title => 'دوري';
 
   @override
@@ -37952,7 +38134,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص';
+      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص أو الرفاق';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -43905,6 +44087,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض فترات الانقطاع الطويلة عن الغوص كشريط مخطط ضيق';
 
   @override
+  String get settings_notifications_hapticFeedback => 'الاهتزاز اللمسي';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'اهتزازات قصيرة تؤكد الإجراءات وتشير إلى نهاية القائمة';
+
+  @override
+  String get settings_notifications_header_haptics => 'الاهتزاز';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'تذكيرات الصيانة والاهتزاز';
+
+  @override
   String get settings_appearance_countryFlags_title => 'أعلام الدول';
 
   @override
@@ -46416,6 +46612,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'تاريخ التركيب';
+
+  @override
+  String get attrLabel_ownership_end_date => 'تاريخ انتهاء الملكية';
 
   @override
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
@@ -49522,6 +49721,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'الأسطوانة $tankNumber هي الأسطوانة الافتراضية التي تبدأ بها كل غطسة جديدة، ولم تُعدَّل قط، ولم يسجّل أي حاسوب في هذه الغطسة غازها. ومع ذلك فهي تُحتسب في استهلاك الغاز وفي الإحصاءات.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'تبديل الغاز عند $depth يتجاوز الحد الأقصى للعمق (MOD) لذلك الغاز البالغ $mod';
   }
@@ -49859,6 +50063,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'التصحيح إلى $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'إزالة الأسطوانة';
 
   @override
   String get dataQuality_repairLabel_recompute => 'إعادة الحساب من المخطط';
@@ -61496,6 +61703,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'نوع آخر';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'ليس $name: سمِّ النوع الصحيح';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'ما هذا؟';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'البحث في كل الأنواع';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'موسوم كـ $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'نوع آخر في $count من $total';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'نعم للكل';
 
   @override
@@ -64333,8 +64564,83 @@ class AppLocalizationsAr extends AppLocalizations {
       'عدم تطابق الرقم التسلسلي لجهاز الإرسال';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'أسطوانة افتراضية غير مستخدمة';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'جهاز الإرسال $serial مرتبط بعنصر معدات مسجَّل برقم تسلسلي مختلف';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'رقم تسلسلي معكوس من Teric';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'خزّن Teric الأرقام التسلسلية لأجهزة الإرسال بأزواج أرقام معكوسة: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored هو $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '، ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'تصحيح الأرقام التسلسلية لـ Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      many: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      few: 'صُحّحت الأرقام التسلسلية في $count غطسات',
+      two: 'صُحّحت الأرقام التسلسلية في غطستين',
+      one: 'صُحّحت الأرقام التسلسلية في غطسة واحدة',
+      zero: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      many: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      few: 'دُمجت الأسطوانات المكررة في $count غطسات',
+      two: 'دُمجت الأسطوانات المكررة في غطستين',
+      one: 'دُمجت الأسطوانات المكررة في غطسة واحدة',
+      zero: 'دُمجت الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      many: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      few: 'تعذّر دمج الأسطوانات المكررة في $count غطسات',
+      two: 'تعذّر دمج الأسطوانات المكررة في غطستين',
+      one: 'تعذّر دمج الأسطوانات المكررة في غطسة واحدة',
+      zero: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'إدخالات أجهزة الإرسال التي تحتاج إلى مراجعة: $count';
   }
 
   @override
@@ -66002,6 +66308,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_siteTypes_name => 'الاسم';
 
   @override
+  String get query_sites_bodyOfWater => 'المسطح المائي';
+
+  @override
   String get query_sites_city => 'المدينة';
 
   @override
@@ -67537,6 +67846,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'أنواع الغوص المفضلة';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => 'ترتيب أدوار الغوص';
 
   @override
   String get settings_conflict_field_diveTypeOrder => 'ترتيب أنواع الغوص';
@@ -74596,4 +74908,233 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
+
+  @override
+  String get buddies_list_groupBy_none => 'بلا';
+
+  @override
+  String get buddies_list_groupBy_group => 'مجموعة الرفاق';
+
+  @override
+  String get buddies_list_groupBy_tag => 'وسم';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'الرفاق: التجميع';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'متاح للرفاق';
+
+  @override
+  String get settings_conflict_field_groupId => 'مجموعة الرفاق';
+
+  @override
+  String get tags_manage_scope_buddies => 'الرفاق';
+
+  @override
+  String get tags_manage_useForBuddies => 'استخدام للرفاق';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقان',
+      one: 'رفيق واحد',
+      zero: 'لا رفاق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هذا الوسم على $count رفيق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      many: 'هذا الوسم على $count رفيقًا. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      few: 'هذا الوسم على $count رفاق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      two: 'هذا الوسم على رفيقين. إيقاف \"استخدام للرفاق\" يزيله منهما.',
+      one:
+          'هذا الوسم على رفيق واحد. إيقاف \"استخدام للرفاق\" يزيله من ذلك الرفيق.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
+      one: 'رفيق واحد',
+    );
+    return 'ستتم إزالة \"$tagName\" من $_temp0. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
+      one: 'رفيق واحد',
+    );
+    return 'ستتم إزالة هذه الوسوم من $_temp0 إجمالًا. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
+      one: 'رفيق واحد',
+    );
+    return 'سيؤثر ذلك على $_temp0 إجمالًا.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'التجميع حسب';
+
+  @override
+  String get buddies_group_noGroup => 'بلا مجموعة';
+
+  @override
+  String get buddies_group_noTags => 'بلا وسوم';
+
+  @override
+  String get buddies_groups_manage => 'إدارة المجموعات';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'أنشئ مجموعات لمراكز الغوص والأندية والفرق التي تغوص معها.';
+
+  @override
+  String get buddies_group_emptyHintTags => 'ضع وسومًا على رفاقك لتجميعهم هنا.';
+
+  @override
+  String get buddies_groups_title => 'مجموعات الرفاق';
+
+  @override
+  String get buddies_groups_new => 'مجموعة جديدة';
+
+  @override
+  String get buddies_groups_edit => 'تعديل المجموعة';
+
+  @override
+  String get buddies_groups_name => 'الاسم';
+
+  @override
+  String get buddies_groups_nameRequired => 'أدخل اسمًا';
+
+  @override
+  String get buddies_groups_duplicateName => 'توجد مجموعة أخرى بهذا الاسم';
+
+  @override
+  String get buddies_groups_noCenter => 'بلا مركز غوص';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'في الغطسات مع هذا المركز، يعرض منتقي الرفاق هذه المجموعة أولًا.';
+
+  @override
+  String get buddies_groups_clearCenter => 'إزالة مركز الغوص';
+
+  @override
+  String get buddies_groups_notes => 'ملاحظات';
+
+  @override
+  String get buddies_groups_members => 'الأعضاء';
+
+  @override
+  String get buddies_groups_addMembers => 'إضافة أعضاء';
+
+  @override
+  String get buddies_groups_searchBuddies => 'البحث في الرفاق';
+
+  @override
+  String get buddies_groups_delete => 'حذف المجموعة';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'حذف \"$name\"؟ يبقى الرفاق؛ تُحذف المجموعة فقط.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'جمّع رفاقك';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'المجموعات';
+
+  @override
+  String get buddies_groups_addToGroup => 'إضافة إلى مجموعة';
+
+  @override
+  String get buddies_groups_newEllipsis => 'مجموعة جديدة…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'إزالة من $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'عرض الرفاق الموسومين $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'كل الرفاق';
+
+  @override
+  String get diveCenters_detail_people => 'الأشخاص';
+
+  @override
+  String get query_buddies_groups => 'المجموعات';
+
+  @override
+  String get query_buddies_tags => 'الوسوم';
+
+  @override
+  String get query_buddyGroups_name => 'الاسم';
+
+  @override
+  String get query_buddyGroups_notes => 'ملاحظات';
+
+  @override
+  String get query_buddyGroups_memberCount => 'عدد الأعضاء';
+
+  @override
+  String get query_buddyGroups_members => 'الأعضاء';
+
+  @override
+  String get query_entity_buddyGroups => 'مجموعات الرفاق';
+
+  @override
+  String get buddies_groups_notFound => 'لم تعد هذه المجموعة موجودة';
+
+  @override
+  String get buddies_groups_saveFailed => 'تعذر حفظ المجموعة';
+
+  @override
+  String get buddies_groups_loadFailed => 'تعذر تحميل المجموعة';
+
+  @override
+  String get buddies_groups_deleteFailed => 'تعذر حذف المجموعة';
 }

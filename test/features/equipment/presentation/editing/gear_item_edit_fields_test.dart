@@ -231,6 +231,11 @@ void main() {
         EquipmentStatus.sold,
       );
       expect(gearShownStatus(item()), EquipmentStatus.active);
+      // An inactive Lost row stays Lost, as the item page shows it.
+      expect(
+        gearShownStatus(item(status: EquipmentStatus.lost, isActive: false)),
+        EquipmentStatus.lost,
+      );
       // A Wanted row is inactive by design, and stays Wanted.
       expect(
         gearShownStatus(item(status: EquipmentStatus.wanted, isActive: false)),

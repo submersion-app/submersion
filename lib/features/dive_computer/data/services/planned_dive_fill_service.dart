@@ -15,8 +15,10 @@ import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.d
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// What one fill wrote, enough to undo it.
@@ -108,6 +110,7 @@ class PlannedDiveFillService {
             tank.endPressureFor(atSurfacing: atSurfacing),
         ],
         computerId: computerId,
+        starter: await readStarterCylinder(planned.diverId),
       );
       // The computer's bottom time, else the profile's, as a fresh download
       // gets: durationSeconds is the runtime, ascent and stops included
@@ -277,9 +280,12 @@ class PlannedDiveFillService {
       _consolidation.undo(outcome.snapshot);
 
   /// Planned tanks matched by transmitter serial first, then by gas mix
-  /// (0.5 percent), receive the downloaded pressures; unmatched downloaded
-  /// tanks are appended with fresh ids, since updateDive rejects blank ones,
-  /// keeping the role the computer resolved.
+  /// ([sameCylinderGas]), receive the downloaded pressures; unmatched
+  /// downloaded tanks are appended with fresh ids, since updateDive rejects
+  /// blank ones, keeping the role the computer resolved. An unmatched planned
+  /// tank that is the diver's untouched [starter] is a placeholder the
+  /// new-dive form added, and is left out once the download recorded a
+  /// cylinder (issue #5798); every other planned tank stays.
   ///
   /// [replaced] names, by planned tank id, the values the download wrote
   /// over the plan's. [computerIndexes] names, by planned tank id, the index
@@ -296,6 +302,7 @@ class PlannedDiveFillService {
     List<DiveTank> planned,
     List<DownloadedTank> downloaded, {
     required String computerId,
+    StarterCylinder? starter,
   }) {
     final remaining = [...downloaded];
     final merged = <DiveTank>[];
@@ -314,13 +321,18 @@ class PlannedDiveFillService {
       }
       hit ??= remaining
           .where(
-            (d) =>
-                (d.o2Percent - tank.gasMix.o2).abs() <= 0.5 &&
-                (d.hePercent - tank.gasMix.he).abs() <= 0.5,
+            (d) => sameCylinderGas(
+              GasMix(o2: d.o2Percent, he: d.hePercent),
+              tank.gasMix,
+            ),
           )
           .firstOrNull;
       if (hit == null) {
-        merged.add(tank);
+        final placeholder =
+            starter != null &&
+            downloaded.isNotEmpty &&
+            isUntouchedStarterCylinder(tank, starter);
+        if (!placeholder) merged.add(tank);
         continue;
       }
       remaining.remove(hit);
@@ -337,6 +349,9 @@ class PlannedDiveFillService {
         ),
       );
     }
+    // After every kept cylinder: a planned placeholder left out above frees
+    // its order, so the list length can be a kept cylinder's order.
+    var nextOrder = merged.fold(-1, (m, t) => t.order > m ? t.order : m) + 1;
     for (final d in remaining) {
       merged.add(
         DiveTank(
@@ -354,7 +369,7 @@ class PlannedDiveFillService {
           ),
           roleSource: d.roleSource,
           transmitterSerial: d.transmitterSerial,
-          order: merged.length,
+          order: nextOrder++,
           computerId: computerId,
           sourceTankIndex: d.index,
         ),

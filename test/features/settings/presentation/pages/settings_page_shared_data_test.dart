@@ -980,6 +980,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(counterdiffusionShowAll: value);
 
   @override
+  Future<void> setHapticFeedbackEnabled(bool value) async =>
+      state = state.copyWith(hapticFeedbackEnabled: value);
+
+  @override
   Future<void> setDefaultShowGtr(bool value) async =>
       state = state.copyWith(defaultShowGtr: value);
 
@@ -1057,6 +1061,14 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> resetDiveTypeOrder() async =>
       state = state.copyWith(clearDiveTypeOrder: true);
+
+  @override
+  Future<void> setDiveRoleOrder(List<String> ids) async =>
+      state = state.copyWith(diveRoleOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveRoleOrder() async =>
+      state = state.copyWith(clearDiveRoleOrder: true);
 
   @override
   Future<void> setSiteDetailLayout(DiveDetailLayout layout) async =>

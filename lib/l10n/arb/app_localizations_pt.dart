@@ -3786,6 +3786,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get buddies_field_nameHint => 'Digite o nome do companheiro';
 
   @override
+  String get buddies_field_nameSuffix => 'Sufixo';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Distingue companheiros com o mesmo nome';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Mover \"$suffix\" para o sufixo';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Excluir das classificações de duplas';
 
@@ -4733,6 +4745,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String certifications_detail_status_expiresOn(Object date) {
     return 'Expira em $date';
   }
+
+  @override
+  String get certifications_list_section_inactive => 'Inativas';
+
+  @override
+  String get certifications_status_superseded => 'Substituída';
+
+  @override
+  String get certifications_status_archived => 'Arquivada';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Guardada como registro. Já não avisa nem conta.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Substituída pelo cartão emitido em $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Substituída por um cartão mais recente.';
+
+  @override
+  String get certifications_detail_action_archive => 'Arquivar';
+
+  @override
+  String get certifications_detail_action_restore => 'Restaurar';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certificação arquivada';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certificação restaurada';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inativas';
 
   @override
   String get certifications_detail_tooltip_moreOptions => 'Mais opções';
@@ -10095,6 +10146,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Mergulhador de Apoio';
 
   @override
+  String get diveRoles_builtIn => 'Integrado';
+
+  @override
+  String get diveRoles_custom => 'Personalizado';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Repor a ordem predefinida';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Funções de mergulho de volta à ordem predefinida';
+
+  @override
+  String get diveRoles_order_undo => 'Desfazer';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Adicionar';
 
   @override
@@ -10115,12 +10187,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Funções de Mergulho';
-
-  @override
-  String get diveRoles_builtInHeader => 'Funções de Mergulho Integradas';
-
-  @override
-  String get diveRoles_customHeader => 'Funções de Mergulho Personalizadas';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -17343,6 +17409,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Tempo de Posse';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Aposentado em';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Vendido em';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Perdido em';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -18554,6 +18629,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'Localização';
 
   @override
@@ -18846,6 +18924,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel =>
       'Selecionar data da manutenção';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Limpar hora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Os mergulhos a partir desta hora contam para o novo intervalo. Sem hora, contam todos os mergulhos desse dia.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Hora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Não definida';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Selecionar hora da manutenção';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Tipo de manutenção';
@@ -24463,6 +24558,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Resolução do problema';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hipercapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Estresse';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -29262,7 +29374,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Avistamento registrado pelo app';
+      'Avistamento registrado por esta marcação';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -29662,6 +29774,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_socialHandle => 'Nome nas redes sociais';
 
   @override
+  String get settings_conflict_field_nameSuffix => 'Sufixo do nome';
+
+  @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
       'Tempo de mergulho antes deste registro';
 
@@ -29881,6 +29996,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Data da manutenção';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Hora da manutenção';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>
@@ -34538,7 +34656,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_category_gas_title => 'Consumo de Ar';
 
   @override
-  String get insights_category_geographic_subtitle => 'Países e regiões';
+  String get insights_category_geographic_subtitle =>
+      'Países, regiões e massas de água';
 
   @override
   String get insights_category_geographic_title => 'Geográfico';
@@ -35780,6 +35899,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_geographic_trips_title => 'Mergulhos por Viagem';
 
   @override
+  String get insights_geographic_waters_empty =>
+      'Nenhum mergulho num local com massa de água';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Falha ao carregar os dados das massas de água';
+
+  @override
+  String get insights_geographic_waters_subtitle =>
+      'Mergulhos por massa de água';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count massas de água. Principal: $topName com $topCount mergulhos';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Massas de água';
+
+  @override
   String get insights_listContent_selectedSuffix => ', selecionado';
 
   @override
@@ -36685,6 +36828,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'Com Dupla';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Mais ninguém esteve nestes mergulhos';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Falha ao carregar os dados de funções';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pessoas',
+      one: '$count pessoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Mergulhos em que alguém com quem mergulhou teve cada função';
+
+  @override
+  String get insights_social_othersRoles_title => 'Funções dos outros';
+
+  @override
   String get insights_social_myRole_title => 'Minha função';
 
   @override
@@ -37481,7 +37661,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia, documentos ou centros de mergulho';
+      'Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia, documentos, centros de mergulho ou companheiros';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -43261,6 +43441,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar longas pausas sem mergulho como uma faixa tracejada estreita';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Feedback tátil';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Vibrações curtas confirmam ações e marcam o fim de uma lista';
+
+  @override
+  String get settings_notifications_header_haptics => 'Háptica';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Lembretes de manutenção e háptica';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Bandeiras dos países';
 
   @override
@@ -45718,6 +45912,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Instalada em';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Fim da posse';
 
   @override
   String get attrLabel_rechargeable => 'Recarregável';
@@ -48769,6 +48966,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'O cilindro $tankNumber é o cilindro predefinido com que começa um mergulho novo, nunca foi editado e nenhum computador deste mergulho registou o seu gás. Mesmo assim conta para o consumo de gás e para as estatísticas.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'A troca de gás a $depth ultrapassa a MOD desse gás de $mod';
   }
@@ -49082,6 +49284,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Corrigir para $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Remover cilindro';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -60509,6 +60715,30 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Outra espécie';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Não é $name: indique a espécie certa';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'O que é?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Pesquisar todas as espécies';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Marcada como $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Outra espécie em $count de $total fotos';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Sim para todas';
 
   @override
@@ -63326,8 +63556,71 @@ class AppLocalizationsPt extends AppLocalizations {
       'Incompatibilidade do número de série do transmissor';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Cilindro predefinido não utilizado';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'O transmissor $serial está associado a um artigo de equipamento registado com um número de série diferente';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Número de série Teric invertido';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'O Teric gravou os números de série dos transmissores com os pares de dígitos invertidos: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored é $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Corrigir números de série Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Números de série corrigidos em $count mergulhos',
+      one: 'Números de série corrigidos em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cilindros duplicados unidos em $count mergulhos',
+      one: 'Cilindros duplicados unidos em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Não foi possível unir cilindros duplicados em $count mergulhos',
+      one: 'Não foi possível unir cilindros duplicados em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Entradas de transmissor a rever: $count';
   }
 
   @override
@@ -64976,6 +65269,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get query_siteTypes_name => 'Nome';
 
   @override
+  String get query_sites_bodyOfWater => 'Massa de água';
+
+  @override
   String get query_sites_city => 'Cidade';
 
   @override
@@ -66485,6 +66781,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Tipos de mergulho favoritos';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Ordem das funções de mergulho';
 
   @override
   String get settings_conflict_field_diveTypeOrder =>
@@ -73377,4 +73677,222 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'O que ajudaria da próxima vez';
+
+  @override
+  String get buddies_list_groupBy_none => 'Nenhum';
+
+  @override
+  String get buddies_list_groupBy_group => 'Grupo de companheiros';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Etiqueta';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Companheiros: agrupamento';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Disponível para companheiros';
+
+  @override
+  String get settings_conflict_field_groupId => 'Grupo de companheiros';
+
+  @override
+  String get tags_manage_scope_buddies => 'Companheiros';
+
+  @override
+  String get tags_manage_useForBuddies => 'Usar em companheiros';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+      zero: '0 companheiros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Esta etiqueta está em $count companheiros. Desativar \"Usar em companheiros\" remove-a desses companheiros.',
+      one:
+          'Esta etiqueta está em $count companheiro. Desativar \"Usar em companheiros\" remove-a desse companheiro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+    );
+    return '\"$tagName\" será removida de $_temp0. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+    );
+    return 'Estas etiquetas serão removidas de $_temp0 no total. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count companheiros',
+      one: '$count companheiro',
+    );
+    return 'Isso afetará $_temp0 no total.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Agrupar por';
+
+  @override
+  String get buddies_group_noGroup => 'Sem grupo';
+
+  @override
+  String get buddies_group_noTags => 'Sem etiquetas';
+
+  @override
+  String get buddies_groups_manage => 'Gerenciar grupos';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Crie grupos para os centros, clubes e equipes com quem você mergulha.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Adicione etiquetas aos seus companheiros para agrupá-los aqui.';
+
+  @override
+  String get buddies_groups_title => 'Grupos de companheiros';
+
+  @override
+  String get buddies_groups_new => 'Novo grupo';
+
+  @override
+  String get buddies_groups_edit => 'Editar grupo';
+
+  @override
+  String get buddies_groups_name => 'Nome';
+
+  @override
+  String get buddies_groups_nameRequired => 'Digite um nome';
+
+  @override
+  String get buddies_groups_duplicateName => 'Outro grupo tem este nome';
+
+  @override
+  String get buddies_groups_noCenter => 'Sem centro de mergulho';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Em mergulhos com este centro, o seletor de companheiros mostra este grupo primeiro.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Remover centro de mergulho';
+
+  @override
+  String get buddies_groups_notes => 'Notas';
+
+  @override
+  String get buddies_groups_members => 'Membros';
+
+  @override
+  String get buddies_groups_addMembers => 'Adicionar membros';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Buscar companheiros';
+
+  @override
+  String get buddies_groups_delete => 'Excluir grupo';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Excluir \"$name\"? Os companheiros continuam; só o grupo é excluído.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Agrupe seus companheiros';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Remover $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'Grupos';
+
+  @override
+  String get buddies_groups_addToGroup => 'Adicionar a um grupo';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Novo grupo…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Remover de $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Ver companheiros com a etiqueta $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Todos os companheiros';
+
+  @override
+  String get diveCenters_detail_people => 'Pessoas';
+
+  @override
+  String get query_buddies_groups => 'Grupos';
+
+  @override
+  String get query_buddies_tags => 'Etiquetas';
+
+  @override
+  String get query_buddyGroups_name => 'Nome';
+
+  @override
+  String get query_buddyGroups_notes => 'Notas';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Número de membros';
+
+  @override
+  String get query_buddyGroups_members => 'Membros';
+
+  @override
+  String get query_entity_buddyGroups => 'Grupos de companheiros';
+
+  @override
+  String get buddies_groups_notFound => 'Este grupo não existe mais';
+
+  @override
+  String get buddies_groups_saveFailed => 'Não foi possível salvar o grupo';
+
+  @override
+  String get buddies_groups_loadFailed => 'Não foi possível carregar o grupo';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Não foi possível excluir o grupo';
 }

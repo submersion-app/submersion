@@ -1,5 +1,5 @@
 diff --git a/src/halcyon_symbios_parser.c b/src/halcyon_symbios_parser.c
-index d048058..8f2a45a 100644
+index d048058..0f3f99d 100644
 --- a/src/halcyon_symbios_parser.c
 +++ b/src/halcyon_symbios_parser.c
 @@ -74,6 +74,12 @@
@@ -94,7 +94,7 @@ index d048058..8f2a45a 100644
  		if (type == ID_LOG_VERSION) {
  			logversion = array_uint16_be (data + offset + 2);
  			unsigned int version_major = data[offset + 2];
-@@ -482,13 +531,32 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -482,13 +531,36 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  					idx++;
  				}
  				if (idx >= ngasmixes) {
@@ -116,8 +116,12 @@ index d048058..8f2a45a 100644
 +					} else {
 +						// The gas list is still being written and the slot's
 +						// record may come later: its tank gets the gas once
-+						// the log is parsed.
++						// the log is parsed. Forget the gas cached from the
++						// previous record, so the new tank is not given it and
++						// the next record looks its gas up again.
 +						idx = DC_GASMIX_UNKNOWN;
++						gasmix_id_previous = UNDEFINED;
++						gasmix_idx = DC_GASMIX_UNKNOWN;
 +					}
 +				}
 +				if (idx != DC_GASMIX_UNKNOWN) {
@@ -133,7 +137,7 @@ index d048058..8f2a45a 100644
  			}
  
  			if (tank_id_previous != transmitter ||
-@@ -513,6 +581,7 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -513,6 +585,7 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  					tank[ntanks].endpressure = pressure;
  					tank[ntanks].gasmix = gasmix_idx;
  					tank[ntanks].usage = usage;
@@ -141,7 +145,7 @@ index d048058..8f2a45a 100644
  					ntanks++;
  				}
  
-@@ -648,7 +717,26 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -648,7 +721,26 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  			unsigned int id = data[offset + 2];
  			unsigned int o2 = data[offset + 3];
  			unsigned int he = data[offset + 4];
@@ -169,7 +173,7 @@ index d048058..8f2a45a 100644
  				unsigned int idx = 0;
  				while (idx < ngasmixes) {
  					if (id == gasmix[idx].id)
-@@ -665,6 +753,14 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -665,6 +757,14 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  					gasmix[ngasmixes].helium = he;
  					ngasmixes++;
  					have_gasmix = 1;
@@ -184,7 +188,7 @@ index d048058..8f2a45a 100644
  				} else {
  					if (gasmix[idx].oxygen != o2 ||
  						gasmix[idx].helium != he) {
-@@ -735,6 +831,28 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -735,6 +835,28 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  		offset += length;
  	}
  

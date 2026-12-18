@@ -413,17 +413,19 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
 
       // Determine fingerprint for incremental download. A stored fingerprint
       // (from a completed prior download) always wins. With none stored, a
-      // first-sync cutoff is synthesized into a timestamp-floor fingerprint
-      // for Shearwater petrel-family devices (the fork treats an unmatched
-      // fingerprint as a timestamp floor; other backends never receive a
-      // synthesized value).
+      // first-sync cutoff goes to the native download, which ends a
+      // newest-first transfer once its dives reach the cutoff (issue
+      // #5820). Shearwater petrel-family devices deliver oldest-first, so for
+      // them the cutoff is also synthesized into a timestamp-floor
+      // fingerprint (the fork treats an unmatched fingerprint as a timestamp
+      // floor; other backends never receive a synthesized value).
       String? fingerprint;
+      DateTime? cutoff;
       if (state.newDivesOnly) {
         fingerprint = _computer?.lastDiveFingerprint;
-        final cutoff = state.sinceCutoff;
+        if (fingerprint == null) cutoff = state.sinceCutoff;
         final model = device.recognizedModel;
-        if (fingerprint == null &&
-            cutoff != null &&
+        if (cutoff != null &&
             supportsTimestampFingerprintFloor(
               vendor: model?.manufacturer,
               product: model?.model,
@@ -437,6 +439,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
         device.toPigeon(),
         fingerprint: fingerprint,
         syncClock: syncClock,
+        cutoff: cutoff,
       );
     } catch (e, stackTrace) {
       _log.error(

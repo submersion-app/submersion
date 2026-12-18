@@ -92,6 +92,7 @@ void main() {
       'media',
       'documents',
       'centers',
+      'buddies',
     ]);
     final wreck = (await h.one('tags', result.created.last.id))!;
     expect(wreck['scopes'], ['media']);

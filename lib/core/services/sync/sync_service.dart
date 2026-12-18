@@ -2238,6 +2238,14 @@ class SyncService {
             records: data.diveCenterPrices,
             hasUpdatedAt: false,
           ),
+          // After its parents: the diver, the buddies and the centre (v451,
+          // issue #5814); its members follow it.
+          (type: 'buddyGroups', records: data.buddyGroups, hasUpdatedAt: true),
+          (
+            type: 'buddyGroupMembers',
+            records: data.buddyGroupMembers,
+            hasUpdatedAt: false,
+          ),
           // Quality findings FK dives + diveComputers (both applied above);
           // deferred FKs cover ordering, but keep the logical sequence.
           (
@@ -2486,6 +2494,8 @@ class SyncService {
             records: data.diveCenterTags,
             hasUpdatedAt: false,
           ),
+          // After both parents (buddies and tags), issue #5814.
+          (type: 'buddyTags', records: data.buddyTags, hasUpdatedAt: false),
           (
             type: 'serviceRecords',
             records: data.serviceRecords,
@@ -3557,6 +3567,8 @@ class SyncService {
     'diveCenters': true,
     'diveCenterGearNotes': false,
     'diveCenterPrices': false,
+    'buddyGroups': true,
+    'buddyGroupMembers': false,
     'trips': true,
     'liveaboardDetails': true,
     'itineraryDays': true,
@@ -3666,6 +3678,7 @@ class SyncService {
     'mediaOwnerLinks': false,
     'documentOwnerLinks': false,
     'diveCenterTags': false,
+    'buddyTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
     'tripHides': false,
@@ -3938,6 +3951,18 @@ class SyncService {
     ],
     'diveCenterTags': [
       (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
+      (field: 'tagId', parent: 'tags', nullable: false),
+    ],
+    'buddyGroups': [
+      (field: 'diverId', parent: 'divers', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
+    ],
+    'buddyGroupMembers': [
+      (field: 'groupId', parent: 'buddyGroups', nullable: false),
+      (field: 'buddyId', parent: 'buddies', nullable: false),
+    ],
+    'buddyTags': [
+      (field: 'buddyId', parent: 'buddies', nullable: false),
       (field: 'tagId', parent: 'tags', nullable: false),
     ],
     'qualityFindings': [

@@ -111,6 +111,10 @@ final exempt = <String, String>{
   '$gear/equipment_location_move_repository.dart:recordMoveGroups':
       'a bulk shortcut for moves, which equipment_location_moves covers '
       'one move at a time through recordMoves',
+  for (final method in const ['addBuddyToGroup', 'removeBuddyFromGroup'])
+    'lib/features/buddies/data/repositories/buddy_group_repository.dart:$method':
+        'a shortcut for a member change, which buddy_groups covers as '
+        'member_ids through setMembers',
   for (final method in const ['addItemToSet', 'removeItemFromSet'])
     '$gear/equipment_set_repository_impl.dart:$method':
         'a shortcut for a member change, which equipment_sets covers as '
@@ -262,6 +266,7 @@ final exempt = <String, String>{
     method: 'a bulk shortcut for a write an agent makes record by record',
   // Inner steps.
   for (final method in const [
+    'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:undoBuddyAffiliationMerge',
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:undoMerge',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoLegacyConversion',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoMerge',
