@@ -26,11 +26,18 @@ Future<void> openDiveCableImport({
   required GoRouter router,
   required AttachedDiveCable cable,
 }) async {
-  if (container.read(isDownloadingProvider) ||
-      container.read(importJobProvider).isRunning) {
+  // Asked again after the reads below: a download started meanwhile keeps
+  // its screen too.
+  bool busy() {
+    if (!container.read(isDownloadingProvider) &&
+        !container.read(importJobProvider).isRunning) {
+      return false;
+    }
     _log.info('Cable $cable plugged in during a download; staying put');
-    return;
+    return true;
   }
+
+  if (busy()) return;
   // The page on screen, pushed pages included: the route information
   // provider reports only the page under them (go_router reflects pushes in
   // it only with optionURLReflectsImperativeAPIs, which the app leaves off).
@@ -57,6 +64,7 @@ Future<void> openDiveCableImport({
     vendorId: cable.vendorId,
     productId: cable.productId,
   );
+  if (busy()) return;
   final destination = diveCableDestination(
     current: current(),
     computers: computers,

@@ -159,6 +159,40 @@ void main() {
       expect(find.text('discover'), findsOneWidget);
     });
 
+    testWidgets('a download started during the reads keeps its screen', (
+      tester,
+    ) async {
+      var downloading = false;
+      final computers = Completer<List<DiveComputer>>();
+      final container = ProviderContainer(
+        overrides: [
+          isDownloadingProvider.overrideWith((ref) => downloading),
+          allDiveComputersProvider.overrideWith((ref) => computers.future),
+          allDiveComputerConnectionsProvider.overrideWith(
+            (ref) async => const <String, List<DiveComputerConnection>>{},
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final router = _router();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      final open = openDiveCableImport(
+        container: container,
+        router: router,
+        cable: _cable,
+      );
+      downloading = true;
+      container.invalidate(isDownloadingProvider);
+      computers.complete(const []);
+      await open;
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, '/dashboard');
+    });
+
     testWidgets('replugging does not stack the computer page', (tester) async {
       final a = _computer('a', item: 'item-a');
       final (router, container) = await setUpApp(
