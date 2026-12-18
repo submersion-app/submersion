@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
@@ -28,6 +29,8 @@ void main() {
     WidgetTester tester,
     Widget child, {
     double width = 400,
+    List<Diver>? divers,
+    String? activeDiverId,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, 600);
@@ -44,7 +47,11 @@ void main() {
           ),
           activeEquipmentProvider.overrideWith((ref) async => [cell]),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
-          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          if (divers != null)
+            allDiversProvider.overrideWith((ref) async => divers),
+          validatedCurrentDiverIdProvider.overrideWith(
+            (ref) async => activeDiverId,
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -176,6 +183,29 @@ void main() {
       );
       expect(find.text('Cell 1'), findsOneWidget);
       expect(find.text('S/N 1234'), findsOneWidget);
+    });
+
+    testWidgets('marks a part another profile owns', (tester) async {
+      final t = DateTime(2026);
+      const theirs = EquipmentItem(
+        id: 'spare',
+        name: 'Spare second stage',
+        type: EquipmentType.secondStage,
+        diverId: 'buddy',
+      );
+      await pump(
+        tester,
+        AssemblyPartRow(item: theirs, depth: 1, onTap: () {}),
+        divers: [
+          Diver(id: 'me', name: 'Me', createdAt: t, updatedAt: t),
+          Diver(id: 'buddy', name: 'Buddy', createdAt: t, updatedAt: t),
+        ],
+        activeDiverId: 'me',
+      );
+      expect(
+        find.byKey(const ValueKey('equipment-owner-icon-buddy')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('is a full touch target', (tester) async {

@@ -481,6 +481,34 @@ void _assemblyViewTests() {
         await pumpList(tester, viewMode: ListViewMode.dense);
         expect(find.byType(AssemblyRowFrame), findsWidgets);
         expect(find.byType(AssemblyFoldStrip), findsNothing);
+
+        await tester.tap(find.byTooltip('Show parts'));
+        await tester.pumpAndSettle();
+        expect(stored(), '["asm:sf2"]');
+      });
+
+      testWidgets('selection mode ticks an assembly and its parts', (
+        tester,
+      ) async {
+        final selection = SelectionController();
+        addTearDown(selection.dispose);
+        await pumpList(tester, saved: '["asm:sf2"]', selection: selection);
+        selection.enterExplicit();
+        await tester.pumpAndSettle();
+
+        // The card's own checkbox, then a part's inside it.
+        final boxes = find.descendant(
+          of: find
+              .ancestor(of: find.text('SF2'), matching: find.byType(Card))
+              .first,
+          matching: find.byType(Checkbox),
+        );
+        expect(boxes, findsNWidgets(4));
+        await tester.tap(boxes.at(0));
+        await tester.pumpAndSettle();
+        await tester.tap(boxes.at(2));
+        await tester.pumpAndSettle();
+        expect(selection.value.checkedIds, {'sf2', 'c2'});
       });
     });
 
