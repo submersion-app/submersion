@@ -18518,6 +18518,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'Hely';
 
   @override

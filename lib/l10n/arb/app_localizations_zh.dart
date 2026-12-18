@@ -17678,6 +17678,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => '、';
+
+  @override
   String get equipment_location_activeFilter => '位置';
 
   @override

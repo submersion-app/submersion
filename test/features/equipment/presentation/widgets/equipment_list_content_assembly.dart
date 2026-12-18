@@ -95,9 +95,25 @@ void _assemblyViewTests() {
       await tester.pumpAndSettle();
     }
 
+    /// Every item on screen in list order: the cards' own items and the
+    /// part rows inside an assembly's card (issue #5869).
     List<String> rowNames(WidgetTester tester) => tester
-        .widgetList<EquipmentListTile>(find.byType(EquipmentListTile))
-        .map((t) => t.item.name)
+        .widgetList(
+          find.byWidgetPredicate(
+            (w) =>
+                w is EquipmentListTile ||
+                w is CompactEquipmentListTile ||
+                w is AssemblyPartRow,
+          ),
+        )
+        .map(
+          (w) => switch (w) {
+            EquipmentListTile(:final item) ||
+            CompactEquipmentListTile(:final item) ||
+            AssemblyPartRow(:final item) => item.name,
+            _ => throw StateError('unexpected row $w'),
+          },
+        )
         .toList();
 
     String? stored() =>
@@ -315,10 +331,114 @@ void _assemblyViewTests() {
       expect(visited, ['s', 'regB', 's']);
 
       final marked = tester
-          .widgetList<EquipmentListTile>(find.byType(EquipmentListTile))
+          .widgetList<AssemblyPartRow>(find.byType(AssemblyPartRow))
           .where((t) => t.isSelected)
           .map((t) => t.item.id);
       expect(marked, ['s', 's']);
+    });
+
+    group('one card per assembly (#5869)', () {
+      Finder cardOf(String name) =>
+          find.ancestor(of: find.text(name), matching: find.byType(Card)).first;
+
+      for (final mode in [ListViewMode.detailed, ListViewMode.compact]) {
+        testWidgets('${mode.name}: an open assembly holds its parts', (
+          tester,
+        ) async {
+          await pumpList(tester, viewMode: mode, saved: '["asm:sf2"]');
+          expect(rowNames(tester), [
+            'Fins',
+            'SF2',
+            'Cell 1',
+            'Cell 2',
+            'Cell 3',
+          ]);
+          expect(
+            find.descendant(
+              of: cardOf('SF2'),
+              matching: find.byType(AssemblyPartRow),
+            ),
+            findsNWidgets(3),
+          );
+          expect(find.text('3 parts'), findsOneWidget);
+          expect(find.byTooltip('Hide parts'), findsOneWidget);
+        });
+
+        testWidgets('${mode.name}: a folded card names its parts', (
+          tester,
+        ) async {
+          await pumpList(tester, viewMode: mode);
+          expect(rowNames(tester), ['Fins', 'SF2']);
+          expect(find.text('Cell 1, Cell 2, Cell 3'), findsOneWidget);
+          expect(
+            find.descendant(
+              of: cardOf('SF2'),
+              matching: find.byType(AssemblyFoldStrip),
+            ),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('${mode.name}: other gear keeps the full width', (
+          tester,
+        ) async {
+          await pumpList(tester, viewMode: mode);
+          expect(find.byType(AssemblyRowFrame), findsNothing);
+          // The list's usual 16 dp card margin, as with no assembly at all.
+          expect(tester.getTopLeft(cardOf('Fins')).dx, 16);
+          expect(tester.getTopLeft(cardOf('SF2')).dx, 16);
+        });
+      }
+
+      testWidgets('the strip stands in for the part count chip', (
+        tester,
+      ) async {
+        await pumpList(tester);
+        expect(find.text('3 parts'), findsOneWidget);
+        expect(find.text('3 components'), findsNothing);
+      });
+
+      testWidgets('tapping a part opens that part', (tester) async {
+        final selected = ValueNotifier<String?>(null);
+        addTearDown(selected.dispose);
+        await pumpList(tester, selected: selected, saved: '["asm:sf2"]');
+        await tester.tap(find.text('Cell 2'));
+        await tester.pumpAndSettle();
+        expect(selected.value, 'c2');
+      });
+
+      testWidgets('a sub-assembly folds inside its rig\'s card', (
+        tester,
+      ) async {
+        final ccr = item('ccr', 'JJ-CCR', EquipmentType.rebreather);
+        final head = item('head', 'Head', EquipmentType.other);
+        final c1 = item('hc1', 'Head cell', EquipmentType.o2Cell, host: 'head');
+        await pumpList(
+          tester,
+          items: [ccr, head, c1],
+          edges: [edge('ccr', 'head')],
+          saved: '["asm:ccr"]',
+        );
+        expect(rowNames(tester), ['JJ-CCR', 'Head']);
+
+        // The strip under JJ-CCR hides; the chevron on Head opens it.
+        await tester.tap(find.byTooltip('Show parts'));
+        await tester.pumpAndSettle();
+        expect(rowNames(tester), ['JJ-CCR', 'Head', 'Head cell']);
+        expect(
+          find.descendant(
+            of: cardOf('JJ-CCR'),
+            matching: find.byType(AssemblyPartRow),
+          ),
+          findsNWidgets(2),
+        );
+      });
+
+      testWidgets('dense mode keeps its tree column', (tester) async {
+        await pumpList(tester, viewMode: ListViewMode.dense);
+        expect(find.byType(AssemblyRowFrame), findsWidgets);
+        expect(find.byType(AssemblyFoldStrip), findsNothing);
+      });
     });
 
     group('review fixes', () {

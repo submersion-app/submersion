@@ -49,7 +49,12 @@ class EntityListItem extends StatelessWidget {
     this.padding,
     this.ownsInk = true,
     this.wrapInk,
+    this.footer,
   }) : assert(
+         footer == null || layout != EntityListItemLayout.dense,
+         'A dense row is a flat line with no card to hold a footer.',
+       ),
+       assert(
          ownsInk ||
              (onTap == null && onDoubleTap == null && onLongPress == null),
          'A child that owns its ink takes its own gestures: the frame builds '
@@ -94,6 +99,13 @@ class EntityListItem extends StatelessWidget {
   /// such as an upcoming trip's edge stripe.
   final Widget Function(Widget ink)? wrapInk;
 
+  /// Drawn inside the card below the row's ink, with taps and semantics of
+  /// its own: an assembly's fold strip and part rows (issue #5869). With a
+  /// footer, [color] fills only the row, so a selected row does not tint
+  /// the rows under it, and the card clips so the footer's ink keeps the
+  /// card's corners. Card layouts only.
+  final Widget? footer;
+
   static const _detailedMargin = EdgeInsets.symmetric(
     horizontal: Spacing.s16,
     vertical: Spacing.s4,
@@ -130,15 +142,18 @@ class EntityListItem extends StatelessWidget {
         )
       : content;
 
-  Widget _ink({ShapeBorder? customBorder}) {
+  Widget _ink({ShapeBorder? customBorder, Color? fill}) {
     if (!ownsInk) return child;
-    return InkWell(
+    final ink = InkWell(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       onLongPress: onLongPress,
       customBorder: customBorder,
       child: Padding(padding: _padding, child: child),
     );
+    // Ink rather than a coloured box, which would hide the splash painted
+    // on the card beneath it.
+    return fill == null ? ink : Ink(color: fill, child: ink);
   }
 
   Widget _wrapped(Widget ink) => wrapInk?.call(ink) ?? ink;
@@ -174,6 +189,13 @@ class EntityListItem extends StatelessWidget {
     // A ListTile child (one that owns its ink) is its own semantics node,
     // labelled from outside the card as those lists always were; the frame's
     // own ink takes the label inside the card, merged with its content.
+    final footer = this.footer;
+    final rowFill = footer == null ? null : color;
+    final row = _wrapped(
+      ownsInk
+          ? _withSemantics(_ink(customBorder: shape, fill: rowFill))
+          : _ink(customBorder: shape, fill: rowFill),
+    );
     final card = Container(
       margin:
           margin ??
@@ -182,13 +204,17 @@ class EntityListItem extends StatelessWidget {
               : _detailedMargin),
       child: Card(
         margin: EdgeInsets.zero,
-        color: color,
-        clipBehavior: clipBehavior,
-        child: _wrapped(
-          ownsInk
-              ? _withSemantics(_ink(customBorder: shape))
-              : _ink(customBorder: shape),
-        ),
+        color: footer == null ? color : null,
+        clipBehavior: footer == null
+            ? clipBehavior
+            : clipBehavior ?? Clip.antiAlias,
+        child: footer == null
+            ? row
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [row, footer],
+              ),
       ),
     );
     return ownsInk ? card : _withSemantics(card);

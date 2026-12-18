@@ -11272,6 +11272,8 @@
   "@equipment_list_hideParts": {"description": "Equipment list: tooltip and screen reader label of the chevron that folds an open assembly's parts away"},
   "equipment_list_partCount": "{count, plural, =1{1 part} other{{count} parts}}",
   "@equipment_list_partCount": {"description": "Equipment list assembly view: chip on an assembly row counting the parts listed under it, components and installed parts alike", "placeholders": {"count": {"type": "int"}}},
+  "equipment_list_partNamesSeparator": ", ",
+  "@equipment_list_partNamesSeparator": {"description": "Equipment list assembly view: separator between part names on a folded assembly's card, such as \"Head, Cell 1, Cell 2\""},
   "equipment_location_activeFilter": "Location",
   "@equipment_location_activeFilter": {"description": "Chip in the active filters bar when the list is filtered by location"},
   "equipment_location_tileSemantics": "Location: {name}",

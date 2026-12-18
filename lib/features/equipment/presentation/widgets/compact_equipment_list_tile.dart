@@ -14,16 +14,6 @@ import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
-/// A [CompactEquipmentListTile]'s card margin in the assembly view: the
-/// row's chevron gutter stands in for the start side, as for the detailed
-/// card, with the compact card's 2 dp between rows.
-const EdgeInsetsGeometry kFramedCompactEquipmentTileMargin =
-    EdgeInsetsDirectional.only(
-      end: Spacing.s16,
-      top: Spacing.s2,
-      bottom: Spacing.s2,
-    );
-
 /// Two-line compact card for the equipment list (issue #5542), laid out like
 /// the compact site and dive cards.
 ///
@@ -45,7 +35,8 @@ class CompactEquipmentListTile extends ConsumerWidget {
     this.label,
     this.location,
     this.rollupInstalledParts = false,
-    this.margin,
+    this.footer,
+    this.wrapHead,
     this.showHoseLength = false,
   });
 
@@ -67,9 +58,14 @@ class CompactEquipmentListTile extends ConsumerWidget {
   /// the item.
   final bool rollupInstalledParts;
 
-  /// The card's margin; null keeps the compact card's usual margin. The
-  /// assembly view passes [kFramedCompactEquipmentTileMargin].
-  final EdgeInsetsGeometry? margin;
+  /// Drawn inside the card below the item (issue #5869): an assembly's fold
+  /// strip and its part rows. Null for any other card.
+  final Widget? footer;
+
+  /// Wraps the item's own row, above [footer], for the list's keyboard
+  /// stop: a stop around the whole card would also take a tap on a part
+  /// row. Null leaves the row as it is.
+  final Widget Function(Widget row)? wrapHead;
 
   /// Whether the list is sorted by hose length (issue #2149): a hose with a
   /// length then shows it in place of its type word.
@@ -98,14 +94,17 @@ class CompactEquipmentListTile extends ConsumerWidget {
 
     return EntityListItem(
       layout: EntityListItemLayout.compact,
-      margin: margin,
+      footer: footer,
       color: isSelected
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
       onTap: onTap,
       selected: isSelected,
       // One button node for the whole card, as on the detailed card.
-      wrapInk: (ink) => MergeSemantics(child: ink),
+      wrapInk: (ink) {
+        final row = MergeSemantics(child: ink);
+        return wrapHead?.call(row) ?? row;
+      },
       child: RecordListChevronRow(
         chevronSize: RecordListChevron.compactSize,
         chevronColor: secondaryTextColor,
