@@ -165,6 +165,44 @@ DownloadedDive _pressureDive(DateTime start, {required bool frontLoaded}) {
   );
 }
 
+/// One side of a sidemount pair on EAN33, 11.1 L, logged by its own
+/// computer on its own transmitter: the right side with a series falling
+/// 205 to 74 bar, the left with only the pressures entered by hand, 205 to
+/// 95 bar (issue #5810).
+DownloadedDive _sidemountSide(DateTime start, {required bool right}) {
+  double depthAt(int t) {
+    if (t < 60) return t / 3;
+    if (t < 1500) return 20;
+    return (20 - (t - 1500) / 15).clamp(0, 20).toDouble();
+  }
+
+  return DownloadedDive(
+    startTime: start,
+    durationSeconds: 1800,
+    maxDepth: 20,
+    profile: [
+      for (var t = 0; t <= 1800; t += 10)
+        ProfileSample(
+          timeSeconds: t,
+          depth: depthAt(t),
+          pressure: right ? 205 - 131 * t / 1800 : null,
+          tankIndex: right ? 0 : null,
+        ),
+    ],
+    tanks: [
+      DownloadedTank(
+        index: 0,
+        o2Percent: 33,
+        volumeLiters: 11.1,
+        role: right ? 'sidemountRight' : 'sidemountLeft',
+        transmitterSerial: right ? '277194' : '947127',
+        startPressure: 205,
+        endPressure: right ? 74 : 95,
+      ),
+    ],
+  );
+}
+
 void main() {
   late AppDatabase db;
   late SharedPreferences prefs;
@@ -401,6 +439,68 @@ void main() {
     expect(
       sum(folded.sacCurve!),
       closeTo(sum(alone.sacCurve!), sum(alone.sacCurve!) * 0.03),
+    );
+  });
+
+  /// Each computer logged one side of a sidemount pair. The primary's
+  /// consumption curve is the diver's: it carries the left cylinder only the
+  /// second computer logged, not the right one alone (issue #5810).
+  test('a computer\'s consumption curve carries a cylinder only another '
+      'computer logged', () async {
+    final diveRepo = DiveRepository();
+    final computers = DiveComputerRepository();
+    for (final id in ['perdix', 'teric']) {
+      await computers.createComputer(
+        DiveComputer.create(id: id, name: id, diverId: 'diver-1'),
+      );
+    }
+    final importer = DiveImportService(
+      repository: computers,
+      diveRepository: diveRepo,
+    );
+    final start = DateTime.utc(2026, 12, 14, 12, 49);
+    final targetId = await importer.importSingleDiveAsNew(
+      _sidemountSide(start, right: true),
+      computerId: 'perdix',
+      diverId: 'diver-1',
+    );
+    final secondaryId = await importer.importSingleDiveAsNew(
+      _sidemountSide(start, right: false),
+      computerId: 'teric',
+      diverId: 'diver-1',
+    );
+
+    final before = container();
+    final alone = (await before.read(
+      profileAnalysisProvider(targetId).future,
+    ))!;
+    before.dispose();
+    expect(alone.sacCurve, isNotNull, reason: 'fixture must yield a SAC');
+
+    await DiveConsolidationService(
+      diveRepo,
+    ).apply(targetDiveId: targetId, secondaryDiveIds: [secondaryId]);
+
+    final after = container();
+    addTearDown(after.dispose);
+    // Two cylinders, one on each computer, or nothing is left out.
+    final tanks = (await diveRepo.getDiveById(targetId))!.tanks;
+    expect(tanks.map((t) => t.computerId).toSet(), {'perdix', 'teric'});
+
+    final sources = await after.read(diveDataSourcesProvider(targetId).future);
+    final perdix = sources.singleWhere((s) => s.computerId == 'perdix');
+    final folded = (await after.read(
+      sourceProfileAnalysisProvider((
+        diveId: targetId,
+        sourceId: perdix.id,
+      )).future,
+    ))!;
+
+    // 241 bar between the two sides, against the right side's 131.
+    double sum(List<double> curve) => curve.fold(0.0, (a, b) => a + b);
+    expect(
+      sum(folded.sacCurve!) / sum(alone.sacCurve!),
+      closeTo(241 / 131, 0.1),
     );
   });
 }
