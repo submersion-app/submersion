@@ -16,8 +16,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// detail pane (1,600 px) puts the value and its unit label far apart.
 const double kUnitConverterMaxBodyWidth = 560;
 
-/// The Planning hub's unit converter: a row of categories above the fields of
-/// the selected one (issue #5863).
+/// The Planning hub's unit converter: a grid of category tiles, all in view
+/// at once, above the fields of the selected one (issue #5863).
 class UnitConverterPage extends ConsumerStatefulWidget {
   const UnitConverterPage({super.key, this.embedded = false});
 

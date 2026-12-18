@@ -6,7 +6,7 @@ import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The chip label of [category]. The plain quantities reuse the Units
+/// The tile label of [category]. The plain quantities reuse the Units
 /// settings' names, so the converter and Settings call a quantity the same
 /// thing in every language.
 String converterCategoryLabel(

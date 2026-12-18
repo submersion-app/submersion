@@ -1,4 +1,5 @@
-/// What the unit converter is converting, in the order its chip row shows.
+/// What the unit converter is converting, in the order its tile grid shows,
+/// reading across each row.
 ///
 /// The first seven are plain metric/imperial pairs. [cylinder] and [sacRmv]
 /// are the dive-aware ones a generic converter gets wrong: a cylinder's rated
