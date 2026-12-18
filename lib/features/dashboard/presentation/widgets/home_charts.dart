@@ -301,6 +301,10 @@ enum HomeBarTone { accent, ok, warn, alert }
 /// [fraction] (0 to 1) of the width; no bar when [fraction] is null.
 class HomeBarRow extends StatelessWidget {
   final String label;
+
+  /// A second, quieter line under the label, such as what tells same-named
+  /// gear apart (issue #5622). Null draws none.
+  final String? detail;
   final String value;
   final double? fraction;
   final HomeBarTone tone;
@@ -317,6 +321,7 @@ class HomeBarRow extends StatelessWidget {
 
   const HomeBarRow({
     required this.label,
+    this.detail,
     required this.value,
     required this.fraction,
     this.tone = HomeBarTone.accent,
@@ -375,6 +380,13 @@ class HomeBarRow extends StatelessWidget {
               ],
             ),
           ),
+          if (detail case final d?)
+            Text(
+              d,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           if (fraction case final f?) ...[
             const SizedBox(height: 3),
             // Only a row with a marker takes the taller track it needs, so

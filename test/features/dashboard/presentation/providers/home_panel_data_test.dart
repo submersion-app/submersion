@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 
 final _now = DateTime(2026, 11, 20);
 
@@ -164,14 +165,12 @@ void main() {
           ),
         ]),
       ]);
-      expect(
-        bars.map((b) => b.itemName),
-        containsAll(['HP100 · 111', 'HP100 · 222', 'reg']),
-      );
-      expect(
-        bars.map((b) => b.label),
-        contains('HP100 · 111 · Annual service'),
-      );
+      final byId = {for (final b in bars) b.itemId: b};
+      expect(byId['a']!.itemName, 'HP100');
+      expect(byId['a']!.marks, [const GearSerialMark('111')]);
+      expect(byId['b']!.marks, [const GearSerialMark('222')]);
+      expect(byId['reg']!.marks, isEmpty);
+      expect(byId['a']!.status.kind.name, 'Annual service');
     });
 
     test('a lone item whose namesake is not due still gets its identifier', () {
@@ -201,7 +200,8 @@ void main() {
           statuses: const <ServiceClockStatus>[],
         ),
       ]);
-      expect(bars.single.itemName, 'HP100 · 111');
+      expect(bars.single.itemName, 'HP100');
+      expect(bars.single.marks, [const GearSerialMark('111')]);
     });
   });
 
@@ -237,12 +237,41 @@ void main() {
         now: _now,
         max: 3,
       );
-      expect(items.map((i) => i.name), [
-        'Nitrox',
-        'reg · Annual service',
-        'DAN',
-      ]);
+      expect(items.map((i) => i.name), ['Nitrox', 'reg', 'DAN']);
+      expect(items[1].serviceKind, 'Annual service');
+      expect(items.first.serviceKind, isNull);
       expect(items.first.kind, ComingDueKind.certification);
+    });
+
+    test('tells same-named gear apart (#5622)', () {
+      ({EquipmentItem item, List<ServiceClockStatus> statuses}) tank(
+        String id,
+        String serial,
+        DateTime due,
+      ) => (
+        item: EquipmentItem(
+          id: id,
+          name: 'HP100',
+          type: EquipmentType.tank,
+          serialNumber: serial,
+        ),
+        statuses: [_clock(anchor: DateTime(2026), dueDate: due)],
+      );
+      final items = comingDueItems(
+        clocks: [
+          tank('a', '111', DateTime(2026, 12, 11)),
+          tank('b', '222', DateTime(2027, 1, 11)),
+        ],
+        insurance: null,
+        certifications: const [],
+        documents: const [],
+        now: _now,
+      );
+      expect(items.map((i) => i.name), ['HP100', 'HP100']);
+      expect(items.map((i) => i.marks), [
+        [const GearSerialMark('111')],
+        [const GearSerialMark('222')],
+      ]);
     });
 
     test('documents and certifications long expired are left out', () {

@@ -88,12 +88,16 @@ class GearGauge {
   /// than the equipment list (issue #816).
   final String itemId;
   final String itemName;
+
+  /// What tells the item apart from same-named gear (issue #5622).
+  final List<GearMark> marks;
   final ServiceClockStatus status;
 
   const GearGauge({
     required this.type,
     required this.itemId,
     required this.itemName,
+    this.marks = const [],
     required this.status,
   });
 }
@@ -265,7 +269,8 @@ GearSeverityGroup? _severityGroup(List<GearGauge> gauges) {
     final gauge = GearGauge(
       type: entry.item.type,
       itemId: entry.item.id,
-      itemName: gearDisplayName(entry.item, names),
+      itemName: names[entry.item.id]!.name,
+      marks: names[entry.item.id]!.marks,
       status: worst,
     );
     (worst.severity == ServiceClockSeverity.overdue ? overdue : dueSoon).add(

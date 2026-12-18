@@ -162,7 +162,10 @@ void main() {
       ],
     );
 
-    expect(find.text('HP100 · 111'), findsOneWidget);
-    expect(find.text('HP100 · 222'), findsOneWidget);
+    // The name, then what tells the namesakes apart on a line of its own
+    // (the name shows again in the recent gear list below).
+    expect(find.text('HP100'), findsWidgets);
+    expect(find.text('S/N 111'), findsOneWidget);
+    expect(find.text('S/N 222'), findsOneWidget);
   });
 }

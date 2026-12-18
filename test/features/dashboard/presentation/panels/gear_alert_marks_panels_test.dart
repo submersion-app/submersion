@@ -1,0 +1,140 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/dashboard/presentation/panels/coming_due_panel.dart';
+import 'package:submersion/features/dashboard/presentation/panels/gear_service_panel.dart';
+import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
+import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
+import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
+import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
+import 'package:submersion/features/firmware/presentation/providers/firmware_status_providers.dart';
+
+import 'panel_harness.dart';
+
+/// Same-named gear in the Home panels (issue #5622): what tells an item
+/// apart sits on a line of its own with the service due, so a long name
+/// cannot cut it off.
+void main() {
+  const longName = 'Faber Steel HP100 Cylinder With A Long Name';
+
+  ServiceClockStatus overdue() => ServiceClockStatus(
+    schedule: ServiceSchedule(
+      id: 's',
+      equipmentId: 'e',
+      serviceKindId: 'k',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    ),
+    kind: ServiceKind(
+      id: 'k',
+      name: 'Hydro',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    ),
+    anchor: DateTime(2025),
+    dueDate: DateTime(2026),
+    severity: ServiceClockSeverity.overdue,
+    now: DateTime(2026, 6),
+  );
+
+  GearServiceBar bar(String id, List<GearMark> marks) => GearServiceBar(
+    itemId: id,
+    itemName: longName,
+    marks: marks,
+    status: overdue(),
+    fraction: 1,
+  );
+
+  testWidgets('gear service rows put the marks on their own line', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const GearServicePanel(),
+      width: 400,
+      height: 260,
+      overrides: [
+        homeGearServiceProvider.overrideWith(
+          (ref) async => [
+            bar('a', const [GearSerialMark('FB-2019-004512')]),
+            bar('b', const [GearSerialMark('FB-2019-004513')]),
+          ],
+        ),
+        homeHasGearProvider.overrideWith((ref) async => true),
+        firmwareUpdatesProvider.overrideWith((ref) async => const []),
+      ],
+    );
+    expect(find.text(longName), findsNWidgets(2));
+    expect(find.text('S/N FB-2019-004512 · Hydro'), findsOneWidget);
+    expect(find.text('S/N FB-2019-004513 · Hydro'), findsOneWidget);
+    // The long name is cut, the line that tells the rows apart is not.
+    final name = tester.renderObject<RenderParagraph>(
+      find.text(longName).first,
+    );
+    final detail = tester.renderObject<RenderParagraph>(
+      find.text('S/N FB-2019-004512 · Hydro'),
+    );
+    expect(name.didExceedMaxLines, isTrue);
+    expect(detail.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('a gear row with no marks keeps the service after the name', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const GearServicePanel(),
+      overrides: [
+        homeGearServiceProvider.overrideWith(
+          (ref) async => [
+            GearServiceBar(
+              itemId: 'r',
+              itemName: 'Reg',
+              status: overdue(),
+              fraction: 1,
+            ),
+          ],
+        ),
+        homeHasGearProvider.overrideWith((ref) async => true),
+        firmwareUpdatesProvider.overrideWith((ref) async => const []),
+      ],
+    );
+    expect(find.text('Reg · Hydro'), findsOneWidget);
+  });
+
+  testWidgets('coming due rows put the marks on their own line', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const ComingDuePanel(),
+      width: 320,
+      overrides: [
+        homeComingDueProvider.overrideWith(
+          (ref) async => [
+            ComingDueItem(
+              kind: ComingDueKind.gear,
+              id: 'a',
+              name: 'HP100',
+              marks: const [GearIdentifierMark('P1')],
+              serviceKind: 'Hydro',
+              due: DateTime(2026, 12, 1),
+            ),
+            ComingDueItem(
+              kind: ComingDueKind.gear,
+              id: 'r',
+              name: 'Reg',
+              serviceKind: 'Annual',
+              due: DateTime(2026, 12, 2),
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(find.text('HP100'), findsOneWidget);
+    expect(find.text('P1 · Hydro'), findsOneWidget);
+    expect(find.text('Reg · Annual'), findsOneWidget);
+  });
+}

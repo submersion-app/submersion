@@ -59,22 +59,21 @@ double serviceFraction(ServiceClockStatus s) {
 @immutable
 class GearServiceBar {
   final String itemId;
-
-  /// The item's name, with what tells it apart from same-named gear
-  /// (issue #5622).
   final String itemName;
+
+  /// What tells the item apart from same-named gear (issue #5622), drawn
+  /// on a line of its own under the name.
+  final List<GearMark> marks;
   final ServiceClockStatus status;
   final double fraction;
 
   const GearServiceBar({
     required this.itemId,
     required this.itemName,
+    this.marks = const [],
     required this.status,
     required this.fraction,
   });
-
-  /// The row label: the item, then the service type its bar measures.
-  String get label => withServiceKind(itemName, status.kind.name);
 }
 
 /// The [max] gear items nearest service, overdue first, then fullest.
@@ -98,7 +97,8 @@ List<GearServiceBar> gearServiceBars(
     bars.add(
       GearServiceBar(
         itemId: e.item.id,
-        itemName: gearDisplayName(e.item, names),
+        itemName: names[e.item.id]!.name,
+        marks: names[e.item.id]!.marks,
         status: worst!,
         fraction: worstFraction,
       ),
@@ -126,6 +126,11 @@ class ComingDueItem {
   final String name;
   final DateTime due;
 
+  /// For gear: what tells the item apart from same-named gear, and the
+  /// service type that falls due (issue #5622). Empty and null otherwise.
+  final List<GearMark> marks;
+  final String? serviceKind;
+
   /// A document's type, so one with no title is named by its type. Null
   /// for every other kind.
   final DocumentType? documentType;
@@ -136,6 +141,8 @@ class ComingDueItem {
     required this.name,
     required this.due,
     this.documentType,
+    this.marks = const [],
+    this.serviceKind,
   });
 }
 
@@ -172,10 +179,9 @@ List<ComingDueItem> comingDueItems({
               ComingDueItem(
                 kind: ComingDueKind.gear,
                 id: e.item.id,
-                name: withServiceKind(
-                  gearDisplayName(e.item, gearNames),
-                  s.kind.name,
-                ),
+                name: gearNames[e.item.id]!.name,
+                marks: gearNames[e.item.id]!.marks,
+                serviceKind: s.kind.name,
                 due: s.dueDate!,
               ),
         if (insurance?.providerLabel != null && insurance?.expiryDate != null)

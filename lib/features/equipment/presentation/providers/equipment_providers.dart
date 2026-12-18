@@ -988,7 +988,7 @@ final activeEquipmentClocksProvider = FutureProvider<List<EquipmentClocks>>((
 /// Built from the active items alone, not [activeEquipmentClocksProvider]:
 /// the same items, without evaluating every clock just to name them (the
 /// trip sheet watches this where only the packed gear is evaluated).
-final gearDisplayNamesProvider = FutureProvider<Map<String, String>>((
+final gearDisplayNamesProvider = FutureProvider<Map<String, GearAlertName>>((
   ref,
 ) async {
   final items = await ref.watch(activeEquipmentProvider.future);

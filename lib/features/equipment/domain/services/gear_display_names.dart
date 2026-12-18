@@ -1,99 +1,117 @@
+import 'package:equatable/equatable.dart';
+
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
-/// Separator between an item's name and what tells it apart.
+/// Separator between the parts of a service alert's label.
 const String gearNameSeparator = ' · ';
+
+/// One detail that tells an item apart from same-named gear in a service
+/// alert (issue #5622). Kept as data, not text: the widget that draws it
+/// words it in the app's language and the diver's date format.
+sealed class GearMark extends Equatable {
+  const GearMark();
+
+  /// Compared case-insensitively, as the diver reads them.
+  String get key;
+
+  @override
+  List<Object?> get props => [key];
+}
+
+/// The diver's own mark on the item (issue #1549), shown as written.
+final class GearIdentifierMark extends GearMark {
+  final String value;
+  const GearIdentifierMark(this.value);
+  @override
+  String get key => 'id:${value.toLowerCase()}';
+}
+
+/// The serial number.
+final class GearSerialMark extends GearMark {
+  final String value;
+  const GearSerialMark(this.value);
+  @override
+  String get key => 'sn:${value.toLowerCase()}';
+}
+
+/// The size (a cylinder's volume, a suit's size).
+final class GearSizeMark extends GearMark {
+  final String value;
+  const GearSizeMark(this.value);
+  @override
+  String get key => 'size:${value.toLowerCase()}';
+}
+
+/// The purchase day.
+final class GearPurchasedMark extends GearMark {
+  final DateTime date;
+  const GearPurchasedMark(this.date);
+  @override
+  String get key => 'bought:${date.year}-${date.month}-${date.day}';
+}
+
+/// What a service alert calls one item: its name and the marks that tell
+/// it apart, drawn on a line of their own.
+class GearAlertName extends Equatable {
+  final String name;
+  final List<GearMark> marks;
+
+  const GearAlertName(this.name, [this.marks = const []]);
+
+  @override
+  List<Object?> get props => [name, marks];
+}
 
 /// The name a service alert shows for each item in [items], by item id
 /// (issue #5622).
 ///
-/// The diver's own identifier (the mark written on the item, issue #1549)
-/// follows the name whenever it is set: the diver chose it to tell the item
-/// apart. Otherwise an item whose name no other item shares keeps it. Items
-/// that share a name (trimmed, case ignored) each take the first mark that
-/// no namesake shares: the identifier, the serial number, then brand and
-/// model. The rest are
-/// numbered in creation order (`HP100 #1`, `HP100 #2`), skipping a number
-/// another item already goes by. A number is a label, not a property of the
-/// item: retiring an older namesake renumbers the ones after it, which is
-/// why a serial or make, when there is one, comes first. No two items get
-/// the same label: an item whose plain name reads like another item's label
-/// is told apart as a namesake would be.
+/// The same details the equipment list tells identical rows apart by
+/// (`buildEquipmentRowLabels`, issue #1549), so an alert can be matched to
+/// its row. The diver's own Identifier is always shown: they wrote it on the
+/// item to tell it apart. Items that share a name (trimmed, case ignored)
+/// and still read the same then gain the first detail that differs between
+/// them: serial number, then size, then purchase date; items still alike
+/// go on to the next. Items alike in all of them stay alike, as in the list:
+/// a counter would change whenever a namesake is retired.
 ///
 /// Pass every active item, not only those on screen: one due cylinder
 /// among five named alike still needs telling apart.
-Map<String, String> gearDisplayNames(Iterable<EquipmentItem> items) {
-  final groups = <String, List<EquipmentItem>>{};
-  for (final item in items) {
-    groups.putIfAbsent(_key(item.name), () => []).add(item);
-  }
-  // Every name in use, so a number never repeats another item's name.
-  final taken = groups.keys.toSet();
-  final names = <String, String>{};
-  // A unique name with an Identifier claims its label first, so no other
-  // label can take it: the diver wrote that mark on the item.
-  final claimed = <String>{};
-  for (final group in groups.values) {
-    if (group.length != 1) continue;
-    final item = group.single;
-    final mark = _identifier(item);
-    if (mark == null) continue;
-    final label = '${item.name.trim()}$gearNameSeparator$mark';
-    if (claimed.add(_key(label))) names[item.id] = label;
-  }
-  taken.addAll(claimed);
-  // Told apart like namesakes: every shared name, and a unique name that
-  // reads the same as a label claimed above (an item named `HP100 · P1`
-  // beside an `HP100` marked P1), so every label stays one item's.
-  final toResolve = <List<EquipmentItem>>[];
-  for (final group in groups.values) {
-    if (group.length > 1) {
-      toResolve.add(group);
-      continue;
-    }
-    final item = group.single;
-    if (names.containsKey(item.id)) continue;
-    final name = item.name.trim();
-    if (_identifier(item) == null && !claimed.contains(_key(name))) {
-      names[item.id] = name;
-    } else {
-      toResolve.add(group);
-    }
-  }
-  for (final group in toResolve) {
-    final ordered = [...group]..sort(_byCreation);
-    // Counted across all three fields together: an Identifier `P1` on one
-    // namesake and a serial `P1` on another would otherwise both read as
-    // unique and render the same label. A value an item repeats in its own
-    // fields counts once.
-    final counts = _counts(
-      ordered.expand((item) => {for (final m in _marks(item)) _key(m)}),
-    );
-    var number = 0;
-    for (final item in ordered) {
-      final name = item.name.trim();
-      String? label;
-      for (final mark in _marks(item)) {
-        final candidate = '$name$gearNameSeparator$mark';
-        if (counts[_key(mark)] == 1 && !taken.contains(_key(candidate))) {
-          label = candidate;
-          break;
-        }
+Map<String, GearAlertName> gearDisplayNames(Iterable<EquipmentItem> items) {
+  final list = items.toList(growable: false);
+  final marks = {
+    for (final item in list) item.id: [?_identifierMark(item)],
+  };
+  final tieBreaks = <GearMark? Function(EquipmentItem)>[
+    (e) => _text(e.serialNumber, GearSerialMark.new),
+    (e) => _text(e.size, GearSizeMark.new),
+    (e) => e.purchaseDate == null ? null : GearPurchasedMark(e.purchaseDate!),
+  ];
+  // Regrouped before every detail, not once: a detail that separates some
+  // items of a group can leave others still alike, and those move on.
+  for (final detailOf in tieBreaks) {
+    for (final group in _alike(list, marks)) {
+      final details = {for (final e in group) e.id: detailOf(e)};
+      if (details.values.map((m) => m?.key).toSet().length < 2) continue;
+      for (final e in group) {
+        final detail = details[e.id];
+        if (detail != null) marks[e.id] = [...marks[e.id]!, detail];
       }
-      while (label == null || taken.contains(_key(label))) {
-        number++;
-        label = '$name #$number';
-      }
-      taken.add(_key(label));
-      names[item.id] = label;
     }
   }
-  return names;
+  return {
+    for (final item in list)
+      item.id: GearAlertName(item.name.trim(), marks[item.id]!),
+  };
 }
 
-/// [item]'s alert name from [names], or its plain name when the map is
-/// not loaded yet or does not hold it.
-String gearDisplayName(EquipmentItem item, Map<String, String>? names) =>
-    names?[item.id] ?? item.name;
+/// [item]'s alert name from [names]. Before the map is loaded, or for an
+/// item it does not hold (retired gear), the name and its Identifier.
+GearAlertName gearDisplayName(
+  EquipmentItem item,
+  Map<String, GearAlertName>? names,
+) =>
+    names?[item.id] ??
+    GearAlertName(item.name.trim(), [?_identifierMark(item)]);
 
 /// [name] followed by the service type [kindName] that is due, as the
 /// service panels show it; [name] alone when the type has no name.
@@ -102,54 +120,29 @@ String withServiceKind(String name, String kindName) {
   return kind.isEmpty ? name : '$name$gearNameSeparator$kind';
 }
 
-String _key(String value) => value.trim().toLowerCase();
-
-String? _identifier(EquipmentItem item) {
-  final mark = item.identifier?.trim();
-  return mark == null || mark.isEmpty ? null : mark;
-}
-
-/// [item]'s marks in the order they are tried: Identifier, serial, make.
-List<String> _marks(EquipmentItem item) => [
-  ?_identifier(item),
-  ?_serial(item),
-  ?_make(item),
-];
-
-String? _serial(EquipmentItem item) {
-  final serial = item.serialNumber?.trim();
-  return serial == null || serial.isEmpty ? null : serial;
-}
-
-/// Brand and model, or null when neither is set.
-String? _make(EquipmentItem item) {
-  final parts = [
-    for (final part in [item.brand, item.model])
-      if (part != null && part.trim().isNotEmpty) part.trim(),
+/// The items that read the same as at least one other item.
+List<List<EquipmentItem>> _alike(
+  List<EquipmentItem> items,
+  Map<String, List<GearMark>> marks,
+) {
+  final groups = <String, List<EquipmentItem>>{};
+  for (final item in items) {
+    final key = [
+      item.name.trim().toLowerCase(),
+      for (final m in marks[item.id]!) m.key,
+    ].join('\u0000');
+    (groups[key] ??= []).add(item);
+  }
+  return [
+    for (final group in groups.values)
+      if (group.length > 1) group,
   ];
-  return parts.isEmpty ? null : parts.join(' ');
 }
 
-Map<String, int> _counts(Iterable<String> keys) {
-  final counts = <String, int>{};
-  for (final key in keys) {
-    counts.update(key, (n) => n + 1, ifAbsent: () => 1);
-  }
-  return counts;
-}
+GearMark? _identifierMark(EquipmentItem item) =>
+    _text(item.identifier, GearIdentifierMark.new);
 
-/// Oldest first; items with no creation time after those with one; ties
-/// by id, so the order is the same on every read.
-int _byCreation(EquipmentItem a, EquipmentItem b) {
-  final ac = a.createdAt;
-  final bc = b.createdAt;
-  if (ac != null && bc != null) {
-    final c = ac.compareTo(bc);
-    if (c != 0) return c;
-  } else if (ac != null) {
-    return -1;
-  } else if (bc != null) {
-    return 1;
-  }
-  return a.id.compareTo(b.id);
+GearMark? _text(String? value, GearMark Function(String) wrap) {
+  final trimmed = value?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : wrap(trimmed);
 }
