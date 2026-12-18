@@ -69,6 +69,16 @@ Certification _newest(Certification a, Certification b) {
   return a.id.compareTo(b.id) >= 0 ? a : b;
 }
 
+/// Whether [b] supersedes [a]: [b] is later ([_isLater]) and also the newer
+/// of the two by [_newest]'s total order. [_isLater] alone compares some
+/// pairs by issue date and others by expiry date, so across three cards it
+/// can form a cycle that retires every one of them. Agreeing with a total
+/// order keeps the relation acyclic, so the group's newest card always
+/// stays active. A card without an issue date therefore never supersedes
+/// one that has an issue date.
+bool _supersedes(Certification b, Certification a) =>
+    _isLater(b, a) && identical(_newest(a, b), b);
+
 /// Each superseded certification's id mapped to the newest card that
 /// supersedes it (issue #5601), the counterpart of the medical clearances'
 /// supersession (#4541): a card is superseded when another card of the same
@@ -88,7 +98,7 @@ Map<String, Certification> supersedingCertifications(
     for (final card in group) {
       Certification? newest;
       for (final other in group) {
-        if (identical(other, card) || !_isLater(other, card)) continue;
+        if (identical(other, card) || !_supersedes(other, card)) continue;
         newest = newest == null ? other : _newest(newest, other);
       }
       if (newest != null) result[card.id] = newest;

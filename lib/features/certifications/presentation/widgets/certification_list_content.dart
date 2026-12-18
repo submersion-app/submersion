@@ -507,12 +507,20 @@ class _CertificationListContentState
         final config = ref.watch(certificationTableConfigProvider);
         final notifier = ref.read(certificationTableConfigProvider.notifier);
         final units = ref.watch(unitFormatterProvider);
+        final superseding = ref.watch(certificationSupersessionProvider);
+        final l10n = context.l10n;
 
         return EntityTableView<Certification, CertificationField>(
           entities: certifications,
           idExtractor: (c) => c.id,
           adapter: CertificationFieldAdapter.withCatalog(
             context.certificationCatalog,
+            // An archived or superseded card's status column says so rather
+            // than "Expired" (issue #5601).
+            inactiveStatus: (c) => certificationActivityLabel(
+              l10n,
+              certificationActivity(c, superseding),
+            ),
           ),
           config: config,
           units: units,

@@ -102,6 +102,28 @@ void main() {
       expect(ids(result), {'old': 'new'});
     });
 
+    test('mixed issue and expiry comparisons never retire every card', () {
+      // 'renewal' beats 'five' by issue date and 'five' beats 'undated' by
+      // expiry, but 'undated' would beat 'renewal' by expiry: a cycle that
+      // used to leave the credential with no active card.
+      final result = supersedingCertifications([
+        cert('renewal', issued: DateTime(2024, 6), expiry: DateTime(2025, 6)),
+        cert('five', issued: DateTime(2023, 1), expiry: DateTime(2028, 1)),
+        cert('undated', expiry: DateTime(2026, 1)),
+      ]);
+      expect(ids(result), {'five': 'renewal', 'undated': 'five'});
+    });
+
+    test('an undated card never supersedes one with an issue date', () {
+      expect(
+        supersedingCertifications([
+          cert('dated', issued: DateTime(2024), expiry: DateTime(2025)),
+          cert('undated', expiry: DateTime(2026)),
+        ]),
+        isEmpty,
+      );
+    });
+
     test('cards that cannot be compared supersede nothing', () {
       expect(
         supersedingCertifications([
