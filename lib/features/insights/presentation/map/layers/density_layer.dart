@@ -16,7 +16,7 @@ const double _radius = 60;
 const double _opacity = 0.55;
 
 /// The legend strip's size.
-const double _stripWidth = 96;
+const double _stripWidth = 200;
 const double _stripHeight = 8;
 
 /// Where the diver dives most: the existing heat map, each site weighted by
@@ -81,30 +81,38 @@ class _DensityLegend extends StatelessWidget {
       children: [
         Text(l10n.insights_map_layer_density, style: textTheme.labelMedium),
         const SizedBox(height: Spacing.s4),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.insights_map_legend_densityLow,
-              style: textTheme.bodySmall,
-            ),
-            const SizedBox(width: Spacing.s8),
-            Container(
-              width: _stripWidth,
-              height: _stripHeight,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.r4),
-                gradient: const LinearGradient(
-                  colors: MapDataColors.densityRamp,
+        Container(
+          width: _stripWidth,
+          height: _stripHeight,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.r4),
+            gradient: const LinearGradient(colors: MapDataColors.densityRamp),
+          ),
+        ),
+        const SizedBox(height: Spacing.s2),
+        // The two ends' words under the strip, each free to wrap, so a long
+        // translation never pushes the strip off the legend.
+        SizedBox(
+          width: _stripWidth,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.insights_map_legend_densityLow,
+                  style: textTheme.bodySmall,
                 ),
               ),
-            ),
-            const SizedBox(width: Spacing.s8),
-            Text(
-              l10n.insights_map_legend_densityHigh,
-              style: textTheme.bodySmall,
-            ),
-          ],
+              const SizedBox(width: Spacing.s8),
+              Expanded(
+                child: Text(
+                  l10n.insights_map_legend_densityHigh,
+                  style: textTheme.bodySmall,
+                  textAlign: TextAlign.end,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

@@ -1,0 +1,293 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_legend.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
+import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
+import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/widgets/insights_filter_action.dart';
+import 'package:submersion/features/insights/presentation/widgets/insights_filter_bar.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
+import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
+import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Page width at and above which the layers panel docks beside the map.
+const double kInsightsMapDockWidth = 840;
+
+/// The docked panel's width.
+const double kInsightsMapPanelWidth = 280;
+
+/// The bottom panel's tallest, and its share of the page at most.
+const double _bottomPanelMaxHeight = 360;
+const double _bottomPanelShare = 0.45;
+
+/// The legend's share of the map's height at most.
+const double _legendShare = 0.4;
+
+/// The world view the map opens on when nothing is on it.
+const LatLng _worldCenter = LatLng(20, 0);
+const double _worldZoom = 2;
+const double _maxZoom = 18;
+
+/// Insights' map (issue #5871): the diver's dives drawn as layers they can
+/// switch on and combine, under the Insights filter.
+class InsightsMapPage extends ConsumerStatefulWidget {
+  const InsightsMapPage({super.key, this.embedded = false});
+
+  /// True inside the Insights master-detail pane, which supplies the filter
+  /// bar; false as a page of its own on a phone.
+  final bool embedded;
+
+  @override
+  ConsumerState<InsightsMapPage> createState() => _InsightsMapPageState();
+}
+
+class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
+    with TickerProviderStateMixin {
+  final MapController _mapController = MapController();
+  late final MapCameraAnimator _camera = MapCameraAnimator(
+    controller: _mapController,
+    vsync: this,
+  );
+
+  /// Null until the diver opens or closes the panel: then it follows the
+  /// width (open when docked, closed over a phone's map).
+  bool? _panelOpen;
+
+  /// Set when the filter changes; the next data frames the new set.
+  bool _refitPending = false;
+
+  @override
+  void dispose() {
+    _camera.dispose();
+    super.dispose();
+  }
+
+  static List<LatLng> _points(List<SiteMapAggregate> sites) => [
+    for (final s in sites) LatLng(s.latitude, s.longitude),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(insightsFilterProvider, (_, _) {
+      ref.read(selectedMapSiteIdProvider.notifier).state = null;
+      _refitPending = true;
+    });
+    ref.listen(siteMapAggregatesProvider, (_, next) {
+      final sites = next.value;
+      if (!_refitPending || next.isLoading || sites == null) return;
+      _refitPending = false;
+      _camera.fitAll(_points(sites));
+    });
+
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final docked = constraints.maxWidth >= kInsightsMapDockWidth;
+        final open = _panelOpen ?? docked;
+        void toggle() => setState(() => _panelOpen = !open);
+        final panel = InsightsMapPanel(onClose: toggle);
+
+        if (docked) {
+          return Row(
+            children: [
+              Expanded(child: _mapStack(context, open, toggle, 0)),
+              if (open)
+                SizedBox(
+                  width: kInsightsMapPanelWidth,
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    child: panel,
+                  ),
+                ),
+            ],
+          );
+        }
+        final panelHeight = math.min(
+          _bottomPanelMaxHeight,
+          constraints.maxHeight * _bottomPanelShare,
+        );
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: _mapStack(context, open, toggle, open ? panelHeight : 0),
+            ),
+            if (open)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: panelHeight,
+                child: Material(
+                  elevation: 8,
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  child: panel,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+
+    if (widget.embedded) return SizedBox.expand(child: content);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.l10n.insights_category_map_title),
+        actions: const [InsightsFilterAction()],
+      ),
+      body: Column(
+        children: [
+          const InsightsFilterBar(),
+          Expanded(child: content),
+        ],
+      ),
+    );
+  }
+
+  /// The map and what floats over it. [bottomInset] is the height a bottom
+  /// panel covers, which the legend and the site card stay above.
+  Widget _mapStack(
+    BuildContext context,
+    bool panelOpen,
+    VoidCallback togglePanel,
+    double bottomInset,
+  ) {
+    final l10n = context.l10n;
+    final sitesAsync = ref.watch(siteMapAggregatesProvider);
+    final sites = sitesAsync.value ?? const <SiteMapAggregate>[];
+    final layers = enabledLayersInDrawOrder(
+      ref.watch(enabledInsightsMapLayersProvider),
+    );
+    final offMap = ref.watch(offMapDiveIdsProvider).value ?? const <String>[];
+    final selectedId = ref.watch(selectedMapSiteIdProvider);
+    final selected = sites.where((s) => s.siteId == selectedId).firstOrNull;
+    final points = _points(sites);
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Stack(
+        children: [
+          TrackpadZoomMap(
+            controller: _mapController,
+            child: FlutterMap(
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: _worldCenter,
+                initialZoom: _worldZoom,
+                initialCameraFit: MapCameraAnimator.fitAllCameraFit(points),
+                minZoom: _worldZoom,
+                maxZoom: _maxZoom,
+                interactionOptions: rotatableMapInteraction,
+                cameraConstraint: worldMapCameraConstraint,
+                onTap: (_, _) =>
+                    ref.read(selectedMapSiteIdProvider.notifier).state = null,
+              ),
+              children: [
+                const SubmersionMapLayers(overlays: MapOverlayScope.all),
+                for (final layer in layers)
+                  KeyedSubtree(
+                    key: ValueKey('insights_map_draw_${layer.id}'),
+                    child: layer.buildMapLayer(context),
+                  ),
+                const MapAttribution(),
+              ],
+            ),
+          ),
+          Positioned(
+            top: Spacing.s16,
+            right: Spacing.s16,
+            child: MapCornerControls(
+              controller: _mapController,
+              layersButton: MapRoundControl(
+                child: IconButton(
+                  iconSize: 22,
+                  tooltip: panelOpen
+                      ? l10n.insights_map_layers_hide
+                      : l10n.insights_map_layers_show,
+                  icon: const Icon(Icons.layers_outlined),
+                  onPressed: togglePanel,
+                ),
+              ),
+              onFitAll: () => _camera.fitAll(points),
+            ),
+          ),
+          if (offMap.isNotEmpty)
+            Positioned(
+              top: Spacing.s16,
+              left: Spacing.s16,
+              child: ActionChip(
+                avatar: const Icon(Icons.location_off_outlined),
+                label: Text(l10n.insights_map_offMap(offMap.length)),
+                onPressed: () => openChartDives(
+                  context,
+                  ref,
+                  chart: l10n.insights_category_map_title,
+                  row: l10n.insights_map_offMap(offMap.length),
+                  load: (repository, diverId, scope) => repository
+                      .getOffMapDiveIds(diverId: diverId, filter: scope),
+                ),
+              ),
+            ),
+          if (selected != null)
+            Positioned(
+              left: Spacing.s16,
+              right: Spacing.s16,
+              bottom: Spacing.s16 + bottomInset,
+              child: Center(child: SiteMapCard(site: selected)),
+            )
+          else
+            Positioned(
+              left: Spacing.s16,
+              bottom: Spacing.s16 + bottomInset,
+              child: InsightsMapLegend(
+                maxHeight: constraints.maxHeight * _legendShare,
+              ),
+            ),
+          if (sitesAsync.hasValue && sites.isEmpty)
+            Center(
+              child: Card(
+                margin: const EdgeInsets.all(Spacing.s32),
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.s24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.map_outlined,
+                        size: Spacing.s48,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: Spacing.s16),
+                      Text(
+                        l10n.insights_map_empty_title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: Spacing.s8),
+                      Text(
+                        l10n.insights_map_empty_body,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
