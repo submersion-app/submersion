@@ -289,9 +289,8 @@ void main() {
 
   test('a repack saved with a time of day on the start date is the '
       'anchor', () async {
-    // A new service record starts at DateTime.now() and saves unchanged
-    // unless the picker is opened, so a repack logged that morning carries
-    // a time after the trip's local midnight. It is still that day's
+    // A repack can carry a time of day (issue #5851), so one logged that
+    // morning is after the trip's local midnight. It is still that day's
     // repack.
     final ccr = await rebreather();
     await ServiceRecordRepository().createRecord(
@@ -314,6 +313,57 @@ void main() {
     )).single;
     expect(m.consumedMinutes, 0);
     expect(m.consumedSince, DateTime(2026, 2, 1, 10, 37));
+  });
+
+  test('a repack with a stated time counts only the loop dives from that '
+      'time on (issue #5851)', () async {
+    final ccr = await rebreather();
+    await ServiceRecordRepository().createRecord(
+      ServiceRecord(
+        id: '',
+        equipmentId: ccr.id,
+        serviceCategory: ServiceCategory.values.first,
+        serviceKindId: 'scrubber-repack',
+        serviceDate: DateTime(2026, 1, 31, 12, 30),
+        currency: 'USD',
+        notes: '',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await ccrDive('morning', DateTime(2026, 1, 31, 8), ccr.id, scrubber: 40);
+    await ccrDive('afternoon', DateTime(2026, 1, 31, 14), ccr.id, scrubber: 30);
+    final t = await trip('Feb', DateTime(2026, 2, 1), DateTime(2026, 2, 5));
+    final m = (await container.read(
+      tripScrubberMarginsProvider(t.id).future,
+    )).single;
+    // The morning dive went on the old fill.
+    expect(m.consumedMinutes, 30);
+  });
+
+  test('a repack with no time counts every loop dive on its day', () async {
+    final ccr = await rebreather();
+    await ServiceRecordRepository().createRecord(
+      ServiceRecord(
+        id: '',
+        equipmentId: ccr.id,
+        serviceCategory: ServiceCategory.values.first,
+        serviceKindId: 'scrubber-repack',
+        serviceDate: DateTime(2026, 1, 31),
+        currency: 'USD',
+        notes: '',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await ccrDive('evening', DateTime(2026, 1, 30, 23), ccr.id, scrubber: 50);
+    await ccrDive('morning', DateTime(2026, 1, 31, 8), ccr.id, scrubber: 40);
+    await ccrDive('afternoon', DateTime(2026, 1, 31, 14), ccr.id, scrubber: 30);
+    final t = await trip('Feb', DateTime(2026, 2, 1), DateTime(2026, 2, 5));
+    final m = (await container.read(
+      tripScrubberMarginsProvider(t.id).future,
+    )).single;
+    expect(m.consumedMinutes, 70);
   });
 
   test('a removed repack clock takes its margin off an open trip', () async {

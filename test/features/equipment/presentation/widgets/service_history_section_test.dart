@@ -175,6 +175,21 @@ void main() {
     expect(find.textContaining('Next due'), findsOneWidget);
   });
 
+  testWidgets('a row shows the time of day only when one was stated '
+      '(issue #5851)', (tester) async {
+    await pumpSection(
+      tester,
+      records: [
+        record(id: 'r1', date: DateTime(2026, 3, 14, 12, 30)),
+        record(id: 'r2', date: DateTime(2026, 3, 10, 18, 42, 7, 123)),
+      ],
+      kinds: const [],
+    );
+
+    expect(find.textContaining('12:30'), findsOneWidget);
+    expect(find.textContaining('6:42'), findsNothing);
+  });
+
   testWidgets('a long German task name keeps its title width', (tester) async {
     // Regression for the issue #935 class: a text-bearing ListTile.trailing is
     // laid out against the full tile width first, starving the title to near

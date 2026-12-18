@@ -13,6 +13,7 @@ import 'package:submersion/features/settings/presentation/providers/export_provi
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/equipment/domain/entities/maintenance_history_filter.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -598,6 +599,10 @@ class _ServiceRecordTile extends ConsumerWidget {
     // category of work". Issue #829 asks for both, and the task is the one
     // that identifies the row, so it takes the title.
     final kindName = kindsById[record.serviceKindId]?.name;
+    // A time of day only when the diver stated one (issue #5851).
+    final when = hasStatedServiceTime(record.serviceDate)
+        ? units.formatDateTime(record.serviceDate, l10n: l10n)
+        : units.formatDate(record.serviceDate);
     final typeLabel = record.serviceCategory.label(l10n);
     // A firmware update names the version it installed (issue #5104).
     final status = ref.watch(firmwareStatusProvider(record.equipmentId));
@@ -641,9 +646,7 @@ class _ServiceRecordTile extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            kindName == null
-                ? units.formatDate(record.serviceDate)
-                : '$typeLabel · ${units.formatDate(record.serviceDate)}',
+            kindName == null ? when : '$typeLabel · $when',
             style: theme.textTheme.bodySmall,
           ),
           if (providerAndCost.isNotEmpty)

@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
+import 'package:submersion/features/equipment/domain/entities/service_record.dart';
+import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_record_dialog.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
+
+/// Issue #5851: a service on a clock that counts dives or hours can state
+/// its time of day, so the clock knows which of that day's dives came after.
+void main() {
+  final t0 = DateTime(2026, 1, 1);
+  const timeField = Key('service-record-time');
+  const clearTime = Key('service-record-time-clear');
+
+  ServiceKind repack({double? hours = 3, int? days}) => ServiceKind(
+    id: 'scrubber-repack',
+    name: 'Scrubber repack',
+    defaultIntervalHours: hours,
+    defaultIntervalDays: days,
+    createdAt: t0,
+    updatedAt: t0,
+  );
+
+  Future<void> pumpDialog(
+    WidgetTester tester, {
+    required ServiceKind kind,
+    ServiceRecord? existingRecord,
+    Future<void> Function(ServiceRecord)? onSave,
+  }) async {
+    await tester.binding.setSurfaceSize(const Size(800, 4000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          serviceKindsProvider.overrideWith((ref) async => [kind]),
+          allServiceKindsByIdProvider.overrideWith(
+            (ref) async => {kind.id: kind},
+          ),
+          serviceSchedulesForEquipmentProvider('e1').overrideWith(
+            (ref) async => [
+              ServiceSchedule(
+                id: 's1',
+                equipmentId: 'e1',
+                serviceKindId: kind.id,
+                createdAt: t0,
+                updatedAt: t0,
+              ),
+            ],
+          ),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ServiceRecordDialog(
+              equipmentId: 'e1',
+              serviceKindId: kind.id,
+              existingRecord: existingRecord,
+              onSave: onSave ?? (record) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder timeText(String text) =>
+      find.descendant(of: find.byKey(timeField), matching: find.text(text));
+
+  ServiceRecord existing(DateTime serviceDate) => ServiceRecord(
+    id: 'r1',
+    equipmentId: 'e1',
+    serviceCategory: ServiceCategory.other,
+    serviceKindId: 'scrubber-repack',
+    serviceDate: serviceDate,
+    createdAt: t0,
+    updatedAt: t0,
+  );
+
+  testWidgets('a new service on an hours clock saves the current minute', (
+    tester,
+  ) async {
+    ServiceRecord? saved;
+    final before = DateTime.now();
+    await pumpDialog(tester, kind: repack(), onSave: (r) async => saved = r);
+    expect(find.byKey(timeField), findsOneWidget);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    final after = DateTime.now();
+
+    final date = saved!.serviceDate;
+    expect(DateUtils.isSameDay(date, before), isTrue);
+    expect(date.second, 0);
+    expect(date.millisecond, 0);
+    expect([
+      (hour: before.hour, minute: before.minute),
+      (hour: after.hour, minute: after.minute),
+    ], contains((hour: date.hour, minute: date.minute)));
+  });
+
+  testWidgets('a cleared time saves a date only', (tester) async {
+    ServiceRecord? saved;
+    await pumpDialog(tester, kind: repack(), onSave: (r) async => saved = r);
+    await tester.tap(find.byKey(clearTime));
+    await tester.pumpAndSettle();
+    expect(timeText('Not set'), findsOneWidget);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+
+    final now = DateTime.now();
+    expect(saved!.serviceDate, DateTime(now.year, now.month, now.day));
+    expect(hasStatedServiceTime(saved!.serviceDate), isFalse);
+  });
+
+  testWidgets('a clock that counts only days offers no time and saves a '
+      'date only', (tester) async {
+    ServiceRecord? saved;
+    await pumpDialog(
+      tester,
+      kind: repack(hours: null, days: 365),
+      onSave: (r) async => saved = r,
+    );
+    expect(find.byKey(timeField), findsNothing);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+
+    final now = DateTime.now();
+    expect(saved!.serviceDate, DateTime(now.year, now.month, now.day));
+  });
+
+  testWidgets('editing a service with a stated time shows it and keeps it', (
+    tester,
+  ) async {
+    ServiceRecord? saved;
+    await pumpDialog(
+      tester,
+      kind: repack(),
+      existingRecord: existing(DateTime(2026, 6, 10, 12, 30)),
+      onSave: (r) async => saved = r,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(timeField),
+        matching: find.textContaining('12:30'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(saved!.serviceDate, DateTime(2026, 6, 10, 12, 30));
+  });
+
+  testWidgets('a time saved when the record was entered reads as not set, '
+      'and saves as a date only', (tester) async {
+    ServiceRecord? saved;
+    await pumpDialog(
+      tester,
+      kind: repack(),
+      existingRecord: existing(DateTime(2026, 6, 10, 18, 42, 7, 123)),
+      onSave: (r) async => saved = r,
+    );
+    expect(timeText('Not set'), findsOneWidget);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(saved!.serviceDate, DateTime(2026, 6, 10));
+  });
+}

@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/services/dive_sensor_summary_service.dart';
 import 'package:submersion/features/equipment/domain/services/service_due_engine.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/equipment/presentation/providers/dive_sensor_summary_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_exposure_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -151,9 +152,11 @@ final tripScrubberMarginsProvider =
             baseline ??
             asOfStart(item.purchaseDate) ??
             asOfStart(item.createdAt);
+        // A repack that states its time of day counts from that time;
+        // any other start counts its whole day (issue #5851).
         final repackFrom = countFrom == null
             ? null
-            : asDiveWallClockDate(countFrom);
+            : usageCountsFrom(countFrom, dateOnly: baseline == null);
         final loopDives = [
           for (final s in inputs?.samples ?? const [])
             if ((s.diveMode == DiveMode.ccr || s.diveMode == DiveMode.scr) &&

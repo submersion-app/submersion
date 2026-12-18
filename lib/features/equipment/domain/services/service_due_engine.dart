@@ -4,6 +4,7 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/services/exposure_classifier.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 
 /// Whether a [serviceKindId] clock's [baseline] date is what it counts from,
 /// given its service records.
@@ -97,7 +98,7 @@ class ServiceDueEngine {
       };
       if (intervals.isEmpty) continue; // no triggers configured
 
-      final anchor = _anchorFor(
+      final (:anchor, :countFrom) = _anchorFor(
         schedule: schedule,
         records: records,
         purchaseDate: purchaseDate,
@@ -109,7 +110,11 @@ class ServiceDueEngine {
           ? anchor.add(Duration(days: intervalDays.round()))
           : null;
 
-      final usageSince = usage.where((u) => u.date.isAfter(anchor)).toList();
+      // Dives are wall clock flagged UTC; countFrom is in that frame
+      // (issue #5851).
+      final usageSince = usage
+          .where((u) => !u.date.isBefore(countFrom))
+          .toList();
       final usageByUnit = <ExposureUnit, ClockUsage>{
         for (final entry in intervals.entries)
           if (entry.key != ExposureUnit.days)
@@ -153,22 +158,28 @@ class ServiceDueEngine {
     return statuses;
   }
 
-  /// Where the clock starts counting: [clockAnchorFromServices], else the
-  /// purchase date, else when the item was added.
-  DateTime _anchorFor({
+  /// Where the clock starts: [clockAnchorFromServices], else the purchase
+  /// date, else when the item was added. [countFrom] is where its usage
+  /// starts, per [usageCountsFrom]: only a service record can state a time
+  /// of day, so the item's own dates count from the start of their day.
+  ({DateTime anchor, DateTime countFrom}) _anchorFor({
     required ServiceSchedule schedule,
     required List<ServiceRecord> records,
     required DateTime? purchaseDate,
     required DateTime equipmentCreatedAt,
-  }) =>
-      clockAnchorFromServices(
-        serviceKindId: schedule.serviceKindId,
-        baseline: schedule.anchorDate,
-        baselineSetAt: schedule.anchorSetAt,
-        records: records,
-      ) ??
-      purchaseDate ??
-      equipmentCreatedAt;
+  }) {
+    final fromServices = clockAnchorFromServices(
+      serviceKindId: schedule.serviceKindId,
+      baseline: schedule.anchorDate,
+      baselineSetAt: schedule.anchorSetAt,
+      records: records,
+    );
+    if (fromServices != null) {
+      return (anchor: fromServices, countFrom: usageCountsFrom(fromServices));
+    }
+    final anchor = purchaseDate ?? equipmentCreatedAt;
+    return (anchor: anchor, countFrom: usageCountsFrom(anchor, dateOnly: true));
+  }
 
   ServiceClockSeverity _severity({
     required DateTime? dueDate,

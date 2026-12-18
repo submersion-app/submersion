@@ -537,4 +537,87 @@ void main() {
       expect(s.hoursRemaining, closeTo(3, 1e-9));
     });
   });
+
+  // Issue #5851: dives are wall clock flagged UTC; a service is a local
+  // date, with a time of day only when the diver set one.
+  group('the service day', () {
+    DiveUsageSample hourAt(int day, int hour, [int minute = 0]) =>
+        DiveUsageSample(
+          date: DateTime.utc(2026, 6, day, hour, minute),
+          durationSeconds: 3600,
+        );
+    final day = [
+      hourAt(9, 23), // the evening before
+      hourAt(10, 0), // on the stroke of midnight
+      hourAt(10, 8),
+      hourAt(10, 13),
+    ];
+    List<ServiceClockStatus> repackedOn(DateTime serviceDate) => run(
+      schedules: [sched('regulator-service', hours: 3.0)],
+      kinds: [regService()],
+      records: [record('regulator-service', serviceDate)],
+      usage: day,
+    );
+
+    test('a service with no time counts every dive on its day and none '
+        'from the day before, in any time zone', () {
+      expect(
+        repackedOn(DateTime(2026, 6, 10)).single.hoursSinceAnchor,
+        closeTo(3.0, 1e-9),
+      );
+    });
+
+    test('a service with a time counts the dives from that time on', () {
+      expect(
+        repackedOn(DateTime(2026, 6, 10, 12, 30)).single.hoursSinceAnchor,
+        closeTo(1.0, 1e-9),
+      );
+    });
+
+    test('a dive starting at the stated time counts', () {
+      expect(
+        repackedOn(DateTime(2026, 6, 10, 13)).single.hoursSinceAnchor,
+        closeTo(1.0, 1e-9),
+      );
+    });
+
+    test('a time saved with seconds is when the record was entered, not '
+        'when the service was done, and reads as a date only', () {
+      expect(
+        repackedOn(
+          DateTime(2026, 6, 10, 18, 42, 7, 123),
+        ).single.hoursSinceAnchor,
+        closeTo(3.0, 1e-9),
+      );
+    });
+
+    test('a baseline counts every dive on its day', () {
+      final statuses = run(
+        schedules: [
+          sched(
+            'regulator-service',
+            hours: 3.0,
+            anchor: DateTime(2026, 6, 10),
+            setAt: DateTime(2026, 6, 10, 20),
+          ),
+        ],
+        kinds: [regService()],
+        usage: day,
+      );
+      expect(statuses.single.hoursSinceAnchor, closeTo(3.0, 1e-9));
+    });
+
+    test('an item added during the day counts every dive on that day', () {
+      final statuses = engine.evaluate(
+        schedules: [sched('regulator-service', hours: 3.0)],
+        kindsById: {'regulator-service': regService()},
+        records: const [],
+        usage: day,
+        equipmentCreatedAt: DateTime(2026, 6, 10, 14, 5),
+        dueSoonWindowDays: 30,
+        now: now,
+      );
+      expect(statuses.single.hoursSinceAnchor, closeTo(3.0, 1e-9));
+    });
+  });
 }
