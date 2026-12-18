@@ -377,7 +377,8 @@ void main() {
           scheme(tester).outlineVariant,
         );
       }
-      // The last row of each group meets a group rule or the card's end.
+      // The last row of each group meets the next group's rule or the
+      // card's end (or Show more, when rows are folded).
       expect(
         find.byKey(const ValueKey('focus-factors-row-rule-duration')),
         findsNothing,

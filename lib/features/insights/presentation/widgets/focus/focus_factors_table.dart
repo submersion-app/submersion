@@ -147,7 +147,8 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
                 narrow: narrow,
                 difference: differences[f.id],
               ),
-              // The last row meets a group rule or the card's end instead.
+              // The last row meets the next group's rule, the Show more
+              // button or the card's end instead.
               if (i < rows.length - 1)
                 _Rule(
                   key: ValueKey('focus-factors-row-rule-${f.id.name}'),
