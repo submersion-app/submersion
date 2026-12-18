@@ -28,6 +28,7 @@ extension InsightsRepositoryOthersRoles on InsightsRepository {
         JOIN dives d ON d.id = db.dive_id
         JOIN buddies b ON b.id = db.buddy_id
         WHERE 1=1 $diverFilter ${df.clause}
+        ORDER BY db.dive_id, db.rowid
         ''', variables: variables()).get();
       final junctionQuery = _db.customSelect('''
         SELECT r.dive_id, r.buddy_id, r.role_id

@@ -62,10 +62,14 @@ class OthersRolesCard extends ConsumerWidget {
                       label: labelFor(stat.roleId),
                       count: stat.diveCount,
                       totalDurationSeconds: null,
-                      trailingText:
-                          '${l10n.insights_filterBar_diveCount(stat.diveCount)}'
-                          ' • '
-                          '${l10n.insights_social_othersRoles_people(stat.people.length)}',
+                      // The people count gets its own line: beside the
+                      // dive count it would be cut off on a phone.
+                      trailingText: l10n.insights_filterBar_diveCount(
+                        stat.diveCount,
+                      ),
+                      secondLine: l10n.insights_social_othersRoles_people(
+                        stat.people.length,
+                      ),
                       color:
                           kDistributionBarColors[index %
                               kDistributionBarColors.length],

@@ -65,7 +65,8 @@ class OthersRoleStat {
 /// Groups [links] by the roles each person held, read by
 /// `DiveRoleSet.resolveBuddy` from the scalar and the [junction] rows, the
 /// rule the dive detail uses. A person linked to a dive twice is one person
-/// on it (#3895). A role for which [isVisible] is false (another diver's
+/// on it (#3895), with the roles of the LAST of those links in [links], as
+/// `DiveRoleLinkRepository` resolves them for the dive's page. A role for which [isVisible] is false (another diver's
 /// custom role, or an id with no `dive_roles` row) is not counted. The rows
 /// come in no particular order: the card puts them in the diver's.
 List<OthersRoleStat> aggregateOthersRoles({
@@ -83,9 +84,11 @@ List<OthersRoleStat> aggregateOthersRoles({
   final divesByRole = <String, Set<String>>{};
   final divesByRolePerson = <String, Map<String, Set<String>>>{};
   final names = <String, String>{};
-  final seen = <(String, String)>{};
-  for (final link in links) {
-    if (!seen.add((link.diveId, link.buddyId))) continue;
+  // The last link of each person on a dive wins, as on the dive's page.
+  final byPerson = <(String, String), OthersRoleLink>{
+    for (final link in links) (link.diveId, link.buddyId): link,
+  };
+  for (final link in byPerson.values) {
     names[link.buddyId] = link.buddyName;
     final roleIds = DiveRoleSet.resolveBuddy(
       scalar: link.scalarRole,

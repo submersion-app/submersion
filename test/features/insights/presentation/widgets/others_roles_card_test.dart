@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -99,8 +100,41 @@ void main() {
 
   testWidgets('each bar counts dives and people', (tester) async {
     await pump(tester);
-    expect(find.textContaining('5 dives • 2 people'), findsOneWidget);
-    expect(find.textContaining('3 dives • 1 person'), findsOneWidget);
+    expect(find.text('5 dives'), findsOneWidget);
+    expect(find.text('2 people'), findsOneWidget);
+    expect(find.text('1 person'), findsNWidgets(2));
+  });
+
+  testWidgets('on a phone the people count is shown whole, on its own line', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(
+      tester,
+      data: [
+        OthersRoleStat(
+          roleId: 'student',
+          diveCount: 1696,
+          people: [
+            for (var i = 0; i < 178; i++)
+              OthersRolePerson(buddyId: 'p$i', name: 'P$i', diveCount: 1),
+          ],
+        ),
+      ],
+    );
+    final people = find.text('178 people');
+    expect(people, findsOneWidget);
+    // Laid out whole: no ellipsis cut it short.
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: people, matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(
+      tester.getTopLeft(people).dy,
+      greaterThan(tester.getTopLeft(find.textContaining('dives')).dy),
+    );
   });
 
   testWidgets('a tap lists the people, most dives first, and a person opens '

@@ -97,6 +97,27 @@ void main() {
     expect(find.text('Hekkensluiter'), findsWidgets);
   });
 
+  testWidgets('a role added on a phone-sized screen is scrolled into view '
+      '(#5581)', (tester) async {
+    // Ten built-in rows fill this height, so the new role, which lands
+    // last, starts below the fold.
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_buildPage(diverIdNotifier));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Hekkensluiter');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    final row = find.widgetWithText(ListTile, 'Hekkensluiter');
+    expect(row, findsOneWidget);
+    expect(tester.getRect(row).bottom, lessThanOrEqualTo(700));
+  });
+
   testWidgets('rename dialog renames a custom role', (tester) async {
     final repo = DiveRoleRepository();
     await repo.createDiveRole(name: 'Hekkensluiter', diverId: 'diver-1');

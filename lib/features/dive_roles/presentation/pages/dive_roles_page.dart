@@ -21,11 +21,27 @@ import 'package:submersion/shared/widgets/fab_clearance.dart';
 /// Every role is listed in the diver's own order (issue #5581): dragging a
 /// row's handle sets that order, and the app bar's reset returns it to the
 /// default, built-ins first.
-class DiveRolesPage extends ConsumerWidget {
+class DiveRolesPage extends ConsumerStatefulWidget {
   const DiveRolesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DiveRolesPage> createState() => _DiveRolesPageState();
+}
+
+class _DiveRolesPageState extends ConsumerState<DiveRolesPage> {
+  /// Brings a role added with the button into view. A new role always
+  /// lands last (after every ordered role, and after the built-ins in the
+  /// default order), which on a phone is below the fold.
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final diveRolesAsync = ref.watch(diveRoleListNotifierProvider);
     final hidden = ref.watch(
       hiddenBuiltInIdsProvider(BuiltInCatalog.diveRoles),
@@ -65,6 +81,7 @@ class DiveRolesPage extends ConsumerWidget {
           final ids = [for (final r in ordered) r.id];
 
           return CustomScrollView(
+            controller: _scroll,
             slivers: [
               // Labels the Show switches on the built-in rows.
               const SliverToBoxAdapter(child: BuiltInShowColumnHeader()),
@@ -158,6 +175,7 @@ class DiveRolesPage extends ConsumerWidget {
           ),
         );
       }
+      _revealLastRole();
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -170,6 +188,19 @@ class DiveRolesPage extends ConsumerWidget {
         );
       }
     }
+  }
+
+  /// Scrolls to the end of the list once the frame that lists a new role
+  /// is laid out, so the role the diver just added is on screen.
+  void _revealLastRole() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   Future<void> _showRenameDialog(

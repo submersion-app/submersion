@@ -117,6 +117,22 @@ void main() {
     expect(stats['student']!.people.single.diveCount, 1);
   });
 
+  test('a person linked to a dive twice takes the last link\'s roles, as '
+      'the dive page does', () {
+    final stats = byRole(
+      aggregateOthersRoles(
+        links: [
+          link('d1', 'lea', role: 'student'),
+          link('d1', 'lea', role: 'diveGuide'),
+        ],
+        junction: const [],
+        isVisible: everyRoleVisible,
+      ),
+    );
+    expect(stats.keys, ['diveGuide']);
+    expect(stats['diveGuide']!.people.single.diveCount, 1);
+  });
+
   test('a role the dive owner cannot see is left out', () {
     final stats = aggregateOthersRoles(
       links: [

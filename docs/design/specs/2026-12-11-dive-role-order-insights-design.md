@@ -20,7 +20,10 @@ students, other divers, a custom Boat Captain) asked for three things:
   edit, Refine), and the new Insights card.
 - Until the diver reorders anything, and after a reset, the order is today's
   order: built-in roles in seed order, then custom roles by `sort_order` and
-  name. Nothing moves for a diver who never drags.
+  name. Nothing moves in the pickers for a diver who never drags. On the
+  Dive roles page the custom roles, once listed first under their own
+  header, now follow the built-ins, so a role added there is scrolled into
+  view.
 - The dive detail's Buddies section lists people by their best-placed role in
   that order, then by name. Each person's role line lists their roles in the
   same order.
@@ -100,7 +103,8 @@ given order" instead of alphabetical.
   on a dive in the Insights filter. Each row: the role, a bar for the dives on
   which someone held it, and a second line "N people".
 - A person's roles on a dive are resolved by `DiveRoleSet.resolveBuddy`, the
-  rule the dive detail uses, in Dart, from the `dive_buddies` scalar and the
+  rule the dive detail uses (a person linked to a dive twice takes the last
+  link, as on the dive's page), in Dart, from the `dive_buddies` scalar and the
   `dive_buddy_roles` junction of the dives in scope. A dive with three
   students counts once under Student; one person with two roles counts under
   both.
