@@ -4563,6 +4563,43 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => '無効';
+
+  @override
+  String get certifications_status_superseded => '更新済み';
+
+  @override
+  String get certifications_status_archived => 'アーカイブ済み';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      '記録として保管されています。警告や集計の対象外です。';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return '$date発行のカードに更新されました。';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      '新しいカードに更新されました。';
+
+  @override
+  String get certifications_detail_action_archive => 'アーカイブ';
+
+  @override
+  String get certifications_detail_action_restore => '元に戻す';
+
+  @override
+  String get certifications_detail_snackBar_archived => '認定をアーカイブしました';
+
+  @override
+  String get certifications_detail_snackBar_restored => '認定を元に戻しました';
+
+  @override
+  String get certifications_summary_stat_inactive => '無効';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'その他のオプション';
 
   @override

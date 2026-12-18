@@ -4735,6 +4735,44 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inaktív';
+
+  @override
+  String get certifications_status_superseded => 'Lecserélve';
+
+  @override
+  String get certifications_status_archived => 'Archivált';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Nyilvántartásként megőrizve. Már nem figyelmeztet és nem számít bele.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Felváltotta a(z) $date napon kiadott kártya.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Felváltotta egy újabb kártya.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archiválás';
+
+  @override
+  String get certifications_detail_action_restore => 'Visszaállítás';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'Képesítés archiválva';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Képesítés visszaállítva';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inaktív';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'További lehetőségek';
 
   @override

@@ -69,6 +69,28 @@ void main() {
     },
   );
 
+  test('an agent archives and restores a card (#5601)', () async {
+    final id = await make('certifications', {'level': 'openWater'});
+    expect((await h.one('certifications', id))!['is_archived'], false);
+
+    await h.run([
+      updateOp('certifications', id, {'is_archived': true}),
+    ]);
+    expect((await h.one('certifications', id))!['is_archived'], true);
+
+    // An unrelated edit keeps the flag.
+    await h.run([
+      updateOp('certifications', id, {'notes': 'Kept as a record'}),
+    ]);
+    final kept = (await h.one('certifications', id))!;
+    expect([kept['notes'], kept['is_archived']], ['Kept as a record', true]);
+
+    await h.run([
+      updateOp('certifications', id, {'is_archived': false}),
+    ]);
+    expect((await h.one('certifications', id))!['is_archived'], false);
+  });
+
   test('a certification with neither title nor level is refused', () async {
     final plan = await h.preview([
       createOp('certifications', {'name': '  '}),

@@ -40,6 +40,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'credential_card_numbers': 'the card numbers of the extra credentials in additionalCredentials, as a JSON object keyed by agency id, like `{"cmas":"GER/F00-123456"}`',
     'expiry_date': 'For certs that expire',
     'instructor_id': 'Structured instructor link',
+    'is_archived': 'set when the diver keeps the card as a record that no longer warns or counts',
     'level': 'For more specific level info',
     'name': 'e.g., "Open Water Diver"',
     'photo_back': 'Back of cert card (BLOB)',

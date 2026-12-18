@@ -20,6 +20,16 @@ void main() {
     expect(owned == base().copyWith(buddyId: 'b1'), isTrue);
   });
 
+  test('isArchived defaults to false and survives copyWith and clearPhotos '
+      '(#5601)', () {
+    expect(base().isArchived, isFalse);
+    final archived = base().copyWith(isArchived: true);
+    expect(archived.isArchived, isTrue);
+    expect(archived.copyWith(name: 'n').isArchived, isTrue);
+    expect(archived.clearPhotos(clearFront: true).isArchived, isTrue);
+    expect(archived, isNot(base()));
+  });
+
   test('copyWith and clearPhotos keep cardImagesLoaded', () {
     final metadata = Certification(
       id: 'c',

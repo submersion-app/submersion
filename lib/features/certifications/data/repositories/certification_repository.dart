@@ -24,7 +24,7 @@ const _metadataColumns =
     'id, diver_id, buddy_id, name, agency, level, additional_credentials, '
     'credential_card_numbers, card_number, issue_date, expiry_date, instructor_name, '
     'instructor_number, instructor_id, course_id, card_id, notes, '
-    'created_at, updated_at';
+    'is_archived, created_at, updated_at';
 
 class CertificationRepository {
   AppDatabase get _db => DatabaseService.instance.database;
@@ -241,6 +241,7 @@ class CertificationRepository {
               instructorNumber: Value(cert.instructorNumber),
               instructorId: Value(cert.instructorId),
               notes: Value(cert.notes),
+              isArchived: Value(cert.isArchived),
               createdAt: Value(now.millisecondsSinceEpoch),
               updatedAt: Value(now.millisecondsSinceEpoch),
             ),
@@ -266,7 +267,61 @@ class CertificationRepository {
     }
   }
 
-  /// Update an existing certification
+  /// Archives the certification [id], or restores it when [archived] is
+  /// false (issue #5601). The only writer of `is_archived` after creation:
+  /// [updateCertification] leaves it alone, so a save from a stale or
+  /// rebuilt entity (an editor, a buddy card, an agent) never restores an
+  /// archived card by accident.
+  /// Its own History entry, like Delete, so the diver can see and undo it;
+  /// inside an agent write's operation it joins that one instead.
+  Future<void> setArchived(
+    String id, {
+    required bool archived,
+    bool notify = true,
+  }) => ChangeLogScope.bulk(
+    DatabaseService.instance.databaseOrNull,
+    label: archived
+        ? ChangeLogLabels.archiveCertification
+        : ChangeLogLabels.restoreCertification,
+    body: () => _setArchivedInner(id, archived: archived, notify: notify),
+  );
+
+  Future<void> _setArchivedInner(
+    String id, {
+    required bool archived,
+    required bool notify,
+  }) async {
+    try {
+      _log.info('${archived ? 'Archiving' : 'Restoring'} certification: $id');
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final written =
+          await (_db.update(
+            _db.certifications,
+          )..where((t) => t.id.equals(id))).write(
+            CertificationsCompanion(
+              isArchived: Value(archived),
+              updatedAt: Value(now),
+            ),
+          );
+      if (written == 0) return;
+      await _syncRepository.markRecordPending(
+        entityType: 'certifications',
+        recordId: id,
+        localUpdatedAt: now,
+      );
+      if (notify) SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to set archived on certification: $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Update an existing certification. Leaves `is_archived` as stored: only
+  /// [setArchived] changes it.
   Future<void> updateCertification(
     domain.Certification cert, {
     bool notify = true,
@@ -443,6 +498,7 @@ class CertificationRepository {
       WHERE expiry_date IS NOT NULL
         AND expiry_date > ?
         AND expiry_date <= ?
+        AND is_archived = 0
         $diverFilter
       ORDER BY expiry_date ASC
     ''', variables: variables).get();
@@ -466,6 +522,7 @@ class CertificationRepository {
       SELECT * FROM certifications
       WHERE expiry_date IS NOT NULL
         AND expiry_date <= ?
+        AND is_archived = 0
         $diverFilter
       ORDER BY expiry_date DESC
     ''', variables: variables).get();
@@ -528,6 +585,7 @@ class CertificationRepository {
       courseId: row.data['course_id'] as String?,
       cardId: row.data['card_id'] as String?,
       notes: (row.data['notes'] as String?) ?? '',
+      isArchived: _readBool(row.data['is_archived']),
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,
       ),
@@ -628,10 +686,19 @@ class CertificationRepository {
       courseId: row.courseId,
       cardId: row.cardId,
       notes: row.notes,
+      isArchived: row.isArchived,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
     );
   }
+
+  /// A raw boolean column: SQLite answers an int, and a row from before the
+  /// column existed answers nothing.
+  bool _readBool(Object? value) => switch (value) {
+    final bool b => b,
+    final int i => i != 0,
+    _ => false,
+  };
 
   DateTime? _parseDateTime(int? timestamp) {
     return timestamp != null

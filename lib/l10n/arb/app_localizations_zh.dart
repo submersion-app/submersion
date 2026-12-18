@@ -4477,6 +4477,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => '已停用';
+
+  @override
+  String get certifications_status_superseded => '已被取代';
+
+  @override
+  String get certifications_status_archived => '已归档';
+
+  @override
+  String get certifications_detail_status_archivedHint => '作为记录保留，不再提醒，也不再计入。';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return '已被 $date 签发的证卡取代。';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer => '已被更新的证卡取代。';
+
+  @override
+  String get certifications_detail_action_archive => '归档';
+
+  @override
+  String get certifications_detail_action_restore => '恢复';
+
+  @override
+  String get certifications_detail_snackBar_archived => '证书已归档';
+
+  @override
+  String get certifications_detail_snackBar_restored => '证书已恢复';
+
+  @override
+  String get certifications_summary_stat_inactive => '已停用';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => '更多选项';
 
   @override

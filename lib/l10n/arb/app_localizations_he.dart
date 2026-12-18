@@ -4657,6 +4657,43 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'לא פעילות';
+
+  @override
+  String get certifications_status_superseded => 'הוחלפה';
+
+  @override
+  String get certifications_status_archived => 'בארכיון';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'נשמרה כתיעוד. היא כבר לא מתריעה ולא נספרת.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'הוחלפה בכרטיס שהונפק ב-$date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'הוחלפה בכרטיס חדש יותר.';
+
+  @override
+  String get certifications_detail_action_archive => 'העברה לארכיון';
+
+  @override
+  String get certifications_detail_action_restore => 'שחזור';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'ההסמכה הועברה לארכיון';
+
+  @override
+  String get certifications_detail_snackBar_restored => 'ההסמכה שוחזרה';
+
+  @override
+  String get certifications_summary_stat_inactive => 'לא פעילות';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'אפשרויות נוספות';
 
   @override

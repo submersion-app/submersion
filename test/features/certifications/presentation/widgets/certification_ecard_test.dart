@@ -183,6 +183,23 @@ void main() {
       expect(find.text('EXPIRED'), findsOneWidget);
     });
 
+    testWidgets('an archived card shows its icon and word, not Expired', (
+      tester,
+    ) async {
+      final archived = _makeCert(
+        expiryDate: DateTime(2020, 1, 1),
+      ).copyWith(isArchived: true);
+      for (final front in [null, _onePixelPng]) {
+        await _pumpCard(
+          tester,
+          certification: archived.copyWith(photoFront: front),
+        );
+        expect(find.text('EXPIRED'), findsNothing);
+        expect(find.text('Archived'), findsOneWidget);
+        expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
+      }
+    });
+
     testWidgets('renders the generated front when photoFront is null', (
       tester,
     ) async {

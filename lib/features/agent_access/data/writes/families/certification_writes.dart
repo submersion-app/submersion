@@ -44,7 +44,8 @@ class CertificationWrites extends WritableEntry {
       'agency is a built-in agency\'s name, such as padi, or a custom '
       'agency\'s id; level one of that agency\'s levels. A card needs a name '
       'or a level. buddy_id makes it a buddy\'s card. instructor_id, a buddy, '
-      'fills instructor_name and instructor_number from them. '
+      'fills instructor_name and instructor_number from them. is_archived '
+      'keeps a card as a record that no longer warns or counts. '
       'credential_card_numbers holds the card numbers of the extra '
       'credentials, by agency id, such as {"cmas": "GER/F00-123456"}; it '
       'replaces them all, and each key must be the agency of one of the '
@@ -64,6 +65,7 @@ class CertificationWrites extends WritableEntry {
     'instructor_name': _nullableText,
     'instructor_number': _nullableText,
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
+    'is_archived': const FieldCodec.flag(),
   };
 
   @override
@@ -198,6 +200,11 @@ class CertificationWrites extends WritableEntry {
         ...update.values,
       }),
     );
+    // The page's Archive and Restore: the one writer of is_archived.
+    if (update.values['is_archived'] case final bool archived
+        when archived != current.isArchived) {
+      await _r.certifications.setArchived(id, archived: archived);
+    }
   }
 
   @override
@@ -270,6 +277,7 @@ class CertificationWrites extends WritableEntry {
       cardId: card.cardId,
       cardImagesLoaded: false,
       notes: kept('notes', card.notes)!,
+      isArchived: kept('is_archived', card.isArchived)!,
       createdAt: card.createdAt,
       updatedAt: card.updatedAt,
     );

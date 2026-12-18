@@ -61,6 +61,7 @@ Certification _with(
   photoBack: _or<Uint8List>(photoBack, c.photoBack),
   cardImagesLoaded: c.cardImagesLoaded,
   notes: notes ?? c.notes,
+  isArchived: c.isArchived,
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
 );
