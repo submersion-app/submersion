@@ -76,6 +76,21 @@ void main() {
     expect(fits, 1);
   });
 
+  testWidgets('the fit-all button shows a focus frame, not the full-screen '
+      'arrows', (tester) async {
+    await pumpControls(tester, onFitAll: () {});
+
+    expect(kFitAllIcon, Icons.center_focus_weak);
+    expect(
+      find.descendant(
+        of: find.byTooltip('Fit All Sites'),
+        matching: find.byIcon(Icons.center_focus_weak),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.zoom_out_map), findsNothing);
+  });
+
   testWidgets('no fit-all callback, no fit-all button', (tester) async {
     await pumpControls(tester);
 

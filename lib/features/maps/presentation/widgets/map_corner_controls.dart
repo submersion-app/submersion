@@ -7,6 +7,10 @@ import 'package:submersion/features/maps/presentation/widgets/map_layers_button.
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+/// The icon every map's fit-all button shows: a focus frame, "fit these into
+/// view". Four outward arrows read as full screen, which fit-all is not.
+const IconData kFitAllIcon = Icons.center_focus_weak;
+
 /// The standard column of on-map buttons: the map style switcher, then Show
 /// my location when the map asks for it, with the reset-to-north compass
 /// below them when the map can rotate.
@@ -54,7 +58,7 @@ class MapCornerControls extends StatelessWidget {
             child: IconButton(
               iconSize: 22,
               tooltip: context.l10n.diveLog_map_tooltip_fitAllSites,
-              icon: const Icon(Icons.zoom_out_map),
+              icon: const Icon(kFitAllIcon),
               onPressed: onFitAll,
             ),
           ),
