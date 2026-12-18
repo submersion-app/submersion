@@ -31,7 +31,10 @@ double journeyLineWidth(int trips, int maxTrips) {
   return _thinnest + (_thickest - _thinnest) * math.sqrt(t);
 }
 
-/// Opacity for the pair at [index] of [count], oldest first.
+/// How much of the track color the pair at [index] of [count] shows, oldest
+/// first; the rest is the light halo, so older lines are paler. Blended
+/// rather than see-through: a see-through line over its dark edge would come
+/// out darker, not fainter.
 double journeyLineOpacity(int index, int count) {
   if (count <= 1) return _strongest;
   return _faintest + (_strongest - _faintest) * index / (count - 1);
@@ -97,8 +100,11 @@ class _JourneyMapLayer extends ConsumerWidget {
               MapTrackStyle.line(
                 points: points(p),
                 strokeWidth: journeyLineWidth(p.trips, maxTrips),
-                color: MapTrackColors.track.withValues(
-                  alpha: journeyLineOpacity(i, pairs.length),
+                color: Color.alphaBlend(
+                  MapTrackColors.track.withValues(
+                    alpha: journeyLineOpacity(i, pairs.length),
+                  ),
+                  MapTrackColors.halo,
                 ),
               ),
           ],

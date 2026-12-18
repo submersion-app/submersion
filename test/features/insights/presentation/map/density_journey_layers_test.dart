@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/density_layer.dart';
@@ -161,6 +162,22 @@ void main() {
         expect(edge.strokeWidth, greaterThan(drawn[i].strokeWidth));
       }
       expect(edges.drawInSingleWorld, isFalse);
+    });
+
+    testWidgets('older lines are paler, and every line is opaque so the '
+        'dark edge under it cannot darken it', (tester) async {
+      await pumpLayer(
+        tester,
+        const JourneyLayer(),
+        pairs: [_pair('a', 'b', 0, 10, 1), _pair('b', 'c', 10, 20, 1)],
+      );
+      final drawn = tester.widget<PolylineLayer>(lines).polylines;
+      final oldest = drawn.first.color;
+      final newest = drawn.last.color;
+      expect(oldest.a, 1.0);
+      expect(newest.a, 1.0);
+      expect(newest, MapTrackColors.track);
+      expect(oldest.computeLuminance(), greaterThan(newest.computeLuminance()));
     });
 
     testWidgets('its legend explains width and fading', (tester) async {
