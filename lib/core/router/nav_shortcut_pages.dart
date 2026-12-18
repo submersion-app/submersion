@@ -53,7 +53,8 @@ typedef NavShortcutPageBuilder = Widget Function(Map<String, String> query);
 /// to `kNavShortcuts` by `nav_shortcut_pages_test.dart`.
 final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   // Planning.
-  'dive-planner': (_) => const PlanCanvasPage(),
+  // A fresh start, like the hub's Dive Planner row (#5872).
+  'dive-planner': (_) => const PlanCanvasPage(startFresh: true),
   'deco-calculator': (_) => const DecoCalculatorPage(),
   'gas-calculators': (_) => const GasCalculatorsPage(),
   'weight-calculator': (_) => const WeightPlannerPage(),
