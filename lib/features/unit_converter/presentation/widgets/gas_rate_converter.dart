@@ -248,6 +248,8 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
         // Large text can make the chips taller than the default sheet; it
         // grows and scrolls instead of clipping Custom off the bottom.
         isScrollControlled: true,
+        // Grown to full height, it must still keep clear of the status bar.
+        useSafeArea: true,
         builder: (sheet) => SafeArea(
           child: SingleChildScrollView(
             child: Padding(
