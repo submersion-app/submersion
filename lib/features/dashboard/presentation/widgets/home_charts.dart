@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_bar_edge_axis.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -322,6 +323,11 @@ enum HomeBarTone { accent, ok, warn, alert }
 /// [fraction] (0 to 1) of the width; no bar when [fraction] is null.
 class HomeBarRow extends StatelessWidget {
   final String label;
+
+  /// A second, quieter line under the label, such as what tells same-named
+  /// gear apart (issue #5622), drawn in the label's muted colour. Null draws
+  /// none.
+  final Widget? detail;
   final String value;
   final double? fraction;
   final HomeBarTone tone;
@@ -336,8 +342,13 @@ class HomeBarRow extends StatelessWidget {
 
   static const Key markerKey = ValueKey('home-bar-marker');
 
+  /// The space under each row, before the next. A list that shows rows
+  /// whole (`HomeWholeRows`) lets it fall past the panel's edge.
+  static const double bottomPadding = Spacing.s6;
+
   const HomeBarRow({
     required this.label,
+    this.detail,
     required this.value,
     required this.fraction,
     this.tone = HomeBarTone.accent,
@@ -361,7 +372,7 @@ class HomeBarRow extends StatelessWidget {
         };
     final text = theme.textTheme.bodySmall;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: bottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -396,6 +407,11 @@ class HomeBarRow extends StatelessWidget {
               ],
             ),
           ),
+          if (detail case final d?)
+            DefaultTextStyle.merge(
+              style: text?.copyWith(color: scheme.onSurfaceVariant),
+              child: d,
+            ),
           if (fraction case final f?) ...[
             const SizedBox(height: 3),
             // Only a row with a marker takes the taller track it needs, so
