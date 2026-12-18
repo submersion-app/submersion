@@ -66,7 +66,8 @@ short design when its turn comes.
   runtime (issue #3304).
 - Units follow the active diver's settings (`UnitFormatter`).
 - Colours, type, spacing and radii come from the APIs in
-  `docs/developer/ui-conventions.md`. Fixed data hues live in `AppColors`.
+  `docs/developer/ui-conventions.md`. Colours drawn over map tiles are fixed
+  hues in their own palette, as `MapTrackColors` is.
 - No schema change and no new setting.
 - World maps scroll across the date line. Clustered markers use
   `WorldWrappedMarkerClusterLayer`; fits use `MapCameraAnimator`.
@@ -165,9 +166,11 @@ Parts:
 - **Site card**, bottom, when a site is selected.
 - **Layers panel.** Docked at the right of the map when the map pane is wide
   enough to keep the map usable (builder picks the breakpoint; about 280
-  wide), open by default there, and collapsible. Otherwise a sheet pulled up
-  from the bottom, closed by default. In both forms the map stays visible and
-  redraws live as controls change; the sheet is not modal.
+  wide), open by default there, and collapsible. Otherwise a panel over the
+  lower part of the map, closed by default and opened by the Layers button.
+  It is not a draggable sheet: a mouse cannot pull one up, and the same panel
+  serves a phone and a narrow desktop window. In both forms the map stays
+  visible and redraws live as controls change; the panel is not modal.
 
 ## Layer catalogue
 
@@ -281,7 +284,9 @@ Rules:
 - **Colour, measure.** Sites are sorted into up to five classes by quantile
   over the sites that have a value, so the colours stay spread whether the
   log has 5 dives or 15,000. Fewer distinct values give fewer classes. One
-  sequential ramp for all measures, added to `AppColors`, chosen to be
+  sequential ramp for all measures, in `MapDataColors` beside
+  `MapTrackColors` (fixed hues, because map tiles do not follow the theme),
+  chosen to be
   readable for colour-blind divers and over satellite, light and dark
   basemaps. A site with no value for the measure draws in a neutral "no data"
   colour.
@@ -293,7 +298,7 @@ Rules:
   air, nitrox and trimix hues. Visibility colours its four bands in order,
   poor to excellent, on the sequential ramp, and its other keys (a range
   spanning bands, legacy values) share "Other". The remaining categories use
-  one categorical palette added to `AppColors`.
+  one categorical palette in `MapDataColors`.
 - **Outline.** Every bubble has an outline in the theme's surface colour so
   it reads over any basemap.
 - **Each measure declares how it combines**: add (dives, time), maximum
@@ -427,7 +432,7 @@ Agreed order. Each row is one pull request with its own short design.
 
 Considered and declined: Milestones (pins for dive 100, 500, 1,000).
 
-Tracking: one umbrella issue holds this table. Step 1 has its own issue,
+Tracking: the umbrella issue #5870 holds this table. Step 1 is issue #5871,
 which its pull request closes, and refers to the umbrella.
 
 ## Decisions
