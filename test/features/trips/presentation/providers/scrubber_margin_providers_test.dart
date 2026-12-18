@@ -312,7 +312,7 @@ void main() {
       tripScrubberMarginsProvider(t.id).future,
     )).single;
     expect(m.consumedMinutes, 0);
-    expect(m.consumedSince, DateTime(2026, 2, 1, 10, 37));
+    expect(m.consumedSince, DateTime(2026, 2, 1));
   });
 
   test('a repack with a stated time counts only the loop dives from that '
@@ -447,7 +447,7 @@ void main() {
     // An active clock anchored that morning excludes the dive.
     final active = (await margins(true)).single;
     expect(active.consumedMinutes, 0);
-    expect(active.consumedSince, DateTime(2026, 3, 1, 9));
+    expect(active.consumedSince, DateTime(2026, 3, 1));
     expect(await margins(false), isEmpty);
   });
 

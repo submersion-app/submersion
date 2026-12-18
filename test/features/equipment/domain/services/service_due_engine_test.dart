@@ -612,6 +612,17 @@ void main() {
       }
     });
 
+    test('a days clock is due from the start of its day, whatever time '
+        'the stored date carries', () {
+      final statuses = run(
+        schedules: [sched('hydro', days: 30)],
+        kinds: [hydro()],
+        records: [record('hydro', DateTime(2026, 6, 10, 18, 42, 7, 123))],
+      );
+      expect(statuses.single.anchor, DateTime(2026, 6, 10));
+      expect(statuses.single.dueDate, DateTime(2026, 7, 10));
+    });
+
     test('of two services on one day, the later time counts', () {
       final statuses = run(
         schedules: [sched('regulator-service', hours: 3.0)],

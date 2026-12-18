@@ -42,7 +42,10 @@ bool baselineInEffect({
 /// The date a [serviceKindId] clock counts from, as far as its baseline and
 /// its service records say: the baseline while [baselineInEffect], else the
 /// newest record of the kind; null when neither applies (the caller falls
-/// back to the purchase and creation dates).
+/// back to the purchase and creation dates). Always a calendar day (local
+/// midnight): any time of day inside a stored date states nothing (issue
+/// #5851; older builds saved the moment of entry), so a days clock comes due
+/// at the start of its day, not at the hour the record was typed in.
 DateTime? clockAnchorFromServices({
   required String serviceKindId,
   required DateTime? baseline,
@@ -55,9 +58,10 @@ DateTime? clockAnchorFromServices({
     baselineSetAt: baselineSetAt,
     records: records,
   )) {
-    return baseline;
+    return serviceDay(baseline!);
   }
-  return newestServiceRecord(serviceKindId, records)?.serviceDate;
+  final newest = newestServiceRecord(serviceKindId, records);
+  return newest == null ? null : serviceDay(newest.serviceDate);
 }
 
 /// The newest record of [serviceKindId]: the latest service date, and on
