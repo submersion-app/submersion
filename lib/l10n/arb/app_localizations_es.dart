@@ -23190,7 +23190,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get training_signals_surfaceDistress_means =>
-      'Emergencia. Venid a por mí ahora.';
+      'Emergencia. Venid a buscarme ahora.';
 
   @override
   String get training_signals_lightOk_name => 'OK con la linterna';

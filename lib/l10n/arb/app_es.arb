@@ -6766,7 +6766,7 @@
   "training_signals_surfaceOkArms_means": "Estoy bien. Se ve desde lejos, por ejemplo desde el barco.",
   "training_signals_surfaceDistress_name": "Ayuda",
   "training_signals_surfaceDistress_how": "Agita uno o los dos brazos describiendo un arco amplio.",
-  "training_signals_surfaceDistress_means": "Emergencia. Venid a por mí ahora.",
+  "training_signals_surfaceDistress_means": "Emergencia. Venid a buscarme ahora.",
   "training_signals_lightOk_name": "OK con la linterna",
   "training_signals_lightOk_how": "Dibuja un círculo lento con el haz sobre el fondo.",
   "training_signals_lightOk_means": "¿Estás bien? O, como respuesta: estoy bien.",
