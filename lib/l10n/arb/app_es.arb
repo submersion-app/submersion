@@ -9813,6 +9813,8 @@
   "insights_map_layers_title": "Capas",
   "insights_map_layers_show": "Mostrar capas",
   "insights_map_layers_hide": "Ocultar capas",
+  "insights_map_legend_show": "Mostrar leyenda",
+  "insights_map_legend_hide": "Ocultar leyenda",
   "insights_map_group_yourDives": "Tus inmersiones",
   "insights_map_layer_sites": "Puntos de buceo",
   "insights_map_layer_density": "Densidad de inmersiones",

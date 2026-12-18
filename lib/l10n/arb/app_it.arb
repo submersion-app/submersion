@@ -9527,6 +9527,8 @@
   "insights_map_layers_title": "Livelli",
   "insights_map_layers_show": "Mostra livelli",
   "insights_map_layers_hide": "Nascondi livelli",
+  "insights_map_legend_show": "Mostra legenda",
+  "insights_map_legend_hide": "Nascondi legenda",
   "insights_map_group_yourDives": "Le tue immersioni",
   "insights_map_layer_sites": "Siti",
   "insights_map_layer_density": "Densità di immersioni",

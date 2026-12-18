@@ -34703,6 +34703,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_map_layers_hide => 'Masquer les calques';
 
   @override
+  String get insights_map_legend_show => 'Afficher la légende';
+
+  @override
+  String get insights_map_legend_hide => 'Masquer la légende';
+
+  @override
   String get insights_map_group_yourDives => 'Vos plongées';
 
   @override

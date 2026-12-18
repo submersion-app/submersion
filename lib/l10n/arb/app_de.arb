@@ -9976,6 +9976,8 @@
   "insights_map_layers_title": "Ebenen",
   "insights_map_layers_show": "Ebenen einblenden",
   "insights_map_layers_hide": "Ebenen ausblenden",
+  "insights_map_legend_show": "Legende einblenden",
+  "insights_map_legend_hide": "Legende ausblenden",
   "insights_map_group_yourDives": "Deine Tauchgänge",
   "insights_map_layer_sites": "Tauchplätze",
   "insights_map_layer_density": "Tauchdichte",

@@ -54679,6 +54679,18 @@ abstract class AppLocalizations {
   /// **'Hide layers'**
   String get insights_map_layers_hide;
 
+  /// No description provided for @insights_map_legend_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show legend'**
+  String get insights_map_legend_show;
+
+  /// No description provided for @insights_map_legend_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide legend'**
+  String get insights_map_legend_hide;
+
   /// No description provided for @insights_map_group_yourDives.
   ///
   /// In en, this message translates to:

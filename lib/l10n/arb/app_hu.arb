@@ -9531,6 +9531,8 @@
   "insights_map_layers_title": "Rétegek",
   "insights_map_layers_show": "Rétegek megjelenítése",
   "insights_map_layers_hide": "Rétegek elrejtése",
+  "insights_map_legend_show": "Jelmagyarázat megjelenítése",
+  "insights_map_legend_hide": "Jelmagyarázat elrejtése",
   "insights_map_group_yourDives": "Saját merülések",
   "insights_map_layer_sites": "Merülőhelyek",
   "insights_map_layer_density": "Merülési sűrűség",

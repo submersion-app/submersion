@@ -34406,6 +34406,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_map_layers_hide => 'Lagen verbergen';
 
   @override
+  String get insights_map_legend_show => 'Legenda tonen';
+
+  @override
+  String get insights_map_legend_hide => 'Legenda verbergen';
+
+  @override
   String get insights_map_group_yourDives => 'Je duiken';
 
   @override

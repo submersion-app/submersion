@@ -9813,6 +9813,8 @@
   "insights_map_layers_title": "Camadas",
   "insights_map_layers_show": "Mostrar camadas",
   "insights_map_layers_hide": "Ocultar camadas",
+  "insights_map_legend_show": "Mostrar legenda",
+  "insights_map_legend_hide": "Ocultar legenda",
   "insights_map_group_yourDives": "Seus mergulhos",
   "insights_map_layer_sites": "Pontos de mergulho",
   "insights_map_layer_density": "Densidade de mergulhos",

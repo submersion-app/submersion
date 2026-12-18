@@ -20254,6 +20254,8 @@
   "insights_map_layers_title": "Layers",
   "insights_map_layers_show": "Show layers",
   "insights_map_layers_hide": "Hide layers",
+  "insights_map_legend_show": "Show legend",
+  "insights_map_legend_hide": "Hide legend",
   "insights_map_group_yourDives": "Your dives",
   "insights_map_layer_sites": "Sites",
   "insights_map_layer_density": "Dive density",

@@ -32572,6 +32572,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_map_layers_hide => '隐藏图层';
 
   @override
+  String get insights_map_legend_show => '显示图例';
+
+  @override
+  String get insights_map_legend_hide => '隐藏图例';
+
+  @override
   String get insights_map_group_yourDives => '我的潜水';
 
   @override

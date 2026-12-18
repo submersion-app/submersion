@@ -132,7 +132,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
         if (docked) {
           return Row(
             children: [
-              Expanded(child: _mapStack(context, open, toggle, 0)),
+              Expanded(child: _mapStack(context, docked, open, toggle, 0)),
               if (open)
                 SizedBox(
                   width: kInsightsMapPanelWidth,
@@ -151,7 +151,13 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
         return Stack(
           children: [
             Positioned.fill(
-              child: _mapStack(context, open, toggle, open ? panelHeight : 0),
+              child: _mapStack(
+                context,
+                docked,
+                open,
+                toggle,
+                open ? panelHeight : 0,
+              ),
             ),
             if (open)
               Positioned(
@@ -186,9 +192,11 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   }
 
   /// The map and what floats over it. [bottomInset] is the height a bottom
-  /// panel covers, which the legend and the site card stay above.
+  /// panel covers, which the legend and the site card stay above. Unless
+  /// [docked], the legend collapses to a button.
   Widget _mapStack(
     BuildContext context,
+    bool docked,
     bool panelOpen,
     VoidCallback togglePanel,
     double bottomInset,
@@ -290,6 +298,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
               bottom: Spacing.s16 + bottomInset,
               child: InsightsMapLegend(
                 maxHeight: constraints.maxHeight * _legendShare,
+                collapsible: !docked,
               ),
             ),
           if (sitesAsync case AsyncError(

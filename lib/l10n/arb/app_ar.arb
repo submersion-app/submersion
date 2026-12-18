@@ -9813,6 +9813,8 @@
   "insights_map_layers_title": "الطبقات",
   "insights_map_layers_show": "إظهار الطبقات",
   "insights_map_layers_hide": "إخفاء الطبقات",
+  "insights_map_legend_show": "إظهار وسيلة الإيضاح",
+  "insights_map_legend_hide": "إخفاء وسيلة الإيضاح",
   "insights_map_group_yourDives": "غطساتك",
   "insights_map_layer_sites": "المواقع",
   "insights_map_layer_density": "كثافة الغطس",

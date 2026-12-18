@@ -34448,6 +34448,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_map_layers_hide => 'Rétegek elrejtése';
 
   @override
+  String get insights_map_legend_show => 'Jelmagyarázat megjelenítése';
+
+  @override
+  String get insights_map_legend_hide => 'Jelmagyarázat elrejtése';
+
+  @override
   String get insights_map_group_yourDives => 'Saját merülések';
 
   @override

@@ -33767,6 +33767,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_map_layers_hide => 'הסתרת שכבות';
 
   @override
+  String get insights_map_legend_show => 'הצגת מקרא';
+
+  @override
+  String get insights_map_legend_hide => 'הסתרת מקרא';
+
+  @override
   String get insights_map_group_yourDives => 'הצלילות שלך';
 
   @override

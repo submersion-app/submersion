@@ -10050,6 +10050,8 @@
   "insights_map_layers_title": "レイヤー",
   "insights_map_layers_show": "レイヤーを表示",
   "insights_map_layers_hide": "レイヤーを隠す",
+  "insights_map_legend_show": "凡例を表示",
+  "insights_map_legend_hide": "凡例を隠す",
   "insights_map_group_yourDives": "自分のダイブ",
   "insights_map_layer_sites": "サイト",
   "insights_map_layer_density": "ダイブ密度",

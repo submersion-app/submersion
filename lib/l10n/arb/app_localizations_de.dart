@@ -34551,6 +34551,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_map_layers_hide => 'Ebenen ausblenden';
 
   @override
+  String get insights_map_legend_show => 'Legende einblenden';
+
+  @override
+  String get insights_map_legend_hide => 'Legende ausblenden';
+
+  @override
   String get insights_map_group_yourDives => 'Deine Tauchgänge';
 
   @override

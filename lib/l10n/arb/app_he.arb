@@ -9813,6 +9813,8 @@
   "insights_map_layers_title": "שכבות",
   "insights_map_layers_show": "הצגת שכבות",
   "insights_map_layers_hide": "הסתרת שכבות",
+  "insights_map_legend_show": "הצגת מקרא",
+  "insights_map_legend_hide": "הסתרת מקרא",
   "insights_map_group_yourDives": "הצלילות שלך",
   "insights_map_layer_sites": "אתרים",
   "insights_map_layer_density": "צפיפות צלילות",

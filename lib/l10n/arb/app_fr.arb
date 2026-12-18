@@ -9531,6 +9531,8 @@
   "insights_map_layers_title": "Calques",
   "insights_map_layers_show": "Afficher les calques",
   "insights_map_layers_hide": "Masquer les calques",
+  "insights_map_legend_show": "Afficher la légende",
+  "insights_map_legend_hide": "Masquer la légende",
   "insights_map_group_yourDives": "Vos plongées",
   "insights_map_layer_sites": "Sites",
   "insights_map_layer_density": "Densité de plongées",

@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
@@ -150,6 +151,62 @@ void main() {
     );
     await settle(tester);
     expect(find.byType(InsightsMapPanel), findsNothing);
+  });
+
+  group('the legend', () {
+    final legend = find.byKey(const ValueKey('insights_map_legend'));
+
+    testWidgets('on a phone it starts as a button that opens and closes it', (
+      tester,
+    ) async {
+      await pumpAt(tester, phone);
+      expect(legend, findsNothing);
+
+      await tester.tap(find.byTooltip('Show legend'));
+      await settle(tester);
+      expect(legend, findsOneWidget);
+      expect(find.byTooltip('Show legend'), findsNothing);
+
+      await tester.tap(find.byTooltip('Hide legend'));
+      await settle(tester);
+      expect(legend, findsNothing);
+      expect(find.byTooltip('Show legend'), findsOneWidget);
+    });
+
+    testWidgets('on a phone it stays open while a site card comes and goes', (
+      tester,
+    ) async {
+      final container = await pumpAt(tester, phone);
+      await tester.tap(find.byTooltip('Show legend'));
+      await settle(tester);
+
+      container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+      await settle(tester);
+      expect(find.byType(SiteMapCard), findsOneWidget);
+      expect(legend, findsNothing);
+
+      container.read(selectedMapSiteIdProvider.notifier).state = null;
+      await settle(tester);
+      expect(legend, findsOneWidget);
+    });
+
+    testWidgets('on a phone no button shows when no layer has a legend', (
+      tester,
+    ) async {
+      final container = await pumpAt(tester, phone);
+      container.read(enabledInsightsMapLayersProvider.notifier).state = {};
+      await settle(tester);
+      expect(find.byTooltip('Show legend'), findsNothing);
+    });
+
+    testWidgets('on a wide pane it shows with nothing to collapse it', (
+      tester,
+    ) async {
+      await pumpAt(tester, desktop, embedded: true);
+      expect(legend, findsOneWidget);
+      expect(find.byTooltip('Hide legend'), findsNothing);
+      expect(find.byTooltip('Show legend'), findsNothing);
+    });
   });
 
   testWidgets('the panel lists the layers with Sites on, and a switch adds '

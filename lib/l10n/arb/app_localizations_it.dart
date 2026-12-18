@@ -34631,6 +34631,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_map_layers_hide => 'Nascondi livelli';
 
   @override
+  String get insights_map_legend_show => 'Mostra legenda';
+
+  @override
+  String get insights_map_legend_hide => 'Nascondi legenda';
+
+  @override
   String get insights_map_group_yourDives => 'Le tue immersioni';
 
   @override

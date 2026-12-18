@@ -34635,6 +34635,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insights_map_layers_hide => 'Ocultar capas';
 
   @override
+  String get insights_map_legend_show => 'Mostrar leyenda';
+
+  @override
+  String get insights_map_legend_hide => 'Ocultar leyenda';
+
+  @override
   String get insights_map_group_yourDives => 'Tus inmersiones';
 
   @override

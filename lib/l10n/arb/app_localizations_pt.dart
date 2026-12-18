@@ -34602,6 +34602,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_map_layers_hide => 'Ocultar camadas';
 
   @override
+  String get insights_map_legend_show => 'Mostrar legenda';
+
+  @override
+  String get insights_map_legend_hide => 'Ocultar legenda';
+
+  @override
   String get insights_map_group_yourDives => 'Seus mergulhos';
 
   @override

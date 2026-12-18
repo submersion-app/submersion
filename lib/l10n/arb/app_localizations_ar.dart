@@ -35006,6 +35006,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_map_layers_hide => 'إخفاء الطبقات';
 
   @override
+  String get insights_map_legend_show => 'إظهار وسيلة الإيضاح';
+
+  @override
+  String get insights_map_legend_hide => 'إخفاء وسيلة الإيضاح';
+
+  @override
   String get insights_map_group_yourDives => 'غطساتك';
 
   @override

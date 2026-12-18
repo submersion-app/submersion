@@ -33087,6 +33087,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_map_layers_hide => 'レイヤーを隠す';
 
   @override
+  String get insights_map_legend_show => '凡例を表示';
+
+  @override
+  String get insights_map_legend_hide => '凡例を隠す';
+
+  @override
   String get insights_map_group_yourDives => '自分のダイブ';
 
   @override
