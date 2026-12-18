@@ -6,18 +6,21 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/map_track_colors.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The line widths and opacities journey lines run between.
-const double _thinnest = 1.5;
-const double _thickest = 6;
-const double _onlyPairWidth = 2;
-const double _faintest = 0.25;
-const double _strongest = 0.9;
+/// The line widths and opacities journey lines run between. The thinnest
+/// and faintest still read over their edges on any basemap: older lines are
+/// fainter, never hard to see.
+const double _thinnest = 3;
+const double _thickest = 8;
+const double _onlyPairWidth = 4;
+const double _faintest = 0.55;
+const double _strongest = 1;
 
 /// Line width for a pair travelled [trips] times when the busiest pair was
 /// travelled [maxTrips] times. Area-like (square root), so a pair travelled
@@ -68,21 +71,38 @@ class _JourneyMapLayer extends ConsumerWidget {
     final pairs = ref.watch(siteJourneyPairsProvider).value;
     if (pairs == null || pairs.isEmpty) return const SizedBox.shrink();
     final maxTrips = pairs.map((p) => p.trips).reduce(math.max);
-    return PolylineLayer(
-      // Left to draw across copies of the world, so a line over the date
-      // line takes the short way and shows in every copy.
-      polylines: [
-        for (final (i, p) in pairs.indexed)
-          MapTrackStyle.line(
-            points: [
-              LatLng(p.latitudeA, p.longitudeA),
-              LatLng(p.latitudeB, p.longitudeB),
-            ],
-            strokeWidth: journeyLineWidth(p.trips, maxTrips),
-            color: MapTrackColors.track.withValues(
-              alpha: journeyLineOpacity(i, pairs.length),
-            ),
-          ),
+    List<LatLng> points(SiteJourneyPair p) => [
+      LatLng(p.latitudeA, p.longitudeA),
+      LatLng(p.latitudeB, p.longitudeB),
+    ];
+    // Both layers are left to draw across copies of the world, so a line
+    // over the date line takes the short way and shows in every copy.
+    return Stack(
+      children: [
+        // The dark and light edges every track gets (MapTrackStyle), one
+        // per line at that line's width, so each reads on light and dark
+        // tiles alike.
+        PolylineLayer(
+          key: MapTrackStyle.underlayKey,
+          polylines: [
+            for (final p in pairs)
+              ...MapTrackStyle.underlay([
+                points(p),
+              ], strokeWidth: journeyLineWidth(p.trips, maxTrips)),
+          ],
+        ),
+        PolylineLayer(
+          polylines: [
+            for (final (i, p) in pairs.indexed)
+              MapTrackStyle.line(
+                points: points(p),
+                strokeWidth: journeyLineWidth(p.trips, maxTrips),
+                color: MapTrackColors.track.withValues(
+                  alpha: journeyLineOpacity(i, pairs.length),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }

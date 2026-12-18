@@ -46,17 +46,20 @@ void main() {
 
   group('journey line scales', () {
     test('width grows with trips, from the thinnest to the thickest', () {
-      expect(journeyLineWidth(1, 1), 2);
-      expect(journeyLineWidth(1, 9), 1.5);
-      expect(journeyLineWidth(3, 9), 3.75);
-      expect(journeyLineWidth(9, 9), 6);
+      // Never thinner than 3 px, so the thinnest line still reads over its
+      // edges on any basemap.
+      expect(journeyLineWidth(1, 1), 4);
+      expect(journeyLineWidth(1, 9), 3);
+      expect(journeyLineWidth(3, 9), 5.5);
+      expect(journeyLineWidth(9, 9), 8);
     });
 
     test('the newest pair is strongest, the oldest faintest', () {
-      expect(journeyLineOpacity(0, 3), 0.25);
-      expect(journeyLineOpacity(1, 3), closeTo(0.575, 1e-9));
-      expect(journeyLineOpacity(2, 3), 0.9);
-      expect(journeyLineOpacity(0, 1), 0.9);
+      // The oldest stays above half strength: fainter, never hard to see.
+      expect(journeyLineOpacity(0, 3), 0.55);
+      expect(journeyLineOpacity(1, 3), closeTo(0.775, 1e-9));
+      expect(journeyLineOpacity(2, 3), 1.0);
+      expect(journeyLineOpacity(0, 1), 1.0);
     });
   });
 }

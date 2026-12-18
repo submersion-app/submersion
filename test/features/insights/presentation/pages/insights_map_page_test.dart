@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -319,6 +320,32 @@ void main() {
     await tester.tap(find.text('Deepest depth').last);
     await settle(tester);
     expect(find.text('Deepest depth'), findsWidgets);
+  });
+
+  testWidgets('the panel keeps a type scale: no heading or label is smaller '
+      'than the rows under it, and the pickers are compact', (tester) async {
+    await pumpAt(tester, desktop, embedded: true);
+    double size(Finder f) =>
+        tester.renderObject<RenderParagraph>(f).text.style!.fontSize!;
+    final dives = find.descendant(
+      of: find.byKey(const ValueKey('insights_map_sizeBy')),
+      matching: find.text('Dives'),
+    );
+
+    expect(
+      size(find.text('Your dives')),
+      greaterThanOrEqualTo(size(find.text('Sites').first)),
+    );
+    expect(
+      size(find.text('Basemap')),
+      greaterThanOrEqualTo(size(find.text('Street Map'))),
+    );
+    expect(size(find.text('Size by')), greaterThanOrEqualTo(size(dives)));
+    expect(size(find.text('Sites').first), size(dives));
+    expect(
+      tester.getSize(find.byKey(const ValueKey('insights_map_sizeBy'))).height,
+      lessThanOrEqualTo(40),
+    );
   });
 
   testWidgets('the panel holds the basemap and chart overlays, and the map '

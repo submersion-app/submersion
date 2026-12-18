@@ -10,7 +10,11 @@ import '../../../../helpers/test_app.dart';
 void main() {
   late MockSettingsNotifier notifier;
 
-  Future<void> pumpList(WidgetTester tester, MapStyle initial) async {
+  Future<void> pumpList(
+    WidgetTester tester,
+    MapStyle initial, {
+    BasemapRadioList list = const BasemapRadioList(),
+  }) async {
     notifier = MockSettingsNotifier(
       const AppSettings().copyWith(mapStyle: initial),
     );
@@ -18,7 +22,7 @@ void main() {
       testApp(
         locale: const Locale('en'),
         overrides: [settingsProvider.overrideWith((ref) => notifier)],
-        child: const SingleChildScrollView(child: BasemapRadioList()),
+        child: SingleChildScrollView(child: list),
       ),
     );
     await tester.pump();
@@ -50,5 +54,19 @@ void main() {
 
     expect(notifier.state.mapStyle, MapStyle.openTopoMap);
     expect(tile(tester, MapStyle.openTopoMap).selected, isTrue);
+  });
+
+  testWidgets('rows are dense unless a caller asks for full-size rows', (
+    tester,
+  ) async {
+    await pumpList(tester, MapStyle.openStreetMap);
+    expect(tile(tester, MapStyle.openTopoMap).dense, isTrue);
+
+    await pumpList(
+      tester,
+      MapStyle.openStreetMap,
+      list: const BasemapRadioList(dense: false),
+    );
+    expect(tile(tester, MapStyle.openTopoMap).dense, isFalse);
   });
 }

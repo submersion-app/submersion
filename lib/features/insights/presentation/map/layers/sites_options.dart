@@ -24,13 +24,15 @@ class SitesOptions extends ConsumerWidget {
       child: Text(text, style: textTheme.labelSmall),
     );
 
+    // A label and its compact picker on one line, both in body text like
+    // the panel's rows.
     Widget field(String label, Widget picker) => Padding(
-      padding: const EdgeInsets.only(bottom: Spacing.s8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
+      child: Row(
         children: [
-          Text(label, style: textTheme.labelMedium),
-          picker,
+          Expanded(flex: 2, child: Text(label, style: textTheme.bodyMedium)),
+          const SizedBox(width: Spacing.s8),
+          Expanded(flex: 3, child: picker),
         ],
       ),
     );
@@ -50,6 +52,8 @@ class SitesOptions extends ConsumerWidget {
             DropdownButton<SiteMapSizeBy>(
               key: const ValueKey('insights_map_sizeBy'),
               isExpanded: true,
+              isDense: true,
+              style: textTheme.bodyMedium,
               value: size,
               items: [
                 for (final s in SiteMapSizeBy.values)
@@ -69,6 +73,8 @@ class SitesOptions extends ConsumerWidget {
             DropdownButton<SiteMapColorBy>(
               key: const ValueKey('insights_map_colorBy'),
               isExpanded: true,
+              isDense: true,
+              style: textTheme.bodyMedium,
               value: color,
               items: [
                 DropdownMenuItem(

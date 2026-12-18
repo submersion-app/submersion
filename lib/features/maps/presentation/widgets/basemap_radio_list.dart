@@ -13,7 +13,11 @@ const double _basemapIconSize = 20;
 /// by the map layers menu and the Insights map's layers panel so both show
 /// the same choice.
 class BasemapRadioList extends ConsumerWidget {
-  const BasemapRadioList({super.key});
+  const BasemapRadioList({super.key, this.dense = true});
+
+  /// Dense rows, as the layers menu wants. False leaves the rows at the
+  /// list tile theme's text size, for a panel with its own type scale.
+  final bool dense;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +30,7 @@ class BasemapRadioList extends ConsumerWidget {
         for (final style in MapStyle.values)
           ListTile(
             key: ValueKey('map_layers_basemap_${style.name}'),
-            dense: true,
+            dense: dense,
             selected: style == current,
             leading: Icon(
               style == current

@@ -19,7 +19,9 @@ class InsightsMapPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
     final enabled = ref.watch(enabledInsightsMapLayersProvider);
 
     Widget heading(String text) => Padding(
@@ -29,7 +31,10 @@ class InsightsMapPanel extends ConsumerWidget {
         Spacing.s16,
         Spacing.s4,
       ),
-      child: Text(text, style: textTheme.labelLarge),
+      child: Text(
+        text,
+        style: textTheme.titleSmall?.copyWith(color: colorScheme.primary),
+      ),
     );
 
     void toggle(String id, bool on) {
@@ -51,7 +56,6 @@ class InsightsMapPanel extends ConsumerWidget {
         layerRows.add(
           SwitchListTile(
             key: ValueKey('insights_map_layer_${layer.id}'),
-            dense: true,
             title: Text(layer.title(l10n)),
             value: on,
             onChanged: (v) => toggle(layer.id, v),
@@ -64,40 +68,51 @@ class InsightsMapPanel extends ConsumerWidget {
       }
     }
 
-    return ListView(
-      padding: const EdgeInsets.only(bottom: Spacing.s16),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.s16,
-            Spacing.s8,
-            Spacing.s4,
-            0,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.insights_map_layers_title,
-                  style: textTheme.titleMedium,
+    // One type scale for every row, the shared basemap and overlay lists
+    // included: rows in body text, so the section headings (titleSmall,
+    // in the primary color) are never smaller than what they head. Rows are
+    // compact by density, not `dense`, which would shrink their text.
+    return ListTileTheme.merge(
+      visualDensity: VisualDensity.compact,
+      titleTextStyle: textTheme.bodyMedium,
+      subtitleTextStyle: textTheme.bodySmall?.copyWith(
+        color: colorScheme.onSurfaceVariant,
+      ),
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: Spacing.s16),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              Spacing.s8,
+              Spacing.s4,
+              0,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.insights_map_layers_title,
+                    style: textTheme.titleMedium,
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: l10n.insights_map_layers_hide,
-                icon: const Icon(Icons.close),
-                onPressed: onClose,
-              ),
-            ],
+                IconButton(
+                  tooltip: l10n.insights_map_layers_hide,
+                  icon: const Icon(Icons.close),
+                  onPressed: onClose,
+                ),
+              ],
+            ),
           ),
-        ),
-        ...layerRows,
-        const Divider(height: 1),
-        heading(l10n.maps_layers_basemap),
-        const BasemapRadioList(),
-        const Divider(height: 1),
-        heading(l10n.maps_layers_chartOverlays),
-        const ChartOverlaySwitches(dense: true),
-      ],
+          ...layerRows,
+          const Divider(height: 1),
+          heading(l10n.maps_layers_basemap),
+          const BasemapRadioList(dense: false),
+          const Divider(height: 1),
+          heading(l10n.maps_layers_chartOverlays),
+          const ChartOverlaySwitches(),
+        ],
+      ),
     );
   }
 }
