@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_field_pair.dart';
@@ -181,7 +182,7 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final settings = ref.watch(settingsProvider);
+    final settings = ref.watch(unitFormatterProvider).settings;
     final theme = Theme.of(context);
     final readAs = _readAs();
     final matched = readAs == null ? _matched() : null;

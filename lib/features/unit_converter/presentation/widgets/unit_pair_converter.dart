@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/domain/unit_pair.dart';
 import 'package:submersion/features/unit_converter/presentation/unit_converter_labels.dart';
@@ -87,7 +87,7 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(settingsProvider);
+    final settings = ref.watch(unitFormatterProvider).settings;
     final pair = _pair;
     final names = converterUnitNames(context, widget.category);
     final quantity = converterCategoryLabel(context, widget.category);

@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
 import 'package:submersion/features/unit_converter/domain/gas_rates.dart';
@@ -195,7 +196,7 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final settings = ref.watch(settingsProvider);
+    final settings = ref.watch(unitFormatterProvider).settings;
     final theme = Theme.of(context);
     final litresYours = settings.volumeUnit == VolumeUnit.liters;
     final barYours = settings.pressureUnit == PressureUnit.bar;
@@ -229,13 +230,13 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
         pair(
           rate(
             GasRateField.rmvLiters,
-            '${VolumeUnit.liters.symbol}/min',
+            UnitFormatter.perMinute(VolumeUnit.liters.symbol),
             l10n.unitConverter_unit_litersPerMinute,
             litresYours,
           ),
           rate(
             GasRateField.rmvCuft,
-            '${VolumeUnit.cubicFeet.symbol}/min',
+            UnitFormatter.perMinute(VolumeUnit.cubicFeet.symbol),
             l10n.unitConverter_unit_cuftPerMinute,
             !litresYours,
           ),
@@ -293,13 +294,13 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
         pair(
           rate(
             GasRateField.sacBar,
-            '${PressureUnit.bar.symbol}/min',
+            UnitFormatter.perMinute(PressureUnit.bar.symbol),
             l10n.unitConverter_unit_barPerMinute,
             barYours,
           ),
           rate(
             GasRateField.sacPsi,
-            '${PressureUnit.psi.symbol}/min',
+            UnitFormatter.perMinute(PressureUnit.psi.symbol),
             l10n.unitConverter_unit_psiPerMinute,
             !barYours,
           ),

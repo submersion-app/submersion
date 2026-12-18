@@ -47464,7 +47464,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unitConverter_category_cylinder => 'Flasche';
 
   @override
-  String get unitConverter_category_sacRmv => 'SAC / RMV';
+  String get unitConverter_category_sacRmv => 'Druckverbrauch / AMV';
 
   @override
   String get unitConverter_yourUnit => 'Deine Einheit';
@@ -47506,10 +47506,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Eigene';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (Volumen pro Minute)';
+  String get unitConverter_rates_rmvHeading => 'AMV (Volumen pro Minute)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (Druck pro Minute)';
+  String get unitConverter_rates_sacHeading => 'Druckverbrauch (pro Minute)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Gemessen an';
