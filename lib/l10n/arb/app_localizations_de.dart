@@ -51778,7 +51778,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der am häufigsten anzutreffende Riffhai der Karibik, kräftig gebaut und neugierig.';
 
   @override
-  String get species_nurse_shark_name => 'Ammenhai';
+  String get species_nurse_shark_name => 'Atlantischer Ammenhai';
 
   @override
   String get species_nurse_shark_desc =>
@@ -51827,7 +51827,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kleinste Fuchshai-Art, berühmt für ihre Sichtungen am Monad Shoal auf den Philippinen.';
 
   @override
-  String get species_shortfin_mako_shark_name => 'Kurzflossen-Makohai';
+  String get species_shortfin_mako_shark_name => 'Kurzflossen-Mako';
 
   @override
   String get species_shortfin_mako_shark_desc =>
@@ -51897,7 +51897,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gefleckter Riffhai, der auf Sandböden ruht und im Indopazifik häufig ist.';
 
   @override
-  String get species_blacktip_shark_name => 'Schwarzspitzenhai';
+  String get species_blacktip_shark_name => 'Kleiner Schwarzspitzenhai';
 
   @override
   String get species_blacktip_shark_desc =>
@@ -52016,7 +52016,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eleganter Rochen mit weißen Punkten und langem peitschenartigem Schwanz, oft im Freiwasser.';
 
   @override
-  String get species_common_eagle_ray_name => 'Gemeiner Adlerrochen';
+  String get species_common_eagle_ray_name => 'Gewöhnlicher Adlerrochen';
 
   @override
   String get species_common_eagle_ray_desc =>
@@ -52072,7 +52072,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zitterrochen, der starke Stromschläge erzeugen kann, auf den Sandböden des Atlantiks.';
 
   @override
-  String get species_marbled_electric_ray_name => 'Marmorierter Zitterrochen';
+  String get species_marbled_electric_ray_name => 'Marmor-Zitterrochen';
 
   @override
   String get species_marbled_electric_ray_desc =>
@@ -52086,7 +52086,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Haiförmiger Rochen auf den Sandböden des Indopazifiks nahe Korallenriffen.';
 
   @override
-  String get species_shovelnose_guitarfish_name => 'Schaufelnasen-Geigenrochen';
+  String get species_shovelnose_guitarfish_name => 'Pazifischer Geigenrochen';
 
   @override
   String get species_shovelnose_guitarfish_desc =>
@@ -52100,7 +52100,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vom Aussterben bedrohter Rochen mit bezahntem Rostrum, in tropischen Küstengewässern.';
 
   @override
-  String get species_green_sawfish_name => 'Grüner Sägefisch';
+  String get species_green_sawfish_name => 'Langkamm-Sägerochen';
 
   @override
   String get species_green_sawfish_desc =>
@@ -52128,7 +52128,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kleinste Mobula-Art, bildet große Schulen im Golf von Kalifornien.';
 
   @override
-  String get species_bat_ray_name => 'Fledermausrochen';
+  String get species_bat_ray_name => 'Kalifornischer Adlerrochen';
 
   @override
   String get species_bat_ray_desc =>
@@ -52184,7 +52184,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Robuster Anemonenfisch mit dunklem Körper und zwei weißen Binden, im gesamten Indopazifik in verschiedenen Anemonenarten.';
 
   @override
-  String get species_tomato_clownfish_name => 'Tomaten-Anemonenfisch';
+  String get species_tomato_clownfish_name =>
+      'Weißbinden-Glühkohlen-Anemonenfisch';
 
   @override
   String get species_tomato_clownfish_desc =>
@@ -52212,7 +52213,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auffälliger hellblauer Doktorfisch mit schwarzem Gesicht und gelber Rückenflosse, im Indischen Ozean verbreitet.';
 
   @override
-  String get species_sohal_surgeonfish_name => 'Sohal-Doktorfisch';
+  String get species_sohal_surgeonfish_name => 'Arabischer Doktorfisch';
 
   @override
   String get species_sohal_surgeonfish_desc =>
@@ -52276,7 +52277,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Markanter Falterfisch mit orangefarbenen Querbinden und langgezogener Schnauze, an Riffen des Indopazifiks.';
 
   @override
-  String get species_raccoon_butterflyfish_name => 'Waschbär-Falterfisch';
+  String get species_raccoon_butterflyfish_name => 'Mondsichel-Falterfisch';
 
   @override
   String get species_raccoon_butterflyfish_desc =>
@@ -52346,14 +52347,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Weiße Muräne mit dunkelbraunen Flecken, die in der Karibik häufig aus Riffhöhlen hervorlugt.';
 
   @override
-  String get species_ribbon_eel_name => 'Bandmuräne';
+  String get species_ribbon_eel_name => 'Nasenmuräne';
 
   @override
   String get species_ribbon_eel_desc =>
       'Schlanke Muräne mit gefransten Nasenlöchern; Männchen sind leuchtend blau, Weibchen gelb. In sandigen Lagunen des Indopazifiks.';
 
   @override
-  String get species_spotted_garden_eel_name => 'Gefleckter Röhrenaal';
+  String get species_spotted_garden_eel_name => 'Ohrfleck-Röhrenaal';
 
   @override
   String get species_spotted_garden_eel_desc =>
@@ -52367,7 +52368,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Orange-weiß gebänderter Röhrenaal, der im Westpazifik große Kolonien im Sand bildet.';
 
   @override
-  String get species_snowflake_moray_name => 'Schneeflocken-Muräne';
+  String get species_snowflake_moray_name => 'Sternfleckenmuräne';
 
   @override
   String get species_snowflake_moray_desc =>
@@ -52423,7 +52424,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anglerfisch, dessen wurmartige Hautanhänge Algen nachahmen, ein begehrtes Motiv für Unterwasserfotografen.';
 
   @override
-  String get species_clown_triggerfish_name => 'Leoparden-Drückerfisch';
+  String get species_clown_triggerfish_name => 'Leopard-Drückerfisch';
 
   @override
   String get species_clown_triggerfish_desc =>
@@ -52458,7 +52459,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Großer beigefarbener Drückerfisch mit gelb gesäumten Flossen, bekannt für aggressive Nestverteidigung an Riffen des Indopazifiks.';
 
   @override
-  String get species_porcupinefish_name => 'Igelfisch';
+  String get species_porcupinefish_name => 'Gepunkteter Igelfisch';
 
   @override
   String get species_porcupinefish_desc =>
@@ -52521,7 +52522,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Farbenprächtiger Lippfisch mit geflecktem Körper und gelber Schwanzflosse; Jungtiere sind leuchtend orangerot mit weißen Zeichnungen.';
 
   @override
-  String get species_bluehead_wrasse_name => 'Blaukopf-Lippfisch';
+  String get species_bluehead_wrasse_name => 'Blaukopf-Junker';
 
   @override
   String get species_bluehead_wrasse_desc =>
@@ -52633,7 +52634,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dunkelbrauner Zackenbarsch mit leuchtend blauen Punkten und hellen Querbinden am Körperende, häufig an Riffen des Indopazifiks.';
 
   @override
-  String get species_yellowfin_tuna_name => 'Gelbflossen-Thunfisch';
+  String get species_yellowfin_tuna_name => 'Gelbflossen-Thun';
 
   @override
   String get species_yellowfin_tuna_desc =>
@@ -52731,7 +52732,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Großer roter Schnapper an Außenriffen des Indopazifiks, der an tiefen Wänden und in Kanälen mitunter Schwärme bildet.';
 
   @override
-  String get species_humphead_snapper_name => 'Mitternachts-Schnapper';
+  String get species_humphead_snapper_name => 'Gelbaugenschnapper';
 
   @override
   String get species_humphead_snapper_desc =>
@@ -52909,7 +52910,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Großer Geisterpfeifenfisch, der Seegras oder Algen nachahmt und oft paarweise in Küstengewässern des Indopazifiks zu finden ist.';
 
   @override
-  String get species_trumpetfish_name => 'Trompetenfisch';
+  String get species_trumpetfish_name => 'Westatlantischer Trompetenfisch';
 
   @override
   String get species_trumpetfish_desc =>
@@ -52937,7 +52938,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kleiner leuchtend roter Kardinalbarsch mit dunklem Fleck unter der zweiten Rückenflosse, tagsüber in karibischen Riffspalten versteckt.';
 
   @override
-  String get species_longspine_squirrelfish_name => 'Langstachel-Husarenfisch';
+  String get species_longspine_squirrelfish_name => 'Langstachelhusar';
 
   @override
   String get species_longspine_squirrelfish_desc =>
@@ -53014,7 +53015,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Großer dunkelblauer Kaiserfisch mit kräftiger gelber Querbinde und gelber Schwanzflosse, endemisch im westlichen Indischen Ozean.';
 
   @override
-  String get species_king_angelfish_name => 'Königs-Kaiserfisch';
+  String get species_king_angelfish_name => 'Kalifornischer Engelfisch';
 
   @override
   String get species_king_angelfish_desc =>
@@ -53098,7 +53099,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Großer graublauer Kaiserfisch mit auffälligem gelbem Fleck am Körper, im Roten Meer und im westlichen Indischen Ozean.';
 
   @override
-  String get species_filefish_scrawled_name => 'Gekritzelter Feilenfisch';
+  String get species_filefish_scrawled_name => 'Schrift-Feilenfisch';
 
   @override
   String get species_filefish_scrawled_desc =>
@@ -53154,7 +53155,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lippfisch mit extrem langgezogener, schnabelartiger Schnauze; Männchen sind dunkelgrün, Weibchen braun.';
 
   @override
-  String get species_sling_jaw_wrasse_name => 'Schleuderkiefer-Lippfisch';
+  String get species_sling_jaw_wrasse_name => 'Stülpmaullippfisch';
 
   @override
   String get species_sling_jaw_wrasse_desc =>
@@ -53168,7 +53169,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Flacher Bodenfisch mit blauen Ringen und Punkten, der seine Färbung dem Meeresboden anpassen kann.';
 
   @override
-  String get species_hogfish_name => 'Schweinslippfisch';
+  String get species_hogfish_name => 'Eber-Lippfisch';
 
   @override
   String get species_hogfish_desc =>
@@ -53315,7 +53316,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kleiner leuchtend violetter Fisch, endemisch im Roten Meer, der an steilen Riffwänden in Spalten hinein- und hinausschießt.';
 
   @override
-  String get species_dottyback_royal_name => 'Königs-Zwergbarsch';
+  String get species_dottyback_royal_name => 'Nymphen-Zwergbarsch';
 
   @override
   String get species_dottyback_royal_desc =>
@@ -53336,7 +53337,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Markanter Zackenbarsch mit kleinem Kopf, gebuckeltem Körper und dunklen Tupfen auf hellem Grund.';
 
   @override
-  String get species_spadefish_atlantic_name => 'Atlantischer Fledermausfisch';
+  String get species_spadefish_atlantic_name => 'Atlantischer Spatenfisch';
 
   @override
   String get species_spadefish_atlantic_desc =>
@@ -53357,7 +53358,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kleiner blauer Füsilier mit dunklem Längsstreifen, in schnellen Schwärmen entlang der Riffwände des Indopazifiks.';
 
   @override
-  String get species_porkfish_name => 'Ferkelfisch';
+  String get species_porkfish_name => 'Virginia-Grunzer';
 
   @override
   String get species_porkfish_desc =>
@@ -53413,7 +53414,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Rotrosa Zackenbarsch mit blauen Punkten und markanter sichelförmiger Schwanzflosse, an den Außenriffwänden des Indopazifiks.';
 
   @override
-  String get species_banded_butterflyfish_name => 'Gebänderter Falterfisch';
+  String get species_banded_butterflyfish_name => 'Gestreifter Falterfisch';
 
   @override
   String get species_banded_butterflyfish_desc =>
@@ -53462,7 +53463,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Graubrauner Doktorfisch mit orangefarbenem Längsband hinter dem Auge, an den Riffhängen des Pazifiks.';
 
   @override
-  String get species_maori_wrasse_name => 'Maori-Lippfisch';
+  String get species_maori_wrasse_name => 'Banderolen-Prachtlippfisch';
 
   @override
   String get species_maori_wrasse_desc =>
@@ -53490,7 +53491,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die größte Krakenart mit Armspannweiten von über 4 Metern in den kalten Gewässern des Pazifiks.';
 
   @override
-  String get species_mimic_octopus_name => 'Mimik-Krake';
+  String get species_mimic_octopus_name => 'Mimik-Oktopus';
 
   @override
   String get species_mimic_octopus_desc =>
@@ -53504,7 +53505,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kleiner Krake, berühmt dafür, Kokosnussschalen mitzutragen und als tragbaren Unterschlupf zu nutzen.';
 
   @override
-  String get species_day_octopus_name => 'Tagkrake';
+  String get species_day_octopus_name => 'Großer Blauer Krake';
 
   @override
   String get species_day_octopus_desc =>
@@ -53518,7 +53519,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auffälliger Krake mit einzigartiger weiß-brauner Bänderung, an sandigen Muck-Tauchplätzen zu finden.';
 
   @override
-  String get species_broadclub_cuttlefish_name => 'Breitkeulen-Sepia';
+  String get species_broadclub_cuttlefish_name => 'Breitarm-Sepia';
 
   @override
   String get species_broadclub_cuttlefish_desc =>
@@ -53808,7 +53809,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Farbenprächtiger Jäger mit kräftigen keulenartigen Fangbeinen, die Schalen zertrümmern können.';
 
   @override
-  String get species_cleaner_shrimp_name => 'Weißband-Putzergarnele';
+  String get species_cleaner_shrimp_name =>
+      'Indopazifische Weißband-Putzergarnele';
 
   @override
   String get species_cleaner_shrimp_desc =>
@@ -53843,7 +53845,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Farbenprächtige Kommensalgarnele, die auf Seegurken und Nacktschnecken mitreist.';
 
   @override
-  String get species_sexy_shrimp_name => 'Sexy-Garnele';
+  String get species_sexy_shrimp_name => 'Hohlkreuzgarnele';
 
   @override
   String get species_sexy_shrimp_desc =>
@@ -53864,14 +53866,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Große scherenlose Languste mit langen Fühlern, die unter Riffüberhängen Schutz sucht.';
 
   @override
-  String get species_painted_spiny_lobster_name => 'Bunte Languste';
+  String get species_painted_spiny_lobster_name => 'Vielfarbige Languste';
 
   @override
   String get species_painted_spiny_lobster_desc =>
       'Leuchtend gefärbte Languste mit blau, grün und weiß gestreiften Beinen an Riffen des Indopazifiks.';
 
   @override
-  String get species_slipper_lobster_name => 'Bärenkrebs';
+  String get species_slipper_lobster_name => 'Großer Bärenkrebs';
 
   @override
   String get species_slipper_lobster_desc =>
@@ -53956,7 +53958,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Großer grauer Seestern mit auffälligen rot gespitzten Stacheln in sandigen Riffbereichen.';
 
   @override
-  String get species_chocolate_chip_starfish_name => 'Knotenseestern';
+  String get species_chocolate_chip_starfish_name => 'Knotiger Walzenseestern';
 
   @override
   String get species_chocolate_chip_starfish_desc =>
@@ -54040,7 +54042,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Leuchtend gefärbte Seegurke mit Mundtentakeln, mit denen sie Nahrung aus dem Wasser filtert.';
 
   @override
-  String get species_pineapple_sea_cucumber_name => 'Ananas-Seegurke';
+  String get species_pineapple_sea_cucumber_name => 'Ananas-Seewalze';
 
   @override
   String get species_pineapple_sea_cucumber_desc =>
@@ -54188,7 +54190,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'In einer Röhre lebender Wurm mit fächerförmiger Krone aus federartigen Radiolen zum Filtrieren.';
 
   @override
-  String get species_fire_worm_name => 'Bärtiger Feuerwurm';
+  String get species_fire_worm_name => 'Bart-Feuerborstenwurm';
 
   @override
   String get species_fire_worm_desc =>
@@ -54258,7 +54260,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beliebter Wirt für Anemonenfische, mit blasenförmig verdickten Tentakelspitzen in Grün-, Braun- oder Rosatönen.';
 
   @override
-  String get species_giant_carpet_anemone_name => 'Riesen-Teppichanemone';
+  String get species_giant_carpet_anemone_name => 'Riesenanemone';
 
   @override
   String get species_giant_carpet_anemone_desc =>
@@ -54293,14 +54295,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Stark nesselnde Anemone mit verzweigten Tentakeln, die einer Weichkoralle ähnelt.';
 
   @override
-  String get species_beaded_sea_anemone_name => 'Perlen-Seeanemone';
+  String get species_beaded_sea_anemone_name => 'Glasperlen-Anemone';
 
   @override
   String get species_beaded_sea_anemone_desc =>
       'Anemone mit perlartig verdickten Tentakelspitzen in sandigen Riffbereichen des Indopazifiks.';
 
   @override
-  String get species_condylactis_anemone_name => 'Karibische Riesenanemone';
+  String get species_condylactis_anemone_name => 'Karibische Goldrose';
 
   @override
   String get species_condylactis_anemone_desc =>
@@ -54384,7 +54386,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine der größten Meeresschnecken, dunkelbraun bis schwarz, in Kelpwäldern zu finden.';
 
   @override
-  String get species_sea_hare_name => 'Gefleckter Seehase';
+  String get species_sea_hare_name => 'Geringelter Seehase';
 
   @override
   String get species_sea_hare_desc =>
@@ -54405,7 +54407,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Federförmige Oktokorallen-Kolonie, die im Sand verankert ist und sich bei Störung zurückzieht.';
 
   @override
-  String get species_blue_sea_star_name => 'Vielfarbiger Seestern';
+  String get species_blue_sea_star_name => 'Kometenstern';
 
   @override
   String get species_blue_sea_star_desc =>
@@ -54454,7 +54456,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kleiner Krebs, der mit seiner übergroßen Schere ein lautes Knallen erzeugt, oft in Partnerschaft mit Grundeln.';
 
   @override
-  String get species_glass_sponge_name => 'Venuskörbchen';
+  String get species_glass_sponge_name => 'Gießkannenschwamm';
 
   @override
   String get species_glass_sponge_desc =>
@@ -54610,7 +54612,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Neugieriger und verspielter Delfin, dem Taucher in tropischen und gemäßigten Gewässern häufig begegnen.';
 
   @override
-  String get species_spinner_dolphin_name => 'Spinnerdelfin';
+  String get species_spinner_dolphin_name => 'Ostpazifischer Delfin';
 
   @override
   String get species_spinner_dolphin_desc =>
@@ -54821,8 +54823,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vom Aussterben bedrohte Meeresschildkröte, die vor allem im Golf von Mexiko vorkommt.';
 
   @override
-  String get species_flatback_sea_turtle_name =>
-      'Australische Plattrückenschildkröte';
+  String get species_flatback_sea_turtle_name => 'Wallriffschildkröte';
 
   @override
   String get species_flatback_sea_turtle_desc =>
@@ -55242,7 +55243,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Braunalge mit fingerartigen Wedeln, die in den Küstengewässern des Nordatlantiks Tangwälder bildet.';
 
   @override
-  String get species_banded_sea_krait_name => 'Gebänderter Plattschwanz';
+  String get species_banded_sea_krait_name => 'Nattern-Plattschwanz';
 
   @override
   String get species_banded_sea_krait_desc =>
