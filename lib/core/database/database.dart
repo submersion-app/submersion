@@ -2147,10 +2147,17 @@ class AppDatabase extends _$AppDatabase {
     // main holds 447 (#5795), and open #5738, #5846 and #5850 claim 448 to
     // 450.
     451,
+    // v452: diver_settings.dive_role_order, each diver's own order of dive
+    // roles (issue #5581). Additive nullable column, no backfill; the floor
+    // does not move. Renumbered from 437 and then 448 as main moved past
+    // them while this was open: a database past a rung never runs it.
+    // Numbered 452: main holds 451 (#5814), and open #5738, #5846 and
+    // #5850 claim 448 to 450.
+    452,
     // v453: more_agencies_refresher loses 'vdst', which has its own
     // vdst_refresher now (issue #5735). A built-in rule's scope, rewritten
     // alike by every device, so the floor does not move. Numbered 453:
-    // main holds 451 and #5737 claims 452.
+    // main holds 452 (#5581).
     453,
   ];
 
