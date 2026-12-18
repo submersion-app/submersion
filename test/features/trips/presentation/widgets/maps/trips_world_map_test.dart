@@ -1,0 +1,296 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
+import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
+import 'package:submersion/features/trips/presentation/pages/trips_world_map_page.dart';
+import 'package:submersion/features/trips/presentation/widgets/maps/trip_map_pins.dart';
+import 'package:submersion/features/trips/presentation/widgets/maps/trips_world_map.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../../helpers/mock_providers.dart';
+
+final _today = DateTime(2026, 12, 18);
+
+Trip _trip(String id, {DateTime? start, TripType type = TripType.shore}) =>
+    Trip(
+      id: id,
+      name: 'Trip $id',
+      startDate: start,
+      endDate: start?.add(const Duration(days: 6)),
+      tripType: type,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+List<TripMapPoint> _at(String tripId, double lat, double lon) => [
+  TripMapPoint(
+    tripId: tripId,
+    latitude: lat,
+    longitude: lon,
+    kind: TripMapPointKind.diveSite,
+    label: 'Site of $tripId',
+    siteId: 'site-$tripId',
+  ),
+];
+
+final _past = _trip('bonaire', start: DateTime(2026, 3, 25));
+final _upcoming = _trip(
+  'raja',
+  start: DateTime(2027, 3, 3),
+  type: TripType.liveaboard,
+);
+final _noPoints = _trip('quarry', start: DateTime(2026, 8, 15));
+
+final _points = {
+  'bonaire': _at('bonaire', 12.1, -68.2),
+  'raja': _at('raja', -0.5, 130.6),
+};
+
+Future<List<Trip>> _pump(
+  WidgetTester tester, {
+  List<Trip>? trips,
+  Map<String, List<TripMapPoint>>? points,
+  String? selected,
+  VoidCallback? onExpand,
+  bool interactive = false,
+}) async {
+  final taps = <Trip>[];
+  final overrides = await getBaseOverrides();
+  tester.view.physicalSize = const Size(900, 600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides.cast(),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            height: 400,
+            child: TripsWorldMap(
+              trips: trips ?? [_past, _upcoming, _noPoints],
+              points: points ?? _points,
+              today: _today,
+              onTripTap: taps.add,
+              selectedTripId: selected,
+              onExpand: onExpand,
+              interactive: interactive,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  return taps;
+}
+
+Finder _pin(String tripId) => find.byKey(Key('trips-world-map-pin-$tripId'));
+
+/// The Trips list's world map (issue #5886): a pin per trip with places,
+/// shared badges where pins would overlap, locked in the list.
+void main() {
+  testWidgets('one pin per trip with points, none for a trip without', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(_pin('bonaire'), findsOneWidget);
+    expect(_pin('raja'), findsOneWidget);
+    expect(_pin('quarry'), findsNothing);
+  });
+
+  testWidgets("an upcoming trip's pin is tertiary with its type glyph", (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    final raja = tester.widget<TripMapDot>(
+      find.descendant(of: _pin('raja'), matching: find.byType(TripMapDot)),
+    );
+    expect(raja.upcoming, isTrue);
+    expect(raja.glyph, Icons.sailing);
+    final bonaire = tester.widget<TripMapDot>(
+      find.descendant(of: _pin('bonaire'), matching: find.byType(TripMapDot)),
+    );
+    expect(bonaire.upcoming, isFalse);
+  });
+
+  testWidgets('a trip with no dates is pinned as one still to come', (
+    tester,
+  ) async {
+    final undated = _trip('someday');
+    await _pump(
+      tester,
+      trips: [undated],
+      points: {'someday': _at('someday', -0.9, -89.6)},
+    );
+
+    final dot = tester.widget<TripMapDot>(
+      find.descendant(of: _pin('someday'), matching: find.byType(TripMapDot)),
+    );
+    expect(dot.upcoming, isTrue);
+  });
+
+  testWidgets("the selected trip's pin is emphasized", (tester) async {
+    await _pump(tester, selected: 'bonaire');
+
+    final dot = tester.widget<TripMapDot>(
+      find.descendant(of: _pin('bonaire'), matching: find.byType(TripMapDot)),
+    );
+    expect(dot.emphasized, isTrue);
+  });
+
+  testWidgets('tapping a pin reports its trip', (tester) async {
+    final taps = await _pump(tester);
+
+    await tester.tap(_pin('raja'));
+    await tester.pump();
+
+    expect(taps, [_upcoming]);
+  });
+
+  testWidgets('trips at one place share a badge that opens a sheet of them, '
+      'newest first', (tester) async {
+    final early = _trip('early', start: DateTime(2024, 5, 1));
+    final late = _trip('late', start: DateTime(2026, 5, 1));
+    final taps = await _pump(
+      tester,
+      trips: [early, late],
+      points: {
+        'early': _at('early', 12.1, -68.2),
+        'late': _at('late', 12.1, -68.2),
+      },
+    );
+
+    expect(find.text('2'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('trips-world-map-group-early')));
+    await tester.pumpAndSettle();
+
+    final lateY = tester.getTopLeft(find.text('Trip late')).dy;
+    final earlyY = tester.getTopLeft(find.text('Trip early')).dy;
+    expect(lateY, lessThan(earlyY));
+
+    await tester.tap(find.text('Trip early'));
+    await tester.pumpAndSettle();
+    expect(taps, [early]);
+  });
+
+  testWidgets('a badge of 300 trips opens a sheet that scrolls to the last', (
+    tester,
+  ) async {
+    final trips = [
+      for (var i = 0; i < 300; i++)
+        _trip('t$i', start: DateTime(2000).add(Duration(days: i * 7))),
+    ];
+    await _pump(
+      tester,
+      trips: trips,
+      points: {for (final t in trips) t.id: _at(t.id, 40.0, -74.0)},
+    );
+
+    expect(find.text('300'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('trips-world-map-group-t0')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('trip-pin-group-sheet')), findsOneWidget);
+    expect(find.text('Trip t299'), findsOneWidget);
+    // Newest first, so the oldest trip is the last row.
+    expect(find.text('Trip t0'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Trip t0'),
+      // 300 rows of a list tile's height: 50 steps of this reach the end.
+      1500,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('trip-pin-group-sheet')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Trip t0'), findsOneWidget);
+  });
+
+  testWidgets('each pin is a button named for its trip', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    expect(
+      tester.getSemantics(_pin('raja')),
+      matchesSemantics(
+        label: 'Trip raja',
+        isButton: true,
+        hasTapAction: true,
+        isSelected: false,
+        hasSelectedState: true,
+      ),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('the embedded map is locked and has the expand button', (
+    tester,
+  ) async {
+    var expanded = 0;
+    await _pump(tester, onExpand: () => expanded++);
+
+    expect(find.byType(LockedMapScrollPassthrough), findsOneWidget);
+    expect(find.byType(TrackpadZoomMap), findsNothing);
+    expect(find.byType(MapCornerControls), findsNothing);
+    await tester.tap(find.byKey(const Key('trips-world-map-expand')));
+    expect(expanded, 1);
+  });
+
+  testWidgets('the full screen page pans and zooms and carries the layers '
+      'control; a pin tap closes it and reports the trip', (tester) async {
+    final taps = <Trip>[];
+    final overrides = await getBaseOverrides();
+    tester.view.physicalSize = const Size(900, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides.cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showTripsWorldMapPage(
+                  context,
+                  trips: [_past, _upcoming],
+                  points: _points,
+                  today: _today,
+                  onTripTap: taps.add,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(TripsWorldMapPage), findsOneWidget);
+    expect(find.byType(TrackpadZoomMap), findsOneWidget);
+    expect(find.byType(MapCornerControls), findsOneWidget);
+    expect(find.text('Trips map'), findsOneWidget);
+
+    await tester.tap(_pin('bonaire'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TripsWorldMapPage), findsNothing);
+    expect(taps, [_past]);
+  });
+}
