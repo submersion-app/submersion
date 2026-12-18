@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/species_picker_sheet.dart';
+import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/media/domain/entities/photo_record.dart';
+import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
+import '../support/media_widget_harness.dart';
+
+const _whale = SpeciesTagChip(
+  speciesId: 'sp_whale_shark',
+  storedName: 'Whale Shark',
+  category: SpeciesCategory.shark,
+  isBuiltIn: true,
+);
+const _turtle = Species(
+  id: 'turtle',
+  commonName: 'Green Turtle',
+  category: SpeciesCategory.turtle,
+);
+
+void main() {
+  testWidgets('every tag has Change species; the pick is held in the sitting '
+      'and shown at once', (tester) async {
+    tester.view.physicalSize = const Size(900, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final item = testMediaItem(id: 'p1', diveId: 'd1');
+    final sitting = EditSession<PhotoRecord>(
+      PhotoRecord(item: item, species: const [_whale], people: const []),
+    );
+    addTearDown(sitting.dispose);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await getBaseOverrides(),
+          mediaTagChipsProvider('p1').overrideWith((ref) async => const []),
+          diveSightingsProvider(
+            'd1',
+          ).overrideWith((ref) async => const <Sighting>[]),
+          allSpeciesProvider.overrideWith((ref) async => [_turtle]),
+          speciesByCategoryProvider.overrideWith((ref, c) async => const []),
+          speciesSearchProvider.overrideWith((ref, q) async => const []),
+        ],
+        child: MediaSpeciesSheet(item: item, sitting: sitting),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey('media_change_species_sp_whale_shark')),
+    );
+    await tester.pumpAndSettle();
+    tester
+        .widget<SpeciesPickerSheet>(find.byType(SpeciesPickerSheet))
+        .onSpeciesSelected(_turtle, (
+          abundance: SightingAbundance.seen,
+          count: 1,
+        ), '');
+    await tester.pumpAndSettle();
+
+    final edits = sitting.valueOf(photoSpeciesField);
+    expect(edits.changed.keys, ['sp_whale_shark']);
+    expect(edits.changed['sp_whale_shark']!.speciesId, 'turtle');
+    expect(sitting.working.species.single.speciesId, 'turtle');
+    expect(find.text('Green Turtle'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('media_change_species_turtle')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a photo with no tags shows no Change species section', (
+    tester,
+  ) async {
+    final item = testMediaItem(id: 'p1', siteId: 's1');
+    final sitting = EditSession<PhotoRecord>(
+      PhotoRecord(item: item, species: const [], people: const []),
+    );
+    addTearDown(sitting.dispose);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await getBaseOverrides(),
+          mediaTagChipsProvider('p1').overrideWith((ref) async => const []),
+        ],
+        child: MediaSpeciesSheet(item: item, sitting: sitting),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Change species'), findsNothing);
+  });
+}

@@ -48,6 +48,23 @@ If you later realize the identification was wrong, open the species, tap the loc
 
 You can add as many sightings as you like to a single dive.
 
+### Changing the species of a sighting
+
+A sighting recorded under the wrong species can be corrected without logging it again.
+
+1. Unlock the dive and tap the sighting on the **Species** card.
+2. Tap the species name at the top of the sheet (it has a swap icon) and pick the right species.
+3. Tap **Save Changes**.
+
+Only the species changes. The count or abundance, the time, the notes and the links to photo tags stay. Photos and videos tagged through that sighting change species with it.
+
+If the dive already has a sighting of the new species, the two are merged, and Submersion asks first. It names the photos that are affected. When you save the dive, the merged sighting gets:
+
+- the counts added together when both are exact counts; a **Seen** sighting gives way to the other one, and otherwise the larger of the two abundance groups (**Single**, **Few**, **Many**, **Abundant**) is kept, an exact count first counted in its group;
+- both notes, one under the other;
+- the earlier of the two times;
+- the photo tags of both.
+
 > [!TIP]
 > If you are not sure of the species, log it under **Other** and add a description in the notes. You can come back and update the species once you have confirmed the identification.
 
@@ -152,6 +169,12 @@ In the full-screen photo viewer, tap the info panel (or swipe up on mobile) to:
 ### Tagging species in photos
 
 You can link a species sighting directly to a photo by tagging it in the image. Tags store a bounding box on the photo so the species region is marked. Tap the tag icon in the photo viewer and draw a box around the creature, then select the species from the picker. The tag is linked to the corresponding sighting if one exists for that dive.
+
+#### Changing the species of a tag
+
+Open the **Species** sheet in the photo viewer and find **Change species**: every tag on the photo is listed with a swap button. Pick the right species and tap **Save** in the viewer. The tag keeps its notes and whether you have confirmed it; only its species changes. If the photo already carries the new species, the two tags become one.
+
+On a dive photo the sighting follows. When the tag was the only photo of the old species on that dive and it had logged the sighting itself (and you have not edited that sighting), the sighting changes species too, or merges into the dive's own sighting of the new species. Otherwise the old sighting stays and the tag links the dive's sighting of the new species, which is added if the dive has none.
 
 ### Identifying species in media that is not on a dive
 

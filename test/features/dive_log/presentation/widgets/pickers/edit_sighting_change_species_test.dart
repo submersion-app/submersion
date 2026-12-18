@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/sightings_editor.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/confirm_sighting_species_change.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/edit_sighting_sheet.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/species_picker_sheet.dart';
+import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/media/data/services/sighting_species_changer.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+const _ray = Sighting(
+  id: 's1',
+  diveId: 'd1',
+  speciesId: 'ray',
+  speciesName: 'Eagle Ray',
+  speciesCategory: SpeciesCategory.ray,
+  abundance: SightingAbundance.exact,
+  count: 2,
+  notes: 'pair near the wall',
+  seenAtSeconds: 600,
+);
+const _turtle = Species(
+  id: 'turtle',
+  commonName: 'Green Turtle',
+  category: SpeciesCategory.turtle,
+);
+
+class _FakeChanger extends SightingSpeciesChanger {
+  _FakeChanger(this._preview);
+
+  final SightingSpeciesChangePreview? _preview;
+
+  @override
+  Future<SightingSpeciesChangePreview?> preview(
+    String sightingId,
+    String speciesId,
+  ) async => _preview;
+}
+
+Widget _app(Widget child) => ProviderScope(
+  overrides: [
+    allSpeciesProvider.overrideWith((ref) async => [_turtle]),
+    speciesByCategoryProvider.overrideWith((ref, c) async => const []),
+    speciesSearchProvider.overrideWith((ref, q) async => const []),
+  ],
+  child: MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: SingleChildScrollView(child: child)),
+  ),
+);
+
+Future<void> _pickTurtle(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('sighting_species_change')));
+  await tester.pumpAndSettle();
+  tester
+      .widget<SpeciesPickerSheet>(find.byType(SpeciesPickerSheet))
+      .onSpeciesSelected(_turtle, (
+        abundance: SightingAbundance.seen,
+        count: 1,
+      ), '');
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('tapping the species opens the picker; Save changes only the '
+      'species', (tester) async {
+    Sighting? saved;
+    await tester.pumpWidget(
+      _app(
+        EditSightingSheet(
+          sighting: _ray,
+          onSave: (s) => saved = s,
+          onDelete: () {},
+        ),
+      ),
+    );
+
+    await _pickTurtle(tester);
+
+    expect(find.byType(SpeciesPickerSheet), findsNothing);
+    expect(find.text('Green Turtle'), findsOneWidget);
+    await tester.tap(find.text('Save Changes'));
+    await tester.pump();
+    expect(saved!.id, 's1');
+    expect(saved!.speciesId, 'turtle');
+    expect(saved!.speciesName, 'Green Turtle');
+    expect(saved!.amount, (abundance: SightingAbundance.exact, count: 2));
+    expect(saved!.notes, 'pair near the wall');
+    expect(saved!.seenAtSeconds, 600);
+  });
+
+  testWidgets('dismissing the picker keeps the species', (tester) async {
+    Sighting? saved;
+    await tester.pumpWidget(
+      _app(
+        EditSightingSheet(
+          sighting: _ray,
+          onSave: (s) => saved = s,
+          onDelete: () {},
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('sighting_species_change')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save Changes'));
+    await tester.pump();
+    expect(saved!.speciesId, 'ray');
+  });
+
+  group('the confirmation before a species change', () {
+    final merged = _ray.copyWith(id: 's2', speciesId: 'turtle');
+    final after = _ray.copyWith(
+      speciesId: 'turtle',
+      speciesName: 'Green Turtle',
+    );
+    bool? answer;
+
+    Future<void> open(
+      WidgetTester tester,
+      SightingSpeciesChanger changer,
+    ) async {
+      answer = null;
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async =>
+                  answer = await confirmSightingSpeciesChange(
+                    context,
+                    _ray,
+                    after,
+                    changer: changer,
+                  ),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('names the merge and how many photos change', (tester) async {
+      await open(
+        tester,
+        _FakeChanger(
+          SightingSpeciesChangePreview(
+            sighting: _ray,
+            mergesInto: merged,
+            photoTags: 3,
+          ),
+        ),
+      );
+
+      expect(find.text('Change species?'), findsOneWidget);
+      expect(find.text('Change Eagle Ray to Green Turtle?'), findsOneWidget);
+      expect(find.textContaining('already has Green Turtle'), findsOneWidget);
+      expect(find.textContaining('3 photo tags are changed'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey('sighting_species_change_confirm')),
+      );
+      await tester.pumpAndSettle();
+      expect(answer, isTrue);
+    });
+
+    testWidgets('Cancel answers no', (tester) async {
+      await open(
+        tester,
+        _FakeChanger(
+          const SightingSpeciesChangePreview(sighting: _ray, photoTags: 1),
+        ),
+      );
+      expect(find.textContaining('1 photo tag is changed'), findsOneWidget);
+      expect(find.textContaining('already has'), findsNothing);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(answer, isFalse);
+    });
+
+    testWidgets('a plain rename asks nothing', (tester) async {
+      await open(
+        tester,
+        _FakeChanger(
+          const SightingSpeciesChangePreview(sighting: _ray, photoTags: 0),
+        ),
+      );
+      expect(find.text('Change species?'), findsNothing);
+      expect(answer, isTrue);
+    });
+  });
+
+  testWidgets('the editor hands the sighting back with its new species', (
+    tester,
+  ) async {
+    final changes = <List<Sighting>>[];
+    await tester.pumpWidget(
+      _app(
+        SightingsEditor(
+          diveId: 'd1',
+          sightings: const [_ray],
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Eagle Ray'));
+    await tester.pumpAndSettle();
+
+    await _pickTurtle(tester);
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(changes.single.single.id, 's1');
+    expect(changes.single.single.speciesId, 'turtle');
+  });
+}

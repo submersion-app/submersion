@@ -100,6 +100,49 @@ void main() {
     expect({for (final s in await stored()) s.speciesId}, {'turtle', 'manta'});
   });
 
+  test('a species changed in the sitting is written as a change of the same '
+      'sighting (issue #5884)', () async {
+    final session = await started();
+    final turtle = diveSightingsList
+        .current(session)!
+        .firstWhere((s) => s.speciesId == 'turtle');
+    diveSightingsList.set(session, [
+      for (final s in diveSightingsList.current(session)!)
+        s.id == turtle.id
+            ? s.copyWith(speciesId: 'manta', speciesName: 'Manta', notes: 'x')
+            : s,
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = await stored();
+    final changed = after.firstWhere((s) => s.id == turtle.id);
+    expect(changed.speciesId, 'manta');
+    expect(changed.amount, turtle.amount);
+    expect(changed.notes, 'x');
+    expect(after, hasLength(2));
+  });
+
+  test('a species the dive already has merges the two sightings at Save '
+      '(issue #5884)', () async {
+    final session = await started();
+    final current = diveSightingsList.current(session)!;
+    final turtle = current.firstWhere((s) => s.speciesId == 'turtle');
+    final ray = current.firstWhere((s) => s.speciesId == 'ray');
+    diveSightingsList.set(session, [
+      turtle.copyWith(speciesId: 'ray', speciesName: 'Eagle ray'),
+      ray,
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = await stored();
+    expect(after, hasLength(1));
+    expect(after.single.id, ray.id);
+    // Both were Seen: the merged sighting is Seen.
+    expect(after.single.amount, ray.amount);
+  });
+
   test('the same sightings in another order are no change', () async {
     final session = await started();
     diveSightingsList.set(

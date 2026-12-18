@@ -211,6 +211,39 @@ void main() {
     expect(sightings.single.speciesId, 'sp_turtle');
   });
 
+  test('a species changed in the sitting rewrites the same tag row, and its '
+      'sighting follows (issue #5884)', () async {
+    final tagging = SpeciesTaggingService(
+      tags: MediaSpeciesRepository(),
+      media: media,
+      species: species,
+    );
+    final tag = await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_turtle');
+    final session = await sitting('p1');
+    session.set(
+      photoSpeciesField,
+      SpeciesTagEdits.none.changing(
+        session.stored.species.single,
+        const SpeciesTagChip(
+          speciesId: 'sp_ray',
+          storedName: 'Ray',
+          category: SpeciesCategory.fish,
+          isBuiltIn: false,
+        ),
+      ),
+    );
+
+    await save(session);
+
+    final after = await stored('p1');
+    expect(after.species.map((c) => c.speciesId), ['sp_ray']);
+    final row = (await MediaSpeciesRepository().findTag('p1', 'sp_ray'))!;
+    expect(row.id, tag.id, reason: 'the row is rewritten, not re-created');
+    final sightings = await species.getSightingsForDive('d1');
+    expect(sightings.single.id, tag.sightingId);
+    expect(sightings.single.speciesId, 'sp_ray');
+  });
+
   test('only what changed is written: a colour stored meanwhile survives a '
       'sitting that changed the pin', () async {
     final session = await sitting('p1');

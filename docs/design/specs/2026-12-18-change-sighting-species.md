@@ -1,0 +1,62 @@
+# Changing the species of a sighting or a photo tag (issue #5884)
+
+## Intent
+
+A species, once recorded, could not be corrected. A diver who logged the
+wrong species, or whose photo was tagged with the wrong one, had to delete
+the sighting or tag and enter a new one, losing the count, the time, the notes
+and the photo links with it. The species of a sighting and of a photo tag can
+now be changed in place.
+
+## Behaviour
+
+- **Sighting on a dive.** In the sighting's edit sheet the species name is
+  tappable and opens the species picker. Saving changes only the species. At
+  Save of the dive the change is written through `SightingSpeciesChanger`.
+- **Photo or video tag.** The species sheet lists every tag under **Change
+  species**, each with a button that opens the picker. The change is held in
+  the photo's sitting (`SpeciesTagEdits.changed`) and written with the viewer's
+  Save through `SpeciesTaggingService.changeTagSpecies`.
+
+## Decisions
+
+| Question | Choice | Rejected alternative | Reason |
+| --- | --- | --- | --- |
+| How is a changed sighting or tag stored? | The same row gets a new `species_id`. | Delete and create a new row. | The id, the links from photo tags and the sync history stay stable; sync sees one edit, not a tombstone and an insert. |
+| How does a held tag change reach Save? | The chip carries `changedFrom` (the stored species id); `SpeciesTagEdits.changed` holds the edits. | Compare the stored and the working species lists. | The lists cannot tell "A became B" from "A removed, B added", and the second deletes and re-creates the row. |
+| Merge when the dive has the new species: amount | `SightingAbundance.combine`: two exact counts add; Seen gives way; otherwise the larger REEF group wins, an exact count first placed in its group. | Always add the counts, or always keep the target's. | Adding is only meaningful for exact counts. Abundance-only amounts have no sum, so the larger group is the safest statement. The rule already exists for dive merges. |
+| Merge: notes | Both when not blank, joined by a line break. | Keep only the target's. | Nothing the diver wrote is lost. |
+| Merge: time | The earlier seen-at second; the only one when only one has a time. | The target's time. | The first sighting of the species is the one a dive log records. |
+| Merge: which row survives | The dive's existing sighting of the new species. | The edited one. | It may already be linked from tags and edited; the edited one has no other identity than its old species. Photo tags of both are re-pointed at the survivor, the other row is deleted and tombstoned. |
+| Confirmation | Asked in the sightings editor, only when the change merges or retags photos; says how many photo tags change. A plain rename asks nothing. | Always ask; never ask. | A rename is easy to undo; a merge and a bulk retag of photos are not. |
+| When is a sighting change written? | At the dive's Save, after all other sighting edits. | Immediately when the sheet closes. | The Sightings card holds its edits in a sitting until Save; merging must read the edited rows. |
+| Tag keeps which state? | Notes, box and confirmed state stay. The "created its species" mark is cleared. | Count a hand-picked species as a confirmation. | The request says the tag keeps its confirmed state. The new species was not made for the tag, so removing the tag must not delete it. |
+| Tag change on a dive photo: the sighting | When the tag is the only one on a sighting it created, and the diver has not edited it (`mayRemoveCreatedSighting`), the sighting changes species (merging if needed). Otherwise the tag links the dive's sighting of the new species: found, or created for a confirmed tag; only found for an unconfirmed app tag. | Always move the sighting; always create a new one. | Moving a sighting that other photos or the diver rely on would change their data; leaving a sighting that only the tag explains would strand it. |
+| Created-sighting marks after a merge | The re-pointed tags lose the mark. | Keep the marks. | The surviving sighting was not created for them; keeping the mark would let removing a tag delete a sighting the diver logged. |
+| Photo already has the new species | The two tags become one: the existing tag's row survives, notes joined, confirmed if either was; the other row is deleted and tombstoned. | Refuse the change. | A photo carries one tag per species. |
+
+## Sync
+
+No new mechanism. Rows reach other devices through the existing pending marks
+and tombstones:
+
+- A changed sighting species goes through `SpeciesRepository.setSightingSpecies`:
+  the sighting and its dive are marked pending (`markRecordPending`), as every
+  sighting edit is.
+- A changed tag is the same `media_species` row with a new `species_id`, marked
+  pending: `media_species` rows are clock-guarded and upserted by id, so a peer
+  applies the newer row.
+- A merge deletes a sighting (`deleteSighting`) or a tag row (`logDeletion`),
+  so peers drop the same rows by id, and marks the survivors pending.
+
+Tests assert the pending marks and the tombstones
+(`sighting_species_changer_test.dart`, `media_species_change_tag_species_test.dart`).
+
+## Limits
+
+- Swapping two species of one dive in one sitting (A to B and B to A) merges
+  the two instead of swapping, because each change reads the stored rows.
+- The species the app created for a tag stays, unused, after its tag is
+  changed away from it; removing unused species is a separate clean-up.
+- Bulk edit's sighting rows are not stored yet, so a species change there only
+  edits the list.
