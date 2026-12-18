@@ -37589,7 +37589,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Elige al menos uno: inmersiones, puntos, equipo, multimedia, documentos o centros de buceo';
+      'Elige al menos uno: inmersiones, puntos, equipo, multimedia, documentos, centros de buceo o compañeros';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -73627,4 +73627,222 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Qué ayudaría la próxima vez';
+
+  @override
+  String get buddies_list_groupBy_none => 'Ninguno';
+
+  @override
+  String get buddies_list_groupBy_group => 'Grupo de compañeros';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Etiqueta';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Compañeros: agrupación';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Disponible para compañeros';
+
+  @override
+  String get settings_conflict_field_groupId => 'Grupo de compañeros';
+
+  @override
+  String get tags_manage_scope_buddies => 'Compañeros';
+
+  @override
+  String get tags_manage_useForBuddies => 'Usar para compañeros';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count compañeros',
+      one: '$count compañero',
+      zero: '0 compañeros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Esta etiqueta está en $count compañeros. Al desactivar «Usar para compañeros» se quitará de esos compañeros.',
+      one:
+          'Esta etiqueta está en $count compañero. Al desactivar «Usar para compañeros» se quitará de ese compañero.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count compañeros',
+      one: '$count compañero',
+    );
+    return '\"$tagName\" se quitará de $_temp0. Esto no se puede deshacer.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count compañeros',
+      one: '$count compañero',
+    );
+    return 'Estas etiquetas se quitarán de $_temp0 en total. Esto no se puede deshacer.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count compañeros',
+      one: '$count compañero',
+    );
+    return 'Esto afectará a $_temp0 en total.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Agrupar por';
+
+  @override
+  String get buddies_group_noGroup => 'Sin grupo';
+
+  @override
+  String get buddies_group_noTags => 'Sin etiquetas';
+
+  @override
+  String get buddies_groups_manage => 'Gestionar grupos';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Crea grupos para los centros, clubes y equipos con los que buceas.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Etiqueta a tus compañeros para agruparlos aquí.';
+
+  @override
+  String get buddies_groups_title => 'Grupos de compañeros';
+
+  @override
+  String get buddies_groups_new => 'Nuevo grupo';
+
+  @override
+  String get buddies_groups_edit => 'Editar grupo';
+
+  @override
+  String get buddies_groups_name => 'Nombre';
+
+  @override
+  String get buddies_groups_nameRequired => 'Escribe un nombre';
+
+  @override
+  String get buddies_groups_duplicateName => 'Otro grupo tiene este nombre';
+
+  @override
+  String get buddies_groups_noCenter => 'Sin centro de buceo';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'En las inmersiones con este centro, el selector de compañeros muestra primero este grupo.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Quitar centro de buceo';
+
+  @override
+  String get buddies_groups_notes => 'Notas';
+
+  @override
+  String get buddies_groups_members => 'Miembros';
+
+  @override
+  String get buddies_groups_addMembers => 'Añadir miembros';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Buscar compañeros';
+
+  @override
+  String get buddies_groups_delete => 'Eliminar grupo';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '¿Eliminar \"$name\"? Los compañeros se quedan; solo se elimina el grupo.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Agrupa a tus compañeros';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Quitar a $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'Grupos';
+
+  @override
+  String get buddies_groups_addToGroup => 'Añadir a un grupo';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Nuevo grupo…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Quitar de $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Ver compañeros con la etiqueta $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Todos los compañeros';
+
+  @override
+  String get diveCenters_detail_people => 'Personas';
+
+  @override
+  String get query_buddies_groups => 'Grupos';
+
+  @override
+  String get query_buddies_tags => 'Etiquetas';
+
+  @override
+  String get query_buddyGroups_name => 'Nombre';
+
+  @override
+  String get query_buddyGroups_notes => 'Notas';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Número de miembros';
+
+  @override
+  String get query_buddyGroups_members => 'Miembros';
+
+  @override
+  String get query_entity_buddyGroups => 'Grupos de compañeros';
+
+  @override
+  String get buddies_groups_notFound => 'Este grupo ya no existe';
+
+  @override
+  String get buddies_groups_saveFailed => 'No se pudo guardar el grupo';
+
+  @override
+  String get buddies_groups_loadFailed => 'No se pudo cargar el grupo';
+
+  @override
+  String get buddies_groups_deleteFailed => 'No se pudo eliminar el grupo';
 }

@@ -350,6 +350,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'accent_nav_icons': 'Color accents (optional per-surface icon tinting',
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
+    'buddy_list_group_by': 'the Buddies list\'s grouping (none, group, tag',
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',
     'card_photo_overlay_light': 'Opacity (0..1) of the white overlay over a dive card\'s photo on the light theme',
@@ -830,6 +831,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'taxonomy_class': 'e.g. Actinopterygii',
   },
   'tags': {
+    'applies_to_buddies': 'Whether the tag is offered on buddies',
     'applies_to_centers': 'Whether the tag is offered on dive centres',
     'applies_to_dives': 'Whether the tag is offered on dives',
     'applies_to_documents': 'Whether the tag is offered on documents',

@@ -37324,7 +37324,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Kies er minstens één: duiken, duikstekken, uitrusting, media, documenten of duikcentra';
+      'Kies er minstens één: duiken, duikstekken, uitrusting, media, documenten, duikcentra of buddies';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -73155,4 +73155,222 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
+
+  @override
+  String get buddies_list_groupBy_none => 'Geen';
+
+  @override
+  String get buddies_list_groupBy_group => 'Buddygroep';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Tag';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'Buddies: groepering';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Aangeboden bij buddies';
+
+  @override
+  String get settings_conflict_field_groupId => 'Buddygroep';
+
+  @override
+  String get tags_manage_scope_buddies => 'Buddies';
+
+  @override
+  String get tags_manage_useForBuddies => 'Gebruiken voor buddies';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddy\'s',
+      one: '$count buddy',
+      zero: '0 buddy\'s',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Deze tag staat op $count buddies. Als je \"Gebruiken voor buddies\" uitzet, wordt hij van die buddies verwijderd.',
+      one:
+          'Deze tag staat op $count buddy. Als je \"Gebruiken voor buddies\" uitzet, wordt hij van die buddy verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return '\"$tagName\" wordt verwijderd van $_temp0. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'Deze tags worden van in totaal $_temp0 verwijderd. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'Dit raakt in totaal $_temp0.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Groeperen op';
+
+  @override
+  String get buddies_group_noGroup => 'Geen groep';
+
+  @override
+  String get buddies_group_noTags => 'Geen tags';
+
+  @override
+  String get buddies_groups_manage => 'Groepen beheren';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Maak groepen voor de duikscholen, clubs en teams waarmee je duikt.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Tag je buddies om ze hier te groeperen.';
+
+  @override
+  String get buddies_groups_title => 'Buddygroepen';
+
+  @override
+  String get buddies_groups_new => 'Nieuwe groep';
+
+  @override
+  String get buddies_groups_edit => 'Groep bewerken';
+
+  @override
+  String get buddies_groups_name => 'Naam';
+
+  @override
+  String get buddies_groups_nameRequired => 'Voer een naam in';
+
+  @override
+  String get buddies_groups_duplicateName => 'Een andere groep heeft deze naam';
+
+  @override
+  String get buddies_groups_noCenter => 'Geen duikcentrum';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Bij duiken met dit duikcentrum toont de buddykiezer deze groep eerst.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Duikcentrum wissen';
+
+  @override
+  String get buddies_groups_notes => 'Notities';
+
+  @override
+  String get buddies_groups_members => 'Leden';
+
+  @override
+  String get buddies_groups_addMembers => 'Leden toevoegen';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Buddies zoeken';
+
+  @override
+  String get buddies_groups_delete => 'Groep verwijderen';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '\"$name\" verwijderen? De buddies blijven; alleen de groep verdwijnt.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Groepeer je buddies';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$name verwijderen';
+  }
+
+  @override
+  String get buddies_section_groups => 'Groepen';
+
+  @override
+  String get buddies_groups_addToGroup => 'Aan groep toevoegen';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Nieuwe groep…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Uit $name verwijderen';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Buddies met tag $tag tonen';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Alle buddies';
+
+  @override
+  String get diveCenters_detail_people => 'Mensen';
+
+  @override
+  String get query_buddies_groups => 'Groepen';
+
+  @override
+  String get query_buddies_tags => 'Tags';
+
+  @override
+  String get query_buddyGroups_name => 'Naam';
+
+  @override
+  String get query_buddyGroups_notes => 'Notities';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Aantal leden';
+
+  @override
+  String get query_buddyGroups_members => 'Leden';
+
+  @override
+  String get query_entity_buddyGroups => 'Buddygroepen';
+
+  @override
+  String get buddies_groups_notFound => 'Deze groep bestaat niet meer';
+
+  @override
+  String get buddies_groups_saveFailed => 'De groep kon niet worden opgeslagen';
+
+  @override
+  String get buddies_groups_loadFailed => 'De groep kon niet worden geladen';
+
+  @override
+  String get buddies_groups_deleteFailed =>
+      'De groep kon niet worden verwijderd';
 }
