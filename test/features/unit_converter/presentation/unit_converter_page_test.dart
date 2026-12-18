@@ -13,12 +13,17 @@ import 'package:submersion/features/unit_converter/domain/converter_category.dar
 import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_category_grid.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 
-/// The text field whose decoration label is [unit] (the unit symbol).
-Finder _field(String unit) => find.widgetWithText(TextField, unit);
+/// The card of the converter field whose label names [unit].
+Finder _card(String unit) => find.widgetWithText(ConverterNumberField, unit);
+
+/// The text field inside the card labelled [unit].
+Finder _field(String unit) =>
+    find.descendant(of: _card(unit), matching: find.byType(TextField));
 
 String _text(WidgetTester tester, String unit) =>
     tester.widget<TextField>(_field(unit)).controller!.text;
@@ -114,11 +119,11 @@ void main() {
       );
 
       expect(
-        find.descendant(of: _field('bar'), matching: find.text('Your unit')),
+        find.descendant(of: _card('bar'), matching: find.text('Your unit')),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: _field('psi'), matching: find.text('Your unit')),
+        find.descendant(of: _card('psi'), matching: find.text('Your unit')),
         findsNothing,
       );
     });
@@ -408,6 +413,42 @@ void main() {
 
       expect(find.widgetWithText(ActionChip, '3000 psi'), findsOneWidget);
       expect(find.widgetWithText(ActionChip, '200 bar'), findsNothing);
+    });
+  });
+
+  group('redesign review fixes', () {
+    testWidgets('the card being typed in shows a focus frame', (tester) async {
+      await _pump(tester, await _overrides());
+      final scheme = Theme.of(tester.element(_field('bar'))).colorScheme;
+      Border borderOf(String unit) =>
+          (tester
+                          .widget<DecoratedBox>(
+                            find
+                                .ancestor(
+                                  of: _field(unit),
+                                  matching: find.byType(DecoratedBox),
+                                )
+                                .first,
+                          )
+                          .decoration
+                      as BoxDecoration)
+                  .border!
+              as Border;
+
+      await tester.tap(_field('bar'));
+      await tester.pump();
+
+      expect(borderOf('bar').top.width, 2);
+      expect(borderOf('bar').top.color, scheme.primary);
+      expect(borderOf('psi').top.width, 1);
+    });
+
+    testWidgets('screen readers hear no separator dots', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, await _overrides());
+
+      expect(find.bySemanticsLabel(RegExp('\u00b7')), findsNothing);
+      handle.dispose();
     });
   });
 }

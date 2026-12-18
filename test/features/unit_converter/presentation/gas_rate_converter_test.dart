@@ -4,11 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/gas_rate_converter.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 
-Finder _field(String unit) => find.widgetWithText(TextField, unit);
+/// The card of the converter field whose label names [unit].
+Finder _card(String unit) => find.widgetWithText(ConverterNumberField, unit);
+
+/// The text field inside the card labelled [unit].
+Finder _field(String unit) =>
+    find.descendant(of: _card(unit), matching: find.byType(TextField));
 
 String _text(WidgetTester tester, String unit) =>
     tester.widget<TextField>(_field(unit)).controller!.text;
@@ -167,7 +173,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(of: _field('psi'), matching: find.text('Your unit')),
+        find.descendant(of: _card('psi'), matching: find.text('Your unit')),
         findsOneWidget,
       );
     });
@@ -426,5 +432,33 @@ void main() {
       expect(find.text('Measured on Custom'), findsOneWidget);
       expect(_field('L'), findsOneWidget);
     });
+  });
+
+  testWidgets('Change names the cylinder it changes for screen readers', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+
+    expect(
+      tester.getSemantics(find.widgetWithText(TextButton, 'Change')).label,
+      contains('Measured on AL80'),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('a second open shows Custom selected', (tester) async {
+    await _pump(tester);
+    await _pickCylinder(tester, 'Custom');
+
+    await tester.tap(find.widgetWithText(TextButton, 'Change'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Custom'))
+          .selected,
+      isTrue,
+    );
   });
 }

@@ -4,16 +4,6 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/presentation/unit_converter_labels.dart';
 
-/// The narrowest a tile may be at normal text size before the grid drops a
-/// column. Off the spacing scale on purpose: it is the reading width of the
-/// longest one-word category name, so names wrap between words and never
-/// inside one.
-const double kConverterCategoryTileMinWidth = 104;
-
-/// Every category of the converter at once, so a diver sees what it can
-/// convert without scrolling a row of chips sideways: three to a row, fewer
-/// as large text widens the names, and one per row (icon beside name) at the
-/// largest sizes.
 class ConverterCategoryGrid extends StatelessWidget {
   const ConverterCategoryGrid({
     super.key,
@@ -28,9 +18,27 @@ class ConverterCategoryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minTile = MediaQuery.textScalerOf(
-      context,
-    ).scale(kConverterCategoryTileMinWidth);
+    // A tile must hold the longest word of any name, so names wrap between
+    // words and never inside one. Measured as drawn, through the real text
+    // scaler: on Android 14 and later large text scales nonlinearly, so a
+    // width scaled like a font size would not track it.
+    final style = ConverterCategoryTile.nameStyle(Theme.of(context));
+    final scaler = MediaQuery.textScalerOf(context);
+    var longestWord = 0.0;
+    for (final c in ConverterCategory.values) {
+      for (final word in converterCategoryLabel(context, c).split(' ')) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        if (painter.width > longestWord) longestWord = painter.width;
+        painter.dispose();
+      }
+    }
+    final minTile =
+        longestWord + 2 * ConverterCategoryTile.verticalLayoutPadding + 1;
     return LayoutBuilder(
       builder: (context, constraints) {
         final fit =
@@ -89,6 +97,14 @@ class ConverterCategoryTile extends StatelessWidget {
   /// Icon beside the name rather than above it, for a grid one tile wide.
   final bool horizontal;
 
+  /// Side padding of a tile with its icon above its name; the grid counts it
+  /// when sizing its columns.
+  static const double verticalLayoutPadding = Spacing.s4;
+
+  /// The style a tile's name is drawn in, before its colour; the grid
+  /// measures names with it.
+  static TextStyle? nameStyle(ThemeData theme) => theme.textTheme.labelMedium;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -111,34 +127,39 @@ class ConverterCategoryTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontal ? Spacing.s12 : Spacing.s4,
-              vertical: Spacing.s8,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
             ),
-            child: Flex(
-              direction: horizontal ? Axis.horizontal : Axis.vertical,
-              mainAxisAlignment: horizontal
-                  ? MainAxisAlignment.start
-                  : MainAxisAlignment.center,
-              spacing: horizontal ? Spacing.s12 : Spacing.s4,
-              children: [
-                ExcludeSemantics(
-                  child: Icon(
-                    converterCategoryIcon(category),
-                    color: foreground,
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    converterCategoryLabel(context, category),
-                    textAlign: horizontal ? TextAlign.start : TextAlign.center,
-                    style: theme.textTheme.labelMedium?.copyWith(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontal ? Spacing.s12 : verticalLayoutPadding,
+                vertical: Spacing.s8,
+              ),
+              child: Flex(
+                direction: horizontal ? Axis.horizontal : Axis.vertical,
+                mainAxisAlignment: horizontal
+                    ? MainAxisAlignment.start
+                    : MainAxisAlignment.center,
+                spacing: horizontal ? Spacing.s12 : Spacing.s4,
+                children: [
+                  ExcludeSemantics(
+                    child: Icon(
+                      converterCategoryIcon(category),
                       color: foreground,
                     ),
                   ),
-                ),
-              ],
+                  Flexible(
+                    child: Text(
+                      converterCategoryLabel(context, category),
+                      textAlign: horizontal
+                          ? TextAlign.start
+                          : TextAlign.center,
+                      style: nameStyle(theme)?.copyWith(color: foreground),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

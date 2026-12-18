@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,6 +8,7 @@ import 'package:submersion/features/unit_converter/domain/converter_category.dar
 import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_category_grid.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -37,7 +39,15 @@ Future<void> _open(
 
 /// Types [text] into the first text field labelled [unit].
 Future<void> _type(WidgetTester tester, String unit, String text) async {
-  await tester.enterText(find.widgetWithText(TextField, unit).first, text);
+  await tester.enterText(
+    find
+        .descendant(
+          of: find.widgetWithText(ConverterNumberField, unit),
+          matching: find.byType(TextField),
+        )
+        .first,
+    text,
+  );
   await tester.pump();
 }
 
@@ -171,7 +181,9 @@ void main() {
         embedded: true,
       );
 
-      final field = tester.getSize(find.widgetWithText(TextField, 'bar'));
+      final field = tester.getSize(
+        find.widgetWithText(ConverterNumberField, 'bar'),
+      );
       expect(field.width, lessThanOrEqualTo(kUnitConverterMaxBodyWidth));
     });
   });
@@ -219,4 +231,208 @@ void main() {
       expect(grid.width, lessThanOrEqualTo(kUnitConverterMaxBodyWidth));
     });
   });
+
+  group('redesign review fixes', () {
+    Future<void> scaled(WidgetTester tester, double scale) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    }
+
+    for (final (label, size, locale, scale) in [
+      ('German at 2x on a 360 px phone', const Size(360, 900), 'de', 2.0),
+      ('English on a 412 px phone', const Size(412, 900), 'en', 1.0),
+      ('French on a 412 px phone', const Size(412, 900), 'fr', 1.0),
+    ]) {
+      testWidgets('a card label never covers its figure: $label', (
+        tester,
+      ) async {
+        await scaled(tester, scale);
+        await _open(
+          tester,
+          ConverterCategory.cylinder,
+          size: size,
+          locale: Locale(locale),
+        );
+
+        for (final card in find.byType(ConverterNumberField).evaluate()) {
+          final inCard = find.byWidget(card.widget);
+          final labelRect = tester.getRect(
+            find.descendant(of: inCard, matching: find.byType(Wrap)).first,
+          );
+          final figure = tester.getRect(
+            find.descendant(of: inCard, matching: find.byType(EditableText)),
+          );
+          expect(labelRect.bottom, lessThanOrEqualTo(figure.top + 0.5));
+        }
+      });
+    }
+
+    testWidgets('the cylinder sheet scrolls to Custom at 2x in German', (
+      tester,
+    ) async {
+      await scaled(tester, 2);
+      await _open(
+        tester,
+        ConverterCategory.sacRmv,
+        size: const Size(360, 780),
+        locale: const Locale('de'),
+      );
+
+      final change = find.widgetWithText(TextButton, 'Ändern');
+      await tester.ensureVisible(change);
+      await tester.pumpAndSettle();
+      await tester.tap(change);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final custom = find.widgetWithText(ChoiceChip, 'Eigene');
+      await tester.ensureVisible(custom);
+      await tester.pumpAndSettle();
+      await tester.tap(custom);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gemessen an Eigene'), findsOneWidget);
+    });
+
+    testWidgets('a nonlinear text scaler never breaks a name mid-word', (
+      tester,
+    ) async {
+      // Android 14 and later: small text doubles, sizes near 100 barely grow.
+      tester.view.physicalSize = const Size(360, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const _NonlinearScaler()),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: ConverterCategoryGrid(
+                  selected: ConverterCategory.depth,
+                  onSelected: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final tile in find.byType(ConverterCategoryTile).evaluate()) {
+        final paragraph =
+            find
+                    .descendant(
+                      of: find.byWidget(tile.widget),
+                      matching: find.byType(Text),
+                    )
+                    .evaluate()
+                    .single
+                    .renderObject!
+                as RenderParagraph;
+        final plain = paragraph.text.toPlainText();
+        final lines = paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: plain.length),
+            )
+            .map((box) => box.top.round())
+            .toSet()
+            .length;
+        expect(
+          lines,
+          lessThanOrEqualTo(plain.split(' ').length),
+          reason: plain,
+        );
+      }
+    });
+
+    for (final scale in [1.3, 2.0]) {
+      testWidgets('no German tile name breaks inside a word at ${scale}x', (
+        tester,
+      ) async {
+        await scaled(tester, scale);
+        await _open(
+          tester,
+          ConverterCategory.depth,
+          size: const Size(360, 780),
+          locale: const Locale('de'),
+        );
+
+        for (final tile in find.byType(ConverterCategoryTile).evaluate()) {
+          final text = find.descendant(
+            of: find.byWidget(tile.widget),
+            matching: find.byType(Text),
+          );
+          final paragraph =
+              text.evaluate().single.renderObject! as RenderParagraph;
+          final words = (paragraph.text.toPlainText()).split(' ').length;
+          final plain = paragraph.text.toPlainText();
+          final lines = paragraph
+              .getBoxesForSelection(
+                TextSelection(baseOffset: 0, extentOffset: plain.length),
+              )
+              .map((box) => box.top.round())
+              .toSet()
+              .length;
+          expect(lines, lessThanOrEqualTo(words), reason: plain);
+        }
+      });
+    }
+
+    testWidgets('one-per-row tiles keep a 48 px tap target', (tester) async {
+      await scaled(tester, 2);
+      await _open(
+        tester,
+        ConverterCategory.depth,
+        size: const Size(360, 780),
+        locale: const Locale('de'),
+      );
+
+      for (final tile in find.byType(ConverterCategoryTile).evaluate()) {
+        expect(
+          tester.getSize(find.byWidget(tile.widget)).height,
+          greaterThanOrEqualTo(kMinInteractiveDimension),
+        );
+      }
+    });
+
+    testWidgets('a sheet pick after the converter closed does not throw', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        ConverterCategory.sacRmv,
+        size: const Size(800, 1600),
+      );
+      await tester.tap(find.widgetWithText(TextButton, 'Change'));
+      await tester.pumpAndSettle();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(UnitConverterPage)),
+      );
+      await container
+          .read(unitConverterCategoryProvider.notifier)
+          .select(ConverterCategory.pressure);
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'HP100'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+/// Android 14's large-text curve in miniature: 2x at body sizes, fading to
+/// 1x by 100, so a layout width scaled like a font barely moves.
+class _NonlinearScaler extends TextScaler {
+  const _NonlinearScaler();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize >= 100 ? fontSize : fontSize * (2 - fontSize / 100);
+
+  @override
+  double get textScaleFactor => 2;
 }

@@ -14,7 +14,7 @@ enum ConverterFieldSize { large, compact }
 /// primary container colour on the side the diver's settings display and
 /// marked "Your unit", an error outline and message while the text cannot be
 /// read, and the quantity and unit in words for screen readers.
-class ConverterNumberField extends StatelessWidget {
+class ConverterNumberField extends StatefulWidget {
   const ConverterNumberField({
     super.key,
     required this.controller,
@@ -48,82 +48,106 @@ class ConverterNumberField extends StatelessWidget {
   final ConverterFieldSize size;
 
   @override
+  State<ConverterNumberField> createState() => _ConverterNumberFieldState();
+}
+
+class _ConverterNumberFieldState extends State<ConverterNumberField> {
+  /// Whether the field is being typed in: the card then takes a full frame,
+  /// as an open editor does across the app, so a keyboard user sees where
+  /// they are.
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final fill = isYourUnit
-        ? scheme.primaryContainer
-        : scheme.surfaceContainerLow;
-    final outline = errorText != null
+    final yours = widget.isYourUnit;
+    final fill = yours ? scheme.primaryContainer : scheme.surfaceContainerLow;
+    final outline = widget.errorText != null
         ? scheme.error
-        : isYourUnit
+        : _focused || yours
         ? scheme.primary
         : scheme.outlineVariant;
-    final ink = isYourUnit ? scheme.onPrimaryContainer : scheme.onSurface;
+    final ink = yours ? scheme.onPrimaryContainer : scheme.onSurface;
     final labelStyle = theme.textTheme.titleSmall?.copyWith(
-      color: isYourUnit ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+      color: yours ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
     );
     final figureStyle =
-        (size == ConverterFieldSize.large
+        (widget.size == ConverterFieldSize.large
                 ? theme.textTheme.headlineMedium
                 : theme.textTheme.titleLarge)
             ?.copyWith(color: ink);
-    final title = this.title;
+    final title = widget.title;
+    final yourUnit = context.l10n.unitConverter_yourUnit;
 
     return Semantics(
-      label: semanticLabel,
+      label: yours
+          ? '${widget.semanticLabel}, $yourUnit'
+          : widget.semanticLabel,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(Radii.r12),
-          border: Border.all(color: outline),
+          border: Border.all(color: outline, width: _focused ? 2 : 1),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Spacing.s12,
             vertical: Spacing.s8,
           ),
-          child: TextField(
-            controller: controller,
-            onChanged: onChanged,
-            style: figureStyle,
-            cursorColor: ink,
-            keyboardType: TextInputType.numberWithOptions(
-              decimal: true,
-              signed: allowNegative,
-            ),
-            decoration: InputDecoration(
-              // The card is the frame; the field draws none of its own.
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              filled: false,
-              isDense: true,
-              contentPadding: const EdgeInsets.only(top: Spacing.s4),
-              floatingLabelBehavior: FloatingLabelBehavior.always,
-              floatingLabelStyle: labelStyle,
-              labelStyle: labelStyle,
-              // Separate texts, so the unit reads on its own and a long
-              // locale's marker wraps under it at large text.
-              label: Wrap(
-                spacing: Spacing.s4,
-                children: [
-                  if (title != null) ...[Text(title), const Text('\u00b7')],
-                  Text(unitLabel),
-                  if (isYourUnit) ...[
-                    const Text('\u00b7'),
-                    Text(context.l10n.unitConverter_yourUnit),
-                  ],
-                ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.s4,
+            children: [
+              // A row of its own, not the field's floating label: that label
+              // gets one line, so a wrapped second line would paint over the
+              // figure. Its words are in the semantic label above, so screen
+              // readers hear them once and never the separator dots.
+              ExcludeSemantics(
+                child: DefaultTextStyle.merge(
+                  style: labelStyle,
+                  child: Wrap(
+                    spacing: Spacing.s4,
+                    children: [
+                      if (title != null) ...[Text(title), const Text('\u00b7')],
+                      Text(widget.unitLabel),
+                      if (yours) ...[const Text('\u00b7'), Text(yourUnit)],
+                    ],
+                  ),
+                ),
               ),
-              errorText: errorText,
-              // Half-width cards at large text in a long locale would
-              // otherwise cut an error message short.
-              errorMaxLines: 3,
-            ),
+              Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onFocusChange: (focused) => setState(() => _focused = focused),
+                child: TextField(
+                  controller: widget.controller,
+                  onChanged: widget.onChanged,
+                  style: figureStyle,
+                  cursorColor: ink,
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: true,
+                    signed: widget.allowNegative,
+                  ),
+                  decoration: InputDecoration(
+                    // The card is the frame; the field draws none of its own.
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    filled: false,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    errorText: widget.errorText,
+                    // Half-width cards at large text in a long locale would
+                    // otherwise cut an error message short.
+                    errorMaxLines: 3,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

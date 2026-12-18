@@ -6,11 +6,17 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_converter.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 
-Finder _field(String unit) => find.widgetWithText(TextField, unit);
+/// The card of the converter field whose label names [unit].
+Finder _card(String unit) => find.widgetWithText(ConverterNumberField, unit);
+
+/// The text field inside the card labelled [unit].
+Finder _field(String unit) =>
+    find.descendant(of: _card(unit), matching: find.byType(TextField));
 
 String _text(WidgetTester tester, String unit) =>
     tester.widget<TextField>(_field(unit)).controller!.text;
@@ -268,14 +274,11 @@ void main() {
     await _pump(tester);
 
     expect(
-      find.descendant(of: _field('L'), matching: find.text('Water volume')),
+      find.descendant(of: _card('L'), matching: find.text('Water volume')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: _field('cuft'),
-        matching: find.text('Rated capacity'),
-      ),
+      find.descendant(of: _card('cuft'), matching: find.text('Rated capacity')),
       findsOneWidget,
     );
   });

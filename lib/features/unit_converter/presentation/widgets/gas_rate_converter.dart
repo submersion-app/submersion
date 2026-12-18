@@ -245,37 +245,45 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
       showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
+        // Large text can make the chips taller than the default sheet; it
+        // grows and scrolls instead of clipping Custom off the bottom.
+        isScrollControlled: true,
         builder: (sheet) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.s16,
-              0,
-              Spacing.s16,
-              Spacing.s24,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Spacing.s16,
-              children: [
-                Text(
-                  sheet.l10n.unitConverter_rates_measuredOn,
-                  style: Theme.of(sheet).textTheme.titleMedium,
-                ),
-                CylinderPicker(
-                  selected: _custom ? null : _preset,
-                  choices: choices,
-                  customSelected: _custom,
-                  onPreset: (preset) {
-                    Navigator.of(sheet).pop();
-                    _onPreset(preset);
-                  },
-                  onCustom: () {
-                    Navigator.of(sheet).pop();
-                    _onCustom();
-                  },
-                ),
-              ],
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.s16,
+                0,
+                Spacing.s16,
+                Spacing.s24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Spacing.s16,
+                children: [
+                  Text(
+                    sheet.l10n.unitConverter_rates_measuredOn,
+                    style: Theme.of(sheet).textTheme.titleMedium,
+                  ),
+                  CylinderPicker(
+                    selected: _custom ? null : _preset,
+                    choices: choices,
+                    customSelected: _custom,
+                    onPreset: (preset) {
+                      Navigator.of(sheet).pop();
+                      // The converter can close under the sheet (another
+                      // category, a resized window); then there is no one to
+                      // tell.
+                      if (mounted) _onPreset(preset);
+                    },
+                    onCustom: () {
+                      Navigator.of(sheet).pop();
+                      if (mounted) _onCustom();
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -421,36 +429,40 @@ class _CylinderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(Radii.r12),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          Spacing.s12,
-          Spacing.s4,
-          Spacing.s4,
-          Spacing.s4,
+    // One node for screen readers, so the button says which cylinder it
+    // changes rather than a bare "Change".
+    return MergeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(Radii.r12),
+          border: Border.all(color: scheme.outlineVariant),
         ),
-        child: Row(
-          spacing: Spacing.s12,
-          children: [
-            ExcludeSemantics(
-              child: Icon(SubmersionIcons.tankBackGas, color: scheme.primary),
-            ),
-            Expanded(
-              child: Text(
-                context.l10n.unitConverter_rates_measuredOnCylinder(name),
-                style: theme.textTheme.titleSmall,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            Spacing.s12,
+            Spacing.s4,
+            Spacing.s4,
+            Spacing.s4,
+          ),
+          child: Row(
+            spacing: Spacing.s12,
+            children: [
+              ExcludeSemantics(
+                child: Icon(SubmersionIcons.tankBackGas, color: scheme.primary),
               ),
-            ),
-            TextButton(
-              onPressed: onChange,
-              child: Text(context.l10n.unitConverter_rates_change),
-            ),
-          ],
+              Expanded(
+                child: Text(
+                  context.l10n.unitConverter_rates_measuredOnCylinder(name),
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              TextButton(
+                onPressed: onChange,
+                child: Text(context.l10n.unitConverter_rates_change),
+              ),
+            ],
+          ),
         ),
       ),
     );
