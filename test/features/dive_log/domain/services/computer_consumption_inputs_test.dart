@@ -84,7 +84,11 @@ void main() {
   test('switches: the view\'s own, and every switch of the computers '
       'whose cylinders joined it', () {
     final back = tank('back', sharedComputerIds: const ['b'], computerId: 'a');
-    final stage = tank('stage', computerId: 'a', role: TankRole.stage);
+    final stage = tank(
+      'stage',
+      computerId: 'a',
+      role: TankRole.stage,
+    ).copyWith(gasMix: const GasMix(o2: 50));
     final mine = tank('mine', computerId: 'b', role: TankRole.stage);
     final gone = tank('gone', computerId: 'c', role: TankRole.stage);
 
@@ -122,6 +126,46 @@ void main() {
     );
 
     expect(inputs.gasSwitches.map((s) => s.gasSwitch.id), ['back-200-b']);
+  });
+
+  test('another computer\'s unmerged copy of a cylinder in view stays '
+      'out, with its switches', () {
+    final back = tank('back', sharedComputerIds: const ['b'], computerId: 'a');
+    final decoA = tank('decoA', computerId: 'a', role: TankRole.deco);
+    final decoB = tank('decoB', computerId: 'b', role: TankRole.deco);
+
+    final inputs = computerConsumptionInputs(
+      tanks: [back, decoA, decoB],
+      computerId: 'b',
+      gasSwitches: [switchTo('decoA', 1200, 'a'), switchTo('decoB', 1210, 'b')],
+      ownPressures: const {},
+      divePressures: {'decoA': series('decoA', 200)},
+    );
+
+    expect(inputs.tanks.map((t) => t.id), ['back', 'decoB']);
+    expect(inputs.gasSwitches.map((s) => s.gasSwitch.id), ['decoB-1210-b']);
+    expect(inputs.tankPressures, isEmpty);
+  });
+
+  test('two transmitters are two cylinders, whatever else they share', () {
+    final right = tank(
+      'right',
+      computerId: 'a',
+    ).copyWith(transmitterSerial: '1');
+    final other = tank(
+      'other',
+      computerId: 'b',
+    ).copyWith(transmitterSerial: '2');
+
+    final inputs = computerConsumptionInputs(
+      tanks: [right, other],
+      computerId: 'a',
+      gasSwitches: const [],
+      ownPressures: const {},
+      divePressures: const {},
+    );
+
+    expect(inputs.tanks.map((t) => t.id), ['right', 'other']);
   });
 
   test('cylindersOnlyOthersLogged names the ones the computer never saw', () {

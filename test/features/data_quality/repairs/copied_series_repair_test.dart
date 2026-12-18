@@ -361,4 +361,60 @@ void main() {
     ))!.tanks.singleWhere((t) => t.id == 'left');
     expect((left.startPressure, left.endPressure), (205, 95));
   });
+
+  test('removeCopiedPressureSeries keeps a second transmitter\'s own '
+      'readings that only come close to the other\'s (#5810)', () async {
+    final tankRepo = TankPressureRepository();
+    for (final id in ['perdix', 'teric']) {
+      await DiveComputerRepository().createComputer(
+        DiveComputer.create(id: id, name: id),
+      );
+    }
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 12, 14),
+        tanks: const [
+          domain.DiveTank(
+            id: 'right',
+            gasMix: domain.GasMix(o2: 33),
+            role: TankRole.sidemountRight,
+            computerId: 'perdix',
+            transmitterSerial: '277194',
+          ),
+          domain.DiveTank(
+            id: 'left',
+            gasMix: domain.GasMix(o2: 33),
+            role: TankRole.sidemountLeft,
+            computerId: 'teric',
+            transmitterSerial: '947127',
+          ),
+        ],
+      ),
+    );
+    final curve = [
+      for (var i = 0; i < 12; i++)
+        (timestamp: i * 10, pressure: 205.0 - i * 10),
+    ];
+    // Its own transmitter, 1.5 bar from the right side throughout: close,
+    // but no copy of it.
+    await tankRepo.insertTankPressures('d1', {
+      'right': curve,
+      'left': [
+        for (final p in curve)
+          (timestamp: p.timestamp, pressure: p.pressure + 1.5),
+      ],
+    });
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'left',
+      copyOfTankId: 'right',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isFalse);
+    expect(await tankRepo.getPressuresForTank('d1', 'left'), hasLength(12));
+  });
 }

@@ -1,5 +1,7 @@
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The cylinders, switches and pressure series a gas consumption breakdown
 /// of one computer's recording reads.
@@ -32,7 +34,10 @@ Set<String> cylindersOnlyOthersLogged(
 ///   #5810: the other side of a sidemount pair on a second computer). It
 ///   keeps its logged pressures and its series from [divePressures], and
 ///   every switch of the computers that logged it counts, since they alone
-///   say when it was breathed, the switch back off it included.
+///   say when it was breathed, the switch back off it included. One that
+///   copies a cylinder in view (the same gas and role, and no two
+///   transmitters to tell them apart: a row consolidation left unmerged)
+///   is that cylinder again, so it is left out rather than counted twice.
 ///
 /// [gasSwitches] are every computer's switches on the dive.
 ComputerConsumptionInputs computerConsumptionInputs({
@@ -42,7 +47,21 @@ ComputerConsumptionInputs computerConsumptionInputs({
   required Map<String, List<TankPressurePoint>> ownPressures,
   required Map<String, List<TankPressurePoint>> divePressures,
 }) {
-  final othersOnly = cylindersOnlyOthersLogged(tanks, computerId);
+  final notSeen = cylindersOnlyOthersLogged(tanks, computerId);
+  final inView = [
+    for (final t in tanks)
+      if (!notSeen.contains(t.id)) t,
+  ];
+  final copies = {
+    for (final t in tanks)
+      if (notSeen.contains(t.id) && inView.any((v) => _sameCylinder(t, v)))
+        t.id,
+  };
+  final othersOnly = notSeen.difference(copies);
+  tanks = [
+    for (final t in tanks)
+      if (!copies.contains(t.id)) t,
+  ];
   final otherRecorders = {
     for (final t in tanks)
       if (othersOnly.contains(t.id)) ...[
@@ -73,4 +92,15 @@ ComputerConsumptionInputs computerConsumptionInputs({
           t.id: series,
     },
   );
+}
+
+/// Whether [a] and [b], logged by different computers, are one cylinder:
+/// the same gas and role, and not two different transmitters.
+bool _sameCylinder(DiveTank a, DiveTank b) {
+  final serialA = normalizeTransmitterSerial(a.transmitterSerial);
+  final serialB = normalizeTransmitterSerial(b.transmitterSerial);
+  if (serialA != null && serialB != null && serialA != serialB) return false;
+  return a.role == b.role &&
+      (a.gasMix.o2 - b.gasMix.o2).abs() <= sameGasTolerancePct &&
+      (a.gasMix.he - b.gasMix.he).abs() <= sameGasTolerancePct;
 }

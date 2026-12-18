@@ -88,11 +88,25 @@ class TankAssignmentDetector extends QualityDetector {
             ? _ownerByRecord(tankA, tankB, seriesA)
             : null;
         // The repair deletes a cylinder's series only where it repeats the
-        // other's over nearly all of it ([isCopyOf]): a short shared stretch
-        // followed by readings of its own is not one, so its removal is not
-        // offered, and no button does nothing.
-        final removableA = copiedSeries && isCopyOf(seriesA, seriesB);
-        final removableB = copiedSeries && isCopyOf(seriesB, seriesA);
+        // other's over nearly all of it ([isRemovableCopy]): a short shared
+        // stretch followed by readings of its own is not one, so its removal
+        // is not offered, and no button does nothing.
+        final removableA =
+            copiedSeries &&
+            isRemovableCopy(
+              seriesA,
+              seriesB,
+              serial: tankA.transmitterSerial,
+              otherSerial: tankB.transmitterSerial,
+            );
+        final removableB =
+            copiedSeries &&
+            isRemovableCopy(
+              seriesB,
+              seriesA,
+              serial: tankB.transmitterSerial,
+              otherSerial: tankA.transmitterSerial,
+            );
 
         out.add(
           make(
@@ -424,6 +438,28 @@ class TankAssignmentDetector extends QualityDetector {
     other,
     maxMeanDiffBar: QualityThresholds.twinSeriesMeanDiffBar,
   );
+
+  /// Whether the copied-series repair may delete [series] as a copy of
+  /// [other]: [isCopyOf], held to the closer agreement the finding needs
+  /// when the two cylinders carry different transmitters ([serial] and
+  /// [otherSerial], issue #5810), so the repair never deletes what the
+  /// finding would not have reported.
+  static bool isRemovableCopy(
+    List<QualityPressureSample> series,
+    List<QualityPressureSample> other, {
+    required String? serial,
+    required String? otherSerial,
+  }) {
+    final a = normalizeTransmitterSerial(serial);
+    final b = normalizeTransmitterSerial(otherSerial);
+    return _repeats(
+      series,
+      other,
+      maxMeanDiffBar: a != null && b != null && a != b
+          ? QualityThresholds.copiedAcrossTransmittersMeanDiffBar
+          : QualityThresholds.twinSeriesMeanDiffBar,
+    );
+  }
 
   /// [isCopyOf] with the curves at most [maxMeanDiffBar] apart on average.
   static bool _repeats(
