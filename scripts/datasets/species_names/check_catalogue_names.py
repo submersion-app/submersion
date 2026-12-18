@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Compares the built-in species catalogue's localized names with vernacular
+names from GBIF and iNaturalist (issue #5881).
+
+The catalogue (assets/data/species.json) keeps one English name per species;
+its names in the other app languages live in the ARB files under
+`species_<id without the sp_ prefix>_name` and were translated from the
+English. This check looks each species up by its scientific name and picks
+a source name per language with the same rule the species pack uses, so a
+name the pack would show for an outside species is judged by the same
+standard as the catalogue's own. It mirrors names.py of
+submersion-app/species-pack: `normalise`, `pick_name`, `_inat_preferred`
+and `names_for` are the same logic.
+
+Per species and locale the check reports one status:
+
+- same: the source name equals the current name (case ignored)
+- differs: the source has a name and it differs from the current one
+- no_source: the source has no name; the current name stays
+- no_gbif_match: the scientific name has no exact GBIF species match
+
+Nothing is written to the ARB files; the report is for a human to review.
+GBIF vernacular names can be regional or plain wrong, so a suggestion is a
+lead, not a correction.
+
+Run: python3 scripts/datasets/species_names/check_catalogue_names.py \
+         [--work <cache dir>] [--out <report dir>] [--limit N]
+
+Network access is only in the `fetch_*` functions; the test file stubs them.
+Re-running is cheap: every response is cached under the work folder.
+"""
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+_REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+_SPECIES = os.path.join(_REPO, "assets", "data", "species.json")
+_ARB_DIR = os.path.join(_REPO, "lib", "l10n", "arb")
+
+GBIF_API = "https://api.gbif.org/v1"
+INAT_API = "https://api.inaturalist.org/v1"
+USER_AGENT = "submersion-species-name-check"
+
+# App locale: (GBIF ISO 639-3 codes, iNaturalist locales in preference
+# order). iNaturalist's plain `zh` is Traditional Chinese; the app's
+# Chinese is Simplified, so only `zh-CN` is read for it.
+LOCALES = {
+    "ar": (("ara",), ("ar",)),
+    "de": (("deu", "ger"), ("de",)),
+    "es": (("spa",), ("es", "es-MX")),
+    "fr": (("fra", "fre"), ("fr",)),
+    "he": (("heb",), ("he", "iw")),
+    "hu": (("hun",), ("hu",)),
+    "it": (("ita",), ("it",)),
+    "ja": (("jpn",), ("ja",)),
+    "nl": (("nld", "dut"), ("nl",)),
+    "pt": (("por",), ("pt", "pt-BR")),
+    "zh": (("zho", "chi"), ("zh-CN",)),
+}
+
+STATUSES = ("same", "differs", "no_source", "no_gbif_match")
+
+_WORMS = "World Register of Marine Species"
+_COL = "Catalogue of Life"
+
+# iNaturalist asks for no more than about one request a second.
+_INAT_INTERVAL = 1.0
+_last_inat = [0.0]
+_RETRIES = 4
+
+
+def normalise(name):
+    """The first name of a comma list, trimmed, its first letter upper-cased
+    (as the English name is built); empty when nothing is left."""
+    first = (name or "").split(",")[0].strip()
+    return first[:1].upper() + first[1:] if first else ""
+
+
+def _source_rank(source):
+    source = source or ""
+    if _WORMS in source:
+        return 0
+    if _COL in source:
+        return 1
+    return 2
+
+
+def pick_name(gbif, inat_preferred):
+    """One name from `gbif`, GBIF's vernacular names in one language
+    (`vernacularName`, `source`), and iNaturalist's preferred name in that
+    language: iNaturalist's when GBIF lists it too; else the name the most
+    GBIF datasets list, ties to WoRMS, then Catalogue of Life, then the
+    alphabet; else iNaturalist's alone. None when there is no name."""
+    sources = {}
+    spelled = {}
+    for entry in gbif:
+        name = normalise(entry.get("vernacularName"))
+        if not name:
+            continue
+        key = name.casefold()
+        spelled.setdefault(key, name)
+        sources.setdefault(key, set()).add(entry.get("source") or "")
+    preferred = normalise(inat_preferred)
+    if preferred and preferred.casefold() in spelled:
+        return spelled[preferred.casefold()]
+    if spelled:
+        best = min(
+            spelled,
+            key=lambda k: (-len(sources[k]), min(_source_rank(s) for s in sources[k]), spelled[k]),
+        )
+        return spelled[best]
+    return preferred or None
+
+
+def _inat_preferred(inat_names, locales, same=frozenset()):
+    for locale in locales:
+        valid = [
+            n
+            for n in inat_names
+            if n.get("locale") == locale
+            and n.get("is_valid", True)
+            and n.get("name")
+            and normalise(n["name"]).casefold() not in same
+        ]
+        if valid:
+            return min(valid, key=lambda n: n.get("position", 0))["name"]
+    return None
+
+
+def names_for(candidate, gbif_results, inat_names, locales=None):
+    """`candidate`'s names by app locale, without English, and without a
+    name that is only its English or scientific name again."""
+    same = {
+        (candidate.get("commonName") or "").casefold(),
+        (candidate.get("scientificName") or "").casefold(),
+    }
+    out = {}
+    # Left out before choosing, so an English or scientific duplicate that
+    # many sources list never wins and leaves the language with no name.
+    for locale, (gbif_codes, inat_locales) in LOCALES.items():
+        if locales is not None and locale not in locales:
+            continue
+        listed = [
+            r
+            for r in gbif_results
+            if r.get("language") in gbif_codes
+            and normalise(r.get("vernacularName")).casefold() not in same
+        ]
+        name = pick_name(listed, _inat_preferred(inat_names, inat_locales, same))
+        if name:
+            out[locale] = name
+    return out
+
+
+def arb_key(species_id):
+    """The ARB key of a species' name: `sp_common_octopus` becomes
+    `species_common_octopus_name`."""
+    stem = species_id[3:] if species_id.startswith("sp_") else species_id
+    return f"species_{stem}_name"
+
+
+def classify(current, source, matched=True):
+    """The status of one species in one locale."""
+    if not matched:
+        return "no_gbif_match"
+    if not source:
+        return "no_source"
+    if normalise(current).casefold() == normalise(source).casefold():
+        return "same"
+    return "differs"
+
+
+def check_species(species, gbif_match, gbif_results, inat_names, current_by_locale):
+    """One report row per locale for `species`. `gbif_match` is the
+    result of `match_gbif` (None for no match); `current_by_locale` maps a
+    locale to the species' ARB name."""
+    rows = {}
+    if gbif_match is None:
+        sources = {}
+    else:
+        sources = names_for(species, gbif_results, inat_names, set(current_by_locale))
+    for locale, current in current_by_locale.items():
+        source = sources.get(locale, "")
+        rows[locale] = {
+            "id": species["id"],
+            "scientificName": species.get("scientificName", ""),
+            "englishName": species.get("commonName", ""),
+            "currentName": current,
+            "sourceName": source,
+            "status": classify(current, source, gbif_match is not None),
+        }
+    return rows
+
+
+def match_gbif(response):
+    """The GBIF species key to read names from, from a `/species/match`
+    response, or None. Only an exact match at species rank counts; a
+    synonym reads the names of its accepted species."""
+    if not isinstance(response, dict):
+        return None
+    if response.get("matchType") != "EXACT" or response.get("rank") != "SPECIES":
+        return None
+    status = response.get("status")
+    if status == "ACCEPTED":
+        key = response.get("usageKey")
+    elif status == "SYNONYM":
+        key = response.get("acceptedUsageKey")
+    else:
+        return None
+    if not isinstance(key, int):
+        return None
+    return {
+        "key": key,
+        "synonym": status == "SYNONYM",
+        "matched": response.get("scientificName") or "",
+    }
+
+
+def _get_json(url, cache):
+    """`url` as JSON, read from `cache` when it is there. A 404 is cached as
+    an empty object; other failures are retried, then raised."""
+    if os.path.exists(cache):
+        with open(cache, encoding="utf-8") as fh:
+            return json.load(fh)
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    data = None
+    for attempt in range(_RETRIES):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                data = {}
+                break
+            if attempt == _RETRIES - 1:
+                raise
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            if attempt == _RETRIES - 1:
+                raise
+        time.sleep(2 ** (attempt + 1))
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    with open(cache, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False)
+    return data
+
+
+def _digest(text):
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()
+
+
+def fetch_gbif_match(scientific_name, work):
+    """GBIF's strict match of `scientific_name` (raw `/species/match`)."""
+    query = urllib.parse.urlencode({"name": scientific_name, "strict": "true", "rank": "SPECIES"})
+    cache = os.path.join(work, "gbif-match", f"{_digest(scientific_name)}.json")
+    return _get_json(f"{GBIF_API}/species/match?{query}", cache)
+
+
+def fetch_gbif_vernacular(key, work):
+    """Every GBIF vernacular name of species `key`, page after page until
+    GBIF reports the last."""
+    results = []
+    offset = 0
+    while True:
+        query = f"limit=1000&offset={offset}" if offset else "limit=1000"
+        name = f"{key}-{offset}.json" if offset else f"{key}.json"
+        data = _get_json(
+            f"{GBIF_API}/species/{key}/vernacularNames?{query}",
+            os.path.join(work, "vernacular", name),
+        )
+        page = data.get("results", [])
+        results.extend(page)
+        # An empty page that claims more would loop for ever: stop there.
+        if data.get("endOfRecords", True) or not page:
+            return results
+        offset += len(page)
+
+
+def fetch_inat_names(scientific_name, work):
+    """iNaturalist's names of the species named exactly `scientific_name`
+    (case ignored), or [] when it has none."""
+    cache = os.path.join(work, "inat", f"{_digest(scientific_name)}.json")
+    if not os.path.exists(cache):
+        wait = _INAT_INTERVAL - (time.monotonic() - _last_inat[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last_inat[0] = time.monotonic()
+    query = urllib.parse.urlencode(
+        {"q": scientific_name, "rank": "species", "all_names": "true", "per_page": 10}
+    )
+    data = _get_json(f"{INAT_API}/taxa?{query}", cache)
+    wanted = scientific_name.casefold()
+    for taxon in data.get("results", []):
+        if taxon.get("rank") == "species" and (taxon.get("name") or "").casefold() == wanted:
+            return taxon.get("names") or []
+    return []
+
+
+def load_species(path=_SPECIES):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)["species"]
+
+
+def available_locales(arb_dir=_ARB_DIR):
+    """App locales with both an ARB file and a LOCALES entry."""
+    return [
+        locale
+        for locale in LOCALES
+        if os.path.exists(os.path.join(arb_dir, f"app_{locale}.arb"))
+    ]
+
+
+def load_arb(locale, arb_dir=_ARB_DIR):
+    with open(os.path.join(arb_dir, f"app_{locale}.arb"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def run_check(species_list, arbs, work):
+    """Rows by locale for every species, fetching through the `fetch_*`
+    functions. Also returns the synonym notes by species id."""
+    rows = {locale: [] for locale in arbs}
+    synonyms = {}
+    for i, species in enumerate(species_list, 1):
+        sci = species.get("scientificName") or ""
+        match = match_gbif(fetch_gbif_match(sci, work)) if sci else None
+        if match is None:
+            gbif, inat = [], []
+        else:
+            if match["synonym"]:
+                synonyms[species["id"]] = match["matched"]
+            gbif = fetch_gbif_vernacular(match["key"], work)
+            inat = fetch_inat_names(sci, work)
+        current = {
+            locale: arb.get(arb_key(species["id"]), "") for locale, arb in arbs.items()
+        }
+        for locale, row in check_species(species, match, gbif, inat, current).items():
+            rows[locale].append(row)
+        if i % 50 == 0:
+            print(f"species: {i} of {len(species_list)}", flush=True)
+    for locale in rows:
+        rows[locale].sort(key=lambda r: r["id"])
+    return rows, synonyms
+
+
+def write_csv(path, rows):
+    fields = ["id", "scientificName", "englishName", "currentName", "sourceName", "status"]
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def counts(rows):
+    out = {status: 0 for status in STATUSES}
+    for row in rows:
+        out[row["status"]] += 1
+    return out
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument(
+        "--work",
+        default=os.path.join(tempfile.gettempdir(), "submersion-species-names"),
+        help="cache folder for API responses",
+    )
+    parser.add_argument("--out", required=True, help="folder for the per-locale CSV files")
+    parser.add_argument("--limit", type=int, default=0, help="check only the first N species")
+    args = parser.parse_args(argv)
+
+    species_list = load_species()
+    if args.limit > 0:
+        species_list = species_list[: args.limit]
+    arbs = {locale: load_arb(locale) for locale in available_locales()}
+    rows, synonyms = run_check(species_list, arbs, args.work)
+
+    os.makedirs(args.out, exist_ok=True)
+    print("locale  same differs no_source no_gbif_match")
+    for locale, locale_rows in rows.items():
+        write_csv(os.path.join(args.out, f"{locale}.csv"), locale_rows)
+        c = counts(locale_rows)
+        print(f"{locale:6} {c['same']:5} {c['differs']:7} {c['no_source']:9} {c['no_gbif_match']:13}")
+    print(f"synonym matches: {len(synonyms)}")
+    with open(os.path.join(args.work, "synonyms.json"), "w", encoding="utf-8") as fh:
+        json.dump(synonyms, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

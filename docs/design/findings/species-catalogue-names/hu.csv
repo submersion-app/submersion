@@ -1,0 +1,685 @@
+id,scientificName,englishName,currentName,sourceName,status
+sp_achilles_tang,Acanthurus achilles,Achilles Tang,Achilles-doktorhal,,no_source
+sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,Afrikai tigrishal,,no_source
+sp_alewife,Alosa pseudoharengus,Alewife,Alewife hering,,no_source
+sp_alligator_gar,Atractosteus spatula,Alligator Gar,Aligátor kajmánhal,,no_source
+sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,keselyűteknős,Keselyűteknős,same
+sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,amazonasi folyamidelfin,Amazonasi folyamidelfin,same
+sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,dél-amerikai manátusz,Dél-amerikai manátusz,same
+sp_american_alligator,Alligator mississippiensis,American Alligator,mississippi aligátor,Mississippi aligátor,same
+sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,ökörbéka,Ökörbéka,same
+sp_american_eel,Anguilla rostrata,American Eel,Amerikai angolna,,no_source
+sp_american_eelgrass,Vallisneria americana,American Eelgrass,Amerikai vízicsavar,,no_source
+sp_american_paddlefish,Polyodon spathula,American Paddlefish,Amerikai lapátorrú hal,Lapátorrú tok,differs
+sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,Pompás anemónagarnéla,,no_source
+sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,Roboastra csupaszkopoltyús,,no_source
+sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,Lantfarkú anthiász,,no_source
+sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,Arab angyalhal,,no_source
+sp_arapaima,Arapaima gigas,Arapaima,arapaima (pirarucu),Arapaima (pirarucu),same
+sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,Ívesszemű sólyomhal,,no_source
+sp_arctic_char,Salvelinus alpinus,Arctic Char,Sarki szaibling,,no_source
+sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,Nyílrák,,no_source
+sp_asian_arowana,Scleropages formosus,Asian Arowana,Ázsiai csontnyelvű hal,Ázsiai csontnyelvű hal,same
+sp_atlantic_salmon,Salmo salar,Atlantic Salmon,Atlanti lazac,Lazac,differs
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Atlanti zsibbasztórája,Atlanti zsibbasztó rája,differs
+sp_australian_bass,Macquaria novemaculeata,Australian Bass,Ausztrál sügér,,no_source
+sp_axolotl,Ambystoma mexicanum,Axolotl,mexikói axolotl,Mexikói axolotl,same
+sp_ayu,Plecoglossus altivelis,Ayu,Ayu,,no_source
+sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,Azúrkék vázaszivacs,,no_source
+sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,Golomjanka,,no_source
+sp_baikal_omul,Coregonus migratorius,Baikal Omul,Bajkáli omul,,no_source
+sp_baikal_seal,Pusa sibirica,Baikal Seal,bajkáli fóka,Bajkáli fóka,same
+sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,Barnasávos bambuszcápa,,no_source
+sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,Sávos pillangóhal,,no_source
+sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,Sávos korallgarnéla,,no_source
+sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,Sávos tengeri krajt,,no_source
+sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,Banggai kardinálishal,,no_source
+sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,Vörös-tengeri zászlóshal,,no_source
+sp_bar_jack,Carangoides ruber,Bar Jack,Sávos fattyúmakréla,,no_source
+sp_barbel,Barbus barbus,Barbel,márna,Márna,same
+sp_barramundi,Lates calcarifer,Barramundi,Barramundi,,no_source
+sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,Barramundi sügér,,no_source
+sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,Hordómedúza,Közönséges gyökérszájú medúza,differs
+sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,Óriás hordószivacs,,no_source
+sp_basket_star,Astroboa nuda,Basket Star,Kosárcsillag,,no_source
+sp_basking_shark,Cetorhinus maximus,Basking Shark,Óriáscápa,Óriáscápa,same
+sp_bat_ray,Myliobatis californica,Bat Ray,Denevérrája,,no_source
+sp_bat_star,Patiria miniata,Bat Star,Denevércsillag,,no_source
+sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,Kerek denevérhal,,no_source
+sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,Szárnyas denevérhal,,no_source
+sp_batfish_teira,Platax teira,Longfin Batfish,Hosszúúszójú denevérhal,,no_source
+sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,Gyöngyös tengeri rózsa,,no_source
+sp_beluga_whale,Delphinapterus leucas,Beluga Whale,Fehér delfin,Fehér delfin,same
+sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,Kétszínű nyálkáshal,,no_source
+sp_bigeye,Heteropriacanthus cruentatus,Glasseye,Üvegszemű hal,,no_source
+sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,Nagyszemű fattyúmakréla,,no_source
+sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,Nagyúszójú zátonyi kalmár,,no_source
+sp_bird_wrasse,Gomphosus varius,Bird Wrasse,Madárajakoshal,,no_source
+sp_black_caiman,Melanosuchus niger,Black Caiman,fekete kajmán,Fekete kajmán,same
+sp_black_coral,Antipathes dichotoma,Black Coral,Feketekorall,,no_source
+sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,Fekete crappie,,no_source
+sp_black_feather_star,Himerometra robustipinna,Black Feather Star,Fekete tollascsillag,,no_source
+sp_black_piranha,Serrasalmus rhombeus,Black Piranha,Fekete piranha,,no_source
+sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,Fekete tengeri uborka,,no_source
+sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,Feketeúszójú barrakuda,,no_source
+sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,Feketeúszójú zátonycápa,Feketeúszójú szirticápa,differs
+sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,Feketeúszójú cápa,Feketevégű cápa,differs
+sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,Hólyagos moszat,Hólyagmoszat,differs
+sp_blood_star,Henricia leviuscula,Blood Star,Vércsillag,,no_source
+sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,Kék kocsonyamedúza,,no_source
+sp_blue_button,Porpita porpita,Blue Button,Kékgomb medúza,,no_source
+sp_blue_chromis,Chromis cyanea,Blue Chromis,Kék chromis,,no_source
+sp_blue_coral,Heliopora coerulea,Blue Coral,Kékkorall,,no_source
+sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,Kék sárkány csupaszkopoltyús,,no_source
+sp_blue_groper,Achoerodus viridis,Blue Groper,Kék ajakoshal,,no_source
+sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,Kék linckia,Kék tengericsillag,differs
+sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,Kék pseudoceros laposféreg,,no_source
+sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,Kékgyűrűs angyalhal,,no_source
+sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,Kékgyűrűs polip,,no_source
+sp_blue_sea_star,Linckia multifora,Blue Sea Star,Kék tengericsillag,,no_source
+sp_blue_shark,Prionace glauca,Blue Shark,Kékcápa,Kékcápa,same
+sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,Kékfoltos úszórák,,no_source
+sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,Kékfoltos szalagfarkú rája,Kékpettyes tüskésrája,differs
+sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,Kékfoltos tüskésrája,,no_source
+sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,Kékcsíkos morgóhal,,no_source
+sp_blue_tang,Acanthurus coeruleus,Blue Tang,Kék doktorhal,,no_source
+sp_blue_whale,Balaenoptera musculus,Blue Whale,Kék bálna,Kék bálna,same
+sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,Kékúszójú fattyúmakréla,,no_source
+sp_bluegill,Lepomis macrochirus,Bluegill,Kékkopoltyús naphal,,no_source
+sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,Kékfejű ajakoshal,,no_source
+sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,Kékcsíkos csattogóhal,,no_source
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,Kékcsíkos agyaras nyálkáshal,,no_source
+sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,Bobbit-féreg,,no_source
+sp_bobtail_squid,Euprymna berryi,Bobtail Squid,Törpe tintahal,,no_source
+sp_boring_clam,Tridacna crocea,Boring Clam,Fúrókagyló,,no_source
+sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,Palackorrú delfin,Palackorrú delfin,same
+sp_bowfin,Amia calva,Bowfin,Iszaphal,,no_source
+sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,Kockamedúza,,no_source
+sp_boxfish,Ostracion cubicus,Yellow Boxfish,Sárga ládahal,,no_source
+sp_brain_coral,Diploria labyrinthiformis,Brain Coral,Agykorall,,no_source
+sp_brittle_star,Ophiolepis superba,Banded Brittle Star,Sávos kígyókarú csillag,,no_source
+sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,Széleskarú szépia,,no_source
+sp_brook_trout,Salvelinus fontinalis,Brook Trout,pataki szaibling,Pataki szaibling,same
+sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,törpeharcsa,Törpeharcsa,same
+sp_brown_trout,Salmo trutta,Brown Trout,sebes pisztráng,Sebes pisztráng,same
+sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,Buborékkorall,,no_source
+sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,Buborékcsúcsú tengeri rózsa,Hólyagos anemóna,differs
+sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,Bikamoszat,,no_source
+sp_bull_shark,Carcharhinus leucas,Bull Shark,Bikacápa,Bikacápa,same
+sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,Búbos papagájhal,,no_source
+sp_burbot,Lota lota,Burbot,menyhal,Menyhal,same
+sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,Vitorlás medúza,,no_source
+sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,Káposztakorall,,no_source
+sp_california_sea_lion,Zalophus californianus,California Sea Lion,Kaliforniai oroszlánfóka,Kaliforniai oroszlánfóka,same
+sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,kanadai átokhínár,,no_gbif_match
+sp_candy_crab,Hoplophrys oatesi,Candy Crab,Cukorkarák,,no_gbif_match
+sp_capybara,Hydrochoerus hydrochaeris,Capybara,vízidisznó,Vízidisznó,same
+sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,Kardinálishal,Vörös neonhal,differs
+sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,Karibi zátonycápa,,no_gbif_match
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,Karibi zátonyi kalmár,,no_source
+sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,Szegfűkorall,,no_source
+sp_caulerpa,Caulerpa racemosa,Green Grape Algae,Zöld szőlőmoszat,,no_source
+sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,Karfiolkorall,,no_source
+sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,Háromkaréjú csupaszkopoltyús,,no_source
+sp_chain_pickerel,Esox niger,Chain Pickerel,Láncos csuka,,no_source
+sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,Kamrás nautilusz,,no_source
+sp_channel_catfish,Ictalurus punctatus,Channel Catfish,Pettyes harcsa,,no_source
+sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,Karibi sziklarák,,no_source
+sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,Almacsiga,,no_source
+sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,Sakktáblás ajakoshal,,no_source
+sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,Kínai óriásszalamandra,,no_source
+sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,Kínai gyapjasollós rák,,no_source
+sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,Amuri kagyló,Amuri kagyló,same
+sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,Királylazac,,no_source
+sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,Csokidarabos tengericsillag,,no_source
+sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,Karácsonyfaféreg,,no_source
+sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,Kékeszöld chromis,,no_source
+sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,Anna-chromodorisz,,no_source
+sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,Diana-chromodorisz,,no_source
+sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,Erzsébet-chromodorisz,,no_source
+sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,Loch-chromodorisz,,no_source
+sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,Pompás chromodorisz,,no_source
+sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,Willan-chromodorisz,,no_source
+sp_chub,Squalius cephalus,Chub,Fejes domolykó,Fejes domolykó,same
+sp_cisco,Coregonus artedi,Cisco,Cisco maréna,,no_source
+sp_citron_goby,Gobiodon citrinus,Citron Goby,Citromgéb,,no_source
+sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,Clark-bohóchal,,no_source
+sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,Skarlát tisztogató garnéla,,no_source
+sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,Kékcsíkos tisztogatóhal,,no_source
+sp_climbing_perch,Anabas testudineus,Climbing Perch,Kúszó sügér,,no_source
+sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,Narancsfoltos reszelőhal,,no_source
+sp_clown_knifefish,Chitala ornata,Clown Knifefish,Bohóc késhal,,no_source
+sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,Bohóc csupaszkopoltyús,,no_gbif_match
+sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,Bohóc-ravaszhal,,no_source
+sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,Kókuszpolip,,no_source
+sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,Ezüstlazac,,no_source
+sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,Coleman-garnéla,,no_source
+sp_collector_urchin,Tripneustes gratilla,Collector Urchin,Gyűjtögető tengeri sün,,no_source
+sp_colt_coral,Cladiella australis,Colt Coral,Csikókorall,,no_source
+sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,Tengeri egres,,no_source
+sp_common_bream,Abramis brama,Common Bream,dévérkeszeg,Dévérkeszeg,same
+sp_common_carp,Cyprinus carpio,Common Carp,ponty,Ponty,same
+sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,Közönséges szépia,Közönséges tintahal,differs
+sp_common_dolphin,Delphinus delphis,Common Dolphin,Közönséges delfin,Közönséges delfin,same
+sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,Közönséges sasrája,Sasrája,differs
+sp_common_frog,Rana temporaria,Common Frog,Gyepi béka,Gyepi béka,same
+sp_common_lionfish,Pterois volitans,Common Lionfish,Közönséges oroszlánhal,Mérgező tűzhal,differs
+sp_common_minnow,Phoxinus phoxinus,Common Minnow,fürge cselle,Fürge cselle,same
+sp_common_octopus,Octopus vulgaris,Common Octopus,Közönséges polip,Közönséges polip,same
+sp_common_reed,Phragmites australis,Common Reed,Közönséges nád,Közönséges nád,same
+sp_common_seahorse,Hippocampus kuda,Common Seahorse,Közönséges csikóhal,Sárga csikóhal,differs
+sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,aligátorteknős,Aligátorteknős,same
+sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,Iránytű medúza,,no_source
+sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,Óriás karibi tengeri rózsa,,no_source
+sp_convict_tang,Acanthurus triostegus,Convict Tang,Fegyenc doktorhal,Manin doktorhal,differs
+sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,Szivarcápa,Világítócápa,differs
+sp_coontail,Ceratophyllum demersum,Coontail,érdes tócsagaz,Érdes tócsagaz,same
+sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,Rézszínű sziklahal,,no_source
+sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,Rézsávos pillangóhal,,no_source
+sp_coral_crab,Trapezia tigrina,Coral Guard Crab,Korallőrző rák,,no_source
+sp_coral_grouper,Cephalopholis miniata,Coral Grouper,Korallsügér,,no_source
+sp_coral_trout,Plectropomus leopardus,Coral Trout,Korallpisztráng,,no_source
+sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,Korallmoszat,,no_source
+sp_cornetfish,Fistularia commersonii,Cornetfish,Síposhal,,no_source
+sp_cowfish,Lactoria cornuta,Longhorn Cowfish,Hosszúszarvú tehénhal,,no_source
+sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,Tehénorrú rája,,no_source
+sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,Tehénfarkú tüskésrája,,no_source
+sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,Krokodilhal,,no_source
+sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,Koronás medúza,,no_source
+sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,Töviskoronás tengericsillag,Töviskoronás tengericsillag,same
+sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,Narancssárga kehelykorall,,no_source
+sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,Bodros békaszőlő,Bodros békaszőlő,same
+sp_cushion_star,Culcita novaeguineae,Cushion Star,Párnacsillag,,no_source
+sp_day_octopus,Octopus cyanea,Day Octopus,Nappali polip,,no_source
+sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,Halottujj-korall,,no_source
+sp_decorator_crab,Camposcia retusa,Decorator Crab,Díszítőrák,,no_source
+sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,Mélyvízi tengeri legyező,,no_source
+sp_devil_ray,Mobula mobular,Giant Devil Ray,Óriás ördögrája,,no_source
+sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,Ördög-skorpióhal,,no_source
+sp_discus,Symphysodon discus,Discus,Diszkoszhal,,no_source
+sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,Osztott laposféreg,,no_source
+sp_doctorfish,Acanthurus chirurgus,Doctorfish,Karibi doktorhal,,no_source
+sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,Kutyafogú tonhal,,no_source
+sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,Batáviai doridacsiga,,no_source
+sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,Tengeri citrom,,no_source
+sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,Orchidealila álsügér,,no_source
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Királyi álsügér,,no_source
+sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,Sárkánymuréna,,no_source
+sp_dugong,Dugong dugon,Dugong,Dugong,,no_source
+sp_dulse,Palmaria palmata,Dulse,Tenyeres vörösmoszat,Vörös pálmamoszat,differs
+sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,Keleti szivárványhal,,no_source
+sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,Angolnafarkú harcsa,,no_source
+sp_eelgrass,Zostera marina,Eelgrass,Tengeri angolnafű,Közönséges tengerifű,differs
+sp_electric_catfish,Malapterurus electricus,Electric Catfish,Elektromos harcsa,,no_source
+sp_electric_eel,Electrophorus electricus,Electric Eel,Elektromos angolna,Elektromos angolna,same
+sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,Elefántfül-szivacs,,no_source
+sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,Jávorszarvas-korall,,no_source
+sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,Császár-angyalhal,Színváltó császárhal,differs
+sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,Császárgarnéla,,no_source
+sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,Vállfoltos cápa,,no_source
+sp_eurasian_beaver,Castor fiber,Eurasian Beaver,eurázsiai hód,Eurázsiai hód,same
+sp_eurasian_otter,Lutra lutra,Eurasian Otter,európai vidra,Európai vidra,same
+sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,füzéres süllőhínár,Füzéres süllőhínár,same
+sp_european_eel,Anguilla anguilla,European Eel,európai angolna,Európai angolna,same
+sp_european_grayling,Thymallus thymallus,European Grayling,pénzes pér,Pénzes pér,same
+sp_european_perch,Perca fluviatilis,European Perch,csapósügér,Sügér,differs
+sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,mocsári teknős,Mocsári teknős,same
+sp_european_sturgeon,Acipenser sturio,European Sturgeon,Közönséges tok,Közönséges tok,same
+sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,Kis kardszárnyú delfin,Kis kardszárnyúdelfin,differs
+sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,Tollseprűféreg,,no_source
+sp_feather_star,Oxycomanthus bennetti,Feather Star,Tollascsillag,,no_source
+sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,Firkált reszelőhal,,no_source
+sp_finger_coral,Porites porites,Finger Coral,Ujjkorall,,no_source
+sp_finger_kelp,Laminaria digitata,Oarweed,Ujjas moszat,,no_source
+sp_fire_coral,Millepora dichotoma,Fire Coral,Tűzkorall,,no_source
+sp_fire_goby,Nemateleotris magnifica,Fire Goby,Tűzgéb,,no_source
+sp_fire_urchin,Asthenosoma varium,Fire Urchin,Tűzsün,,no_source
+sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,Szakállas tűzféreg,Tűzféreg,differs
+sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,Pompás flabellina,,no_source
+sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,Pompás szépia,,no_source
+sp_flame_angelfish,Centropyge loricula,Flame Angelfish,Lángangyalhal,,no_gbif_match
+sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,Lángvörös sólyomhal,,no_source
+sp_flame_scallop,Ctenoides ales,Flame Scallop,Lángkagyló,,no_source
+sp_flamefish,Apogon maculatus,Flamefish,Lángvörös kardinálishal,,no_source
+sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,Laposhátú teknős,Ausztrál levesteknős,differs
+sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,Laposfejű harcsa,,no_source
+sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,floridai lágyhéjúteknős,Floridai lágyhéjúteknős,same
+sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,Virágcserép korall,,no_source
+sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,Négyszemű pillangóhal,,no_source
+sp_french_angelfish,Pomacanthus paru,French Angelfish,Francia angyalhal,,no_source
+sp_french_grunt,Haemulon flavolineatum,French Grunt,Francia morgóhal,,no_source
+sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,Vitorláshal,,no_source
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Johnson-krokodil,Johnson-krokodil,same
+sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,Édesvízi dobhal,,no_source
+sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,Édesvízi medúza,,no_source
+sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,Folyami gyöngykagyló,,no_source
+sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,Édesvízi szivacs,,no_source
+sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,Tükörtojás medúza,Szemölcsös medúza,differs
+sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,Békaikra-korall,,no_source
+sp_fromia_starfish,Fromia monilis,Elegant Starfish,Elegáns tengericsillag,,no_source
+sp_frontosa,Cyphotilapia frontosa,Frontosa,Frontosa,,no_source
+sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,Fuelleborn-cichlida,,no_source
+sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,Kékcsíkos fuzilérhal,,no_source
+sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,Sárgahátú fuzilérhal,,no_source
+sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,Galápagosi cápa,Galápagosi cápa,same
+sp_garibaldi,Hypsypops rubicundus,Garibaldi,Garibaldihal,,no_source
+sp_giant_barb,Catlocarpio siamensis,Giant Barb,Óriásmárna,,no_source
+sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,Óriás szőnyeganemóna,,no_source
+sp_giant_clam,Tridacna gigas,Giant Clam,Óriáskagyló,,no_source
+sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,Óriásszépia,,no_source
+sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,Óriás édesvízi garnéla,,no_source
+sp_giant_frogfish,Antennarius commerson,Giant Frogfish,Óriás békahal,,no_source
+sp_giant_gourami,Osphronemus goramy,Giant Gourami,Óriásgurámi,,no_source
+sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,Óriássügér,Óriás fűrészes sügér,differs
+sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,Óriás gitárrája,,no_source
+sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,Óriásmoszat,,no_source
+sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,Óriásmuréna,,no_source
+sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,Óriás óceáni manta,Atlanti ördögrája,differs
+sp_giant_otter,Pteronura brasiliensis,Giant Otter,óriásvidra,Óriásvidra,same
+sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,Óriás csendes-óceáni polip,Óriáspolip,differs
+sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,Óriás tengeri sügér,,no_source
+sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,Óriás tengeri nyúl,,no_source
+sp_giant_snakehead,Channa micropeltes,Giant Snakehead,Óriás kígyófejű hal,,no_source
+sp_giant_trevally,Caranx ignobilis,Giant Trevally,Óriás fattyúmakréla,,no_source
+sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,Vénusz virágkosara,,no_source
+sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,Komor csupaszkopoltyús,,no_source
+sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,Glossodorisz csupaszkopoltyús,,no_source
+sp_golden_mahseer,Tor putitora,Golden Mahseer,Arany mahseer,Márna,differs
+sp_golden_perch,Macquaria ambigua,Golden Perch,Aranysügér,,no_source
+sp_goldfish,Carassius auratus,Goldfish,Aranyhal,Aranyhal,same
+sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,Góliátsügér,,no_source
+sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,Kunie-csupaszkopoltyús,,no_source
+sp_grass_carp,Ctenopharyngodon idella,Grass Carp,amur,Amur,same
+sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,Szürke angyalhal,,no_source
+sp_great_barracuda,Sphyraena barracuda,Great Barracuda,Nagy barrakuda,Nagy barrakuda,same
+sp_great_crested_newt,Triturus cristatus,Great Crested Newt,Közönséges tarajosgőte,Közönséges tarajosgőte,same
+sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,Nagy pörölycápa,Nagy pörölycápa,same
+sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,nagy mocsáricsiga,Nagy mocsáricsiga,same
+sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,nagy tányércsiga,Nagy tányércsiga,same
+sp_great_white_shark,Carcharodon carcharias,Great White Shark,Nagy fehércápa,Fehér cápa,differs
+sp_green_anaconda,Eunectes murinus,Green Anaconda,zöld anakonda,Zöld anakonda,same
+sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,Zöld muréna,,no_source
+sp_green_sawfish,Pristis zijsron,Green Sawfish,Zöld fűrészhal,,no_source
+sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,Levesteknős,Közönséges levesteknős,differs
+sp_greenland_shark,Somniosus microcephalus,Greenland Shark,Grönlandi cápa,Grönlandi cápa,same
+sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,Szürke zátonycápa,Szürke szirtcápa,differs
+sp_grey_seal,Halichoerus grypus,Grey Seal,Kúpos fóka,Kúpos fóka,same
+sp_grey_whale,Eschrichtius robustus,Grey Whale,Szürke bálna,Szürke bálna,same
+sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,Gyöngytyúk gömbhal,,no_source
+sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,Északi saratoga,,no_source
+sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,Haddon-szőnyeganemóna,,no_source
+sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,Szőrös békahal,,no_source
+sp_halimeda,Halimeda tuna,Halimeda,Halimeda,,no_source
+sp_hammer_coral,Euphyllia ancora,Hammer Coral,Kalapácskorall,,no_source
+sp_harbor_seal,Phoca vitulina,Harbor Seal,Borjúfóka,Borjúfóka,same
+sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,Harlekingarnéla,,no_source
+sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,Harlekin édesajkúhal,,no_source
+sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,Harlekin agyarashal,Harlekin agyarashal,same
+sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,Hawaii barátfóka,Hawaii barátfóka,same
+sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,Cserepesteknős,Közönséges cserepesteknős,differs
+sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,Pokoltűz anemóna,,no_source
+sp_hellbender,Cryptobranchus alleganiensis,Hellbender,mocsári ördög,Mocsári ördög,same
+sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,Kéklábú remeterák,,no_source
+sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,nílusi víziló,Nílusi víziló,same
+sp_hogfish,Lachnolaimus maximus,Hogfish,Disznóhal,,no_source
+sp_horn_shark,Heterodontus francisci,Horn Shark,Szarvascápa,Horn-foki cápa,differs
+sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,Lószemű fattyúmakréla,,no_source
+sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,Tőrfarkú rák,Atlanti tőrfarkú,differs
+sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,Hosszúszárnyú bálna,Hosszúszárnyú bálna,same
+sp_humphead_snapper,Macolor macularis,Midnight Snapper,Éjféli csattogóhal,,no_source
+sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,Lila hypselodorisz,,no_source
+sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,Bullock-hypselodorisz,,no_source
+sp_irish_moss,Chondrus crispus,Irish Moss,Ír moszat,Ír moszat,same
+sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,Bicskahal,,no_source
+sp_japanese_eel,Anguilla japonica,Japanese Eel,Japán angolna,,no_source
+sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,Pettyes csupaszkopoltyús,,no_source
+sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,Ecklonia moszat,,no_source
+sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,Kemp-teknős,Atlanti fattyúteknős,differs
+sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,Kenyai fakorall,,no_source
+sp_king_angelfish,Holacanthus passer,King Angelfish,Király angyalhal,,no_source
+sp_koi,Cyprinus rubrofuscus,Koi,Koi,,no_source
+sp_lace_coral,Stylaster roseus,Lace Coral,Csipkekorall,,no_source
+sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,Tavi tok,,no_source
+sp_lake_trout,Salvelinus namaycush,Lake Trout,Tavi szaibling,,no_source
+sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,Tavi maréna,,no_source
+sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,pisztrángsügér,,no_gbif_match
+sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,Levél-skorpióhal,,no_source
+sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,Leveles tengeri sárkány,Leveles tengeri sárkány,same
+sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,Bőrkorall,,no_source
+sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,Kérgesteknős,Kérgesteknős,same
+sp_lemon_shark,Negaprion brevirostris,Lemon Shark,Citromcápa,Citromcápa,same
+sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,Leopárd laposféreg,,no_source
+sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,Leopárd tengeri uborka,,no_source
+sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,Leopárdfóka,Leopárdfóka,same
+sp_leopard_shark,Triakis semifasciata,Leopard Shark,Leopárdcápa,Leopárdcápa,same
+sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,Törpe ördögrája,,no_source
+sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,Salátakorall,,no_source
+sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,Salátacsiga,,no_source
+sp_lingcod,Ophiodon elongatus,Lingcod,Csendes-óceáni zöldhal,,no_source
+sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,Oroszlánsörényű medúza,,no_source
+sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,Álcserepesteknős,Álcserepesteknős,same
+sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,Hosszútüskéjű tengeri sün,,no_source
+sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,Hosszú csápú tengeri rózsa,,no_source
+sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,Hosszúúszójú zászlóshal,,no_source
+sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,Hosszúorrú pillangóhal,Aranysárga csipeszhal,differs
+sp_longnose_gar,Lepisosteus osseus,Longnose Gar,Hosszúorrú kajmánhal,,no_source
+sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,Hosszúorrú sólyomhal,,no_source
+sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,Hosszútüskéjű mókushal,,no_source
+sp_lyretail_grouper,Variola louti,Lyretail Grouper,Lantfarkú sügér,,no_source
+sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,óriási mohaállat,Óriási mohaállat,same
+sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,Pompás tengeri rózsa,,no_source
+sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,Aranymakréla,,no_source
+sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,Pillangó pávacichlida,,no_source
+sp_manatee_grass,Syringodium filiforme,Manatee Grass,Lamantinfű,,no_source
+sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,Mandarinhal,Mandarinhal,same
+sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,Mangrove csattogóhal,,no_source
+sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,Pávás sáskarák,,no_source
+sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,Szigonyos sáskarák,,no_source
+sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,Maori ajakoshal,,no_source
+sp_map_pufferfish,Arothron mappa,Map Pufferfish,Térképes gömbhal,,no_source
+sp_marble_ray,Taeniurops meyeni,Marble Ray,Márványos tüskésrája,,no_source
+sp_marble_shrimp,Saron marmoratus,Marble Shrimp,Márványgarnéla,,no_source
+sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,Márványos zsibbasztórája,Márványos zsibbasztórája,same
+sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,Márványos tüdőshal,,no_source
+sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,Tengeri leguán,Tengeri leguán,same
+sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,Mary-folyói teknős,,no_source
+sp_massive_porites,Porites lobata,Massive Porites Coral,Tömör Porites korall,,no_source
+sp_maxima_clam,Tridacna maxima,Maxima Clam,Maxima óriáskagyló,,no_source
+sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,Barna sügér,,no_source
+sp_mediterranean_moray,Muraena helena,Mediterranean Moray,Földközi-tengeri muréna,Közönséges muréna,differs
+sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,Földközi-tengeri papagájhal,Földközi-tengeri papagájhal,same
+sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,Mekongi óriásharcsa,,no_source
+sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,Sellőlegyező,,no_source
+sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,Vak barlangi hal,,no_source
+sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,Sokgumós csupaszkopoltyús,,no_source
+sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,Utánzó polip,,no_source
+sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,Csukabálna,Csukabálna,same
+sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,Füles medúza,Fülesmedúza,differs
+sp_moorish_idol,Zanclus cornutus,Moorish Idol,Mór bálványhal,Zászlóshal,differs
+sp_mudpuppy,Necturus maculosus,Mudpuppy,Iszapkutya,Foltos barázdásgőte,differs
+sp_murray_cod,Maccullochella peelii,Murray Cod,Murray-tőkehal,,no_source
+sp_mushroom_coral,Fungia fungites,Mushroom Coral,Gombakorall,,no_source
+sp_muskellunge,Esox masquinongy,Muskellunge,Muskellunge csuka,,no_source
+sp_muskgrass,Chara vulgaris,Muskgrass,Csillárka,,no_source
+sp_muskrat,Ondatra zibethicus,Muskrat,Pézsmapocok,Pézsmapocok,same
+sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,Napóleon-hal,,no_source
+sp_narwhal,Monodon monoceros,Narwhal,Narvál,Narvál,same
+sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,Nassaui sügér,,no_source
+sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,Taréjos nembrotha,,no_source
+sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,Változékony neoncsiga,,no_source
+sp_neon_goby,Elacatinus oceanops,Neon Goby,Neongéb,,no_source
+sp_neptune_grass,Posidonia oceanica,Neptune Grass,Neptunfű,Neptunfű,same
+sp_nile_perch,Lates niloticus,Nile Perch,Nílusi sügér,,no_source
+sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,Nílusi tilápia,,no_source
+sp_noble_crayfish,Astacus astacus,Noble Crayfish,folyami rák,Folyami rák,same
+sp_north_american_beaver,Castor canadensis,North American Beaver,kanadai hód,Kanadai hód,same
+sp_north_american_river_otter,Lontra canadensis,North American River Otter,kanadai vidra,Kanadai vidra,same
+sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,Északi elefántfóka,Északi elefántfóka,same
+sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,térképes tarajosteknős,Térképes tarajosteknős,same
+sp_northern_pike,Esox lucius,Northern Pike,csuka,Csuka,same
+sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,Északi vízisikló,,no_source
+sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,Berghia csupaszkopoltyús,,no_source
+sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,Dajkacápa,Dajkacápa,same
+sp_ocean_sunfish,Mola mola,Ocean Sunfish,Holdhal,Holdhal,same
+sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,Fehérfoltú óceáni cápa,Óceáni fehérfoltú cápa,differs
+sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,Közönséges bohóchal,Közönséges bohóchal,same
+sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,Szemfoltos folyami rája,Folyami tüskésrája,differs
+sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,Narancsvonalas csupaszkopoltyús,,no_source
+sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,Olajzöld teknős,Olajzöld fattyúteknős,differs
+sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,Olívzöld tengeri kígyó,Nagy tengerikígyó,differs
+sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,Opálos csupaszkopoltyús,,no_source
+sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,Narancssávos doktorhal,,no_source
+sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,Orangutánrák,,no_source
+sp_orca,Orcinus orca,Orca,Kardszárnyú delfin,Kardszárnyú delfin,same
+sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,Orgonasípkorall,,no_source
+sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,Keleti édesajkúhal,,no_source
+sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,Díszes szellemtűhal,,no_source
+sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,Díszes ajakoshal,Pávahal,differs
+sp_oscar,Astronotus ocellatus,Oscar,Oszkár,,no_source
+sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,Csendes-óceáni angyalcápa,,no_source
+sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,Csendes-óceáni csalánmedúza,,no_source
+sp_paddle_grass,Halophila decipiens,Paddle Grass,Lapátfű,,no_source
+sp_painted_frogfish,Antennarius pictus,Painted Frogfish,Festett békahal,,no_source
+sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,Festett languszta,,no_source
+sp_painted_turtle,Chrysemys picta,Painted Turtle,díszes ékszerteknős,Díszes ékszerteknős,same
+sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,Pizsamás kardinálishal,,no_source
+sp_peacock_bass,Cichla ocellaris,Peacock Bass,Pávasügér,,no_source
+sp_peacock_flounder,Bothus lunatus,Peacock Flounder,Pávalepényhal,,no_source
+sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,Kékpettyes sügér,,no_source
+sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,Pederson-tisztogató garnéla,,no_source
+sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,Nyíltvízi rókacápa,,no_source
+sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,Ceruzatüskés tengeri sün,,no_source
+sp_permit,Trachinotus falcatus,Permit,Karibi pompánó,,no_source
+sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,Perzsaszőnyeg laposféreg,,no_source
+sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,Fáraószépia,,no_source
+sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,Szemfoltos phyllidia,,no_source
+sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,Bibircses phyllidia,,no_source
+sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,Napenergiával működő csupaszkopoltyús,,no_source
+sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,Picasso-ravaszhal,Picasso-hal,differs
+sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,kétkarmú teknős,Kétkarmú teknős,same
+sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,Pikachu-csupaszkopoltyús,,no_source
+sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,Oszlopkorall,,no_source
+sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,Rövidúszójú gömbölyűfejű delfin,Rövidszárnyú gömbölyűfejű-delfin,differs
+sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,Ananász tengeri uborka,,no_source
+sp_plate_coral,Montipora capricornis,Plate Coral,Tányérkorall,,no_source
+sp_platypus,Ornithorhynchus anatinus,Platypus,kacsacsőrű emlős,Kacsacsőrű emlős,same
+sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,Porcelánrák,,no_source
+sp_porcupinefish,Diodon hystrix,Porcupinefish,Sünhal,,no_source
+sp_porkfish,Anisotremus virginicus,Porkfish,Karibi morgóhal,,no_source
+sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,Port Jackson-cápa,Ausztrál bikacápa,differs
+sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,Portugál gálya,Portugál gálya,same
+sp_potato_grouper,Epinephelus tukula,Potato Grouper,Burgonyasügér,,no_source
+sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,Világoskék doktorhal,Holdfényű császárhal,differs
+sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,Burundi hercegnő,,no_source
+sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,Lüktető xenia,,no_source
+sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,naphal,Naphal,same
+sp_purple_firefish,Nemateleotris decora,Purple Firefish,Lila tűzgéb,,no_source
+sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,Lila tengeri sün,,no_source
+sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,Bargibant-törpecsikóhal,,no_source
+sp_pyjama_shark,Poroderma africanum,Pyjama Shark,Pizsamacápa,,no_source
+sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,bugi vándorkagyló,Bugi vándorkagyló,same
+sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,Királynő angyalhal,,no_source
+sp_queen_conch,Aliger gigas,Queen Conch,Királyi szárnyascsiga,,no_source
+sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,Királynő papagájhal,,no_source
+sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,Királynő ravaszhal,,no_source
+sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,Mosómedve-pillangóhal,,no_source
+sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,Versenycsíkos laposféreg,,no_source
+sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,Szivárványos pisztráng,Szivárványos pisztráng,same
+sp_razorfish,Aeoliscus strigatus,Razorfish,Borotvahal,,no_source
+sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,Vöröshasú pacu,,no_source
+sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,Vöröshasú piranha,,no_source
+sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,Vörösfülű ékszerteknős,,no_gbif_match
+sp_red_emperor,Lutjanus sebae,Red Emperor,Vörös császár csattogóhal,,no_source
+sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,Vörös bütykös tengericsillag,,no_gbif_match
+sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,Vörösajkú denevérhal,,no_source
+sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,Nagy sziklahal,Nagy sziklahal,same
+sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,Vörös-tengeri bohóchal,,no_source
+sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,Álarcos pillangóhal,,no_source
+sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,kaliforniai vörösrák,Kaliforniai vörösrák,same
+sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,Vörösajkú nyálkáshal,,no_source
+sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,Vörösfarkú harcsa,,no_source
+sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,Zátonymanta,,no_source
+sp_reef_squid,Sepioteuthis australis,Reef Squid,Zátonyi kalmár,,no_source
+sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,Pompás angyalhal,,no_source
+sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,Paletta doktorhal,,no_source
+sp_remora,Echeneis naucrates,Remora,Tapadóhal,,no_source
+sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,Szalagmuréna,Szalagos muréna,differs
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,Gyűrűs tűhal,,no_source
+sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,Tryon-risbecia,,no_source
+sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,Risso-delfin,Risso-delfin,same
+sp_roach,Rutilus rutilus,Roach,Bodorka,Bodorka,same
+sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Robusztus szellemtűhal,,no_source
+sp_rock_bass,Ambloplites rupestris,Rock Bass,Sziklasügér,,no_source
+sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Háromszínű angyalhal,,no_source
+sp_rope_sponge,Amphimedon compressa,Rope Sponge,Kötélszivacs,,no_source
+sp_round_stingray,Urobatis halleri,Round Stingray,Kerek tüskésrája,,no_source
+sp_royal_gramma,Gramma loreto,Royal Gramma,Királyi gramma,,no_source
+sp_rudd,Scardinius erythrophthalmus,Rudd,vörösszárnyú keszeg,Vörösszárnyú keszeg,same
+sp_ruffe,Gymnocephalus cernua,Ruffe,vágó durbincs,Vágó durbincs,same
+sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,Vitorlás nyálkáshal,,no_source
+sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,Vitorlás algaevő harcsa,,no_source
+sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,Vitorlásúszójú csattogóhal,,no_source
+sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,Bordás krokodil,Bordás krokodil,same
+sp_sand_anemone,Heteractis malu,Sand Anemone,Homoki tengeri rózsa,,no_source
+sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,Homokdollár,,no_source
+sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,Homoki tigriscápa,Homoki tigriscápa,same
+sp_sargassum,Sargassum natans,Sargassum,Szargasszumhínár,,no_source
+sp_sauger,Sander canadensis,Sauger,Sauger,,no_source
+sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,Csipkés pörölycápa,Csipkés pörölycápa,same
+sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,Iskolamester csattogóhal,,no_source
+sp_scroll_coral,Turbinaria reniformis,Scroll Coral,Tekercskorall,,no_source
+sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,Tengeri alma,Háromszínű tengeri uborka,differs
+sp_sea_fan,Gorgonia ventalina,Common Sea Fan,Közönséges tengeri legyező,,no_source
+sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,Foltos tengeri nyúl,,no_source
+sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,Nagy tengeri ingola,Nagy tengeri ingola,same
+sp_sea_lettuce,Ulva lactuca,Sea Lettuce,Tengeri saláta,Tengeri saláta,same
+sp_sea_lily,Metacrinus rotundus,Sea Lily,Tengeri liliom,,no_source
+sp_sea_otter,Enhydra lutris,Sea Otter,Tengeri vidra,Tengeri vidra,same
+sp_sea_pen,Virgularia gustaviana,Sea Pen,Tengeritoll,,no_source
+sp_sea_plume,Pseudopterogorgia americana,Sea Plume,Tengeri tollbokréta,,no_source
+sp_sea_spider,Nymphon gracile,Sea Spider,Tengeri pók,,no_source
+sp_sea_whip,Leptogorgia virgulata,Sea Whip,Tengeri ostor,,no_source
+sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,Őrmesterhal,,no_source
+sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,Széles orrú hétkopoltyús cápa,Hétkopoltyús tehéncápa,differs
+sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,Szexi garnéla,,no_source
+sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,Hegyesorrú gömbhal,,no_source
+sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,Borotvapamacs moszat,,no_source
+sp_sheephead,Semicossyphus pulcher,California Sheephead,Kaliforniai kosfejű ajakoshal,,no_source
+sp_shoal_grass,Halodule wrightii,Shoal Grass,Zátonyfű,,no_source
+sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,Rövidfarkú tüskésrája,,no_source
+sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,Rövidúszójú makócápa,Röviduszonyú makócápa,differs
+sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,Lapátorrú gitárrája,,no_source
+sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,Steinitz-garnélagéb,,no_source
+sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,jelzőrák,Jelzőrák,same
+sp_silky_shark,Carcharhinus falciformis,Silky Shark,Selyemcápa,Selyemcápa,same
+sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,Ezüst arowana,,no_source
+sp_silver_perch,Bidyanus bidyanus,Silver Perch,Ezüstsügér,,no_source
+sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,Ezüstcsúcsú cápa,Fehérfoltú szirticápa,differs
+sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,Palaceruza tengeri sün,,no_source
+sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,Nyújtható állkapcsú ajakoshal,,no_source
+sp_slipper_lobster,Scyllarides latus,Slipper Lobster,Medverák,,no_source
+sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,Kisszájú sügér,,no_source
+sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,Kisfogú fűrészhal,,no_source
+sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,Sima pörölycápa,Közönséges pörölycápa,differs
+sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,Pettyes gőte,Pettyes gőte,same
+sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,Pisztolyrák,,no_source
+sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,Hópehely muréna,Fekete Kockás Muréna,differs
+sp_social_feather_duster,Bispira brunnea,Social Feather Duster,Társas tollseprűféreg,,no_source
+sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,Vörös lazac,Vörös lazac,same
+sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,Szohál doktorhal,Sohal doktorhal,differs
+sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,Nagypikkelyű katonahal,,no_source
+sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,Fekete morgóhal,,no_source
+sp_southern_stingray,Hypanus americanus,Southern Stingray,Déli tüskésrája,,no_source
+sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,Atlanti ásóhal,,no_source
+sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,Flitteres sügér,,no_source
+sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,Spanyol táncosnő,,no_source
+sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,Spanyol disznóhal,,no_source
+sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,pápaszemes kajmán,Pápaszemes kajmán,same
+sp_sperm_whale,Physeter macrocephalus,Sperm Whale,Ámbráscet,Nagy ámbráscet,differs
+sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,Pókszerű díszítőrák,,no_gbif_match
+sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,Tüskésfarkú ördögrája,,no_source
+sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,Pörgő delfin,Trópusi delfin,differs
+sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,Démoni tüskéshal,,no_source
+sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,Tüskéscápa,Tüskéscápa,same
+sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,Karibi languszta,,no_source
+sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,Tüskés tengericsillag,Osztrigafarkas,differs
+sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,tüskés lágyhéjúteknős,Tüskés lágyhéjúteknős,same
+sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,Pompás kertiangolna,,no_source
+sp_sponge_crab,Dromia personata,Sponge Crab,Szivacsrák,,no_source
+sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,Foltosúszójú pillangóhal,,no_source
+sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,Atlanti foltos delfin,Foltos delfin,differs
+sp_spotted_drum,Equetus punctatus,Spotted Drum,Foltos dobhal,,no_source
+sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,Foltos sasrája,Foltos sasrája,same
+sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,Foltos kertiangolna,,no_source
+sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,Pettyes medúza,,no_source
+sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,Foltos muréna,,no_source
+sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,Foltos szőnyegcápa,Pettyes dajkacápa,differs
+sp_squat_lobster,Lauriea siagiani,Squat Lobster,Tömzsirák,,no_source
+sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,Agancskorall,,no_source
+sp_star_coral,Orbicella annularis,Star Coral,Csillagkorall,,no_source
+sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,Fehérszegélyű csillagnéző,,no_source
+sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,Steller-oroszlánfóka,Steller-oroszlánfóka,same
+sp_stonefish,Synanceia verrucosa,Reef Stonefish,Zátonyi kőhal,,no_source
+sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,Jelzőlámpa papagájhal,,no_source
+sp_striped_catfish,Plotosus lineatus,Striped Catfish,Csíkos tengeri harcsa,,no_source
+sp_striped_snakehead,Channa striata,Striped Snakehead,Csíkos kígyófejű hal,,no_source
+sp_sun_coral,Tubastraea faulkneri,Sun Coral,Napkorall,,no_source
+sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,Napraforgócsillag,,no_source
+sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,Vitorlás doktorhal,,no_source
+sp_swan_mussel,Anodonta cygnea,Swan Mussel,tavikagyló,Tavikagyló,same
+sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,Pettyes császárhal,,no_source
+sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,Duzzadó macskacápa,,no_source
+sp_table_coral,Acropora hyacinthus,Table Coral,Asztalkorall,,no_source
+sp_tambaqui,Colossoma macropomum,Tambaqui,Tambaqui,Gyümölcsevő piranha,differs
+sp_tarpon,Megalops atlanticus,Atlantic Tarpon,Atlanti tarpon,,no_source
+sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,Tasmán óriásrák,,no_source
+sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,Rojtos szőnyegcápa,,no_source
+sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,Barna dajkacápa,Homokszínű dajkacápa,differs
+sp_tench,Tinca tinca,Tench,compó,Compó,same
+sp_thornback_ray,Raja clavata,Thornback Ray,Tüskés rája,Tövises rája,differs
+sp_thorny_oyster,Spondylus varians,Thorny Oyster,Tüskés osztriga,,no_source
+sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,Tüskés csikóhal,,no_source
+sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,Fonalasúszójú pillangóhal,,no_source
+sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,tüskés pikó,Tüskés pikó,same
+sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,Hármasfoltú korallhal,,no_source
+sp_thresher_shark,Alopias vulpinus,Thresher Shark,Rókacápa,,no_source
+sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,Tigrisporceláncsiga,,no_source
+sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,Tigriscápa,Tigriscápa,same
+sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,Tigrisharcsa,,no_source
+sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,Tigrisgarnéla,,no_source
+sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,Homoki tilehal,,no_source
+sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,Titán ravaszhal,Óriás íjhal,differs
+sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,Gombakalapos bőrkorall,,no_source
+sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,Paradicsom bohóchal,,no_source
+sp_torch_coral,Euphyllia glabrescens,Torch Coral,Fáklyakorall,,no_source
+sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,Virágsün,Virágos tengerisün,differs
+sp_tree_coral,Dendronephthya hemprichi,Tree Coral,Fakorall,,no_source
+sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,Tritonkürt,Tritonkürt,same
+sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,Moore-cichlida,,no_source
+sp_trumpetfish,Aulostomus maculatus,Trumpetfish,Trombitahal,,no_source
+sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,Csöves tengeri rózsa,,no_source
+sp_turtle_grass,Thalassia testudinum,Turtle Grass,Teknősfű,,no_source
+sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,Kétfoltos csattogóhal,,no_source
+sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,Kétsávos gyűrűskeszeg,Kétsávos gyűrűskeszeg,same
+sp_undulate_ray,Raja undulata,Undulate Ray,Hullámos rája,Cifra rája,differs
+sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,Hullámos muréna,,no_source
+sp_unicornfish,Naso unicornis,Bluespine Unicornfish,Kéktüskés egyszarvúhal,,no_source
+sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,Fejjel lefelé úszó medúza,Talajlakó medúza,differs
+sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,Vénusz tengeri legyező,,no_source
+sp_walking_catfish,Clarias batrachus,Walking Catfish,Vándorló harcsa,,no_source
+sp_walleye,Sander vitreus,Walleye,Walleye,,no_source
+sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,Bibircses tengeri csiga,,no_source
+sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,Kakadu darázshal,,no_source
+sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,közönséges vízijácint,Közönséges vízijácint,same
+sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,Moszatos tengeri sárkány,,no_source
+sp_wels_catfish,Silurus glanis,Wels Catfish,Harcsa,Harcsa,same
+sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,Karibi lamantin,Karibi manátusz,differs
+sp_whale_shark,Rhincodon typus,Whale Shark,Cetcápa,Cetcápa,same
+sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,Fehérkarmú rák,,no_source
+sp_white_crappie,Pomoxis annularis,White Crappie,Fehér crappie,,no_source
+sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,Fehér tok,Fehér tok,same
+sp_white_sucker,Catostomus commersonii,White Sucker,Fehér szívóhal,,no_source
+sp_white_water_lily,Nymphaea alba,White Water Lily,fehér tündérrózsa,Fehér tündérrózsa,same
+sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,Fehérszájú muréna,,no_source
+sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,Fehérfoltú zátonycápa,Fehéruszonyú szirtcápa,differs
+sp_wire_coral,Cirrhipathes spiralis,Wire Coral,Drótkorall,,no_source
+sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,Farkasangolna,,no_source
+sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,Csodapolip,,no_source
+sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,Sárgahasú tengeri kígyó,Sárgahasú tengerikígyó,differs
+sp_yellow_perch,Perca flavescens,Yellow Perch,Sárga sügér,,no_source
+sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,sárga vízitök,Sárga vízitök,same
+sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,Terekay-folyamteknős,Terekay-folyamteknős,same
+sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,Sárga doktorhal,Sárga doktorhal,same
+sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,Sárga csőszivacs,,no_source
+sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,Sárgasávos angyalhal,,no_source
+sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,Sárgaúszójú tonhal,Sárgaúszójú tonhal,same
+sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,Sárgafejű állkapocshal,,no_source
+sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,Sárgaszegélyű ravaszhal,,no_source
+sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,Sárgaorrú géb,,no_source
+sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,Sárgafarkú ajakoshal,,no_source
+sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,Sárgafarkú korallhal,,no_source
+sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,Sárgafarkú csattogóhal,,no_source
+sp_zander,Sander lucioperca,Zander,Fogassüllő,Fogassüllő,same
+sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,Zebra mbuna,,no_source
+sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,vándorkagyló,Vándorkagyló,same
+sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,Zebracápa,,no_gbif_match
