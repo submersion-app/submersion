@@ -2147,11 +2147,18 @@ class AppDatabase extends _$AppDatabase {
     // main holds 447 (#5795), and open #5738, #5846 and #5850 claim 448 to
     // 450.
     451,
+    // v452: diver_settings.dive_role_order, each diver's own order of dive
+    // roles (issue #5581). Additive nullable column, no backfill; the floor
+    // does not move. Renumbered from 437 and then 448 as main moved past
+    // them while this was open: a database past a rung never runs it.
+    // Numbered 452: main holds 451 (#5814), and open #5738, #5846 and
+    // #5850 claim 448 to 450.
+    452,
     // v453: connected_accounts.provider_account_id, the provider's own id
     // for the account a row signed in to (a Dropbox account_id). Additive
     // and nullable, so the floor does not move. Renumbered from 450,
     // which main passed (451, #5836) while this was open; numbered 453:
-    // open #5853 claims 452.
+    // main holds 452 (#5639).
     453,
   ];
 

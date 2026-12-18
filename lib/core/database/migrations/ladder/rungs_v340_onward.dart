@@ -775,6 +775,15 @@ extension RungsFromV340 on AppDatabase {
     if (from < 451) await _assertBuddyGroupSchema();
     if (from < 451) await reportProgress();
 
+    // v452 (issue #5581): diver_settings.dive_role_order, each diver's own
+    // order of dive roles. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 437 and then 448
+    // as main moved past them while this was open: a database past a rung
+    // never runs it. Numbered 452: main holds 451 (#5814), and open #5738,
+    // #5846 and #5850 claim 448 to 450.
+    if (from < 452) await _assertDiveRoleOrderColumn();
+    if (from < 452) await reportProgress();
+
     // v453: connected_accounts.provider_account_id, the provider's own id
     // for the account a row signed in to (a Dropbox account_id), so a
     // sign-in is checked by account rather than by email. Additive and
@@ -783,7 +792,7 @@ extension RungsFromV340 on AppDatabase {
     // _assertConnectedAccountsSchema. The floor does not move.
     // Renumbered from 450, which main passed (451, #5836) while this was
     // open: a database at 451 would never run a rung below it. Numbered
-    // 453: open #5853 claims 452.
+    // 453: main holds 452 (#5639).
     if (from < 453) await _assertConnectedAccountsSchema();
     if (from < 453) await reportProgress();
   }
