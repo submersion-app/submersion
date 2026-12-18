@@ -93,8 +93,22 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   /// sites above it.
   double _bottomInset = 0;
 
-  EdgeInsets _padded(double side) =>
-      EdgeInsets.fromLTRB(side, side, side, side + _bottomInset);
+  /// The map's size at its last layout, null before the first.
+  Size? _mapSize;
+
+  /// [side] on every edge, plus the bottom panel's height, but never more
+  /// than a quarter of the room on either axis: on a short map (a landscape
+  /// phone with the panel open) a fixed margin would leave the framed sites
+  /// no room, and flutter_map would zoom out to the whole world.
+  EdgeInsets _padded(double side) {
+    final size = _mapSize;
+    if (size == null) {
+      return EdgeInsets.fromLTRB(side, side, side, side + _bottomInset);
+    }
+    final across = math.min(side, size.width / 4);
+    final down = math.min(side, math.max(0.0, size.height - _bottomInset) / 4);
+    return EdgeInsets.fromLTRB(across, down, across, down + _bottomInset);
+  }
 
   void _fitAll(List<LatLng> points) =>
       _camera.fitAll(points, padding: _padded(_fitAllPadding));
@@ -239,163 +253,167 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     }
 
     return LayoutBuilder(
-      builder: (context, constraints) => Stack(
-        children: [
-          InsightsMapFrame(
-            zoomToBounds: (bounds) => _camera.animateToBounds(
-              bounds,
-              padding: _padded(_clusterPadding),
-            ),
-            child: TrackpadZoomMap(
-              controller: _mapController,
-              child: FlutterMap(
-                mapController: _mapController,
-                options: _options!,
-                children: [
-                  const SubmersionMapLayers(overlays: MapOverlayScope.all),
-                  for (final layer in layers)
-                    KeyedSubtree(
-                      key: ValueKey('insights_map_draw_${layer.id}'),
-                      child: layer.buildMapLayer(context),
-                    ),
-                  const MapAttribution(),
-                ],
+      builder: (context, constraints) {
+        // Recorded for framing, which runs later from taps and data.
+        _mapSize = constraints.biggest;
+        return Stack(
+          children: [
+            InsightsMapFrame(
+              zoomToBounds: (bounds) => _camera.animateToBounds(
+                bounds,
+                padding: _padded(_clusterPadding),
               ),
-            ),
-          ),
-          Positioned(
-            top: Spacing.s16,
-            right: Spacing.s16,
-            child: MapCornerControls(
-              controller: _mapController,
-              layersButton: MapRoundControl(
-                child: IconButton(
-                  iconSize: 22,
-                  tooltip: panelOpen
-                      ? l10n.insights_map_layers_hide
-                      : l10n.insights_map_layers_show,
-                  icon: const Icon(Icons.layers_outlined),
-                  onPressed: togglePanel,
+              child: TrackpadZoomMap(
+                controller: _mapController,
+                child: FlutterMap(
+                  mapController: _mapController,
+                  options: _options!,
+                  children: [
+                    const SubmersionMapLayers(overlays: MapOverlayScope.all),
+                    for (final layer in layers)
+                      KeyedSubtree(
+                        key: ValueKey('insights_map_draw_${layer.id}'),
+                        child: layer.buildMapLayer(context),
+                      ),
+                    const MapAttribution(),
+                  ],
                 ),
               ),
-              onFitAll: () => _fitAll(points),
             ),
-          ),
-          if (offMap.isNotEmpty)
             Positioned(
               top: Spacing.s16,
-              left: Spacing.s16,
-              // Stops short of the corner controls, so a long translation
-              // shortens the chip instead of covering the Layers button.
-              right: _cornerControlsClearance,
-              child: Align(
-                alignment: AlignmentDirectional.topStart,
-                child: ActionChip(
-                  avatar: const Icon(Icons.location_off_outlined),
-                  label: Text(
-                    l10n.insights_map_offMap(offMap.length),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  onPressed: () => openChartDives(
-                    context,
-                    ref,
-                    chart: l10n.insights_category_map_title,
-                    row: l10n.insights_map_offMap(offMap.length),
-                    load: (repository, diverId, scope) => repository
-                        .getOffMapDiveIds(diverId: diverId, filter: scope),
-                  ),
-                ),
-              ),
-            ),
-          if (selected != null)
-            Positioned(
-              left: Spacing.s16,
               right: Spacing.s16,
-              bottom: Spacing.s16 + bottomInset,
-              child: Center(child: SiteMapCard(site: selected)),
-            )
-          else
-            Positioned(
-              left: Spacing.s16,
-              bottom: Spacing.s16 + bottomInset,
-              child: InsightsMapLegend(
-                maxHeight: constraints.maxHeight * _legendShare,
-                collapsible: !docked,
+              child: MapCornerControls(
+                controller: _mapController,
+                layersButton: MapRoundControl(
+                  child: IconButton(
+                    iconSize: 22,
+                    tooltip: panelOpen
+                        ? l10n.insights_map_layers_hide
+                        : l10n.insights_map_layers_show,
+                    icon: const Icon(Icons.layers_outlined),
+                    onPressed: togglePanel,
+                  ),
+                ),
+                onFitAll: () => _fitAll(points),
               ),
             ),
-          if (sitesAsync case AsyncError(
-            :final error,
-          ) when !sitesAsync.hasValue)
-            Center(
-              child: Card(
-                key: const ValueKey('insights_map_error'),
-                margin: const EdgeInsets.all(Spacing.s32),
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.s24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: Spacing.s48,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                      const SizedBox(height: Spacing.s16),
-                      Text(
-                        l10n.diveLog_map_errorLoading(error),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: Spacing.s16),
-                      FilledButton(
-                        onPressed: () {
-                          ref.invalidate(siteMapAggregatesProvider);
-                          ref.invalidate(offMapDiveIdsProvider);
-                        },
-                        child: Text(l10n.diveLog_error_retry),
-                      ),
-                    ],
+            if (offMap.isNotEmpty)
+              Positioned(
+                top: Spacing.s16,
+                left: Spacing.s16,
+                // Stops short of the corner controls, so a long translation
+                // shortens the chip instead of covering the Layers button.
+                right: _cornerControlsClearance,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: ActionChip(
+                    avatar: const Icon(Icons.location_off_outlined),
+                    label: Text(
+                      l10n.insights_map_offMap(offMap.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onPressed: () => openChartDives(
+                      context,
+                      ref,
+                      chart: l10n.insights_category_map_title,
+                      row: l10n.insights_map_offMap(offMap.length),
+                      load: (repository, diverId, scope) => repository
+                          .getOffMapDiveIds(diverId: diverId, filter: scope),
+                    ),
                   ),
                 ),
               ),
-            ),
-          if (sitesAsync.hasValue && !sitesAsync.isLoading && sites.isEmpty)
-            Center(
-              child: Card(
-                margin: const EdgeInsets.all(Spacing.s32),
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.s24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.map_outlined,
-                        size: Spacing.s48,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: Spacing.s16),
-                      Text(
-                        filtered
-                            ? l10n.diveLog_emptyFiltered_title
-                            : l10n.insights_map_empty_title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: Spacing.s8),
-                      Text(
-                        filtered
-                            ? l10n.diveLog_emptyFiltered_subtitle
-                            : l10n.insights_map_empty_body,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+            if (selected != null)
+              Positioned(
+                left: Spacing.s16,
+                right: Spacing.s16,
+                bottom: Spacing.s16 + bottomInset,
+                child: Center(child: SiteMapCard(site: selected)),
+              )
+            else
+              Positioned(
+                left: Spacing.s16,
+                bottom: Spacing.s16 + bottomInset,
+                child: InsightsMapLegend(
+                  maxHeight: constraints.maxHeight * _legendShare,
+                  collapsible: !docked,
+                ),
+              ),
+            if (sitesAsync case AsyncError(
+              :final error,
+            ) when !sitesAsync.hasValue)
+              Center(
+                child: Card(
+                  key: const ValueKey('insights_map_error'),
+                  margin: const EdgeInsets.all(Spacing.s32),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Spacing.s24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: Spacing.s48,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        const SizedBox(height: Spacing.s16),
+                        Text(
+                          l10n.diveLog_map_errorLoading(error),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: Spacing.s16),
+                        FilledButton(
+                          onPressed: () {
+                            ref.invalidate(siteMapAggregatesProvider);
+                            ref.invalidate(offMapDiveIdsProvider);
+                          },
+                          child: Text(l10n.diveLog_error_retry),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
+            if (sitesAsync.hasValue && !sitesAsync.isLoading && sites.isEmpty)
+              Center(
+                child: Card(
+                  margin: const EdgeInsets.all(Spacing.s32),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Spacing.s24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.map_outlined,
+                          size: Spacing.s48,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: Spacing.s16),
+                        Text(
+                          filtered
+                              ? l10n.diveLog_emptyFiltered_title
+                              : l10n.insights_map_empty_title,
+                          style: Theme.of(context).textTheme.titleMedium,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: Spacing.s8),
+                        Text(
+                          filtered
+                              ? l10n.diveLog_emptyFiltered_subtitle
+                              : l10n.insights_map_empty_body,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

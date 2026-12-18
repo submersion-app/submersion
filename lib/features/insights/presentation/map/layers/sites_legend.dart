@@ -9,6 +9,7 @@ import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A color swatch's diameter in the legend.
@@ -21,11 +22,28 @@ class SitesLegend extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final paint = ref.watch(siteMapPaintProvider).value;
-    if (paint == null) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final units = ref.watch(unitFormatterProvider);
     final textTheme = Theme.of(context).textTheme;
+    final paintAsync = ref.watch(siteMapPaintProvider);
+    // A category's counts that failed to load leave the layer with nothing
+    // to draw; say so here rather than leave the map blank. A failed sites
+    // read is the page's to report, over the whole map.
+    final sitesFailed = ref.watch(
+      siteMapAggregatesProvider.select((s) => s.hasError),
+    );
+    if (paintAsync case AsyncError(
+      :final error,
+    ) when !paintAsync.hasValue && !sitesFailed) {
+      return Text(
+        l10n.diveLog_map_errorLoading(error),
+        style: textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.error,
+        ),
+      );
+    }
+    final paint = paintAsync.value;
+    if (paint == null) return const SizedBox.shrink();
+    final units = ref.watch(unitFormatterProvider);
     final colorBy = paint.colorBy;
     final typesById =
         colorBy is SiteMapColorCategory &&
@@ -59,7 +77,11 @@ class SitesLegend extends ConsumerWidget {
     final colorRows = <Widget>[];
     switch (colorBy) {
       case SiteMapColorNone():
-        break;
+        // One swatch naming the bubbles, so the block is never empty: with
+        // every bubble the same size too, the legend would be a blank card.
+        colorRows.add(
+          swatchRow(MapDataColors.single, l10n.insights_map_layer_sites),
+        );
       case SiteMapColorMeasure(:final measure):
         colorRows.add(
           Text(

@@ -6,10 +6,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
@@ -68,13 +70,17 @@ void main() {
     List<String> offMap = const [],
     InsightsRepository? repository,
     bool withSites = true,
+    Object? countsError,
   }) async => [
     ...await getBaseOverrides(),
     if (withSites)
       siteMapAggregatesProvider.overrideWith((ref) async => data ?? sites),
     offMapDiveIdsProvider.overrideWith((ref) async => offMap),
     siteJourneyPairsProvider.overrideWith((ref) async => const []),
-    siteMapCategoryCountsProvider.overrideWith((ref, c) async => const {}),
+    siteMapCategoryCountsProvider.overrideWith((ref, c) async {
+      if (countsError != null) throw countsError;
+      return const {};
+    }),
     if (repository != null)
       insightsRepositoryProvider.overrideWithValue(repository),
   ];
@@ -92,6 +98,7 @@ void main() {
     bool embedded = false,
     List<SiteMapAggregate>? data,
     List<String> offMap = const [],
+    Object? countsError,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -99,7 +106,11 @@ void main() {
     await tester.pumpWidget(
       testApp(
         locale: const Locale('en'),
-        overrides: await overrides(data: data, offMap: offMap),
+        overrides: await overrides(
+          data: data,
+          offMap: offMap,
+          countsError: countsError,
+        ),
         child: embedded
             ? const Scaffold(body: InsightsMapPage(embedded: true))
             : const InsightsMapPage(),
@@ -232,6 +243,59 @@ void main() {
         }
       }
     });
+
+    testWidgets('on a short map with the layers panel open, a tapped cluster '
+        'zooms in, never out', (tester) async {
+      // A landscape phone: too narrow to dock, so short that a fixed margin
+      // on every side plus the panel would leave the map no room at all.
+      // The pair differs in latitude too, so its bounds have a height.
+      await pumpAt(
+        tester,
+        const Size(800, 360),
+        data: [_site('a', 0, 0), _site('b', 0.3, 0.4), _site('c', 40, 100)],
+      );
+      await tester.tap(find.byTooltip('Show layers'));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Fit All Sites'));
+      await settle(tester);
+      final camera = tester
+          .widget<FlutterMap>(find.byType(FlutterMap))
+          .mapController!;
+      final before = camera.camera.zoom;
+
+      final map = tester.getRect(find.byType(FlutterMap));
+      final panelTop = tester.getRect(find.byType(InsightsMapPanel)).top;
+      final cluster = find
+          .byWidgetPredicate((w) => w is SiteBubble && w.siteCount == 2)
+          .evaluate()
+          .map((e) => tester.getRect(find.byWidget(e.widget)))
+          .firstWhere((r) => map.contains(r.center) && r.center.dy < panelTop);
+      await tester.tapAt(cluster.center);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(camera.camera.zoom, greaterThan(before + 2));
+    });
+
+    testWidgets('resizing across the dock width keeps where the map is '
+        'looking', (tester) async {
+      await pumpAt(tester, desktop, embedded: true, data: clustered);
+      final controller = tester
+          .widget<FlutterMap>(find.byType(FlutterMap))
+          .mapController!;
+      controller.move(const LatLng(12.1, -68.3), 9);
+      await settle(tester);
+
+      tester.view.physicalSize = const Size(800, 900);
+      await settle(tester);
+      final camera = tester
+          .widget<FlutterMap>(find.byType(FlutterMap))
+          .mapController!
+          .camera;
+      expect(camera.zoom, closeTo(9, 0.01));
+      expect(camera.center.latitude, closeTo(12.1, 0.01));
+      expect(camera.center.longitude, closeTo(-68.3, 0.01));
+    });
   });
 
   group('the legend', () {
@@ -288,6 +352,35 @@ void main() {
       expect(find.byTooltip('Hide legend'), findsNothing);
       expect(find.byTooltip('Show legend'), findsNothing);
     });
+
+    testWidgets('with one color and the same size, it still says what the '
+        'bubbles are', (tester) async {
+      final container = await pumpAt(tester, desktop, embedded: true);
+      container.read(siteMapColorByProvider.notifier).state =
+          const SiteMapColorNone();
+      container.read(siteMapSizeByProvider.notifier).state = SiteMapSizeBy.same;
+      await settle(tester);
+      expect(
+        find.descendant(of: legend, matching: find.text('Sites')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('when a category fails to load, it says so', (tester) async {
+      final container = await pumpAt(
+        tester,
+        desktop,
+        embedded: true,
+        countsError: StateError('boom'),
+      );
+      container.read(siteMapColorByProvider.notifier).state =
+          const SiteMapColorCategory(SiteMapCategory.diveType);
+      await settle(tester);
+      expect(
+        find.descendant(of: legend, matching: find.textContaining('boom')),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('the panel lists the layers with Sites on, and a switch adds '
@@ -331,17 +424,19 @@ void main() {
       of: find.byKey(const ValueKey('insights_map_sizeBy')),
       matching: find.text('Dives'),
     );
-
-    expect(
-      size(find.text('Your dives')),
-      greaterThanOrEqualTo(size(find.text('Sites').first)),
+    // The panel's row, not the legend's swatch of the same name.
+    final sitesRow = find.descendant(
+      of: find.byType(InsightsMapPanel),
+      matching: find.text('Sites'),
     );
+
+    expect(size(find.text('Your dives')), greaterThanOrEqualTo(size(sitesRow)));
     expect(
       size(find.text('Basemap')),
       greaterThanOrEqualTo(size(find.text('Street Map'))),
     );
     expect(size(find.text('Size by')), greaterThanOrEqualTo(size(dives)));
-    expect(size(find.text('Sites').first), size(dives));
+    expect(size(sitesRow), size(dives));
     expect(
       tester.getSize(find.byKey(const ValueKey('insights_map_sizeBy'))).height,
       lessThanOrEqualTo(40),
