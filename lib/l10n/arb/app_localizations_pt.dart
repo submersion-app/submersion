@@ -63398,6 +63398,56 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveComputer_merge_title => 'Mesclar computadores de mergulho';
 
   @override
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count itens passarão a ser um. Mergulhos, histórico de manutenção, documentos e fotos passam para o item que mantiver, e os outros itens são eliminados.';
+  }
+
+  @override
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Este computador tem $count registros do mesmo dispositivo. Passarão a ser um, e os seus mergulhos, perfis e histórico de transferências são mantidos.';
+  }
+
+  @override
+  String get diveComputer_merge_keepItemLabel => 'Manter este item';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Adicionado manualmente';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos passarão para o item que mantiver.',
+      one: '$count mergulho passará para o item que mantiver.',
+      zero: 'Nenhum mergulho está ligado aos outros itens.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens mesclados em $name',
+      one: '$count item mesclado em $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveComputer_merge_intro(int count) {
     return '$count registros se tornarão um. Mergulhos, perfis e histórico de download passam para o registro que você mantiver. Os outros registros são excluídos.';
   }

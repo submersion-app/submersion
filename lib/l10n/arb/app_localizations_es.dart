@@ -63468,6 +63468,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveComputer_merge_title => 'Combinar ordenadores de buceo';
 
   @override
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count elementos se convertirán en uno. Las inmersiones, el historial de mantenimiento, los documentos y las fotos pasan al elemento que conserves, y los demás elementos se eliminan.';
+  }
+
+  @override
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Este ordenador tiene $count registros del mismo dispositivo. Se convertirán en uno y se conservan sus inmersiones, perfiles e historial de descargas.';
+  }
+
+  @override
+  String get diveComputer_merge_keepItemLabel => 'Conservar este elemento';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Añadido a mano';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones pasarán al elemento que conserves.',
+      one: '1 inmersión pasará al elemento que conserves.',
+      zero: 'Ninguna inmersión está vinculada a los demás elementos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos combinados en $name',
+      one: '1 elemento combinado en $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveComputer_merge_intro(int count) {
     return '$count registros pasarán a ser uno. Las inmersiones, los perfiles y el historial de descargas se moverán al registro que conserves. Los demás registros se eliminarán.';
   }

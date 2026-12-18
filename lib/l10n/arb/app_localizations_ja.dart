@@ -60734,6 +60734,56 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_merge_title => 'ダイブコンピューターを統合';
 
   @override
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count件の項目が1つになります。ダイブ、整備履歴、書類、写真は残す項目に移り、ほかの項目は削除されます。';
+  }
+
+  @override
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'このダイブコンピューターには同じ機器の記録が$count件あります。1つにまとめられ、ダイブ、プロファイル、ダウンロード履歴は保持されます。';
+  }
+
+  @override
+  String get diveComputer_merge_keepItemLabel => 'この項目を残す';
+
+  @override
+  String get diveComputer_merge_addedByHand => '手動で追加';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の記録',
+      one: '1件の記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブが残す項目に移ります。',
+      one: '1件のダイブが残す項目に移ります。',
+      zero: 'ほかの項目にリンクされたダイブはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の項目を$nameに統合しました',
+      one: '1件の項目を$nameに統合しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveComputer_merge_intro(int count) {
     return '$count件の記録が1件にまとめられます。ダイブ、プロファイル、ダウンロード履歴は残す記録に移動し、他の記録は削除されます。';
   }

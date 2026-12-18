@@ -63283,6 +63283,56 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveComputer_merge_title => 'Tauchcomputer zusammenführen';
 
   @override
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count Teile werden zu einem. Tauchgänge, Wartungsverlauf, Dokumente und Fotos wandern zu dem Teil, das du behältst, und die anderen Teile werden gelöscht.';
+  }
+
+  @override
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Dieser Computer hat $count Einträge für dasselbe Gerät. Sie werden zu einem, und seine Tauchgänge, Profile und sein Download-Verlauf bleiben erhalten.';
+  }
+
+  @override
+  String get diveComputer_merge_keepItemLabel => 'Dieses Teil behalten';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Von Hand hinzugefügt';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge wandern zu dem Teil, das du behältst.',
+      one: '1 Tauchgang wandert zu dem Teil, das du behältst.',
+      zero: 'Keine Tauchgänge sind mit den anderen Teilen verknüpft.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Teile in $name zusammengeführt',
+      one: '1 Teil in $name zusammengeführt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveComputer_merge_intro(int count) {
     return '$count Einträge werden zu einem. Tauchgänge, Profile und Download-Verlauf wandern zu dem Eintrag, den du behältst. Die anderen Einträge werden gelöscht.';
   }

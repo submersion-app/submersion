@@ -98906,6 +98906,48 @@ abstract class AppLocalizations {
   /// **'Merge Dive Computers'**
   String get diveComputer_merge_title;
 
+  /// No description provided for @diveComputer_merge_itemsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items will become one. Dives, service history, documents and photos move to the item you keep, and the other items are deleted.'**
+  String diveComputer_merge_itemsIntro(int count);
+
+  /// No description provided for @diveComputer_merge_recordsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer has {count} records for the same device. They will become one, and its dives, profiles and download history are kept.'**
+  String diveComputer_merge_recordsIntro(int count);
+
+  /// No description provided for @diveComputer_merge_keepItemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this item'**
+  String get diveComputer_merge_keepItemLabel;
+
+  /// No description provided for @diveComputer_merge_addedByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by hand'**
+  String get diveComputer_merge_addedByHand;
+
+  /// No description provided for @diveComputer_merge_recordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String diveComputer_merge_recordCount(int count);
+
+  /// No description provided for @diveComputer_merge_itemAffectedDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No dives are linked to the other items.} =1{1 dive will move to the item you keep.} other{{count} dives will move to the item you keep.}}'**
+  String diveComputer_merge_itemAffectedDives(int count);
+
+  /// No description provided for @diveComputer_merge_itemsSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item merged into {name}} other{{count} items merged into {name}}}'**
+  String diveComputer_merge_itemsSnackbar(int count, String name);
+
   /// No description provided for @diveComputer_merge_intro.
   ///
   /// In en, this message translates to:

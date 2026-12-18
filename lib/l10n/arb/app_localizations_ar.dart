@@ -64370,6 +64370,65 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveComputer_merge_title => 'دمج أجهزة كمبيوتر الغوص';
 
   @override
+  String diveComputer_merge_itemsIntro(int count) {
+    return 'ستصبح $count عناصر عنصرًا واحدًا. تنتقل الغطسات وسجل الصيانة والمستندات والصور إلى العنصر الذي تحتفظ به، وتُحذف العناصر الأخرى.';
+  }
+
+  @override
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'لهذا الكمبيوتر $count سجلات للجهاز نفسه. ستصبح سجلًا واحدًا، وتبقى غطساته وملفاته الشخصية وسجل تنزيلاته.';
+  }
+
+  @override
+  String get diveComputer_merge_keepItemLabel => 'الاحتفاظ بهذا العنصر';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'أضيف يدويًا';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستنتقل $count غطسة إلى العنصر الذي تحتفظ به.',
+      many: 'ستنتقل $count غطسة إلى العنصر الذي تحتفظ به.',
+      few: 'ستنتقل $count غطسات إلى العنصر الذي تحتفظ به.',
+      two: 'ستنتقل غطستان إلى العنصر الذي تحتفظ به.',
+      one: 'ستنتقل غطسة واحدة إلى العنصر الذي تحتفظ به.',
+      zero: 'لا توجد غطسات مرتبطة بالعناصر الأخرى.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم دمج $count عنصر في $name',
+      many: 'تم دمج $count عنصرًا في $name',
+      few: 'تم دمج $count عناصر في $name',
+      two: 'تم دمج عنصرين في $name',
+      one: 'تم دمج عنصر واحد في $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveComputer_merge_intro(int count) {
     return 'ستصبح $count سجلات سجلاً واحداً. تنتقل الغطسات والملفات وسجل التنزيل إلى السجل الذي تحتفظ به، وتُحذف السجلات الأخرى.';
   }
