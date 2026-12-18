@@ -44,6 +44,17 @@ abstract final class MapDataColors {
   /// Drawn around every bubble.
   static const Color outline = Color(0xFFFFFFFF);
 
+  /// The dive density heat map's colors, low to high, for its legend. These
+  /// mirror the palette in `shaders/heatmap.frag`; change both together.
+  static const List<Color> densityRamp = [
+    Color(0xFF3B82F6),
+    Color(0xFF06B6D4),
+    Color(0xFF22C55E),
+    Color(0xFFEAB308),
+    Color(0xFFF97316),
+    Color(0xFFEF4444),
+  ];
+
   /// The color of class [index] of [classCount], spread across the ramp so
   /// that two classes take its two ends and one class its middle.
   static Color sequentialAt(int index, int classCount) {
