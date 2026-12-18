@@ -30,13 +30,17 @@ class ConverterFieldPair extends StatelessWidget {
       builder: (context, constraints) {
         final sideBySide = (constraints.maxWidth - Spacing.s12) / 2 >= minWidth;
         if (sideBySide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Spacing.s12,
-            children: [
-              Expanded(child: first),
-              Expanded(child: second),
-            ],
+          // One height for both, so a label that wraps in one card does not
+          // leave the pair ragged.
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Spacing.s12,
+              children: [
+                Expanded(child: first),
+                Expanded(child: second),
+              ],
+            ),
           );
         }
         return Column(

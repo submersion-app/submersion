@@ -282,4 +282,38 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a side-by-side pair keeps one height when a label wraps', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final overrides = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(
+        const AppSettings(
+          hasAcceptedPlanningDisclaimer: true,
+          volumeUnit: VolumeUnit.cubicFeet,
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides,
+        child: const SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: CylinderConverter(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSize(_card('L')).height,
+      tester.getSize(_card('cuft')).height,
+    );
+  });
 }
