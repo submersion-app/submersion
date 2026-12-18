@@ -362,6 +362,7 @@ class UddfFullExportService {
         UddfExportBuilders.buildApplicationData(
           builder,
           backup: true,
+          buddies: buddies,
           equipment: equipment,
           equipmentTagIdsByItem: equipmentTagIdsByItem,
           certifications: certifications,

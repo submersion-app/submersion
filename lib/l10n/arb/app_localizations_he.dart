@@ -3711,6 +3711,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get buddies_field_nameHint => 'הזן שם חבר צוללים';
 
   @override
+  String get buddies_field_nameSuffix => 'תוספת';
+
+  @override
+  String get buddies_field_nameSuffix_hint => 'מבדיל בין שותפים עם אותו שם';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'העברת \"$suffix\" לתוספת';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'לא לכלול בדירוג השותפים';
 
   @override
@@ -28962,6 +28973,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'שם משתמש ברשתות חברתיות';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'תוספת לשם';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>

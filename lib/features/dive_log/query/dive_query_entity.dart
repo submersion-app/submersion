@@ -314,7 +314,8 @@ final QueryEntity diveQueryEntity = QueryEntity(
         "AND search_fold(tc.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_buddies tdb JOIN buddies tb '
         'ON tb.id = tdb.buddy_id WHERE tdb.dive_id = {r}.id '
-        "AND search_fold(tb.name) LIKE ? ESCAPE '\\')",
+        "AND (search_fold(tb.name) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tb.name_suffix) LIKE ? ESCAPE '\\'))",
     'EXISTS (SELECT 1 FROM dive_tags tdt JOIN tags tt ON tt.id = tdt.tag_id '
         "WHERE tdt.dive_id = {r}.id AND search_fold(tt.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_custom_fields tcf WHERE tcf.dive_id = {r}.id '

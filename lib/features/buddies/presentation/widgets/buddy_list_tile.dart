@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/core/theme/legible_hue.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -93,9 +94,17 @@ class BuddyListTile extends ConsumerWidget {
       return text.isEmpty || text == '--' ? null : text;
     }
 
-    final title =
-        slotText(resolveCardSlot(slots, 'title', BuddyField.buddyName)) ??
-        buddy.name;
+    final titleField = resolveCardSlot(slots, 'title', BuddyField.buddyName);
+    // The name draws its suffix muted after it (issue #5795), whether the
+    // title slot shows the name or falls back to it when its value is empty.
+    // Another slot's value is shown as it is.
+    final slotTitle = titleField == BuddyField.buddyName
+        ? null
+        : slotText(titleField);
+    final title = slotTitle ?? buddy.name;
+    final suffixSpan = slotTitle == null
+        ? buddyNameSuffixSpan(context, buddy.nameSuffix)
+        : null;
     final subtitleField = resolveCardSlot(slots, 'subtitle', BuddyField.email);
     final subtitle = slotText(subtitleField);
     // The buddy's flag follows the name, as a trip's does, whatever the
@@ -122,8 +131,11 @@ class BuddyListTile extends ConsumerWidget {
         ].contains(BuddyField.country) ||
         config.extraFields.contains(BuddyField.country);
     final label = flagCode != null && !rowShowsCountry
-        ? l10n.buddies_listTile_semanticsWithCountry(buddy.name, country)
-        : buddy.name;
+        ? l10n.buddies_listTile_semanticsWithCountry(
+            buddy.labelWithSuffix,
+            country,
+          )
+        : buddy.labelWithSuffix;
 
     String formatStat(BuddyField field, dynamic value) {
       if (field == BuddyField.diveCount) {
@@ -250,6 +262,7 @@ class BuddyListTile extends ConsumerWidget {
                         TextSpan(
                           text: title,
                           children: [
+                            ?suffixSpan,
                             if (flagCode != null)
                               WidgetSpan(
                                 alignment: PlaceholderAlignment.middle,

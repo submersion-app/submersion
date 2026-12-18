@@ -33,8 +33,9 @@ extension _BuddyDetailPaneHeader on _BuddyDetailContent {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  buddy.name,
+                BuddyName.of(
+                  buddy,
+                  maxLines: 2,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

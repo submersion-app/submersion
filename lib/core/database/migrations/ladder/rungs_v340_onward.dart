@@ -754,11 +754,18 @@ extension RungsFromV340 on AppDatabase {
     if (from < 446) await _assertPlanOverheadColumn();
     if (from < 446) await reportProgress();
 
-    // v447 (issue #5844): diver_settings.marine_life_naming_level, the
+    // v447 (issue #5795): buddies.name_suffix, an optional label shown after
+    // a buddy's name. Additive and nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 447) await _assertBuddyNameSuffixColumn();
+    if (from < 447) await reportProgress();
+
+    // v448 (issue #5844): diver_settings.marine_life_naming_level, the
     // marine life naming level that was a per-device preference. Nullable,
     // no backfill (each device adopts its own pref on load), re-asserted in
-    // beforeOpen. The floor does not move.
-    if (from < 447) await _assertMarineLifeNamingLevelColumn();
-    if (from < 447) await reportProgress();
+    // beforeOpen. The floor does not move. Numbered 448: main holds 447
+    // (#5795).
+    if (from < 448) await _assertMarineLifeNamingLevelColumn();
+    if (from < 448) await reportProgress();
   }
 }

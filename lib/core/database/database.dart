@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 447;
+  static const int currentSchemaVersion = 448;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2126,10 +2126,15 @@ class AppDatabase extends _$AppDatabase {
     // this was open: a database at 445 would never run a rung below it.
     // Numbered 446: main holds 445 (#5754).
     446,
-    // v447: diver_settings.marine_life_naming_level, the marine life naming
-    // level that was a per-device preference (issue #5844). Nullable, no
-    // backfill; the floor does not move.
+    // v447: buddies.name_suffix, an optional label shown after a buddy's
+    // name to tell same-named buddies apart (issue #5795). Additive and
+    // nullable, no backfill; the floor does not move.
     447,
+    // v448: diver_settings.marine_life_naming_level, the marine life naming
+    // level that was a per-device preference (issue #5844). Nullable, no
+    // backfill; the floor does not move. Numbered 448: main holds 447
+    // (#5795).
+    448,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

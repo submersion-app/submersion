@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
 
+import 'package:submersion/core/services/export/uddf/uddf_buddy_name_suffixes.dart';
 import 'package:submersion/core/constants/enums.dart' as enums;
 import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -436,6 +437,12 @@ class UddfFullImportService {
 
         // Certification currency (issue #2267)
         currency = UddfCertificationCurrency.parse(submersionElement);
+
+        // Buddy name suffixes (issue #5795), onto the buddies they name.
+        for (final MapEntry(key: ref, value: suffix)
+            in UddfBuddyNameSuffixes.parse(submersionElement).entries) {
+          buddyMap[ref]?['nameSuffix'] = suffix;
+        }
 
         // Parse dive centers
         final centersSection = submersionElement

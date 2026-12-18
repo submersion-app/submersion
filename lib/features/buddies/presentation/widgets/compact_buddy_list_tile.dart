@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -66,9 +67,11 @@ class CompactBuddyListTile extends ConsumerWidget {
       return text.isEmpty || text == '--' ? null : text;
     }
 
-    final title =
-        slotText(resolveCardSlot(slots, 'title', BuddyField.buddyName)) ??
-        buddy.name;
+    final titleField = resolveCardSlot(slots, 'title', BuddyField.buddyName);
+    // The name slot draws the suffix muted after the name (issue #5795).
+    final title = titleField == BuddyField.buddyName
+        ? null
+        : slotText(titleField);
     final subtitleField = resolveCardSlot(
       slots,
       'subtitle',
@@ -103,7 +106,7 @@ class CompactBuddyListTile extends ConsumerWidget {
       layout: EntityListItemLayout.compact,
       color: cardColor,
       onTap: onTap,
-      semanticsLabel: buddy.name,
+      semanticsLabel: buddy.labelWithSuffix,
       selected: isSelected || isHighlighted,
       child: RecordListChevronRow(
         chevronSize: RecordListChevron.compactSize,
@@ -123,13 +126,19 @@ class CompactBuddyListTile extends ConsumerWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          title,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: title == null
+                            ? BuddyName.of(
+                                buddy,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              )
+                            : Text(
+                                title,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                       ),
                       const SizedBox(width: Spacing.s8),
                       stat(

@@ -54,7 +54,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v389 backstop: diver_settings.profile_zoom_time_only (issue #5069).
     await _assertProfileZoomTimeOnlyColumn();
 
-    // v447 backstop: diver_settings.marine_life_naming_level (issue #5844).
+    // v448 backstop: diver_settings.marine_life_naming_level (issue #5844).
     await _assertMarineLifeNamingLevelColumn();
 
     // v360 backstop: diver_settings.show_country_flags (issue #4426).

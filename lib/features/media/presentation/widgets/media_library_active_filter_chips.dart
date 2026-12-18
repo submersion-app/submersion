@@ -169,7 +169,8 @@ class MediaLibraryActiveFilterChips extends ConsumerWidget {
     for (final buddyId
         in buddies == null ? const <String>[] : filter.buddyIds) {
       final name =
-          buddies!.where((b) => b.id == buddyId).firstOrNull?.name ??
+          // With the suffix, so namesakes read apart (issue #5795).
+          buddies!.where((b) => b.id == buddyId).firstOrNull?.labelWithSuffix ??
           l10n.media_people_removedBuddy;
       chips.add(
         chip(
