@@ -33752,6 +33752,132 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_category_geographic_title => 'גיאוגרפיה';
 
   @override
+  String get insights_category_map_title => 'מפה';
+
+  @override
+  String get insights_category_map_subtitle => 'הצלילות שלך, שכבה אחר שכבה';
+
+  @override
+  String get insights_map_layers_title => 'שכבות';
+
+  @override
+  String get insights_map_layers_show => 'הצגת שכבות';
+
+  @override
+  String get insights_map_layers_hide => 'הסתרת שכבות';
+
+  @override
+  String get insights_map_group_yourDives => 'הצלילות שלך';
+
+  @override
+  String get insights_map_layer_sites => 'אתרים';
+
+  @override
+  String get insights_map_layer_density => 'צפיפות צלילות';
+
+  @override
+  String get insights_map_layer_journey => 'קווי מסע';
+
+  @override
+  String get insights_map_sizeBy => 'גודל לפי';
+
+  @override
+  String get insights_map_colorBy => 'צביעה לפי';
+
+  @override
+  String get insights_map_size_dives => 'צלילות';
+
+  @override
+  String get insights_map_size_time => 'זמן מתחת למים';
+
+  @override
+  String get insights_map_size_same => 'גודל אחיד';
+
+  @override
+  String get insights_map_color_none => 'צבע אחד';
+
+  @override
+  String get insights_map_color_measures => 'מדדים';
+
+  @override
+  String get insights_map_color_categories => 'קטגוריות';
+
+  @override
+  String get insights_map_measure_deepest => 'העומק הגדול ביותר';
+
+  @override
+  String get insights_map_measure_rating => 'דירוג';
+
+  @override
+  String get insights_map_category_circuit => 'מעגל';
+
+  @override
+  String get insights_map_legend_noData => 'אין נתונים';
+
+  @override
+  String get insights_map_legend_other => 'אחר';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'גודל: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'פחות צלילות';
+
+  @override
+  String get insights_map_legend_densityHigh => 'יותר צלילות';
+
+  @override
+  String get insights_map_legend_journey =>
+      'קווים עבים יותר נעברו לעיתים קרובות יותר. קווים דהויים ישנים יותר.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות אינן על המפה',
+      one: 'צלילה אחת אינה על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרים',
+      one: 'אתר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'עדיין אין צלילות על המפה';
+
+  @override
+  String get insights_map_empty_body =>
+      'צלילות יופיעו כאן כשלאתרים שלהן יהיו קואורדינטות.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
 
   @override

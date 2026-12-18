@@ -34615,6 +34615,134 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_category_geographic_title => 'Geografiche';
 
   @override
+  String get insights_category_map_title => 'Mappa';
+
+  @override
+  String get insights_category_map_subtitle =>
+      'Le tue immersioni, livello per livello';
+
+  @override
+  String get insights_map_layers_title => 'Livelli';
+
+  @override
+  String get insights_map_layers_show => 'Mostra livelli';
+
+  @override
+  String get insights_map_layers_hide => 'Nascondi livelli';
+
+  @override
+  String get insights_map_group_yourDives => 'Le tue immersioni';
+
+  @override
+  String get insights_map_layer_sites => 'Siti';
+
+  @override
+  String get insights_map_layer_density => 'Densità di immersioni';
+
+  @override
+  String get insights_map_layer_journey => 'Linee di percorso';
+
+  @override
+  String get insights_map_sizeBy => 'Dimensione per';
+
+  @override
+  String get insights_map_colorBy => 'Colora per';
+
+  @override
+  String get insights_map_size_dives => 'Immersioni';
+
+  @override
+  String get insights_map_size_time => 'Tempo sott\'acqua';
+
+  @override
+  String get insights_map_size_same => 'Stessa dimensione';
+
+  @override
+  String get insights_map_color_none => 'Un solo colore';
+
+  @override
+  String get insights_map_color_measures => 'Misure';
+
+  @override
+  String get insights_map_color_categories => 'Categorie';
+
+  @override
+  String get insights_map_measure_deepest => 'Profondità massima raggiunta';
+
+  @override
+  String get insights_map_measure_rating => 'Valutazione';
+
+  @override
+  String get insights_map_category_circuit => 'Circuito';
+
+  @override
+  String get insights_map_legend_noData => 'Nessun dato';
+
+  @override
+  String get insights_map_legend_other => 'Altro';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Dimensione: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Meno immersioni';
+
+  @override
+  String get insights_map_legend_densityHigh => 'Più immersioni';
+
+  @override
+  String get insights_map_legend_journey =>
+      'Le linee più spesse sono state percorse più spesso. Quelle più tenui sono più vecchie.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni non sono sulla mappa',
+      one: '$count immersione non è sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '$count immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti',
+      one: '$count sito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title =>
+      'Ancora nessuna immersione sulla mappa';
+
+  @override
+  String get insights_map_empty_body =>
+      'Le immersioni compaiono qui quando i loro siti hanno coordinate.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Avvistamenti di specie';
 
   @override

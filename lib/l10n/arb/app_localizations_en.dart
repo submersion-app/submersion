@@ -34047,6 +34047,132 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_category_geographic_title => 'Geographic';
 
   @override
+  String get insights_category_map_title => 'Map';
+
+  @override
+  String get insights_category_map_subtitle => 'Your dives, layer by layer';
+
+  @override
+  String get insights_map_layers_title => 'Layers';
+
+  @override
+  String get insights_map_layers_show => 'Show layers';
+
+  @override
+  String get insights_map_layers_hide => 'Hide layers';
+
+  @override
+  String get insights_map_group_yourDives => 'Your dives';
+
+  @override
+  String get insights_map_layer_sites => 'Sites';
+
+  @override
+  String get insights_map_layer_density => 'Dive density';
+
+  @override
+  String get insights_map_layer_journey => 'Journey lines';
+
+  @override
+  String get insights_map_sizeBy => 'Size by';
+
+  @override
+  String get insights_map_colorBy => 'Color by';
+
+  @override
+  String get insights_map_size_dives => 'Dives';
+
+  @override
+  String get insights_map_size_time => 'Time underwater';
+
+  @override
+  String get insights_map_size_same => 'Same size';
+
+  @override
+  String get insights_map_color_none => 'One color';
+
+  @override
+  String get insights_map_color_measures => 'Measures';
+
+  @override
+  String get insights_map_color_categories => 'Categories';
+
+  @override
+  String get insights_map_measure_deepest => 'Deepest depth';
+
+  @override
+  String get insights_map_measure_rating => 'Rating';
+
+  @override
+  String get insights_map_category_circuit => 'Circuit';
+
+  @override
+  String get insights_map_legend_noData => 'No data';
+
+  @override
+  String get insights_map_legend_other => 'Other';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Size: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Fewer dives';
+
+  @override
+  String get insights_map_legend_densityHigh => 'More dives';
+
+  @override
+  String get insights_map_legend_journey =>
+      'Thicker lines were traveled more often. Fainter lines are older.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives aren\'t on the map',
+      one: '$count dive isn\'t on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites',
+      one: '$count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'No dives on the map yet';
+
+  @override
+  String get insights_map_empty_body =>
+      'Dives appear here once their sites have coordinates.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Species sightings';
 
   @override

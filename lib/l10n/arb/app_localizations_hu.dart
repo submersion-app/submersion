@@ -34433,6 +34433,132 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_category_geographic_title => 'Földrajzi';
 
   @override
+  String get insights_category_map_title => 'Térkép';
+
+  @override
+  String get insights_category_map_subtitle => 'Merülések rétegenként';
+
+  @override
+  String get insights_map_layers_title => 'Rétegek';
+
+  @override
+  String get insights_map_layers_show => 'Rétegek megjelenítése';
+
+  @override
+  String get insights_map_layers_hide => 'Rétegek elrejtése';
+
+  @override
+  String get insights_map_group_yourDives => 'Saját merülések';
+
+  @override
+  String get insights_map_layer_sites => 'Merülőhelyek';
+
+  @override
+  String get insights_map_layer_density => 'Merülési sűrűség';
+
+  @override
+  String get insights_map_layer_journey => 'Útvonalak';
+
+  @override
+  String get insights_map_sizeBy => 'Méret alapja';
+
+  @override
+  String get insights_map_colorBy => 'Színezés alapja';
+
+  @override
+  String get insights_map_size_dives => 'Merülések';
+
+  @override
+  String get insights_map_size_time => 'Víz alatti idő';
+
+  @override
+  String get insights_map_size_same => 'Egyforma méret';
+
+  @override
+  String get insights_map_color_none => 'Egy szín';
+
+  @override
+  String get insights_map_color_measures => 'Mérőszámok';
+
+  @override
+  String get insights_map_color_categories => 'Kategóriák';
+
+  @override
+  String get insights_map_measure_deepest => 'Legnagyobb mélység';
+
+  @override
+  String get insights_map_measure_rating => 'Értékelés';
+
+  @override
+  String get insights_map_category_circuit => 'Légzőkör';
+
+  @override
+  String get insights_map_legend_noData => 'Nincs adat';
+
+  @override
+  String get insights_map_legend_other => 'Egyéb';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Méret: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Kevesebb merülés';
+
+  @override
+  String get insights_map_legend_densityHigh => 'Több merülés';
+
+  @override
+  String get insights_map_legend_journey =>
+      'A vastagabb vonalak gyakoribb utakat jelölnek. A halványabbak régebbiek.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés nincs a térképen',
+      one: '$count merülés nincs a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+      one: '$count merülés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülőhely',
+      one: '$count merülőhely',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'Még nincs merülés a térképen';
+
+  @override
+  String get insights_map_empty_body =>
+      'A merülések itt jelennek meg, amint a merülőhelyeiknek koordinátái lesznek.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override

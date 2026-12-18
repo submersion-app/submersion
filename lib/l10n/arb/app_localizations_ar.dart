@@ -34991,6 +34991,144 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_category_geographic_title => 'جغرافي';
 
   @override
+  String get insights_category_map_title => 'خريطة';
+
+  @override
+  String get insights_category_map_subtitle => 'غطساتك طبقةً طبقة';
+
+  @override
+  String get insights_map_layers_title => 'الطبقات';
+
+  @override
+  String get insights_map_layers_show => 'إظهار الطبقات';
+
+  @override
+  String get insights_map_layers_hide => 'إخفاء الطبقات';
+
+  @override
+  String get insights_map_group_yourDives => 'غطساتك';
+
+  @override
+  String get insights_map_layer_sites => 'المواقع';
+
+  @override
+  String get insights_map_layer_density => 'كثافة الغطس';
+
+  @override
+  String get insights_map_layer_journey => 'خطوط الرحلات';
+
+  @override
+  String get insights_map_sizeBy => 'الحجم حسب';
+
+  @override
+  String get insights_map_colorBy => 'التلوين حسب';
+
+  @override
+  String get insights_map_size_dives => 'الغطسات';
+
+  @override
+  String get insights_map_size_time => 'الوقت تحت الماء';
+
+  @override
+  String get insights_map_size_same => 'حجم موحد';
+
+  @override
+  String get insights_map_color_none => 'لون واحد';
+
+  @override
+  String get insights_map_color_measures => 'القياسات';
+
+  @override
+  String get insights_map_color_categories => 'الفئات';
+
+  @override
+  String get insights_map_measure_deepest => 'أعمق عمق';
+
+  @override
+  String get insights_map_measure_rating => 'التقييم';
+
+  @override
+  String get insights_map_category_circuit => 'الدائرة';
+
+  @override
+  String get insights_map_legend_noData => 'لا توجد بيانات';
+
+  @override
+  String get insights_map_legend_other => 'أخرى';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'الحجم: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'غطسات أقل';
+
+  @override
+  String get insights_map_legend_densityHigh => 'غطسات أكثر';
+
+  @override
+  String get insights_map_legend_journey =>
+      'الخطوط الأعرض قُطعت مرات أكثر. الخطوط الباهتة أقدم.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة ليست على الخريطة',
+      many: '$count غطسة ليست على الخريطة',
+      few: '$count غطسات ليست على الخريطة',
+      two: 'غطستان ليستا على الخريطة',
+      one: 'غطسة واحدة ليست على الخريطة',
+      zero: 'لا توجد غطسات خارج الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+      zero: 'لا غطسات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع',
+      many: '$count موقعًا',
+      few: '$count مواقع',
+      two: 'موقعان',
+      one: 'موقع واحد',
+      zero: 'لا مواقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'لا توجد غطسات على الخريطة بعد';
+
+  @override
+  String get insights_map_empty_body =>
+      'تظهر الغطسات هنا بعد أن تحصل مواقعها على إحداثيات.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name، $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'رصد الأنواع';
 
   @override

@@ -33072,6 +33072,127 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_category_geographic_title => '地域';
 
   @override
+  String get insights_category_map_title => 'マップ';
+
+  @override
+  String get insights_category_map_subtitle => 'ダイブをレイヤーごとに';
+
+  @override
+  String get insights_map_layers_title => 'レイヤー';
+
+  @override
+  String get insights_map_layers_show => 'レイヤーを表示';
+
+  @override
+  String get insights_map_layers_hide => 'レイヤーを隠す';
+
+  @override
+  String get insights_map_group_yourDives => '自分のダイブ';
+
+  @override
+  String get insights_map_layer_sites => 'サイト';
+
+  @override
+  String get insights_map_layer_density => 'ダイブ密度';
+
+  @override
+  String get insights_map_layer_journey => '移動ライン';
+
+  @override
+  String get insights_map_sizeBy => 'サイズの基準';
+
+  @override
+  String get insights_map_colorBy => '色分け';
+
+  @override
+  String get insights_map_size_dives => 'ダイブ数';
+
+  @override
+  String get insights_map_size_time => '水中時間';
+
+  @override
+  String get insights_map_size_same => '同じサイズ';
+
+  @override
+  String get insights_map_color_none => '単色';
+
+  @override
+  String get insights_map_color_measures => '数値';
+
+  @override
+  String get insights_map_color_categories => 'カテゴリー';
+
+  @override
+  String get insights_map_measure_deepest => '最も深い水深';
+
+  @override
+  String get insights_map_measure_rating => '評価';
+
+  @override
+  String get insights_map_category_circuit => '呼吸方式';
+
+  @override
+  String get insights_map_legend_noData => 'データなし';
+
+  @override
+  String get insights_map_legend_other => 'その他';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'サイズ: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'ダイブが少ない';
+
+  @override
+  String get insights_map_legend_densityHigh => 'ダイブが多い';
+
+  @override
+  String get insights_map_legend_journey => '太い線ほど行き来した回数が多く、薄い線ほど古い移動です。';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブが地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'まだ地図上にダイブはありません';
+
+  @override
+  String get insights_map_empty_body => 'サイトに座標が設定されると、ダイブがここに表示されます。';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name、$dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
 
   @override
