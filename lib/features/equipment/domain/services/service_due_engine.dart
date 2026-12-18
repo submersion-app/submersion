@@ -156,7 +156,7 @@ class ServiceDueEngine {
 
       final intervalDays = intervals[ExposureUnit.days];
       final dueDate = intervalDays != null
-          ? anchor.add(Duration(days: intervalDays.round()))
+          ? _plusDays(anchor, intervalDays.round())
           : null;
 
       // Dives are wall clock flagged UTC; countFrom is in that frame
@@ -182,6 +182,7 @@ class ServiceDueEngine {
           kind: kind,
           anchor: anchor,
           dueDate: dueDate,
+          usageFrom: countFrom,
           usageByUnit: usageByUnit,
           severity: _severity(
             dueDate: dueDate,
@@ -237,6 +238,22 @@ class ServiceDueEngine {
     final anchor = purchaseDate ?? equipmentCreatedAt;
     return (anchor: anchor, countFrom: usageCountsFrom(anchor));
   }
+
+  /// [from] plus [days] calendar days at the same wall-clock time. A fixed
+  /// `Duration(days: n)` is n x 24 hours, which a DST change moves off a
+  /// local midnight anchor onto the day before (issue #5851).
+  static DateTime _plusDays(DateTime from, int days) => from.isUtc
+      ? from.add(Duration(days: days))
+      : DateTime(
+          from.year,
+          from.month,
+          from.day + days,
+          from.hour,
+          from.minute,
+          from.second,
+          from.millisecond,
+          from.microsecond,
+        );
 
   ServiceClockSeverity _severity({
     required DateTime? dueDate,

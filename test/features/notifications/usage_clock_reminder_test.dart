@@ -79,9 +79,13 @@ void main() {
     );
     expect(usage, hasLength(1));
     expect(usage.single.scheduleId, regService.id);
-    // The row is tied to the anchor it was armed against (the purchase
-    // date, with no record yet), not to the wall clock.
-    expect(usage.single.createdAt, DateTime(2025, 1, 1).millisecondsSinceEpoch);
+    // The row is tied to the usage period it was armed against (from the
+    // purchase day, with no record yet, in the dive wall-clock frame), not
+    // to the wall clock.
+    expect(
+      usage.single.createdAt,
+      DateTime.utc(2025, 1, 1).millisecondsSinceEpoch,
+    );
 
     // Idempotent across runs and across the expiry sweep.
     await NotificationScheduler().scheduleAll(settings: const AppSettings());
@@ -169,8 +173,8 @@ void main() {
       final first = (await db.select(db.scheduledNotifications).get())
           .where((r) => r.reminderDaysBefore == kUsageReminderDaysBefore)
           .single;
-      // The row carries the purchase-date anchor it was armed against.
-      expect(first.createdAt, DateTime(2025, 1, 1).millisecondsSinceEpoch);
+      // The row carries the purchase-day usage period it was armed against.
+      expect(first.createdAt, DateTime.utc(2025, 1, 1).millisecondsSinceEpoch);
 
       // Today's record moves the anchor, and a dive after the record keeps
       // the one-dive clock overdue: the old reminder must go and exactly one
@@ -194,13 +198,94 @@ void main() {
           .toList();
       expect(rows, hasLength(1));
       expect(rows.single.id, isNot(first.id));
-      // A clock's anchor is the record's calendar day (issue #5851).
+      // A record with no time of day counts from the start of its day, in
+      // the dive wall-clock frame (issue #5851).
       expect(
         rows.single.createdAt,
-        DateTime(now.year, now.month, now.day).millisecondsSinceEpoch,
+        DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch,
       );
     },
   );
+
+  test('a later service the same day arms its own reminder (#5851)', () async {
+    final reg = await EquipmentRepository().createEquipment(
+      EquipmentItem(
+        id: '',
+        name: 'Reg',
+        type: EquipmentType.regulator,
+        purchaseDate: DateTime(2025, 1, 1),
+      ),
+    );
+    final scheduleRepo = ServiceScheduleRepository();
+    final regService = (await scheduleRepo.getSchedulesForEquipment(
+      reg.id,
+    )).firstWhere((s) => s.serviceKindId == 'regulator-service');
+    await scheduleRepo.updateSchedule(
+      regService.copyWith(intervalDays: 3650, intervalDives: 1),
+    );
+    final ago = DateTime.now().subtract(const Duration(days: 3));
+    final day = DateTime(ago.year, ago.month, ago.day);
+    // Dives are wall clock flagged UTC: one at 08:00, one at 16:00.
+    for (final (id, hour) in [('d1', 8), ('d2', 16)]) {
+      final ms = DateTime.utc(
+        day.year,
+        day.month,
+        day.day,
+        hour,
+      ).millisecondsSinceEpoch;
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion.insert(
+              id: id,
+              diveDateTime: ms,
+              createdAt: ms,
+              updatedAt: ms,
+            ).copyWith(runtime: const Value(3600)),
+          );
+      await db
+          .into(db.diveEquipment)
+          .insert(
+            DiveEquipmentCompanion.insert(diveId: id, equipmentId: reg.id),
+          );
+    }
+    Future<void> serviceAt(int minutes) async {
+      final now = DateTime.now();
+      await ServiceRecordRepository().createRecord(
+        domain.ServiceRecord(
+          id: '',
+          equipmentId: reg.id,
+          serviceCategory: ServiceCategory.annual,
+          serviceKindId: 'regulator-service',
+          serviceDate: day,
+          serviceTimeMinutes: minutes,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await NotificationScheduler().scheduleAll(settings: const AppSettings());
+    }
+
+    Future<List<ScheduledNotification>> usageRows() async =>
+        (await db.select(db.scheduledNotifications).get())
+            .where((r) => r.reminderDaysBefore == kUsageReminderDaysBefore)
+            .toList();
+
+    // 06:00 service: both dives count, the one-dive clock is overdue.
+    await serviceAt(6 * 60);
+    final first = (await usageRows()).single;
+
+    // 13:00 service the same day: the 16:00 dive keeps it overdue, and
+    // this new period gets its own reminder in place of the first one's.
+    await serviceAt(13 * 60);
+    final rows = await usageRows();
+    expect(rows, hasLength(1));
+    expect(rows.single.id, isNot(first.id));
+    expect(
+      rows.single.createdAt,
+      DateTime.utc(day.year, day.month, day.day, 13).millisecondsSinceEpoch,
+    );
+  });
 
   test('a cycles clock on unpowered gear schedules its reminder', () async {
     // A BCD counts no battery cycles by default; a cycles clock (inherited

@@ -32,6 +32,7 @@ void main() {
     WidgetTester tester, {
     required ServiceKind kind,
     ServiceRecord? existingRecord,
+    ServiceSchedule? heldClock,
     Future<void> Function(ServiceRecord)? onSave,
   }) async {
     await tester.binding.setSurfaceSize(const Size(800, 4000));
@@ -66,6 +67,7 @@ void main() {
               equipmentId: 'e1',
               serviceKindId: kind.id,
               existingRecord: existingRecord,
+              heldClock: heldClock,
               onSave: onSave ?? (record) async {},
             ),
           ),
@@ -166,6 +168,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved!.serviceDate, DateTime(2026, 6, 10));
     expect(saved!.serviceTimeMinutes, 750);
+  });
+
+  testWidgets('editing a record whose clock no longer counts usage keeps '
+      'its stored time', (tester) async {
+    ServiceRecord? saved;
+    await pumpDialog(
+      tester,
+      kind: repack(hours: null, days: 365),
+      existingRecord: existing(DateTime(2026, 6, 10), timeMinutes: 750),
+      onSave: (r) async => saved = r,
+    );
+    expect(find.byKey(timeField), findsNothing);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(saved!.serviceTimeMinutes, 750);
+  });
+
+  testWidgets('a clock held unsaved with an hours interval offers the time', (
+    tester,
+  ) async {
+    ServiceRecord? saved;
+    await pumpDialog(
+      tester,
+      kind: repack(hours: null, days: 365),
+      heldClock: ServiceSchedule(
+        id: 's1',
+        equipmentId: 'e1',
+        serviceKindId: 'scrubber-repack',
+        intervalHours: 3,
+        createdAt: t0,
+        updatedAt: t0,
+      ),
+      onSave: (r) async => saved = r,
+    );
+    expect(find.byKey(timeField), findsOneWidget);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(saved!.serviceTimeMinutes, isNotNull);
   });
 
   testWidgets('a time inside the stored date (older builds saved the '

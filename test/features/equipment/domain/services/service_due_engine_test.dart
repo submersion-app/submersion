@@ -623,6 +623,18 @@ void main() {
       expect(statuses.single.dueDate, DateTime(2026, 7, 10));
     });
 
+    test('a days clock stays on its calendar day across a DST change', () {
+      // June to November crosses a fall-back in the north and a spring
+      // forward in the south: a fixed 150 x 24 h lands at 23:00 the day
+      // before, or at 01:00, instead of the start of the due day.
+      final statuses = run(
+        schedules: [sched('hydro', days: 150)],
+        kinds: [hydro()],
+        records: [record('hydro', DateTime(2026, 6, 10))],
+      );
+      expect(statuses.single.dueDate, DateTime(2026, 11, 7));
+    });
+
     test('of two untimed services on one day, the later saved is newest, '
         'as before #5851', () {
       final early = record('hydro', DateTime(2026, 6, 10, 8, 0, 0, 100));

@@ -36,11 +36,17 @@ class ServiceRecordDialog extends ConsumerStatefulWidget {
   /// (issue #4527, phase 3).
   final Future<void> Function(ServiceRecord) onSave;
 
+  /// The clock this service is logged for as an item page's sitting holds
+  /// it, unsaved: its intervals, not the stored clock's, say whether the
+  /// service has a time of day (issue #5851). Null reads the stored clocks.
+  final ServiceSchedule? heldClock;
+
   const ServiceRecordDialog({
     super.key,
     required this.equipmentId,
     this.existingRecord,
     this.serviceKindId,
+    this.heldClock,
     required this.onSave,
   });
 
@@ -277,13 +283,16 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
         _showAllServiceTypes || configuredKindIds.isEmpty;
 
     final chosenKind = _isFirmwareUpdate ? null : allKinds[_serviceKindId];
+    final held = widget.heldClock;
     _timeApplies =
         chosenKind != null &&
         clockCountsUsage(
           chosenKind,
-          schedule: schedules
-              .where((s) => s.serviceKindId == chosenKind.id)
-              .firstOrNull,
+          schedule: held != null && held.serviceKindId == chosenKind.id
+              ? held
+              : schedules
+                    .where((s) => s.serviceKindId == chosenKind.id)
+                    .firstOrNull,
         );
 
     return AlertDialog(
@@ -688,6 +697,15 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
   bool get _isFirmwareUpdate =>
       _serviceCategory == ServiceCategory.firmwareUpdate;
 
+  /// An edit that keeps the record's clock: its stored time stays even when
+  /// that clock no longer counts usage (issue #5851).
+  bool get _keepsStoredTime {
+    final existing = widget.existingRecord;
+    return existing != null &&
+        !_isFirmwareUpdate &&
+        _serviceKindId == existing.serviceKindId;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -701,9 +719,12 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
         serviceCategory: _serviceCategory,
         serviceKindId: _isFirmwareUpdate ? null : _serviceKindId,
         serviceDate: serviceDay(_serviceDate),
-        // A time only on a clock that counts usage.
+        // A time only on a clock that counts usage, or the one an edit found
+        // on a record whose clock it left alone: the field is hidden then,
+        // so the time cannot have changed, and it must not vanish.
         serviceTimeMinutes: switch (_serviceTime) {
-          final time? when _timeApplies => serviceTimeMinutesOf(time),
+          final time? when _timeApplies || _keepsStoredTime =>
+            serviceTimeMinutesOf(time),
           _ => null,
         },
         provider: _providerController.text.trim().isEmpty
@@ -757,12 +778,14 @@ Future<void> showLogServiceDialog(
   WidgetRef ref, {
   required String equipmentId,
   String? serviceKindId,
+  ServiceSchedule? heldClock,
   required void Function(ServiceRecord record) onHold,
 }) => showDialog<void>(
   context: context,
   builder: (context) => ServiceRecordDialog(
     equipmentId: equipmentId,
     serviceKindId: serviceKindId,
+    heldClock: heldClock,
     onSave: (record) async => onHold(record),
   ),
 );

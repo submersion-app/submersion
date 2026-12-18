@@ -249,15 +249,16 @@ void main() {
     expect(row['severity'], 'overdue');
     expect(row['due_date'], isNot(soonest));
     expect(row['soonest_due_date'], soonest);
-    // A clock starts on its anchor's calendar day (issue #5851).
+    // A clock starts on its anchor's calendar day and comes due 30
+    // calendar days on, whatever DST does between (issue #5851).
     final anchorAt = DateTime.fromMillisecondsSinceEpoch(anchor);
     expect(
       soonest,
       DateTime(
         anchorAt.year,
         anchorAt.month,
-        anchorAt.day,
-      ).add(const Duration(days: 30)).millisecondsSinceEpoch,
+        anchorAt.day + 30,
+      ).millisecondsSinceEpoch,
     );
   });
 
