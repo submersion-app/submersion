@@ -416,6 +416,25 @@ void main() {
       expect(await species.getSpeciesById(own), isNotNull);
     });
 
+    // A confirmed tag makes the species the diver's, whichever tag is
+    // removed first (PR #5848 review).
+    for (final order in [
+      ['p1', 'p2'],
+      ['p2', 'p1'],
+    ]) {
+      test('a confirmed tag keeps the species whatever the order '
+          '(${order.join(' then ')})', () async {
+        await service.confirmTag(mediaId: 'p2', speciesId: own);
+        expect(await service.untagReach('p1', [own]), isEmpty);
+
+        for (final mediaId in order) {
+          await service.untagPhoto(mediaId: mediaId, speciesId: own);
+        }
+
+        expect(await species.getSpeciesById(own), isNotNull);
+      });
+    }
+
     test('removing the creating tag hands its marks on', () async {
       await service.rejectTag(mediaId: 'p1', speciesId: own);
 

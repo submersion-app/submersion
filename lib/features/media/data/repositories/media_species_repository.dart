@@ -132,6 +132,7 @@ class MediaSpeciesRepository {
       recordId: tagId,
       localUpdatedAt: now,
     );
+    if (!unconfirmed) await _claimSpecies(speciesId);
     SyncEventBus.notifyLocalChange();
 
     return MediaSpeciesTag(
@@ -186,7 +187,29 @@ class MediaSpeciesRepository {
       recordId: existing.id,
       localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
     );
+    await _claimSpecies(speciesId);
     SyncEventBus.notifyLocalChange();
+  }
+
+  /// Makes [speciesId] the diver's once they confirm or tag it by hand: no
+  /// tag of it keeps the "created its species" mark, so removing the app's
+  /// tags later, in any order, never takes a species the diver accepted
+  /// (PR #5848 review). Each cleared tag is restamped so peers follow.
+  Future<void> _claimSpecies(String speciesId) async {
+    final marked =
+        await (_db.select(_db.mediaSpecies)..where(
+              (t) => t.speciesId.equals(speciesId) & t.createdSpecies.equals(1),
+            ))
+            .get();
+    for (final row in marked) {
+      await (_db.update(_db.mediaSpecies)..where((t) => t.id.equals(row.id)))
+          .write(const MediaSpeciesCompanion(createdSpecies: Value(null)));
+      await _syncRepository.markRecordPending(
+        entityType: 'mediaSpecies',
+        recordId: row.id,
+        localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
   }
 
   /// Points the tag linking [mediaId] and [speciesId] at [sightingId], or at
