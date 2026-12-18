@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_axis.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// A labelled slider bound to a [UnitAxis].
 ///
@@ -99,7 +100,12 @@ class UnitSlider extends StatelessWidget {
               min: axis.min,
               max: axis.max,
               divisions: axis.divisions,
-              onChanged: (v) => onChanged(axis.toCanonical(v)),
+              onChanged: AppHaptics.of(context).slider(
+                (v) => onChanged(axis.toCanonical(v)),
+                min: axis.min,
+                max: axis.max,
+                stepped: true,
+              ),
             ),
           ),
         ),

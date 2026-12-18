@@ -5,6 +5,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Slider for adjusting dive depth (0-60m / 0-200ft).
 class DepthSlider extends ConsumerWidget {
@@ -82,11 +83,16 @@ class DepthSlider extends ConsumerWidget {
               min: minDisplay,
               max: maxDisplay,
               divisions: isMetric ? 60 : 200,
-              onChanged: (value) {
-                // Convert back to meters for storage
-                ref.read(calcDepthProvider.notifier).state = units
-                    .depthToMeters(value);
-              },
+              onChanged: AppHaptics.of(context).slider(
+                (value) {
+                  // Convert back to meters for storage
+                  ref.read(calcDepthProvider.notifier).state = units
+                      .depthToMeters(value);
+                },
+                min: minDisplay,
+                max: maxDisplay,
+                stepped: true,
+              ),
             ),
           ),
         ),

@@ -42280,6 +42280,20 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצגת הפסקות ארוכות בצלילה כרצועה מקווקוות צרה';
 
   @override
+  String get settings_notifications_hapticFeedback => 'משוב רטט';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'רטטים קצרים מאשרים פעולות ומסמנים את סוף הרשימה';
+
+  @override
+  String get settings_notifications_header_haptics => 'רטט';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'תזכורות תחזוקה ורטט';
+
+  @override
   String get settings_appearance_countryFlags_title => 'דגלי מדינות';
 
   @override

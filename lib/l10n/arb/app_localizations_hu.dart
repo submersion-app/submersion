@@ -43085,6 +43085,20 @@ class AppLocalizationsHu extends AppLocalizations {
       'A hosszú merülési szüneteket keskeny, sraffozott sávként mutatja';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptikus visszajelzés';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Rövid rezgések megerősítik a műveleteket és jelzik a lista végét';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptika';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Szerviz emlékeztetők és haptika';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Országzászlók';
 
   @override

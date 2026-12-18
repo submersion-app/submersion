@@ -43232,6 +43232,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lange Tauchpausen als schmales schraffiertes Band anzeigen';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptisches Feedback';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Kurze Vibrationen bestätigen Aktionen und markieren das Ende einer Liste';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptik';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Serviceerinnerungen & Haptik';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Länderflaggen';
 
   @override

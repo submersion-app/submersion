@@ -43944,6 +43944,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض فترات الانقطاع الطويلة عن الغوص كشريط مخطط ضيق';
 
   @override
+  String get settings_notifications_hapticFeedback => 'الاهتزاز اللمسي';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'اهتزازات قصيرة تؤكد الإجراءات وتشير إلى نهاية القائمة';
+
+  @override
+  String get settings_notifications_header_haptics => 'الاهتزاز';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'تذكيرات الصيانة والاهتزاز';
+
+  @override
   String get settings_appearance_countryFlags_title => 'أعلام الدول';
 
   @override
