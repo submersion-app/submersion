@@ -23054,7 +23054,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_signals_lowOnAir_how =>
-      'Encoste o punho fechado no peito.';
+      'Levante o punho fechado e mantenha-o parado, com a palma para a frente.';
 
   @override
   String get training_signals_lowOnAir_means =>

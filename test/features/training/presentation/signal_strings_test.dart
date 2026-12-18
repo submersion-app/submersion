@@ -53,6 +53,10 @@ void main() {
         signalText(en, kSignalCatalogue.singleWhere((e) => e.id == id));
     expect(of('up').how, contains('thumb pointing up'));
     expect(of('light_emergency').how, startsWith('Rapidly'));
+    // The RSTC reserve signal, as its illustration shows: a fist held up
+    // steady, palm side forward, not pressed to the chest.
+    expect(of('low_on_air').how, contains('palm side forward'));
+    expect(of('low_on_air').how, isNot(contains('against')));
     expect(signalGroupTitle(en, SignalGroup.light), 'Light signals');
   });
 }

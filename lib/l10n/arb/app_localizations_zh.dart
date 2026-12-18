@@ -21866,7 +21866,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get training_signals_lowOnAir_name => '气量低';
 
   @override
-  String get training_signals_lowOnAir_how => '握拳贴在胸前。';
+  String get training_signals_lowOnAir_how => '握拳举起并保持不动，掌心朝前。';
 
   @override
   String get training_signals_lowOnAir_means => '我的气量低，或已用到备用气。';

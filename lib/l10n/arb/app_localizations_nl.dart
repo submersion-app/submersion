@@ -22916,7 +22916,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_signals_lowOnAir_how =>
-      'Houd een gebalde vuist tegen je borst.';
+      'Houd een gebalde vuist stil omhoog, met de handpalm naar voren.';
 
   @override
   String get training_signals_lowOnAir_means =>

@@ -23056,7 +23056,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get training_signals_lowOnAir_how =>
-      'Tieni il pugno chiuso contro il petto.';
+      'Alza il pugno chiuso e tienilo fermo, con il palmo in avanti.';
 
   @override
   String get training_signals_lowOnAir_means =>

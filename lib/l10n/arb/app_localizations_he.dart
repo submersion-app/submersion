@@ -22549,7 +22549,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get training_signals_lowOnAir_name => 'מעט אוויר';
 
   @override
-  String get training_signals_lowOnAir_how => 'הצמידו אגרוף קפוץ לחזה.';
+  String get training_signals_lowOnAir_how =>
+      'הרימו אגרוף קפוץ והחזיקו אותו יציב, כשכף היד פונה קדימה.';
 
   @override
   String get training_signals_lowOnAir_means =>

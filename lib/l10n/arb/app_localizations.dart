@@ -35976,7 +35976,7 @@ abstract class AppLocalizations {
   /// How to make this dive hand signal, one sentence
   ///
   /// In en, this message translates to:
-  /// **'Hold a clenched fist against your chest.'**
+  /// **'Hold up a clenched fist, steady, palm side forward.'**
   String get training_signals_lowOnAir_how;
 
   /// What this dive hand signal means, one or two short sentences

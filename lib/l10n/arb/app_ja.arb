@@ -6547,7 +6547,7 @@
   "training_signals_levelOff_how": "手のひらを下に向けて指を開き、ゆっくり左右に動かします。",
   "training_signals_levelOff_means": "この水深を保ちます。",
   "training_signals_lowOnAir_name": "残圧少",
-  "training_signals_lowOnAir_how": "握ったこぶしを胸に当てます。",
+  "training_signals_lowOnAir_how": "握ったこぶしを手のひら側を前に向けて掲げ、動かさずに保ちます。",
   "training_signals_lowOnAir_means": "ガスが少ない、またはリザーブに入りました。",
   "training_signals_outOfAir_name": "エア切れ",
   "training_signals_outOfAir_how": "平らにした手で喉を横に切るように動かします。",

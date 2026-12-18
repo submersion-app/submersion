@@ -14205,7 +14205,7 @@
   "@training_signals_lowOnAir_name": {
     "description": "Dive hand signal name"
   },
-  "training_signals_lowOnAir_how": "Hold a clenched fist against your chest.",
+  "training_signals_lowOnAir_how": "Hold up a clenched fist, steady, palm side forward.",
   "@training_signals_lowOnAir_how": {
     "description": "How to make this dive hand signal, one sentence"
   },

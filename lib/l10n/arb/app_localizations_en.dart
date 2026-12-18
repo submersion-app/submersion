@@ -22717,7 +22717,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_signals_lowOnAir_how =>
-      'Hold a clenched fist against your chest.';
+      'Hold up a clenched fist, steady, palm side forward.';
 
   @override
   String get training_signals_lowOnAir_means =>

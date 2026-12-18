@@ -23032,7 +23032,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_signals_lowOnAir_how =>
-      'Geballte Faust vor die Brust halten.';
+      'Geballte Faust ruhig hochhalten, Handinnenseite nach vorn.';
 
   @override
   String get training_signals_lowOnAir_means =>

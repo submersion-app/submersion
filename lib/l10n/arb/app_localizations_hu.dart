@@ -22957,7 +22957,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get training_signals_lowOnAir_how =>
-      'Tartsd ökölbe szorított kezed a mellkasodhoz.';
+      'Tartsd fel mozdulatlanul az ökölbe szorított kezed, tenyérrel előre.';
 
   @override
   String get training_signals_lowOnAir_means =>

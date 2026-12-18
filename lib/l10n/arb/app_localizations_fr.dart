@@ -23098,7 +23098,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get training_signals_lowOnAir_name => 'Réserve';
 
   @override
-  String get training_signals_lowOnAir_how => 'Poing fermé contre la poitrine.';
+  String get training_signals_lowOnAir_how =>
+      'Levez le poing fermé et tenez-le immobile, paume vers l\'avant.';
 
   @override
   String get training_signals_lowOnAir_means =>

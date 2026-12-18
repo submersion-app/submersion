@@ -22179,7 +22179,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get training_signals_lowOnAir_name => '残圧少';
 
   @override
-  String get training_signals_lowOnAir_how => '握ったこぶしを胸に当てます。';
+  String get training_signals_lowOnAir_how => '握ったこぶしを手のひら側を前に向けて掲げ、動かさずに保ちます。';
 
   @override
   String get training_signals_lowOnAir_means => 'ガスが少ない、またはリザーブに入りました。';

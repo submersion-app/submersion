@@ -23043,7 +23043,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get training_signals_lowOnAir_how =>
-      'Pon el puño cerrado contra el pecho.';
+      'Levanta el puño cerrado y mantenlo quieto, con la palma hacia delante.';
 
   @override
   String get training_signals_lowOnAir_means =>

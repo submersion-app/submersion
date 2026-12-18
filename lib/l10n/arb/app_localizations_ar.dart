@@ -23503,7 +23503,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get training_signals_lowOnAir_name => 'الهواء منخفض';
 
   @override
-  String get training_signals_lowOnAir_how => 'ضع قبضة يدك المضمومة على صدرك.';
+  String get training_signals_lowOnAir_how =>
+      'ارفع قبضة يدك المضمومة وثبّتها، وباطن اليد إلى الأمام.';
 
   @override
   String get training_signals_lowOnAir_means =>
