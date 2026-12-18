@@ -103,6 +103,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_progres
 import 'package:submersion/features/insights/presentation/pages/insights_conditions_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_social_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_geographic_page.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_marine_life_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_time_patterns_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_equipment_page.dart';
@@ -1327,6 +1328,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'geographic',
                 name: 'insightsGeographic',
                 builder: (context, state) => const InsightsGeographicPage(),
+              ),
+              GoRoute(
+                path: 'map',
+                name: 'insightsMap',
+                builder: (context, state) => const InsightsMapPage(),
               ),
               GoRoute(
                 path: 'marine-life',

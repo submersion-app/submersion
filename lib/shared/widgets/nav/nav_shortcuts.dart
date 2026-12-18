@@ -252,6 +252,11 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     (l10n) => l10n.insights_category_geographic_title,
   ),
   _insightsPage(
+    'map',
+    Icons.map_outlined,
+    (l10n) => l10n.insights_category_map_title,
+  ),
+  _insightsPage(
     'marine-life',
     MdiIcons.fish,
     (l10n) => l10n.insights_category_marineLife_title,
