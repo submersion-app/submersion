@@ -6,7 +6,7 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 
 import '../../../helpers/test_database.dart';
 
-/// v453 connected_accounts.provider_account_id travels with the roster row,
+/// v455 connected_accounts.provider_account_id travels with the roster row,
 /// so a device that never signed in to the account can still refuse a
 /// different Dropbox account behind the same email.
 void main() {

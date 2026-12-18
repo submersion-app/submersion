@@ -29317,6 +29317,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 part} other{{count} parts}}'**
   String equipment_list_partCount(int count);
 
+  /// Equipment list assembly view: separator between part names on a folded assembly's card, such as "Head, Cell 1, Cell 2"
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get equipment_list_partNamesSeparator;
+
   /// Chip in the active filters bar when the list is filtered by location
   ///
   /// In en, this message translates to:
@@ -29757,6 +29763,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick service date'**
   String get equipment_serviceDialog_serviceDateSemanticLabel;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear time'**
+  String get equipment_serviceDialog_serviceTimeClear;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives from this time on count against the new interval. With no time, every dive that day counts.'**
+  String get equipment_serviceDialog_serviceTimeHelper;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get equipment_serviceDialog_serviceTimeLabel;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get equipment_serviceDialog_serviceTimeNotSet;
+
+  /// No description provided for @equipment_serviceDialog_serviceTimeSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick service time'**
+  String get equipment_serviceDialog_serviceTimeSemanticLabel;
 
   /// No description provided for @equipment_serviceDialog_serviceTypeLabel.
   ///
@@ -47087,6 +47123,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Service date'**
   String get settings_conflict_field_serviceDate;
+
+  /// No description provided for @settings_conflict_field_serviceTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Service time'**
+  String get settings_conflict_field_serviceTime;
 
   /// No description provided for @settings_conflict_field_serviceReminderDays.
   ///

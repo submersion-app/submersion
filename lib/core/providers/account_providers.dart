@@ -34,7 +34,7 @@ final connectedAccountsRepositoryProvider =
       (ref) => ConnectedAccountsRepository(),
     );
 
-/// Records the Dropbox account id on roster rows signed in before v453; the
+/// Records the Dropbox account id on roster rows signed in before v455; the
 /// sync notifier runs it once per app run, after the first completed sync.
 final dropboxAccountIdBackfillProvider = Provider<DropboxAccountIdBackfill>(
   (ref) => DropboxAccountIdBackfill(

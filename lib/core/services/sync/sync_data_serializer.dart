@@ -13090,7 +13090,7 @@ class SyncDataSerializer {
   /// column. A peer that has none carries no choice, so its null must not
   /// clear the value this device holds. An account's location (v293, issue
   /// #3482) is never cleared once written: a peer that has none yet has
-  /// simply not seen it. Nor is the account id it signed in to (v453): a
+  /// simply not seen it. Nor is the account id it signed in to (v455): a
   /// peer that has none has simply not recorded it.
   static const Map<String, Set<String>> _nullMeansUnsetKeys = {
     // profileZoomTimeOnly (v389, issue #5069) pairs with the viewport

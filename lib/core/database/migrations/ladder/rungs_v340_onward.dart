@@ -784,16 +784,24 @@ extension RungsFromV340 on AppDatabase {
     if (from < 452) await _assertDiveRoleOrderColumn();
     if (from < 452) await reportProgress();
 
-    // v453: connected_accounts.provider_account_id, the provider's own id
+    // v453 (issue #5851): service_records.service_time_minutes, the
+    // wall-clock time of day a service was done, which hours and dives
+    // clocks count usage from. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 452 when main took it (#5581): a database past a rung never runs it.
+    if (from < 453) await _assertServiceTimeColumn();
+    if (from < 453) await reportProgress();
+
+    // v455: connected_accounts.provider_account_id, the provider's own id
     // for the account a row signed in to (a Dropbox account_id), so a
     // sign-in is checked by account rather than by email. Additive and
-    // nullable, no backfill here (a pass after a completed sync records
-    // it while a token works); re-asserted in beforeOpen through
-    // _assertConnectedAccountsSchema. The floor does not move.
-    // Renumbered from 450, which main passed (451, #5836) while this was
-    // open: a database at 451 would never run a rung below it. Numbered
-    // 453: main holds 452 (#5639).
-    if (from < 453) await _assertConnectedAccountsSchema();
-    if (from < 453) await reportProgress();
+    // nullable, no backfill here (DropboxAccountIdBackfill records it while
+    // a token works: after a completed sync, or at launch on a device with
+    // no sync backend); re-asserted in beforeOpen through
+    // _assertConnectedAccountsSchema. The floor does not move. Renumbered
+    // from 450 and then 453 as main passed them (#5836, #5853): a database
+    // past a rung never runs it. Numbered 455: open #5737 claims 454.
+    if (from < 455) await _assertConnectedAccountsSchema();
+    if (from < 455) await reportProgress();
   }
 }

@@ -18523,6 +18523,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'Locatie';
 
   @override
@@ -18813,6 +18816,23 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel =>
       'Kies servicedatum';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Tijd wissen';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Duiken vanaf dit tijdstip tellen mee voor het nieuwe interval. Zonder tijd telt elke duik van die dag mee.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Tijd';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Niet ingesteld';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Kies servicetijd';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Type service';
@@ -29815,6 +29835,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Onderhoudsdatum';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Onderhoudstijd';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

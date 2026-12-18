@@ -17727,6 +17727,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => '、';
+
+  @override
   String get equipment_location_activeFilter => '位置';
 
   @override
@@ -17997,6 +18000,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel => '选择维护日期';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => '清除时间';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      '从此时间起的潜水计入新的周期。未设置时间时，当天的所有潜水都计入。';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => '时间';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => '未设置';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel => '选择维护时间';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => '维护类型';
@@ -28266,6 +28285,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => '保养日期';
+
+  @override
+  String get settings_conflict_field_serviceTime => '保养时间';
 
   @override
   String get settings_conflict_field_serviceReminderDays => '保养提醒天数';

@@ -317,6 +317,42 @@ void main() {
       expect(row.partCount, 3);
     });
 
+    test('an assembly row lists its direct parts, folded or open (#5869)', () {
+      for (final collapsed in [
+        const <String>{},
+        const {'asm:sf2'},
+      ]) {
+        final layout = layoutEquipmentRows(
+          groups: sf2Groups,
+          collapsed: collapsed,
+          parts: sf2Tree,
+        );
+        final row = layout.rows.whereType<EquipmentItemRow>().first;
+        expect(row.item, sf2);
+        // In the order the open assembly lists them.
+        expect(row.parts, [head, cell1, cell2]);
+      }
+    });
+
+    test('a nested assembly lists only its own parts (#5869)', () {
+      final set = item('cellSet', EquipmentType.other);
+      final c1 = item('c1', EquipmentType.o2Cell, host: 'cellSet');
+      final layout = layoutEquipmentRows(
+        groups: [
+          EquipmentGroup(type: EquipmentType.o2Cell, items: [c1]),
+          EquipmentGroup(type: EquipmentType.other, items: [set]),
+          EquipmentGroup(type: EquipmentType.rebreather, items: [sf2]),
+        ],
+        collapsed: const {},
+        parts: tree([sf2, set, c1], [edge('sf2', 'cellSet', 0)]),
+      );
+      final rows = layout.rows.whereType<EquipmentItemRow>().toList();
+      expect(rows.map((r) => r.item.id), ['sf2', 'cellSet', 'c1']);
+      expect(rows[0].parts, [set]);
+      expect(rows[1].parts, [c1]);
+      expect(rows[2].parts, isEmpty);
+    });
+
     test('nested assembly folds inside its parent', () {
       final set = item('cellSet', EquipmentType.other);
       final c1 = item('c1', EquipmentType.o2Cell, host: 'cellSet');

@@ -18629,6 +18629,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'Posizione';
 
   @override
@@ -18924,6 +18927,23 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel =>
       'Seleziona data manutenzione';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Cancella ora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Le immersioni da quest\'ora in poi contano per il nuovo intervallo. Senza ora, contano tutte le immersioni di quel giorno.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Ora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Non impostata';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Seleziona ora manutenzione';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Tipo di manutenzione';
@@ -30005,6 +30025,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Data di manutenzione';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Ora di manutenzione';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

@@ -17966,6 +17966,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => '、';
+
+  @override
   String get equipment_location_activeFilter => '場所';
 
   @override
@@ -18244,6 +18247,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel => 'メンテナンス日を選択';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => '時刻をクリア';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'この時刻以降のダイブが新しい周期に数えられます。時刻がない場合は、その日のすべてのダイブが数えられます。';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => '時刻';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => '未設定';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel => 'メンテナンス時刻を選択';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'メンテナンスの種類';
@@ -28698,6 +28717,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'メンテナンス日';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'メンテナンス時刻';
 
   @override
   String get settings_conflict_field_serviceReminderDays => 'メンテナンスのリマインダー日数';

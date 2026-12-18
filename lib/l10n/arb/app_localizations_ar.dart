@@ -18985,6 +18985,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => '، ';
+
+  @override
   String get equipment_location_activeFilter => 'الموقع';
 
   @override
@@ -19284,6 +19287,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel =>
       'اختيار تاريخ الصيانة';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => 'مسح الوقت';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'تُحتسب الغوصات من هذا الوقت فصاعدًا ضمن الفترة الجديدة. بدون وقت، تُحتسب كل غوصات ذلك اليوم.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'الوقت';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'غير محدد';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'اختيار وقت الصيانة';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'نوع الصيانة';
@@ -30398,6 +30418,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'تاريخ الصيانة';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'وقت الصيانة';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

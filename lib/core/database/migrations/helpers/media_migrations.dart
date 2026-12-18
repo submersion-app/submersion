@@ -50,8 +50,8 @@ extension MediaMigrations on AppDatabase {
     // v295: connected_accounts.nickname (issue #3522); a table created
     // before v295 gains it here.
     await _addColumnIfMissing('connected_accounts', 'nickname', 'TEXT');
-    // v453: connected_accounts.provider_account_id; a table created before
-    // v453 gains it here.
+    // v455: connected_accounts.provider_account_id; a table created before
+    // v455 gains it here.
     await _addColumnIfMissing(
       'connected_accounts',
       'provider_account_id',
