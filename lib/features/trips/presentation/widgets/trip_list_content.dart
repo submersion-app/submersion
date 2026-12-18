@@ -20,6 +20,8 @@ import 'package:submersion/features/trips/presentation/helpers/trip_photos_delet
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_map_point_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/maps/trip_card_map.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -1232,6 +1234,19 @@ class TripListTile extends ConsumerWidget {
               onChanged: onCheckChanged,
               child: Consumer(
                 builder: (context, ref, _) {
+                  // A small map of the trip's places (issue #5886), where
+                  // there are any and no cover photo fills the card. In
+                  // selection mode the checkbox leads and the icon stays.
+                  final places = isSelectionMode || cover != null
+                      ? null
+                      : ref.watch(
+                          tripMapPointsProvider.select(
+                            (all) => all.value?[trip.id],
+                          ),
+                        );
+                  if (places != null && places.isNotEmpty) {
+                    return TripCardMap(points: places, upcoming: isUpcoming);
+                  }
                   final accent = resolveFeatureAccent(
                     context,
                     ref,

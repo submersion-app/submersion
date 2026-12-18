@@ -9,6 +9,9 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_map_point_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/maps/trip_card_map.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -237,6 +240,78 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(DiveCardPhotoBackground), findsNothing);
+    });
+  });
+
+  group('card map (issue #5886)', () {
+    const point = TripMapPoint(
+      tripId: 'trip-1',
+      latitude: 27.2,
+      longitude: 33.8,
+      kind: TripMapPointKind.diveSite,
+      label: 'Ras Mohammed',
+      siteId: 's1',
+    );
+
+    Future<void> pump(
+      WidgetTester tester, {
+      List<TripMapPoint> points = const [point],
+      CardPhoto? cover,
+      bool selecting = false,
+    }) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+            coverCardPhotoProvider.overrideWith((ref, key) => cover),
+            mediaByIdProvider.overrideWith((ref, id) async => null),
+            tripMapPointsProvider.overrideWith(
+              (ref) async => {if (points.isNotEmpty) 'trip-1': points},
+            ),
+          ],
+          child: TripListTile(
+            tripWithStats: _trip,
+            isSelectionMode: selecting,
+            onCheckChanged: (_) {},
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    testWidgets('a detailed card with points leads with its map', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byType(TripCardMap), findsOneWidget);
+      expect(find.byIcon(Icons.sailing), findsNothing);
+    });
+
+    testWidgets('a card with no points keeps its icon', (tester) async {
+      await pump(tester, points: const []);
+      expect(find.byType(TripCardMap), findsNothing);
+      expect(find.byIcon(Icons.sailing), findsOneWidget);
+    });
+
+    testWidgets('a card with a cover keeps its cover and its icon', (
+      tester,
+    ) async {
+      await pump(tester, cover: const CardPhoto(mediaId: 'c1'));
+      expect(find.byType(DiveCardPhotoBackground), findsOneWidget);
+      expect(find.byType(TripCardMap), findsNothing);
+      expect(find.byIcon(Icons.sailing), findsOneWidget);
+    });
+
+    testWidgets('in selection mode the card keeps its checkbox and icon', (
+      tester,
+    ) async {
+      await pump(tester, selecting: true);
+      expect(find.byType(Checkbox), findsOneWidget);
+      expect(find.byType(TripCardMap), findsNothing);
+      expect(find.byIcon(Icons.sailing), findsOneWidget);
     });
   });
 }
