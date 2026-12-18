@@ -7218,6 +7218,72 @@ abstract class AppLocalizations {
   /// **'Expires on {date}'**
   String certifications_detail_status_expiresOn(Object date);
 
+  /// No description provided for @certifications_list_section_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get certifications_list_section_inactive;
+
+  /// No description provided for @certifications_status_superseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Superseded'**
+  String get certifications_status_superseded;
+
+  /// No description provided for @certifications_status_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get certifications_status_archived;
+
+  /// No description provided for @certifications_detail_status_archivedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as a record. It no longer warns or counts.'**
+  String get certifications_detail_status_archivedHint;
+
+  /// No description provided for @certifications_detail_status_supersededBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by the card issued on {date}.'**
+  String certifications_detail_status_supersededBy(Object date);
+
+  /// No description provided for @certifications_detail_status_supersededByNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by a newer card.'**
+  String get certifications_detail_status_supersededByNewer;
+
+  /// No description provided for @certifications_detail_action_archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get certifications_detail_action_archive;
+
+  /// No description provided for @certifications_detail_action_restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get certifications_detail_action_restore;
+
+  /// No description provided for @certifications_detail_snackBar_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Certification archived'**
+  String get certifications_detail_snackBar_archived;
+
+  /// No description provided for @certifications_detail_snackBar_restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Certification restored'**
+  String get certifications_detail_snackBar_restored;
+
+  /// No description provided for @certifications_summary_stat_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get certifications_summary_stat_inactive;
+
   /// No description provided for @certifications_detail_tooltip_moreOptions.
   ///
   /// In en, this message translates to:

@@ -53,6 +53,7 @@ void main() {
       createdAt: 1,
       updatedAt: 1,
       cardId: 'diver-sam',
+      isArchived: false,
     );
     expect(db.Certification.fromJson(cert.toJson()).cardId, 'diver-sam');
 

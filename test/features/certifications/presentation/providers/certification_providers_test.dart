@@ -247,6 +247,70 @@ void main() {
     });
   });
 
+  group('expiry providers and archiving (#5601)', () {
+    Certification card(
+      String diverId,
+      String id, {
+      DateTime? issued,
+      DateTime? expiry,
+    }) => _makeCertification(
+      id: id,
+      name: 'Club Licence',
+      diverId: diverId,
+    ).copyWith(issueDate: issued, expiryDate: expiry);
+
+    test('a superseded card is neither expired nor expiring', () async {
+      final diver = await seedCurrentDiver();
+      final soon = DateTime.now().add(const Duration(days: 10));
+      await certRepo.createCertification(
+        card(diver.id, 'old', issued: DateTime(2020), expiry: DateTime(2021)),
+      );
+      await certRepo.createCertification(
+        card(diver.id, 'mid', issued: DateTime(2022), expiry: soon),
+      );
+      await certRepo.createCertification(
+        card(diver.id, 'new', issued: DateTime(2024)),
+      );
+      await certRepo.createCertification(
+        _makeCertification(
+          id: 'lapsed',
+          name: 'Other',
+          diverId: diver.id,
+        ).copyWith(expiryDate: DateTime(2021)),
+      );
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+
+      expect(
+        (await container.read(
+          expiredCertificationsProvider.future,
+        )).map((c) => c.id),
+        ['lapsed'],
+      );
+      expect(
+        await container.read(expiringCertificationsProvider(90).future),
+        isEmpty,
+      );
+    });
+
+    test('the list notifier archives and restores', () async {
+      final diver = await seedCurrentDiver();
+      await certRepo.createCertification(card(diver.id, 'c1'));
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(
+        certificationListNotifierProvider.notifier,
+      );
+
+      await notifier.setArchived('c1', archived: true);
+      expect((await certRepo.getCertificationById('c1'))!.isArchived, isTrue);
+      await notifier.setArchived('c1', archived: false);
+      expect((await certRepo.getCertificationById('c1'))!.isArchived, isFalse);
+    });
+  });
+
   group('walletCertificationsProvider', () {
     test('carries the card images and follows a card change', () async {
       final diver = await seedCurrentDiver();

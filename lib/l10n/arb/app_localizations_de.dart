@@ -4744,6 +4744,45 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inaktiv';
+
+  @override
+  String get certifications_status_superseded => 'Abgelöst';
+
+  @override
+  String get certifications_status_archived => 'Archiviert';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Als Nachweis aufbewahrt: warnt nicht mehr und zählt nicht mehr mit.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Abgelöst durch die Karte vom $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Abgelöst durch eine neuere Karte.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archivieren';
+
+  @override
+  String get certifications_detail_action_restore => 'Wiederherstellen';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Zertifizierung archiviert';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Zertifizierung wiederhergestellt';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inaktiv';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'Weitere Optionen';
 
   @override

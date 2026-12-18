@@ -4718,6 +4718,45 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inactief';
+
+  @override
+  String get certifications_status_superseded => 'Vervangen';
+
+  @override
+  String get certifications_status_archived => 'Gearchiveerd';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Bewaard als bewijs. Geeft geen waarschuwingen meer en telt niet meer mee.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Vervangen door de kaart uitgegeven op $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Vervangen door een nieuwere kaart.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archiveren';
+
+  @override
+  String get certifications_detail_action_restore => 'Herstellen';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certificering gearchiveerd';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certificering hersteld';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inactief';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'Meer opties';
 
   @override

@@ -59,6 +59,10 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.bulkEdit => l.changeLog_label_bulkEdit,
       ChangeLogLabels.bulkDelete => l.changeLog_label_bulkDelete,
       ChangeLogLabels.deletedRecord => l.changeLog_label_deletedRecord,
+      ChangeLogLabels.archiveCertification =>
+        l.certifications_detail_snackBar_archived,
+      ChangeLogLabels.restoreCertification =>
+        l.certifications_detail_snackBar_restored,
       ChangeLogLabels.merge => l.changeLog_label_merge,
       ChangeLogLabels.undoMerge => l.changeLog_label_undoMerge,
       ChangeLogLabels.undoRule => l.changeLog_label_undoRule,
