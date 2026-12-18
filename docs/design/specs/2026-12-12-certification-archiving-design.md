@@ -57,12 +57,13 @@ certification_supersession.dart`, the counterpart of
   by issue date when both have one, otherwise by expiry date when both have
   one. Cards that cannot be compared supersede nothing. Equal dates supersede
   nothing.
-- B must also be the newer of the two by the total order below (issue date,
-  then expiry date, then id), so a card without an issue date never
-  supersedes one that has an issue date. Mixing issue-date and expiry-date
-  comparisons could otherwise form a cycle across three cards and retire
-  every one of them; agreeing with a total order keeps the group's newest
-  card active.
+- Mixing issue-date and expiry-date comparisons can form a cycle across
+  three or more cards, each later than another, which would retire every
+  one of them. Between two cards on such a cycle the total order below
+  (issue date, then expiry date, then id) decides instead; every other pair
+  keeps the rule above. The group always keeps an active card, and a
+  renewal entered without an issue date still supersedes the dated card it
+  replaces.
 - The result maps each superseded card's id to the newest card that supersedes
   it (latest issue date, then expiry date, then id), for the banner text.
 

@@ -69,15 +69,44 @@ Certification _newest(Certification a, Certification b) {
   return a.id.compareTo(b.id) >= 0 ? a : b;
 }
 
-/// Whether [b] supersedes [a]: [b] is later ([_isLater]) and also the newer
-/// of the two by [_newest]'s total order. [_isLater] alone compares some
-/// pairs by issue date and others by expiry date, so across three cards it
-/// can form a cycle that retires every one of them. Agreeing with a total
-/// order keeps the relation acyclic, so the group's newest card always
-/// stays active. A card without an issue date therefore never supersedes
-/// one that has an issue date.
-bool _supersedes(Certification b, Certification a) =>
-    _isLater(b, a) && identical(_newest(a, b), b);
+/// `supersedes[b][a]`: whether `group[b]` supersedes `group[a]`.
+///
+/// [_isLater] compares some pairs by issue date and others by expiry date,
+/// so across three or more cards it can form a cycle in which every card is
+/// later than another and all of them would be retired. Between two cards
+/// on such a cycle (each reaches the other through "later than"),
+/// [_newest]'s total order decides instead; every other pair keeps
+/// [_isLater]. The result has no cycle, so each credential keeps an active
+/// card, and a renewal entered without an issue date still supersedes the
+/// dated card it replaces.
+List<List<bool>> _supersessionMatrix(List<Certification> group) {
+  final n = group.length;
+  final later = [
+    for (var b = 0; b < n; b++)
+      [for (var a = 0; a < n; a++) a != b && _isLater(group[b], group[a])],
+  ];
+  // reach[x][y]: x is later than y through a chain of later cards.
+  final reach = [
+    for (final row in later) [...row],
+  ];
+  for (var k = 0; k < n; k++) {
+    for (var i = 0; i < n; i++) {
+      if (!reach[i][k]) continue;
+      for (var j = 0; j < n; j++) {
+        if (reach[k][j]) reach[i][j] = true;
+      }
+    }
+  }
+  return [
+    for (var b = 0; b < n; b++)
+      [
+        for (var a = 0; a < n; a++)
+          later[b][a] &&
+              (!reach[a][b] ||
+                  identical(_newest(group[a], group[b]), group[b])),
+      ],
+  ];
+}
 
 /// Each superseded certification's id mapped to the newest card that
 /// supersedes it (issue #5601), the counterpart of the medical clearances'
@@ -95,13 +124,14 @@ Map<String, Certification> supersedingCertifications(
   final result = <String, Certification>{};
   for (final group in groups.values) {
     if (group.length < 2) continue;
-    for (final card in group) {
+    final supersedes = _supersessionMatrix(group);
+    for (var a = 0; a < group.length; a++) {
       Certification? newest;
-      for (final other in group) {
-        if (identical(other, card) || !_supersedes(other, card)) continue;
-        newest = newest == null ? other : _newest(newest, other);
+      for (var b = 0; b < group.length; b++) {
+        if (!supersedes[b][a]) continue;
+        newest = newest == null ? group[b] : _newest(newest, group[b]);
       }
-      if (newest != null) result[card.id] = newest;
+      if (newest != null) result[group[a].id] = newest;
     }
   }
   return result;

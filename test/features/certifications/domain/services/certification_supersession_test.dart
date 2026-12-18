@@ -114,14 +114,28 @@ void main() {
       expect(ids(result), {'five': 'renewal', 'undated': 'five'});
     });
 
-    test('an undated card never supersedes one with an issue date', () {
-      expect(
-        supersedingCertifications([
-          cert('dated', issued: DateTime(2024), expiry: DateTime(2025)),
-          cert('undated', expiry: DateTime(2026)),
-        ]),
-        isEmpty,
-      );
+    test('a renewal entered without an issue date still supersedes', () {
+      final result = supersedingCertifications([
+        cert('dated', issued: DateTime(2024), expiry: DateTime(2025)),
+        cert('undated', expiry: DateTime(2026)),
+      ]);
+      expect(ids(result), {'dated': 'undated'});
+    });
+
+    test('a cycle is broken by date order, outside it the rule holds', () {
+      // 'renewal', 'five' and 'undated' form a cycle; 'oldest' is earlier
+      // than all of them by issue date and stays superseded.
+      final result = supersedingCertifications([
+        cert('oldest', issued: DateTime(2022, 1), expiry: DateTime(2023, 1)),
+        cert('renewal', issued: DateTime(2024, 6), expiry: DateTime(2025, 6)),
+        cert('five', issued: DateTime(2023, 1), expiry: DateTime(2028, 1)),
+        cert('undated', expiry: DateTime(2026, 1)),
+      ]);
+      expect(ids(result), {
+        'oldest': 'renewal',
+        'five': 'renewal',
+        'undated': 'five',
+      });
     });
 
     test('cards that cannot be compared supersede nothing', () {
