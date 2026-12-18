@@ -1,15 +1,12 @@
 part of '../app_database_migrations.dart';
 
-/// The rungs that take a database to schema version 340 and above.
-///
-/// New rungs are appended here. When this file nears 800 lines, give
-/// it a closed range like its neighbours and start the next one.
+/// The rungs that take a database to schema versions 340 to 453.
 ///
 /// A rung that rewrites stored values in place (not one that only adds
 /// columns or copies them) lists the column in `changeLogRewrittenColumns`,
 /// so a revert will not put back a value from before the rewrite.
-extension RungsFromV340 on AppDatabase {
-  Future<void> _rungsFromV340(
+extension RungsV340ToV453 on AppDatabase {
+  Future<void> _rungsV340ToV453(
     Migrator m,
     int from,
     Future<void> Function() reportProgress,
@@ -791,17 +788,5 @@ extension RungsFromV340 on AppDatabase {
     // 452 when main took it (#5581): a database past a rung never runs it.
     if (from < 453) await _assertServiceTimeColumn();
     if (from < 453) await reportProgress();
-
-    // v455: connected_accounts.provider_account_id, the provider's own id
-    // for the account a row signed in to (a Dropbox account_id), so a
-    // sign-in is checked by account rather than by email. Additive and
-    // nullable, no backfill here (DropboxAccountIdBackfill records it while
-    // a token works: after a completed sync, or at launch on a device with
-    // no sync backend); re-asserted in beforeOpen through
-    // _assertConnectedAccountsSchema. The floor does not move. Renumbered
-    // from 450 and then 453 as main passed them (#5836, #5853): a database
-    // past a rung never runs it. Numbered 455: open #5737 claims 454.
-    if (from < 455) await _assertConnectedAccountsSchema();
-    if (from < 455) await reportProgress();
   }
 }
