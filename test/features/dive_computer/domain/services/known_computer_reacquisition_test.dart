@@ -263,6 +263,91 @@ void main() {
       expect(rows, isNotEmpty);
       expect(interchangeableBleModels['cressi'], rows);
     });
+
+    // Issue #5877: a Perdix AI advertises plain "Perdix", so it is scanned
+    // as one and relabeled by its download to the model it reports.
+    test('a relabeled Perdix AI is found under its scan-time model', () {
+      final scanned = _device(
+        address,
+        manufacturer: 'Shearwater',
+        model: 'Perdix',
+      );
+      expect(
+        sameModelFallbackDevice(
+          computer: _computer(manufacturer: 'Shearwater', model: 'Perdix AI'),
+          discovered: [scanned],
+        ),
+        same(scanned),
+      );
+    });
+
+    test('a Perdix 2 advertises its own name and is not interchangeable', () {
+      expect(
+        sameModelFallbackDevice(
+          computer: _computer(manufacturer: 'Shearwater', model: 'Perdix AI'),
+          discovered: [
+            _device(address, manufacturer: 'Shearwater', model: 'Perdix 2'),
+          ],
+        ),
+        isNull,
+      );
+    });
+
+    // The Shearwater rows a download can relabel to: a Bluetooth row no
+    // advertised name lands on, with a model code no advertised row shares
+    // (a Petrel 2 reports the Petrel's code, so it is never relabeled). Each
+    // is grouped with the advertised name its product starts with.
+    test('the Shearwater group matches descriptor.c', () {
+      final source = File(
+        p.join(
+          'packages',
+          'libdivecomputer_plugin',
+          'third_party',
+          'libdivecomputer',
+          'src',
+          'descriptor.c',
+        ),
+      ).readAsStringSync();
+      // The definition, not a forward declaration: its body opens with the
+      // advertised-name list.
+      final filter = RegExp(
+        r'dc_filter_shearwater \([^)]*\)\s*\{\s*'
+        r'static const char \* const bluetooth\[\] = \{(.*?)\};',
+        dotAll: true,
+      ).firstMatch(source)!;
+      final advertised = RegExp(r'"([^"]+)"')
+          .allMatches(filter.group(1)!)
+          .map((m) => m.group(1)!.toLowerCase())
+          .toSet();
+      final rows = [
+        for (final m in RegExp(
+          r'\{"Shearwater",\s*"([^"]+)",\s*DC_FAMILY_SHEARWATER_PETREL,'
+          r'\s*(\d+),([^,]*),',
+        ).allMatches(source))
+          (
+            product: m.group(1)!.toLowerCase(),
+            code: int.parse(m.group(2)!),
+            ble: m.group(3)!.contains(RegExp(r'DC_TRANSPORT_BLE\b')),
+          ),
+      ];
+      final advertisedCodes = {
+        for (final r in rows)
+          if (advertised.contains(r.product)) r.code,
+      };
+      final group = <String>{};
+      for (final r in rows) {
+        if (!r.ble ||
+            advertised.contains(r.product) ||
+            advertisedCodes.contains(r.code)) {
+          continue;
+        }
+        group
+          ..add(r.product)
+          ..add(advertised.firstWhere((name) => r.product.startsWith(name)));
+      }
+      expect(group, isNotEmpty);
+      expect(interchangeableBleModels['shearwater'], group);
+    });
   });
 
   // Issue #3710: a Bluetooth computer saved on another device has no address

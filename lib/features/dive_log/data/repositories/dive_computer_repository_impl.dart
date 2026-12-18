@@ -59,6 +59,7 @@ import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_altitude_enricher.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
+import 'package:submersion/features/equipment/data/services/computer_item_relabel.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_linker.dart';
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_resolver.dart';
@@ -531,6 +532,25 @@ class DiveComputerRepository {
         recordId: computer.id,
         localUpdatedAt: now,
       );
+      // A download that relabeled the computer to the model it reports
+      // (issue #5877) relabels the gear item the app seeded with it.
+      final itemId = computer.equipmentId ?? stored?.equipmentId;
+      if (stored != null &&
+          itemId != null &&
+          await carryComputerRelabelToItem(
+            _db,
+            itemId: itemId,
+            manufacturer: stored.manufacturer,
+            fromModel: stored.model,
+            toModel: computer.model,
+            now: now,
+          )) {
+        await _syncRepository.markRecordPending(
+          entityType: 'equipment',
+          recordId: itemId,
+          localUpdatedAt: now,
+        );
+      }
       SyncEventBus.notifyLocalChange();
       await _healSnapshotSerials(computer.id);
       // A serial given now, by hand or by a download that learned it, can

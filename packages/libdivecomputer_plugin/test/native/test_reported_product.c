@@ -37,15 +37,41 @@ static void test_unknown_goa_model_code_keeps_label(void) {
     printf("PASS: test_unknown_goa_model_code_keeps_label\n");
 }
 
+// Issue #5877: a Perdix AI advertises plain "Perdix", so the scan opens the
+// download with the Perdix row (model 5). The Petrel family reads its model
+// from the computer (RDBI 0x8060) in the descriptor table's code space.
+static void test_shearwater_model_code_relabels(void) {
+    char out[64] = "untouched";
+    assert(libdc_resolve_reported_product("Shearwater", "Perdix", 5, 6,
+                                          out, sizeof(out)) == 1);
+    assert(strcmp(out, "Perdix AI") == 0);
+    // A Petrel 2 advertises "Petrel" and reports the Petrel's code, 3: no
+    // relabel, so the row the diver picked stays.
+    char same[64] = "untouched";
+    assert(libdc_resolve_reported_product("Shearwater", "Petrel 2", 3, 3,
+                                          same, sizeof(same)) == 0);
+    assert(strcmp(same, "untouched") == 0);
+    printf("PASS: test_shearwater_model_code_relabels\n");
+}
+
+static void test_unknown_shearwater_model_code_keeps_label(void) {
+    char out[64] = "untouched";
+    // No Shearwater row has model 99: a future model must not be guessed at.
+    assert(libdc_resolve_reported_product("Shearwater", "Perdix", 5, 99,
+                                          out, sizeof(out)) == 0);
+    assert(strcmp(out, "untouched") == 0);
+    printf("PASS: test_unknown_shearwater_model_code_keeps_label\n");
+}
+
 static void test_other_families_never_relabel(void) {
     char out[64] = "untouched";
     // Cressi Leonardo is a different family; its model 4 row (Giotto) must
     // not be reachable through a DEVINFO model.
     assert(libdc_resolve_reported_product("Cressi", "Leonardo", 1, 4,
                                           out, sizeof(out)) == 0);
-    // A non-Cressi family whose model 10 row (Petrel 3) exists: Shearwater
-    // DEVINFO models are a private code space.
-    assert(libdc_resolve_reported_product("Shearwater", "Petrel", 3, 10,
+    // The Shearwater Predator is its own family: a Perdix AI's code reported
+    // through it must not reach the Petrel family's rows.
+    assert(libdc_resolve_reported_product("Shearwater", "Predator", 2, 6,
                                           out, sizeof(out)) == 0);
     assert(strcmp(out, "untouched") == 0);
     printf("PASS: test_other_families_never_relabel\n");
@@ -75,6 +101,8 @@ int main(void) {
     test_cressi_goa_model_code_relabels();
     test_same_model_is_no_relabel();
     test_unknown_goa_model_code_keeps_label();
+    test_shearwater_model_code_relabels();
+    test_unknown_shearwater_model_code_keeps_label();
     test_other_families_never_relabel();
     test_bad_arguments();
     printf("All reported product tests passed.\n");

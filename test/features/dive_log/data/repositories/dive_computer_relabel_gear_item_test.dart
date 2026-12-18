@@ -1,0 +1,139 @@
+import 'package:drift/drift.dart' hide isNull;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/database/database.dart' hide DiveComputer;
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// Issue #5877: a Perdix AI advertises itself as "Perdix", so it is saved,
+/// and its gear item seeded, as an original Perdix. The download relabels the
+/// computer to the model the device reports; the gear item, which the
+/// Firmware card matches against the catalogue, must follow while it still
+/// holds what the app seeded. What the diver typed is kept.
+void main() {
+  late AppDatabase db;
+  late DiveComputerRepository repo;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    repo = DiveComputerRepository();
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<DiveComputer> savedPerdix({String name = 'Shearwater Perdix'}) =>
+      repo.createComputer(
+        DiveComputer(
+          id: 'c1',
+          diverId: 'd1',
+          name: name,
+          manufacturer: 'Shearwater',
+          model: 'Perdix',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
+
+  Future<({String name, String? model})> item(String id) async {
+    final row = await db
+        .customSelect(
+          'SELECT name, model FROM equipment WHERE id = ?',
+          variables: [Variable<String>(id)],
+        )
+        .getSingle();
+    return (name: row.read<String>('name'), model: row.read<String?>('model'));
+  }
+
+  Future<void> editItem(String id, {String? name, String? model}) async {
+    await (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
+      EquipmentCompanion(
+        name: name == null ? const Value.absent() : Value(name),
+        model: model == null ? const Value.absent() : Value(model),
+      ),
+    );
+  }
+
+  Future<int> pendingItemMarks(String id) async {
+    final row = await db
+        .customSelect(
+          "SELECT COUNT(*) AS c FROM sync_records "
+          "WHERE entity_type = 'equipment' AND record_id = ?",
+          variables: [Variable<String>(id)],
+        )
+        .getSingle();
+    return row.read<int>('c');
+  }
+
+  test('a relabel carries to the seeded gear item, model and name', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+
+    await repo.updateComputer(
+      saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+    );
+
+    expect(await item(itemId), (
+      name: 'Shearwater Perdix AI',
+      model: 'Perdix AI',
+    ));
+  });
+
+  test('the carried edit is staged for sync', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await db.customStatement('DELETE FROM sync_records');
+
+    await repo.updateComputer(saved.copyWith(model: 'Perdix AI'));
+
+    expect(await pendingItemMarks(itemId), 1);
+  });
+
+  test('a name the diver chose is kept while the model follows', () async {
+    final saved = await savedPerdix(name: 'Yellow Perdix');
+    final itemId = saved.equipmentId!;
+
+    await repo.updateComputer(saved.copyWith(model: 'Perdix AI'));
+
+    expect(await item(itemId), (name: 'Yellow Perdix', model: 'Perdix AI'));
+  });
+
+  test('a model the diver typed on the item is kept', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await editItem(itemId, model: 'Perdix AI (2019)');
+
+    await repo.updateComputer(
+      saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+    );
+
+    expect(await item(itemId), (
+      name: 'Shearwater Perdix',
+      model: 'Perdix AI (2019)',
+    ));
+  });
+
+  test('an item renamed by the diver keeps its name', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await editItem(itemId, name: 'Backup computer');
+
+    await repo.updateComputer(
+      saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+    );
+
+    expect(await item(itemId), (name: 'Backup computer', model: 'Perdix AI'));
+  });
+
+  test('a save that keeps the model leaves the item untouched', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await db.customStatement('DELETE FROM sync_records');
+
+    await repo.updateComputer(saved.copyWith(firmwareVersion: '102'));
+
+    expect(await item(itemId), (name: 'Shearwater Perdix', model: 'Perdix'));
+    expect(await pendingItemMarks(itemId), 0);
+  });
+}

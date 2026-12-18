@@ -557,8 +557,14 @@ void libdc_parsed_dive_free(libdc_parsed_dive_t *dive) {
 // Families whose DEVINFO model shares the descriptor table's code space. Add
 // one only with evidence from its backend source: the model must be read
 // from the device and compared against descriptor model codes there.
+//
+// Shearwater Petrel family (issue #5877): shearwater_petrel.c reads the model
+// with RDBI 0x8060 and emits it as the DEVINFO model, and its timesync
+// compares that same byte against TERIC, a descriptor model code. A Perdix AI
+// advertises plain "Perdix", so only this report can name it.
 static int reported_model_family_allowed(dc_family_t family) {
-    return family == DC_FAMILY_CRESSI_GOA;
+    return family == DC_FAMILY_CRESSI_GOA ||
+           family == DC_FAMILY_SHEARWATER_PETREL;
 }
 
 int libdc_resolve_reported_product(const char *vendor, const char *product,
