@@ -11553,11 +11553,23 @@ class SyncDataSerializer {
       // (issue #3748), and so does the marine life naming level (issue
       // #5844), so a row is due when any of them has moved past the
       // watermark.
+      // A row queued with no new clock is due too: twin rows collapsing
+      // move the naming level to the row kept under the clock it was chosen
+      // under, which may predate the watermark (issue #5844).
+      final pending =
+          await (_db.select(_db.syncRecords)..where(
+                (r) =>
+                    r.entityType.equals('diverSettings') &
+                    r.syncStatus.equals('pending'),
+              ))
+              .map((r) => r.recordId)
+              .get();
       query.where(
         (t) =>
             t.hlc.isBiggerThanValue(hlcSince) |
             t.listArrangementHlc.isBiggerThanValue(hlcSince) |
-            t.marineLifeNamingLevelHlc.isBiggerThanValue(hlcSince),
+            t.marineLifeNamingLevelHlc.isBiggerThanValue(hlcSince) |
+            t.id.isIn(pending),
       );
     }
     final rows = await query.get();

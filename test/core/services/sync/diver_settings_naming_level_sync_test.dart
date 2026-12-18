@@ -212,11 +212,15 @@ void main() {
       expect(after.hlc, before.hlc);
     });
 
-    test('skips a row with no row clock, whose stale settings a row '
-        'stamp would make the newest', () async {
-      // A row from before the HLC rollout, never edited since.
+    test('on a row with no row clock gives it an honest clock, not a '
+        'fresh one', () async {
+      // A row from before the HLC rollout, never edited since. Review on
+      // #5846: the old preference is kept, under a row clock from when the
+      // row was last written, so its stale settings never become the newest.
+      const writtenAt = 1000000;
       await db.customStatement(
-        "UPDATE diver_settings SET hlc = NULL WHERE diver_id = 'd1'",
+        'UPDATE diver_settings SET hlc = NULL, updated_at = $writtenAt '
+        "WHERE diver_id = 'd1'",
       );
 
       final adopted = await repository.adoptDeviceLocalValues(
@@ -225,9 +229,10 @@ void main() {
       );
 
       final after = await read();
-      expect(adopted, isFalse);
-      expect(after.level, isNull);
-      expect(after.hlc, isNull);
+      expect(adopted, isTrue);
+      expect(after.level, 'surer');
+      expect(Hlc.parse(after.hlc!).physicalTime, writtenAt);
+      expect(after.levelClock!.compareTo(after.hlc!), greaterThan(0));
     });
 
     test('with another adopted value stamps the row clock too', () async {
@@ -617,44 +622,46 @@ void main() {
   });
 
   // Review on #5846: two offline devices can each create a settings row for
-  // the diver; cleaning up the twin must not drop the only level.
-  test(
-    'dropping a twin settings row carries its level to the row kept',
-    () async {
-      final twinClock = await laterClock();
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await db
-          .into(db.diverSettings)
-          .insert(
-            DiverSettingsCompanion.insert(
-              id: 'twin',
-              diverId: 'd1',
-              createdAt: now,
-              updatedAt: 0,
-              hlc: const Value('000000000000001:000000:twin'),
-              marineLifeNamingLevel: const Value('surer'),
-              marineLifeNamingLevelAdopted: const Value(false),
-              marineLifeNamingLevelHlc: Value(twinClock),
-            ),
-          );
-      final watermark = await laterClock();
+  // the diver; cleaning up the twin must not drop the only level, nor give
+  // it a new clock that would let an older choice beat a later one.
+  test('dropping a twin settings row carries its level, with its own clock, '
+      'to the row kept', () async {
+    final twinClock = await laterClock();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.diverSettings)
+        .insert(
+          DiverSettingsCompanion.insert(
+            id: 'twin',
+            diverId: 'd1',
+            createdAt: now,
+            updatedAt: 0,
+            hlc: const Value('000000000000001:000000:twin'),
+            marineLifeNamingLevel: const Value('surer'),
+            marineLifeNamingLevelAdopted: const Value(false),
+            marineLifeNamingLevelHlc: Value(twinClock),
+          ),
+        );
+    final watermark = await laterClock();
 
-      // Any write for the diver collapses the twins first.
-      await save((s) => s.copyWith(depthUnit: DepthUnit.feet));
+    // Loading the diver's settings collapses the twins.
+    await repository.getOrCreateSettingsForDiver('d1');
 
-      final rows = await db.select(db.diverSettings).get();
-      expect(rows.map((r) => r.id), [rowId]);
-      expect(rows.single.marineLifeNamingLevel, 'surer');
-      // Stamped anew, so the carried level reaches peers that drop the twin.
-      final payload = await SyncDataSerializer().exportChangeset(
-        deviceId: 'me',
-        hlcWatermark: watermark,
-        deletions: const [],
-      );
-      final exported = payload.data.diverSettings.single;
-      expect(exported['marineLifeNamingLevel'], 'surer');
-    },
-  );
+    final rows = await db.select(db.diverSettings).get();
+    expect(rows.map((r) => r.id), [rowId]);
+    expect(rows.single.marineLifeNamingLevel, 'surer');
+    expect(rows.single.marineLifeNamingLevelHlc, twinClock);
+    // Exported though no clock moved past the watermark: it is pending.
+    final payload = await SyncDataSerializer().exportChangeset(
+      deviceId: 'me',
+      hlcWatermark: watermark,
+      deletions: const [],
+    );
+    final exported = payload.data.diverSettings.single;
+    expect(exported['id'], rowId);
+    expect(exported['marineLifeNamingLevel'], 'surer');
+    expect(exported['marineLifeNamingLevelHlc'], twinClock);
+  });
 }
 
 /// A sync repository whose fact clock stamp fails, as a full disk would.

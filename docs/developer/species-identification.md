@@ -418,7 +418,10 @@ kept different levels. A peer on an older build sends no clock and never
 takes the level. A level the diver chooses outranks one carried over from
 a device's old preference (`marine_life_naming_level_adopted`) whatever the
 clocks say, and when twin settings rows collapse the winning level moves to
-the row kept. A device adopts the level it
+the row kept with the clock it was chosen under (the row is queued, and the
+export takes pending rows, so no new clock is needed). A level-only change or
+adoption on a row with no row clock gives the row an honest one, from when it
+was last written. A device adopts the level it
 held as its own preference before v456 only when that level is not the
 default and the row holds none (the rule in `SettingsNotifier`'s load);
 while no diver exists that preference is the store.

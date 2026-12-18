@@ -112,38 +112,46 @@ class DiverSettingsRepository {
   /// so a duplicate left in place costs nothing but this retry next load.
   Future<void> _dropDuplicateRows(String diverId) async {
     try {
-      final rows = await _rowsNewestFirst(diverId).get();
-      if (rows.length < 2) return;
-      final duplicateIds = [for (final row in rows.skip(1)) row.id];
-      // The row kept is the one with the newest row clock, but the naming
-      // level merges by its own clock (issue #5844): a twin may hold the
-      // only level, or a level that outranks the kept row's. Carried over
-      // first, and stamped anew so peers dropping the twin take it too.
-      const level = SyncFactGroups.diverSettingsNamingLevel;
-      final best = winningFactCopy([
-        for (final row in rows) row.toJson(),
-      ], level);
-      final kept = rows.first;
-      final carry = best != null && best['id'] != kept.id ? best : null;
+      // Read inside the transaction, so the level carried is the one the
+      // rows hold as they are dropped.
+      String? kept;
+      var duplicateIds = const <String>[];
       await _db.transaction(() async {
-        if (carry != null) {
+        final rows = await _rowsNewestFirst(diverId).get();
+        if (rows.length < 2) return;
+        kept = rows.first.id;
+        duplicateIds = [for (final row in rows.skip(1)) row.id];
+        // The row kept is the one with the newest row clock, but the naming
+        // level merges by its own clock (issue #5844): a twin may hold the
+        // only level, or one that outranks the kept row's. It moves to the
+        // kept row with the clock it was chosen under, so a later choice
+        // made elsewhere still wins over it, and the row is queued without a
+        // new clock: the export takes pending rows too.
+        const level = SyncFactGroups.diverSettingsNamingLevel;
+        final best = winningFactCopy([
+          for (final row in rows) row.toJson(),
+        ], level);
+        if (best != null && best['id'] != kept) {
           await (_db.update(
             _db.diverSettings,
-          )..where((t) => t.id.equals(kept.id))).write(
+          )..where((t) => t.id.equals(kept!))).write(
             DiverSettingsCompanion(
               marineLifeNamingLevel: Value(
-                carry['marineLifeNamingLevel'] as String?,
+                best['marineLifeNamingLevel'] as String?,
               ),
               marineLifeNamingLevelAdopted: Value(
-                carry['marineLifeNamingLevelAdopted'] as bool?,
+                best['marineLifeNamingLevelAdopted'] as bool?,
+              ),
+              marineLifeNamingLevelHlc: Value(
+                best['marineLifeNamingLevelHlc'] as String?,
               ),
             ),
           );
-          await _syncRepository.markFactsPending(
+          await _syncRepository.markRecordPending(
             entityType: 'diverSettings',
-            recordId: kept.id,
+            recordId: kept!,
             localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
-            group: level,
+            stampClock: false,
           );
         }
         await (_db.delete(
@@ -154,10 +162,11 @@ class DiverSettingsRepository {
           recordIds: duplicateIds,
         );
       });
+      if (kept == null) return;
       SyncEventBus.notifyLocalChange();
       _log.warning(
         'Dropped ${duplicateIds.length} duplicate settings row(s) for diver '
-        '$diverId, keeping ${rows.first.id}',
+        '$diverId, keeping $kept',
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -245,6 +254,9 @@ class DiverSettingsRepository {
       // the table-updates stream fires once.
       final adopted = await _db.transaction(() async {
         final now = DateTime.now().millisecondsSinceEpoch;
+        // When the row was last written, read before the writes below move
+        // it: the honest clock for a row with none.
+        final lastWrittenAt = (await _rowFor(diverId))?.updatedAt;
         var written = 0;
         if (pscrRatio != null) {
           written +=
@@ -291,13 +303,10 @@ class DiverSettingsRepository {
         // The naming level stamps only its own clock (issue #5844), so
         // adopting it never makes this device's copy of the other settings
         // the newest row. A row with no row clock (from before the HLC
-        // rollout) is the exception: it cannot be ordered against a peer
-        // without one, and stamping it here would publish its stale settings
-        // as the newest. Unless another value adopted above stamps it anyway,
-        // the level is not adopted there; the diver's next choice is.
+        // rollout) gets an honest one, from when it was last written before
+        // this adoption (see _markSettingsPending).
         var levelWritten = 0;
-        final rowOrdered = written > 0 || (await _rowFor(diverId))?.hlc != null;
-        if (marineLifeNamingLevel != null && rowOrdered) {
+        if (marineLifeNamingLevel != null) {
           levelWritten =
               await (_db.update(_db.diverSettings)..where(
                     (t) =>
@@ -321,6 +330,7 @@ class DiverSettingsRepository {
           notify: false,
           rowClock: written > 0,
           namingLevelClock: levelWritten > 0,
+          lastWrittenAt: lastWrittenAt,
         );
         return true;
       });
