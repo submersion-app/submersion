@@ -63449,6 +63449,65 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Numero di serie Teric invertito';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Il Teric ha salvato i numeri di serie dei trasmettitori con le coppie di cifre invertite: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored è $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Correggi i numeri di serie Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Numeri di serie corretti in $count immersioni',
+      one: 'Numeri di serie corretti in 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bombole duplicate unite in $count immersioni',
+      one: 'Bombole duplicate unite in 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile unire le bombole duplicate in $count immersioni',
+      one: 'Impossibile unire le bombole duplicate in 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Voci di trasmettitore da verificare: $count';
+  }
+
+  @override
   String get dataQuality_repairLabel_useAsBailout => 'Usa come bailout';
 
   @override

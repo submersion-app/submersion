@@ -63500,6 +63500,66 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Número de serie Teric invertido';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'El Teric guardó los números de serie de los transmisores con los pares de dígitos invertidos: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored es $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Corregir números de serie Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Números de serie corregidos en $count inmersiones',
+      one: 'Números de serie corregidos en 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Botellas duplicadas unidas en $count inmersiones',
+      one: 'Botellas duplicadas unidas en 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'No se pudieron unir las botellas duplicadas en $count inmersiones',
+      one: 'No se pudieron unir las botellas duplicadas en 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Entradas de transmisor por revisar: $count';
+  }
+
+  @override
   String get dataQuality_repairLabel_useAsBailout => 'Usar como bailout';
 
   @override

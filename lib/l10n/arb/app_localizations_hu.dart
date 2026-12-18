@@ -63090,6 +63090,65 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Fordított Teric sorozatszám';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'A Teric fordított számjegypárokkal tárolta a jeladók sorozatszámát: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored valójában $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric sorozatszámok javítása';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sorozatszámok javítva $count merülésen',
+      one: 'Sorozatszámok javítva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ismétlődő palackok összevonva $count merülésen',
+      one: 'Ismétlődő palackok összevonva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az ismétlődő palackokat nem sikerült összevonni $count merülésen',
+      one: 'Az ismétlődő palackokat nem sikerült összevonni 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Ellenőrizendő jeladóbejegyzések: $count';
+  }
+
+  @override
   String get dataQuality_repairLabel_useAsBailout => 'Használat bailoutként';
 
   @override

@@ -598,6 +598,8 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             ).toString(),
           );
         }
+      case CorrectTericSerialsRepair():
+        await runCorrectTericSerials(context, ref);
       case GoToDiveRepair(:final diveId):
         if (context.mounted) context.push('/dives/$diveId');
     }

@@ -162,6 +162,8 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
       GoToDiveRepair() => l10n.dataQuality_action_goToDive,
       SetUpTransmitterRepair() =>
         l10n.dataQuality_repairLabel_assignTransmitter,
+      CorrectTericSerialsRepair() =>
+        l10n.dataQuality_repairLabel_correctTericSerials,
       UseAsBailoutRepair() => l10n.dataQuality_repairLabel_useAsBailout,
       RemoveGearFromDiveRepair(:final diverName) =>
         l10n.dataQuality_repairLabel_removeGearFromDive(
