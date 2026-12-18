@@ -219,6 +219,39 @@ void main() {
     expect(packReads, 0);
   });
 
+  test(
+    'a settings load that fails leaves no error nobody listens to',
+    () async {
+      // The provider rebuilds with the settings; asking for the load's future
+      // on every build would leave each failed one unheard, and the zone
+      // would report it (the test would fail on it).
+      final container = await containerWith(
+        {},
+        awaitLoad: false,
+        extra: [
+          diverSettingsRepositoryProvider.overrideWithValue(
+            _FailingLoadRepository(),
+          ),
+        ],
+      );
+
+      expect(
+        container.read(namingLevelNotifierProvider),
+        NamingLevel.byDefault,
+      );
+      await expectLater(
+        container.read(settingsProvider.notifier).settingsLoaded,
+        throwsStateError,
+      );
+      await pumpEventQueue();
+
+      expect(
+        container.read(namingLevelNotifierProvider),
+        NamingLevel.byDefault,
+      );
+    },
+  );
+
   test('an unstored level has nothing to wait for', () async {
     final notifier = NamingLevelNotifier.unstored(
       NamingLevel.balanced,
@@ -232,4 +265,14 @@ void main() {
     expect(notifier.state, NamingLevel.surer);
     expect(notifier.picked, isTrue);
   });
+}
+
+/// A diver settings read that fails, as a corrupt row or a closed database
+/// would.
+class _FailingLoadRepository extends DiverSettingsRepository {
+  @override
+  Future<AppSettings> getOrCreateSettingsForDiver(
+    String diverId, {
+    AppSettings? defaultSettings,
+  }) async => throw StateError('settings read failed');
 }

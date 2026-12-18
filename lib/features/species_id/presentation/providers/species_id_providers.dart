@@ -173,13 +173,14 @@ final sightingTimingProvider =
 /// different species.
 class NamingLevelNotifier extends StateNotifier<NamingLevel> {
   /// The diver's [stored] level id from the synced settings, null while the
-  /// diver has never chosen one. [save] stores a new choice; [loaded]
-  /// completes once the diver's settings have loaded, before which [stored]
+  /// diver has never chosen one. [save] stores a new choice; [loaded] gives
+  /// a future that completes once the diver's settings have loaded, before
+  /// which [stored]
   /// may be the startup placeholder's.
   NamingLevelNotifier.synced(
     String? stored, {
     required Future<void> Function(NamingLevel level) save,
-    required Future<void> loaded,
+    required Future<void> Function() loaded,
   }) : _save = save,
        _loaded = loaded,
        _picked = stored != null,
@@ -194,12 +195,14 @@ class NamingLevelNotifier extends StateNotifier<NamingLevel> {
   /// stands for a level the diver chose.
   NamingLevelNotifier.unstored(super.level, {required bool picked})
     : _save = null,
-      _loaded = Future<void>.value(),
+      _loaded = _alreadyLoaded,
       _picked = picked;
 
   final Future<void> Function(NamingLevel level)? _save;
-  final Future<void> _loaded;
+  final Future<void> Function() _loaded;
   bool _picked;
+
+  static Future<void> _alreadyLoaded() => Future<void>.value();
 
   /// Whether the diver chose the level, rather than it being the default
   /// (issue #4789). It only turns true as the level itself changes, so a
@@ -208,7 +211,9 @@ class NamingLevelNotifier extends StateNotifier<NamingLevel> {
 
   /// Completes once the level is the diver's own rather than the startup
   /// placeholder's: a write that decides by the level waits for it.
-  Future<void> get loaded => _loaded;
+  /// Asked for only when a caller awaits it, so a failed settings load
+  /// never leaves an error nobody listens to.
+  Future<void> get loaded => _loaded();
 
   Future<void> setLevel(NamingLevel level) {
     if (state == level) return Future<void>.value();
@@ -235,7 +240,7 @@ NamingLevelNotifier syncedNamingLevel(Ref ref) {
   return NamingLevelNotifier.synced(
     ref.watch(settingsProvider.select((s) => s.marineLifeNamingLevel)),
     save: (level) => settings.setMarineLifeNamingLevel(level.id),
-    loaded: settings.settingsLoaded,
+    loaded: () => settings.settingsLoaded,
   );
 }
 

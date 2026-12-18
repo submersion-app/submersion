@@ -679,7 +679,7 @@ void main() {
       final notifier = NamingLevelNotifier.synced(
         null,
         save: save,
-        loaded: Future<void>.value(),
+        loaded: () async {},
       );
       addTearDown(notifier.dispose);
       expect(notifier.state, NamingLevel.eager);
@@ -692,7 +692,7 @@ void main() {
       final reread = NamingLevelNotifier.synced(
         'balanced',
         save: save,
-        loaded: Future<void>.value(),
+        loaded: () async {},
       );
       addTearDown(reread.dispose);
       expect(reread.state, NamingLevel.balanced);
@@ -703,7 +703,7 @@ void main() {
       final notifier = NamingLevelNotifier.synced(
         'reckless',
         save: (_) async {},
-        loaded: Future<void>.value(),
+        loaded: () async {},
       );
       addTearDown(notifier.dispose);
       expect(notifier.state, NamingLevel.surer);
