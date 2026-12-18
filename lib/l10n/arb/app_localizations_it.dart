@@ -4750,6 +4750,45 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inattive';
+
+  @override
+  String get certifications_status_superseded => 'Sostituita';
+
+  @override
+  String get certifications_status_archived => 'Archiviata';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Conservata come documentazione. Non avvisa né conta più.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Sostituita dalla tessera rilasciata il $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Sostituita da una tessera più recente.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archivia';
+
+  @override
+  String get certifications_detail_action_restore => 'Ripristina';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certificazione archiviata';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certificazione ripristinata';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inattive';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'Altre opzioni';
 
   @override

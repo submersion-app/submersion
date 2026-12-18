@@ -151,6 +151,10 @@ class Certifications extends Table {
   /// certification entered by hand, which a later card never touches.
   TextColumn get cardId => text().nullable()();
 
+  /// v438: set when the diver keeps the card as a record that no longer
+  /// warns or counts (issue #5601).
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
