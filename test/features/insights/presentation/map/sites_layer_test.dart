@@ -1,0 +1,371 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_data_colors.dart';
+import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
+import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
+import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
+import '../../../../helpers/test_database.dart';
+
+SiteMapAggregate _site(
+  String id,
+  double lat,
+  double lon, {
+  int dives = 1,
+  int seconds = 0,
+  double? deepest,
+  String? name,
+}) => SiteMapAggregate(
+  siteId: id,
+  name: name ?? 'Site $id',
+  latitude: lat,
+  longitude: lon,
+  values: SiteMapValues(
+    diveCount: dives,
+    runtimeSeconds: seconds,
+    deepestMeters: deepest,
+  ),
+);
+
+/// Answers the map's dive id loaders and keeps what it was asked.
+class _MapRepository extends InsightsRepository {
+  String? askedSite;
+  DiveFilterState? askedFilter;
+
+  @override
+  Future<List<String>> getSiteMapDiveIds({
+    required String siteId,
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    askedSite = siteId;
+    askedFilter = filter;
+    return const ['d1'];
+  }
+}
+
+void main() {
+  setUp(() async => setUpTestDatabase());
+  tearDown(tearDownTestDatabase);
+
+  List<Object> overrides({
+    required List<SiteMapAggregate> sites,
+    Map<SiteMapCategory, Map<String, Map<String, int>>> counts = const {},
+    SiteMapSizeBy size = SiteMapSizeBy.dives,
+    SiteMapColorBy color = const SiteMapColorNone(),
+  }) => [
+    siteMapAggregatesProvider.overrideWith((ref) async => sites),
+    siteMapCategoryCountsProvider.overrideWith(
+      (ref, category) async => counts[category] ?? const {},
+    ),
+    siteMapSizeByProvider.overrideWith((ref) => size),
+    siteMapColorByProvider.overrideWith((ref) => color),
+  ];
+
+  Future<ProviderContainer> pumpMap(
+    WidgetTester tester, {
+    required List<SiteMapAggregate> sites,
+    Map<SiteMapCategory, Map<String, Map<String, int>>> counts = const {},
+    SiteMapSizeBy size = SiteMapSizeBy.dives,
+    SiteMapColorBy color = const SiteMapColorNone(),
+    AppSettings settings = const AppSettings(),
+  }) async {
+    tester.view.physicalSize = const Size(900, 700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await getBaseOverrides(
+            settingsNotifier: MockSettingsNotifier(settings),
+          ),
+          ...overrides(sites: sites, counts: counts, size: size, color: color),
+        ],
+        child: Builder(
+          builder: (context) => FlutterMap(
+            options: const MapOptions(
+              initialCenter: LatLng(10, 0),
+              initialZoom: 3,
+            ),
+            children: [const SitesLayer().buildMapLayer(context)],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    return ProviderScope.containerOf(tester.element(find.byType(FlutterMap)));
+  }
+
+  SiteBubble bubble(WidgetTester tester, String id) =>
+      tester.widget<SiteBubble>(find.byKey(ValueKey('site_bubble_$id')));
+
+  double width(WidgetTester tester, String id) =>
+      tester.getSize(find.byKey(ValueKey('site_bubble_$id'))).width;
+
+  final spread = [
+    _site('a', 0, 0, dives: 9, deepest: 40),
+    _site('b', 0, 60, dives: 1, deepest: 12),
+    _site('c', 40, -60, dives: 3),
+  ];
+
+  group('SitesLayer', () {
+    testWidgets('draws one bubble per site with a screen reader label', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await pumpMap(tester, sites: spread);
+        expect(find.byType(SiteBubble), findsNWidgets(3));
+        expect(
+          find.bySemanticsLabel(RegExp('Site a, 9 dives')),
+          findsOneWidget,
+        );
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('size by dives makes the busier site bigger', (tester) async {
+      await pumpMap(tester, sites: spread);
+      expect(width(tester, 'a'), greaterThan(width(tester, 'b')));
+    });
+
+    testWidgets('same size draws every bubble alike', (tester) async {
+      await pumpMap(tester, sites: spread, size: SiteMapSizeBy.same);
+      expect(width(tester, 'a'), width(tester, 'b'));
+      expect(width(tester, 'b'), width(tester, 'c'));
+    });
+
+    testWidgets('size by time with no runtime draws every bubble small', (
+      tester,
+    ) async {
+      await pumpMap(tester, sites: spread, size: SiteMapSizeBy.time);
+      for (final id in ['a', 'b', 'c']) {
+        expect(bubble(tester, id).radius, kSiteBubbleMinRadius);
+      }
+    });
+
+    testWidgets('a measure colors by class; a site without it is No data', (
+      tester,
+    ) async {
+      await pumpMap(
+        tester,
+        sites: spread,
+        color: const SiteMapColorMeasure(SiteMapMeasure.deepest),
+      );
+      final a = bubble(tester, 'a').color;
+      final b = bubble(tester, 'b').color;
+      expect(a, isNot(b));
+      expect(MapDataColors.sequential, containsAll([a, b]));
+      expect(bubble(tester, 'c').color, MapDataColors.noData);
+    });
+
+    testWidgets('a category colors by the most common recorded value', (
+      tester,
+    ) async {
+      await pumpMap(
+        tester,
+        sites: spread,
+        color: const SiteMapColorCategory(SiteMapCategory.entry),
+        counts: {
+          SiteMapCategory.entry: {
+            'a': {kSiteMapNoValueKey: 37, 'shore': 3},
+            'b': {'boat': 1},
+          },
+        },
+      );
+      // Shore (3 dives) outranks boat (1), so it takes the first color.
+      expect(bubble(tester, 'a').color, MapDataColors.categorical[0]);
+      expect(bubble(tester, 'b').color, MapDataColors.categorical[1]);
+      expect(bubble(tester, 'c').color, MapDataColors.noData);
+    });
+
+    testWidgets('two sites at one spot merge into one bubble of both', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await pumpMap(
+          tester,
+          sites: [
+            _site('x', 5, 5, dives: 2, name: 'Twin one'),
+            _site('y', 5, 5, dives: 3, name: 'Twin two'),
+          ],
+        );
+        final merged = tester.widget<SiteBubble>(
+          find.byWidgetPredicate((w) => w is SiteBubble && w.siteCount == 2),
+        );
+        expect(merged.siteCount, 2);
+        expect(
+          find.bySemanticsLabel(RegExp('2 sites, 5 dives')),
+          findsOneWidget,
+        );
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('tapping a bubble selects its site, and again clears it', (
+      tester,
+    ) async {
+      final container = await pumpMap(tester, sites: spread);
+      await tester.tap(find.byKey(const ValueKey('site_bubble_a')));
+      await tester.pump();
+      expect(container.read(selectedMapSiteIdProvider), 'a');
+      await tester.tap(find.byKey(const ValueKey('site_bubble_a')));
+      await tester.pump();
+      expect(container.read(selectedMapSiteIdProvider), isNull);
+    });
+  });
+
+  group('SitesLegend', () {
+    Future<void> pumpLegend(
+      WidgetTester tester, {
+      required List<SiteMapAggregate> sites,
+      SiteMapSizeBy size = SiteMapSizeBy.dives,
+      SiteMapColorBy color = const SiteMapColorNone(),
+      Map<SiteMapCategory, Map<String, Map<String, int>>> counts = const {},
+      AppSettings settings = const AppSettings(),
+    }) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            ...await getBaseOverrides(
+              settingsNotifier: MockSettingsNotifier(settings),
+            ),
+            ...overrides(
+              sites: sites,
+              size: size,
+              color: color,
+              counts: counts,
+            ),
+          ],
+          child: const SingleChildScrollView(child: SitesLegend()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('a measure names itself and its classes in the diver\'s '
+        'units', (tester) async {
+      await pumpLegend(
+        tester,
+        sites: spread,
+        color: const SiteMapColorMeasure(SiteMapMeasure.deepest),
+        settings: const AppSettings().copyWith(depthUnit: DepthUnit.feet),
+      );
+      expect(find.text('Deepest depth'), findsOneWidget);
+      expect(find.textContaining('ft'), findsWidgets);
+      expect(find.text('No data'), findsOneWidget);
+    });
+
+    testWidgets('a category lists its values', (tester) async {
+      await pumpLegend(
+        tester,
+        sites: spread,
+        color: const SiteMapColorCategory(SiteMapCategory.gas),
+        counts: {
+          SiteMapCategory.gas: {
+            'a': {'nitrox': 4},
+            'b': {'air': 1},
+            'c': {'air': 2},
+          },
+        },
+      );
+      expect(find.text('Gas'), findsOneWidget);
+      expect(find.text('Nitrox'), findsOneWidget);
+      expect(find.text('Air'), findsOneWidget);
+    });
+
+    testWidgets('one color has no color section, same size no size section', (
+      tester,
+    ) async {
+      await pumpLegend(tester, sites: spread, size: SiteMapSizeBy.same);
+      expect(find.byType(SitesLegend), findsOneWidget);
+      expect(find.textContaining('Size'), findsNothing);
+      expect(find.text('No data'), findsNothing);
+    });
+
+    testWidgets('size by dives shows reference sizes', (tester) async {
+      await pumpLegend(tester, sites: spread);
+      expect(find.text('Size: Dives'), findsOneWidget);
+      expect(find.text('9 dives'), findsOneWidget);
+      expect(find.text('1 dive'), findsOneWidget);
+    });
+
+    testWidgets('a measure nobody recorded shows only No data', (tester) async {
+      await pumpLegend(
+        tester,
+        sites: [_site('c', 0, 0)],
+        color: const SiteMapColorMeasure(SiteMapMeasure.rating),
+      );
+      expect(find.text('Rating'), findsOneWidget);
+      expect(find.text('No data'), findsOneWidget);
+    });
+  });
+
+  group('SiteMapCard', () {
+    testWidgets('names the site, its dives and its value, and opens exactly '
+        'its dives', (tester) async {
+      const settings = AppSettings();
+      final repository = _MapRepository();
+      final site = _site('a', 0, 0, dives: 9, seconds: 3900, deepest: 40);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(body: SiteMapCard(site: site)),
+          ),
+          GoRoute(path: '/dives', builder: (_, _) => const Text('dive list')),
+        ],
+      );
+      await tester.pumpWidget(
+        testAppRouter(
+          router: router,
+          locale: const Locale('en'),
+          overrides: [
+            ...await getBaseOverrides(
+              settingsNotifier: MockSettingsNotifier(settings),
+            ),
+            ...overrides(
+              sites: [site],
+              color: const SiteMapColorMeasure(SiteMapMeasure.deepest),
+            ),
+            insightsRepositoryProvider.overrideWithValue(repository),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Site a'), findsOneWidget);
+      expect(find.textContaining('9 dives'), findsOneWidget);
+      expect(find.textContaining('1h 5m'), findsOneWidget);
+      expect(find.textContaining('40'), findsOneWidget);
+
+      await tester.tap(find.text('View dives'));
+      await tester.pumpAndSettle();
+      expect(repository.askedSite, 'a');
+      expect(find.text('dive list'), findsOneWidget);
+    });
+  });
+}

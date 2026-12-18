@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
+import 'package:latlong2/latlong.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_options.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// How close two bubbles get, in pixels, before they merge. Small enough
+/// that sized bubbles stay apart at regional zoom.
+const int _clusterRadius = 36;
+
+/// One bubble per site, sized by one choice and colored by another.
+class SitesLayer extends InsightsMapLayer {
+  const SitesLayer();
+
+  @override
+  String get id => 'sites';
+
+  @override
+  InsightsMapLayerGroup get group => InsightsMapLayerGroup.yourDives;
+
+  @override
+  bool get onByDefault => true;
+
+  @override
+  int get drawOrder => 30;
+
+  @override
+  String title(AppLocalizations l10n) => l10n.insights_map_layer_sites;
+
+  @override
+  Widget buildMapLayer(BuildContext context) => const _SitesMapLayer();
+
+  @override
+  Widget buildOptions(BuildContext context) => const SitesOptions();
+
+  @override
+  Widget buildLegend(BuildContext context) => const SitesLegend();
+}
+
+class _SitesMapLayer extends ConsumerWidget {
+  const _SitesMapLayer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final paint = ref.watch(siteMapPaintProvider).value;
+    final sites = ref.watch(siteMapAggregatesProvider).value;
+    final selectedId = ref.watch(selectedMapSiteIdProvider);
+    if (paint == null || sites == null || sites.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.l10n;
+    final byId = {for (final s in sites) s.siteId: s};
+
+    void toggle(String siteId) {
+      final selection = ref.read(selectedMapSiteIdProvider.notifier);
+      selection.state = selection.state == siteId ? null : siteId;
+    }
+
+    List<SiteMapAggregate> membersOf(List<Marker> markers) => [
+      for (final m in markers) ?byId[(m.key! as ValueKey<String>).value],
+    ];
+
+    ({SiteMapValues values, Map<String, int> keys}) merged(
+      List<SiteMapAggregate> members,
+    ) => (
+      values: SiteMapValues.combine(members.map((s) => s.values)),
+      keys: combineKeyCounts([
+        for (final s in members) paint.counts[s.siteId] ?? const {},
+      ]),
+    );
+
+    final markers = [
+      for (final site in sites)
+        Marker(
+          key: ValueKey(site.siteId),
+          point: LatLng(site.latitude, site.longitude),
+          width: SiteBubble.extentFor(paint.radiusOf(site.values)),
+          height: SiteBubble.extentFor(paint.radiusOf(site.values)),
+          child: SiteBubble(
+            key: ValueKey('site_bubble_${site.siteId}'),
+            radius: paint.radiusOf(site.values),
+            color: paint.colorOf(site.values, paint.counts[site.siteId]),
+            selected: site.siteId == selectedId,
+            semanticsLabel: l10n.insights_map_semantics_site(
+              site.name,
+              l10n.insights_map_card_dives(site.values.diveCount),
+            ),
+            onTap: () => toggle(site.siteId),
+          ),
+        ),
+    ];
+
+    return WorldWrappedMarkerClusterLayer(
+      options: MarkerClusterLayerOptions(
+        markers: markers,
+        maxClusterRadius: _clusterRadius,
+        size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
+        computeSize: (markers) {
+          final m = merged(membersOf(markers));
+          return Size.square(SiteBubble.extentFor(paint.radiusOf(m.values)));
+        },
+        markerChildBehavior: true,
+        showPolygon: false,
+        builder: (context, markers) {
+          final members = membersOf(markers);
+          final m = merged(members);
+          return SiteBubble(
+            radius: paint.radiusOf(m.values),
+            color: paint.colorOf(m.values, m.keys),
+            siteCount: members.length,
+            semanticsLabel: l10n.insights_map_semantics_site(
+              l10n.insights_map_cluster_sites(members.length),
+              l10n.insights_map_card_dives(m.values.diveCount),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
