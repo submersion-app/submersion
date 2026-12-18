@@ -458,10 +458,5 @@ bool inKitSoFar(SetSoFar soFar, String id, {required bool stored}) =>
 
 /// [item]'s status as the edit page shows it: a legacy row out of the kit
 /// with an in-kit status reads as retired, so a save does not quietly put it
-/// back (#636).
-EquipmentStatus seededStatus(EquipmentItem item) =>
-    !item.isActive &&
-        item.status != EquipmentStatus.sold &&
-        item.status != EquipmentStatus.wanted
-    ? EquipmentStatus.retired
-    : item.status;
+/// back (#636). Sold, lost and wanted keep their own, as on the item page.
+EquipmentStatus seededStatus(EquipmentItem item) => item.effectiveStatus;

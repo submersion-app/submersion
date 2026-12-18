@@ -155,6 +155,20 @@ void main() {
       expect(session.working.ownershipEndDate, isNull);
     });
 
+    testWidgets('an inactive Lost row reads Lost on, as on its page', (
+      tester,
+    ) async {
+      final lost = regulator.copyWith(
+        status: EquipmentStatus.lost,
+        isActive: false,
+        attributes: [endOn(gone)],
+      );
+      await pumpEditor(tester, lost);
+
+      expect(find.text('Lost on'), findsOneWidget);
+      expect(find.text('Retired on'), findsNothing);
+    });
+
     testWidgets('picking the status already set changes nothing', (
       tester,
     ) async {
