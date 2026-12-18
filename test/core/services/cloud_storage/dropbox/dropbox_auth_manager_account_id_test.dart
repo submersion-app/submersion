@@ -306,8 +306,12 @@ void main() {
       expect(await m.currentAccountId(), 'dbid:personal');
     });
 
-    test('asks Dropbox once for a connection saved before the id, and '
-        'keeps the answer', () async {
+    // The answer is the caller's to keep (the roster row): a write back to
+    // the credential blob could not be made atomic with a sign-in replacing
+    // it, and a stale snapshot would then restore the old refresh token over
+    // the new connection.
+    test('asks Dropbox for a connection saved before the id, and writes '
+        'nothing to it', () async {
       await store.save(
         DropboxAuthData(
           refreshToken: 'rt',
@@ -329,11 +333,10 @@ void main() {
       );
 
       expect(await m.currentAccountId(), 'dbid:personal');
-      expect(await m.currentAccountId(), 'dbid:personal');
 
       expect(accountCalls, 1);
       final kept = (await store.load())!;
-      expect(kept.accountId, 'dbid:personal');
+      expect(kept.accountId, isNull);
       expect(kept.refreshToken, 'rt');
       expect(kept.email, 'diver@example.com');
       expect(kept.displayName, 'Diver');
@@ -399,7 +402,6 @@ void main() {
       await store.save(DropboxAuthData(refreshToken: 'rt-work'));
 
       expect(await auth.currentAccountId(), 'dbid:work');
-      expect((await store.load())!.accountId, 'dbid:work');
     });
 
     test('a refused token propagates and keeps the connection', () async {

@@ -55,8 +55,8 @@ Future<bool> canSignInOnThisBuild(
 /// handed to [onDifferentAccount] (issue #3811). For Dropbox,
 /// [expectedAccountId] (its `account_id`) decides instead where the new
 /// sign-in has one, since several Dropbox accounts can share an email; it
-/// defaults to the id [group] has on record, and a refusal no caller handles
-/// is shown in a dialog.
+/// defaults to the id [group] has on record, [expectedAccount] to its email,
+/// and a refusal no caller handles is shown in a dialog.
 Future<bool> signInToGroup(
   BuildContext context,
   WidgetRef ref,
@@ -87,12 +87,14 @@ Future<bool> signInToGroup(
       // The account's own id decides even for a caller that names none (the
       // account page, the chooser, Set up Photos): another workspace behind
       // the same email must not take over this account's connection. A
-      // caller with no handler for the refusal has it shown here.
+      // caller with no handler for the refusal has it shown here. Where no
+      // id is on record yet (its old token was refused before one was read),
+      // the account's email is checked instead.
       String? refused;
       ok = await _signInDropbox(
         context,
         group.rows.first.id,
-        expectedAccount: expectedAccount,
+        expectedAccount: expectedAccount ?? group.identifier,
         expectedAccountId: expectedAccountId ?? group.providerAccountId,
         onDifferentAccount: onDifferentAccount ?? (a) => refused = a,
       );
@@ -287,7 +289,8 @@ Future<ConnectedAccount?> addAccountRow(
     case AccountKindOffer.dropbox:
       // Dropbox has one row (its id is fixed), so adding it again signs in
       // to the account that row already is: another account, even behind
-      // the same email, must not take over its connection or its id.
+      // the same email, must not take over its connection or its id. By the
+      // id where the row has one, else by its email.
       final existing = await accounts.getById(
         accountIdFor(
           kind: AccountKind.dropbox,
@@ -298,6 +301,7 @@ Future<ConnectedAccount?> addAccountRow(
       String? refused;
       final kept = await _connectDropbox(
         context,
+        expectedAccount: existing?.accountIdentifier,
         expectedAccountId: existing?.providerAccountId,
         onDifferentAccount: (a) => refused = a,
       );

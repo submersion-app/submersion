@@ -196,9 +196,12 @@ class DropboxAuthManager {
   }
 
   /// The `account_id` of the stored connection, or null when Dropbox is not
-  /// connected. A connection saved before the id was kept asks Dropbox once
-  /// and keeps the answer. Errors propagate (a refused token, no network),
-  /// and the stored connection is never cleared by them.
+  /// connected. A connection saved before the id was kept asks Dropbox, and
+  /// the answer is the caller's to keep (the roster row): it is never written
+  /// back to the connection, since that write could not be atomic with a
+  /// sign-in replacing it, and a stale copy would then restore the old
+  /// refresh token over the new one. Errors propagate (a refused token, no
+  /// network), and the stored connection is never cleared by them.
   Future<String?> currentAccountId() async {
     final auth = await _store.load();
     if (auth == null) return null;
@@ -217,13 +220,12 @@ class DropboxAuthManager {
       tokens['access_token']! as String,
     )).accountId;
     if (accountId == null) return null;
-    // Re-read: a sign-in may have replaced the connection meanwhile, and its
-    // own id must not be overwritten with this older answer.
+    // Re-read: a sign-in may have replaced the connection meanwhile, and this
+    // answer belongs to the old one.
     final current = await _store.load();
     if (current == null || current.refreshToken != auth.refreshToken) {
       return current?.accountId;
     }
-    await _store.save(current.copyWith(accountId: accountId));
     return accountId;
   }
 

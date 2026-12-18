@@ -310,6 +310,39 @@ void main() {
       );
     });
 
+    // A row whose id was never recorded (its old token already refused)
+    // still names an email: that is checked instead.
+    testWidgets('a row with an email and no id refuses another email', (
+      tester,
+    ) async {
+      final accounts = await existingRow(null);
+      final host = await h.pumpHost(
+        tester,
+        dropbox: fakeDropbox(
+          email: 'someone@example.com',
+          accountId: 'dbid:someone',
+        ),
+      );
+
+      final added = addAccountRow(host.$1, host.$2, AccountKindOffer.dropbox);
+      await connect(tester);
+
+      expect(
+        find.text(
+          'Submersion uses diver@example.com, but you signed in as '
+          'someone@example.com.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(await added, isNull);
+      final row = (await accounts.getById(rowId))!;
+      expect(row.providerAccountId, isNull);
+      expect(row.accountIdentifier, 'diver@example.com');
+    });
+
     testWidgets('a first Dropbox account takes any account', (tester) async {
       final host = await h.pumpHost(
         tester,
@@ -325,6 +358,36 @@ void main() {
         'dbid:work',
       );
     });
+  });
+
+  testWidgets('a sign-in with no expectations falls back to the email '
+      'where no id is on record', (tester) async {
+    final group = accountGroup(
+      kind: AccountKind.dropbox,
+      identifier: 'diver@example.com',
+    );
+    final host = await h.pumpHost(
+      tester,
+      group: group,
+      dropbox: fakeDropbox(
+        email: 'someone@example.com',
+        accountId: 'dbid:someone',
+      ),
+    );
+
+    final done = signInToGroup(host.$1, host.$2, group);
+    await connect(tester);
+
+    expect(
+      find.text(
+        'Submersion uses diver@example.com, but you signed in as '
+        'someone@example.com.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(await done, isFalse);
   });
 
   testWidgets('a sign-in records the account id on its row', (tester) async {

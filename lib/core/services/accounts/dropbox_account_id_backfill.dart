@@ -18,7 +18,7 @@ import 'package:submersion/core/services/logger_service.dart';
 /// with no sync backend has no peers, so it runs at launch instead
 /// ([runWhenNotSyncing]), writing without a clock. A row with an id costs one
 /// database read; one without asks Dropbox through the row's own stored
-/// connection, which then keeps the answer, and is asked again no sooner than
+/// connection, keeps the answer on the row, and is asked again no sooner than
 /// [retryAfter] if it gets none. A row with no email on record (one seeded from the pre-account
 /// config) gets the stored connection's email too, so a refused sign-in can
 /// name the account.
@@ -95,8 +95,8 @@ class DropboxAccountIdBackfill {
         try {
           final manager = _adapter.authManagerFor(row);
           // A lookup past the deadline is left for the next run. Its late
-          // answer only reaches the connection's own store, never the
-          // roster, so it cannot land in the middle of a later pull.
+          // answer is dropped, never written to the roster, so it cannot
+          // land in the middle of a later pull.
           final accountId = await manager.currentAccountId().timeout(
             _lookupTimeout,
           );
