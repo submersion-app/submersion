@@ -392,8 +392,10 @@ void main() {
       tester,
     ) async {
       await pump(tester, report);
+      // Folded, Dive shape holds Average depth then Max depth, so Max depth
+      // is its last row and carries no rule.
       expect(
-        find.byKey(const ValueKey('focus-factors-row-rule-duration')),
+        find.byKey(const ValueKey('focus-factors-row-rule-maxDepth')),
         findsNothing,
       );
       await tester.tap(find.byKey(const ValueKey('focus-factors-show-more')));

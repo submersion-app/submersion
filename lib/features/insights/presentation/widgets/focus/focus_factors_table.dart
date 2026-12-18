@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
@@ -128,7 +129,10 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
                 color: boundary,
               ),
             Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              padding: const EdgeInsets.only(
+                top: Spacing.s12,
+                bottom: Spacing.s4,
+              ),
               child: Text(
                 focusFactorGroupName(group, l10n),
                 style: theme.textTheme.titleSmall,
@@ -153,7 +157,7 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
           ],
           if (quiet.isNotEmpty && !_showQuiet)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Spacing.s8),
               child: TextButton(
                 key: const ValueKey('focus-factors-show-more'),
                 onPressed: () => setState(() => _showQuiet = true),
@@ -174,8 +178,8 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
   ];
 }
 
-/// A one-pixel rule across the table that adds no height of its own: the
-/// rows' own padding spaces it.
+/// A one-pixel rule across the table that takes only the pixel it draws:
+/// the rows' own padding spaces it.
 class _Rule extends StatelessWidget {
   const _Rule({super.key, required this.color});
 
@@ -205,12 +209,12 @@ class _Columns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
+    padding: const EdgeInsets.symmetric(vertical: Spacing.s6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(flex: 3, child: label),
-        const SizedBox(width: 8),
+        const SizedBox(width: Spacing.s8),
         Expanded(
           flex: 3,
           child: narrow
@@ -220,10 +224,10 @@ class _Columns extends StatelessWidget {
                 )
               : these,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: Spacing.s8),
         Expanded(flex: 3, child: all),
         if (!narrow) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           Expanded(flex: 2, child: difference),
         ],
       ],
@@ -266,7 +270,7 @@ class _FactorRow extends StatelessWidget {
           children: [
             if (factor.standsOut)
               Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.only(right: Spacing.s6),
                 child: Semantics(
                   label: l10n.insights_focus_factors_standsOut,
                   child: Container(
