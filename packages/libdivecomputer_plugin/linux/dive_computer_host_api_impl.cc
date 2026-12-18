@@ -51,6 +51,9 @@ static HostApiContext* host_api_context_ref(HostApiContext* ctx) {
 // Free the context once nothing holds it. The session and streams are not
 // here: they belong to the download thread that opened them.
 static void host_api_context_destroy(HostApiContext* ctx) {
+  // The log callback holds this context as its userdata. Nothing logs by
+  // now (no download thread holds a reference), so clearing it here is safe.
+  libdc_set_log_callback(nullptr, nullptr);
   if (ctx->download_thread != nullptr) g_thread_unref(ctx->download_thread);
   g_mutex_clear(&ctx->download_mutex);
   if (ctx->buffered_dives != nullptr) {
@@ -235,6 +238,44 @@ static void download_thread_data_free(DownloadThreadData* data) {
   g_free(data->fingerprint);
   host_api_context_unref(data->ctx);
   delete data;
+}
+
+// Forward a libdivecomputer log line to Dart's debug log (issue #5820).
+// Linux had no native log route, so not even libdivecomputer's errors reached
+// a diver's exported log. Only libdc_log_level_exported lines are sent:
+// errors, warnings and the wrapper's once-per-download summary lines, never
+// the per-packet INFO dumps, each of which would be a main-loop task.
+struct LogCallbackData {
+  LibdivecomputerPluginDiveComputerFlutterApi* flutter_api;
+  gchar* level;
+  gchar* message;
+};
+
+static gboolean log_callback_idle(gpointer data) {
+  auto* cbd = static_cast<LogCallbackData*>(data);
+  libdivecomputer_plugin_dive_computer_flutter_api_on_log_event(
+      cbd->flutter_api, "LDC", cbd->level, cbd->message, nullptr, nullptr,
+      nullptr);
+  g_object_unref(cbd->flutter_api);
+  g_free(cbd->level);
+  g_free(cbd->message);
+  delete cbd;
+  return G_SOURCE_REMOVE;
+}
+
+// The libdc_set_log_callback target, with the context as userdata. Runs on
+// whichever thread logs, mostly the download thread.
+static void forward_libdc_log(int level, const char* message, void* userdata) {
+  auto* ctx = static_cast<HostApiContext*>(userdata);
+  if (ctx == nullptr || message == nullptr ||
+      !libdc_log_level_exported(level)) {
+    return;
+  }
+  auto* cbd = new LogCallbackData();
+  cbd->flutter_api = flutter_api_ref(ctx);
+  cbd->level = g_strdup(libdc_log_level_name(level));
+  cbd->message = g_strdup(message);
+  g_idle_add(log_callback_idle, cbd);
 }
 
 // Dispatch download progress to the main thread via g_idle_add.
@@ -1031,6 +1072,7 @@ void dive_computer_host_api_impl_register(FlBinaryMessenger* messenger) {
   ctx->session = nullptr;
   ctx->download_thread = nullptr;
   ctx->ref_count = 1;
+  libdc_set_log_callback(forward_libdc_log, ctx);
 
   static const LibdivecomputerPluginDiveComputerHostApiVTable vtable = {
       .get_device_descriptors = handle_get_device_descriptors,

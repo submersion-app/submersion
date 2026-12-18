@@ -157,6 +157,7 @@ void main() {
         'gas-calculators',
         'weight-calculator',
         'surface-interval',
+        'unit-converter',
         'gas-blender',
         'insights-gas',
         'insights-time-patterns',

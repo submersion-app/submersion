@@ -199,7 +199,7 @@ void main() {
       category: SpeciesCategory.turtle,
       isBuiltIn: true,
     );
-    // English order: Great White, Nurse, Whale. German order: Ammenhai,
+    // English order: Great White, Nurse, Whale. German order: Atlantischer Ammenhai,
     // Walhai, Weisser Hai.
     final english = [
       shark('sp_great_white_shark', 'Great White Shark'),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 
 /// Whether this device can run the marine life models.
 enum VisionAvailability {
@@ -87,6 +88,49 @@ class VisionDetector extends Equatable {
   ];
 }
 
+/// The people detector as the native engine runs it (issue #5887): an
+/// RF-DETR model of many classes, of which only [classIndex]'s boxes are
+/// kept, overlapping ones suppressed at [suppressIoU].
+class VisionPeopleDetector extends Equatable {
+  const VisionPeopleDetector({
+    required this.detector,
+    required this.classIndex,
+    required this.suppressIoU,
+  });
+
+  factory VisionPeopleDetector.fromConfig(
+    PeopleDetectorConfig config,
+    String path,
+  ) => VisionPeopleDetector(
+    detector: VisionDetector.fromConfig(config.detector, path),
+    classIndex: config.classIndex,
+    suppressIoU: config.suppressIoU,
+  );
+
+  final VisionDetector detector;
+  final int classIndex;
+  final double suppressIoU;
+
+  Map<String, Object?> toChannel() => {
+    ...detector.toChannel(),
+    'classIndex': classIndex,
+    'suppressIoU': suppressIoU,
+  };
+
+  VisionPeopleDetector copyWith({
+    VisionDetector? detector,
+    int? classIndex,
+    double? suppressIoU,
+  }) => VisionPeopleDetector(
+    detector: detector ?? this.detector,
+    classIndex: classIndex ?? this.classIndex,
+    suppressIoU: suppressIoU ?? this.suppressIoU,
+  );
+
+  @override
+  List<Object?> get props => [detector, classIndex, suppressIoU];
+}
+
 /// A video moment's box shorter than this on its shorter side, in the
 /// frame's pixels, is cropped with [videoSmallBoxPadding] (issue #4882).
 const int videoSmallBoxSide = 256;
@@ -114,6 +158,7 @@ class VisionModels extends Equatable {
     this.cropFit = CropFit.padSquare,
     this.smallBoxPadding = videoSmallBoxPadding,
     this.smallBoxSide = videoSmallBoxSide,
+    this.peopleDetector,
   }) : assert(
          smallBoxPadding >= 0 && smallBoxPadding <= double.maxFinite,
          'smallBoxPadding must be a finite number of 0 or more',
@@ -121,12 +166,15 @@ class VisionModels extends Equatable {
        assert(smallBoxSide >= 0, 'smallBoxSide must be 0 or more');
 
   /// [detectorPaths] holds one installed model per detector, in the
-  /// manifest's order.
+  /// manifest's order. The people detector is set only when the manifest
+  /// has one and [peopleDetectorPath] is given (issue #5887).
   factory VisionModels.fromManifest(
     SpeciesPackManifest manifest, {
     required List<String> detectorPaths,
     required String classifierPath,
+    String? peopleDetectorPath,
   }) {
+    final people = manifest.peopleDetector;
     if (detectorPaths.length != manifest.detectors.length) {
       throw ArgumentError.value(
         detectorPaths,
@@ -149,6 +197,9 @@ class VisionModels extends Equatable {
       embeddingSize: manifest.classifier.embeddingSize,
       cropThumbnailSize: manifest.cropThumbnailSize,
       cropFit: manifest.classifier.cropFit,
+      peopleDetector: people == null || peopleDetectorPath == null
+          ? null
+          : VisionPeopleDetector.fromConfig(people, peopleDetectorPath),
     );
   }
 
@@ -171,6 +222,10 @@ class VisionModels extends Equatable {
   /// Under this many pixels on its shorter side, a video moment's box is
   /// small; 0 crops every moment at [cropPadding].
   final int smallBoxSide;
+
+  /// The people detector (issue #5887), run beside the animal detectors;
+  /// null runs none. Untouched by [withBoxLimit].
+  final VisionPeopleDetector? peopleDetector;
 
   /// The padding of a video moment's crop, for a box [boxWidth] by
   /// [boxHeight] in the frame's pixels (issue #4882): [smallBoxPadding] for
@@ -199,6 +254,7 @@ class VisionModels extends Equatable {
     'cropFit': cropFit.name,
     'smallBoxPadding': smallBoxPadding,
     'smallBoxSide': smallBoxSide,
+    if (peopleDetector case final people?) 'peopleDetector': people.toChannel(),
   };
 
   VisionModels copyWith({
@@ -215,6 +271,7 @@ class VisionModels extends Equatable {
     CropFit? cropFit,
     double? smallBoxPadding,
     int? smallBoxSide,
+    VisionPeopleDetector? peopleDetector,
   }) => VisionModels(
     detectors: detectors ?? this.detectors,
     classifierPath: classifierPath ?? this.classifierPath,
@@ -229,6 +286,25 @@ class VisionModels extends Equatable {
     cropFit: cropFit ?? this.cropFit,
     smallBoxPadding: smallBoxPadding ?? this.smallBoxPadding,
     smallBoxSide: smallBoxSide ?? this.smallBoxSide,
+    peopleDetector: peopleDetector ?? this.peopleDetector,
+  );
+
+  /// These models with [value] as the people detector; null runs none.
+  VisionModels withPeopleDetector(VisionPeopleDetector? value) => VisionModels(
+    detectors: detectors,
+    classifierPath: classifierPath,
+    mergeIoU: mergeIoU,
+    maxBoxes: maxBoxes,
+    cropPadding: cropPadding,
+    classifierInputSize: classifierInputSize,
+    classifierMean: classifierMean,
+    classifierStd: classifierStd,
+    embeddingSize: embeddingSize,
+    cropThumbnailSize: cropThumbnailSize,
+    cropFit: cropFit,
+    smallBoxPadding: smallBoxPadding,
+    smallBoxSide: smallBoxSide,
+    peopleDetector: value,
   );
 
   /// These models finding at most [limit] animals in one photo or video
@@ -260,6 +336,7 @@ class VisionModels extends Equatable {
     cropFit,
     smallBoxPadding,
     smallBoxSide,
+    peopleDetector,
   ];
 }
 
@@ -335,6 +412,8 @@ class VisionAnalysis extends Equatable {
     required this.imageWidth,
     required this.imageHeight,
     required this.detections,
+    this.people,
+    this.peopleFailure,
   });
 
   /// The analysed image's size after orientation is applied.
@@ -342,16 +421,42 @@ class VisionAnalysis extends Equatable {
   final int imageHeight;
   final List<VisionDetection> detections;
 
+  /// The people found (issue #5887): null when no people detector ran,
+  /// whether none was loaded or it failed; empty when one ran and found
+  /// nobody. Normalised as [detections] are.
+  final List<DetectedBox>? people;
+
+  /// Why the people detector did not run, when it failed.
+  final String? peopleFailure;
+
   VisionAnalysis copyWith({
     int? imageWidth,
     int? imageHeight,
     List<VisionDetection>? detections,
+    String? peopleFailure,
   }) => VisionAnalysis(
     imageWidth: imageWidth ?? this.imageWidth,
     imageHeight: imageHeight ?? this.imageHeight,
     detections: detections ?? this.detections,
+    people: people,
+    peopleFailure: peopleFailure ?? this.peopleFailure,
+  );
+
+  /// This result with [value] as its people; null means did not look.
+  VisionAnalysis withPeople(List<DetectedBox>? value) => VisionAnalysis(
+    imageWidth: imageWidth,
+    imageHeight: imageHeight,
+    detections: detections,
+    people: value,
+    peopleFailure: peopleFailure,
   );
 
   @override
-  List<Object?> get props => [imageWidth, imageHeight, detections];
+  List<Object?> get props => [
+    imageWidth,
+    imageHeight,
+    detections,
+    people,
+    peopleFailure,
+  ];
 }

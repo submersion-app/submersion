@@ -38,13 +38,15 @@ const tang = PackCandidate(
 
 /// A pack of three candidates with axis text embeddings, all recorded
 /// everywhere, so a location never removes one. With [secondDetector], a
-/// format 2 pack carrying two detectors (issue #4691).
+/// format 2 pack carrying two detectors (issue #4691). With [people], it
+/// carries a people detector too, installed (issue #5887).
 LoadedPack pack({
   String version = '2026.11.1',
   String detector = 'det-a',
   String? secondDetector,
   String classifier = 'clf-a',
   String? cropFit,
+  bool people = false,
 }) {
   void common(Map<String, Object?> m) {
     m['packVersion'] = version;
@@ -53,6 +55,7 @@ LoadedPack pack({
     c['embeddingSize'] = 3;
     if (cropFit != null) c['cropFit'] = cropFit;
     (m['naming']! as Map)['minAllowedCandidates'] = 1;
+    if (people) addPeopleDetector(m);
   }
 
   final manifest = SpeciesPackManifest.parse(
@@ -78,6 +81,9 @@ LoadedPack pack({
           '/pack/$version/${d.file}/${d.file}.mlpackage',
       ],
       classifierPath: '/pack/$version/classifier/classifier.mlpackage',
+      peopleDetectorPath: people
+          ? '/pack/$version/detector-people/detector-people.mlpackage'
+          : null,
     ),
     candidates: const [parrotfish, chromis, tang],
     textEmbeddings: Float32List.fromList([1, 0, 0, 0, 1, 0, 0, 0, 1]),

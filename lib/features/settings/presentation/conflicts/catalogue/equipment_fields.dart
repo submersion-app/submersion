@@ -251,6 +251,10 @@ final Map<String, ConflictField> equipmentFields = {
     (l) => l.settings_conflict_field_serviceDate,
     FieldKind.date,
   ),
+  'serviceTimeMinutes': ConflictField(
+    (l) => l.settings_conflict_field_serviceTime,
+    FieldKind.timeOfDay,
+  ),
   'serviceIntervalDays': ConflictField(
     (l) => EquipmentField.serviceIntervalDays.localizedDisplayName(l),
     FieldKind.number,

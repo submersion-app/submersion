@@ -84,7 +84,14 @@ extension CopiedSeriesRepair on QualityRepairExecutor {
                   for (final s in other.samples)
                     (timestamp: s.timestamp, pressure: s.pressure),
                 ]),
-          ].any((o) => TankAssignmentDetector.isCopyOf(candidate, o));
+          ].any(
+            (o) => TankAssignmentDetector.isRemovableCopy(
+              candidate,
+              o,
+              serial: target.transmitterSerial,
+              otherSerial: source.transmitterSerial,
+            ),
+          );
         },
       );
     });

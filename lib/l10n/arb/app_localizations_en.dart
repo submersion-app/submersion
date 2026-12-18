@@ -11556,6 +11556,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $share of $total';
+  }
+
+  @override
   String diveLog_cylinders_mod(String depth) {
     return 'MOD $depth';
   }
@@ -18663,6 +18668,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick service date';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Clear time';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Dives from this time on count against the new interval. With no time, every dive that day counts.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Time';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Not set';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Pick service time';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Service type';
 
   @override
@@ -22668,6 +22690,304 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_courses => 'Courses';
 
   @override
+  String get nav_reference => 'Reference';
+
+  @override
+  String get training_reference_handSignals_title => 'Hand signals';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Underwater, at the surface and with a light';
+
+  @override
+  String get training_reference_pickTopic => 'Choose a topic to read it.';
+
+  @override
+  String get training_signals_briefingNote =>
+      'Signals vary between agencies and regions. Agree on them with your buddy at the briefing.';
+
+  @override
+  String get training_signals_credit =>
+      'Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.';
+
+  @override
+  String get training_signals_group_basics => 'Basics';
+
+  @override
+  String get training_signals_group_air => 'Air';
+
+  @override
+  String get training_signals_group_buddy => 'Buddy and direction';
+
+  @override
+  String get training_signals_group_problems => 'Problems';
+
+  @override
+  String get training_signals_group_surface => 'At the surface';
+
+  @override
+  String get training_signals_group_light => 'Light signals';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how =>
+      'Join thumb and index finger in a ring, other fingers straight.';
+
+  @override
+  String get training_signals_ok_means =>
+      'Are you OK? Or, as a reply: I\'m OK.';
+
+  @override
+  String get training_signals_problem_name => 'Problem';
+
+  @override
+  String get training_signals_problem_how =>
+      'Hold a flat hand palm down, fingers apart, and rock it from side to side.';
+
+  @override
+  String get training_signals_problem_means =>
+      'Something is wrong. Point at the problem if you can.';
+
+  @override
+  String get training_signals_up_name => 'Up';
+
+  @override
+  String get training_signals_up_how =>
+      'Make a fist with the thumb pointing up.';
+
+  @override
+  String get training_signals_up_means => 'Go up, or end the dive.';
+
+  @override
+  String get training_signals_down_name => 'Down';
+
+  @override
+  String get training_signals_down_how =>
+      'Make a fist with the thumb pointing down.';
+
+  @override
+  String get training_signals_down_means => 'Go down.';
+
+  @override
+  String get training_signals_stop_name => 'Stop';
+
+  @override
+  String get training_signals_stop_how =>
+      'Hold up a flat hand, fingers together, palm towards your buddy.';
+
+  @override
+  String get training_signals_stop_means => 'Stop, or hold where you are.';
+
+  @override
+  String get training_signals_slowDown_name => 'Slow down';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'Move a flat hand, palm down, slowly up and down.';
+
+  @override
+  String get training_signals_slowDown_means =>
+      'Slow down, take it easy, relax.';
+
+  @override
+  String get training_signals_levelOff_name => 'Level off';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'Move a flat hand, palm down and fingers spread, slowly from side to side.';
+
+  @override
+  String get training_signals_levelOff_means => 'Stay at this depth.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'Low on air';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'Hold up a clenched fist, steady, palm side forward.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'I\'m low on gas, or on reserve.';
+
+  @override
+  String get training_signals_outOfAir_name => 'Out of air';
+
+  @override
+  String get training_signals_outOfAir_how =>
+      'Draw a flat hand across your throat.';
+
+  @override
+  String get training_signals_outOfAir_means => 'I\'m out of air. Emergency.';
+
+  @override
+  String get training_signals_shareAir_name => 'Share air';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'Point to your mouth with fingers and thumb together, moving the hand to and fro.';
+
+  @override
+  String get training_signals_shareAir_means => 'Give me air now.';
+
+  @override
+  String get training_signals_checkGas_name => 'Check your gas';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'Hold one hand flat, palm up, and lay two fingers of the other hand across it.';
+
+  @override
+  String get training_signals_checkGas_means =>
+      'How much gas do you have left?';
+
+  @override
+  String get training_signals_stayTogether_name => 'Stay together';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'Hold both index fingers side by side, touching.';
+
+  @override
+  String get training_signals_stayTogether_means => 'Stay with your buddy.';
+
+  @override
+  String get training_signals_followMe_name => 'Follow me';
+
+  @override
+  String get training_signals_followMe_how =>
+      'Point the way with your index finger.';
+
+  @override
+  String get training_signals_followMe_means => 'Follow me in this direction.';
+
+  @override
+  String get training_signals_look_name => 'Look';
+
+  @override
+  String get training_signals_look_how =>
+      'Point two fingers at your eyes, then at what to see.';
+
+  @override
+  String get training_signals_look_means => 'Look at that.';
+
+  @override
+  String get training_signals_turnAround_name => 'Turn around';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'Raise your index finger and circle it.';
+
+  @override
+  String get training_signals_turnAround_means => 'Turn around, or head back.';
+
+  @override
+  String get training_signals_earProblem_name => 'Ear problem';
+
+  @override
+  String get training_signals_earProblem_how => 'Point at your ear.';
+
+  @override
+  String get training_signals_earProblem_means => 'I can\'t clear this ear.';
+
+  @override
+  String get training_signals_cramp_name => 'Cramp';
+
+  @override
+  String get training_signals_cramp_how =>
+      'Clench and open your fist, then point at the cramp.';
+
+  @override
+  String get training_signals_cramp_means => 'I have a cramp.';
+
+  @override
+  String get training_signals_cold_name => 'Cold';
+
+  @override
+  String get training_signals_cold_how =>
+      'Cross your arms and rub your upper arms.';
+
+  @override
+  String get training_signals_cold_means => 'I\'m cold.';
+
+  @override
+  String get training_signals_dizzy_name => 'Dizzy';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'Circle your index finger beside your head.';
+
+  @override
+  String get training_signals_dizzy_means => 'I feel dizzy.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK, hand on head';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'Touch the top of your head with one hand, elbow out to the side.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'I\'m OK. Seen from further away than the hand signal.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK, both arms';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'Join both hands above your head in a large ring.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'I\'m OK. Seen from far away, such as from the boat.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'Help';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'Wave one or both arms in a wide arc.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'Emergency. Come and get me now.';
+
+  @override
+  String get training_signals_lightOk_name => 'OK with a light';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'Draw a slow circle with the beam on the bottom.';
+
+  @override
+  String get training_signals_lightOk_means =>
+      'Are you OK? Or, as a reply: I\'m OK.';
+
+  @override
+  String get training_signals_lightAttention_name => 'Attention';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'Move the beam slowly from side to side.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'Look at me, or look here.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'Emergency';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'Rapidly move the beam from side to side until your buddy looks, then point it away from their eyes.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'I need help now.';
+
+  @override
   String get nav_diveCenters => 'Dive Centers';
 
   @override
@@ -26252,6 +26572,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'Surface int.';
 
   @override
+  String get navShortcut_short_unitConverter => 'Units';
+
+  @override
   String get navShortcut_short_blender => 'Blender';
 
   @override
@@ -29514,6 +29837,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Service date';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Service time';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>
@@ -47015,6 +47341,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => 'Live decay since your last dive';
+
+  @override
+  String get planning_card_unitConverter_title => 'Unit converter';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Depth, pressure, cylinders and gas use';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Gas volume';
+
+  @override
+  String get unitConverter_category_cylinder => 'Cylinder';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'Your unit';
+
+  @override
+  String get unitConverter_error_number => 'Enter a number';
+
+  @override
+  String get unitConverter_error_notNegative => 'Enter zero or more';
+
+  @override
+  String get unitConverter_error_positive => 'Must be greater than 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Water volume';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Rated capacity';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Working pressure';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Matches $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Read as $name, rated $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Custom';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (volume per minute)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (pressure per minute)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Measured on';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Liters per minute';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Cubic feet per minute';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar per minute';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI per minute';
+
+  @override
+  String get unitConverter_commonValues => 'Common values';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Measured on $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Change';
 
   @override
   String get settings_section_safety_title => 'Safety';

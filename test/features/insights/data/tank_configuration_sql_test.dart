@@ -28,6 +28,7 @@ class _Tank {
     this.sourceId,
     this.shared,
     this.sourceTankIndex,
+    this.serial,
   });
 
   final String role;
@@ -42,6 +43,7 @@ class _Tank {
   final String? sourceId;
   final String? shared;
   final int? sourceTankIndex;
+  final String? serial;
 }
 
 /// Issue #3804: the classifier reached through its SQL functions gives what
@@ -89,6 +91,7 @@ void main() {
           sourceId: Value(t.sourceId),
           sharedComputerIds: Value(t.shared),
           sourceTankIndex: Value(t.sourceTankIndex),
+          transmitterSerial: Value(t.serial),
         ),
       );
 
@@ -556,6 +559,41 @@ void main() {
 
       final result = await viaSql('a');
       expect(result.base, TankBaseConfiguration.singleBackmount);
+    });
+
+    test('another computer\'s cylinder on a transmitter of its own counts '
+        '(#5810)', () async {
+      // A stage on the primary's gas: a copy by gas alone, but a second
+      // transmitter makes it a second cylinder.
+      await insertDive('a');
+      await insertSource('s', 'a', 'primary');
+      await insertTank(
+        'a-0',
+        'a',
+        0,
+        const _Tank(
+          'backGas',
+          volume: 12,
+          o2: 32,
+          computerId: 'primary',
+          serial: '1',
+        ),
+      );
+      await insertTank(
+        'a-1',
+        'a',
+        1,
+        const _Tank(
+          'stage',
+          volume: 7,
+          o2: 32,
+          computerId: 'other',
+          serial: '2',
+        ),
+      );
+
+      final result = await viaSql('a');
+      expect(result.extras, contains(TankConfigurationExtra.stages));
     });
 
     test('a cylinder naming no computer belongs to its source', () async {
