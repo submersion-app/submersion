@@ -18524,7 +18524,7 @@
   "profilePhoto_error_contactPermission": "Für die Auswahl eines Fotos wird die Kontaktberechtigung benötigt.",
   "diveComputer_merge_title": "Tauchcomputer zusammenführen",
   "diveComputer_merge_itemsIntro": "{count} Teile werden zu einem. Tauchgänge, Wartungsverlauf, Dokumente und Fotos wandern zu dem Teil, das du behältst, und die anderen Teile werden gelöscht.",
-  "diveComputer_merge_recordsIntro": "Dieser Computer hat {count} Einträge für dasselbe Gerät. Sie werden zu einem, und seine Tauchgänge, Profile und sein Download-Verlauf bleiben erhalten.",
+  "diveComputer_merge_recordsIntro": "Dieser Computer hat {count} Einträge für dasselbe Gerät. Daraus wird einer, und seine Tauchgänge, Profile und sein Download-Verlauf bleiben erhalten.",
   "diveComputer_merge_keepItemLabel": "Dieses Teil behalten",
   "diveComputer_merge_addedByHand": "Von Hand hinzugefügt",
   "diveComputer_merge_recordCount": "{count, plural, =1{1 Eintrag} other{{count} Einträge}}",

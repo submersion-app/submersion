@@ -68,6 +68,7 @@ const Map<String, String> keptEnglishValues = {
   'buddies_field_emailHint': _exampleAddress,
   'buddies_list_count@nl': _dutchBuddy,
   'certifications_edit_group_tdiOpenCircuit@nl': _sameWord,
+  'diveComputer_merge_recordCount@nl': _loanword,
   'certifications_edit_group_iartOpenCircuit@nl': _sameWord,
   'certifications_list_count@fr': _sameWord,
   'checklists_applySheet_itemCount@nl': _dutchItem,

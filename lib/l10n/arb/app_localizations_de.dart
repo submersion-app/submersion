@@ -63289,7 +63289,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diveComputer_merge_recordsIntro(int count) {
-    return 'Dieser Computer hat $count Einträge für dasselbe Gerät. Sie werden zu einem, und seine Tauchgänge, Profile und sein Download-Verlauf bleiben erhalten.';
+    return 'Dieser Computer hat $count Einträge für dasselbe Gerät. Daraus wird einer, und seine Tauchgänge, Profile und sein Download-Verlauf bleiben erhalten.';
   }
 
   @override
