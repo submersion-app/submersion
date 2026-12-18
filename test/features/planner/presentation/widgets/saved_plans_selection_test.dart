@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,7 @@ import 'package:submersion/features/dive_planner/presentation/providers/dive_pla
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
@@ -35,15 +38,20 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
 }
 
 /// A repository whose delete of [failOn] fails, as a locked database does.
+///
+/// With [afterDelete] it fails only once the rows are gone, as a failing
+/// sync tombstone write does.
 class _FailingRepository extends DivePlanRepository {
-  _FailingRepository({required this.failOn});
+  _FailingRepository({required this.failOn, this.afterDelete = false});
 
   final String failOn;
+  final bool afterDelete;
 
   @override
   Future<void> deletePlan(String id) async {
-    if (id == failOn) throw StateError('database is locked');
-    return super.deletePlan(id);
+    if (id != failOn) return super.deletePlan(id);
+    if (afterDelete) await super.deletePlan(id);
+    throw StateError('database is locked');
   }
 }
 
@@ -305,6 +313,82 @@ void main() {
     expect(await savedNames(tester), unorderedEquals(['Bravo', 'Charlie']));
     expect(find.text('1 selected'), findsOneWidget);
     expect(c.read(divePlanNotifierProvider).id, isNot('alpha'));
+  });
+
+  testWidgets('a delete that fails after removing the held plan still '
+      'clears the planner', (tester) async {
+    await seedPlans(tester);
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...overrides(),
+          divePlanRepositoryProvider.overrideWithValue(
+            _FailingRepository(failOn: 'alpha', afterDelete: true),
+          ),
+        ],
+        child: const PlannedDivesPage(),
+      ),
+    );
+    await settle(tester);
+    final c = ProviderScope.containerOf(tester.element(find.text('Alpha')));
+    c.read(planSeriesNotifierProvider);
+    await tester.runAsync(() => openSavedPlan(c, 'alpha'));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Select items'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await deleteFromBar(tester);
+    await confirm(tester);
+
+    expect(find.text('Something went wrong. Please try again.'), findsOne);
+    expect(await savedNames(tester), isNot(contains('Alpha')));
+    expect(c.read(divePlanNotifierProvider).id, isNot('alpha'));
+  });
+
+  testWidgets('Delete still works while the list reloads', (tester) async {
+    await seedPlans(tester);
+    // The first read answers; a reload (a watched dependency changed) hangs
+    // until the test is over, so the provider stays loading with the rows it
+    // had. A plain refresh would not show the bug: `when` keeps data there.
+    final hang = Completer<List<DivePlanSummary>>();
+    var reads = 0;
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...overrides(),
+          divePlanSummariesProvider.overrideWith((ref) {
+            ref.watch(currentDiverIdProvider);
+            return ++reads == 1 ? plans.getAllPlanSummaries() : hang.future;
+          }),
+        ],
+        child: const PlannedDivesPage(),
+      ),
+    );
+    await settle(tester);
+    final c = ProviderScope.containerOf(tester.element(find.text('Alpha')));
+
+    await tester.tap(find.byTooltip('Select items'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await c.read(currentDiverIdProvider.notifier).setCurrentDiver('other');
+    await tester.pump();
+    expect(c.read(divePlanSummariesProvider).isReloading, isTrue);
+    expect(find.text('Alpha'), findsOneWidget);
+
+    await deleteFromBar(tester);
+
+    expect(find.text('Delete 1 item?'), findsOneWidget);
   });
 
   testWidgets('deleting the plan the planner holds clears the planner', (

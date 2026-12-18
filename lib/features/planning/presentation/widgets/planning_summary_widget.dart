@@ -44,7 +44,8 @@ class _PlanningSummaryWidgetState extends ConsumerState<PlanningSummaryWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final plans = ref.watch(divePlanSummariesProvider).valueOrNull ?? const [];
+    // `value` keeps the rows through a refresh, so select-all does too.
+    final plans = ref.watch(divePlanSummariesProvider).value ?? const [];
     final rowIds = savedPlanRowIds(plans, ref.watch(divePlanSortProvider));
 
     return SelectableListScope(

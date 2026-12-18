@@ -58,6 +58,9 @@ class SavedPlansList extends ConsumerWidget {
     // After the frame: pruning changes the controller, which rebuilds the
     // host's bar, and that must not happen during this build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The host disposes the controller with itself, which can happen in
+      // the same frame.
+      if (!context.mounted) return;
       selection.pruneToSettled(
         plansAsync,
         (plans) => collapseSeries(plans).map((row) => row.plan.id),

@@ -39,7 +39,10 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
   final seriesRepository = container.read(divePlanSeriesRepositoryProvider);
   final rowsById = {
     for (final row in collapseSeries(
-      container.read(divePlanSummariesProvider).valueOrNull ?? const [],
+      // `value`, not `valueOrNull`: during a refresh it keeps the rows the
+      // list shows, where `valueOrNull` would turn the selection into a
+      // silent no-op.
+      container.read(divePlanSummariesProvider).value ?? const [],
     ))
       row.plan.id: row,
   };
@@ -74,19 +77,22 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
   final deletedSeriesIds = <String>{};
   try {
     for (final row in rows) {
+      // Recorded before the await: both repositories remove the rows first
+      // and write sync tombstones after, so a delete that throws may
+      // already have removed them.
       final seriesId = row.plan.seriesId;
       if (seriesId != null) {
-        await seriesRepository.deleteSeries(seriesId);
         deletedSeriesIds.add(seriesId);
         deletedPlanIds.addAll(row.dives.map((dive) => dive.id));
+        await seriesRepository.deleteSeries(seriesId);
       } else {
-        await plansRepository.deletePlan(row.plan.id);
         deletedPlanIds.add(row.plan.id);
+        await plansRepository.deletePlan(row.plan.id);
       }
     }
   } catch (error, stackTrace) {
-    // What was deleted before the failure stays deleted, so the planner
-    // must still let go of it.
+    // What was deleted before the failure stays deleted, and the row that
+    // failed may be gone too, so the planner must still let go of them.
     _forgetDeletedPlan(container, deletedPlanIds, deletedSeriesIds);
     LoggerService.forClass(SavedPlansList).error(
       'Failed to delete saved plans',
