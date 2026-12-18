@@ -31,7 +31,13 @@ class HandSignalsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PaneHeaderBar(
-            title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+            title: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
           ),
           Expanded(child: list),
         ],

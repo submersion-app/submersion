@@ -1,10 +1,10 @@
-/// The groups of the Training Signals reference (#5864), in the order a
+/// The groups of the hand signals reference (#5864), in the order a
 /// course teaches them and the screen shows them.
 enum SignalGroup { basics, air, buddy, problems, surface, light }
 
-/// One entry of the Signals reference: a hand, surface or light signal. Its
-/// words live in the app's translations and its illustration in [assetPath];
-/// the entry itself holds only what ties them together.
+/// One entry of the hand signals reference: a hand, surface or light
+/// signal. Its words live in the app's translations and its illustration in
+/// [assetPath]; the entry itself holds only what ties them together.
 class SignalEntry {
   const SignalEntry(this.id, this.group);
 

@@ -23496,7 +23496,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_signals_credit =>
-      'الرسوم التوضيحية: Peter Southwood وThomei08 وآخرون، CC BY-SA 3.0، عبر Wikimedia Commons.';
+      'الرسوم التوضيحية: Peter Southwood وThomei08 عبر Wikimedia Commons، ومساهمو Submersion. CC BY-SA 3.0.';
 
   @override
   String get training_signals_group_basics => 'الأساسيات';

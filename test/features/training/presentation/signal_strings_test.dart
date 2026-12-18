@@ -26,6 +26,9 @@ void main() {
       expect(l10n.training_reference_pickTopic.trim(), isNotEmpty);
       expect(l10n.training_signals_briefingNote.trim(), isNotEmpty);
       expect(l10n.training_signals_credit, contains('CC BY-SA 3.0'));
+      // The four drawn tiles are Submersion's, not from Commons.
+      expect(l10n.training_signals_credit, contains('Wikimedia Commons'));
+      expect(l10n.training_signals_credit, contains('Submersion'));
     });
   }
 

@@ -22708,7 +22708,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_signals_credit =>
-      'Illustrations: Peter Southwood, Thomei08 and others, CC BY-SA 3.0, via Wikimedia Commons.';
+      'Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.';
 
   @override
   String get training_signals_group_basics => 'Basics';

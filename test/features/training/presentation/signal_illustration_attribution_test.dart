@@ -20,5 +20,7 @@ void main() {
     expect(text, contains('Peter Southwood'));
     expect(text, contains('Thomei08'));
     expect(text, contains('Submersion Contributors'));
+    // Where the illustrations show in the app.
+    expect(text, contains('Training > Reference > Hand signals'));
   });
 }

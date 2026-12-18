@@ -22542,7 +22542,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get training_signals_credit =>
-      'איורים: Peter Southwood, Thomei08 ואחרים, CC BY-SA 3.0, דרך Wikimedia Commons.';
+      'איורים: Peter Southwood ו-Thomei08 דרך Wikimedia Commons, ותורמי Submersion. CC BY-SA 3.0.';
 
   @override
   String get training_signals_group_basics => 'בסיסיים';

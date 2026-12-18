@@ -26,6 +26,10 @@ Future<GoRouter> _pump(
     initialLocation: initialLocation,
     routes: [
       GoRoute(
+        path: '/home',
+        builder: (_, _) => const Scaffold(body: Text('home')),
+      ),
+      GoRoute(
         path: TrainingTab.reference.path,
         pageBuilder: (_, _) =>
             trainingHostPage(const TrainingPage(tab: TrainingTab.reference)),
@@ -59,6 +63,10 @@ Future<GoRouter> _pump(
 
 String _location(GoRouter router) =>
     router.routerDelegate.currentConfiguration.uri.toString();
+
+/// The top page's own address: a pushed page leaves [_location] at the page
+/// under it.
+String _topLocation(GoRouter router) => router.state.uri.toString();
 
 Finder _tile(ReferenceTopic topic) =>
     find.byKey(ValueKey('reference_topic_${topic.id}'));
@@ -103,7 +111,7 @@ void main() {
     await tester.tap(_tile(ReferenceTopic.handSignals));
     await tester.pumpAndSettle();
 
-    expect(_location(router), '/reference/hand-signals');
+    expect(_topLocation(router), '/reference/hand-signals');
     final page = tester.widget<HandSignalsPage>(find.byType(HandSignalsPage));
     expect(page.embedded, isFalse);
 
@@ -113,6 +121,26 @@ void main() {
     expect(_location(router), '/reference');
     expect(_tile(ReferenceTopic.handSignals), findsOneWidget);
     expect(find.byType(HandSignalsPage), findsNothing);
+  });
+
+  testWidgets('phone: Back from a topic over a pushed tab returns through '
+      'the tab to the page it was pushed from', (tester) async {
+    final router = await _pump(tester, initialLocation: '/home');
+    router.push(TrainingTab.reference.path);
+    await tester.pumpAndSettle();
+
+    await tester.tap(_tile(ReferenceTopic.handSignals));
+    await tester.pumpAndSettle();
+    expect(find.byType(HandSignalsPage), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(_tile(ReferenceTopic.handSignals), findsOneWidget);
+    expect(router.canPop(), isTrue, reason: 'Home is still under the tab');
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('phone at text scale 2 lists topics without overflow', (
@@ -146,17 +174,25 @@ void main() {
     expect(find.byKey(const ValueKey('training_section_toggle')), findsWidgets);
   });
 
-  testWidgets('desktop: a topic address opens the split on that topic', (
-    tester,
-  ) async {
+  testWidgets('desktop: a selection naming no topic shows the prompt to '
+      'choose one', (tester) async {
     final router = await _pump(
       tester,
       size: const Size(1400, 900),
-      initialLocation: '/reference?selected=hand-signals',
+      initialLocation: '/reference?selected=nope',
     );
+    final l10n = await _en;
 
-    expect(_location(router), '/reference?selected=hand-signals');
-    expect(find.byType(HandSignalsPage), findsOneWidget);
+    expect(_location(router), '/reference?selected=nope');
+    expect(find.text(l10n.training_reference_pickTopic), findsOneWidget);
+    expect(find.byType(HandSignalsPage), findsNothing);
+    final tile = tester.widget<ListTile>(
+      find.descendant(
+        of: _tile(ReferenceTopic.handSignals),
+        matching: find.byType(ListTile),
+      ),
+    );
+    expect(tile.selected, isFalse);
   });
 
   testWidgets('an unknown topic address returns to the list', (tester) async {

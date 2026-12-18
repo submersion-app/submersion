@@ -21861,7 +21861,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_signals_credit =>
-      '插图：Peter Southwood、Thomei08 等，CC BY-SA 3.0，来自 Wikimedia Commons。';
+      '插图：Peter Southwood 和 Thomei08（来自 Wikimedia Commons），以及 Submersion 贡献者。CC BY-SA 3.0。';
 
   @override
   String get training_signals_group_basics => '基础';

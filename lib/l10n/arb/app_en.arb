@@ -14146,35 +14146,35 @@
   },
   "training_signals_briefingNote": "Signals vary between agencies and regions. Agree on them with your buddy at the briefing.",
   "@training_signals_briefingNote": {
-    "description": "Note at the top of the Signals tab: signals vary, agree on them at the briefing"
+    "description": "Note at the top of the hand signals topic: signals vary, agree on them at the briefing"
   },
-  "training_signals_credit": "Illustrations: Peter Southwood, Thomei08 and others, CC BY-SA 3.0, via Wikimedia Commons.",
+  "training_signals_credit": "Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.",
   "@training_signals_credit": {
-    "description": "Credit line under the Signals tab for the CC BY-SA illustrations; keep names and licence as is"
+    "description": "Credit line under the hand signals for the CC BY-SA illustrations; keep the names, Wikimedia Commons, Submersion and the licence as is"
   },
   "training_signals_group_basics": "Basics",
   "@training_signals_group_basics": {
-    "description": "Signals tab section heading: Basics"
+    "description": "Hand signals topic section heading: Basics"
   },
   "training_signals_group_air": "Air",
   "@training_signals_group_air": {
-    "description": "Signals tab section heading: Air"
+    "description": "Hand signals topic section heading: Air"
   },
   "training_signals_group_buddy": "Buddy and direction",
   "@training_signals_group_buddy": {
-    "description": "Signals tab section heading: Buddy and direction"
+    "description": "Hand signals topic section heading: Buddy and direction"
   },
   "training_signals_group_problems": "Problems",
   "@training_signals_group_problems": {
-    "description": "Signals tab section heading: Problems"
+    "description": "Hand signals topic section heading: Problems"
   },
   "training_signals_group_surface": "At the surface",
   "@training_signals_group_surface": {
-    "description": "Signals tab section heading: At the surface"
+    "description": "Hand signals topic section heading: At the surface"
   },
   "training_signals_group_light": "Light signals",
   "@training_signals_group_light": {
-    "description": "Signals tab section heading: Light signals"
+    "description": "Hand signals topic section heading: Light signals"
   },
   "training_signals_ok_name": "OK",
   "@training_signals_ok_name": {

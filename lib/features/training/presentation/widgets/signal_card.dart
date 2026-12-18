@@ -5,7 +5,7 @@ import 'package:submersion/features/training/domain/signal_catalogue.dart';
 import 'package:submersion/features/training/presentation/signal_strings.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// One signal of the Signals reference (#5864): its illustration, then its
+/// One signal of the hand signals reference (#5864): its illustration, then its
 /// name, how to make it and what it means. A screen reader hears the three
 /// lines as one item; the picture adds nothing to them, so it is skipped.
 class SignalCard extends StatelessWidget {

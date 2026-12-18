@@ -32,7 +32,7 @@ void main() {
 
     test('every section tab has an entry in both palettes', () {
       // A tab's header is coloured by its featureId, such as Training's
-      // Signals tab (#5864).
+      // Reference tab (#5864).
       for (final SectionTab tab in <SectionTab>[
         ...TrainingTab.values,
         ...MediaDocumentsTab.values,

@@ -22176,7 +22176,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_signals_credit =>
-      'イラスト：Peter Southwood、Thomei08 ほか、CC BY-SA 3.0、Wikimedia Commons より。';
+      'イラスト：Peter Southwood、Thomei08（Wikimedia Commons より）、Submersion の貢献者。CC BY-SA 3.0。';
 
   @override
   String get training_signals_group_basics => '基本';

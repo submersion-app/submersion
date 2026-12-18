@@ -170,6 +170,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(AppBar), findsNothing);
+    final handle = tester.ensureSemantics();
+    await tester.pump();
+    expect(
+      tester.getSemantics(find.text(l10n.training_reference_handSignals_title)),
+      isSemantics(isHeader: true),
+      reason: 'the pane names its topic as a heading',
+    );
+    handle.dispose();
     final top = tester.getRect(_card('ok')).top;
     for (final id in ['problem', 'up', 'down']) {
       expect(tester.getRect(_card(id)).top, top, reason: id);

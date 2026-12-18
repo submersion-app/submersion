@@ -67,8 +67,10 @@ class ReferencePage extends StatelessWidget {
           toolbarHeight: headerTitle.appBarHeight(context, null),
         ),
       ),
+      // Pushed, as Certifications and Courses open a record: a tab that was
+      // itself pushed (from Home) keeps the page under it for Back.
       body: ReferenceTopicList(
-        onSelected: (id) => context.go(ReferenceTopic.byId(id)!.path),
+        onSelected: (id) => context.push(ReferenceTopic.byId(id)!.path),
       ),
     );
   }

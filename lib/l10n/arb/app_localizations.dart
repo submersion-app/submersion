@@ -35943,49 +35943,49 @@ abstract class AppLocalizations {
   /// **'Choose a topic to read it.'**
   String get training_reference_pickTopic;
 
-  /// Note at the top of the Signals tab: signals vary, agree on them at the briefing
+  /// Note at the top of the hand signals topic: signals vary, agree on them at the briefing
   ///
   /// In en, this message translates to:
   /// **'Signals vary between agencies and regions. Agree on them with your buddy at the briefing.'**
   String get training_signals_briefingNote;
 
-  /// Credit line under the Signals tab for the CC BY-SA illustrations; keep names and licence as is
+  /// Credit line under the hand signals for the CC BY-SA illustrations; keep the names, Wikimedia Commons, Submersion and the licence as is
   ///
   /// In en, this message translates to:
-  /// **'Illustrations: Peter Southwood, Thomei08 and others, CC BY-SA 3.0, via Wikimedia Commons.'**
+  /// **'Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.'**
   String get training_signals_credit;
 
-  /// Signals tab section heading: Basics
+  /// Hand signals topic section heading: Basics
   ///
   /// In en, this message translates to:
   /// **'Basics'**
   String get training_signals_group_basics;
 
-  /// Signals tab section heading: Air
+  /// Hand signals topic section heading: Air
   ///
   /// In en, this message translates to:
   /// **'Air'**
   String get training_signals_group_air;
 
-  /// Signals tab section heading: Buddy and direction
+  /// Hand signals topic section heading: Buddy and direction
   ///
   /// In en, this message translates to:
   /// **'Buddy and direction'**
   String get training_signals_group_buddy;
 
-  /// Signals tab section heading: Problems
+  /// Hand signals topic section heading: Problems
   ///
   /// In en, this message translates to:
   /// **'Problems'**
   String get training_signals_group_problems;
 
-  /// Signals tab section heading: At the surface
+  /// Hand signals topic section heading: At the surface
   ///
   /// In en, this message translates to:
   /// **'At the surface'**
   String get training_signals_group_surface;
 
-  /// Signals tab section heading: Light signals
+  /// Hand signals topic section heading: Light signals
   ///
   /// In en, this message translates to:
   /// **'Light signals'**

@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart'
     show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
 
-/// The credits for the dive hand-signal illustrations on the Training
-/// Signals tab (issue #5864). Most come from Wikimedia Commons under
-/// CC BY-SA 3.0, which asks for the authors and licence to be named.
+/// The credits for the dive hand-signal illustrations in Training's
+/// Reference tab, under Hand signals (issue #5864). Most come from Wikimedia
+/// Commons under CC BY-SA 3.0, which asks for the authors and licence to be
+/// named.
 abstract final class SignalIllustrationAttribution {
   /// The heading the credits are filed under on the license page.
   static const String packageName = 'Dive hand signal illustrations';
