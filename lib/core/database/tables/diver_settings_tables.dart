@@ -456,7 +456,7 @@ class DiverSettings extends Table {
   /// as off.
   BoolColumn get profileZoomTimeOnly => boolean().nullable()();
 
-  /// v448 (issue #5844): how readily marine life identification suggests a
+  /// v449 (issue #5844): how readily marine life identification suggests a
   /// species, a NamingLevel id. It was a per-device preference, so two
   /// synced devices named, and counted to review, different species.
   /// Nullable ON PURPOSE, like the columns above: null marks a row that has

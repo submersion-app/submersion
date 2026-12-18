@@ -408,10 +408,10 @@ The diver chooses how readily the app suggests a species (issue #4721),
 in Settings, Data, Photos and videos, Species identification. Eager is the
 default until the diver picks a level (issue #4789).
 The choice is the diver's, synced with the logbook in
-`diver_settings.marine_life_naming_level` (v448, issue #5844), so every
+`diver_settings.marine_life_naming_level` (v449, issue #5844), so every
 device suggests, and counts in Species to review, the same species. Null
 means never chosen and reads as the default. A device adopts the level it
-held as its own preference before v448 only when that level is not the
+held as its own preference before v449 only when that level is not the
 default and the row holds none (the rule in `SettingsNotifier`'s load);
 while no diver exists that preference is the store.
 `awaitLevelInForce` waits for the diver's settings to load before it reads

@@ -13,7 +13,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 
 import '../../../helpers/test_database.dart';
 
-/// The marine life naming level is per-diver and synced since v448 (issue
+/// The marine life naming level is per-diver and synced since v449 (issue
 /// #5844). As a per-device pref it let two synced devices suggest, and count
 /// to review, different species: 118 on one and 315 on the other.
 void main() {
@@ -219,6 +219,38 @@ void main() {
     expect(packReads, 0);
   });
 
+  test('a settings load slower than the pack wait still decides at the '
+      'diver\'s level', () async {
+    // The pack wait bounds a pack read; it must not cut the settings wait
+    // short and fall back to the startup default.
+    marineLifeIdEnabled = true;
+    addTearDown(resetMarineLifeIdEnabled);
+    var packReads = 0;
+    final container = await containerWith(
+      {},
+      storedLevel: 'surer',
+      awaitLoad: false,
+      extra: [
+        diverSettingsRepositoryProvider.overrideWithValue(
+          _SlowLoadRepository(),
+        ),
+        installedSpeciesPackProvider.overrideWith((ref) async {
+          packReads++;
+          return null;
+        }),
+      ],
+    );
+
+    final level = await awaitLevelInForce(
+      container,
+      wait: const Duration(milliseconds: 10),
+    );
+
+    expect(level, isNull);
+    expect(container.read(namingLevelNotifierProvider), NamingLevel.surer);
+    expect(packReads, 0);
+  });
+
   test(
     'a settings load that fails leaves no error nobody listens to',
     () async {
@@ -275,4 +307,20 @@ class _FailingLoadRepository extends DiverSettingsRepository {
     String diverId, {
     AppSettings? defaultSettings,
   }) async => throw StateError('settings read failed');
+}
+
+/// A diver settings read that takes longer than the pack wait, as a large
+/// logbook on a slow device might.
+class _SlowLoadRepository extends DiverSettingsRepository {
+  @override
+  Future<AppSettings> getOrCreateSettingsForDiver(
+    String diverId, {
+    AppSettings? defaultSettings,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    return super.getOrCreateSettingsForDiver(
+      diverId,
+      defaultSettings: defaultSettings,
+    );
+  }
 }
