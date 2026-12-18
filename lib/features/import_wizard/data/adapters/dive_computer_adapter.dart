@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_computer/data/services/planned_dive_fil
 import 'package:submersion/features/dive_computer/domain/services/fill_target_matcher.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/data/services/fingerprint_utils.dart';
+import 'package:submersion/features/dive_computer/domain/services/download_resume_point.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/domain/entities/clock_sync.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';

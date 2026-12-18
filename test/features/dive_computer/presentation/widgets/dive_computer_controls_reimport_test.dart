@@ -101,6 +101,16 @@ void main() {
       expect(find.text('Re-import all dives'), findsNothing);
     });
 
+    // Issue #5820: an empty saved marker (a computer that reports no
+    // fingerprints) is no marker; its downloads already transfer everything.
+    testWidgets('hidden when the saved marker is empty', (tester) async {
+      final computer = _makeReimportComputer(fingerprint: '');
+      await tester.pumpWidget(_buildTestWidget(computer: computer));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Re-import all dives'), findsNothing);
+    });
+
     testWidgets('visible when lastDiveFingerprint is non-null', (tester) async {
       final computer = _makeReimportComputer(fingerprint: 'abc123');
       await tester.pumpWidget(_buildTestWidget(computer: computer));

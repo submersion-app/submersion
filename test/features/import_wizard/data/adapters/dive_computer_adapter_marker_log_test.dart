@@ -168,6 +168,21 @@ void main() {
     ]);
   });
 
+  test('names an empty saved marker', () async {
+    final lines = captureFingerprintLines();
+    final a = adapter()
+      ..setComputer(computer.copyWith(lastDiveFingerprint: ''))
+      ..setDownloadedDives(dives, interrupted: true);
+
+    await importSkippingAll(a);
+
+    expect(lines, [
+      'Fingerprint: no new marker saved on computer b48670d3 (it holds '
+          'an empty marker); the download was interrupted before older dives '
+          'arrived',
+    ]);
+  });
+
   test('logs that no downloaded dive carried a fingerprint', () async {
     final lines = captureFingerprintLines();
     final a = adapter()

@@ -44,7 +44,7 @@ DownloadResumePoint resolveDownloadResumePoint({
 
   final record = computer == null
       ? 'no saved computer matched before the download'
-      : 'computer ${computer.id} has ${_describeStored(computer)} saved';
+      : 'computer ${computer.id} has ${describeStoredMarker(computer)} saved';
   final sending = StringBuffer('sending ${fingerprint ?? 'none'}');
   if (!newDivesOnly) sending.write(', a full download was asked for');
   if (cutoff != null) sending.write(', cutoff ${cutoff.toIso8601String()}');
@@ -56,7 +56,10 @@ DownloadResumePoint resolveDownloadResumePoint({
   );
 }
 
-String _describeStored(DiveComputer computer) {
+/// The marker [computer] holds, for a log line: its fingerprint, "none", or
+/// "an empty marker" for the empty string a computer that reports no
+/// fingerprints can hold (issue #5820).
+String describeStoredMarker(DiveComputer computer) {
   final stored = computer.lastDiveFingerprint;
   if (stored == null) return 'none';
   return stored.isEmpty ? 'an empty marker' : stored;

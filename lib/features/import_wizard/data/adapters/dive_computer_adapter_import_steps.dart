@@ -175,7 +175,7 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
           : 'no downloaded dive had a fingerprint';
       DiveComputerAdapter._log.info(
         'Fingerprint: no new marker saved on computer ${comp.id} (it holds '
-        '${comp.lastDiveFingerprint ?? 'none'}); $reason',
+        '${describeStoredMarker(comp)}); $reason',
       );
     }
   }
