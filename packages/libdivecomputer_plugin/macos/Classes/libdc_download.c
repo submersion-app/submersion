@@ -1068,7 +1068,7 @@ static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
              "%04d-%02d-%02d %02d:%02d:%02d; stopping after %d dives",
              dive->year, dive->month, dive->day, dive->hour, dive->minute,
              dive->second, dives_reported);
-    g_log_callback((int)DC_LOGLEVEL_INFO, msg, g_log_userdata);
+    g_log_callback(LIBDC_LOGLEVEL_SUMMARY, msg, g_log_userdata);
 }
 
 // Appends fmt's output to the line in out, which already holds written
@@ -1139,10 +1139,10 @@ void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
              size, dives_delivered);
 }
 
-// Logs one INFO line from the app's download log helpers above.
+// Logs one summary line from the app's download log helpers above.
 static void log_download_line(const char *line) {
     if (g_log_callback != NULL) {
-        g_log_callback((int)DC_LOGLEVEL_INFO, line, g_log_userdata);
+        g_log_callback(LIBDC_LOGLEVEL_SUMMARY, line, g_log_userdata);
     }
 }
 

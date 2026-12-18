@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include <libdivecomputer/common.h>
+#include <libdivecomputer/context.h>
 
 #include "libdc_wrapper.h"
 
@@ -170,22 +171,31 @@ static void on_dive(const libdc_parsed_dive_t *dive, void *userdata) {
     (void)dive; (void)userdata;
 }
 
-// Every "Fingerprint:" line the run logged, newline-separated.
+// Every "Fingerprint:" line the run logged, newline-separated, and the
+// lines it logged at the summary level the exported log keeps.
 static char g_fingerprint_lines[1024];
+static char g_summary_lines[1024];
+
+static void append(char *buf, size_t size, const char *message) {
+    size_t used = strlen(buf);
+    snprintf(buf + used, size - used, "%s\n", message);
+}
 
 static void capture_log(int level, const char *message, void *userdata) {
-    (void)level; (void)userdata;
-    if (message == NULL || strncmp(message, "Fingerprint:", 12) != 0) {
-        return;
+    (void)userdata;
+    if (message == NULL) return;
+    if (level == LIBDC_LOGLEVEL_SUMMARY) {
+        append(g_summary_lines, sizeof(g_summary_lines), message);
     }
-    size_t used = strlen(g_fingerprint_lines);
-    snprintf(g_fingerprint_lines + used, sizeof(g_fingerprint_lines) - used,
-             "%s\n", message);
+    if (strncmp(message, "Fingerprint:", 12) == 0) {
+        append(g_fingerprint_lines, sizeof(g_fingerprint_lines), message);
+    }
 }
 
 static void run_with_cutoff(const unsigned char *fingerprint,
                             unsigned int size, int has_cutoff) {
     g_fingerprint_lines[0] = '\0';
+    g_summary_lines[0] = '\0';
     libdc_set_log_callback(capture_log, NULL);
 
     libdc_io_callbacks_t cbs;
@@ -237,6 +247,10 @@ static void test_a_run_logs_the_fingerprint_it_resumes_after(void) {
     assert(strcmp(g_fingerprint_lines,
                   "Fingerprint: size=6, data=010203040506\n"
                   "Fingerprint: resuming after 010203040506\n") == 0);
+    // Only the wrapper's own line is a summary line: libdivecomputer's dump
+    // stays at INFO with the per-packet Read and Write dumps.
+    assert(strcmp(g_summary_lines,
+                  "Fingerprint: resuming after 010203040506\n") == 0);
     printf("PASS: test_a_run_logs_the_fingerprint_it_resumes_after\n");
 }
 
@@ -260,6 +274,29 @@ static void test_a_run_with_a_cutoff_says_it_stops_there(void) {
     printf("PASS: test_a_run_with_a_cutoff_says_it_stops_there\n");
 }
 
+// Issue #5820: Windows, Linux and Android keep only these levels in the
+// exported debug log, so the per-packet dumps never flood it.
+static void test_exported_levels(void) {
+    assert(libdc_log_level_exported(DC_LOGLEVEL_ERROR));
+    assert(libdc_log_level_exported(DC_LOGLEVEL_WARNING));
+    assert(libdc_log_level_exported(LIBDC_LOGLEVEL_SUMMARY));
+    assert(!libdc_log_level_exported(DC_LOGLEVEL_INFO));
+    assert(!libdc_log_level_exported(DC_LOGLEVEL_DEBUG));
+    assert(!libdc_log_level_exported(DC_LOGLEVEL_NONE));
+    assert(!libdc_log_level_exported(DC_LOGLEVEL_ALL));
+    printf("PASS: test_exported_levels\n");
+}
+
+static void test_level_names(void) {
+    assert(strcmp(libdc_log_level_name(DC_LOGLEVEL_ERROR), "ERROR") == 0);
+    assert(strcmp(libdc_log_level_name(DC_LOGLEVEL_WARNING), "WARN") == 0);
+    assert(strcmp(libdc_log_level_name(DC_LOGLEVEL_INFO), "INFO") == 0);
+    assert(strcmp(libdc_log_level_name(LIBDC_LOGLEVEL_SUMMARY), "INFO") == 0);
+    assert(strcmp(libdc_log_level_name(DC_LOGLEVEL_DEBUG), "DEBUG") == 0);
+    assert(strcmp(libdc_log_level_name(DC_LOGLEVEL_ALL), "DEBUG") == 0);
+    printf("PASS: test_level_names\n");
+}
+
 int main(void) {
     test_resume_point_names_the_fingerprint();
     test_no_fingerprint_says_the_whole_logbook();
@@ -269,6 +306,8 @@ int main(void) {
     test_cancelled_dive_is_named();
     test_unparsed_dive_is_named();
     test_null_or_empty_buffer_is_ignored();
+    test_exported_levels();
+    test_level_names();
     test_a_run_logs_no_fingerprint();
     test_a_run_logs_the_fingerprint_it_resumes_after();
     test_a_run_logs_a_refused_fingerprint();

@@ -17,8 +17,24 @@ const char *libdc_get_version(void);
 // ============================================================
 
 // Log callback for libdivecomputer diagnostic messages.
-// level maps to dc_loglevel_t: 0=NONE, 1=ERROR, 2=WARNING, 3=INFO, 4=DEBUG, 5=ALL
+// level maps to dc_loglevel_t: 0=NONE, 1=ERROR, 2=WARNING, 3=INFO, 4=DEBUG, 5=ALL,
+// plus LIBDC_LOGLEVEL_SUMMARY for the wrapper's own lines.
 typedef void (*libdc_log_callback_fn)(int level, const char *message, void *userdata);
+
+// The wrapper's own once-per-download lines (where the download resumed, the
+// date cutoff that ended it, a cancel or an unparsed dive; issue #5820). A
+// level past dc_loglevel_t's range, so a binding can keep these in the
+// exported debug log without libdivecomputer's per-packet INFO dumps.
+#define LIBDC_LOGLEVEL_SUMMARY 6
+
+// Whether a line at level belongs in the exported debug log of a binding that
+// cannot afford one platform-thread hop per packet (Windows, Linux, Android):
+// errors, warnings and summary lines, never INFO or DEBUG.
+int libdc_log_level_exported(int level);
+
+// The app log's level name for level: "ERROR", "WARN", "INFO" (for INFO and
+// summary lines) or "DEBUG".
+const char *libdc_log_level_name(int level);
 
 // Set the log callback that receives libdivecomputer's internal diagnostic messages.
 // Call this before creating a download session or starting operations.
