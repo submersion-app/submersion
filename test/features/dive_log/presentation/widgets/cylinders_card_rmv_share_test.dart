@@ -45,7 +45,10 @@ CylinderSac _row(
   usageWindows: windows,
 );
 
+/// English, pinned so the asserted text never rests on the test
+/// machine's locale.
 Widget _card(List<DiveTank> tanks, List<CylinderSac> rows) => testApp(
+  locale: const Locale('en'),
   overrides: [
     cylinderSacProvider.overrideWith((ref, id) async => rows),
     tankPressuresProvider.overrideWith(
