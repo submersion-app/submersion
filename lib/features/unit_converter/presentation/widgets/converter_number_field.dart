@@ -60,7 +60,7 @@ class ConverterNumberField extends StatelessWidget {
         ? scheme.primary
         : scheme.outlineVariant;
     final ink = isYourUnit ? scheme.onPrimaryContainer : scheme.onSurface;
-    final labelStyle = theme.textTheme.labelLarge?.copyWith(
+    final labelStyle = theme.textTheme.titleSmall?.copyWith(
       color: isYourUnit ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
     );
     final figureStyle =
@@ -111,7 +111,7 @@ class ConverterNumberField extends StatelessWidget {
               label: Wrap(
                 spacing: Spacing.s4,
                 children: [
-                  if (title != null) Text(title),
+                  if (title != null) ...[Text(title), const Text('\u00b7')],
                   Text(unitLabel),
                   if (isYourUnit) ...[
                     const Text('\u00b7'),
