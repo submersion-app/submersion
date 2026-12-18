@@ -270,3 +270,28 @@ FactResolution mergeFactGroups({
   }
   return (row: row, fromRemote: fromRemote);
 }
+
+/// [row] without the fact groups it carries as never chosen: each
+/// [SyncFactGroup.nullValueIsUnset] group whose every column is null or
+/// absent loses its columns and its clock. A wholesale apply (adopt) takes
+/// the latest copy of a row; dropped, the keys leave the earlier copy's
+/// choice in place instead of a null that means nothing was chosen (issue
+/// #5844), as the live merge does. Other groups are left as they are: their
+/// explicit nulls are clears that must land.
+Map<String, dynamic> withoutUnchosenFactGroups(
+  String entityType,
+  Map<String, dynamic> row,
+) {
+  final unchosen = [
+    for (final g in SyncFactGroups.of(entityType))
+      if (g.nullValueIsUnset && g.columns.keys.every((k) => row[k] == null)) g,
+  ];
+  if (unchosen.isEmpty) return row;
+  final dropped = {
+    for (final g in unchosen) ...{...g.columns.keys, g.clockKey},
+  };
+  return {
+    for (final e in row.entries)
+      if (!dropped.contains(e.key)) e.key: e.value,
+  };
+}

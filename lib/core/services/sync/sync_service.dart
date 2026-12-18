@@ -6276,9 +6276,20 @@ class SyncService {
           (cloudIds[entityType] ??= <String>{}).add(id);
           // A later copy wins for the keys it carries; a column an older
           // build omits keeps the earlier copy's value (#2553), as the
-          // streaming path's upserts do.
+          // streaming path's upserts do. A later copy that never chose a
+          // fact group's value carries nothing for it either (issue #5844).
+          // The first copy keeps its nulls, so a library that never chose
+          // replaces this device's value, as the streaming path's cleared
+          // tables do.
           final byId = restored[entityType] ??= {};
-          byId[id] = overlayOntoLocal(entityType, record, byId[id]);
+          final earlier = byId[id];
+          byId[id] = overlayOntoLocal(
+            entityType,
+            earlier == null
+                ? record
+                : withoutUnchosenFactGroups(entityType, record),
+            earlier,
+          );
         }
       }
     }
@@ -6493,9 +6504,13 @@ class SyncService {
       String table,
       List<Map<String, dynamic>> records,
     ) async {
+      // A copy that never chose a fact group's value carries nothing for
+      // it: an earlier copy's choice stands (issue #5844). The tables were
+      // cleared, so a row with no earlier copy is left unset either way.
       final valid = [
         for (final r in records)
-          if (recordIdForEntity(table, r) != null) r,
+          if (recordIdForEntity(table, r) != null)
+            withoutUnchosenFactGroups(table, r),
       ];
       if (valid.isEmpty) return;
       await _serializer.upsertRecords(table, valid);

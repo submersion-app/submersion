@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -277,6 +280,106 @@ void main() {
       // Had its row clock become the level clock, a level chosen elsewhere
       // before it would lose to this row's unchanged level.
       expect(row.levelClock, clock);
+    });
+  });
+
+  group('adopting the library', () {
+    // Adopt resolves a row by latest export wins. A later copy from a device
+    // that never chose a level carries it as null, and must not erase the
+    // level an earlier copy carried, as live sync does not.
+    SyncPayload at(
+      int exportedAt,
+      Map<String, dynamic> diver,
+      Map<String, dynamic> row,
+    ) => SyncPayload(
+      version: 1,
+      exportedAt: exportedAt,
+      deviceId: 'peer',
+      checksum: '',
+      data: SyncData(divers: [diver], diverSettings: [row]),
+      deletions: const {},
+    );
+
+    Future<List<SyncPayload>> chosenThenUnset() async {
+      final diver = (await SyncDataSerializer().fetchRecord('divers', 'd1'))!;
+      final row = await local();
+      final chosenClock = await laterClock();
+      final chosen = {
+        ...row,
+        'marineLifeNamingLevel': 'surer',
+        'marineLifeNamingLevelHlc': chosenClock,
+        'hlc': chosenClock,
+      };
+      final unset = {
+        ...row,
+        'depthUnit': 'feet',
+        'marineLifeNamingLevel': null,
+        'marineLifeNamingLevelHlc': null,
+        'hlc': await laterClock(),
+      };
+      return [at(1, diver, chosen), at(2, diver, unset)];
+    }
+
+    SyncService service() => SyncService(
+      syncRepository: SyncRepository(),
+      serializer: SyncDataSerializer(),
+    );
+
+    test('in memory, a later unset copy keeps the chosen level', () async {
+      await service().debugAdoptInMemory(await chosenThenUnset());
+
+      final row = await read();
+      expect(row.depth, 'feet');
+      expect(row.level, 'surer');
+      expect(row.levelClock, isNotNull);
+    });
+
+    test('streaming, a later unset copy keeps the chosen level', () async {
+      final payloads = await chosenThenUnset();
+      // An empty base: the copies arrive as changesets.
+      final dir = await Directory.systemTemp.createTemp('naming_level_adopt');
+      addTearDown(() => dir.delete(recursive: true));
+      final base = File('${dir.path}/base.json');
+      await base.writeAsBytes(
+        utf8.encode(
+          jsonEncode(
+            const SyncPayload(
+              version: 1,
+              exportedAt: 0,
+              deviceId: 'peer',
+              checksum: '',
+              data: SyncData(),
+              deletions: {},
+            ).toJson(),
+          ),
+        ),
+      );
+
+      await service().debugAdoptStreaming([base.path], [0], payloads);
+
+      final row = await read();
+      expect(row.depth, 'feet');
+      expect(row.level, 'surer');
+      expect(row.levelClock, isNotNull);
+    });
+
+    test('a library that never chose leaves the level unset', () async {
+      // Adopt replaces this device's copy: its own level does not survive a
+      // library whose every copy is unset.
+      await save((s) => s.copyWith(marineLifeNamingLevel: 'balanced'));
+      final diver = (await SyncDataSerializer().fetchRecord('divers', 'd1'))!;
+      final unset = {
+        ...await local(),
+        'marineLifeNamingLevel': null,
+        'marineLifeNamingLevelHlc': null,
+        'hlc': await laterClock(),
+      };
+
+      await service().debugAdoptInMemory([at(1, diver, unset)]);
+
+      final row = await read();
+      expect(row.level, isNull);
+      expect(row.levelClock, isNull);
     });
   });
 }
