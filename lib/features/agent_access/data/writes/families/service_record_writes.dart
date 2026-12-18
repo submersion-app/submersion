@@ -41,6 +41,13 @@ class ServiceRecordWrites extends WritableEntry {
     'category': FieldCodec.enumName(ServiceCategory.values),
     'service_date': const FieldCodec.calendarDate(),
     'next_service_due_date': const FieldCodec.calendarDate(nullable: true),
+    // The wall-clock time of day the service was done, in minutes after
+    // midnight (issue #5851); hours and dives clocks count from it.
+    'service_time_minutes': const FieldCodec.integer(
+      min: 0,
+      max: 24 * 60 - 1,
+      nullable: true,
+    ),
     'provider': const FieldCodec.text(
       maxLength: 200,
       nullable: true,
@@ -184,6 +191,7 @@ class ServiceRecordWrites extends WritableEntry {
         serviceKindId: values['service_kind_id'] as String?,
         serviceCategory: category,
         serviceDate: calendarDay(values['service_date'])!,
+        serviceTimeMinutes: (values['service_time_minutes'] as num?)?.toInt(),
         nextServiceDue: calendarDay(values['next_service_due_date']),
         provider: values['provider'] as String?,
         cost: (values['cost'] as num?)?.toDouble(),
@@ -218,6 +226,10 @@ class ServiceRecordWrites extends WritableEntry {
             : current.serviceKindId,
         serviceCategory: category,
         serviceDate: calendarDay(v['service_date']) ?? current.serviceDate,
+        serviceTimeMinutes: kept<num>(
+          'service_time_minutes',
+          current.serviceTimeMinutes,
+        )?.toInt(),
         nextServiceDue: v.containsKey('next_service_due_date')
             ? calendarDay(v['next_service_due_date'])
             : current.nextServiceDue,

@@ -17,6 +17,7 @@ extension ListArrangementMigrations on AppDatabase {
     'equipment_list_sort': 'TEXT',
     'site_list_group_by': 'TEXT',
     'certification_list_group_by': 'TEXT',
+    'buddy_list_group_by': 'TEXT',
     'equipment_arrangement': 'TEXT',
     'equipment_group_by_location':
         'INTEGER CHECK (equipment_group_by_location IN (0, 1))',

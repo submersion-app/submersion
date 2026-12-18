@@ -6,6 +6,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_summary_widget.dart';
 
@@ -95,6 +96,9 @@ void main() {
             (ref, _) async => serviceDue,
           ),
           dueClocksProvider.overrideWith((ref) async => dueClocks),
+          gearDisplayNamesProvider.overrideWith(
+            (ref) async => gearDisplayNames(serviceDue),
+          ),
         ],
       ),
     );
@@ -132,5 +136,36 @@ void main() {
 
     expect(find.textContaining('Annual service overdue'), findsOneWidget);
     expect(find.textContaining('Strap check due'), findsOneWidget);
+  });
+
+  testWidgets('same-named items read apart by their serial (#5622)', (
+    tester,
+  ) async {
+    const tankA = EquipmentItem(
+      id: 'a',
+      name: 'HP100',
+      type: EquipmentType.tank,
+      serialNumber: '111',
+    );
+    const tankB = EquipmentItem(
+      id: 'b',
+      name: 'HP100',
+      type: EquipmentType.tank,
+      serialNumber: '222',
+    );
+    await pumpSummary(
+      tester,
+      serviceDue: const [tankA, tankB],
+      dueClocks: [
+        clock(tankA, ServiceClockSeverity.overdue, 'Hydrostatic test'),
+        clock(tankB, ServiceClockSeverity.overdue, 'Hydrostatic test'),
+      ],
+    );
+
+    // The name, then what tells the namesakes apart on a line of its own
+    // (the name shows again in the recent gear list below).
+    expect(find.text('HP100'), findsWidgets);
+    expect(find.text('S/N 111'), findsOneWidget);
+    expect(find.text('S/N 222'), findsOneWidget);
   });
 }

@@ -4744,6 +4744,45 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inaktiv';
+
+  @override
+  String get certifications_status_superseded => 'Abgelöst';
+
+  @override
+  String get certifications_status_archived => 'Archiviert';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Als Nachweis aufbewahrt: warnt nicht mehr und zählt nicht mehr mit.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Abgelöst durch die Karte vom $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Abgelöst durch eine neuere Karte.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archivieren';
+
+  @override
+  String get certifications_detail_action_restore => 'Wiederherstellen';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Zertifizierung archiviert';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Zertifizierung wiederhergestellt';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inaktiv';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'Weitere Optionen';
 
   @override
@@ -10098,6 +10137,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Support-Taucher';
 
   @override
+  String get diveRoles_builtIn => 'Integriert';
+
+  @override
+  String get diveRoles_custom => 'Benutzerdefiniert';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Standardreihenfolge wiederherstellen';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Tauchrollen in der Standardreihenfolge';
+
+  @override
+  String get diveRoles_order_undo => 'Rückgängig';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Hinzufügen';
 
   @override
@@ -10118,12 +10178,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Tauchrollen';
-
-  @override
-  String get diveRoles_builtInHeader => 'Integrierte Tauchrollen';
-
-  @override
-  String get diveRoles_customHeader => 'Benutzerdefinierte Tauchrollen';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -11668,6 +11722,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Loop-Verbrauch $rate';
+  }
+
+  @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'AMV $share von $total';
   }
 
   @override
@@ -18559,6 +18618,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'Standort';
 
   @override
@@ -18850,6 +18912,23 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel =>
       'Wartungsdatum auswählen';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Uhrzeit löschen';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Tauchgänge ab dieser Uhrzeit zählen für das neue Intervall. Ohne Uhrzeit zählen alle Tauchgänge dieses Tages.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Uhrzeit';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Nicht festgelegt';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Uhrzeit der Wartung auswählen';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Wartungsart';
@@ -24751,6 +24830,23 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Problemlösung';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hyperkapnie';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stress';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deko';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -29539,7 +29635,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Sichtung von der App erfasst';
+      'Sichtung für diese Markierung erfasst';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -30158,6 +30254,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Wartungsdatum';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Wartungszeit';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>
@@ -36968,6 +37067,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'Mit Buddy';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Niemand sonst war auf diesen Tauchgängen';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Rollendaten konnten nicht geladen werden';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '$count Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Tauchgänge, auf denen jemand aus deiner Begleitung die jeweilige Rolle hatte';
+
+  @override
+  String get insights_social_othersRoles_title => 'Rollen der anderen';
+
+  @override
   String get insights_social_myRole_title => 'Meine Rolle';
 
   @override
@@ -37759,7 +37895,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien, Dokumente oder Tauchcenter';
+      'Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien, Dokumente, Tauchcenter oder Tauchpartner';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -60755,6 +60891,30 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Andere Art';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Nicht $name: die richtige Art angeben';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Was ist es?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Alle Arten durchsuchen';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Als $name markiert';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Andere Art auf $count von $total Fotos';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Ja zu allen';
 
   @override
@@ -63585,6 +63745,67 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Sender $serial ist mit einem Ausrüstungsgegenstand verknüpft, der eine andere Seriennummer trägt';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Vertauschte Teric-Seriennummer';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Der Teric hat Sender-Seriennummern mit vertauschten Ziffernpaaren gespeichert: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored ist $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric-Seriennummern korrigieren';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seriennummern bei $count Tauchgängen korrigiert',
+      one: 'Seriennummern bei 1 Tauchgang korrigiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Doppelte Flaschen bei $count Tauchgängen zusammengeführt',
+      one: 'Doppelte Flaschen bei 1 Tauchgang zusammengeführt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Doppelte Flaschen konnten bei $count Tauchgängen nicht zusammengeführt werden',
+      one:
+          'Doppelte Flaschen konnten bei 1 Tauchgang nicht zusammengeführt werden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Zu prüfende Sender-Einträge: $count';
   }
 
   @override
@@ -66742,6 +66963,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorisierte Tauchgangstypen';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Reihenfolge der Tauchrollen';
 
   @override
   String get settings_conflict_field_diveTypeOrder =>
@@ -73634,4 +73859,226 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
+
+  @override
+  String get buddies_list_groupBy_none => 'Keine';
+
+  @override
+  String get buddies_list_groupBy_group => 'Tauchpartner-Gruppe';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Tag';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Tauchpartner: Gruppierung';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Für Tauchpartner angeboten';
+
+  @override
+  String get settings_conflict_field_groupId => 'Tauchpartner-Gruppe';
+
+  @override
+  String get tags_manage_scope_buddies => 'Tauchpartner';
+
+  @override
+  String get tags_manage_useForBuddies => 'Für Tauchpartner verwenden';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartner',
+      one: '$count Tauchpartner',
+      zero: '0 Tauchpartner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dieser Tag ist an $count Tauchpartnern. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesen Tauchpartnern entfernt.',
+      one:
+          'Dieser Tag ist an $count Tauchpartner. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesem Tauchpartner entfernt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartnern',
+      one: '$count Tauchpartner',
+    );
+    return '\"$tagName\" wird von $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartnern',
+      one: '$count Tauchpartner',
+    );
+    return 'Diese Tags werden von insgesamt $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartner',
+      one: '$count Tauchpartner',
+    );
+    return 'Dies betrifft insgesamt $_temp0.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Gruppieren nach';
+
+  @override
+  String get buddies_group_noGroup => 'Keine Gruppe';
+
+  @override
+  String get buddies_group_noTags => 'Keine Tags';
+
+  @override
+  String get buddies_groups_manage => 'Gruppen verwalten';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Lege Gruppen für die Tauchbasen, Vereine und Crews an, mit denen du tauchst.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Versieh deine Tauchpartner mit Tags, um sie hier zu gruppieren.';
+
+  @override
+  String get buddies_groups_title => 'Tauchpartner-Gruppen';
+
+  @override
+  String get buddies_groups_new => 'Neue Gruppe';
+
+  @override
+  String get buddies_groups_edit => 'Gruppe bearbeiten';
+
+  @override
+  String get buddies_groups_name => 'Name';
+
+  @override
+  String get buddies_groups_nameRequired => 'Gib einen Namen ein';
+
+  @override
+  String get buddies_groups_duplicateName =>
+      'Eine andere Gruppe hat diesen Namen';
+
+  @override
+  String get buddies_groups_noCenter => 'Kein Tauchcenter';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Bei Tauchgängen mit diesem Tauchcenter zeigt die Tauchpartner-Auswahl diese Gruppe zuerst.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Tauchcenter entfernen';
+
+  @override
+  String get buddies_groups_notes => 'Notizen';
+
+  @override
+  String get buddies_groups_members => 'Mitglieder';
+
+  @override
+  String get buddies_groups_addMembers => 'Mitglieder hinzufügen';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Tauchpartner suchen';
+
+  @override
+  String get buddies_groups_delete => 'Gruppe löschen';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '\"$name\" löschen? Die Tauchpartner bleiben, nur die Gruppe wird gelöscht.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Gruppiere deine Tauchpartner';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$name entfernen';
+  }
+
+  @override
+  String get buddies_section_groups => 'Gruppen';
+
+  @override
+  String get buddies_groups_addToGroup => 'Zu Gruppe hinzufügen';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Neue Gruppe…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Aus $name entfernen';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Tauchpartner mit dem Tag $tag zeigen';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Alle Tauchpartner';
+
+  @override
+  String get diveCenters_detail_people => 'Personen';
+
+  @override
+  String get query_buddies_groups => 'Gruppen';
+
+  @override
+  String get query_buddies_tags => 'Tags';
+
+  @override
+  String get query_buddyGroups_name => 'Name';
+
+  @override
+  String get query_buddyGroups_notes => 'Notizen';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Anzahl der Mitglieder';
+
+  @override
+  String get query_buddyGroups_members => 'Mitglieder';
+
+  @override
+  String get query_entity_buddyGroups => 'Tauchpartner-Gruppen';
+
+  @override
+  String get buddies_groups_notFound => 'Diese Gruppe gibt es nicht mehr';
+
+  @override
+  String get buddies_groups_saveFailed =>
+      'Die Gruppe konnte nicht gespeichert werden';
+
+  @override
+  String get buddies_groups_loadFailed =>
+      'Die Gruppe konnte nicht geladen werden';
+
+  @override
+  String get buddies_groups_deleteFailed =>
+      'Die Gruppe konnte nicht gelöscht werden';
 }

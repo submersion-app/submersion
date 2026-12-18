@@ -49,6 +49,9 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'dive_center_gear_notes': ChangeLogClass.tracked,
   'dive_center_prices': ChangeLogClass.tracked,
   'dive_center_tags': ChangeLogClass.tracked,
+  'buddy_groups': ChangeLogClass.tracked,
+  'buddy_group_members': ChangeLogClass.tracked,
+  'buddy_tags': ChangeLogClass.tracked,
   'dive_centers': ChangeLogClass.tracked,
   'dive_computer_connections': ChangeLogClass.tracked,
   'dive_computers': ChangeLogClass.tracked,
@@ -277,6 +280,11 @@ const Map<String, ChangeLogParent> changeLogParents = {
     rootTable: 'dive_centers',
     column: 'dive_center_id',
   ),
+  'buddy_group_members': ChangeLogParent(
+    rootTable: 'buddy_groups',
+    column: 'group_id',
+  ),
+  'buddy_tags': ChangeLogParent(rootTable: 'buddies', column: 'buddy_id'),
   'dive_computer_connections': ChangeLogParent(
     rootTable: 'dive_computers',
     column: 'computer_id',

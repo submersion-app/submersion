@@ -26,6 +26,21 @@ void libdc_set_log_callback(libdc_log_callback_fn callback, void *userdata) {
     g_log_userdata = userdata;
 }
 
+int libdc_log_level_exported(int level) {
+    return level == DC_LOGLEVEL_ERROR || level == DC_LOGLEVEL_WARNING ||
+           level == LIBDC_LOGLEVEL_SUMMARY;
+}
+
+const char *libdc_log_level_name(int level) {
+    switch (level) {
+    case DC_LOGLEVEL_ERROR: return "ERROR";
+    case DC_LOGLEVEL_WARNING: return "WARN";
+    case DC_LOGLEVEL_INFO:
+    case LIBDC_LOGLEVEL_SUMMARY: return "INFO";
+    default: return "DEBUG";
+    }
+}
+
 const char *libdc_get_version(void) {
     return dc_version(NULL);
 }

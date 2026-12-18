@@ -4558,6 +4558,43 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => '無効';
+
+  @override
+  String get certifications_status_superseded => '更新済み';
+
+  @override
+  String get certifications_status_archived => 'アーカイブ済み';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      '記録として保管されています。警告や集計の対象外です。';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return '$date発行のカードに更新されました。';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      '新しいカードに更新されました。';
+
+  @override
+  String get certifications_detail_action_archive => 'アーカイブ';
+
+  @override
+  String get certifications_detail_action_restore => '元に戻す';
+
+  @override
+  String get certifications_detail_snackBar_archived => '認定をアーカイブしました';
+
+  @override
+  String get certifications_detail_snackBar_restored => '認定を元に戻しました';
+
+  @override
+  String get certifications_summary_stat_inactive => '無効';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'その他のオプション';
 
   @override
@@ -9717,6 +9754,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'サポートダイバー';
 
   @override
+  String get diveRoles_builtIn => '組み込み';
+
+  @override
+  String get diveRoles_custom => 'カスタム';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$nameを並べ替え';
+  }
+
+  @override
+  String get diveRoles_order_reset => '既定の順序に戻す';
+
+  @override
+  String get diveRoles_order_resetDone => 'ダイビングの役割を既定の順序に戻しました';
+
+  @override
+  String get diveRoles_order_undo => '元に戻す';
+
+  @override
   String get diveRoles_addDialog_addButton => '追加';
 
   @override
@@ -9736,12 +9793,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'ダイブロール';
-
-  @override
-  String get diveRoles_builtInHeader => '組み込みのダイブロール';
-
-  @override
-  String get diveRoles_customHeader => 'カスタムダイブロール';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -11235,6 +11286,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'ループ使用量$rate';
+  }
+
+  @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $total中$share';
   }
 
   @override
@@ -17915,6 +17971,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => '、';
+
+  @override
   String get equipment_location_activeFilter => '場所';
 
   @override
@@ -18193,6 +18252,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel => 'メンテナンス日を選択';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => '時刻をクリア';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'この時刻以降のダイブが新しい周期に数えられます。時刻がない場合は、その日のすべてのダイブが数えられます。';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => '時刻';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => '未設定';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel => 'メンテナンス時刻を選択';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'メンテナンスの種類';
@@ -23822,6 +23897,23 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => '問題解決';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => '高炭酸ガス血症';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'ストレス';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => '減圧';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -28312,7 +28404,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'アプリが記録した観察記録';
+      'このタグで記録された観察記録';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies => 'アプリが追加した種';
@@ -28886,6 +28978,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'メンテナンス日';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'メンテナンス時刻';
 
   @override
   String get settings_conflict_field_serviceReminderDays => 'メンテナンスのリマインダー日数';
@@ -35352,6 +35447,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'バディあり';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本',
+      one: '1本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty => 'これらのダイブに他の人はいませんでした';
+
+  @override
+  String get insights_social_othersRoles_error => '役割データの読み込みに失敗しました';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人',
+      one: '$count人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle => '一緒に潜った人が各役割を担ったダイブ';
+
+  @override
+  String get insights_social_othersRoles_title => '他の人の役割';
+
+  @override
   String get insights_social_myRole_title => '自分の役割';
 
   @override
@@ -36107,7 +36236,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンターのいずれか1つ以上を選んでください';
+      'ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンター、バディのいずれか1つ以上を選んでください';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -58336,6 +58465,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => '別の種';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return '$nameではない：正しい種を指定';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'これは何ですか？';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'すべての種を検索';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return '$nameとしてタグ付け';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return '$total枚中$count枚が別の種';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'すべてはい';
 
   @override
@@ -61021,6 +61174,63 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'トランスミッター$serialは、別のシリアル番号で記録された器材に関連付けられています';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order => 'Tericのシリアル番号の反転';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Tericがトランスミッターのシリアル番号を2桁ずつ逆順で保存しました: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored は $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '、';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials => 'Tericのシリアル番号を修正';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブでシリアル番号を修正しました',
+      one: '1本のダイブでシリアル番号を修正しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで重複したタンクを統合しました',
+      one: '1本のダイブで重複したタンクを統合しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで重複したタンクを統合できませんでした',
+      one: '1本のダイブで重複したタンクを統合できませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return '確認が必要なトランスミッター項目: $count';
   }
 
   @override
@@ -64104,6 +64314,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_favouriteDiveTypeIds => 'お気に入りのダイブの種類';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => 'ダイビングの役割の順序';
 
   @override
   String get settings_conflict_field_diveTypeOrder => 'ダイブタイプの順序';
@@ -70692,4 +70905,216 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => '次回に役立つこと';
+
+  @override
+  String get buddies_list_groupBy_none => 'なし';
+
+  @override
+  String get buddies_list_groupBy_group => 'バディグループ';
+
+  @override
+  String get buddies_list_groupBy_tag => 'タグ';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'バディ一覧のグループ化';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'バディで使用';
+
+  @override
+  String get settings_conflict_field_groupId => 'バディグループ';
+
+  @override
+  String get tags_manage_scope_buddies => 'バディ';
+
+  @override
+  String get tags_manage_useForBuddies => 'バディに使用';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バディ$count人',
+      one: 'バディ$count人',
+      zero: 'バディ0人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このタグは$count人のバディに付いています。「バディに使用」をオフにすると、それらのバディから外れます。',
+      one: 'このタグは$count人のバディに付いています。「バディに使用」をオフにすると、そのバディから外れます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人のバディ',
+      one: '$count人のバディ',
+    );
+    return '「$tagName」は$_temp0から外されます。元に戻せません。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人のバディ',
+      one: '$count人のバディ',
+    );
+    return 'これらのタグは合計$_temp0から外されます。元に戻せません。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人のバディ',
+      one: '$count人のバディ',
+    );
+    return '合計$_temp0に影響します。';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'グループ化';
+
+  @override
+  String get buddies_group_noGroup => 'グループなし';
+
+  @override
+  String get buddies_group_noTags => 'タグなし';
+
+  @override
+  String get buddies_groups_manage => 'グループを管理';
+
+  @override
+  String get buddies_group_emptyHintGroups => '一緒に潜るショップ、クラブ、仲間ごとにグループを作成します。';
+
+  @override
+  String get buddies_group_emptyHintTags => 'バディにタグを付けると、ここでグループ化されます。';
+
+  @override
+  String get buddies_groups_title => 'バディグループ';
+
+  @override
+  String get buddies_groups_new => '新しいグループ';
+
+  @override
+  String get buddies_groups_edit => 'グループを編集';
+
+  @override
+  String get buddies_groups_name => '名前';
+
+  @override
+  String get buddies_groups_nameRequired => '名前を入力してください';
+
+  @override
+  String get buddies_groups_duplicateName => '同じ名前のグループがあります';
+
+  @override
+  String get buddies_groups_noCenter => 'ダイブセンターなし';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'このセンターでのダイブでは、バディ選択でこのグループが最初に表示されます。';
+
+  @override
+  String get buddies_groups_clearCenter => 'ダイブセンターを解除';
+
+  @override
+  String get buddies_groups_notes => 'メモ';
+
+  @override
+  String get buddies_groups_members => 'メンバー';
+
+  @override
+  String get buddies_groups_addMembers => 'メンバーを追加';
+
+  @override
+  String get buddies_groups_searchBuddies => 'バディを検索';
+
+  @override
+  String get buddies_groups_delete => 'グループを削除';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '「$name」を削除しますか？バディはそのまま残り、グループだけが削除されます。';
+  }
+
+  @override
+  String get buddies_groups_empty => 'バディをグループ化';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$nameを外す';
+  }
+
+  @override
+  String get buddies_section_groups => 'グループ';
+
+  @override
+  String get buddies_groups_addToGroup => 'グループに追加';
+
+  @override
+  String get buddies_groups_newEllipsis => '新しいグループ…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return '$nameから外す';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'タグ「$tag」のバディを表示';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'すべてのバディ';
+
+  @override
+  String get diveCenters_detail_people => 'メンバー';
+
+  @override
+  String get query_buddies_groups => 'グループ';
+
+  @override
+  String get query_buddies_tags => 'タグ';
+
+  @override
+  String get query_buddyGroups_name => '名前';
+
+  @override
+  String get query_buddyGroups_notes => 'メモ';
+
+  @override
+  String get query_buddyGroups_memberCount => 'メンバー数';
+
+  @override
+  String get query_buddyGroups_members => 'メンバー';
+
+  @override
+  String get query_entity_buddyGroups => 'バディグループ';
+
+  @override
+  String get buddies_groups_notFound => 'このグループはもう存在しません';
+
+  @override
+  String get buddies_groups_saveFailed => 'グループを保存できませんでした';
+
+  @override
+  String get buddies_groups_loadFailed => 'グループを読み込めませんでした';
+
+  @override
+  String get buddies_groups_deleteFailed => 'グループを削除できませんでした';
 }

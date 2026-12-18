@@ -39,6 +39,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'course_id': 'Link to training course (bidirectional, v1.5)',
     'expiry_date': 'For certs that expire',
     'instructor_id': 'Structured instructor link',
+    'is_archived': 'set when the diver keeps the card as a record that no longer warns or counts',
     'level': 'For more specific level info',
     'name': 'e.g., "Open Water Diver"',
     'photo_back': 'Back of cert card (BLOB)',
@@ -350,6 +351,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'accent_nav_icons': 'Color accents (optional per-surface icon tinting',
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
+    'buddy_list_group_by': 'the Buddies list\'s grouping (none, group, tag',
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',
     'card_photo_overlay_light': 'Opacity (0..1) of the white overlay over a dive card\'s photo on the light theme',
@@ -379,6 +381,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'dive_detail_sections': 'Dive detail section order and visibility, JSON array',
     'dive_list_sort': 'how the diver left each list, so it comes back the same way',
     'dive_list_view_mode': 'Dive list view mode',
+    'dive_role_order': 'this diver\'s own order of dive roles, a JSON list of ids',
     'dive_type_order': 'this diver\'s own order of dive types, a JSON list of ids',
     'downloads_follow_computer_owner': 'Whether a dive computer download defaults to the computer\'s owner when that is another profile',
     'equipment_arrangement': 'the gear arrangement as JSON, moved here from the app-wide `equipment_arrangement` settings key',
@@ -722,7 +725,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'media_species': {
     'bbox_x': 'Reserved for future spatial annotation (nullable for now)',
-    'created_sighting': '1 when the app\'s tag created its dive\'s sighting (sightings logged straight away), so rejecting the tag may remove it too',
+    'created_sighting': '1 when the tag created its dive\'s sighting, so removing the tag may remove it too',
     'created_species': '1 when the app created the tag\'s species for it (a candidate the catalogue lacks), so rejecting the tag may remove it too',
     'unconfirmed': '1 while the app applied the tag and the diver has not confirmed it',
   },
@@ -801,6 +804,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'provider': 'Shop or technician name',
     'service_category': 'renamed from serviceType',
     'service_kind_id': 'which service kind this record fulfills (resets that clock)',
+    'service_time_minutes': 'the wall-clock time of day the service was done, in minutes after midnight',
   },
   'service_schedules': {
     'anchor_date': 'The diver\'s baseline date: where the clock counts from (e.g. last hydro before app adoption)',
@@ -830,6 +834,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'taxonomy_class': 'e.g. Actinopterygii',
   },
   'tags': {
+    'applies_to_buddies': 'Whether the tag is offered on buddies',
     'applies_to_centers': 'Whether the tag is offered on dive centres',
     'applies_to_dives': 'Whether the tag is offered on dives',
     'applies_to_documents': 'Whether the tag is offered on documents',

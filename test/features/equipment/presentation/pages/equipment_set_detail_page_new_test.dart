@@ -1,9 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -18,7 +14,6 @@ import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart'
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
-import '../../../../helpers/fake_path_provider.dart';
 import '../../../../helpers/test_database.dart';
 import 'equipment_set_detail_page_unlock_harness.dart';
 
@@ -29,12 +24,6 @@ void main() {
 
   setUp(() async {
     await seedSetPage();
-    // The set's geofence map (issue #5380) draws through flutter_map's
-    // built-in tile cache, which asks the path provider for a cache
-    // directory: give it a temporary one, put back after the test.
-    final cache = Directory.systemTemp.createTempSync('set_page_cache');
-    addTearDown(() => cache.deleteSync(recursive: true));
-    useFakePathProvider(_CachePath(cache.path));
   });
   tearDown(tearDownTestDatabase);
 
@@ -315,16 +304,4 @@ void main() {
     expect(find.text(l.equipment_setDetail_notFoundMessage), findsOneWidget);
     expect(find.text(l.equipment_clone_nameCopy('Their Rig')), findsNothing);
   });
-}
-
-/// A path provider whose cache directory is [path].
-class _CachePath extends Fake
-    with MockPlatformInterfaceMixin
-    implements PathProviderPlatform {
-  _CachePath(this.path);
-
-  final String path;
-
-  @override
-  Future<String?> getApplicationCachePath() async => path;
 }

@@ -41,6 +41,9 @@ class PlacesSeeder implements DemoSeeder {
     'Travel kit': ('#8E24AA', {TagScope.equipment}),
     'Needs service': ('#FB8C00', {TagScope.equipment}),
     'Go back': ('#3949AB', {TagScope.centers}),
+    // Buddy tags (issue #5814), linked by the buddy group seeder.
+    'Instructor': ('#5E35B1', {TagScope.buddies}),
+    'Photographer': ('#00ACC1', {TagScope.buddies}),
   };
 
   static const _tankNotes = [

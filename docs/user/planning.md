@@ -271,13 +271,16 @@ an empty spot of the sketch, to let go.
   Each bailout cylinder must keep the reserve on its own: one that ends below
   it is marked red and raises a warning, even when the sum would do.
   The bailout starts with your **problem-solving time**, held at the depth
-  where the loop fails on the first bailout gas you can breathe there, and
-  only then ascends. Its gas is charged in phases from the moment the loop
+  where the loop fails on the richest bailout gas that stays within your
+  working ppO₂ there (a deco gas only allowed at the deco limit waits for
+  the ascent), and only then ascends. Its gas is charged in phases from the moment the loop
   fails: the hypercapnia rate while that phase lasts (when it is on), then
   your stressed RMV until the end of the first decompression stop, then your
   deco RMV to the surface. A bailout that owes no stop stays on the stressed
   RMV to the surface. The bailout plans for you alone: the SAC factor for a
-  buddy sharing your gas does not apply here.
+  buddy sharing your gas does not apply here. With **Bailout** on, a coloured
+  band along the bottom of the chart marks these phases, and the readout
+  under your cursor names the phase and its rate.
 - **Contingencies** recompute the dive deeper, longer, and both, and with each
   deco or stage gas lost. Select one to preview it on the chart; every headline
   figure switches to it.

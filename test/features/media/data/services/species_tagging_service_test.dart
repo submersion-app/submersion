@@ -91,13 +91,72 @@ void main() {
     expect(await species.getSightingsForDive('d1'), isEmpty);
   });
 
-  test('untagging keeps the sighting', () async {
-    await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_whale_shark');
+  // Issue #5845: a sighting that exists only because of a photo's tag goes
+  // when the tag does.
+  group('untagging', () {
+    test('takes the sighting the tag logged', () async {
+      final tag = await service.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_whale_shark',
+      );
+      expect(tag.createdSighting, isTrue);
 
-    await service.untagPhoto(mediaId: 'p1', speciesId: 'sp_whale_shark');
+      await service.untagPhoto(mediaId: 'p1', speciesId: 'sp_whale_shark');
 
-    expect(await tags.getTagsForMedia('p1'), isEmpty);
-    expect(await species.getSightingsForDive('d1'), hasLength(1));
+      expect(await tags.getTagsForMedia('p1'), isEmpty);
+      expect(await species.getSightingsForDive('d1'), isEmpty);
+    });
+
+    test('keeps a sighting the diver logged before tagging', () async {
+      final logged = await species.addSighting(
+        diveId: 'd1',
+        speciesId: 'sp_whale_shark',
+      );
+      final tag = await service.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_whale_shark',
+      );
+      expect(tag.createdSighting, isFalse);
+
+      await service.untagPhoto(mediaId: 'p1', speciesId: 'sp_whale_shark');
+
+      expect((await species.getSightingsForDive('d1')).map((s) => s.id), [
+        logged.id,
+      ]);
+    });
+
+    test('keeps a sighting the diver changed since', () async {
+      await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_whale_shark');
+      final sighting = (await species.getSightingsForDive('d1')).single;
+      await species.updateSighting(sighting.copyWith(notes: 'Circled twice'));
+
+      await service.untagPhoto(mediaId: 'p1', speciesId: 'sp_whale_shark');
+
+      expect(await species.getSightingsForDive('d1'), hasLength(1));
+    });
+
+    for (final order in [
+      ['p1', 'p2'],
+      ['p2', 'p1'],
+    ]) {
+      test('two photos of one sighting: it goes with the last tag '
+          '(${order.join(' then ')})', () async {
+        await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_whale_shark');
+        await service.tagPhoto(mediaId: 'p2', speciesId: 'sp_whale_shark');
+
+        await service.untagPhoto(
+          mediaId: order.first,
+          speciesId: 'sp_whale_shark',
+        );
+        expect(await species.getSightingsForDive('d1'), hasLength(1));
+
+        await service.untagPhoto(
+          mediaId: order.last,
+          speciesId: 'sp_whale_shark',
+        );
+        expect(await species.getSightingsForDive('d1'), isEmpty);
+      });
+    }
   });
 
   test('tagPhotos tags what it can and reports the rest', () async {
