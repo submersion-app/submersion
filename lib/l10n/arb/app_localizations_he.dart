@@ -18250,6 +18250,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'מיקום';
 
   @override

@@ -128,6 +128,7 @@ typedef AssemblyRowInfo = ({
   String? foldKey,
   bool isExpanded,
   int partCount,
+  List<EquipmentItem> parts,
 });
 
 /// Walks [item] and the parts under it within [unit], depth first, calling
@@ -185,6 +186,7 @@ void walkAssembly(
       foldKey: foldKey,
       isExpanded: isExpanded,
       partCount: children.length,
+      parts: [for (final child in children) unit.itemsById[child]!],
     ));
   }
   if (foldKey == null) return;

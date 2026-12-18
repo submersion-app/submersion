@@ -145,6 +145,101 @@ void main() {
     });
   });
 
+  group('footer (#5869)', () {
+    const footerKey = ValueKey('footer');
+
+    testWidgets('sits inside the card, below the row and outside its ink', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pump(
+        tester,
+        EntityListItem(
+          onTap: () => taps++,
+          footer: const SizedBox(key: footerKey, height: 40),
+          child: const Text('row'),
+        ),
+      );
+      final footer = find.byKey(footerKey);
+      expect(
+        find.descendant(of: find.byType(Card), matching: footer),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byType(InkWell), matching: footer),
+        findsNothing,
+      );
+      expect(
+        tester.getTopLeft(footer).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('row')).dy),
+      );
+
+      await tester.tap(footer);
+      expect(taps, 0);
+      await tester.tap(find.text('row'));
+      expect(taps, 1);
+    });
+
+    testWidgets('the fill marks the row, not the whole card', (tester) async {
+      await pump(
+        tester,
+        const EntityListItem(
+          color: Colors.amber,
+          footer: SizedBox(key: footerKey, height: 40),
+          child: Text('row'),
+        ),
+      );
+      expect(tester.widget<Card>(find.byType(Card)).color, isNull);
+      final fill = tester.widget<Ink>(
+        find.ancestor(of: find.byType(InkWell), matching: find.byType(Ink)),
+      );
+      expect((fill.decoration as BoxDecoration?)?.color, Colors.amber);
+    });
+
+    testWidgets('clips the card so the footer keeps its corners', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const EntityListItem(
+          footer: SizedBox(key: footerKey, height: 40),
+          child: Text('row'),
+        ),
+      );
+      expect(
+        tester.widget<Card>(find.byType(Card)).clipBehavior,
+        Clip.antiAlias,
+      );
+    });
+
+    testWidgets('the row ink is square, since the card clips its corners', (
+      tester,
+    ) async {
+      // The row ends mid-card: rounded ink would curve in above the footer.
+      await pump(
+        tester,
+        const EntityListItem(
+          footer: SizedBox(key: footerKey, height: 40),
+          child: Text('row'),
+        ),
+      );
+      expect(tester.widget<InkWell>(find.byType(InkWell)).customBorder, isNull);
+    });
+
+    testWidgets('a row with no footer keeps its card as it was', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const EntityListItem(color: Colors.amber, child: Text('row')),
+      );
+      final card = tester.widget<Card>(find.byType(Card));
+      expect(card.color, Colors.amber);
+      expect(card.clipBehavior, isNull);
+      expect(find.byType(Ink), findsNothing);
+    });
+  });
+
   group('dense layout', () {
     testWidgets('a flat row with a hairline divider and no card', (
       tester,
