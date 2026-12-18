@@ -12,6 +12,7 @@ class SyncFactGroup {
     required this.columns,
     this.nullClockIsUnset = false,
     this.rowClockFallback = true,
+    this.nullValueIsUnset = false,
   });
 
   final String name;
@@ -47,6 +48,14 @@ class SyncFactGroup {
   /// and its row clock taking the group would let this device's unchanged
   /// value beat a level chosen elsewhere before it.
   final bool rowClockFallback;
+
+  /// Whether a null column value means "never chosen" rather than a clear.
+  ///
+  /// Off where an explicit null is a clear that must travel. On for a value
+  /// that is never unset once chosen (the marine life naming level, issue
+  /// #5844): a winning side's null then keeps this device's value, so a
+  /// payload pairing a newer clock with no value never erases a choice.
+  final bool nullValueIsUnset;
 }
 
 /// Which entities carry fact groups: media's device observations, and a
@@ -134,6 +143,7 @@ abstract final class SyncFactGroups {
     columns: {'marineLifeNamingLevel': 'marine_life_naming_level'},
     nullClockIsUnset: true,
     rowClockFallback: false,
+    nullValueIsUnset: true,
   );
 
   /// The diver's decision on one of the marine life model's identifications
@@ -241,10 +251,17 @@ FactResolution mergeFactGroups({
     // key for a column it does not know, and writing null for it would
     // erase a fact this device legitimately holds; an explicit null IS a
     // clear and must travel. Same distinction the row overlay makes.
+    // A null that means "never chosen" keeps this device's value too
+    // (SyncFactGroup.nullValueIsUnset).
+    bool keepsLocal(String key) =>
+        g.nullValueIsUnset &&
+        winner[key] == null &&
+        local != null &&
+        local[key] != null;
     row = {
       ...row,
       for (final key in g.columns.keys)
-        if (winner.containsKey(key))
+        if (winner.containsKey(key) && !keepsLocal(key))
           key: winner[key]
         else if (local != null && local.containsKey(key))
           key: local[key],

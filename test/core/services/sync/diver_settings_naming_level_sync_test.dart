@@ -105,6 +105,7 @@ void main() {
       });
       expect(levelGroup.nullClockIsUnset, isTrue);
       expect(levelGroup.rowClockFallback, isFalse);
+      expect(levelGroup.nullValueIsUnset, isTrue);
     });
 
     test('the clock and the column exist on the table and the row', () async {
@@ -229,6 +230,22 @@ void main() {
       expect(row.depth, 'feet');
       expect(row.level, 'surer');
       expect(row.levelClock, clock);
+    });
+
+    test('a peer\'s newer clock with no level never clears the level '
+        'here', () async {
+      // Null means never chosen, and a level is never unset: a payload
+      // pairing a newer clock with a null level carries no choice.
+      await save((s) => s.copyWith(marineLifeNamingLevel: 'surer'));
+      final peer = await local();
+
+      await apply({
+        ...peer,
+        'marineLifeNamingLevel': null,
+        'marineLifeNamingLevelHlc': await laterClock(),
+      });
+
+      expect((await read()).level, 'surer');
     });
 
     test('a peer\'s newer level wins over the one here', () async {
