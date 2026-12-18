@@ -13752,6 +13752,7 @@
   "unitConverter_cylinder_ratedCapacity": "السعة الاسمية",
   "unitConverter_cylinder_workingPressure": "ضغط التشغيل",
   "unitConverter_cylinder_matches": "يطابق {name}",
+  "unitConverter_cylinder_readAs": "يُعامل كـ {name}، السعة الاسمية {rated} cuft",
   "unitConverter_cylinder_custom": "مخصص",
   "unitConverter_rates_rmvHeading": "RMV (الحجم في الدقيقة)",
   "unitConverter_rates_sacHeading": "SAC (الضغط في الدقيقة)",

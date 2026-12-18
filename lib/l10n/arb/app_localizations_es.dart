@@ -47628,6 +47628,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Interpretado como $name, capacidad nominal $rated cuft';
+  }
+
+  @override
   String get unitConverter_cylinder_custom => 'Personalizada';
 
   @override

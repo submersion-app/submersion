@@ -48254,6 +48254,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'يُعامل كـ $name، السعة الاسمية $rated cuft';
+  }
+
+  @override
   String get unitConverter_cylinder_custom => 'مخصص';
 
   @override

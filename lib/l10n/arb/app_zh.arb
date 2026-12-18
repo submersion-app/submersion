@@ -13752,6 +13752,7 @@
   "unitConverter_cylinder_ratedCapacity": "额定容量",
   "unitConverter_cylinder_workingPressure": "工作压力",
   "unitConverter_cylinder_matches": "匹配 {name}",
+  "unitConverter_cylinder_readAs": "按 {name} 处理，额定 {rated} cuft",
   "unitConverter_cylinder_custom": "自定义",
   "unitConverter_rates_rmvHeading": "RMV（每分钟体积）",
   "unitConverter_rates_sacHeading": "SAC（每分钟压力）",

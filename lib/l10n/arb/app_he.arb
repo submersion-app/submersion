@@ -13752,6 +13752,7 @@
   "unitConverter_cylinder_ratedCapacity": "קיבולת נקובה",
   "unitConverter_cylinder_workingPressure": "לחץ עבודה",
   "unitConverter_cylinder_matches": "תואם ל-{name}",
+  "unitConverter_cylinder_readAs": "נקרא כ-{name}, קיבולת נקובה {rated} cuft",
   "unitConverter_cylinder_custom": "מותאם אישית",
   "unitConverter_rates_rmvHeading": "RMV (נפח לדקה)",
   "unitConverter_rates_sacHeading": "SAC (לחץ לדקה)",

@@ -13752,6 +13752,7 @@
   "unitConverter_cylinder_ratedCapacity": "Nominale capaciteit",
   "unitConverter_cylinder_workingPressure": "Werkdruk",
   "unitConverter_cylinder_matches": "Komt overeen met {name}",
+  "unitConverter_cylinder_readAs": "Gelezen als {name}, nominaal {rated} cuft",
   "unitConverter_cylinder_custom": "Aangepast",
   "unitConverter_rates_rmvHeading": "RMV (volume per minuut)",
   "unitConverter_rates_sacHeading": "SAC (druk per minuut)",

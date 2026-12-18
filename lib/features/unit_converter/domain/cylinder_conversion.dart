@@ -21,10 +21,30 @@ double ratedCuftFor(double waterLiters, double workingPressureBar) =>
 
 /// The water volume behind [ratedCuft] at [workingPressureBar], the inverse of
 /// [ratedCuftFor]: a preset's rating reads back as that preset's water volume,
-/// anything else through the ideal-gas inverse.
+/// and so does a nickname figure ([readAsPreset]); anything else goes through
+/// the ideal-gas inverse.
 double waterLitersFor(double ratedCuft, double workingPressureBar) =>
-    TankPresets.matchByCapacity(ratedCuft, workingPressureBar)?.volumeLiters ??
+    (TankPresets.matchByCapacity(ratedCuft, workingPressureBar) ??
+            readAsPreset(ratedCuft, workingPressureBar))
+        ?.volumeLiters ??
     ratedCuft * _litersPerCuft / workingPressureBar;
+
+/// The rated preset a cuft figure names without being its rating, or null.
+///
+/// Divers call an AL80 "an 80" though it is rated 77.4 cuft. A figure whose
+/// ideal-gas water volume falls inside a rated preset's spec window (the same
+/// tolerance the dive log matches tanks with) is read as that preset, so
+/// "80 cuft at 3000 psi" gives the AL80's 11.1 L rather than 10.95 L. The
+/// exact rating itself is not a nickname and gives null.
+TankPreset? readAsPreset(double ratedCuft, double workingPressureBar) {
+  if (TankPresets.matchByCapacity(ratedCuft, workingPressureBar) != null) {
+    return null;
+  }
+  return TankPresets.matchBySpecs(
+    ratedCuft * _litersPerCuft / workingPressureBar,
+    workingPressureBar,
+  );
+}
 
 /// Litres of gas per bar of pressure drop in the cylinder: what joins a SAC
 /// (pressure per minute) to an RMV (volume per minute).

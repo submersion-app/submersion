@@ -77,6 +77,10 @@ The maintainer picked approach 2.
   factor" divers use by hand), so it agrees with the Cylinder category.
 - The SAC / RMV cylinder can be a preset or a custom cylinder the diver
   enters.
+- A cuft figure divers use as a nickname reads as that cylinder: "80" at
+  3000 psi is read as the AL80 (11.1 L, rated 77.4 cuft), with a caption
+  saying so. Decided after the final review; the cost is that a genuine
+  80 cuft tank at 3000 psi reads 1.4% high.
 
 ## Design
 
@@ -150,6 +154,11 @@ log never disagree about the same tank:
   a presentation helper cannot be imported from the converter's domain layer.
 - The diver's gas model setting plays no part, exactly as it plays none in the
   dive log's tank size display.
+- A nickname figure: when the ideal-gas water volume of a typed cuft figure
+  falls inside a rated preset's spec window (the dive log's own tolerance:
+  0.2 L and 2 bar), it reads as that preset's water volume, and the caption
+  says "Read as AL80, rated 77.4 cuft" with that preset's chip selected.
+  The exact rating is not a nickname and shows "Matches AL80".
 
 Quick picks above the fields offer the app's cylinder presets (the metric and
 imperial choice lists the gas calculators use: Steel 10, 12, 15; AL63, AL80,

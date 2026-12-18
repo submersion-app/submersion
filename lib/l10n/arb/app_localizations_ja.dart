@@ -45545,6 +45545,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return '$name として扱います（定格 $rated cuft）';
+  }
+
+  @override
   String get unitConverter_cylinder_custom => 'カスタム';
 
   @override

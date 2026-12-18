@@ -28964,6 +28964,18 @@
       }
     }
   },
+  "unitConverter_cylinder_readAs": "Read as {name}, rated {rated} cuft",
+  "@unitConverter_cylinder_readAs": {
+    "description": "Caption when a cuft figure divers use as a cylinder nickname (80 for an AL80) is read as that cylinder.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rated": {
+        "type": "String"
+      }
+    }
+  },
   "unitConverter_cylinder_custom": "Custom",
   "unitConverter_rates_rmvHeading": "RMV (volume per minute)",
   "unitConverter_rates_sacHeading": "SAC (pressure per minute)",

@@ -26,8 +26,25 @@ void main() {
       expect(waterLitersFor(77.4, 206.843), 11.1);
     });
 
+    test('a nickname figure reads as the rated preset it names', () {
+      // "80" is what divers call an AL80, rated 77.4 cuft: its ideal-gas
+      // 10.95 L sits inside the AL80's spec window, so it reads as 11.1 L.
+      expect(waterLitersFor(80, 206.843), 11.1);
+    });
+
     test('any other figure takes the ideal-gas inverse', () {
-      expect(waterLitersFor(80, 206.843), closeTo(10.95, 0.01));
+      expect(waterLitersFor(70, 206.843), closeTo(9.58, 0.01));
+    });
+  });
+
+  group('readAsPreset', () {
+    test('names the preset a nickname figure was read as', () {
+      expect(readAsPreset(80, 206.843)?.name, 'al80');
+    });
+
+    test('is null for the exact rating and for unrelated figures', () {
+      expect(readAsPreset(77.4, 206.843), isNull);
+      expect(readAsPreset(70, 206.843), isNull);
     });
   });
 

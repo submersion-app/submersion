@@ -74363,6 +74363,12 @@ abstract class AppLocalizations {
   /// **'Matches {name}'**
   String unitConverter_cylinder_matches(String name);
 
+  /// Caption when a cuft figure divers use as a cylinder nickname (80 for an AL80) is read as that cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Read as {name}, rated {rated} cuft'**
+  String unitConverter_cylinder_readAs(String name, String rated);
+
   /// No description provided for @unitConverter_cylinder_custom.
   ///
   /// In en, this message translates to:

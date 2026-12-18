@@ -44746,6 +44746,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return '按 $name 处理，额定 $rated cuft';
+  }
+
+  @override
   String get unitConverter_cylinder_custom => '自定义';
 
   @override

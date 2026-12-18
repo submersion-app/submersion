@@ -46452,6 +46452,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'נקרא כ-$name, קיבולת נקובה $rated cuft';
+  }
+
+  @override
   String get unitConverter_cylinder_custom => 'מותאם אישית';
 
   @override

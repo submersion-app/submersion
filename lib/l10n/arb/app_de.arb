@@ -13930,6 +13930,7 @@
   "unitConverter_cylinder_ratedCapacity": "Nennkapazität",
   "unitConverter_cylinder_workingPressure": "Betriebsdruck",
   "unitConverter_cylinder_matches": "Entspricht {name}",
+  "unitConverter_cylinder_readAs": "Als {name} gelesen, Nennkapazität {rated} cuft",
   "unitConverter_cylinder_custom": "Eigene",
   "unitConverter_rates_rmvHeading": "RMV (Volumen pro Minute)",
   "unitConverter_rates_sacHeading": "SAC (Druck pro Minute)",

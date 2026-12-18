@@ -56,17 +56,33 @@ void main() {
     expect(find.text('Matches Steel 12L'), findsOneWidget);
   });
 
-  testWidgets('a cuft figure that is not the rating gives the ideal litres', (
-    tester,
-  ) async {
+  testWidgets('"80" at 3000 psi reads as the AL80 and says so', (tester) async {
     await _pump(tester);
 
     await tester.enterText(_field('cuft'), '80');
     await tester.pump();
 
-    expect(_text(tester, 'L'), '11');
-    // 10.95 L is within the AL80's tolerance, but 80 cuft is not its rating.
+    expect(_text(tester, 'L'), '11.1');
+    expect(_text(tester, 'cuft'), '80');
+    expect(find.text('Read as AL80, rated 77.4 cuft'), findsOneWidget);
     expect(find.text('Matches AL80'), findsNothing);
+    final chip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'AL80'),
+    );
+    expect(chip.selected, isTrue);
+  });
+
+  testWidgets('a cuft figure no preset is called gives the ideal litres', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.enterText(_field('cuft'), '70');
+    await tester.pump();
+
+    expect(_text(tester, 'L'), '9.6');
+    expect(find.textContaining('Read as'), findsNothing);
+    expect(find.textContaining('Matches'), findsNothing);
   });
 
   testWidgets('a working pressure edit after cuft keeps the cuft', (

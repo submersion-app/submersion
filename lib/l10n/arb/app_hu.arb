@@ -13752,6 +13752,7 @@
   "unitConverter_cylinder_ratedCapacity": "Névleges kapacitás",
   "unitConverter_cylinder_workingPressure": "Üzemi nyomás",
   "unitConverter_cylinder_matches": "Megfelel: {name}",
+  "unitConverter_cylinder_readAs": "{name} palackként értelmezve, névleges kapacitás {rated} cuft",
   "unitConverter_cylinder_custom": "Egyéni",
   "unitConverter_rates_rmvHeading": "RMV (térfogat percenként)",
   "unitConverter_rates_sacHeading": "SAC (nyomás percenként)",

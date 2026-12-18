@@ -47293,6 +47293,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Gelezen als $name, nominaal $rated cuft';
+  }
+
+  @override
   String get unitConverter_cylinder_custom => 'Aangepast';
 
   @override

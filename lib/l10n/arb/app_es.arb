@@ -13752,6 +13752,7 @@
   "unitConverter_cylinder_ratedCapacity": "Capacidad nominal",
   "unitConverter_cylinder_workingPressure": "Presión de trabajo",
   "unitConverter_cylinder_matches": "Coincide con {name}",
+  "unitConverter_cylinder_readAs": "Interpretado como {name}, capacidad nominal {rated} cuft",
   "unitConverter_cylinder_custom": "Personalizada",
   "unitConverter_rates_rmvHeading": "RMV (volumen por minuto)",
   "unitConverter_rates_sacHeading": "SAC (presión por minuto)",

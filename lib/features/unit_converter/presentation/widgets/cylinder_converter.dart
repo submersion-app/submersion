@@ -153,8 +153,20 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
     _recompute(except: _psi);
   }
 
-  /// The preset the values describe, rating included: 80 cuft at 3000 psi is
-  /// within the AL80's water-volume tolerance but is not an AL80.
+  /// The rated preset a typed cuft nickname was read as ("80" for an AL80),
+  /// or null. Only when cuft was typed: a typed water volume is never a
+  /// nickname.
+  TankPreset? _readAs() {
+    final cuft = _ratedCuft;
+    final bar = _workingBar;
+    if (_last != _Side.cuft || cuft == null || bar == null || bar <= 0) {
+      return null;
+    }
+    return readAsPreset(cuft, bar);
+  }
+
+  /// The preset the values describe, rating included, so a nickname figure
+  /// gets its own caption ([_readAs]) instead of a plain "Matches".
   TankPreset? _matched() {
     final water = _waterLiters;
     final bar = _workingBar;
@@ -171,7 +183,17 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
     final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
     final theme = Theme.of(context);
-    final matched = _matched();
+    final readAs = _readAs();
+    final matched = readAs == null ? _matched() : null;
+    final rated = readAs?.ratedCapacityCuft;
+    final caption = readAs != null && rated != null
+        ? l10n.unitConverter_cylinder_readAs(
+            readAs.displayName,
+            formatRoundedForInput(rated, 1),
+          )
+        : matched == null
+        ? null
+        : l10n.unitConverter_cylinder_matches(matched.displayName);
     final litresYours = settings.volumeUnit == VolumeUnit.liters;
     final barYours = settings.pressureUnit == PressureUnit.bar;
 
@@ -184,15 +206,15 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CylinderPicker(
-          selected: matched,
+          selected: readAs ?? matched,
           choices: cylinderChoices(settings.volumeUnit),
           onPreset: _applyPreset,
         ),
-        if (matched != null)
+        if (caption != null)
           Padding(
             padding: const EdgeInsets.only(top: Spacing.s8),
             child: Text(
-              l10n.unitConverter_cylinder_matches(matched.displayName),
+              caption,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

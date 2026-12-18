@@ -14069,6 +14069,7 @@
   "unitConverter_cylinder_ratedCapacity": "定格容量",
   "unitConverter_cylinder_workingPressure": "使用圧力",
   "unitConverter_cylinder_matches": "{name} に一致",
+  "unitConverter_cylinder_readAs": "{name} として扱います（定格 {rated} cuft）",
   "unitConverter_cylinder_custom": "カスタム",
   "unitConverter_rates_rmvHeading": "RMV（毎分の体積）",
   "unitConverter_rates_sacHeading": "SAC（毎分の圧力）",
