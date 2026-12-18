@@ -48,6 +48,17 @@ class SpeciesTagRemoval {
     }
   }
 
+  /// Takes the species the app created for [tag], a snapshot of the tag as
+  /// it was before its species changed (issue #5884), when nothing else
+  /// uses it: the same guards as a removal. Another unconfirmed tag of that
+  /// species takes the mark over instead. A tag that is not an unconfirmed
+  /// tag that created its species is a no-op.
+  Future<void> releaseCreatedSpecies(MediaSpeciesTag tag) async {
+    if (tag.unconfirmed && tag.createdSpecies) {
+      await _removeCreatedSpecies(tag);
+    }
+  }
+
   /// Removes every tag on [mediaIds] by [removeTag], for photos about to be
   /// deleted: the FK cascade would drop the tags and leave what they
   /// created. The tags are found in one pass, then removed one at a time,

@@ -52,11 +52,36 @@ and tombstones:
 Tests assert the pending marks and the tombstones
 (`sighting_species_changer_test.dart`, `media_species_change_tag_species_test.dart`).
 
+## Several changes in one sitting
+
+Changes are planned together and decided against the species every row ends
+with, never against what is stored half way:
+
+- **Sightings** (`SightingSpeciesChanger.changeAll`): every changed row gets
+  its species first, two rows of one species on a dive being allowed for the
+  moment; then each dive's rows of one species become one (a row that already
+  had the species survives), then each photo's tags of one species. A chain
+  (A to B while B to C) merges nothing and a swap swaps.
+- **Photo tags** (`SpeciesTaggingService.changeTagSpeciesAll`): a change whose
+  target another change is leaving waits for it, so a chain keeps every tag.
+  A ring of tags (a swap) hands the species round on the same rows
+  (`rotateTagSpecies`), so two tags stay two. Tags the sitting removed are
+  untagged first, even when another tag is changed to their species, so that
+  change renames in place and the removal clean-up runs. A target the photo
+  keeps (not removed, not itself changed) is merged into.
+- **Duplicates in the sheet:** changing a second tag to a species another tag
+  is already changed to counts that tag as removed: the photo has the species
+  once.
+- **Created species:** when the tag that made a species for the app is
+  changed away from it, the species goes if nothing else uses it, by the same
+  guards as a removal; another unconfirmed tag of it takes the mark otherwise.
+- **Confirmation:** whether a change merges is decided from the sightings the
+  sitting holds, not the stored ones; only the photo count is read from the
+  store.
+
 ## Limits
 
-- Swapping two species of one dive in one sitting (A to B and B to A) merges
-  the two instead of swapping, because each change reads the stored rows.
-- The species the app created for a tag stays, unused, after its tag is
-  changed away from it; removing unused species is a separate clean-up.
+- The species the app created for a tag that is changed away from it goes
+  only when it is unedited and unused, as for a removal.
 - Bulk edit's sighting rows are not stored yet, so a species change there only
   edits the list.

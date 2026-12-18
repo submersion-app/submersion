@@ -126,8 +126,9 @@ void main() {
 
     Future<void> open(
       WidgetTester tester,
-      SightingSpeciesChanger changer,
-    ) async {
+      SightingSpeciesChanger changer, {
+      List<Sighting> siblings = const [],
+    }) async {
       answer = null;
       await tester.pumpWidget(
         _app(
@@ -138,6 +139,7 @@ void main() {
                     context,
                     _ray,
                     after,
+                    siblings: siblings,
                     changer: changer,
                   ),
               child: const Text('go'),
@@ -159,6 +161,7 @@ void main() {
             photoTags: 3,
           ),
         ),
+        siblings: [_ray, merged],
       );
 
       expect(find.text('Change species?'), findsOneWidget);
@@ -186,6 +189,35 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(answer, isFalse);
+    });
+
+    testWidgets('the sitting\'s rows decide the merge, not the stored ones: '
+        'a stored twin removed in the sitting is no merge', (tester) async {
+      await open(
+        tester,
+        _FakeChanger(
+          SightingSpeciesChangePreview(
+            sighting: _ray,
+            mergesInto: merged,
+            photoTags: 0,
+          ),
+        ),
+        siblings: [_ray],
+      );
+      expect(find.text('Change species?'), findsNothing);
+      expect(answer, isTrue);
+    });
+
+    testWidgets('an unsaved twin in the sitting is a merge', (tester) async {
+      await open(
+        tester,
+        _FakeChanger(null),
+        siblings: [
+          _ray,
+          merged.copyWith(id: 'unsaved'),
+        ],
+      );
+      expect(find.textContaining('already has Green Turtle'), findsOneWidget);
     });
 
     testWidgets('a plain rename asks nothing', (tester) async {

@@ -143,6 +143,40 @@ void main() {
     expect(after.single.amount, ray.amount);
   });
 
+  test('species changes of several sightings are planned together: a chain '
+      'does not merge (issue #5884)', () async {
+    final session = await started();
+    final current = diveSightingsList.current(session)!;
+    final turtle = current.firstWhere((s) => s.speciesId == 'turtle');
+    final ray = current.firstWhere((s) => s.speciesId == 'ray');
+    diveSightingsList.set(session, [
+      turtle.copyWith(speciesId: 'ray', speciesName: 'Eagle ray'),
+      ray.copyWith(speciesId: 'manta', speciesName: 'Manta'),
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = {for (final s in await stored()) s.id: s.speciesId};
+    expect(after, {turtle.id: 'ray', ray.id: 'manta'});
+  });
+
+  test('a swap of two sightings swaps them and merges nothing '
+      '(issue #5884)', () async {
+    final session = await started();
+    final current = diveSightingsList.current(session)!;
+    final turtle = current.firstWhere((s) => s.speciesId == 'turtle');
+    final ray = current.firstWhere((s) => s.speciesId == 'ray');
+    diveSightingsList.set(session, [
+      turtle.copyWith(speciesId: 'ray', speciesName: 'Eagle ray'),
+      ray.copyWith(speciesId: 'turtle', speciesName: 'Green turtle'),
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = {for (final s in await stored()) s.id: s.speciesId};
+    expect(after, {turtle.id: 'ray', ray.id: 'turtle'});
+  });
+
   test('the same sightings in another order are no change', () async {
     final session = await started();
     diveSightingsList.set(

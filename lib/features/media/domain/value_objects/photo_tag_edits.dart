@@ -77,6 +77,32 @@ class SpeciesTagEdits extends Equatable {
   SpeciesTagEdits changing(SpeciesTagChip shown, SpeciesTagChip to) {
     final fromId = shown.speciesId;
     if (to.speciesId == fromId) return this;
+    // Another tag is already changed to this species: the photo then has
+    // it once, so this tag goes the way an untagged one does.
+    final ownOrigin = _changedOriginOf(fromId);
+    final wasAddedEarly = added.containsKey(fromId);
+    final taken = changed.entries.any(
+      (e) => e.value.speciesId == to.speciesId && e.key != ownOrigin,
+    );
+    if (taken) {
+      if (ownOrigin != null) {
+        return toggled(shown, tagged: false, stored: const []);
+      }
+      if (wasAddedEarly) {
+        return SpeciesTagEdits(
+          added: {...added}..remove(fromId),
+          removed: removed,
+          confirmed: confirmed,
+          changed: changed,
+        );
+      }
+      return SpeciesTagEdits(
+        added: added,
+        removed: {...removed, fromId},
+        confirmed: {...confirmed}..remove(fromId),
+        changed: changed,
+      );
+    }
     final wasAdded = added.containsKey(fromId);
     if (wasAdded) {
       return SpeciesTagEdits(
@@ -172,7 +198,16 @@ class SpeciesTagEdits extends Equatable {
       if (removed.contains(chip.speciesId)) continue;
       final renamed = live[chip.speciesId];
       if (renamed != null) {
-        kept.add(renamed);
+        kept.add(
+          renamed.copyWith(
+            // The new species is stored too, kept, and not itself changed
+            // away: Save merges the two tags.
+            mergesStored:
+                ids.contains(renamed.speciesId) &&
+                !removed.contains(renamed.speciesId) &&
+                !live.containsKey(renamed.speciesId),
+          ),
+        );
         continue;
       }
       // The tag changed to this species takes the place of the stored one;

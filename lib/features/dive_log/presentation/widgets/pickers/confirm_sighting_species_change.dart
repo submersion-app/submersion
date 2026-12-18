@@ -13,12 +13,18 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// sighting change species with it. The question names both, and how many
 /// photos are affected. A plain rename asks nothing.
 ///
+/// [siblings] are the sightings the sitting holds now, with the species each
+/// ends with: whether the change merges is decided from them, not from what
+/// is stored, which an unsaved or removed row would make wrong. Only the
+/// photo count is read from the store.
+///
 /// Returns whether to go on. A sighting not stored yet, or a store that
 /// cannot be read, has nothing to merge or retag and goes on unasked.
 Future<bool> confirmSightingSpeciesChange(
   BuildContext context,
   Sighting before,
   Sighting after, {
+  required List<Sighting> siblings,
   SightingSpeciesChanger? changer,
 }) async {
   SightingSpeciesChangePreview? preview;
@@ -34,9 +40,11 @@ Future<bool> confirmSightingSpeciesChange(
       stackTrace: stack,
     );
   }
-  if (preview == null || (!preview.isMerge && preview.photoTags == 0)) {
-    return true;
-  }
+  final merges = siblings.any(
+    (s) => s.id != before.id && s.speciesId == after.speciesId,
+  );
+  final photoTags = preview?.photoTags ?? 0;
+  if (!merges && photoTags == 0) return true;
   if (!context.mounted) return false;
   final l10n = context.l10n;
   final from = localizedSpeciesName(l10n, before.speciesId, before.speciesName);
@@ -50,15 +58,13 @@ Future<bool> confirmSightingSpeciesChange(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.diveLog_editSighting_changeBody(from, to)),
-          if (preview!.isMerge) ...[
+          if (merges) ...[
             const SizedBox(height: Spacing.s12),
             Text(l10n.diveLog_editSighting_changeMergeNote(to)),
           ],
-          if (preview.photoTags > 0) ...[
+          if (photoTags > 0) ...[
             const SizedBox(height: Spacing.s12),
-            Text(
-              l10n.diveLog_editSighting_changePhotosNote(preview.photoTags, to),
-            ),
+            Text(l10n.diveLog_editSighting_changePhotosNote(photoTags, to)),
           ],
         ],
       ),

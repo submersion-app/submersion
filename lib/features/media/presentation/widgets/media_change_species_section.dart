@@ -44,7 +44,9 @@ class MediaChangeSpeciesSection extends ConsumerWidget {
           ),
           for (final chip in shown)
             ListTile(
-              key: ValueKey('media_change_species_row_${chip.speciesId}'),
+              key: ValueKey(
+                'media_change_species_row_${chip.changedFrom ?? chip.speciesId}',
+              ),
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: Text(

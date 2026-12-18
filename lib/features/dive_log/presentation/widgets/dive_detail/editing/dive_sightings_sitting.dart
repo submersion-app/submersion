@@ -50,17 +50,20 @@ final diveSightingsList = SittingList<Dive, Sighting>(
         await repository.updateSighting(sighting);
       }
     }
-    // A species changed on a stored sighting is written last (issue #5884),
-    // once every other sighting holds its edits: a new species the dive
-    // already has merges the two, and the merge must read the edited rows.
-    // The change also moves the photo tags linked to the sighting.
-    final changer = SightingSpeciesChanger(species: repository);
-    for (final sighting in current) {
-      final before = loadedById[sighting.id];
-      if (before == null || !onDive.contains(sighting.id)) continue;
-      if (before.speciesId != sighting.speciesId) {
-        await changer.change(sighting.id, sighting.speciesId);
-      }
+    // Species changed on stored sightings are written last (issue #5884),
+    // once every other sighting holds its edits, and as one plan: merges
+    // are decided against the species each row ends with, so a chain or a
+    // swap of species merges nothing. The change also moves the photo tags
+    // linked to the sightings.
+    final changes = {
+      for (final sighting in current)
+        if (loadedById[sighting.id] case final before?
+            when onDive.contains(sighting.id) &&
+                before.speciesId != sighting.speciesId)
+          sighting.id: sighting.speciesId,
+    };
+    if (changes.isNotEmpty) {
+      await SightingSpeciesChanger(species: repository).changeAll(changes);
     }
     // Whether it changed anything is not asked of a dive's rows.
     return null;

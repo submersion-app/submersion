@@ -225,4 +225,69 @@ void main() {
     );
     expect(same!.id, tag.id);
   });
+
+  group('the species the app created for the old tag', () {
+    test(
+      'goes when the tag is changed away from it and nothing uses it',
+      () async {
+        await insertTestSpecies(id: 'made', name: 'Made by the app');
+        await tags.addTag(
+          mediaId: 'p1',
+          speciesId: 'made',
+          unconfirmed: true,
+          createdSpecies: true,
+        );
+
+        await service.changeTagSpecies(
+          mediaId: 'p1',
+          fromSpeciesId: 'made',
+          toSpeciesId: 'b',
+        );
+
+        expect(await species.getSpeciesById('made'), isNull);
+      },
+    );
+
+    test('goes when the changed tag merges into the photo\'s tag', () async {
+      await insertTestSpecies(id: 'made', name: 'Made by the app');
+      await tags.addTag(
+        mediaId: 'p1',
+        speciesId: 'made',
+        unconfirmed: true,
+        createdSpecies: true,
+      );
+      await tags.addTag(mediaId: 'p1', speciesId: 'b');
+
+      await service.changeTagSpecies(
+        mediaId: 'p1',
+        fromSpeciesId: 'made',
+        toSpeciesId: 'b',
+      );
+
+      expect(await species.getSpeciesById('made'), isNull);
+    });
+
+    test(
+      'stays while another tag still holds it, which takes the mark',
+      () async {
+        await insertTestSpecies(id: 'made', name: 'Made by the app');
+        await tags.addTag(
+          mediaId: 'p1',
+          speciesId: 'made',
+          unconfirmed: true,
+          createdSpecies: true,
+        );
+        await tags.addTag(mediaId: 'p2', speciesId: 'made', unconfirmed: true);
+
+        await service.changeTagSpecies(
+          mediaId: 'p1',
+          fromSpeciesId: 'made',
+          toSpeciesId: 'b',
+        );
+
+        expect(await species.getSpeciesById('made'), isNotNull);
+        expect((await tags.findTag('p2', 'made'))!.createdSpecies, isTrue);
+      },
+    );
+  });
 }

@@ -276,14 +276,27 @@ class MediaSpeciesRepository {
     bool relink = false,
     String? sightingId,
     bool? createdSighting,
+    bool mergeExisting = true,
   }) async {
     final row = await (_db.select(
       _db.mediaSpecies,
     )..where((t) => t.id.equals(tagId))).getSingleOrNull();
     if (row == null) return null;
-    final other = await _findTag(row.mediaId, speciesId);
+    // Another row of the species on this photo, never the row itself: a
+    // caller may hold two rows of one species for a moment (a swap).
+    final other = mergeExisting
+        ? await (_db.select(_db.mediaSpecies)
+                ..where(
+                  (t) =>
+                      t.mediaId.equals(row.mediaId) &
+                      t.speciesId.equals(speciesId) &
+                      t.id.isNotValue(row.id),
+                )
+                ..limit(1))
+              .getSingleOrNull()
+        : null;
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (other != null && other.id != row.id) {
+    if (other != null) {
       final notes = [
         for (final n in [other.notes, row.notes])
           if (n != null && n.trim().isNotEmpty) n,
@@ -338,6 +351,44 @@ class MediaSpeciesRepository {
     );
     SyncEventBus.notifyLocalChange();
     return findTagById(row.id);
+  }
+
+  /// Hands the species of a ring of tags round (issue #5884), for changes
+  /// that swap or cycle the species of tags on one photo: row `i` takes the
+  /// species, the sighting link and the created marks of row `i + 1`, the
+  /// last taking the first's. Each row keeps its id, notes and confirmed
+  /// state. No two rows are merged: the ring only exchanges the species the
+  /// rows already hold, so a swap ends with two tags, not one.
+  Future<void> rotateTagSpecies(List<String> tagIds) async {
+    if (tagIds.length < 2) return;
+    final rows = <MediaSpecy>[];
+    for (final id in tagIds) {
+      final row = await (_db.select(
+        _db.mediaSpecies,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row == null) return;
+      rows.add(row);
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (var i = 0; i < rows.length; i++) {
+      final from = rows[(i + 1) % rows.length];
+      await (_db.update(
+        _db.mediaSpecies,
+      )..where((t) => t.id.equals(rows[i].id))).write(
+        MediaSpeciesCompanion(
+          speciesId: Value(from.speciesId),
+          sightingId: Value(from.sightingId),
+          createdSighting: Value(from.createdSighting),
+          createdSpecies: Value(from.createdSpecies),
+        ),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'mediaSpecies',
+        recordId: rows[i].id,
+        localUpdatedAt: now,
+      );
+    }
+    SyncEventBus.notifyLocalChange();
   }
 
   /// The tag row [id], or null.

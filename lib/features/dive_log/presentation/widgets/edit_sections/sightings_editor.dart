@@ -253,6 +253,7 @@ class SightingsEditor extends StatelessWidget {
                 sheetContext,
                 before,
                 updated,
+                siblings: sightings,
               )) {
             return;
           }

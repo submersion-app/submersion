@@ -125,7 +125,8 @@ class SpeciesTaggingService {
             otherTagsPointingAtIt: 0,
           )) {
         await _changer.change(oldSightingId, toSpeciesId);
-        return _tags.findTag(mediaId, toSpeciesId);
+        return await _tags.findTagById(tag.id) ??
+            await _tags.findTag(mediaId, toSpeciesId);
       }
     }
 
@@ -153,13 +154,65 @@ class SpeciesTaggingService {
         logged = found.logged;
       }
     }
-    return _tags.changeTagSpecies(
+    final result = await _tags.changeTagSpecies(
       tagId: tag.id,
       speciesId: toSpeciesId,
       relink: true,
       sightingId: sightingId,
       createdSighting: logged,
     );
+    // A species the app created for this tag goes with the change, as with
+    // a removal, unless something else uses it.
+    await _removal.releaseCreatedSpecies(tag);
+    return result;
+  }
+
+  /// Gives several tags of [mediaId] their new species as one plan (issue
+  /// #5884): [renames] maps the species each tag has to the species it ends
+  /// with. A tag whose new species another tag is leaving waits for that
+  /// tag, so a chain (B to C, A to B) keeps every tag; a ring of tags (a
+  /// swap) exchanges their species, which merges nothing. Otherwise each
+  /// goes through [changeTagSpecies]. Tags the plan names that the photo no
+  /// longer has are skipped.
+  Future<void> changeTagSpeciesAll({
+    required String mediaId,
+    required Map<String, String> renames,
+  }) async {
+    final pending = {...renames}..removeWhere((from, to) => from == to);
+    while (pending.isNotEmpty) {
+      // A change whose target no pending change is leaving.
+      final free = pending.entries
+          .where((e) => !pending.containsKey(e.value))
+          .map((e) => e.key)
+          .toList();
+      if (free.isNotEmpty) {
+        for (final from in free) {
+          await changeTagSpecies(
+            mediaId: mediaId,
+            fromSpeciesId: from,
+            toSpeciesId: pending.remove(from)!,
+          );
+        }
+        continue;
+      }
+      // Only rings are left: follow one round.
+      final ring = <String>[pending.keys.first];
+      while (pending[ring.last] != ring.first) {
+        final next = pending[ring.last]!;
+        if (ring.contains(next)) {
+          ring.removeRange(0, ring.indexOf(next));
+          break;
+        }
+        ring.add(next);
+      }
+      final ids = <String>[];
+      for (final species in ring) {
+        final tag = await _tags.findTag(mediaId, species);
+        if (tag != null) ids.add(tag.id);
+      }
+      if (ids.length == ring.length) await _tags.rotateTagSpecies(ids);
+      ring.forEach(pending.remove);
+    }
   }
 
   /// Removes a tag, with the sighting it logged (see [SpeciesTagRemoval]).

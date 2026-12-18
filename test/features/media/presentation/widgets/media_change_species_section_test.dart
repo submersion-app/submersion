@@ -102,4 +102,55 @@ void main() {
 
     expect(find.text('Change species'), findsNothing);
   });
+
+  testWidgets('two tags changed to the same species show one row, with no '
+      'duplicate keys', (tester) async {
+    tester.view.physicalSize = const Size(900, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final item = testMediaItem(id: 'p1', siteId: 's1');
+    const nurse = SpeciesTagChip(
+      speciesId: 'sp_nurse',
+      storedName: 'Nurse Shark',
+      category: SpeciesCategory.shark,
+      isBuiltIn: true,
+    );
+    final sitting = EditSession<PhotoRecord>(
+      PhotoRecord(item: item, species: const [_whale, nurse], people: const []),
+    );
+    addTearDown(sitting.dispose);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await getBaseOverrides(),
+          mediaTagChipsProvider('p1').overrideWith((ref) async => const []),
+          allSpeciesProvider.overrideWith((ref) async => [_turtle]),
+          speciesByCategoryProvider.overrideWith((ref, c) async => const []),
+          speciesSearchProvider.overrideWith((ref, q) async => const []),
+        ],
+        child: MediaSpeciesSheet(item: item, sitting: sitting),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final id in ['sp_whale_shark', 'sp_nurse']) {
+      await tester.tap(find.byKey(ValueKey('media_change_species_$id')));
+      await tester.pumpAndSettle();
+      tester
+          .widget<SpeciesPickerSheet>(find.byType(SpeciesPickerSheet))
+          .onSpeciesSelected(_turtle, (
+            abundance: SightingAbundance.seen,
+            count: 1,
+          ), '');
+      await tester.pumpAndSettle();
+    }
+
+    expect(tester.takeException(), isNull);
+    expect(sitting.working.species.map((c) => c.speciesId), ['turtle']);
+    expect(
+      find.byKey(const ValueKey('media_change_species_row_sp_whale_shark')),
+      findsOneWidget,
+    );
+  });
 }
