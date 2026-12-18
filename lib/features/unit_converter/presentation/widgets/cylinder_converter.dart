@@ -1,0 +1,250 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/constants/tank_presets.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/number_input.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_picker.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+
+/// Which of the two sizes the diver typed last: a working pressure edit keeps
+/// it and recomputes the other.
+enum _Side { water, cuft }
+
+/// A cylinder's water volume against its rated capacity in cubic feet, by the
+/// rule the dive log shows tank sizes with (see [ratedCuftFor]).
+///
+/// Holds the exact values; the fields only show them rounded, so a rounded
+/// figure never feeds back into a conversion.
+class CylinderConverter extends ConsumerStatefulWidget {
+  const CylinderConverter({super.key});
+
+  @override
+  ConsumerState<CylinderConverter> createState() => _CylinderConverterState();
+}
+
+class _CylinderConverterState extends ConsumerState<CylinderConverter> {
+  final _water = TextEditingController();
+  final _cuft = TextEditingController();
+  final _bar = TextEditingController();
+  final _psi = TextEditingController();
+  final _errors = <TextEditingController, String?>{};
+
+  double? _waterLiters;
+  double? _ratedCuft;
+  double? _workingBar;
+  _Side _last = _Side.water;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyPreset(defaultCylinder(ref.read(settingsProvider).volumeUnit));
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_water, _cuft, _bar, _psi]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _applyPreset(TankPreset preset) {
+    _waterLiters = preset.volumeLiters;
+    _workingBar = preset.workingPressureBar;
+    _last = _Side.water;
+    _errors.clear();
+    _recompute(except: null);
+  }
+
+  /// Derives the size the diver did not type last, then writes every field
+  /// but [except], the one being typed in.
+  void _recompute({required TextEditingController? except}) {
+    final bar = _workingBar;
+    final usable = bar != null && bar > 0;
+    if (_last == _Side.water) {
+      final water = _waterLiters;
+      _ratedCuft = usable && water != null ? ratedCuftFor(water, bar) : null;
+    } else {
+      final cuft = _ratedCuft;
+      _waterLiters = usable && cuft != null ? waterLitersFor(cuft, bar) : null;
+    }
+    String text(double? v, int decimals) =>
+        v == null ? '' : formatRoundedForInput(v, decimals);
+    final values = {
+      _water: text(_waterLiters, 1),
+      _cuft: text(_ratedCuft, 1),
+      _bar: text(bar, 1),
+      _psi: text(
+        bar == null ? null : PressureUnit.bar.convert(bar, PressureUnit.psi),
+        0,
+      ),
+    };
+    for (final MapEntry(key: controller, value: v) in values.entries) {
+      if (controller != except) controller.text = v;
+    }
+    setState(() {});
+  }
+
+  /// Reads [text] typed in [field]; returns the value, null for blank, or
+  /// nothing at all (and shows an error) when it cannot be read.
+  ({double? value})? _read(TextEditingController field, String text) {
+    final error = converterInputError(context, text, allowNegative: false);
+    _errors
+      ..clear()
+      ..[field] = error;
+    if (error != null) {
+      setState(() {});
+      return null;
+    }
+    final read = readNumber(text, allowNegative: false);
+    return (value: read is NumberValue ? read.value : null);
+  }
+
+  void _onWater(String text) {
+    final read = _read(_water, text);
+    if (read == null) return;
+    _waterLiters = read.value;
+    _last = _Side.water;
+    _recompute(except: _water);
+  }
+
+  void _onCuft(String text) {
+    final read = _read(_cuft, text);
+    if (read == null) return;
+    _ratedCuft = read.value;
+    _last = _Side.cuft;
+    _recompute(except: _cuft);
+  }
+
+  void _onBar(String text) {
+    final read = _read(_bar, text);
+    if (read == null) return;
+    _workingBar = read.value;
+    _recompute(except: _bar);
+  }
+
+  void _onPsi(String text) {
+    final read = _read(_psi, text);
+    if (read == null) return;
+    final psi = read.value;
+    _workingBar = psi == null
+        ? null
+        : PressureUnit.psi.convert(psi, PressureUnit.bar);
+    _recompute(except: _psi);
+  }
+
+  /// The preset the values describe, rating included: 80 cuft at 3000 psi is
+  /// within the AL80's water-volume tolerance but is not an AL80.
+  TankPreset? _matched() {
+    final water = _waterLiters;
+    final bar = _workingBar;
+    if (water == null || bar == null) return null;
+    final preset = presetMatching(water, bar);
+    final rated = preset?.ratedCapacityCuft;
+    if (rated == null) return preset;
+    final cuft = _ratedCuft;
+    return cuft != null && (cuft - rated).abs() < 0.05 ? preset : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final theme = Theme.of(context);
+    final matched = _matched();
+    final litresYours = settings.volumeUnit == VolumeUnit.liters;
+    final barYours = settings.pressureUnit == PressureUnit.bar;
+
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.s8),
+      child: Text(text, style: theme.textTheme.titleSmall),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CylinderPicker(
+          selected: matched,
+          choices: cylinderChoices(settings.volumeUnit),
+          onPreset: _applyPreset,
+        ),
+        if (matched != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s8),
+            child: Text(
+              l10n.unitConverter_cylinder_matches(matched.displayName),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        const SizedBox(height: Spacing.s24),
+        heading(l10n.unitConverter_cylinder_waterVolume),
+        ConverterNumberField(
+          controller: _water,
+          unitLabel: VolumeUnit.liters.symbol,
+          semanticLabel: l10n.unitConverter_fieldSemantics(
+            l10n.unitConverter_cylinder_waterVolume,
+            l10n.settings_units_volume_liters,
+          ),
+          isYourUnit: litresYours,
+          errorText: _errors[_water],
+          onChanged: _onWater,
+        ),
+        const SizedBox(height: Spacing.s16),
+        heading(l10n.unitConverter_cylinder_workingPressure),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Spacing.s12,
+          children: [
+            Expanded(
+              child: ConverterNumberField(
+                controller: _bar,
+                unitLabel: PressureUnit.bar.symbol,
+                semanticLabel: l10n.unitConverter_fieldSemantics(
+                  l10n.unitConverter_cylinder_workingPressure,
+                  l10n.settings_units_pressure_bar,
+                ),
+                isYourUnit: barYours,
+                errorText: _errors[_bar],
+                onChanged: _onBar,
+              ),
+            ),
+            Expanded(
+              child: ConverterNumberField(
+                controller: _psi,
+                unitLabel: PressureUnit.psi.symbol,
+                semanticLabel: l10n.unitConverter_fieldSemantics(
+                  l10n.unitConverter_cylinder_workingPressure,
+                  l10n.settings_units_pressure_psi,
+                ),
+                isYourUnit: !barYours,
+                errorText: _errors[_psi],
+                onChanged: _onPsi,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Spacing.s16),
+        heading(l10n.unitConverter_cylinder_ratedCapacity),
+        ConverterNumberField(
+          controller: _cuft,
+          unitLabel: VolumeUnit.cubicFeet.symbol,
+          semanticLabel: l10n.unitConverter_fieldSemantics(
+            l10n.unitConverter_cylinder_ratedCapacity,
+            l10n.settings_units_volume_cubicFeet,
+          ),
+          isYourUnit: !litresYours,
+          errorText: _errors[_cuft],
+          onChanged: _onCuft,
+        ),
+      ],
+    );
+  }
+}

@@ -6,6 +6,7 @@ import 'package:submersion/features/planning/presentation/widgets/planning_tool_
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
 import 'package:submersion/features/unit_converter/presentation/unit_converter_labels.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_converter.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/unit_pair_converter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -47,7 +48,7 @@ class UnitConverterPage extends ConsumerWidget {
         KeyedSubtree(
           key: ValueKey(category),
           child: switch (category) {
-            ConverterCategory.cylinder ||
+            ConverterCategory.cylinder => const CylinderConverter(),
             ConverterCategory.sacRmv => const SizedBox.shrink(),
             _ => UnitPairConverter(category: category),
           },
