@@ -16,9 +16,11 @@ import io.flutter.plugin.common.MethodChannel
  * attached. Accepting that offer also grants the app USB permission for the
  * device, so the download that follows asks for nothing more.
  *
- * A cable that launched the app waits here until Dart asks for it with
- * `takeLaunchCable`; one attached while the app runs arrives through
- * [onNewIntent] and is pushed as `cableAttached`.
+ * The latest cable waits here until Dart says it opened its screen
+ * (`cableOpened`): one that launched the app, one pushed as `cableAttached`
+ * before Dart listened (during startup), and one Dart held while setup ran
+ * and lost to a restart of the app root are all still handed over by
+ * `pendingCable` when Dart listens again.
  */
 class DiveCableAttachHandler(
     private val channel: MethodChannel,
@@ -29,7 +31,8 @@ class DiveCableAttachHandler(
         const val CHANNEL = "app.submersion/dive_cable_attach"
     }
 
-    private var launchCable: Map<String, Any?>? = cableFrom(launchIntent)
+    private var nextAttachId = 1
+    private var pendingCable: Map<String, Any?>? = cableFrom(launchIntent)
 
     init {
         channel.setMethodCallHandler(this)
@@ -37,12 +40,14 @@ class DiveCableAttachHandler(
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "takeLaunchCable" -> {
-                // Once: a later engine or a second listener must not open
-                // the import screen again for the same attach.
-                val cable = launchCable
-                launchCable = null
-                result.success(cable)
+            "pendingCable" -> result.success(pendingCable)
+            "cableOpened" -> {
+                // Only the cable Dart opened: a later attach still waits.
+                val attachId = call.argument<Int>("attachId")
+                if (attachId != null && pendingCable?.get("attachId") == attachId) {
+                    pendingCable = null
+                }
+                result.success(null)
             }
             else -> result.notImplemented()
         }
@@ -51,6 +56,7 @@ class DiveCableAttachHandler(
     /** An intent that reached the running activity (launchMode singleTask). */
     fun onNewIntent(intent: Intent) {
         val cable = cableFrom(intent) ?: return
+        pendingCable = cable
         channel.invokeMethod("cableAttached", cable)
     }
 
@@ -61,7 +67,8 @@ class DiveCableAttachHandler(
     private fun cableFrom(intent: Intent?): Map<String, Any?>? {
         if (intent?.action != UsbManager.ACTION_USB_DEVICE_ATTACHED) return null
         // Reopened from Recents, the activity gets the intent that first
-        // started it again: that cable was handled back then.
+        // started it again: that cable was handled back then. (A restored
+        // activity gets no launch intent at all; see MainActivity.)
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
             return null
         }
@@ -74,6 +81,7 @@ class DiveCableAttachHandler(
             }
         device ?: return null
         return mapOf(
+            "attachId" to nextAttachId++,
             "vendorId" to device.vendorId,
             "productId" to device.productId,
             "productName" to device.productName,

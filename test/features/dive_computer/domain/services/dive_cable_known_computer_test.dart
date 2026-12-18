@@ -6,8 +6,13 @@ import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
 
 final _at = DateTime.utc(2026, 12, 1);
 
-DiveComputer _computer(String id) =>
-    DiveComputer(id: id, name: id, createdAt: _at, updatedAt: _at);
+DiveComputer _computer(String id, {String? manufacturer}) => DiveComputer(
+  id: id,
+  name: id,
+  manufacturer: manufacturer,
+  createdAt: _at,
+  updatedAt: _at,
+);
 
 DiveComputerConnection _connection(
   String computerId,
@@ -83,5 +88,74 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  group('a cable with reprogrammed ids', () {
+    final mares = _computer('mares', manufacturer: 'Mares');
+    final suunto = _computer('suunto', manufacturer: 'Suunto');
+    final connections = {
+      for (final id in ['mares', 'suunto'])
+        id: [_connection(id, DiveComputerConnectionKind.usb, address: 'x')],
+    };
+
+    test('skips the only USB computer when it is of another maker', () {
+      expect(
+        diveCableKnownComputer(
+          computers: [mares],
+          connections: connections,
+          vendorId: 0x0403,
+          productId: 0xF680,
+        ),
+        isNull,
+      );
+    });
+
+    test('picks the one computer of its maker among several', () {
+      expect(
+        diveCableKnownComputer(
+          computers: [mares, suunto],
+          connections: connections,
+          vendorId: 0x0403,
+          productId: 0xF680,
+        ),
+        suunto,
+      );
+    });
+
+    test('a stock bridge chip or an unknown maker filters nothing', () {
+      expect(
+        diveCableKnownComputer(
+          computers: [mares],
+          connections: connections,
+          vendorId: 0x10C4,
+          productId: 0xEA60,
+        ),
+        mares,
+      );
+      final unnamed = _computer('mares');
+      expect(
+        diveCableKnownComputer(
+          computers: [unnamed],
+          connections: connections,
+          vendorId: 0x0403,
+          productId: 0xF680,
+        ),
+        unnamed,
+      );
+    });
+
+    test('a maker name is matched however it is spelled', () {
+      final aqualung = _computer('mares', manufacturer: 'Aqua Lung');
+      expect(diveCableMakers(0x0403, 0xF460), contains('aqualung'));
+      expect(
+        diveCableKnownComputer(
+          computers: [aqualung],
+          connections: connections,
+          vendorId: 0x0403,
+          productId: 0xF460,
+        ),
+        aqualung,
+      );
+    });
   });
 }

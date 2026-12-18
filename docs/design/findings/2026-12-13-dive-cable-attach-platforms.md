@@ -34,21 +34,31 @@ what the first change does.
   development board would offer the app), the GSM modem and Chrome debug
   drivers. The Mares Icon HD, the one CDC-ACM dive cable the plugin names,
   is listed by its IDs.
-- `DiveCableAttachHandler` hands the cable to Dart: the launch intent once,
-  on request (`takeLaunchCable`), and any later one from `onNewIntent`
-  (`cableAttached`; the activity is `singleTask`). A launch from Recents
-  replays the first intent with `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`, and is
-  ignored.
+- `DiveCableAttachHandler` hands the cable to Dart: the latest one waits
+  there (`pendingCable`) until Dart says its screen opened (`cableOpened`,
+  by attach id), and any later one is also pushed from `onNewIntent`
+  (`cableAttached`; the activity is `singleTask`). So a cable attached before
+  Dart listens, or held during setup when the app root restarts (opening an
+  existing folder, restoring a backup), still opens its screen.
+- A launch from Recents replays the first intent with
+  `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`, and a restored activity (process
+  death, a configuration change) still has it as its intent: both are
+  ignored, the second by `MainActivity` passing no launch intent when
+  `savedInstanceState` is set.
 - Dart waits until the app can show a page (a diver exists, setup is over,
   the navigator is built), as passport links and shared files do. Then:
-  - exactly one saved computer has a USB connection this device has used:
-    its page opens, where the diver starts the download. Nothing starts on
-    its own;
+  - exactly one saved computer has a USB connection this device has used
+    and is of a maker the cable serves: its page opens, where the diver
+    starts the download. Nothing starts on its own. A cable with
+    reprogrammed ids names its makers (`diveCableMakers`); a stock bridge
+    chip serves any;
   - otherwise (none, or several): Transfer > Dive Computers opens, where the
     diver picks one or adds one.
-  - A download or import already running, or a dive computer page already
-    open, keeps its screen: the cable is most likely the one in use,
-    replugged.
+  - A download or import already running, a discovery or download wizard,
+    a saved computer's page (phone or master-detail URL) or an import wizard
+    under Transfer keeps its screen: the cable is most likely the one in
+    use, replugged. The page on screen is read from `router.state`, since
+    go_router's route information names only the page under pushed ones.
 - The cable cannot say which computer is on its other end (one FTDI cable
   serves many models), so the attach alone never picks between several
   computers.

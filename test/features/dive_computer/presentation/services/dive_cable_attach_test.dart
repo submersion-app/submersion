@@ -9,9 +9,13 @@ import 'package:submersion/features/dive_computer/presentation/services/open_div
 
 class _FakeSource implements DiveCableAttachSource {
   final controller = StreamController<AttachedDiveCable>.broadcast();
+  final released = <AttachedDiveCable>[];
 
   @override
   Stream<AttachedDiveCable> get attached => controller.stream;
+
+  @override
+  void opened(AttachedDiveCable cable) => released.add(cable);
 }
 
 const _suunto = AttachedDiveCable(vendorId: 0x0403, productId: 0xF680);
@@ -59,6 +63,13 @@ void main() {
       expect(opened, [_suunto]);
     });
 
+    test('a cable is released to the handler once its screen opens', () async {
+      await plugIn(_suunto);
+      expect(source.released, isEmpty, reason: 'still waiting for setup');
+      dispatcher.setReady(true);
+      expect(source.released, [_suunto]);
+    });
+
     test('only the latest of several early cables opens', () async {
       const other = AttachedDiveCable(vendorId: 0x10C4, productId: 0xEA60);
       await plugIn(_suunto);
@@ -91,11 +102,13 @@ void main() {
           'vendorId': 0x0403,
           'productId': 0xF680,
           'productName': 'Suunto USB',
+          'attachId': 3,
         }),
         const AttachedDiveCable(
           vendorId: 0x0403,
           productId: 0xF680,
           productName: 'Suunto USB',
+          attachId: 3,
         ),
       );
     });
@@ -126,7 +139,7 @@ void main() {
     test('emits the launch cable, then cables plugged in later', () async {
       var takes = 0;
       messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'takeLaunchCable');
+        expect(call.method, 'pendingCable');
         takes++;
         return {'vendorId': 0x0403, 'productId': 0xF680};
       });
@@ -149,6 +162,27 @@ void main() {
       );
       expect(cables.last.productId, 0x0521);
       await subscription.cancel();
+    });
+
+    test('opened releases the cable by its attach id', () async {
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return null;
+      });
+      final source = MethodChannelDiveCableAttachSource(channel);
+      source.opened(_suunto);
+      source.opened(
+        const AttachedDiveCable(
+          vendorId: 0x0403,
+          productId: 0xF680,
+          attachId: 7,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(calls, hasLength(1), reason: 'no id, nothing to release');
+      expect(calls.single.method, 'cableOpened');
+      expect(calls.single.arguments, {'attachId': 7});
     });
 
     test('no launch cable emits nothing', () async {

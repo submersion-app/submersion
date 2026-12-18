@@ -1,6 +1,7 @@
 package app.submersion
 
 import android.content.Intent
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,6 +16,16 @@ class MainActivity : FlutterFragmentActivity() {
     private var cardEmulationHandler: CardEmulationHandler? = null
     private var deviceStorageHandler: DeviceStorageHandler? = null
     private var diveCableAttachHandler: DiveCableAttachHandler? = null
+
+    // Restored after process death or a configuration change: getIntent() is
+    // still the intent that first started the task, so a cable that launched
+    // the app then must not open the import screen again (issue #5689).
+    private var restoringState = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        restoringState = savedInstanceState != null
+        super.onCreate(savedInstanceState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -59,7 +70,10 @@ class MainActivity : FlutterFragmentActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             DiveCableAttachHandler.CHANNEL,
         )
-        diveCableAttachHandler = DiveCableAttachHandler(diveCableAttachChannel, intent)
+        diveCableAttachHandler = DiveCableAttachHandler(
+            diveCableAttachChannel,
+            if (restoringState) null else intent,
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

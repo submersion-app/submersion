@@ -53,6 +53,9 @@ class DiveCableAttachDispatcher {
   }
 
   void _openContained(AttachedDiveCable cable) {
+    // Released when its screen is tried, not when it succeeds: a cable whose
+    // screen cannot open must not come back after every restart.
+    _source.opened(cable);
     unawaited(
       _open(cable).catchError((Object e, StackTrace stackTrace) {
         _log.error(
