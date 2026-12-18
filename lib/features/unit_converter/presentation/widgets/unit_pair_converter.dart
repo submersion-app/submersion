@@ -109,10 +109,7 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
           allowNegative: pair.allowNegative,
           onChanged: _onMetric,
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: Spacing.s8),
-          child: ExcludeSemantics(child: Icon(Icons.swap_vert)),
-        ),
+        const SizedBox(height: Spacing.s12),
         ConverterNumberField(
           controller: _imperial,
           unitLabel: pair.imperialSymbol,

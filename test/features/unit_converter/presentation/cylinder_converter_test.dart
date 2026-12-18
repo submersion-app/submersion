@@ -261,4 +261,22 @@ void main() {
       expect(find.text('Must be greater than 0'), findsOneWidget);
     });
   });
+
+  testWidgets('water volume and rated capacity carry their names', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(
+      find.descendant(of: _field('L'), matching: find.text('Water volume')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _field('cuft'),
+        matching: find.text('Rated capacity'),
+      ),
+      findsOneWidget,
+    );
+  });
 }

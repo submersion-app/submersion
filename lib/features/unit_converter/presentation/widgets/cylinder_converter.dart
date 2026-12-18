@@ -235,6 +235,33 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
             _applyPreset(preset);
           },
         ),
+        const SizedBox(height: Spacing.s16),
+        ConverterFieldPair(
+          first: ConverterNumberField(
+            controller: _water,
+            title: l10n.unitConverter_cylinder_waterVolume,
+            unitLabel: VolumeUnit.liters.symbol,
+            semanticLabel: l10n.unitConverter_fieldSemantics(
+              l10n.unitConverter_cylinder_waterVolume,
+              l10n.settings_units_volume_liters,
+            ),
+            isYourUnit: litresYours,
+            errorText: _errors[_water],
+            onChanged: _onWater,
+          ),
+          second: ConverterNumberField(
+            controller: _cuft,
+            title: l10n.unitConverter_cylinder_ratedCapacity,
+            unitLabel: VolumeUnit.cubicFeet.symbol,
+            semanticLabel: l10n.unitConverter_fieldSemantics(
+              l10n.unitConverter_cylinder_ratedCapacity,
+              l10n.settings_units_volume_cubicFeet,
+            ),
+            isYourUnit: !litresYours,
+            errorText: _errors[_cuft],
+            onChanged: _onCuft,
+          ),
+        ),
         if (caption != null)
           Padding(
             padding: const EdgeInsets.only(top: Spacing.s8),
@@ -246,23 +273,11 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
             ),
           ),
         const SizedBox(height: Spacing.s24),
-        heading(l10n.unitConverter_cylinder_waterVolume),
-        ConverterNumberField(
-          controller: _water,
-          unitLabel: VolumeUnit.liters.symbol,
-          semanticLabel: l10n.unitConverter_fieldSemantics(
-            l10n.unitConverter_cylinder_waterVolume,
-            l10n.settings_units_volume_liters,
-          ),
-          isYourUnit: litresYours,
-          errorText: _errors[_water],
-          onChanged: _onWater,
-        ),
-        const SizedBox(height: Spacing.s16),
         heading(l10n.unitConverter_cylinder_workingPressure),
         ConverterFieldPair(
           first: ConverterNumberField(
             controller: _bar,
+            size: ConverterFieldSize.compact,
             unitLabel: PressureUnit.bar.symbol,
             semanticLabel: l10n.unitConverter_fieldSemantics(
               l10n.unitConverter_cylinder_workingPressure,
@@ -274,6 +289,7 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
           ),
           second: ConverterNumberField(
             controller: _psi,
+            size: ConverterFieldSize.compact,
             unitLabel: PressureUnit.psi.symbol,
             semanticLabel: l10n.unitConverter_fieldSemantics(
               l10n.unitConverter_cylinder_workingPressure,
@@ -283,19 +299,6 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
             errorText: _errors[_psi],
             onChanged: _onPsi,
           ),
-        ),
-        const SizedBox(height: Spacing.s16),
-        heading(l10n.unitConverter_cylinder_ratedCapacity),
-        ConverterNumberField(
-          controller: _cuft,
-          unitLabel: VolumeUnit.cubicFeet.symbol,
-          semanticLabel: l10n.unitConverter_fieldSemantics(
-            l10n.unitConverter_cylinder_ratedCapacity,
-            l10n.settings_units_volume_cubicFeet,
-          ),
-          isYourUnit: !litresYours,
-          errorText: _errors[_cuft],
-          onChanged: _onCuft,
         ),
       ],
     );

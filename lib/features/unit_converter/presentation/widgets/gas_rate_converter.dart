@@ -307,6 +307,7 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
           const SizedBox(height: Spacing.s16),
           ConverterNumberField(
             controller: _customWater,
+            size: ConverterFieldSize.compact,
             unitLabel: VolumeUnit.liters.symbol,
             semanticLabel: l10n.unitConverter_fieldSemantics(
               l10n.unitConverter_cylinder_waterVolume,
@@ -320,6 +321,7 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
           pair(
             ConverterNumberField(
               controller: _customBar,
+              size: ConverterFieldSize.compact,
               unitLabel: PressureUnit.bar.symbol,
               semanticLabel: l10n.unitConverter_fieldSemantics(
                 l10n.unitConverter_cylinder_workingPressure,
@@ -331,6 +333,7 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
             ),
             ConverterNumberField(
               controller: _customPsi,
+              size: ConverterFieldSize.compact,
               unitLabel: PressureUnit.psi.symbol,
               semanticLabel: l10n.unitConverter_fieldSemantics(
                 l10n.unitConverter_cylinder_workingPressure,

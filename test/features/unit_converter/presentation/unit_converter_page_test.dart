@@ -323,4 +323,43 @@ void main() {
       }
     });
   });
+
+  group('value cards', () {
+    BoxDecoration cardOf(WidgetTester tester, String unit) =>
+        tester
+                .widget<DecoratedBox>(
+                  find
+                      .ancestor(
+                        of: _field(unit),
+                        matching: find.byType(DecoratedBox),
+                      )
+                      .first,
+                )
+                .decoration
+            as BoxDecoration;
+
+    testWidgets("the diver's card is tinted and the other is not", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        await _overrides(
+          settings: const AppSettings(
+            hasAcceptedPlanningDisclaimer: true,
+            pressureUnit: PressureUnit.bar,
+          ),
+        ),
+      );
+      final scheme = Theme.of(tester.element(_field('bar'))).colorScheme;
+
+      expect(cardOf(tester, 'bar').color, scheme.primaryContainer);
+      expect(cardOf(tester, 'psi').color, scheme.surfaceContainerLow);
+    });
+
+    testWidgets('no swap arrow between the cards', (tester) async {
+      await _pump(tester, await _overrides());
+
+      expect(find.byIcon(Icons.swap_vert), findsNothing);
+    });
+  });
 }

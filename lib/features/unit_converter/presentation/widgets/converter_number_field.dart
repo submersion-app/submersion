@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
-/// One editable number of the unit converter: the unit as its label, a
-/// "Your unit" marker on the side the diver's settings display, an error
-/// under it while the text cannot be read, and its unit in words for screen
-/// readers.
+/// How prominent a [ConverterNumberField] is: [large] for the figures a
+/// diver came to convert, [compact] for what they are measured against (a
+/// cylinder's working pressure).
+enum ConverterFieldSize { large, compact }
+
+/// One editable number of the unit converter, drawn as a card: the unit (and
+/// an optional [title]) small above a large figure, the card filled with the
+/// primary container colour on the side the diver's settings display and
+/// marked "Your unit", an error outline and message while the text cannot be
+/// read, and the quantity and unit in words for screen readers.
 class ConverterNumberField extends StatelessWidget {
   const ConverterNumberField({
     super.key,
@@ -17,11 +24,13 @@ class ConverterNumberField extends StatelessWidget {
     required this.onChanged,
     this.errorText,
     this.allowNegative = false,
+    this.title,
+    this.size = ConverterFieldSize.large,
   });
 
   final TextEditingController controller;
 
-  /// The unit symbol shown as the field's label ("bar", "psi").
+  /// The unit symbol shown above the figure ("bar", "psi").
   final String unitLabel;
 
   /// The quantity and unit in words ("Pressure, Bar").
@@ -32,25 +41,90 @@ class ConverterNumberField extends StatelessWidget {
   final bool allowNegative;
   final ValueChanged<String> onChanged;
 
+  /// What the figure is, when the screen around it does not already say
+  /// ("Water volume" beside "Rated capacity").
+  final String? title;
+
+  final ConverterFieldSize size;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final fill = isYourUnit
+        ? scheme.primaryContainer
+        : scheme.surfaceContainerLow;
+    final outline = errorText != null
+        ? scheme.error
+        : isYourUnit
+        ? scheme.primary
+        : scheme.outlineVariant;
+    final ink = isYourUnit ? scheme.onPrimaryContainer : scheme.onSurface;
+    final labelStyle = theme.textTheme.labelLarge?.copyWith(
+      color: isYourUnit ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+    );
+    final figureStyle =
+        (size == ConverterFieldSize.large
+                ? theme.textTheme.headlineMedium
+                : theme.textTheme.titleLarge)
+            ?.copyWith(color: ink);
+    final title = this.title;
+
     return Semantics(
       label: semanticLabel,
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        keyboardType: TextInputType.numberWithOptions(
-          decimal: true,
-          signed: allowNegative,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(Radii.r12),
+          border: Border.all(color: outline),
         ),
-        decoration: InputDecoration(
-          labelText: unitLabel,
-          helperText: isYourUnit ? context.l10n.unitConverter_yourUnit : null,
-          errorText: errorText,
-          // Half-width fields at large text in a long locale would otherwise
-          // cut "Deine Einheit" or an error message short.
-          helperMaxLines: 2,
-          errorMaxLines: 3,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.s12,
+            vertical: Spacing.s8,
+          ),
+          child: TextField(
+            controller: controller,
+            onChanged: onChanged,
+            style: figureStyle,
+            cursorColor: ink,
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: true,
+              signed: allowNegative,
+            ),
+            decoration: InputDecoration(
+              // The card is the frame; the field draws none of its own.
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              filled: false,
+              isDense: true,
+              contentPadding: const EdgeInsets.only(top: Spacing.s4),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              floatingLabelStyle: labelStyle,
+              labelStyle: labelStyle,
+              // Separate texts, so the unit reads on its own and a long
+              // locale's marker wraps under it at large text.
+              label: Wrap(
+                spacing: Spacing.s4,
+                children: [
+                  if (title != null) Text(title),
+                  Text(unitLabel),
+                  if (isYourUnit) ...[
+                    const Text('\u00b7'),
+                    Text(context.l10n.unitConverter_yourUnit),
+                  ],
+                ],
+              ),
+              errorText: errorText,
+              // Half-width cards at large text in a long locale would
+              // otherwise cut an error message short.
+              errorMaxLines: 3,
+            ),
+          ),
         ),
       ),
     );
