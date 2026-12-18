@@ -109,13 +109,17 @@ class GearServicePanel extends ConsumerWidget {
           ].take(firmwareRoom - firmwareShown);
           // Whole rows only: a cut between a two-line row's name and the
           // line that tells it apart would read like its namesake (#5622).
-          // The slack is HomeBarRow's bottom padding.
+          // Every row ends in HomeBarRow's bottom padding, the firmware
+          // lines too, so that padding is the slack.
           return HomeWholeRows(
-            slack: 6,
+            slack: HomeBarRow.bottomPadding,
             children: [
               for (final bar in due) _barRow(l10n, units, bar),
-              if (updates.isNotEmpty)
-                HomeFirmwareRows(updates: updates, limit: firmwareRoom),
+              ...homeFirmwareRowList(
+                context,
+                updates: updates,
+                limit: firmwareRoom,
+              ),
               for (final bar in healthy) _barRow(l10n, units, bar),
             ],
           );

@@ -2,14 +2,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dashboard/presentation/panels/coming_due_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/gear_service_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
+import 'package:submersion/features/firmware/domain/firmware_catalogue.dart';
+import 'package:submersion/features/firmware/domain/firmware_status.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_status_providers.dart';
 
 import 'panel_harness.dart';
@@ -144,6 +148,79 @@ void main() {
     final details = find.textContaining('S/N').evaluate();
     expect(names.where(shown).length, details.where(shown).length);
     expect(find.text('Reg 1 · Hydro'), findsOneWidget);
+  });
+
+  testWidgets('firmware updates that fit still show beside long rows', (
+    tester,
+  ) async {
+    FirmwareUpdateEntry update(String id) {
+      final model = FirmwareModel(
+        id: 'm-$id',
+        manufacturer: 'Maker',
+        model: 'Perdix $id',
+        equipmentTypes: const {EquipmentType.computer},
+        releases: const [
+          FirmwareRelease(version: 'V95'),
+          FirmwareRelease(version: 'old'),
+        ],
+      );
+      return (
+        item: EquipmentItem(
+          id: id,
+          name: 'Perdix $id',
+          type: EquipmentType.computer,
+        ),
+        status: FirmwareUpdateAvailable(model, [model.releases.first]),
+      );
+    }
+
+    await pumpPanel(
+      tester,
+      const GearServicePanel(),
+      width: 1200,
+      overrides: [
+        homeGearServiceProvider.overrideWith(
+          (ref) async => [
+            bar('a', const [GearSerialMark('FB-2019-004512')]),
+            bar('b', const [GearSerialMark('FB-2019-004513')]),
+          ],
+        ),
+        homeHasGearProvider.overrideWith((ref) async => true),
+        firmwareUpdatesProvider.overrideWith(
+          (ref) async => [update('1'), update('2'), update('3'), update('4')],
+        ),
+      ],
+    );
+    final body = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(GearServicePanel),
+            matching: find.byType(ClipRect),
+          )
+          .first,
+    );
+    // The first update fits under the two long rows, so it shows, even
+    // though the whole list of updates does not.
+    expect(
+      tester.getRect(find.text('Perdix 1')).bottom,
+      lessThanOrEqualTo(body.bottom + 0.5),
+    );
+    // And no line, the count of the rest included, is cut by the edge.
+    for (final text
+        in find
+            .descendant(
+              of: find.byType(GearServicePanel),
+              matching: find.byType(Text),
+            )
+            .evaluate()) {
+      final box = text.renderObject! as RenderBox;
+      final r = box.localToGlobal(Offset.zero) & box.size;
+      expect(
+        r.bottom <= body.bottom + 0.5 || r.top >= body.bottom - 0.5,
+        isTrue,
+        reason: '${(text.widget as Text).data} is cut by the panel edge',
+      );
+    }
   });
 
   testWidgets('a gear row with no marks keeps the service after the name', (

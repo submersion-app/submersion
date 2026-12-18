@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_bar_edge_axis.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -340,6 +341,10 @@ class HomeBarRow extends StatelessWidget {
 
   static const Key markerKey = ValueKey('home-bar-marker');
 
+  /// The space under each row, before the next. A list that shows rows
+  /// whole (`HomeWholeRows`) lets it fall past the panel's edge.
+  static const double bottomPadding = Spacing.s6;
+
   const HomeBarRow({
     required this.label,
     this.detail,
@@ -366,7 +371,7 @@ class HomeBarRow extends StatelessWidget {
         };
     final text = theme.textTheme.bodySmall;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: bottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
