@@ -350,7 +350,8 @@ class TankAssignmentDetector extends QualityDetector {
   /// cylinders must differ in gas or role ([holdsCopiedSeries]) and one
   /// series must repeat the other to within
   /// [QualityThresholds.copiedAcrossTransmittersMeanDiffBar] over nearly
-  /// all of it.
+  /// all of it, and both must fall by at least
+  /// [QualityThresholds.wrongTankMinTotalDropBar].
   static bool _copiedAcrossTransmitters(
     DiveTank a,
     DiveTank b,
@@ -369,6 +370,13 @@ class TankAssignmentDetector extends QualityDetector {
       roleFromNameA: a.roleSource == TankRoleSource.transmitterName,
       roleFromNameB: b.roleSource == TankRoleSource.transmitterName,
     )) {
+      return false;
+    }
+    // Two bottles carried full and never breathed read flat at their fill
+    // pressure, alike on two transmitters; only a falling curve is evidence
+    // of a copy.
+    if (_totalDrop(seriesA) < QualityThresholds.wrongTankMinTotalDropBar ||
+        _totalDrop(seriesB) < QualityThresholds.wrongTankMinTotalDropBar) {
       return false;
     }
     const exact = QualityThresholds.copiedAcrossTransmittersMeanDiffBar;

@@ -158,6 +158,32 @@ void main() {
     expect(detect([a, b], {'a': right, 'b': copy}), isEmpty);
   });
 
+  test('two full bottles never breathed read alike, and are no copy', () {
+    final flat = [
+      for (var t = 0; t <= 3600; t += 10) QualityPressureSample(t: t, bar: 200),
+    ];
+    final also = [
+      for (final s in flat) QualityPressureSample(t: s.t + 2, bar: 200.2),
+    ];
+    final ean50 = side(
+      'ean50',
+      computerId: 'perdix',
+      serial: '101',
+      role: TankRole.deco,
+      end: 200,
+      o2: 50,
+    );
+    final oxygen = side(
+      'oxygen',
+      computerId: 'perdix',
+      serial: '102',
+      role: TankRole.deco,
+      end: 200,
+      o2: 100,
+    );
+    expect(detect([ean50, oxygen], {'ean50': flat, 'oxygen': also}), isEmpty);
+  });
+
   test('holdsCopiedSeries: two transmitters of two computers', () {
     bool holds({String? serialB = '947127', TankRole? roleB}) =>
         TankAssignmentDetector.holdsCopiedSeries(
