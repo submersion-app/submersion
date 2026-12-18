@@ -383,4 +383,22 @@ void main() {
       expect(iconColor(tester, Icons.tune), accents.of('settings'));
     });
   });
+
+  testWidgets('a theme whose palette lacks an accent draws that icon primary', (
+    tester,
+  ) async {
+    final base = AppThemeRegistry.resolveTheme(
+      AppThemeRegistry.presets.first,
+      Brightness.light,
+    );
+    final theme = base.copyWith(
+      extensions: [const FeatureAccentColors(colors: {})],
+    );
+    await _pump(tester, theme: theme);
+
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.checklist)).color,
+      theme.colorScheme.primary,
+    );
+  });
 }

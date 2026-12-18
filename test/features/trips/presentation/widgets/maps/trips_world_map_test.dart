@@ -453,4 +453,30 @@ void main() {
       expect(screen.contains(tester.getCenter(_pin(id))), isTrue, reason: id);
     }
   });
+
+  testWidgets('a trip not dated yet comes last in a shared pin sheet, '
+      'marked as such', (tester) async {
+    final someday = _trip('someday');
+    final dated = _trip('dated', start: DateTime(2024, 5, 1));
+    final older = _trip('older', start: DateTime(2020, 5, 1));
+    await _pump(
+      tester,
+      trips: [someday, dated, older],
+      points: {
+        'someday': _at('someday', 12.1, -68.2),
+        'dated': _at('dated', 12.1, -68.2),
+        'older': _at('older', 12.1, -68.2),
+      },
+    );
+
+    await tester.tap(find.byKey(const Key('trips-world-map-group-someday')));
+    await tester.pumpAndSettle();
+
+    final ys = [
+      for (final name in ['Trip dated', 'Trip older', 'Trip someday'])
+        tester.getTopLeft(find.text(name)).dy,
+    ];
+    expect(ys, orderedEquals([...ys]..sort()));
+    expect(find.text('Dates not set'), findsOneWidget);
+  });
 }

@@ -51,6 +51,7 @@ void main() {
     List<TripChecklistItem> checklist = const [],
     List<TripMapPoint> places = const [],
     bool newTrip = false,
+    ValueChanged<TripDetailTab>? onOpenTab,
   }) async {
     final story = buildTripStory(
       trip: t,
@@ -91,7 +92,7 @@ void main() {
                       tabRows: false,
                       showMap: false,
                     )
-                  : TripPrepareOverview(story: story),
+                  : TripPrepareOverview(story: story, onOpenTab: onOpenTab),
             ),
           ),
         ),
@@ -179,6 +180,18 @@ void main() {
 
       expect(find.byType(TripPlanMapBanner), findsNothing);
       expect(find.text('Add sites'), findsNothing);
+    });
+
+    testWidgets('the invitation opens the Dives tab through a given handler', (
+      tester,
+    ) async {
+      final opened = <TripDetailTab>[];
+      await pump(tester, trip(), onOpenTab: opened.add);
+
+      await tester.tap(find.text('Add sites'));
+      await tester.pump();
+
+      expect(opened, [TripDetailTab.dives]);
     });
   });
 }
