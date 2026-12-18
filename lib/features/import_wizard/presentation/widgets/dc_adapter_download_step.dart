@@ -487,8 +487,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     // _computerResolved and deviceDescriptorsProvider -- ensures
     // DownloadStepWidget only ever sees the final, settled value.
     final promptCouldApply =
-        computer?.lastDiveFingerprint == null &&
-        !widget.adapter.forceFullDownload;
+        computer?.resumeMarker == null && !widget.adapter.forceFullDownload;
     DateTime? cutoffDefault;
     if (promptCouldApply) {
       // The default comes from the log the download will go to, which

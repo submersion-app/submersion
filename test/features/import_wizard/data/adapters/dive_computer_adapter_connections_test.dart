@@ -251,6 +251,43 @@ void main() {
       ]);
     });
 
+    test('a new record created after the download', () async {
+      final lines = captureMatchLines();
+      when(
+        computers.findByHardwareIdentity(
+          manufacturer: anyNamed('manufacturer'),
+          model: anyNamed('model'),
+          serialNumber: anyNamed('serialNumber'),
+          diverId: anyNamed('diverId'),
+        ),
+      ).thenAnswer((_) async => null);
+      when(
+        computers.createComputer(any),
+      ).thenAnswer((_) async => _computer(id: 'new-record'));
+      await adapter().ensureComputer(
+        device: _device(),
+        serialNumber: 'A1B2C3D4',
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(lines, [
+        'Computer match: none by serial A1B2C3D4 after the download; '
+            'created new-record',
+      ]);
+    });
+
+    test('a new record with no serial reported', () async {
+      final lines = captureMatchLines();
+      when(
+        computers.createComputer(any),
+      ).thenAnswer((_) async => _computer(id: 'new-record'));
+      await adapter().ensureComputer(device: _device());
+      await Future<void>.delayed(Duration.zero);
+      expect(lines, [
+        'Computer match: none and no serial reported after the download; '
+            'created new-record',
+      ]);
+    });
+
     test('a match by serial after the download', () async {
       final lines = captureMatchLines();
       when(

@@ -502,10 +502,12 @@ int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
 // is 0. libdc_download_run logs them so a debug log shows where a download
 // resumed and why a transferred dive did not arrive.
 
-// "Fingerprint: resuming after <hex>", or, with no fingerprint (NULL or
-// size 0), that the whole logbook will be transferred.
+// "Fingerprint: resuming after <hex>" when the computer's driver accepted
+// the fingerprint (status is the dc_status_t dc_device_set_fingerprint
+// returned, 0 for success). With no fingerprint (NULL or size 0), or one the
+// driver refused, it says the whole logbook will be transferred.
 void libdc_describe_resume_point(const unsigned char *fingerprint,
-                                 unsigned int size, char *out,
+                                 unsigned int size, int status, char *out,
                                  size_t out_size);
 
 // A cancel seen after a dive was transferred: that dive is not delivered.

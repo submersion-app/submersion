@@ -394,6 +394,36 @@ void main() {
       ]);
     });
 
+    test('an empty saved marker counts as none (#5820)', () async {
+      final lines = captureFingerprintLines();
+      notifier.setSinceCutoff(DateTime.utc(2026, 12, 1));
+      await notifier.startDownload(
+        device,
+        computer: DiveComputer(
+          id: 'solution',
+          name: 'Suunto Solution',
+          lastDiveFingerprint: '',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      final captured = verify(
+        mockService.startDownload(
+          any,
+          fingerprint: captureAnyNamed('fingerprint'),
+          cutoff: captureAnyNamed('cutoff'),
+        ),
+      ).captured;
+      expect(captured[0], isNull);
+      expect(captured[1], DateTime.utc(2026, 12, 1));
+      expect(lines, [
+        'Fingerprint: computer solution has an empty marker saved; sending '
+            'none, cutoff 2026-12-01T00:00:00.000Z',
+      ]);
+    });
+
     test('says when a full download was asked for', () async {
       final lines = captureFingerprintLines();
       notifier.setNewDivesOnly(false);

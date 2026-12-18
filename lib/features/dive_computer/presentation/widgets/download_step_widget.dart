@@ -77,7 +77,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
   /// forced a full re-download.
   bool get _promptApplies =>
       widget.firstSyncCutoffDefault != null &&
-      widget.computer?.lastDiveFingerprint == null &&
+      widget.computer?.resumeMarker == null &&
       !widget.forceFullDownload;
 
   @override

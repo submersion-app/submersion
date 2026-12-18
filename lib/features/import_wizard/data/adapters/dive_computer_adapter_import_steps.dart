@@ -163,11 +163,15 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
       );
       DiveComputerAdapter._log.info(
         'Fingerprint: saved $resumeFingerprint on computer ${comp.id}, the '
-        'newest of ${importedDives.length} downloaded dives',
+        'newest of ${importedDives.length} dives',
       );
     } else {
+      // importedDives is every downloaded dive, or after a cancelled import
+      // only those processed before the cancel.
       final reason = _downloadInterrupted && !_deliversOldestFirst
           ? 'the download was interrupted before older dives arrived'
+          : importedDives.isEmpty
+          ? 'no dives were processed to take one from'
           : 'no downloaded dive had a fingerprint';
       DiveComputerAdapter._log.info(
         'Fingerprint: kept the saved marker on computer ${comp.id}; $reason',

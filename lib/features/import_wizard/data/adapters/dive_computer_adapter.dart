@@ -334,39 +334,8 @@ class DiveComputerAdapter
   ///
   /// Logs how the computer was found, or that none was (issue #5820): a
   /// download with no match sends no marker and transfers the whole logbook.
-  Future<void> resolveKnownComputer(DiscoveredDevice device) async {
-    if (computer != null) return;
-    if (_activeDiverId.isNotEmpty && await _resolveByLocalConnection(device)) {
-      _log.info(
-        'Computer match: ${computer?.id} by the saved connection for '
-        '${device.address}',
-      );
-      return;
-    }
-    if (_activeDiverId.isNotEmpty &&
-        (device.connectionType == DeviceConnectionType.ble ||
-            device.connectionType == DeviceConnectionType.bluetoothClassic)) {
-      final existing = await _findAcrossProfiles(
-        (diverId) => _computerRepository.findByBluetoothAddress(
-          device.address,
-          diverId: diverId,
-        ),
-      );
-      if (existing != null) {
-        _computer = existing;
-        _resolvedByAddress = true;
-        _log.info(
-          'Computer match: ${existing.id} by its stored Bluetooth address '
-          '${device.address}',
-        );
-        return;
-      }
-    }
-    _log.info(
-      'Computer match: none for ${device.address} before the download; it '
-      'will transfer without a saved marker',
-    );
-  }
+  Future<void> resolveKnownComputer(DiscoveredDevice device) =>
+      _resolveKnownComputer(device);
 
   Future<void> _reportFirmwareOf(
     DiveComputer computer,
@@ -556,6 +525,13 @@ class DiveComputerAdapter
 
     final created = await _computerRepository.createComputer(newComputer);
     _computer = created;
+    final bySerial = normalizedSerial?.isNotEmpty == true
+        ? 'by serial $normalizedSerial'
+        : 'and no serial reported';
+    _log.info(
+      'Computer match: none $bySerial after the download; created '
+      '${created.id}',
+    );
     // A new registration bound to an item: the item's own version is the
     // one before (issue #5104).
     await _reportFirmwareOf(created, firmwareVersion, null);

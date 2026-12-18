@@ -2,6 +2,7 @@
 // Handles the full lifecycle: context -> descriptor -> iostream -> device -> parse.
 
 #include "libdc_wrapper.h"
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -1070,28 +1071,47 @@ static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
     g_log_callback((int)DC_LOGLEVEL_INFO, msg, g_log_userdata);
 }
 
+// Appends fmt's output to the line in out, which already holds written
+// characters (snprintf's count, so it may exceed what fit). Returns the new
+// count, or out_size once the line is full or on an encoding error, so every
+// later append is a no-op.
+static size_t append_line(char *out, size_t out_size, size_t written,
+                          const char *fmt, ...) {
+    if (written >= out_size - 1) {
+        return out_size;
+    }
+    va_list args;
+    va_start(args, fmt);
+    int added = vsnprintf(out + written, out_size - written, fmt, args);
+    va_end(args);
+    return added < 0 ? out_size : written + (size_t)added;
+}
+
 void libdc_describe_resume_point(const unsigned char *fingerprint,
-                                 unsigned int size, char *out,
+                                 unsigned int size, int status, char *out,
                                  size_t out_size) {
     if (out == NULL || out_size == 0) {
         return;
     }
+    out[0] = '\0';
     if (fingerprint == NULL || size == 0) {
-        snprintf(out, out_size,
-                 "Fingerprint: none, the whole logbook will be transferred");
+        append_line(out, out_size, 0,
+                    "Fingerprint: none, the whole logbook will be "
+                    "transferred");
         return;
     }
-    int written = snprintf(out, out_size, "Fingerprint: resuming after ");
+    size_t written = append_line(
+        out, out_size, 0, "%s",
+        status == DC_STATUS_SUCCESS ? "Fingerprint: resuming after "
+                                    : "Fingerprint: ");
     for (unsigned int i = 0; i < size; ++i) {
-        if (written < 0 || (size_t)written >= out_size - 1) {
-            return;
-        }
-        int added = snprintf(out + written, out_size - (size_t)written,
-                             "%02x", fingerprint[i]);
-        if (added < 0) {
-            return;
-        }
-        written += added;
+        written = append_line(out, out_size, written, "%02x", fingerprint[i]);
+    }
+    if (status != DC_STATUS_SUCCESS) {
+        append_line(out, out_size, written,
+                    " refused by the computer's driver (status %d); the "
+                    "whole logbook will be transferred",
+                    status);
     }
 }
 
@@ -1287,12 +1307,17 @@ int libdc_download_run(
     // 6. Set fingerprint for incremental downloads, and say in the log where
     // this run resumes (issue #5820): without it, a full download caused by
     // a missing fingerprint looks the same as one caused by a stale one.
+    // A driver refuses a fingerprint of the wrong size, and one with no
+    // set_fingerprint refuses every one; the computer then sends its whole
+    // logbook, which the line says instead of claiming a resume.
+    dc_status_t fingerprint_status = DC_STATUS_SUCCESS;
     if (fingerprint != NULL && fsize > 0) {
-        dc_device_set_fingerprint(device, fingerprint, fsize);
+        fingerprint_status = dc_device_set_fingerprint(device, fingerprint, fsize);
     }
     {
-        char line[160];
-        libdc_describe_resume_point(fingerprint, fsize, line, sizeof(line));
+        char line[224];
+        libdc_describe_resume_point(fingerprint, fsize, (int)fingerprint_status,
+                                    line, sizeof(line));
         log_download_line(line);
     }
 

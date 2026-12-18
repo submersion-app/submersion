@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
+import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 
 import 'dive_computer_adapter_reimport_test.mocks.dart';
 
@@ -107,7 +108,7 @@ void main() {
     verify(computers.updateLastFingerprint('b48670d3', '1a0c101131'));
     expect(lines, [
       'Fingerprint: saved 1a0c101131 on computer b48670d3, the newest of '
-          '2 downloaded dives',
+          '2 dives',
     ]);
   });
 
@@ -124,6 +125,31 @@ void main() {
     expect(lines, [
       'Fingerprint: kept the saved marker on computer b48670d3; the '
           'download was interrupted before older dives arrived',
+    ]);
+  });
+
+  test('logs that an import cancelled before any dive keeps the old '
+      'marker', () async {
+    final lines = captureFingerprintLines();
+    final a = adapter()
+      ..setComputer(computer)
+      ..setDownloadedDives(dives);
+    final cancelled = ImportCancellationToken()..cancel();
+
+    await a.performImport(
+      bundle,
+      {
+        ImportEntityType.dives: {0, 1},
+      },
+      const {},
+      cancelToken: cancelled,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    verifyNever(computers.updateLastFingerprint(any, any));
+    expect(lines, [
+      'Fingerprint: kept the saved marker on computer b48670d3; no dives '
+          'were processed to take one from',
     ]);
   });
 

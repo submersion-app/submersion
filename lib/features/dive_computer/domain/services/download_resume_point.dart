@@ -30,7 +30,7 @@ DownloadResumePoint resolveDownloadResumePoint({
   required String? vendor,
   required String? product,
 }) {
-  final saved = computer?.lastDiveFingerprint;
+  final saved = computer?.resumeMarker;
   String? fingerprint;
   DateTime? cutoff;
   if (newDivesOnly) {
@@ -44,7 +44,7 @@ DownloadResumePoint resolveDownloadResumePoint({
 
   final record = computer == null
       ? 'no saved computer matched before the download'
-      : 'computer ${computer.id} has ${saved ?? 'none'} saved';
+      : 'computer ${computer.id} has ${_describeStored(computer)} saved';
   final sending = StringBuffer('sending ${fingerprint ?? 'none'}');
   if (!newDivesOnly) sending.write(', a full download was asked for');
   if (cutoff != null) sending.write(', cutoff ${cutoff.toIso8601String()}');
@@ -54,4 +54,10 @@ DownloadResumePoint resolveDownloadResumePoint({
     cutoff: cutoff,
     logLine: 'Fingerprint: $record; $sending',
   );
+}
+
+String _describeStored(DiveComputer computer) {
+  final stored = computer.lastDiveFingerprint;
+  if (stored == null) return 'none';
+  return stored.isEmpty ? 'an empty marker' : stored;
 }

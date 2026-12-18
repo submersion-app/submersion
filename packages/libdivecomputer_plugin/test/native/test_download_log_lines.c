@@ -3,9 +3,16 @@
 // showed an OSTC transferring its whole logbook on one run and three dives on
 // the next, but nothing in it named the resume point the run was given, so
 // the stale marker behind it could not be told from a missing one.
+//
+// The formatters are pinned directly; the last tests run the real
+// libdc_download_run over a scripted Cressi Goa (the BLE fake from
+// test_cressi_goa_ble_download.c) to pin that the run logs its resume point,
+// including a fingerprint the computer's driver refuses.
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+
+#include <libdivecomputer/common.h>
 
 #include "libdc_wrapper.h"
 
@@ -14,20 +21,22 @@ static void test_resume_point_names_the_fingerprint(void) {
     // minute. This one is 2026-12-01 14:39.
     const unsigned char fingerprint[] = {0x1a, 0x0c, 0x01, 0x0e, 0x27};
     char line[160];
-    libdc_describe_resume_point(fingerprint, sizeof(fingerprint), line,
-                                sizeof(line));
+    libdc_describe_resume_point(fingerprint, sizeof(fingerprint),
+                                DC_STATUS_SUCCESS, line, sizeof(line));
     assert(strcmp(line, "Fingerprint: resuming after 1a0c010e27") == 0);
     printf("PASS: test_resume_point_names_the_fingerprint\n");
 }
 
 static void test_no_fingerprint_says_the_whole_logbook(void) {
     char line[160];
-    libdc_describe_resume_point(NULL, 0, line, sizeof(line));
+    libdc_describe_resume_point(NULL, 0, DC_STATUS_SUCCESS, line,
+                                sizeof(line));
     assert(strcmp(line,
                   "Fingerprint: none, the whole logbook will be "
                   "transferred") == 0);
     const unsigned char fingerprint[] = {0x1a};
-    libdc_describe_resume_point(fingerprint, 0, line, sizeof(line));
+    libdc_describe_resume_point(fingerprint, 0, DC_STATUS_SUCCESS, line,
+                                sizeof(line));
     assert(strcmp(line,
                   "Fingerprint: none, the whole logbook will be "
                   "transferred") == 0);
@@ -40,11 +49,26 @@ static void test_long_fingerprint_is_cut_to_fit(void) {
         fingerprint[i] = (unsigned char)i;
     }
     char line[24];
-    libdc_describe_resume_point(fingerprint, sizeof(fingerprint), line,
-                                sizeof(line));
+    libdc_describe_resume_point(fingerprint, sizeof(fingerprint),
+                                DC_STATUS_SUCCESS, line, sizeof(line));
     assert(strlen(line) == sizeof(line) - 1);
     assert(strncmp(line, "Fingerprint: resuming", 21) == 0);
     printf("PASS: test_long_fingerprint_is_cut_to_fit\n");
+}
+
+static void test_refused_fingerprint_says_the_whole_logbook(void) {
+    // hw_ostc3 refuses any fingerprint that is not 5 bytes, and a backend
+    // with no set_fingerprint refuses every one: either way the computer
+    // sends its whole logbook, and the log must not claim a resume.
+    const unsigned char fingerprint[] = {0x1a, 0x0c, 0x01, 0x0e, 0x27, 0x00};
+    char line[160];
+    libdc_describe_resume_point(fingerprint, sizeof(fingerprint),
+                                DC_STATUS_INVALIDARGS, line, sizeof(line));
+    assert(strcmp(line,
+                  "Fingerprint: 1a0c010e2700 refused by the computer's "
+                  "driver (status -2); the whole logbook will be "
+                  "transferred") == 0);
+    printf("PASS: test_refused_fingerprint_says_the_whole_logbook\n");
 }
 
 static void test_cancelled_dive_is_named(void) {
@@ -67,22 +91,150 @@ static void test_unparsed_dive_is_named(void) {
 
 static void test_null_or_empty_buffer_is_ignored(void) {
     const unsigned char fingerprint[] = {0x1a};
-    libdc_describe_resume_point(fingerprint, 1, NULL, 16);
+    libdc_describe_resume_point(fingerprint, 1, DC_STATUS_SUCCESS, NULL, 16);
     char line[4] = "abc";
-    libdc_describe_resume_point(fingerprint, 1, line, 0);
+    libdc_describe_resume_point(fingerprint, 1, DC_STATUS_SUCCESS, line, 0);
     libdc_describe_cancelled_dive(1, line, 0);
     libdc_describe_unparsed_dive(1, 1, line, 0);
     assert(strcmp(line, "abc") == 0);
     printf("PASS: test_null_or_empty_buffer_is_ignored\n");
 }
 
+// -- A real run over a scripted Cressi Goa ---------------------------------
+
+// Serial 0x00012345, model 4, firmware 300, as test_cressi_goa_ble_download.c
+// serves them.
+static const unsigned char kVersion03[5] = {0x45, 0x23, 0x01, 0x00, 0x04};
+static const unsigned char kVersion04[2] = {0x2C, 0x01};
+static const unsigned char kVersion05[2] = {0x00, 0x00};
+
+static int fake_ioctl(void *userdata, unsigned int request, void *data,
+                      size_t size) {
+    (void)userdata;
+    char uuid[LIBDC_BLE_UUID_STRING_SIZE];
+    size_t value_size = 0;
+    if (libdc_ble_characteristic_read_decode(request, data, size, uuid,
+                                             &value_size) !=
+        LIBDC_BLE_CHAR_READ_OK) {
+        return LIBDC_STATUS_UNSUPPORTED;
+    }
+    const unsigned char *value = NULL;
+    size_t len = 0;
+    if (strcmp(uuid, "6e400003-b5a3-f393-e0a9-e50e24dc10b8") == 0) {
+        value = kVersion03; len = sizeof(kVersion03);
+    } else if (strcmp(uuid, "6e400004-b5a3-f393-e0a9-e50e24dc10b8") == 0) {
+        value = kVersion04; len = sizeof(kVersion04);
+    } else if (strcmp(uuid, "6e400005-b5a3-f393-e0a9-e50e24dc10b8") == 0) {
+        value = kVersion05; len = sizeof(kVersion05);
+    } else {
+        return LIBDC_STATUS_NOACCESS;
+    }
+    return libdc_ble_characteristic_read_fill(data, size, value, len);
+}
+
+static int fake_read(void *userdata, void *data, size_t size,
+                     size_t *actual) {
+    (void)userdata; (void)data; (void)size;
+    if (actual) *actual = 0;
+    return LIBDC_STATUS_IO;  // end the run at the logbook command
+}
+
+static int fake_write(void *userdata, const void *data, size_t size,
+                      size_t *actual) {
+    (void)userdata; (void)data;
+    if (actual) *actual = size;
+    return LIBDC_STATUS_SUCCESS;
+}
+
+static int fake_close(void *userdata) { (void)userdata; return 0; }
+
+static void on_dive(const libdc_parsed_dive_t *dive, void *userdata) {
+    (void)dive; (void)userdata;
+}
+
+// Every "Fingerprint:" line the run logged, newline-separated.
+static char g_fingerprint_lines[1024];
+
+static void capture_log(int level, const char *message, void *userdata) {
+    (void)level; (void)userdata;
+    if (message == NULL || strncmp(message, "Fingerprint:", 12) != 0) {
+        return;
+    }
+    size_t used = strlen(g_fingerprint_lines);
+    snprintf(g_fingerprint_lines + used, sizeof(g_fingerprint_lines) - used,
+             "%s\n", message);
+}
+
+static void run_with(const unsigned char *fingerprint, unsigned int size) {
+    g_fingerprint_lines[0] = '\0';
+    libdc_set_log_callback(capture_log, NULL);
+
+    libdc_io_callbacks_t cbs;
+    memset(&cbs, 0, sizeof(cbs));
+    cbs.read = fake_read;
+    cbs.write = fake_write;
+    cbs.ioctl = fake_ioctl;
+    cbs.close = fake_close;
+    libdc_download_callbacks_t dl;
+    memset(&dl, 0, sizeof(dl));
+    dl.on_dive = on_dive;
+
+    libdc_download_session_t *session = libdc_download_session_new();
+    assert(session != NULL);
+    unsigned int serial = 0;
+    unsigned int firmware = 0;
+    libdc_clock_sync_status_t clock = LIBDC_CLOCK_SYNC_NOT_REQUESTED;
+    char error[256] = {0};
+    libdc_download_run(session, "Cressi", "Cartesio", 1, LIBDC_TRANSPORT_BLE,
+                       &cbs, fingerprint, size, 0, &dl, &serial, &firmware,
+                       &clock, error, sizeof(error));
+    libdc_download_session_free(session);
+    libdc_set_log_callback(NULL, NULL);
+}
+
+static void test_a_run_logs_no_fingerprint(void) {
+    run_with(NULL, 0);
+    assert(strcmp(g_fingerprint_lines,
+                  "Fingerprint: none, the whole logbook will be "
+                  "transferred\n") == 0);
+    printf("PASS: test_a_run_logs_no_fingerprint\n");
+}
+
+// libdivecomputer's own dc_device_set_fingerprint logs "Fingerprint:
+// size=N, data=<hex>" before the driver sees the bytes, so a run that sends a
+// fingerprint shows that line first, and a run that sends none shows neither.
+static void test_a_run_logs_the_fingerprint_it_resumes_after(void) {
+    // The Goa's fingerprint is 6 bytes.
+    const unsigned char fingerprint[] = {1, 2, 3, 4, 5, 6};
+    run_with(fingerprint, sizeof(fingerprint));
+    assert(strcmp(g_fingerprint_lines,
+                  "Fingerprint: size=6, data=010203040506\n"
+                  "Fingerprint: resuming after 010203040506\n") == 0);
+    printf("PASS: test_a_run_logs_the_fingerprint_it_resumes_after\n");
+}
+
+static void test_a_run_logs_a_refused_fingerprint(void) {
+    const unsigned char fingerprint[] = {1, 2, 3, 4, 5};
+    run_with(fingerprint, sizeof(fingerprint));
+    assert(strcmp(g_fingerprint_lines,
+                  "Fingerprint: size=5, data=0102030405\n"
+                  "Fingerprint: 0102030405 refused by the computer's driver "
+                  "(status -2); the whole logbook will be transferred\n") ==
+           0);
+    printf("PASS: test_a_run_logs_a_refused_fingerprint\n");
+}
+
 int main(void) {
     test_resume_point_names_the_fingerprint();
     test_no_fingerprint_says_the_whole_logbook();
     test_long_fingerprint_is_cut_to_fit();
+    test_refused_fingerprint_says_the_whole_logbook();
     test_cancelled_dive_is_named();
     test_unparsed_dive_is_named();
     test_null_or_empty_buffer_is_ignored();
+    test_a_run_logs_no_fingerprint();
+    test_a_run_logs_the_fingerprint_it_resumes_after();
+    test_a_run_logs_a_refused_fingerprint();
     printf("All download log line tests passed.\n");
     return 0;
 }
