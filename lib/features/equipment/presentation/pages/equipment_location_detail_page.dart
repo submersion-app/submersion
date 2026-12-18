@@ -61,7 +61,7 @@ class _BuddyRow extends ConsumerWidget {
       key: const ValueKey('equipment_location_buddy_row'),
       leading: const Icon(Icons.link),
       title: Text(context.l10n.equipment_locations_buddyLabel),
-      subtitle: Text(buddy.name),
+      subtitle: Text(buddy.labelWithSuffix),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => context.push('/buddies/${buddy.id}'),
     );

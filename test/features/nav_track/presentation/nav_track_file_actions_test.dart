@@ -4,10 +4,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/presentation/nav_track_file_actions.dart';
@@ -25,12 +27,25 @@ class _FakeRepository extends NavTrackRepository {
 }
 
 class _FakeImportService implements NavTrackImportService {
-  _FakeImportService({this.error, this.updated = true, this.recordedAt = 0});
+  _FakeImportService({
+    this.error,
+    this.readError,
+    this.updated = true,
+    this.recordedAt = 0,
+    this.storedAs,
+  });
 
-  /// Thrown by `parseFile` when it is a [NavTrackParseException], else by
+  /// The name `readFile` keeps the file under, when it is not the picked
+  /// name (a bundle saved under a name without its route number).
+  final String? storedAs;
+
+  /// Thrown by `readFile` when it is a [NavTrackParseException], else by
   /// `updateFromFile`.
   final Object? error;
   final bool updated;
+
+  /// Thrown by `readFile` as it is: a failure that is no parse error.
+  final Object? readError;
 
   /// When the picked file's recording starts, in epoch seconds. The test
   /// route records from 0 to 1 s, so 0 is its own recording read again.
@@ -38,13 +53,22 @@ class _FakeImportService implements NavTrackImportService {
   final updates = <({String routeId, Uint8List bytes, String? fileName})>[];
 
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) {
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) async {
+    if (readError != null) throw readError!;
     if (error is NavTrackParseException) throw error!;
-    return ParsedNavTrack(
-      points: [
-        NavTrackPoint(timestamp: recordedAt, north: 0, east: 0, depth: 2),
-        NavTrackPoint(timestamp: recordedAt + 1, north: 1, east: 0, depth: 2),
-      ],
+    return (
+      parsed: ParsedNavTrack(
+        points: [
+          NavTrackPoint(timestamp: recordedAt, north: 0, east: 0, depth: 2),
+          NavTrackPoint(timestamp: recordedAt + 1, north: 1, east: 0, depth: 2),
+        ],
+      ),
+      sourceFile: bytes,
+      sourceRef: storedAs ?? fileName ?? 'import.csv',
     );
   }
 
@@ -113,6 +137,52 @@ Future<void> _pump(
 }
 
 void main() {
+  group('exportFileName', () {
+    final bundle = SeacraftEncBundle(
+      routeNumber: '013',
+      dat: Uint8List(72),
+    ).encode();
+
+    test('keeps a CSV under its own name', () {
+      expect(
+        NavTrackFileActions.exportFileName(_route(), _file),
+        '023.DAT.csv',
+      );
+      expect(
+        NavTrackFileActions.exportFileName(_route(sourceRef: null), _file),
+        'r1.csv',
+      );
+    });
+
+    test('names the console files after the route', () {
+      expect(
+        NavTrackFileActions.exportFileName(
+          _route(sourceRef: '013.DAT'),
+          bundle,
+        ),
+        '013.zip',
+      );
+      expect(
+        NavTrackFileActions.exportFileName(_route(sourceRef: null), bundle),
+        'r1.zip',
+      );
+    });
+
+    test('drops only the file endings, not dots inside the name', () {
+      for (final (ref, name) in [
+        ('Route 2026.11.03 013.DAT.csv', 'Route 2026.11.03 013.zip'),
+        ('Route 2026.11.03 013.DAT', 'Route 2026.11.03 013.zip'),
+        ('013.zip', '013.zip'),
+        ('013.dat', '013.zip'),
+      ]) {
+        expect(
+          NavTrackFileActions.exportFileName(_route(sourceRef: ref), bundle),
+          name,
+        );
+      }
+    });
+  });
+
   group('exportCsv (issue #4231)', () {
     testWidgets('hands the stored file out under the name it was imported '
         'with', (tester) async {
@@ -262,6 +332,27 @@ void main() {
       expect(service.updates.single.fileName, '024.DAT.csv');
     });
 
+    testWidgets('names the file the diver picked when a bundle is kept under '
+        'its route', (tester) async {
+      final service = _FakeImportService(storedAs: '024.zip');
+      await _pump(
+        tester,
+        service: service,
+        action: (context, ref) => NavTrackFileActions(
+          pickFile: () async => (bytes: _file, name: 'logs.zip'),
+        ).updateFromFile(context, ref, _route()),
+      );
+
+      expect(find.textContaining('"logs.zip"'), findsOneWidget);
+      expect(find.textContaining('024.zip'), findsNothing);
+      await tester.tap(
+        find.byKey(const ValueKey('nav-track-update-mismatch-confirm')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(service.updates.single.fileName, '024.zip');
+    });
+
     testWidgets('says the track is gone when it was deleted meanwhile', (
       tester,
     ) async {
@@ -322,6 +413,20 @@ void main() {
 
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.textContaining('Track updated'), findsNothing);
+    });
+
+    testWidgets('reports an unexpected read failure in words, not as raw '
+        'error text', (tester) async {
+      await _pump(
+        tester,
+        service: _FakeImportService(readError: StateError('zip inflate')),
+        action: (context, ref) => NavTrackFileActions(
+          pickFile: () async => (bytes: _file, name: '023.zip'),
+        ).updateFromFile(context, ref, _route()),
+      );
+
+      expect(find.textContaining('could not be read'), findsOneWidget);
+      expect(find.textContaining('zip inflate'), findsNothing);
     });
   });
 }

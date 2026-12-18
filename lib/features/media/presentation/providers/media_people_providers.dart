@@ -2,6 +2,7 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_name_order.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
@@ -83,7 +84,8 @@ final personPickerOptionsProvider = FutureProvider.autoDispose
                 b.buddy.id,
             };
       final byName = [...all]
-        ..sort((a, b) => compareTextForSort(a.name, b.name));
+        // Namesakes by their suffix (issue #5795).
+        ..sort((a, b) => compareBuddyNames(a, b, compareTextForSort));
       return PersonPickerOptions(
         meDiverId: meDiverId,
         onThisDive: [

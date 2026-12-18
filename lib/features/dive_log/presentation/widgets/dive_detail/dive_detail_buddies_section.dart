@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/ordering/id_order.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/services/buddies_by_role_order.dart';
@@ -128,7 +129,7 @@ class DiveBuddiesSection extends ConsumerWidget {
         initials: bwr.buddy.initials,
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       ),
-      title: Text(bwr.buddy.name),
+      title: BuddyName.of(bwr.buddy, maxLines: null),
       subtitle: Text(
         rolesInDiverOrder(bwr.roles, ranks).joinedLocalizedNames(context.l10n),
       ),

@@ -622,8 +622,8 @@ void main() {
             TripsCompanion.insert(
               id: 'trip-a',
               name: 'Red Sea',
-              startDate: stale,
-              endDate: stale,
+              startDate: const Value(stale),
+              endDate: const Value(stale),
               diverId: const Value('diver-a'),
               createdAt: stale,
               updatedAt: stale,

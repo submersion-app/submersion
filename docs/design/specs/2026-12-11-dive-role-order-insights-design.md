@@ -123,8 +123,8 @@ given order" instead of alphabetical.
 
 ## Storage and sync
 
-- Column `diver_settings.dive_role_order`, `TEXT`, nullable, schema v437
-  (open work claims 431 and 435), with the `before_open` backstop beside the
+- Column `diver_settings.dive_role_order`, `TEXT`, nullable, schema v448
+  (renumbered from 437, which main took for #5144 while this was open), with the `before_open` backstop beside the
   v420 one. No backfill.
 - `AppSettings.diveRoleOrder` (`List<String>?`), encoded and decoded in
   `DiverSettingsRepository` beside `diveTypeOrder` (shared encode/decode).

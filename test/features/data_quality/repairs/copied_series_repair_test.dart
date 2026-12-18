@@ -1,0 +1,298 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
+import 'package:submersion/features/data_quality/data/services/quality_repair_executor.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart'
+    as domain;
+
+import '../../../helpers/global_test_defaults.dart';
+import '../../../helpers/test_database.dart';
+
+/// Issue #5608: the repair that removes a pressure series copied onto the
+/// wrong cylinder.
+void main() {
+  late DiveRepository diveRepo;
+  late QualityFindingsRepository findingsRepo;
+  late QualityRepairExecutor executor;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    // The executor queues a targeted rescan; keep it out of the test zone.
+    QualityScanScheduler.enabled = false;
+    diveRepo = DiveRepository();
+    findingsRepo = QualityFindingsRepository();
+    executor = QualityRepairExecutor();
+  });
+  tearDown(() {
+    applyGlobalTestDefaults();
+    return tearDownTestDatabase();
+  });
+
+  Future<QualityFinding> seedFindingForDive(String diveId) async {
+    final finding = QualityFinding(
+      id: qualityFindingId(diveId: diveId, detectorId: 'tank_assignment'),
+      diveId: diveId,
+      detectorId: 'tank_assignment',
+      detectorVersion: 5,
+      category: QualityCategory.tank,
+      severity: QualitySeverity.warning,
+      status: QualityStatus.open,
+      createdAt: DateTime.utc(2026, 7, 17),
+      updatedAt: DateTime.utc(2026, 7, 17),
+    );
+    await findingsRepo.applyScanResults(
+      scopeDiveIds: {diveId},
+      ranDetectorIds: {'tank_assignment'},
+      produced: [finding],
+    );
+    return finding;
+  }
+
+  Future<QualityStatus> statusOf(String diveId) async =>
+      (await findingsRepo.getFindings(diveId: diveId)).single.status;
+
+  test('removeCopiedPressureSeries deletes the copy, undo restores it '
+      '(#5608)', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
+        ],
+      ),
+    );
+    final curve = [
+      for (var i = 0; i < 12; i++) (timestamp: i * 10, pressure: 200.0 - i),
+    ];
+    await tankRepo.insertTankPressures('d1', {'dil': curve, 'oxy': curve});
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'oxy',
+      copyOfTankId: 'dil',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isTrue);
+    expect(await tankRepo.getPressuresForTank('d1', 'oxy'), isEmpty);
+    expect(await tankRepo.getPressuresForTank('d1', 'dil'), hasLength(12));
+    expect(await statusOf('d1'), QualityStatus.resolved);
+
+    await result.undo!();
+    expect(await tankRepo.getPressuresForTank('d1', 'oxy'), hasLength(12));
+  });
+
+  test('removeCopiedPressureSeries keeps a series of the cylinder\'s own '
+      '(#5608)', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
+        ],
+      ),
+    );
+    final curve = [
+      for (var i = 0; i < 12; i++) (timestamp: i * 10, pressure: 200.0 - i),
+    ];
+    // The copy, and a later stretch the oxygen transmitter recorded itself.
+    final own = [
+      for (var i = 0; i < 12; i++)
+        (timestamp: 600 + i * 10, pressure: 150.0 - i),
+    ];
+    await tankRepo.insertTankSeries('d1', [
+      (tankId: 'dil', sourceId: null, computerId: null, samples: curve),
+      (tankId: 'oxy', sourceId: null, computerId: null, samples: curve),
+      (tankId: 'oxy', sourceId: null, computerId: null, samples: own),
+    ]);
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'oxy',
+      copyOfTankId: 'dil',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isTrue);
+    expect(
+      [
+        for (final p in await tankRepo.getPressuresForTank('d1', 'oxy'))
+          p.timestamp,
+      ],
+      [for (final p in own) p.timestamp],
+    );
+  });
+
+  test('removeCopiedPressureSeries keeps a short series that only starts '
+      'full like the other', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
+        ],
+      ),
+    );
+    await tankRepo.insertTankPressures('d1', {
+      'dil': [
+        for (var i = 0; i < 12; i++) (timestamp: i * 10, pressure: 200.0 - i),
+      ],
+      // Three readings of the oxygen cylinder's own before its transmitter
+      // dropped out: full, like the diluent at the start.
+      'oxy': const [
+        (timestamp: 0, pressure: 200.0),
+        (timestamp: 10, pressure: 200.0),
+        (timestamp: 20, pressure: 199.0),
+      ],
+    });
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'oxy',
+      copyOfTankId: 'dil',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isFalse);
+    expect(await tankRepo.getPressuresForTank('d1', 'oxy'), hasLength(3));
+  });
+
+  test('removeCopiedPressureSeries finds a copy of a source the merge '
+      'passes over', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
+        ],
+      ),
+    );
+    final db = DatabaseService.instance.database;
+    for (final (id, primary) in const [('p', true), ('s', false)]) {
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion(
+              id: Value(id),
+              diveId: const Value('d1'),
+              isPrimary: Value(primary),
+              importedAt: Value(DateTime.utc(2026)),
+              createdAt: Value(DateTime.utc(2026)),
+            ),
+          );
+    }
+    List<({int timestamp, double pressure})> curve(double start) => [
+      for (var i = 0; i < 12; i++) (timestamp: i * 10, pressure: start - i),
+    ];
+    // Two computers read the diluent 6 bar apart; the secondary's series
+    // was copied onto the oxygen cylinder.
+    await tankRepo.insertTankSeries('d1', [
+      (tankId: 'dil', sourceId: 'p', computerId: null, samples: curve(200)),
+      (tankId: 'dil', sourceId: 's', computerId: null, samples: curve(194)),
+      (tankId: 'oxy', sourceId: 's', computerId: null, samples: curve(194)),
+    ]);
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'oxy',
+      copyOfTankId: 'dil',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isTrue);
+    expect(await tankRepo.getPressuresForTank('d1', 'oxy'), isEmpty);
+  });
+
+  // A tank edited since the scan (here the oxygen cylinder re-entered as a
+  // second diluent) is no longer told apart from the other, so its series
+  // may be its own and stays.
+  test('removeCopiedPressureSeries leaves a pair the copy rule no longer '
+      'tells apart', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(id: 'oxy', role: TankRole.diluent),
+        ],
+      ),
+    );
+    final curve = [
+      for (var i = 0; i < 12; i++) (timestamp: i * 10, pressure: 200.0 - i),
+    ];
+    await tankRepo.insertTankPressures('d1', {'dil': curve, 'oxy': curve});
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'oxy',
+      copyOfTankId: 'dil',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isFalse);
+    expect(await tankRepo.getPressuresForTank('d1', 'oxy'), hasLength(12));
+    expect(await statusOf('d1'), QualityStatus.open);
+  });
+
+  test('removeCopiedPressureSeries changes nothing on a cylinder without a '
+      'series', () async {
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [domain.DiveTank(id: 'dil')],
+      ),
+    );
+    final finding = await seedFindingForDive('d1');
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'dil',
+      copyOfTankId: 'oxy',
+      findingId: finding.id,
+    );
+    expect(result.changed, isFalse);
+    expect(await statusOf('d1'), QualityStatus.open);
+  });
+}

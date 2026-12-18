@@ -12,8 +12,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// colour on the Settings > Data row shows on the item that causes it.
 ///
 /// With [subjectId], only a finding about that item counts (one library,
-/// one extra backup account). With no matching finding the title reads as
-/// it always did.
+/// one extra backup account); with [subjectIds], a finding about any of
+/// them (a row that leads to several items). With no matching finding the
+/// title reads as it always did.
 class HealthMarkedTitle extends ConsumerWidget {
   const HealthMarkedTitle({
     super.key,
@@ -21,20 +22,27 @@ class HealthMarkedTitle extends ConsumerWidget {
     required this.feature,
     required this.reasons,
     this.subjectId,
+    this.subjectIds,
   });
 
   final Widget title;
   final DataFeature feature;
   final Set<HealthReason> reasons;
   final String? subjectId;
+  final Set<String>? subjectIds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Only this item's finding: other health changes leave it alone.
     final finding = ref.watch(
-      healthProviderOf(
-        feature,
-      ).select((h) => findingFor(h, reasons, subjectId: subjectId)),
+      healthProviderOf(feature).select(
+        (h) => findingFor(
+          h,
+          reasons,
+          subjectId: subjectId,
+          subjectIds: subjectIds,
+        ),
+      ),
     );
     if (finding == null) return title;
     final l10n = context.l10n;

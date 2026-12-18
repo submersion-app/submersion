@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain
     show TurnPressureRule;
 import 'package:submersion/features/equipment/domain/models/equipment_default_view.dart';
+import 'package:submersion/features/settings/data/repositories/dive_incidents_shown_store.dart';
 import 'package:submersion/features/settings/data/repositories/list_arrangement_columns.dart';
 import 'package:submersion/features/settings/data/repositories/profile_metric_color_columns.dart';
 import 'package:submersion/core/built_ins/hidden_built_ins_codec.dart';
@@ -45,18 +46,30 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+part 'diver_settings_incidents_shown.dart';
+
 class DiverSettingsRepository {
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(DiverSettingsRepository);
+  final _incidentsShown = DiveIncidentsShownStore();
 
   /// Fires after any write to a diver's settings row, including the rows a
-  /// sync applies from another device.
+  /// sync applies from another device, and after any write to the `settings`
+  /// table.
   Stream<void> watchSettingsChanges() {
     final db = DatabaseService.instance.databaseOrNull;
     if (db == null) return const Stream.empty();
-    return db.tableUpdates(TableUpdateQuery.onTable(db.diverSettings));
+    // The settings table too: [getSettingsForDiver] reads the key that keeps
+    // the Near-misses choice (see DiveIncidentsShownStore), and a sync can
+    // bring that key after the row it corrects.
+    return db.tableUpdates(
+      TableUpdateQuery.allOf([
+        TableUpdateQuery.onTable(db.diverSettings),
+        TableUpdateQuery.onTable(db.settings),
+      ]),
+    );
   }
 
   /// The diver's rows, the one every read uses first.
@@ -72,12 +85,15 @@ class DiverSettingsRepository {
     String diverId,
   ) => _db.select(_db.diverSettings)
     ..where((t) => t.diverId.equals(diverId))
-    ..orderBy([
-      (t) => OrderingTerm.asc(t.hlc.isNull()),
-      (t) => OrderingTerm.desc(t.hlc),
-      (t) => OrderingTerm.desc(t.updatedAt),
-      (t) => OrderingTerm.asc(t.id),
-    ]);
+    ..orderBy(_newestFirst);
+
+  /// The order [_rowsNewestFirst] reads a diver's rows in.
+  static final List<OrderClauseGenerator<$DiverSettingsTable>> _newestFirst = [
+    (t) => OrderingTerm.asc(t.hlc.isNull()),
+    (t) => OrderingTerm.desc(t.hlc),
+    (t) => OrderingTerm.desc(t.updatedAt),
+    (t) => OrderingTerm.asc(t.id),
+  ];
 
   /// The diver's settings row, or null when there is none. See
   /// [_rowsNewestFirst] for which row wins when sync has left two.
@@ -121,7 +137,10 @@ class DiverSettingsRepository {
   Future<AppSettings?> getSettingsForDiver(String diverId) async {
     try {
       final row = await _rowFor(diverId);
-      return row != null ? _mapRowToAppSettings(row) : null;
+      if (row == null) return null;
+      // A list an older build saved has no Near-misses entry; the diver's
+      // choice is kept apart for that case (see DiveIncidentsShownStore).
+      return await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row));
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get settings for diver: $diverId',
@@ -581,6 +600,7 @@ class DiverSettingsRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
+      await _recordIncidentsShown(diverId, s.diveDetailSections);
 
       _log.info('Created settings for diver: $diverId');
       return s;
@@ -655,6 +675,9 @@ class DiverSettingsRepository {
         rowClock: !synced.every(arrangement.containsValue),
         arrangementClock: synced.any(arrangement.containsValue),
       );
+      if (changed.containsKey('dive_detail_sections')) {
+        await _recordIncidentsShown(diverId, settings.diveDetailSections);
+      }
       _log.info('Updated settings for diver: $diverId');
     } catch (e, stackTrace) {
       _log.error(
@@ -1045,6 +1068,7 @@ class DiverSettingsRepository {
         );
       }
       SyncEventBus.notifyLocalChange();
+      await forgetIncidentsShown(diverId);
       _log.info('Deleted settings for diver: $diverId');
     } catch (e, stackTrace) {
       _log.error(

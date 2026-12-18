@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -118,6 +120,55 @@ Future<int> eventCount(AppDatabase db) async {
       .customSelect('SELECT COUNT(*) AS n FROM change_log_events')
       .getSingle();
   return row.read<int>('n');
+}
+
+/// Runs [call] on the test database from the test body, and waits for it
+/// without deadlocking.
+///
+/// Use it in place of `tester.runAsync(call)` for any database call made
+/// once the app is pumped. Drift runs one call at a time, and work the test
+/// body started (a Save tap, a provider re-read a pump began) runs in the
+/// fake zone, moving only when a pump flushes it. A call awaited inside
+/// `runAsync` behind such work waits forever, because nothing pumps while
+/// `runAsync` waits (attachment_details_page_test hung after its Save).
+/// So the call starts in the real zone, and real time alternates with pumps
+/// until it is done. When nothing is ahead of it, the first wait is enough
+/// and nothing is pumped.
+Future<T> databaseCall<T>(
+  WidgetTester tester,
+  Future<T> Function() call, {
+  int maxRounds = 500,
+}) async {
+  var done = false;
+  late T value;
+  Object? error;
+  StackTrace? stack;
+  await tester.runAsync(() async {
+    unawaited(
+      call().then(
+        (result) {
+          value = result;
+          done = true;
+        },
+        onError: (Object e, StackTrace s) {
+          error = e;
+          stack = s;
+          done = true;
+        },
+      ),
+    );
+  });
+  for (var round = 0; !done; round++) {
+    if (round == maxRounds) {
+      throw StateError('A database call did not finish in $maxRounds rounds');
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    if (!done) await tester.pump(const Duration(milliseconds: 10));
+  }
+  if (error != null) Error.throwWithStackTrace(error!, stack!);
+  return value;
 }
 
 /// Lets real async work (database reads, provider ticks) land between

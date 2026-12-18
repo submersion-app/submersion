@@ -13,6 +13,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_course_links_schema.dart';
+import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/database/legacy_sample_staging.dart';
 import 'package:submersion/core/database/profile_series_pack.dart';
 import 'package:submersion/core/database/site_type_seed.dart';
@@ -3730,6 +3731,9 @@ class SyncDataSerializer {
   /// peer's row may not carry: a linked route's owner (see
   /// [alignLinkedRouteOwners]).
   Future<void> repairDanglingForeignKeys() async {
+    // Before the repair, which would hold an old owner column whose owner
+    // this apply wrote after the item (issue #5719).
+    await foldArrivedLegacyOwners(_db);
     await _repairDanglingReferences();
     await _rederivePeerValues();
   }
@@ -3750,6 +3754,10 @@ class SyncDataSerializer {
     if (dangling.isNotEmpty || await _restoreHeldReferences()) {
       await _repairDanglingReferences();
     }
+    // The owner this row may be names an old owner column an earlier apply
+    // kept, which no hold writes back where the column has no foreign key
+    // (issue #5719). Reads only the columns this row's type can settle.
+    await foldArrivedLegacyOwners(_db, writtenEntityType: entityType);
     await _rederivePeerValues(writtenEntityType: entityType);
   }
 

@@ -709,6 +709,11 @@ class NotificationService {
   int _documentReminderId(String documentId, DocumentReminderStage stage) =>
       _stableNotificationId('document#$documentId#${stage.name}');
 
+  /// Cancel trip [tripId]'s gear service reminder, if one is armed: the trip
+  /// lost its dates (issue #5287).
+  Future<void> cancelTripServiceReminder(String tripId) =>
+      cancelNotification(_stableNotificationId('trip#$tripId'));
+
   /// Cancel a specific notification
   Future<void> cancelNotification(int notificationId) async {
     if (!_isMobilePlatform) return;

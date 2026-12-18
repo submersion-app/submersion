@@ -320,13 +320,19 @@ void main() {
   });
 
   test('a rewritten column is blocked', () async {
-    await edit('Current');
+    // max_depth, because notes has a value repair since v445 (#5754) and a
+    // column with a repair is never blocked.
+    await db.customStatement(
+      "UPDATE dives SET max_depth = 30 WHERE id = 'dive'",
+    );
     final event = await lastEventId();
     final strict = ChangeLogRevertService(
-      rewrittenColumns: {'dives.notes': AppDatabase.currentSchemaVersion + 1},
+      rewrittenColumns: {
+        'dives.max_depth': AppDatabase.currentSchemaVersion + 1,
+      },
     );
 
-    final plan = await strict.planField(event, 'notes');
+    final plan = await strict.planField(event, 'max_depth');
 
     expect(plan.items.single.block, ChangeLogBlock.rewritten);
   });

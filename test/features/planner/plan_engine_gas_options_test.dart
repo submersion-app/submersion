@@ -170,8 +170,8 @@ void main() {
     });
 
     // #4475: the allowance is its own figure, not part of used gas.
-    test('problem-solving time is N minutes at max depth times SAC factor, '
-        'held apart from used gas', () {
+    test('problem-solving time is N minutes at max depth at the stressed SAC '
+        'times SAC factor, held apart from used gas (#5628)', () {
       const engine = PlanEngine();
       final none = engine.compute(
         _decoPlan(sacFactor: 2.0, problemSolvingMinutes: 0),
@@ -184,7 +184,8 @@ void main() {
           DiveEnvironment.en13319Density,
         ),
       );
-      final expected = 15.0 * 2.0 * 2 * env.pressureAtDepth(42.0);
+      // Stressed SAC (15 x 2.5), as rock bottom charges the same minutes.
+      final expected = 15.0 * 2.5 * 2.0 * 2 * env.pressureAtDepth(42.0);
       final noneBack = none.tankUsages.firstWhere((u) => u.tankId == 'back');
       final extraBack = extra.tankUsages.firstWhere((u) => u.tankId == 'back');
       expect(extraBack.litersUsed, closeTo(noneBack.litersUsed, 1e-6));

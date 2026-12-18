@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 
+import 'package:submersion/features/trips/domain/services/trip_order.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -68,16 +69,23 @@ class PackedTrip {
   final bool slot;
 }
 
-/// In progress first, then upcoming by start, then past by most recent end.
+/// In progress first, then upcoming by start, then past by most recent end,
+/// then trips with no dates (issue #5287) by name.
 List<PackedTrip> rankPackedTrips(List<PackedTrip> trips, DateTime now) {
-  int group(Trip t) => t.containsDate(now) ? 0 : (t.startsAfter(now) ? 1 : 2);
+  int group(Trip t) => !t.hasDates
+      ? 3
+      : t.containsDate(now)
+      ? 0
+      : (t.startsAfter(now) ? 1 : 2);
   return [...trips]..sort((a, b) {
     final ga = group(a.trip);
     final gb = group(b.trip);
     if (ga != gb) return ga.compareTo(gb);
-    return ga == 2
-        ? b.trip.endDate.compareTo(a.trip.endDate)
-        : a.trip.startDate.compareTo(b.trip.startDate);
+    return switch (ga) {
+      3 => compareUndatedTrips(a.trip, b.trip),
+      2 => b.trip.endDate!.compareTo(a.trip.endDate!),
+      _ => a.trip.startDate!.compareTo(b.trip.startDate!),
+    };
   });
 }
 

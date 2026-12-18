@@ -465,6 +465,43 @@ int libdc_download_session_reported_device(
     const libdc_download_session_t *session,
     char *product_out, size_t product_out_size, unsigned int *model_out);
 
+// Download cutoff (issue #5820).
+//
+// A dive's start is compared as the computer's own wall-clock fields read as
+// if they were UTC: seconds since 1970-01-01T00:00:00 of those fields, the
+// convention the app's DownloadedDive.startTime uses.
+//
+// Asks every libdc_download_run on this session (a multi-port probe runs
+// several) to stop once dives reach cutoff_seconds (see
+// libdc_cutoff_ends_download). Only a backend that
+// delivers newest-first stops, since every dive after that point is older
+// still; an oldest-first backend (see libdc_family_delivers_oldest_first)
+// ignores the cutoff. A session with none set downloads everything the
+// fingerprint allows. Ignored when session is NULL.
+void libdc_download_session_set_cutoff(libdc_download_session_t *session,
+                                       long long cutoff_seconds);
+
+// Whether dive's reported start is a valid date at or before cutoff_seconds.
+// A dive with no date, or a field out of range, never reaches the cutoff: it
+// says nothing about where the older dives start. Returns 0 for NULL.
+int libdc_dive_reaches_cutoff(const libdc_parsed_dive_t *dive,
+                              long long cutoff_seconds);
+
+// Whether a newest-first download ends at dive. *run counts the dives in a
+// row that reached the cutoff, starting at 0 for a download; a dive after it
+// resets the count. The download ends at the second such dive in a row, which
+// is not reported: one dive dated on or before the cutoff can be a computer
+// whose clock was reset after a battery change, with genuinely new dives
+// still behind it, so it is reported (the review skips it by default) and the
+// download goes on. Returns 0 when run is NULL.
+int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
+                               long long cutoff_seconds);
+
+// Whether the backend family (a dc_family_t value) delivers dives
+// oldest-first. Upstream libdivecomputer is newest-first throughout; the fork
+// reverses only the shearwater_petrel.c profile loop (issue #480).
+int libdc_family_delivers_oldest_first(unsigned int family);
+
 // Free the session.
 void libdc_download_session_free(libdc_download_session_t *session);
 

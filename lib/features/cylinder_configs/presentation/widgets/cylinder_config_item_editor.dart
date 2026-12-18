@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_template_display.dart';
 import 'package:submersion/core/constants/gas_templates.dart';
@@ -364,7 +365,7 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
             ),
             const SizedBox(height: 4),
             Text(
-              gas.name,
+              gas.localizedName(l10n),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.primary,
                 fontWeight: FontWeight.w500,

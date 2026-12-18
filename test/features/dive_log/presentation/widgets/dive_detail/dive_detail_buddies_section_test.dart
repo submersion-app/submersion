@@ -52,7 +52,7 @@ Widget _buildSection({
   Map<String, Diver> diversById = const {},
   Diver? currentDiver,
   bool ownerNeverLoads = false,
-  List<BuddyWithRole> buddies = const [],
+  List<BuddyWithRole> buddies = const <BuddyWithRole>[],
   List<DiveRole>? roles,
 }) {
   return ProviderScope(
@@ -286,5 +286,36 @@ void main() {
       expect(attempts, 2);
       expect(find.text('Eric G'), findsOneWidget);
     });
+  });
+
+  testWidgets('a buddy shows with its name suffix (issue #5795)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildSection(
+        dive: _dive(),
+        buddies: [
+          BuddyWithRole(
+            buddy: Buddy(
+              id: 'b1',
+              name: 'Test Buddy',
+              nameSuffix: 'Egypt',
+              createdAt: _now,
+              updatedAt: _now,
+            ),
+            roles: [DiveRole.builtInBuddy()],
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText() == 'Test Buddy (Egypt)',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('TB'), findsOneWidget);
   });
 }

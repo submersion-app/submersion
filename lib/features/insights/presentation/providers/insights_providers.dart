@@ -113,10 +113,7 @@ final filteredDiveRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   final touched = diveFilterTablesTouched(filter);
   await awaitQueryCachesIfRead(ref, touched);
   ref.invalidateSelfWhen(
-    repository.watchTables({
-      ...DiveRepository.statisticsTickTables,
-      ...touched,
-    }),
+    repository.watchTables({...DiveRepository.recordsTickTables, ...touched}),
   );
   return repository.getRecords(diverId: currentDiverId, filter: filter);
 });
@@ -583,6 +580,19 @@ final regionsExploredProvider = FutureProvider<List<RankingItem>>((ref) async {
   final filter = ref.watch(insightsFilterProvider);
   // Every row: the card shows ten until the diver asks for the rest.
   return repository.getRegionsExplored(
+    diverId: currentDiverId,
+    limit: null,
+    filter: filter,
+  );
+});
+
+final bodiesOfWaterProvider = FutureProvider<List<RankingItem>>((ref) async {
+  await _keepAliveWithExpiry(ref);
+  final repository = ref.watch(insightsRepositoryProvider);
+  final currentDiverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  // Every row: the card shows ten until the diver asks for the rest.
+  return repository.getBodiesOfWater(
     diverId: currentDiverId,
     limit: null,
     filter: filter,

@@ -8,6 +8,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_geomet
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_waypoint_menu.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_returns_in_profile.dart';
 
 /// The plan chart's edits to its waypoints that do not follow the pointer:
 /// a double-tap adds one, and the waypoint menu removes one or switches gas
@@ -28,9 +29,11 @@ mixin PlanChartWaypointActions on ConsumerState<PlanProfileChart> {
   /// A DPV mission generates the profile from its route, so the chart only
   /// scrubs it: an edit here would disagree with the route and be replaced
   /// by the next mission edit. A plan whose dive has been dived is locked
-  /// (issue #3565).
+  /// (issue #3565). An overhead plan with returns from side passages has
+  /// time in its profile its segments do not hold (issue #5534).
   bool get chartReadOnly =>
       ref.read(divePlanNotifierProvider).mission != null ||
+      ref.read(divePlanNotifierProvider).overheadReturnsInProfile ||
       ref.read(planLockedProvider);
 
   void doubleTapAt(PlanChartGeometry geometry, Offset local) {

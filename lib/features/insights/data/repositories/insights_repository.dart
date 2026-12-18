@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/dashboard/domain/home_outings.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
@@ -1081,8 +1083,10 @@ class InsightsRepository with InsightsChartDives {
 
   /// Dives grouped by the type of exposure suit linked to them (issues
   /// #1824, #4490): a bucket per wetsuit thickness and style pair, either
-  /// of which may be missing, and one for every drysuit. COUNT(DISTINCT) so
-  /// a dive with two suits of the same type counts once there.
+  /// of which may be missing, and one for every drysuit. A dive with no suit
+  /// in its gear counts under the protection recorded on it, if any, with a
+  /// bucket for no suit (issue #5144). A dive with several suits counts
+  /// once, under the warmest.
   Future<SuitTypeStats> getDivesBySuitType({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -1094,20 +1098,23 @@ class InsightsRepository with InsightsChartDives {
 
       final results = await _db.customSelect('''
         SELECT
-          e.type = 'drysuit' AS is_drysuit,
-          ea.value_num AS mm,
-          TRIM(es.value_text) AS style,
+          su.is_none AS is_none,
+          su.is_drysuit AS is_drysuit,
+          su.mm AS mm,
+          su.style AS style,
           COUNT(DISTINCT d.id) AS count
         FROM dives d
         $_suitJoinsSql
         WHERE 1=1 $diverFilter ${df.clause}
-        GROUP BY is_drysuit, ea.value_num, TRIM(es.value_text)
+        GROUP BY su.is_none, su.is_drysuit, su.mm, su.style
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       final stats = [
         for (final row in results)
           (
-            type: row.read<int>('is_drysuit') == 1
+            type: row.read<int>('is_none') == 1
+                ? const SuitType.none()
+                : row.read<int>('is_drysuit') == 1
                 ? const SuitType.drysuit()
                 : SuitType.wetsuit(
                     mm: row.read<double?>('mm'),
@@ -1811,6 +1818,7 @@ class InsightsRepository with InsightsChartDives {
         SELECT
           b.id,
           b.name,
+          b.name_suffix,
           COUNT(DISTINCT db.dive_id) AS dive_count,
           MAX(d.dive_date_time) AS last_dive_date
         FROM buddies b
@@ -1827,7 +1835,11 @@ class InsightsRepository with InsightsChartDives {
         final last = row.readNullable<int>('last_dive_date');
         return RankingItem(
           id: row.read<String>('id'),
-          name: row.read<String>('name'),
+          // With the suffix, so same-named buddies rank apart (#5795).
+          name: buddyLabel(
+            row.read<String>('name'),
+            row.readNullable<String>('name_suffix'),
+          ),
           count: row.read<int>('dive_count'),
           date: last == null
               ? null
@@ -2078,6 +2090,52 @@ class InsightsRepository with InsightsChartDives {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get regions explored',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Get dives per body of water (#5580), one row per body of water
+  /// whatever country its sites are in: a sea or lake often borders
+  /// several. Grouped like [getCountriesVisited], so a row opens the dives
+  /// `site.bodyOfWater` matches for it.
+  ///
+  /// A null [limit] returns every row.
+  Future<List<RankingItem>> getBodiesOfWater({
+    String? diverId,
+    int? limit = 10,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final df = _diveFilter(filter, alias: 'd');
+      final params = [?diverId, ...df.params, ?limit];
+
+      final results = await _db.customSelect('''
+        SELECT
+          MIN(TRIM(ds.body_of_water, $dartWhitespaceSqlChars)) AS body_of_water,
+          COUNT(d.id) AS dive_count
+        FROM dive_sites ds
+        JOIN dives d ON d.site_id = ds.id
+        WHERE TRIM(ds.body_of_water, $dartWhitespaceSqlChars) != '' $diverFilter ${df.clause}
+        GROUP BY unicode_lower(TRIM(ds.body_of_water, $dartWhitespaceSqlChars))
+        ORDER BY dive_count DESC, unicode_lower(body_of_water)
+        ${limit == null ? '' : 'LIMIT ?'}
+        ''', variables: params.map((p) => Variable(p)).toList()).get();
+
+      return results.map((row) {
+        final water = row.read<String>('body_of_water');
+        return RankingItem(
+          id: water,
+          name: water,
+          count: row.read<int>('dive_count'),
+        );
+      }).toList();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get bodies of water',
         error: e,
         stackTrace: stackTrace,
       );

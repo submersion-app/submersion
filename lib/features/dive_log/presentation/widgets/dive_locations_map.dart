@@ -4,9 +4,11 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
@@ -234,63 +236,69 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
       }
     }
 
-    final map = FlutterMap(
-      mapController: _effectiveController,
-      options: MapOptions(
-        initialCenter: center,
-        initialZoom: zoom,
-        onMapReady: () {
-          _mapReady = true;
-          _framedOn = trackRuns;
-        },
-        initialCameraFit: fit,
-        interactionOptions: interactive
-            ? rotatableMapInteraction
-            : const InteractionOptions(flags: InteractiveFlag.none),
-      ),
-      children: [
-        // The decorative header remounts on every dive selected in the
-        // master-detail pane, and the default fade restarts each tile at
-        // opacity 0 even when it is already in memory, which blinked
-        // the header's map background on every selection.
-        //
-        // Only a camera that never moves may skip the fade. When a tile
-        // loads synchronously from the image cache, instantaneous display
-        // prunes at once against the camera of the layer's previous build,
-        // so after a camera fit, tap-to-focus or track refit it discards the
-        // tiles it just loaded and never asks for them again (issue #3285).
-        // The fade defers that prune until the layer has the new camera.
-        SubmersionMapLayers(
-          overlays: MapOverlayScope.all,
-          tileDisplay: _cameraNeverMoves
-              ? const TileDisplay.instantaneous()
-              : const TileDisplay.fadeIn(),
+    final map = LockedMapInteraction(
+      builder: (locked) => FlutterMap(
+        mapController: _effectiveController,
+        options: MapOptions(
+          initialCenter: center,
+          initialZoom: zoom,
+          onMapReady: () {
+            _mapReady = true;
+            _framedOn = trackRuns;
+          },
+          initialCameraFit: fit,
+          interactionOptions: interactive ? rotatableMapInteraction : locked,
         ),
-        // Drawn before the drift line and markers so the surface track
-        // sits underneath both.
-        if (hasTrack)
-          GpsTrackPolylineLayer(
-            runs: trackRuns,
-            mode: TrackColorMode.uniform,
-            strokeWidth: 3.0,
+        children: [
+          // The decorative header remounts on every dive selected in the
+          // master-detail pane, and the default fade restarts each tile at
+          // opacity 0 even when it is already in memory, which blinked
+          // the header's map background on every selection.
+          //
+          // Only a camera that never moves may skip the fade. When a tile
+          // loads synchronously from the image cache, instantaneous display
+          // prunes at once against the camera of the layer's previous build,
+          // so after a camera fit, tap-to-focus or track refit it discards the
+          // tiles it just loaded and never asks for them again (issue #3285).
+          // The fade defers that prune until the layer has the new camera.
+          SubmersionMapLayers(
+            overlays: MapOverlayScope.all,
+            tileDisplay: _cameraNeverMoves
+                ? const TileDisplay.instantaneous()
+                : const TileDisplay.fadeIn(),
           ),
-        if (entry != null && exit != null)
-          PolylineLayer(
-            polylines: [
-              Polyline(
-                points: [
-                  LatLng(entry.latitude, entry.longitude),
-                  LatLng(exit.latitude, exit.longitude),
-                ],
-                strokeWidth: 3.0,
-                color: colorScheme.onSurface.withValues(alpha: 0.7),
-                pattern: const StrokePattern.dotted(),
-              ),
-            ],
-          ),
-        MarkerLayer(markers: markers),
-        const MapAttribution(),
-      ],
+          // Drawn before the drift line and markers so the surface track
+          // sits underneath both.
+          if (hasTrack)
+            GpsTrackPolylineLayer(
+              runs: trackRuns,
+              mode: TrackColorMode.uniform,
+              strokeWidth: 3.0,
+            ),
+          if (entry != null && exit != null)
+            // A fixed dark line on a light edge, so it reads on every tile
+            // style in light and dark mode alike. The line carries the edge
+            // itself rather than over an underlay layer: flutter_map rings
+            // each dot of a dotted line with its border, where an underlay
+            // would be a solid white stripe laid over the surface track. The
+            // dots are spaced wider than flutter_map's default so each ring
+            // (the line plus its edge, 5 px across) clears the next one: at
+            // the default 1.5 the rings overlapped into a white band.
+            PolylineLayer(
+              polylines: [
+                MapTrackStyle.line(
+                  points: _driftPoints(entry, exit),
+                  strokeWidth: 3.0,
+                  color: MapTrackColors.driftLine,
+                  edge: MapTrackEdge.light,
+                  pattern: const StrokePattern.dotted(spacingFactor: 2),
+                ),
+              ],
+            ),
+          MarkerLayer(markers: markers),
+          const MapAttribution(),
+        ],
+      ),
     );
 
     return Stack(
@@ -326,3 +334,9 @@ Widget _mapPin(ColorScheme colorScheme, IconData icon, Color color) {
     child: Center(child: Icon(icon, size: 14, color: colorScheme.onPrimary)),
   );
 }
+
+/// The straight drift line from a dive's entry to its exit.
+List<LatLng> _driftPoints(GeoPoint entry, GeoPoint exit) => [
+  LatLng(entry.latitude, entry.longitude),
+  LatLng(exit.latitude, exit.longitude),
+];

@@ -380,6 +380,16 @@ void main() {
     );
   });
 
+  testWidgets('a dollar currency other than USD prefixes the price with its '
+      'country (#5657)', (tester) async {
+    await pumpEditor(
+      tester,
+      regulator.copyWith(purchasePrice: 150, purchaseCurrency: 'CAD'),
+    );
+
+    expect(tester.widget<TextField>(price).decoration?.prefixText, r'CA$ ');
+  });
+
   testWidgets('a stored currency outside the presets leads its menu', (
     tester,
   ) async {

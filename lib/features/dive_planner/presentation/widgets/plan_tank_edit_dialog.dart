@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
@@ -265,7 +266,7 @@ class _PlanTankEditDialogState extends State<PlanTankEditDialog> {
                             bestMix.depthMeters,
                             decimals: 0,
                           ),
-                          mix.name,
+                          mix.localizedName(context.l10n),
                         ),
                       ),
                       onPressed: () => _fillGas(mix),

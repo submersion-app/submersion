@@ -20,6 +20,7 @@ import 'package:submersion/features/species_id/presentation/providers/label_prov
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 
 /// What the viewer's toolbar needs for the marine life labels action
 /// (issue #4825): what a tap does (null when [item] is not looked at on
@@ -43,14 +44,15 @@ marineLifeLabelsAction(
   GeoPoint? location, {
   bool Function()? showing,
 }) {
-  // A Lightroom-linked video is only its poster here, never scanned.
+  // A Lightroom-linked video is only its poster here, never scanned; an
+  // Immich one is downloaded for the scan where its key is.
   // Shown wherever results can be (issue #4876), analysed here or not.
   final applies =
       marineLifeLabelsShown &&
       (item.mediaType == MediaType.photo ||
           (item.mediaType == MediaType.video &&
-              item.sourceType != MediaSourceType.serviceConnector &&
-              videoLabelsShown(defaultTargetPlatform)));
+              (item.sourceType != MediaSourceType.serviceConnector ||
+                  immichVideoScannable(ref, item))));
   final on = ref.watch(labelModeNotifierProvider) != LabelMode.off;
   if (!applies) {
     return (onPressed: null, on: on, ring: null, tone: null, status: null);
@@ -68,6 +70,10 @@ marineLifeLabelsAction(
   final progress = ref
       .watch(mediaIdentificationProgressProvider(item.id))
       .value;
+  // A photo service's video is downloaded for its scan first.
+  final downloading = _downloadsForScan(item)
+      ? ref.watch(scanVideoDownloadProgressProvider(item.id)).value
+      : null;
   final status = labelsButtonStatus(state: state, busy: busy ?? false);
   return (
     onPressed: (anchor) => unawaited(
@@ -80,8 +86,9 @@ marineLifeLabelsAction(
       ),
     ),
     on: on,
-    // A video fills its ring as it is scanned; a photo's spins.
-    ring: busy ?? false ? ToolbarRing(progress) : null,
+    // A video fills its ring as it is scanned (as it downloads, first, for
+    // one on a photo service); a photo's spins.
+    ring: busy ?? false ? ToolbarRing(downloading ?? progress) : null,
     tone: switch (status) {
       LabelsButtonStatus.notAnalysed => null,
       LabelsButtonStatus.analysing => ToolbarTone.active,
@@ -156,6 +163,9 @@ Future<void> showMarineLifeLabelsMenu(
     found: known.found,
     busy: ref.read(mediaIdentificationBusyProvider(item.id)).value ?? false,
     progress: ref.read(mediaIdentificationProgressProvider(item.id)).value,
+    downloading: _downloadsForScan(item)
+        ? ref.read(scanVideoDownloadProgressProvider(item.id)).value
+        : null,
   );
   final mode = ref.read(labelModeNotifierProvider);
   // Held now: the toolbar (and the ref with it) can go while the menu is
@@ -167,6 +177,9 @@ Future<void> showMarineLifeLabelsMenu(
       marineLifeIdEnabled &&
       (item.mediaType == MediaType.photo ||
           visionVideoRuns(defaultTargetPlatform));
+  final downloads = _downloadsForScan(item)
+      ? ref.read(scanVideoDownloadsProvider)
+      : null;
   final tell = _AnalysedTeller(
     messenger: ScaffoldMessenger.maybeOf(anchor),
     l10n: l10n,
@@ -175,6 +188,9 @@ Future<void> showMarineLifeLabelsMenu(
     mode: mode,
     modes: modes,
     showing: showing ?? () => anchor.mounted,
+    downloadFailed: downloads == null
+        ? null
+        : (item) => downloads.failedLast(item.id),
   );
   CheckedPopupMenuItem<_Pick> modeItem(
     String key,
@@ -267,6 +283,7 @@ class _AnalysedTeller {
     required this.mode,
     required this.modes,
     required this.showing,
+    this.downloadFailed,
   });
 
   final ScaffoldMessengerState? messenger;
@@ -276,6 +293,10 @@ class _AnalysedTeller {
   final LabelMode mode;
   final LabelModeNotifier modes;
   final bool Function() showing;
+
+  /// Whether the download a scan of an item reads from failed (a video on
+  /// a photo service); null for an item scanned from a file here.
+  final bool Function(MediaItem item)? downloadFailed;
 
   /// What is stored for [item] now, or null (none, or not read).
   Future<MediaIdentificationRun?> runOf(MediaItem item) async {
@@ -298,6 +319,23 @@ class _AnalysedTeller {
     if (messenger == null || !showing()) return;
     try {
       final run = await repository.runFor(item.id);
+      // Nothing scanned because the video could not be downloaded: the
+      // diver is told, or the Analyse would seem to do nothing. A scan from
+      // the start stores its run before it reads the video, so a stored
+      // run that scanned nothing is as good as none.
+      if ((run == null || run == before || run.scanned.stretches.isEmpty) &&
+          (downloadFailed?.call(item) ?? false)) {
+        // Brief as the notice below is: never over the next page.
+        if (!showing()) return;
+        messenger.showSnackBar(
+          SnackBar(
+            key: const ValueKey('labels_download_failed'),
+            persist: false,
+            content: Text(l10n.media_labels_downloadFailed),
+          ),
+        );
+        return;
+      }
       // Never analysed (dropped, or unreadable), or a video left part way:
       // nothing to say of it.
       if (run == null ||
@@ -347,8 +385,19 @@ String _statusText(
   LabelsStatusLine.analysingPercent => l10n.media_labels_statusAnalysingPercent(
     scanPercentText(context, model.progress ?? 0),
   ),
+  LabelsStatusLine.downloadingPercent =>
+    l10n.media_labels_statusDownloadingPercent(
+      scanPercentText(context, model.progress ?? 0),
+    ),
   LabelsStatusLine.found => l10n.media_labels_statusFound(model.found),
   LabelsStatusLine.partlyFound => l10n.media_labels_statusPartlyFound(
     model.found,
   ),
 };
+
+/// Whether a scan of [item] reads a video downloaded for it: one on a
+/// photo service (a connector photo is read from the image the viewer
+/// shows, and such a video reaches the labels only where it can be
+/// downloaded).
+bool _downloadsForScan(MediaItem item) =>
+    item.isVideo && item.sourceType == MediaSourceType.serviceConnector;

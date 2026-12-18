@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding_subjects.dart';
 import 'package:submersion/features/data_quality/domain/repairs/quality_repair_action.dart';
 import 'package:submersion/features/data_quality/domain/services/finding_ownership.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/dive_identity_label.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/quality_finding_message.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -141,6 +144,16 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
         l10n.dataQuality_repairLabel_uncrossSeries,
       ReassignPressureSeriesRepair() =>
         l10n.dataQuality_repairLabel_reassignSeries,
+      RemoveCopiedPressureSeriesRepair(
+        :final o2Percent,
+        :final hePercent,
+        :final role,
+      ) =>
+        l10n.dataQuality_repairLabel_removeCopiedSeries(switch (TankRole.values
+            .asNameMap()[role]) {
+          final named? => named.localizedName(l10n),
+          null => qualityGasLabel(l10n, o2Percent, hePercent),
+        }),
       AddGasSwitchesRepair(:final switches) =>
         l10n.dataQuality_repairLabel_addGasSwitches(switches.length),
       CompareSourcesRepair() => l10n.dataQuality_repairLabel_compare,
@@ -162,6 +175,7 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
       context.l10n,
       widget.finding,
       widget.formatters,
+      sourceName: widget.computerName,
     );
     // The card always renders its own "Go to dive" footer button, so drop any
     // GoToDiveRepair actions from the repair list to avoid a duplicate link.

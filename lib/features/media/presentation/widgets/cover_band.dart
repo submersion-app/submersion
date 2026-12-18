@@ -22,9 +22,15 @@ const double _scrimReach = 0.6;
 /// How dark the scrim is at the band's bottom edge.
 const double _scrimAlpha = 0.6;
 
-/// The photo a diver chose to stand for a site, a dive or a trip (issue
-/// #2023), drawn as a strip across the top of the record's header card with
-/// the record's [title] over it.
+/// The decode width moves in steps of this, as a list card's photo does,
+/// so a window or pane being resized does not resolve the cover again on
+/// every pixel: for a video, a fresh poster request each frame (issue
+/// #5767).
+const double _decodeStep = 160;
+
+/// The photo or video a diver chose to stand for a site, a dive or a trip
+/// (issue #2023), drawn as a strip across the top of the record's header
+/// card with the record's [title] over it.
 ///
 /// Fixed height for a width, whatever the photo's shape: the photo is
 /// cropped to cover it. A photo that cannot be drawn shows the placeholder
@@ -64,6 +70,7 @@ class CoverBand extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final height = heightFor(width);
+        final decodeWidth = (width / _decodeStep).ceil() * _decodeStep;
         return Semantics(
           label: context.l10n.media_cover_semanticLabel,
           image: true,
@@ -77,8 +84,13 @@ class CoverBand extends StatelessWidget {
                 MediaItemView(
                   key: ValueKey('cover-band-${item.id}'),
                   item: item,
+                  // A video draws its poster frame, which only the thumbnail
+                  // path resolves: its original is the raw video file, which
+                  // draws as the video placeholder (issue #5767). The target
+                  // keeps the poster at the band's size.
+                  thumbnail: item.isVideo,
                   fit: BoxFit.cover,
-                  targetSize: Size(width, height),
+                  targetSize: Size(decodeWidth, heightFor(decodeWidth)),
                 ),
                 if (title != null)
                   DecoratedBox(

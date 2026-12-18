@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/lightroom/adobe_ims_auth_manager.dart';
 import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/core/services/lightroom/lightroom_auth_store.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/media/data/services/media_source_resolver_re
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/presentation/providers/connector_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -134,5 +136,49 @@ void main() {
     // UnavailableData, never a throw.
     final data = await resolver.resolve(connectorItem());
     expect(data, isA<UnavailableData>());
+  });
+
+  test('a Lightroom link goes only to a row of the Lightroom account or of '
+      'none', () {
+    final lightroom = ConnectedAccount(
+      id: 'lr',
+      kind: AccountKind.adobeLightroom,
+      label: 'Lightroom',
+      accountIdentifier: 'catalog1',
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    MediaItem row(String? accountId) => MediaItem(
+      id: 'm1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: accountId,
+      remoteAssetId: 'asset1',
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final link = LightroomApiClient.assetWebUrl('catalog1', 'asset1');
+
+    expect(lightroomWebUrlOf(lightroom, row('lr')), link);
+    // From before accounts.
+    expect(lightroomWebUrlOf(lightroom, row(null)), link);
+    // A removed Immich account's photo is no Lightroom asset.
+    expect(lightroomWebUrlOf(lightroom, row('gone-immich')), isNull);
+    expect(lightroomWebUrlOf(null, row('lr')), isNull);
+  });
+
+  // Only an unlocked dive's suggestions row reads it: kept after, it would
+  // read every linked asset again at each media change anywhere.
+  test('the linked asset ids go once nothing watches them', () async {
+    final watching = container.listen(
+      connectorLinkedAssetIdsProvider,
+      (_, _) {},
+    );
+    await container.read(connectorLinkedAssetIdsProvider.future);
+    watching.close();
+    await container.pump();
+
+    expect(container.exists(connectorLinkedAssetIdsProvider), isFalse);
   });
 }

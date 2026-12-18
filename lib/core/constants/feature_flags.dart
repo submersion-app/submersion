@@ -36,10 +36,9 @@ import 'package:flutter/foundation.dart';
 /// Lightroom" actions. If Adobe permanently rejects the integration, the
 /// Lightroom code and this flag can be deleted together in a follow-up cleanup.
 ///
-/// Before it is turned on, the dive page's Lightroom suggestions row
-/// (`lightroom_suggestions_row.dart`) must hold Accept and Dismiss in the
-/// dive's Media card and hide them while the dive is locked: today they write
-/// at once (issue #4527, the media library design note, "Left for later").
+/// The dive page's suggestions row (`connector_suggestions_row.dart`) holds
+/// Accept and Dismiss in the dive's Media card and hides while the dive is
+/// locked, for Lightroom and Immich alike (issue #4527).
 bool lightroomUiEnabled = false;
 
 /// Whether marine life identification is surfaced in the UI (issue #4668):
@@ -96,12 +95,6 @@ set marineLifeLabelsShown(bool value) => _marineLifeLabelsOverride = value;
 
 bool? _marineLifeLabelsOverride;
 
-/// Whether labels show over videos on [platform] (issue #4876): wherever
-/// the viewer plays one, which is everywhere but Linux. Scanning a video
-/// is narrower ([visionVideoRuns]): a browser plays videos but scans none.
-bool videoLabelsShown(TargetPlatform platform, {bool web = kIsWeb}) =>
-    web || platform != TargetPlatform.linux;
-
 const _marineLifeIdDefine = bool.fromEnvironment(
   'MARINE_LIFE_ID',
   defaultValue: true,
@@ -133,13 +126,35 @@ bool coreMlRuns(TargetPlatform platform, {bool web = kIsWeb}) =>
     (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS);
 
 /// Whether videos are scanned on [platform]: everywhere an engine can run
-/// but Linux, where the app has no video player, and the web.
-bool visionVideoRuns(TargetPlatform platform, {bool web = kIsWeb}) =>
+/// but the web, and on Linux only where `ffmpeg` is installed, since frames
+/// are read through it there (issue #5195). [ffmpeg] overrides the cached
+/// [linuxFfmpegFound], for tests.
+bool visionVideoRuns(
+  TargetPlatform platform, {
+  bool web = kIsWeb,
+  bool? ffmpeg,
+}) =>
     !web &&
     (platform == TargetPlatform.iOS ||
         platform == TargetPlatform.macOS ||
         platform == TargetPlatform.android ||
-        platform == TargetPlatform.windows);
+        platform == TargetPlatform.windows ||
+        (platform == TargetPlatform.linux && (ffmpeg ?? linuxFfmpegFound)));
+
+/// Whether `ffmpeg` and `ffprobe` were found on PATH the last time Linux
+/// looked (issue #5195): before the main window's first frame, and again
+/// through `ffmpegProbeProvider` when the species
+/// identification and Photos & videos settings or the setup wizard's
+/// species step open and before unfinished scans are carried on, so
+/// installing it takes effect without a restart. False until a look
+/// succeeds, and everywhere but Linux. Set by `refreshLinuxFfmpeg`; tests pass
+/// [visionVideoRuns]'s `ffmpeg` instead, or call [resetLinuxFfmpegFound]
+/// in `addTearDown` after setting this.
+bool linuxFfmpegFound = false;
+
+/// Puts [linuxFfmpegFound] back to not found, for tests.
+@visibleForTesting
+void resetLinuxFfmpegFound() => linuxFfmpegFound = false;
 
 /// Turns the ONNX engine's platforms (Android, Windows, Linux) on. On since
 /// the pack carries ONNX models (published 2026-11-22) and the Android floor

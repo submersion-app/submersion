@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/gps_log/data/repositories/track_geometry_cache_repository.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_camera.da
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -88,9 +90,11 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
   /// late-arriving simplify re-frames but an unrelated rebuild does not.
   String? _framedOn;
 
+  static const double _selectedWidth = 4.0;
+  static const double _unselectedWidth = 2.0;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final selectedKey = widget.selectedKey;
 
     final unselected = <Polyline<String>>[];
@@ -123,13 +127,25 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
               const <GpsTrackPoint>[];
           if (geometry.length >= 2) {
             allPoints.addAll(geometry);
-            final line = Polyline<String>(
-              points: [
-                for (final p in geometry) LatLng(p.latitude, p.longitude),
-              ],
-              color: isSelected ? scheme.primary : scheme.outline,
-              strokeWidth: isSelected ? 4.0 : 2.0,
-              strokeCap: StrokeCap.round,
+            // The selected track in the track colour with both edges; the
+            // rest muted, thin and on the light edge alone, so the
+            // selection is the one that reads. The selected track carries
+            // its dark edge itself, so the edge is drawn just before it,
+            // above the unselected tracks, and none of them cuts through it.
+            // The unselected tracks carry their light edge too: they share
+            // one style, so flutter_map draws all their edges before any of
+            // the lines, as a layer of its own would, without projecting
+            // every track a second time.
+            final points = [
+              for (final p in geometry) LatLng(p.latitude, p.longitude),
+            ];
+            final line = MapTrackStyle.line<String>(
+              points: points,
+              color: isSelected
+                  ? MapTrackColors.track
+                  : MapTrackColors.inactive,
+              strokeWidth: isSelected ? _selectedWidth : _unselectedWidth,
+              edge: isSelected ? MapTrackEdge.dark : MapTrackEdge.light,
               hitValue: item.selectionKey,
             );
             if (isSelected) {
@@ -218,11 +234,23 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
         ),
         children: [
           const SubmersionMapLayers(overlays: MapOverlayScope.all),
-          if (unselected.isNotEmpty || selected != null)
+          if (unselected.isNotEmpty || selected != null) ...[
+            // The selected track's light edge, outside the dark edge it
+            // carries itself, below every track.
+            if (selected != null)
+              PolylineLayer(
+                key: MapTrackStyle.underlayKey,
+                polylines: MapTrackStyle.underlay(
+                  [selected.points],
+                  strokeWidth: _selectedWidth + MapTrackStyle.edgeWidth * 2,
+                  darkEdge: false,
+                ),
+              ),
             PolylineLayer<String>(
               // Selected drawn last so it sits above any track it overlaps.
               polylines: [...unselected, ?selected],
             ),
+          ],
           for (final item in anchored)
             _HydratedUnderwaterPolyline(
               key: ValueKey(item.selectionKey),

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_altitude_fields.dart';
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
@@ -53,6 +55,15 @@ final divePrecipitationField = EditField<Dive, Precipitation?>(
   read: (dive) => dive.precipitation,
   write: (dive, value) =>
       dive.copyWith(precipitation: value, clearPrecipitation: value == null),
+);
+
+/// Fog, haze, storm, thunderstorm: any combination, or none (issue #5578).
+final diveWeatherConditionsField = EditField<Dive, Set<WeatherCondition>>(
+  id: 'weatherConditions',
+  cardId: _card,
+  read: (dive) => dive.weatherConditions,
+  write: (dive, value) => dive.copyWith(weatherConditions: value),
+  equals: setEquals,
 );
 
 /// Relative humidity, 0 to 100.
@@ -175,6 +186,18 @@ final diveExitMethodField = EditField<Dive, EntryMethod?>(
       dive.copyWith(exitMethod: value, clearExitMethod: value == null),
 );
 
+/// The exposure protection worn (issue #5144), a condition of the dive
+/// rather than a gear item, for a suit that is not in the diver's gear.
+final diveExposureProtectionField = EditField<Dive, ExposureProtection?>(
+  id: 'exposureProtection',
+  cardId: _card,
+  read: (dive) => dive.exposureProtection,
+  write: (dive, value) => dive.copyWith(
+    exposureProtection: value,
+    clearExposureProtection: value == null,
+  ),
+);
+
 /// Whether [dive]'s exit method follows its entry method when editing
 /// begins: it is unset, or the same. This is what the dive form decides as
 /// it loads a dive.
@@ -231,7 +254,8 @@ void weatherDescriptionEdited(EditSession<Dive> session) {
   }
 }
 
-/// Call when the diver has picked a cloud cover or a precipitation.
+/// Call when the diver has picked a cloud cover, a precipitation or the
+/// weather conditions.
 ///
 /// The read card names the sky from the forecast's weather code before
 /// either of them, and leaves precipitation out when there is a code. A sky
@@ -245,7 +269,11 @@ void weatherSkyEdited(EditSession<Dive> session) {
   final stored = session.stored;
   final skyAsStored =
       session.valueOf(diveCloudCoverField) == stored.cloudCover &&
-      session.valueOf(divePrecipitationField) == stored.precipitation;
+      session.valueOf(divePrecipitationField) == stored.precipitation &&
+      setEquals(
+        session.valueOf(diveWeatherConditionsField),
+        stored.weatherConditions,
+      );
   if (skyAsStored && !_refetched(session)) {
     session.set(diveWeatherCodeField, stored.weatherCode);
     return;
@@ -265,6 +293,9 @@ void weatherSkyEdited(EditSession<Dive> session) {
 /// the forecast has none: the read card describes the weather from that
 /// code, and an old one would describe weather this fetch has replaced.
 /// (The dive form leaves the old code in place.)
+///
+/// The weather conditions the old code implied (Fog, Thunderstorm) go and
+/// the new code's come in; conditions the diver picked stay (issue #5578).
 ///
 /// Surface pressure belongs to the Altitude card, so filling it marks that
 /// card as changed too.
@@ -300,6 +331,18 @@ void applyFetchedWeather(
   if (pressure != null && session.valueOf(diveSurfacePressureField) == null) {
     session.set(diveSurfacePressureField, pressure);
   }
+
+  // Fog or thunderstorm the code in the sitting implied came from the
+  // forecast this one replaces (a hand edit to the conditions drops the
+  // code), so they go and the new code's come in; the diver's own stay
+  // (issue #5578).
+  final conditions = session.valueOf(diveWeatherConditionsField);
+  session.set(diveWeatherConditionsField, {
+    ...conditions.difference(
+      weatherConditionsForCode(session.valueOf(diveWeatherCodeField)),
+    ),
+    ...weatherConditionsForCode(data.weatherCode),
+  });
 
   session
     ..set(diveWeatherCodeField, data.weatherCode)

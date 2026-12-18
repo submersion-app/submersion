@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -117,7 +118,10 @@ class CylinderNamer {
       (title: plain, hasGas: false, namesRole: false),
       (title: byRole, hasGas: false, namesRole: true),
       (
-        title: l10n.diveLog_tank_roleWithGas(tank.gasMix.name, byRole),
+        title: l10n.diveLog_tank_roleWithGas(
+          tank.gasMix.localizedName(l10n),
+          byRole,
+        ),
         hasGas: true,
         namesRole: true,
       ),
@@ -190,7 +194,7 @@ class CylinderNamer {
   /// without its gas chip beside it: "EAN50 Deco" for one called by its
   /// role, "AL80 (EAN32)" for any other.
   String titleWithGas(DiveTank tank) {
-    final gas = tank.gasMix.name;
+    final gas = tank.gasMix.localizedName(l10n);
     final byRole = _roleTitles[tank.id];
     if (byRole == null) {
       // A number title that had to take its gas to stand apart says it.
@@ -269,13 +273,17 @@ class CylinderNamer {
       for (final tank in tanks) {
         byGas.putIfAbsent(tank.gasMix.name, () => []).add(tank);
       }
-      for (final MapEntry(key: gas, value: same) in byGas.entries) {
+      // Grouped by the English name; titled in the app language (#5744).
+      for (final same in byGas.values) {
         if (same.length == 1) {
           final tank = same.single;
           titles[tank.id] = _isOxygenSupplyOfOxygen(tank)
               ? _RoleTitle(label, hasGas: true)
               : _RoleTitle(
-                  l10n.diveLog_tank_roleWithGas(gas, label),
+                  l10n.diveLog_tank_roleWithGas(
+                    tank.gasMix.localizedName(l10n),
+                    label,
+                  ),
                   hasGas: true,
                 );
           continue;
@@ -310,7 +318,10 @@ class CylinderNamer {
     final label = tank.role.localizedName(l10n);
     // An oxygen supply of oxygen names its gas already.
     if (!roleTitle.hasGas && !_isOxygenSupplyOfOxygen(tank)) {
-      final withGas = l10n.diveLog_tank_roleWithGas(tank.gasMix.name, label);
+      final withGas = l10n.diveLog_tank_roleWithGas(
+        tank.gasMix.localizedName(l10n),
+        label,
+      );
       if (taken.add(_key(withGas))) return _RoleTitle(withGas, hasGas: true);
     }
     var number = _numbers[tank.id] ?? 1;

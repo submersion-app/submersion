@@ -2,11 +2,14 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 
 /// A cylinder value the diver set by hand stays through a re-parse, unless
 /// the diver chooses the parse in the single-dive review (issue #5057). The
@@ -185,6 +188,44 @@ void main() {
     expect(change.parsedValue, (18.0, 45.0));
     // The preview writes nothing.
     expect((await row('tank-0')).o2Percent, 50.0);
+  });
+
+  test('the review lists no cylinder change when another computer recorded '
+      'the dive without a source row', () async {
+    // A profile attached before #2002 left its computer only a series: the
+    // apply counts it as a second source and leaves the cylinders alone,
+    // so the review must not offer to replace one.
+    await storeOldImport(marks: '["gasMix"]');
+    await db
+        .into(db.diveComputers)
+        .insert(
+          DiveComputersCompanion(
+            id: const Value('comp-2'),
+            name: const Value('Teric'),
+            createdAt: Value(nowMs),
+            updatedAt: Value(nowMs),
+          ),
+        );
+    await ProfileSeriesRepository(
+      database: db,
+      syncRepository: SyncRepository(database: db),
+    ).insertSeries(
+      diveId: 'dive-1',
+      computerId: 'comp-2',
+      isPrimary: false,
+      samples: const [
+        ProfileSample(timestamp: 0, depth: 0.0),
+        ProfileSample(timestamp: 60, depth: 25.0),
+      ],
+      now: 1000,
+    );
+
+    final changes = await service().previewReparse(
+      'dive-1',
+      parseFn: returning(parse()),
+    );
+
+    expect(changes.whereType<CylinderHandSetChange>(), isEmpty);
   });
 
   test('replacing it takes the parse and clears the mark', () async {

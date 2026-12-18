@@ -302,10 +302,24 @@ void main() {
       );
     });
 
-    test('returns purchasePrice', () {
+    test('returns purchasePrice with its currency', () {
       expect(
         adapter.extractValue(EquipmentField.purchasePrice, testItem),
-        equals(599.99),
+        equals(const MoneyAmount(599.99, 'USD')),
+      );
+    });
+
+    test('returns null for an item with no price', () {
+      expect(
+        adapter.extractValue(
+          EquipmentField.purchasePrice,
+          const EquipmentItem(
+            id: 'equip-2',
+            name: 'Unpriced',
+            type: EquipmentType.regulator,
+          ),
+        ),
+        isNull,
       );
     });
 
@@ -534,6 +548,31 @@ void main() {
       expect(
         adapter.formatValue(EquipmentField.purchasePrice, 599.99, units),
         equals(formatMoney(599.99, 'USD')),
+      );
+    });
+
+    // Issue #5657 follow-up: the column used the diver's default currency
+    // for every item, so gear bought in pesos showed as dollars.
+    test('formats purchasePrice in the item\'s own currency', () {
+      final value = adapter.extractValue(
+        EquipmentField.purchasePrice,
+        testItem.copyWith(purchasePrice: 3000, purchaseCurrency: 'MXN'),
+      );
+      expect(
+        adapter.formatValue(EquipmentField.purchasePrice, value, units),
+        formatMoney(3000, 'MXN'),
+      );
+    });
+
+    test('a blank item currency falls back to the diver default', () {
+      const euroUnits = UnitFormatter(AppSettings(defaultCurrency: 'EUR'));
+      expect(
+        adapter.formatValue(
+          EquipmentField.purchasePrice,
+          const MoneyAmount(20, ' '),
+          euroUnits,
+        ),
+        formatMoney(20, 'EUR'),
       );
     });
 

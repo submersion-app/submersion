@@ -28,20 +28,39 @@ extension DiveParticipantNames on Dive {
   String? get resolvedDiveMasterNames =>
       buddies.isEmpty ? _nonBlank(diveMaster) : _joinedNames(guides: true);
 
+  /// [resolvedBuddyNames] with each buddy's name suffix, as the dive list
+  /// shows them so same-named buddies can be told apart (issue #5795). The
+  /// exports keep [resolvedBuddyNames]: the suffix is never part of a name.
+  String? get resolvedBuddyLabels => buddies.isEmpty
+      ? _nonBlank(buddy)
+      : _joinedNames(guides: false, labelOf: _label);
+
+  /// [resolvedDiveMasterNames] with each guide's name suffix (issue #5795).
+  String? get resolvedDiveMasterLabels => buddies.isEmpty
+      ? _nonBlank(diveMaster)
+      : _joinedNames(guides: true, labelOf: _label);
+
   /// The linked participants [resolvedBuddyNames] lists: no guide or
   /// divemaster role (#2984, the buddy column's cell filters).
   List<BuddyWithRole> get nonGuideBuddies =>
       buddies.where((b) => !b.roleIds.any(_guideRoleIds.contains)).toList();
 
-  String? _joinedNames({required bool guides}) {
+  String? _joinedNames({
+    required bool guides,
+    String Function(Buddy buddy) labelOf = _name,
+  }) {
     final names = buddies
         .where((b) => b.roleIds.any(_guideRoleIds.contains) == guides)
-        .map((b) => b.buddy.name.trim())
-        .where((n) => n.isNotEmpty)
+        .where((b) => b.buddy.name.trim().isNotEmpty)
+        .map((b) => labelOf(b.buddy))
         .toList();
     return names.isEmpty ? null : names.join(', ');
   }
 }
+
+String _name(Buddy buddy) => buddy.name.trim();
+
+String _label(Buddy buddy) => buddyLabel(buddy.name.trim(), buddy.nameSuffix);
 
 /// [text] trimmed, or null when nothing but whitespace is left.
 String? _nonBlank(String? text) {

@@ -1,5 +1,7 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/rules/data/services/dive_rule_applier.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
@@ -88,6 +90,75 @@ void main() {
       const a = SetDiveFieldAction(BulkField.trip, {'tripId': null});
       await applier.apply(ruleOf(RuleSubject.dives, a), a, ['d20']);
       expect(await endDate(), DateTime(2020, 3, 10).millisecondsSinceEpoch);
+    });
+  });
+
+  test('a value a rule sets is marked as set by hand, so a re-parse or '
+      'resync keeps it (issue #4909)', () async {
+    const a = SetDiveFieldAction(BulkField.diveMode, {'diveMode': 'ccr'});
+    await applier.apply(ruleOf(RuleSubject.dives, a), a, ['d20']);
+
+    final row = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals('d20'))).getSingle();
+    expect(row.diveMode, 'ccr');
+    expect(HandSetMarks.decode(row.handSetFields), {
+      HandSetField.diveMode.name,
+    });
+  });
+
+  // Issue #5683: a rule that changes the sky drops the forecast's weather
+  // code, as the dive editor does, and records it so undo puts it back.
+  group('setting the sky', () {
+    setUp(() async {
+      await db.customStatement(
+        "UPDATE dives SET cloud_cover = 'overcast', weather_code = 3",
+      );
+    });
+
+    Future<Object?> codeOf(String id) async =>
+        (await db
+                .customSelect(
+                  'SELECT weather_code FROM dives WHERE id = ?',
+                  variables: [Variable.withString(id)],
+                )
+                .getSingle())
+            .data['weather_code'];
+
+    test('clears the weather code of each dive it changes', () async {
+      const a = SetDiveFieldAction(BulkField.cloudCover, {
+        'cloudCover': 'clear',
+      });
+      final r = await applier.apply(ruleOf(RuleSubject.dives, a), a, ['d20']);
+      final change = r.changes.single;
+      expect(change.before, {'cloud_cover': 'overcast', 'weather_code': 3});
+      expect(change.after, {'cloud_cover': 'clear', 'weather_code': null});
+      expect(await codeOf('d20'), isNull);
+      expect(await codeOf('d35'), 3);
+    });
+
+    test('keeps the code of a dive already at the value', () async {
+      const a = SetDiveFieldAction(BulkField.cloudCover, {
+        'cloudCover': 'overcast',
+      });
+      final r = await applier.apply(ruleOf(RuleSubject.dives, a), a, ['d20']);
+      expect(r.changes, isEmpty);
+      expect(await codeOf('d20'), 3);
+    });
+
+    test('weather conditions set to none clear the code', () async {
+      await db.customStatement(
+        "UPDATE dives SET weather_conditions = '[\"fog\"]', weather_code = 45",
+      );
+      const a = SetDiveFieldAction(BulkField.weatherConditions, {
+        'weatherConditions': null,
+      });
+      final r = await applier.apply(ruleOf(RuleSubject.dives, a), a, ['d20']);
+      expect(r.changes.single.after, {
+        'weather_conditions': null,
+        'weather_code': null,
+      });
+      expect(await codeOf('d20'), isNull);
     });
   });
 
