@@ -42,6 +42,10 @@ abstract final class ChangeLogLabels {
   static const bulkEdit = 'bulk_edit';
   static const bulkDelete = 'bulk_delete';
   static const deletedRecord = 'deleted_record';
+
+  /// A certification archived or restored from its page (issue #5601).
+  static const archiveCertification = 'archive_certification';
+  static const restoreCertification = 'restore_certification';
   static const merge = 'merge';
   static const undoMerge = 'undo_merge';
   static const undoRule = 'undo_rule';

@@ -263,10 +263,24 @@ class CertificationRepository {
   /// [updateCertification] leaves it alone, so a save from a stale or
   /// rebuilt entity (an editor, a buddy card, an agent) never restores an
   /// archived card by accident.
+  /// Its own History entry, like Delete, so the diver can see and undo it;
+  /// inside an agent write's operation it joins that one instead.
   Future<void> setArchived(
     String id, {
     required bool archived,
     bool notify = true,
+  }) => ChangeLogScope.bulk(
+    DatabaseService.instance.databaseOrNull,
+    label: archived
+        ? ChangeLogLabels.archiveCertification
+        : ChangeLogLabels.restoreCertification,
+    body: () => _setArchivedInner(id, archived: archived, notify: notify),
+  );
+
+  Future<void> _setArchivedInner(
+    String id, {
+    required bool archived,
+    required bool notify,
   }) async {
     try {
       _log.info('${archived ? 'Archiving' : 'Restoring'} certification: $id');

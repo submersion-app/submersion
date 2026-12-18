@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/database/database.dart' show AppDatabase;
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
+
 import 'package:submersion/features/certifications/data/repositories/certification_repository.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 
@@ -8,9 +12,10 @@ import '../../../../helpers/test_database.dart';
 /// Archiving a certification (issue #5601).
 void main() {
   late CertificationRepository repository;
+  late AppDatabase db;
 
   setUp(() async {
-    await setUpTestDatabase();
+    db = await setUpTestDatabase();
     repository = CertificationRepository();
   });
 
@@ -70,6 +75,28 @@ void main() {
     final stored = (await repository.getCertificationById('c1'))!;
     expect(stored.notes, 'edited elsewhere');
     expect(stored.isArchived, isTrue);
+  });
+
+  test('Archive and Restore are each their own History entry', () async {
+    await repository.createCertification(card());
+    await db.customStatement('DELETE FROM change_log_operations');
+
+    await repository.setArchived('c1', archived: true);
+    await repository.setArchived('c1', archived: false);
+
+    await ChangeLogRepository().settleAll();
+    final labels = await db
+        .customSelect('SELECT label FROM change_log_operations')
+        .map((row) => row.read<String?>('label'))
+        .get();
+    // One entry each; the card's creation may settle alongside, unlabelled.
+    expect(
+      labels.where((l) => l != null),
+      unorderedEquals([
+        ChangeLogLabels.archiveCertification,
+        ChangeLogLabels.restoreCertification,
+      ]),
+    );
   });
 
   test('setArchived on a missing card does nothing', () async {
