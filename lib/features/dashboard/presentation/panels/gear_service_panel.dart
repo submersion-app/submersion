@@ -16,6 +16,7 @@ import 'package:submersion/features/equipment/domain/services/gear_display_names
 import 'package:submersion/features/equipment/presentation/equipment_service_navigation.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_marks_line.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_status_providers.dart';
 import 'package:submersion/features/firmware/presentation/widgets/home_firmware_rows.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -131,8 +132,9 @@ class GearServicePanel extends ConsumerWidget {
 
 // The row names the item and the service due (issue #5622). What tells
 // same-named gear apart goes on a line of its own, with the service type,
-// so a long name can never cut it off; without it, the service type follows
-// the name. Either line is cut from the end before the value is.
+// so a long name can never cut it off, and the service type gives way
+// before the marks do (GearMarksLine); without marks, the service type
+// follows the name. The value is never cut.
 Widget _barRow(
   AppLocalizations l10n,
   UnitFormatter units,
@@ -143,9 +145,9 @@ Widget _barRow(
       : bar.itemName,
   detail: bar.marks.isEmpty
       ? null
-      : withServiceKind(
-          gearMarksText(l10n, units, bar.marks),
-          bar.status.kind.name,
+      : GearMarksLine(
+          marks: gearMarksText(l10n, units, bar.marks),
+          serviceKind: bar.status.kind.name,
         ),
   value: gearRemainingText(l10n, bar.status),
   fraction: bar.fraction,

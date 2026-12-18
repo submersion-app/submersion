@@ -325,8 +325,9 @@ class HomeBarRow extends StatelessWidget {
   final String label;
 
   /// A second, quieter line under the label, such as what tells same-named
-  /// gear apart (issue #5622). Null draws none.
-  final String? detail;
+  /// gear apart (issue #5622), drawn in the label's muted colour. Null draws
+  /// none.
+  final Widget? detail;
   final String value;
   final double? fraction;
   final HomeBarTone tone;
@@ -407,11 +408,9 @@ class HomeBarRow extends StatelessWidget {
             ),
           ),
           if (detail case final d?)
-            Text(
-              d,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            DefaultTextStyle.merge(
               style: text?.copyWith(color: scheme.onSurfaceVariant),
+              child: d,
             ),
           if (fraction case final f?) ...[
             const SizedBox(height: 3),

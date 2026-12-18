@@ -11,6 +11,7 @@ import 'package:submersion/features/dashboard/presentation/widgets/home_whole_ro
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_marks_line.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -137,12 +138,12 @@ class ComingDuePanel extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall,
                             ),
-                            if (comingDueDetail(l10n, units, item)
-                                case final detail?)
-                              Text(
-                                detail,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                            // The marks are never cut; the service type
+                            // gives way first (#5622).
+                            if (item.marks.isNotEmpty)
+                              GearMarksLine(
+                                marks: gearMarksText(l10n, units, item.marks),
+                                serviceKind: item.serviceKind,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),

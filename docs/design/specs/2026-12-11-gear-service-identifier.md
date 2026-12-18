@@ -77,11 +77,18 @@ never cut them off:
   overdue`). A serial or a date would push "overdue" out of sight on a
   phone (review); the chip opens the item.
 
-Each line is cut from its end, and the value column (Overdue, days left)
-is never cut. The Home panels have a fixed height and clip what they
-cannot hold; their rows go through `HomeWholeRows`, which leaves out a row
-the panel cannot show whole instead of cutting it, so a cut never falls
-between a name and the line that tells it apart (review).
+The name line is cut from its end; the value column (Overdue, days left)
+is never cut. On the second line the marks are never cut either
+(`GearMarksLine`): the service type gives way first, and marks longer than
+the whole line wrap onto another, since a serial often differs only in its
+last characters (review).
+
+The Home panels clip what they cannot hold; their rows go through
+`HomeWholeRows`, which leaves out a row the panel cannot show whole instead
+of cutting it, so a cut never falls between a name and the line that tells
+it apart. A row left out is not painted, hit, read or reachable with Tab,
+and the list is only as tall as the rows it shows, so a short panel still
+closes up around them (review).
 
 ## Decisions
 
