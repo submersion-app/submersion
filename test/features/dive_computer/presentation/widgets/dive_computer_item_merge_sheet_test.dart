@@ -89,6 +89,7 @@ void main() {
     WidgetTester tester,
     List<ComputerItem> items, {
     _FakeMerger? fake,
+    Map<String, List<DiveComputerConnection>> connections = const {},
   }) async {
     merger = fake ?? _FakeMerger(counts: const {'ti': 84, 'hand': 85});
     popped = null;
@@ -98,7 +99,7 @@ void main() {
         overrides: [
           computerItemMergerProvider.overrideWithValue(merger),
           allDiveComputerConnectionsProvider.overrideWith(
-            (ref) async => const <String, List<DiveComputerConnection>>{},
+            (ref) async => connections,
           ),
         ],
         child: Builder(
@@ -253,5 +254,49 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.textContaining('No serial number'), findsOneWidget);
+  });
+  testWidgets('marks the item whose record is the favourite', (tester) async {
+    await open(tester, [
+      _hand,
+      _item('fav', computers: [_computer('c9', isFavorite: true)]),
+    ]);
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('merge_keep_fav')),
+        matching: find.byIcon(Icons.star),
+      ),
+      findsOneWidget,
+    );
+  });
+  testWidgets('names how each record came in', (tester) async {
+    await open(
+      tester,
+      [_hand, _ti],
+      connections: {
+        'c1': [
+          DiveComputerConnection(
+            id: 'c1-ble',
+            computerId: 'c1',
+            kind: DiveComputerConnectionKind.ble,
+            firstUsedAt: DateTime(2026),
+            lastUsedAt: DateTime(2026, 2),
+          ),
+        ],
+      },
+    );
+
+    expect(find.textContaining('Bluetooth LE'), findsOneWidget);
+  });
+
+  testWidgets('Cancel closes the sheet without merging', (tester) async {
+    await open(tester, [_hand, _ti]);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DiveComputerItemMergeSheet), findsNothing);
+    expect(merger.mergedItemIds, isNull);
+    expect(popped, isNull);
   });
 }

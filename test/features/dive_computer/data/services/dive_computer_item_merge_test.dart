@@ -5,9 +5,18 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/services/change_log_settler.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_computer_item_merge.dart';
+import 'package:submersion/features/equipment/data/services/equipment_item_fold.dart';
 
 import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/test_database.dart';
+
+/// A fold that refuses every item, as one does when a device still stands
+/// for it.
+class _RefusingFold extends EquipmentItemFold {
+  @override
+  Future<bool> fold({required String fromId, required String intoId}) async =>
+      false;
+}
 
 /// Merging Dive Computer items (issue #5840): every registration behind
 /// them folds into one, which is bound to the item the diver keeps, and
@@ -349,4 +358,16 @@ void main() {
       expect(operations.single.label, ChangeLogLabels.merge);
     },
   );
+  test('a fold the item fold refuses throws StateError', () async {
+    await item('hand-1');
+    await item('hand-2');
+
+    await expectLater(
+      DiveComputerItemMerge(
+        itemFold: _RefusingFold(),
+      ).merge(itemIds: ['hand-1', 'hand-2'], keepItemId: 'hand-2'),
+      throwsStateError,
+    );
+    expect(await itemIds(), {'hand-1', 'hand-2'});
+  });
 }
