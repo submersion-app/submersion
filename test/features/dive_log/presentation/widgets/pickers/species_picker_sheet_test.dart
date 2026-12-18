@@ -83,7 +83,7 @@ void main() {
   group('in the order of the shown names', () {
     void expectGermanOrder(WidgetTester tester) {
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
-      expect(top('Ammenhai'), lessThan(top('Walhai')));
+      expect(top('Atlantischer Ammenhai'), lessThan(top('Walhai')));
       expect(top('Walhai'), lessThan(top('Weißer Hai')));
     }
 
