@@ -35,9 +35,9 @@ class SpeciesTagRemoval {
     final tag = await _tags.findTag(mediaId, speciesId);
     if (tag == null) return;
     await _tags.removeTag(mediaId: mediaId, speciesId: speciesId);
-    // A tag the diver confirmed made its species theirs. Tags from before
-    // the claim on confirm still carry the app's mark beside it, so the
-    // claim is made now, whichever tag goes last.
+    // A tag the diver confirmed made its species theirs. While it stood it
+    // kept the species; once it goes the app's tags must not take it, so
+    // the claim is made now, whichever tag goes last.
     if (!tag.unconfirmed) await _tags.claimSpecies(speciesId);
     final sightingId = tag.sightingId;
     if (tag.createdSighting && sightingId != null) {

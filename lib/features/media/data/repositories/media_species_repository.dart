@@ -132,7 +132,6 @@ class MediaSpeciesRepository {
       recordId: tagId,
       localUpdatedAt: now,
     );
-    if (!unconfirmed) await claimSpecies(speciesId);
     SyncEventBus.notifyLocalChange();
 
     return MediaSpeciesTag(
@@ -187,15 +186,17 @@ class MediaSpeciesRepository {
       recordId: existing.id,
       localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
     );
-    await claimSpecies(speciesId);
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Makes [speciesId] the diver's once they confirm or tag it by hand, or
-  /// remove a tag they confirmed: no tag of it keeps the "created its
-  /// species" mark, so removing the app's tags later, in any order, never
-  /// takes a species the diver accepted (issue #5845). Each cleared tag is
-  /// restamped so peers follow.
+  /// Makes [speciesId] the diver's when a tag they confirmed, or tagged by
+  /// hand, is removed: no tag of it keeps the "created its species" mark,
+  /// so removing the app's tags after it never takes a species the diver
+  /// accepted (issue #5845). While that tag remains, it already keeps the
+  /// species, so a confirm or hand tag writes no other row: a rewrite would
+  /// restamp an app tag with unconfirmed = 1, and that newer copy undoes a
+  /// confirm another device made meanwhile. Each cleared tag is restamped so
+  /// peers follow.
   Future<void> claimSpecies(String speciesId) async {
     final marked =
         await (_db.select(_db.mediaSpecies)..where(

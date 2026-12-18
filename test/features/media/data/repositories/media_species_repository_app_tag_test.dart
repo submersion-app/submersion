@@ -86,6 +86,29 @@ void main() {
     expect(after.createdSighting, isTrue);
   });
 
+  // Rewriting another app tag would restamp it with unconfirmed = 1, and
+  // that newer copy re-marks the tag on a device that has confirmed it
+  // meanwhile (issue #5845).
+  test('confirming or hand-tagging leaves the species\' other app tags '
+      'untouched', () async {
+    await tags.addTag(
+      mediaId: 'p1',
+      speciesId: 'sp_a',
+      unconfirmed: true,
+      createdSpecies: true,
+    );
+    await tags.addTag(mediaId: 'p2', speciesId: 'sp_a', unconfirmed: true);
+    final before = (await tags.findTag('p1', 'sp_a'))!;
+
+    await tags.confirmTag(mediaId: 'p2', speciesId: 'sp_a');
+    await insertTestMedia(id: 'p3', diveId: 'd1');
+    await tags.addTag(mediaId: 'p3', speciesId: 'sp_a');
+
+    final after = (await tags.findTag('p1', 'sp_a'))!;
+    expect(after.createdSpecies, isTrue);
+    expect(after.hlc, before.hlc);
+  });
+
   test('confirming a hand tag changes nothing', () async {
     await tags.addTag(mediaId: 'p1', speciesId: 'sp_a');
     final before = await tags.findTag('p1', 'sp_a');
