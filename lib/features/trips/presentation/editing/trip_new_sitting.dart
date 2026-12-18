@@ -66,7 +66,7 @@ void applyNewTripPrefill(EditSession<Trip> session, TripDraft? draft) {
   if (trip == null || session.isDisposed || session.isFrozen) return;
   session
     ..set(tripNameField, trip.name)
-    ..set(tripDatesField, (start: trip.startDate, end: trip.endDate))
+    ..set(tripDatesField, tripDatesOf(trip))
     ..set(tripLocationField, trip.location)
     ..set(tripResortField, trip.resortName)
     ..set(tripParentField, trip.parentTripId);

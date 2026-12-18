@@ -288,6 +288,16 @@ void main() {
     test('unloaded computers offer nothing', () {
       expect(options(DiveField.diveComputerModel, linked), isEmpty);
     });
+
+    test('a dive with no attributed computer offers nothing', () {
+      // `computer:none` also counts dive-computer gear and recording
+      // sources (#5703), which the cell cannot see: "no value" could drop
+      // the very dive it was offered on.
+      expect(
+        options(DiveField.diveComputerModel, base, computers: {'c1'}),
+        isEmpty,
+      );
+    });
   });
 
   test('a date offers Only, On or after, On or before by day', () {
@@ -324,6 +334,33 @@ void main() {
       CellFilterKind.withoutValue,
     ]);
     expect(o[2].valueLabel, 'Wreck');
+  });
+
+  test('a buddy option names the buddy with its suffix, but the rule keeps '
+      'the bare name (issue #5795)', () {
+    final at = DateTime.utc(2026, 1, 1);
+    final o = options(
+      DiveField.buddy,
+      base.copyWith(
+        buddies: [
+          BuddyWithRole(
+            buddy: Buddy(
+              id: 'eg',
+              name: 'Test Buddy',
+              nameSuffix: 'Egypt',
+              createdAt: at,
+              updatedAt: at,
+            ),
+            roles: [DiveRole.builtInBuddy()],
+          ),
+        ],
+      ),
+    );
+    expect(o.first.valueLabel, 'Test Buddy (Egypt)');
+    expect(
+      (o.first.rule as ConditionNode).value,
+      const RefValue('eg', 'Test Buddy'),
+    );
   });
 
   test('a boat offers Only and Exclude by its text, an empty one none/any', () {

@@ -49,6 +49,9 @@ class SerialDownloadRunner(private val context: Context) {
             return
         }
         sessionPtr = session
+        request.cutoffSeconds?.let {
+            LibdcWrapper.nativeDownloadSessionSetCutoff(session, it)
+        }
         try {
             runProbe(request, session, cb)
         } finally {

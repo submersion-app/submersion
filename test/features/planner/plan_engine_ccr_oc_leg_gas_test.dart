@@ -284,7 +284,7 @@ void main() {
       expect(
         usage.problemSolvingLiters,
         closeTo(
-          _sac * engine.config.buddyFactor * 2 * _pressureAt(plan, 30),
+          _sac * engine.config.sacStressedFactor * 2 * _pressureAt(plan, 30),
           1e-6,
         ),
       );
@@ -317,7 +317,7 @@ void main() {
       expect(
         usage.problemSolvingLiters,
         closeTo(
-          _sac * engine.config.buddyFactor * 2 * _pressureAt(plan, 30),
+          _sac * engine.config.sacStressedFactor * 2 * _pressureAt(plan, 30),
           1e-6,
         ),
       );

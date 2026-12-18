@@ -10,6 +10,7 @@ import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
@@ -53,6 +54,7 @@ import 'package:submersion/features/species_id/domain/services/vision_engine.dar
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 
 /// Marine life identification (issue #4668).
 
@@ -443,6 +445,18 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
 final videoFileReaderProvider =
     FutureProvider.family<VideoFileReader?, MediaItem>(
       (ref, item) async {
+        // A photo service's video streams to the player and is never kept
+        // here, so the diver's Analyse downloads an Immich one for the scan
+        // (Lightroom keeps only a poster: no reader).
+        if (item.isVideo &&
+            item.sourceType == MediaSourceType.serviceConnector) {
+          final resolving = ref.keepAlive();
+          try {
+            return await immichScanVideoReaderOf(ref, item);
+          } finally {
+            resolving.close();
+          }
+        }
         // Only the playback the player on screen holds: resolving one here
         // could fetch a whole original the diver never played (a load that
         // failed, a cache that let it go). A scan downloads nothing. The

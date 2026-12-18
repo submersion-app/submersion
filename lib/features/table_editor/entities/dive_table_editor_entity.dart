@@ -14,6 +14,7 @@ import 'package:submersion/features/table_editor/domain/table_editor_column.dart
 import 'package:submersion/features/table_editor/domain/table_editor_entity.dart';
 import 'package:submersion/features/table_editor/entities/dive_table_editor_columns.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 
 /// The dive tab (#3422). Each dive's drafts become one [BulkEditRequest]
 /// applied through [BulkDiveEditService], so sync marks, undo snapshots and
@@ -41,11 +42,13 @@ class DiveTableEditorEntity extends TableEditorEntity<Dive, DiveField> {
     this.defaultWeightType = WeightType.belt,
     GasModel gasModel = GasModel.real,
     String Function(String id)? diveTypeLabel,
+    AppLocalizations? l10n,
   }) : _diveRepo = diveRepo,
        _bulk = bulk,
        adapter = DiveFieldAdapter(
          gasModel: gasModel,
          diveTypeLabel: diveTypeLabel,
+         l10n: l10n,
        ),
        columns = diveEditorColumns(
          sites: sites,
@@ -231,6 +234,12 @@ class DiveTableEditorEntity extends TableEditorEntity<Dive, DiveField> {
       windDirection: v[DiveField.windDirection] as String?,
       cloudCover: v[DiveField.cloudCover] as String?,
       precipitation: v[DiveField.precipitation] as String?,
+      weatherConditions: encodeWeatherConditions(
+        parseWeatherConditionNames(
+          (v[DiveField.weatherConditions] as List?)?.whereType<String>() ??
+              const [],
+        ),
+      ),
       humidity: v[DiveField.humidity] as double?,
       weatherDescription: v[DiveField.weatherDescription] as String?,
       diveMode: v[DiveField.diveMode] as String?,
@@ -284,6 +293,7 @@ const Map<DiveField, BulkField> _bulkFieldOf = {
   DiveField.windDirection: BulkField.windDirection,
   DiveField.cloudCover: BulkField.cloudCover,
   DiveField.precipitation: BulkField.precipitation,
+  DiveField.weatherConditions: BulkField.weatherConditions,
   DiveField.humidity: BulkField.humidity,
   DiveField.weatherDescription: BulkField.weatherDescription,
   DiveField.diveMode: BulkField.diveMode,

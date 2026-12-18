@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -36,32 +37,50 @@ WaterType? waterTypeAfterBulkEdit(
 /// when they read on different scales, so a band picked there stands for
 /// different metres on different dives. An empty selection reads on salt.
 ///
-/// A null [selection], its water types not read yet (or the read failed),
-/// claims no scale unless the edit sets one water type on every dive: a
+/// [tripScales] lines up with [selection]: each dive's trip scale (issue
+/// #5543), null for a dive whose trip lends none. A trip scale replaces the
+/// water type's. A Trip row in the edit ([setsTrip]) gives every dive
+/// [newTripScale], null when the new trip lends none or the trip is cleared.
+///
+/// A null [selection], its water types and trips not read yet (or the read
+/// failed), claims no scale unless the edit sets the trip on every dive: a
 /// range shown before then could differ from the one the save writes.
 VisibilityScale? bulkVisibilityScale(
   VisibilityScales scales,
   Iterable<DiveWaterTypes>? selection, {
+  Iterable<VisibilityScale?>? tripScales,
   bool setsSite = false,
   DiveSite? site,
   bool setsWaterType = false,
   WaterType? waterType,
+  bool setsTrip = false,
+  VisibilityScale? newTripScale,
 }) {
   if (selection == null) {
+    // The dives' trips are read with their water types, so only an edit
+    // that sets the trip on every dive settles the scale: the new trip's,
+    // else the water type the edit also sets.
+    if (!setsTrip) return null;
+    if (newTripScale != null) return newTripScale;
     return setsWaterType && waterType != null
         ? scales.forWaterType(waterType)
         : null;
   }
+  final trips = tripScales?.toList() ?? const <VisibilityScale?>[];
   final distinct = {
-    for (final dive in selection)
-      scales.forWaterType(
-        waterTypeAfterBulkEdit(
+    for (final (i, dive) in selection.indexed)
+      effectiveVisibilityScale(
+        diverScales: scales,
+        waterType: waterTypeAfterBulkEdit(
           dive,
           setsSite: setsSite,
           site: site,
           setsWaterType: setsWaterType,
           waterType: waterType,
         ),
+        tripScale: setsTrip
+            ? newTripScale
+            : (i < trips.length ? trips[i] : null),
       ),
   };
   if (distinct.isEmpty) return scales.salt;

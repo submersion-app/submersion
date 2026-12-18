@@ -26,6 +26,8 @@ import 'package:submersion/features/universal_import/data/csv/presets/preset_reg
 import 'package:submersion/features/universal_import/presentation/providers/csv_preset_providers.dart';
 import 'package:submersion/features/universal_import/data/parsers/csv_import_parser.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_route_reader.dart';
 import 'package:submersion/features/universal_import/data/services/format_detector.dart';
 import 'package:submersion/features/universal_import/data/models/picked_import_file.dart';
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
@@ -182,7 +184,21 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   ///
   /// Shared by [loadFileFromBytes] and [pickFile] to avoid duplicating the
   /// detection + Shearwater special-casing logic.
-  Future<DetectionResult> _detectFormat(Uint8List bytes) async {
+  ///
+  /// [fileName] tells a navigation console's own files (a `NNN.DAT`, or a
+  /// ZIP of one recording's files), which carry no signature of their own,
+  /// apart from other files: they are routes, handed off like the console's
+  /// CSV (issue #5586).
+  Future<DetectionResult> _detectFormat(
+    Uint8List bytes, {
+    String? fileName,
+  }) async {
+    if (fileName != null && isSeacraftEncConsoleFile(fileName, bytes)) {
+      return const DetectionResult(
+        format: ImportFormat.navTrack,
+        confidence: 1.0,
+      );
+    }
     const detector = FormatDetector();
     var detection = detector.detect(bytes);
 
@@ -342,7 +358,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     String? path,
     bool Function()? stillWanted,
   }) async {
-    final detection = await _detectFormat(bytes);
+    final detection = await _detectFormat(bytes, fileName: name);
     if (stillWanted != null && !stillWanted()) return;
     state = state.copyWith(
       isLoading: false,
@@ -385,7 +401,9 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     _deleteTempDirs(staleTempDirs);
 
     try {
-      if (ZipExpansionService.isZipBytes(bytes)) {
+      // A console's ZIP is one route, detected below as a whole.
+      if (ZipExpansionService.isZipBytes(bytes) &&
+          !isSeacraftEncBundleOnly(bytes)) {
         final expansion = await _zipExpansion.expandZipBytes(bytes, fileName);
         applyExpansionExtras(expansion);
         if (expansion.filePaths.isEmpty) {
@@ -407,7 +425,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
             const DetectionResult(format: ImportFormat.unknown, confidence: 0);
       }
 
-      final detection = await _detectFormat(bytes);
+      final detection = await _detectFormat(bytes, fileName: fileName);
 
       // Don't advance to sourceConfirmation for unsupported formats so the
       // wizard isn't left holding stale bytes if the caller shows a snackbar
@@ -531,7 +549,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     for (final (:name, :path, :read) in entries) {
       try {
         final bytes = await read();
-        final detection = await _detectFormat(bytes);
+        final detection = await _detectFormat(bytes, fileName: name);
         // A hand-off file (a Seacraft ENC route, a Suunto JSON export) is
         // excluded from the batch exactly like a CSV needing the single-file
         // mapping wizard: it needs its own import flow, not the universal

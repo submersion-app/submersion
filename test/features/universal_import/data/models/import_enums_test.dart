@@ -40,7 +40,7 @@ void main() {
       expect(ImportFormat.danDl7.displayName, 'DAN DL7');
       expect(ImportFormat.ratioXml.displayName, 'Ratio XML');
       expect(ImportFormat.sqlite.displayName, 'SQLite Database');
-      expect(ImportFormat.navTrack.displayName, 'Seacraft ENC log');
+      expect(ImportFormat.navTrack.displayName, 'Navigation console log');
       expect(ImportFormat.unknown.displayName, 'Unknown');
     });
 

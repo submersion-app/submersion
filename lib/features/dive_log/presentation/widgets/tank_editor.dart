@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -747,7 +748,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
               ),
       ),
       title: headerTitle ?? context.l10n.diveLog_tank_title(widget.tankNumber),
-      subtitle: gasMix.name,
+      subtitle: gasMix.localizedName(context.l10n),
       actions: [
         // The bridge from the diver's gear to this tank (issue #2599): only
         // offered where the host records the cylinder as dive gear too.

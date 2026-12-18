@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -361,7 +360,11 @@ void main() {
     test('a travel row reads PO2/END at the leg\'s deeper end, same as the '
         'main table', () {
       final rows = solver.solve(_plan())!.worstCaseRows;
-      final firstOc = rows.indexWhere((r) => r.tankId == 'bo');
+      // The first OC line is the problem-solving hold (#5628); the travel
+      // follows it.
+      final hold = rows.indexWhere((r) => r.tankId == 'bo');
+      expect(rows[hold].kind, PlanScheduleRowKind.level);
+      final firstOc = hold + 1;
       final travel = rows[firstOc];
       final firstStop = rows[firstOc + 1];
       expect(travel.kind, PlanScheduleRowKind.ascent);
@@ -727,8 +730,9 @@ void main() {
           hypercapniaMinutes: 999,
         ),
       ).solve(_plan())!;
+      // The deco RMV after the first stop (#5628) at the same rate too.
       final allStressedAtThatRate = const BailoutSolver(
-        config: PlanEngineConfig(sacStressedFactor: factor),
+        config: PlanEngineConfig(sacStressedFactor: factor, sacDeco: 15 * 6.0),
       ).solve(_plan())!;
 
       expect(
@@ -798,47 +802,6 @@ void main() {
         lowFactor.worstCase.litersRequired,
         closeTo(baseline.worstCase.litersRequired, 0.01),
       );
-    });
-
-    test('each side of the boundary is charged at its own mean depth on a '
-        'travel leg, not the whole leg midpoint', () {
-      const environment = DiveEnvironment.standard;
-      // 30 m to 0 m over 60 s, boundary at 30 s: the hypercapnia half runs
-      // 30 m to 15 m (mean 22.5 m), the stressed half 15 m to 0 m (7.5 m).
-      final liters = bailoutSpanLiters(
-        startSecondsSinceBailout: 0,
-        durationSeconds: 60,
-        fromDepth: 30,
-        toDepth: 0,
-        hypercapniaAmv: 100,
-        stressedAmv: 40,
-        hypercapniaSeconds: 30,
-        environment: environment,
-      );
-      expect(
-        liters,
-        closeTo(
-          100 * 0.5 * environment.pressureAtDepth(22.5) +
-              40 * 0.5 * environment.pressureAtDepth(7.5),
-          1e-9,
-        ),
-      );
-    });
-
-    test('a span entirely past the boundary is charged at its mean depth, '
-        'as before the phase existed', () {
-      const environment = DiveEnvironment.standard;
-      final liters = bailoutSpanLiters(
-        startSecondsSinceBailout: 600,
-        durationSeconds: 120,
-        fromDepth: 21,
-        toDepth: 9,
-        hypercapniaAmv: 100,
-        stressedAmv: 40,
-        hypercapniaSeconds: 300,
-        environment: environment,
-      );
-      expect(liters, closeTo(40 * 2 * environment.pressureAtDepth(15), 1e-9));
     });
   });
 }

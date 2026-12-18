@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
@@ -67,7 +68,8 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
   }
 
   bool _matches(Buddy b) =>
-      _query.isEmpty || foldForSearch(b.name).contains(foldForSearch(_query));
+      _query.isEmpty ||
+      foldForSearch(b.labelWithSuffix).contains(foldForSearch(_query));
 
   Future<void> _createBuddy(String? diverId) async {
     final name = _nameController.text.trim();
@@ -117,7 +119,7 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
       leading: CircleAvatar(
         child: Text(b.name.isEmpty ? '?' : b.name.characters.first),
       ),
-      title: Text(b.name),
+      title: BuddyName.of(b, maxLines: null),
       onTap: () => Navigator.of(context).pop(BuddyChoice(b)),
     );
 

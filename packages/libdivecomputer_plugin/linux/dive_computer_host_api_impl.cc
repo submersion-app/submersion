@@ -873,6 +873,7 @@ static void handle_start_download(
     LibdivecomputerPluginDiscoveredDevice* device,
     const gchar* fingerprint,
     gboolean sync_clock,
+    int64_t* cutoff_seconds,
     LibdivecomputerPluginDiveComputerHostApiResponseHandle* response_handle,
     gpointer user_data) {
   auto* ctx = static_cast<HostApiContext*>(user_data);
@@ -908,6 +909,12 @@ static void handle_start_download(
                            "Failed to create download session");
     download_thread_data_free(td);
     return;
+  }
+  // A newest-first download ends once its dives reach the cutoff
+  // (issue #5820); every run of a multi-port probe honours it.
+  if (cutoff_seconds != nullptr) {
+    libdc_download_session_set_cutoff(
+        td->session, static_cast<long long>(*cutoff_seconds));
   }
   // A download still unwinding from a cancel is stopped (again, harmlessly)
   // and handed to this one to join, so attempts never overlap.

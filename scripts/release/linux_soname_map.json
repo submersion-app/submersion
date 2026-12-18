@@ -196,6 +196,13 @@
     "pacman": "libepoxy",
     "zypper": "libepoxy0"
   },
+  "libmpv.so.2": {
+    "apt": "libmpv2",
+    "rpm": "libmpv.so.2()(64bit)",
+    "dnf": "mpv-libs",
+    "pacman": "mpv",
+    "zypper": "libmpv2"
+  },
   "libfontconfig.so.1": {
     "apt": "libfontconfig1",
     "rpm": "libfontconfig.so.1()(64bit)",

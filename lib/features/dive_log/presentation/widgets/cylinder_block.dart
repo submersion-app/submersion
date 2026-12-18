@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -34,6 +36,7 @@ class CylinderBlock extends StatelessWidget {
   const CylinderBlock({
     super.key,
     required this.figure,
+    this.figureWidth,
     required this.icon,
     required this.title,
     this.subtitle = const [],
@@ -44,6 +47,12 @@ class CylinderBlock extends StatelessWidget {
   });
 
   final Widget figure;
+
+  /// The width the [figure]'s column takes, at least, so every block on a
+  /// card starts what sits beside its figure at one x (issue #5805): the
+  /// widest figure on the card. Still held to the figure's share of the
+  /// block. A smaller figure keeps its own size, at the column's start.
+  final double? figureWidth;
   final IconData icon;
 
   /// The tank's name, else its size, else its number.
@@ -126,14 +135,21 @@ class CylinderBlock extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final stacked = constraints.maxWidth < stackBelow;
+          final figureMaxWidth = constraints.maxWidth * _figureMaxShare;
           final beside = Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth * _figureMaxShare,
+                  minWidth: math.min(figureWidth ?? 0, figureMaxWidth),
+                  maxWidth: figureMaxWidth,
                 ),
-                child: figure,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: figure,
+                ),
               ),
               const SizedBox(width: _figureGap),
               Expanded(

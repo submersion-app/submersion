@@ -60,6 +60,13 @@ abstract final class QualityThresholds {
   // this much underwater, and a sparsely sampled series (one reading every
   // few minutes) would otherwise hide a real jump behind a low rate.
   static const double pressureRiseAlwaysFlagBar = 20.0;
+  // A rise from below this is a valve opened after it was shut, or a
+  // cylinder read again after it was bled: no cylinder in use is breathed
+  // down this far and then refilled (#5609).
+  static const double pressureClosedValveBar = 15.0;
+  // A rise from a series' first reading that settles within this is the
+  // transmitter's stale first value, not a refill (#5609).
+  static const int pressureStaleFirstReadingSeconds = 60;
   static const double pressureEndpointMismatchBar = 10.0;
   static const double pressureSwapMinDiffBar = 1.0;
   // How close a recorded pressure must sit to a glitch reading of the series
@@ -110,10 +117,19 @@ abstract final class QualityThresholds {
   static const double wrongTankMinTotalDropBar = 20.0;
   static const double twinSeriesMeanDiffBar = 2.0;
   static const int twinSeriesMinSamples = 10;
+
+  /// Share of a cylinder's series that must match the other cylinder's for
+  /// the copied-series repair to delete it (issue #5608): a series of the
+  /// cylinder's own that shares only its first minutes at full pressure is
+  /// no copy.
+  static const double copiedSeriesMinShare = 0.9;
   // Two computers rarely sample on the same second, so twin series are
   // compared at their nearest samples within this gap rather than at
   // identical timestamps.
   static const int twinSeriesMaxTimeGapSeconds = 5;
+  // A copied series belongs to the cylinder whose recorded start and end
+  // lie closer to it by more than this; nearer than that, the diver chooses.
+  static const double copiedSeriesOwnerMarginBar = 10.0;
 
   // source_conflict
   static const double sourceDepthDiffFraction = 0.05;
@@ -123,6 +139,13 @@ abstract final class QualityThresholds {
   // A recording shorter than this is a fragment (a computer waking at the
   // surface before the real descent): never the reference and never judged.
   static const int sourceFragmentMaxSeconds = 60;
+  // A recording lies inside another's window when it starts and ends within
+  // this of it: logbook times are rounded to the minute (#5610).
+  static const int sourceWindowSlackSeconds = 120;
+  // A source whose duration is below this fraction of the primary's is the
+  // implausible one, such as an old UDDF export's bottom time (#4574): the
+  // card does not lead with making it primary.
+  static const double sourceImplausibleDurationFraction = 0.5;
   static const double salinityRatioLow = 1.02;
   static const double salinityRatioHigh = 1.035;
 

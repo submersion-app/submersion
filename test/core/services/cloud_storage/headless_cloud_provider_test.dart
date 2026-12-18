@@ -280,6 +280,76 @@ void main() {
       ]);
     });
   });
+
+  // Issue #5675: an old backup's extra copy is reached through any row the
+  // roster still has, so the scheduled prune deletes it too.
+  group('the copy account resolver', () {
+    final pinned = <(AccountKind, String)>[];
+
+    CloudStorageProvider forAccount(AccountKind kind, String id) {
+      pinned.add((kind, id));
+      return FakeCloudStorageProvider(providerId: 'copy:$id');
+    }
+
+    setUp(pinned.clear);
+
+    Future<CloudStorageProvider?> resolveAccount(
+      String id, {
+      Map<String, AccountKind> roster = const {},
+    }) async => headlessCopyAccountResolver(
+      prefs: await prefsWith({}),
+      encryptionKeyStore: keyStore,
+      instanceFor: instanceFor,
+      forAccount: forAccount,
+      kindOnRoster: (id) async => roster[id],
+    )(id);
+
+    test('builds a row still on the roster, by its kind', () async {
+      final provider = await resolveAccount(
+        'acct-git',
+        roster: const {'acct-git': AccountKind.git},
+      );
+
+      expect(provider?.providerId, 'copy:acct-git');
+      expect(pinned, [(AccountKind.git, 'acct-git')]);
+    });
+
+    test('a row gone from the roster resolves to nothing', () async {
+      expect(await resolveAccount('acct-git'), isNull);
+      expect(pinned, isEmpty);
+    });
+
+    test('with sync encryption on and the key here it is sealed', () async {
+      final prefs = await prefsWith({});
+      await SyncPreferences(prefs).setSyncEncryptionEnabled(true);
+      await keyStore.saveKey(
+        libraryKeyId: 'lib-1',
+        mlkBytes: List<int>.generate(32, (i) => i),
+      );
+
+      final provider = await headlessCopyAccountResolver(
+        prefs: prefs,
+        encryptionKeyStore: keyStore,
+        forAccount: forAccount,
+        kindOnRoster: (_) async => AccountKind.git,
+      )('acct-git');
+
+      expect(provider, isA<EncryptingCloudStorageProvider>());
+      expect(
+        (provider as EncryptingCloudStorageProvider).inner.providerId,
+        'copy:acct-git',
+      );
+    });
+
+    test('an unreadable roster throws for the service to log', () async {
+      final resolve = headlessCopyAccountResolver(
+        prefs: await prefsWith({}),
+        kindOnRoster: (_) async => throw StateError('database closed (test)'),
+      );
+
+      await expectLater(resolve('acct-git'), throwsStateError);
+    });
+  });
 }
 
 /// Models a keychain read that fails (locked device, revoked entitlement).

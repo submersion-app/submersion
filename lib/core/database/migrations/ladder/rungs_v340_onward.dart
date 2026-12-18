@@ -706,5 +706,65 @@ extension RungsFromV340 on AppDatabase {
     // 438 (#5647).
     if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
     if (from < 439) await reportProgress();
+
+    // v440: a trip's own visibility scale (issue #5543), trips.visibility_scale
+    // and three custom thresholds. Columns only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 440: main holds 439
+    // and open work claims 438 (#5647).
+    if (from < 440) await _assertTripVisibilityScaleColumns();
+    if (from < 440) await reportProgress();
+
+    // v441: dives.weather_conditions (issue #5578). Column only, no
+    // backfill (dives whose stored forecast code says fog start with none);
+    // re-asserted in beforeOpen. The floor does not move. Numbered 441:
+    // main holds 440 and open work claims 438 (#5647).
+    if (from < 441) await _assertDiveWeatherConditionsColumn();
+    if (from < 441) await reportProgress();
+
+    // v442: trips without dates (issue #5287). trips.start_date and
+    // end_date lose NOT NULL (a rebuild), and trip_checklist_items gains
+    // due_offset_days. Schema only, no backfill: every existing trip keeps
+    // its dates. Raises the compatibility floor (see AppDatabase). Numbered
+    // 442: main holds 441 (#5578) and open work (#5647) claims 438.
+    if (from < 442) await _assertUndatedTripsSchema();
+    if (from < 442) await reportProgress();
+
+    // v443 (issue #5702): a logged dive whose entry time and start disagree
+    // on the same day starts at its entry time. Filling a planned dive or a
+    // draft from a download moved the entry time only, so the dive list kept
+    // the planned guess. A dive with a source at an offset keeps its zero.
+    // Every device makes the same rewrite, so nothing is stamped; it runs
+    // again wherever a dive can come back in that shape (listed on
+    // repairDiveStartTimes), and a revert repairs what it puts back rather
+    // than the column joining changeLogRewrittenColumns. Data only, so the
+    // floor does not move. Numbered 443: main holds 442 (#5677).
+    if (from < 443) await repairDiveStartTimes(this);
+    if (from < 443) await reportProgress();
+
+    // v445 (issue #5754): notes a Diving Log import stored as the comment's
+    // RTF source become its plain text (a dive's notes, a site's
+    // description, and buddy, trip, equipment and dive centre notes). Each
+    // is an edit the next sync publishes (its hlc cleared for
+    // backfillMissingHlc), because a device below v445 can still import
+    // RTF, so no device rewrites what it receives. The columns join
+    // changeLogRewrittenColumns with changeLogValuesRewrittenBefore. Data
+    // only, so the floor does not move. Numbered 445: open work (#5737,
+    // #5738) claims 444.
+    if (from < 445) await _repairRtfNotes();
+    if (from < 445) await reportProgress();
+
+    // v446 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // settings of an open-circuit plan. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 444, which main passed while this was open: a database at 445 never
+    // runs a rung below it. Numbered 446: main holds 445 (#5754).
+    if (from < 446) await _assertPlanOverheadColumn();
+    if (from < 446) await reportProgress();
+
+    // v447 (issue #5795): buddies.name_suffix, an optional label shown after
+    // a buddy's name. Additive and nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 447) await _assertBuddyNameSuffixColumn();
+    if (from < 447) await reportProgress();
   }
 }

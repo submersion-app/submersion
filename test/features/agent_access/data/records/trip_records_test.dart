@@ -22,8 +22,8 @@ void main() {
         TripsCompanion.insert(
           id: id,
           name: id,
-          startDate: DateTime(2024, 3, 1).millisecondsSinceEpoch,
-          endDate: DateTime(2024, 3, 8).millisecondsSinceEpoch,
+          startDate: Value(DateTime(2024, 3, 1).millisecondsSinceEpoch),
+          endDate: Value(DateTime(2024, 3, 8).millisecondsSinceEpoch),
           createdAt: t,
           updatedAt: t,
           diverId: Value(owner),

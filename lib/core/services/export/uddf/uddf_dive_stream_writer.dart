@@ -195,6 +195,7 @@ class UddfDiveStreamWriter {
       dives: [dive],
       pressures: chunk.tankPressures,
       sources: sources,
+      editedProfiles: chunk.editedProfiles,
     );
     UddfExportBuilders.buildDiveComputerControl(
       builder,

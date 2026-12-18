@@ -81,12 +81,16 @@ FillForecast? tripFillForecastOf({
   required DiveCenter? center,
   required DateTime now,
 }) {
+  // The forecast runs over the trip's days; a trip with no dates has none
+  // yet (issue #5287).
+  final tripStart = trip.startDate, tripEnd = trip.endDate;
+  if (tripStart == null || tripEnd == null) return null;
   final counts = tripCylinderCounts(states);
   return computeFillForecast(
     FillForecastInputs(
       now: now,
-      tripStart: trip.startDate,
-      tripEnd: trip.endDate,
+      tripStart: tripStart,
+      tripEnd: tripEnd,
       slotCount: states.length,
       fullCount: counts.full,
       partialCount: counts.partial,

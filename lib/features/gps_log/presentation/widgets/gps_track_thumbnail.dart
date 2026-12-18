@@ -11,6 +11,7 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_camera.da
 import 'package:submersion/features/gps_log/presentation/widgets/track_shape_painter.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 
 const double kTrackThumbnailWidth = 88;
 const double kTrackThumbnailHeight = 64;
@@ -53,6 +54,7 @@ class GpsTrackThumbnail extends ConsumerWidget {
       );
     }
 
+    final latLngs = [for (final p in points) LatLng(p.latitude, p.longitude)];
     return RepaintBoundary(
       child: SizedBox(
         width: kTrackThumbnailWidth,
@@ -76,16 +78,14 @@ class GpsTrackThumbnail extends ConsumerWidget {
                     maxZoomOverride: _kThumbMaxZoom,
                   ),
                   PolylineLayer(
+                    key: MapTrackStyle.underlayKey,
+                    polylines: MapTrackStyle.underlay([
+                      latLngs,
+                    ], strokeWidth: 2.5),
+                  ),
+                  PolylineLayer(
                     polylines: [
-                      Polyline(
-                        points: [
-                          for (final p in points)
-                            LatLng(p.latitude, p.longitude),
-                        ],
-                        color: Theme.of(context).colorScheme.primary,
-                        strokeWidth: 2.5,
-                        strokeCap: StrokeCap.round,
-                      ),
+                      MapTrackStyle.line(points: latLngs, strokeWidth: 2.5),
                     ],
                   ),
                 ],

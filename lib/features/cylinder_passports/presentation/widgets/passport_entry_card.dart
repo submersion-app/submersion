@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_passports/domain/services/passport_payload_codec.dart';
@@ -68,11 +69,11 @@ class PassportEntryCard extends ConsumerWidget {
                           ? l10n.passport_entry_noFill
                           : newest.pressureBar == null
                           ? l10n.passport_entry_lastFillNoPressure(
-                              newest.gasMix.name,
+                              newest.gasMix.localizedName(l10n),
                               units.formatDate(newest.filledAt),
                             )
                           : l10n.passport_entry_lastFill(
-                              newest.gasMix.name,
+                              newest.gasMix.localizedName(l10n),
                               units.formatPressure(newest.pressureBar),
                               units.formatDate(newest.filledAt),
                             ),

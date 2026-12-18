@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Constant, Variable;
 
 import 'package:submersion/core/constants/enums.dart';
@@ -54,6 +56,7 @@ RuleValueKind diveFieldKind(BulkField field) => switch (field) {
   BulkField.precipitation ||
   BulkField.diveMode ||
   BulkField.decoAlgorithm => RuleValueKind.enumName,
+  BulkField.weatherConditions => RuleValueKind.enumSet,
   BulkField.visibility ||
   BulkField.cost ||
   BulkField.swellHeight ||
@@ -93,6 +96,7 @@ List<String> diveFieldEnumValues(BulkField field) => switch (field) {
   BulkField.exposureProtection => _names(ExposureProtection.values),
   BulkField.cloudCover => _names(CloudCover.values),
   BulkField.precipitation => _names(Precipitation.values),
+  BulkField.weatherConditions => _names(WeatherCondition.values),
   BulkField.diveMode => [for (final m in DiveMode.values) m.code],
   BulkField.decoAlgorithm => const ['buhlmann', 'vpm', 'rgbm', 'dciem'],
   _ => const [],
@@ -157,6 +161,7 @@ BulkScalarInputs bulkInputsFor(BulkField field, Map<String, Object?> values) {
     windDirection: _s(v('windDirection')),
     cloudCover: _s(v('cloudCover')),
     precipitation: _s(v('precipitation')),
+    weatherConditions: _s(v('weatherConditions')),
     humidity: _d(v('humidity')),
     weatherDescription: _s(v('weatherDescription')),
     diveMode: _s(v('diveMode')),
@@ -184,7 +189,9 @@ String? diveFieldColumn(BulkField field) {
   final keys = diveFieldValueKeys(field);
   final enumValues = diveFieldEnumValues(field);
   final kind = diveFieldKind(field);
-  if (keys.isEmpty || (kind == RuleValueKind.enumName && enumValues.isEmpty)) {
+  if (keys.isEmpty ||
+      ((kind == RuleValueKind.enumName || kind == RuleValueKind.enumSet) &&
+          enumValues.isEmpty)) {
     return null;
   }
   final probe = switch (kind) {
@@ -192,6 +199,7 @@ String? diveFieldColumn(BulkField field) {
     RuleValueKind.text when field == BulkField.costCurrency => 'EUR',
     RuleValueKind.text || RuleValueKind.entityRef => 'x',
     RuleValueKind.enumName => enumValues.first,
+    RuleValueKind.enumSet => ruleEnumSetValue({enumValues.first}, enumValues),
     RuleValueKind.boolean => true,
     RuleValueKind.rating => 1,
     RuleValueKind.number => diveFieldIsInteger(field) ? 1 : 1.0,
@@ -206,4 +214,26 @@ String? diveFieldColumn(BulkField field) {
     }
   }
   return null;
+}
+
+/// The names a stored [RuleValueKind.enumSet] value holds, in stored order;
+/// none for null, blank or malformed text.
+List<String> ruleEnumSetNames(String? stored) {
+  if (stored == null || stored.trim().isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(stored);
+    return decoded is List ? decoded.whereType<String>().toList() : const [];
+  } on FormatException {
+    return const [];
+  }
+}
+
+/// [names] as a [RuleValueKind.enumSet] value, in [enumValues] order, the
+/// way the column stores it; null for none.
+String? ruleEnumSetValue(Set<String> names, List<String> enumValues) {
+  final ordered = [
+    for (final v in enumValues)
+      if (names.contains(v)) v,
+  ];
+  return ordered.isEmpty ? null : jsonEncode(ordered);
 }

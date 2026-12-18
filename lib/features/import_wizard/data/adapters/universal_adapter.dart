@@ -4,8 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/constants/gas_mix_display.dart';
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -35,12 +36,10 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     show DiveSite;
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_observation_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
@@ -99,6 +98,10 @@ import 'package:submersion/features/universal_import/presentation/providers/univ
 import 'package:submersion/features/universal_import/presentation/widgets/field_mapping_step.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/file_selection_step.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/file_triage_step.dart';
+import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
+import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 part 'universal_import_repositories.dart';
 
@@ -572,6 +575,9 @@ class UniversalAdapter implements ImportSourceAdapter {
         type: sourceType,
         displayName: _displayName,
         details: await sourceDetails(),
+        // A Garmin download moves the watch's marker on once imported
+        // (#4223), even with every activity skipped.
+        savesDownloadPosition: notifierState.garminPendingMarker != null,
       ),
       // One profile needs no labels; the counts already say where it goes.
       groups: targets.length > 1
@@ -1416,9 +1422,10 @@ class UniversalAdapter implements ImportSourceAdapter {
     }
 
     // Queue a data-quality scan of the imported dives (fire-and-forget).
-    scheduleQualityScan(netImportedDiveIds);
-    scheduleSensorSummaryRefresh(netImportedDiveIds);
-    scheduleDerivedMetricsRefresh(netImportedDiveIds);
+    scheduleImportRefresh(
+      importedIds: netImportedDiveIds,
+      updatedExistingIds: consolidatedIntoDiveIds,
+    );
     // Check-ins ride inside imported equipment, with or without new dives;
     // merged into the batch above when there is one, so no extra pass.
     scheduleAllConditionFindingsRefresh();
@@ -1478,6 +1485,9 @@ class UniversalAdapter implements ImportSourceAdapter {
   /// Formatter for the review list's dates and times, built from the active
   /// diver's unit settings so the wizard matches the rest of the app.
   UnitFormatter get _units => UnitFormatter(readProvider(settingsProvider));
+
+  /// The app language, for a preview line's gas name (issue #5744).
+  AppLocalizations get _l10n => l10nForLocaleTag(readProvider(localeProvider));
 
   void _addGroupIfNotEmpty(
     Map<wizard.ImportEntityType, EntityGroup> groups,
@@ -1623,7 +1633,12 @@ class UniversalAdapter implements ImportSourceAdapter {
       // The importer creates no trip without a name.
       sourceTrip: sourceName == null || sourceName.isEmpty
           ? null
-          : (name: sourceName, start: startDate, end: endDate),
+          : (
+              name: sourceName,
+              start: startDate,
+              end: endDate,
+              undated: data[tripDatesNotSetKey] == true,
+            ),
     );
   }
 
@@ -1702,7 +1717,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     final filledAt = data['filledAt'] as DateTime?;
     final o2 = asDoubleOrNull(data['o2Percent']);
     final he = asDoubleOrNull(data['hePercent']) ?? 0;
-    final mix = o2 == null ? '' : GasMix(o2: o2, he: he).name;
+    final mix = o2 == null ? '' : GasMix(o2: o2, he: he).localizedName(_l10n);
     // Led by when the fill was made: a cylinder's fills share one passport
     // id, and two can fall on the same day.
     return EntityItem(

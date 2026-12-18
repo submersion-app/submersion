@@ -471,7 +471,7 @@ void main() {
       // The dive the picker was opened for is on 9 March.
       final draft = newTripExtra! as TripDraft;
       expect(
-        (draft.trip.startDate.year, draft.trip.startDate.month),
+        (draft.trip.startDate!.year, draft.trip.startDate!.month),
         (2026, 3),
       );
     });

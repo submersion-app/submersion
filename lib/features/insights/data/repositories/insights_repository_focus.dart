@@ -80,6 +80,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
           COALESCE(d.diver_role = ?, 0) AS is_solo
         FROM dives d
         LEFT JOIN dive_sites s ON s.id = d.site_id
+        ${VisibilityBandSql.tripJoins('d')}
         WHERE 1 = 1 $diverFilter ${df.clause}
         ORDER BY d.dive_date_time
         ''', variables: params.map((p) => Variable(p)).toList()).get();

@@ -23,6 +23,10 @@ class Buddies extends Table {
   TextColumn get linkedDiverId =>
       text().nullable().references(Divers, #id, onDelete: KeyAction.setNull)();
   TextColumn get name => text()();
+
+  /// An optional label shown after the name to tell buddies with the same
+  /// name apart (v447, issue #5795). Never part of the name.
+  TextColumn get nameSuffix => text().nullable()();
   TextColumn get email => text().nullable()();
   TextColumn get phone => text().nullable()();
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
@@ -41,8 +42,12 @@ class BuddySignatureCard extends ConsumerWidget {
       child: Semantics(
         button: hasSigned,
         label: hasSigned
-            ? context.l10n.signatures_buddyCard_signedSemantics(buddy.name)
-            : context.l10n.signatures_buddyCard_notSignedSemantics(buddy.name),
+            ? context.l10n.signatures_buddyCard_signedSemantics(
+                buddy.labelWithSuffix,
+              )
+            : context.l10n.signatures_buddyCard_notSignedSemantics(
+                buddy.labelWithSuffix,
+              ),
         child: InkWell(
           onTap: hasSigned ? onViewSignature : null,
           borderRadius: BorderRadius.circular(12),
@@ -75,8 +80,11 @@ class BuddySignatureCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        buddy.name,
+                      // With its suffix, so the diver sees which buddy signs
+                      // (issue #5795); the stored signer name stays bare.
+                      BuddyName.of(
+                        buddy,
+                        maxLines: null,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       Text(

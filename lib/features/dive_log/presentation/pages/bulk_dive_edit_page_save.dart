@@ -38,6 +38,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       windDirection: _windDirection?.name,
       cloudCover: _cloudCover?.name,
       precipitation: _precipitation?.name,
+      weatherConditions: encodeWeatherConditions(_weatherConditions),
       humidity: _savedNumber(_humidityController),
       weatherDescription: _weatherDescriptionController.text.isNotEmpty
           ? _weatherDescriptionController.text
@@ -436,9 +437,34 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     );
     if (confirmed != true || !mounted) return;
 
+    // Read now: what the save says, success or failure, and its Undo can
+    // outlive the page, which may be gone by the time the edit and its
+    // rules have run.
+    final messenger = ScaffoldMessenger.of(context);
+    final errorColor = Theme.of(context).colorScheme.error;
     _update(() => _isSaving = true);
     try {
       final service = ref.read(bulkDiveEditServiceProvider);
+      final ruleUndo = ref.read(ruleUndoServiceProvider);
+      // The input modes are remembered after the rules have run, by which
+      // time the page and its ref may be gone: what was entered, and where
+      // it is remembered, are read now.
+      final visibilityModes = ref.read(visibilityInputModeProvider.notifier);
+      final swellModes = ref.read(swellInputModeProvider.notifier);
+      final savedVisibility = _bulkEnabled.contains(BulkField.visibility)
+          ? _bulkVisibility(units)
+          : null;
+      final savedSwell = _bulkEnabled.contains(BulkField.swellHeight)
+          ? _bulkSwell(units)
+          : null;
+      // The diver's after-edit rules (#4411), checked before the write so
+      // they act only on dives the edit makes newly match. Never throws.
+      final rulesAfterEdit = await captureRulesAfterEdit(
+        context,
+        ref,
+        subject: RuleSubject.dives,
+        ids: ids.toSet(),
+      );
       final snapshot = await service.apply(
         BulkEditRequest(
           diveIds: ids,
@@ -448,24 +474,29 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
           visibilityBand: visibilityBand,
         ),
       );
+      // Before the refreshes below, so they see what the rules wrote too.
+      // Its outcome joins this page's own snackbar.
+      final rulesRun = await rulesAfterEdit.run();
       // Queue a data-quality rescan of the edited dives (fire-and-forget).
       scheduleQualityScan(ids);
       scheduleSensorSummaryRefresh(ids);
       scheduleDerivedMetricsRefresh(ids);
-      if (_bulkEnabled.contains(BulkField.visibility)) {
-        _rememberVisibilityMode(_bulkVisibility(units));
+      if (savedVisibility != null) {
+        _rememberVisibilityMode(savedVisibility, visibilityModes);
       }
-      if (_bulkEnabled.contains(BulkField.swellHeight)) {
-        _rememberSwellMode(_bulkSwell(units));
+      if (savedSwell != null) {
+        _rememberSwellMode(savedSwell, swellModes);
       }
-      if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      if (widget.embedded) {
-        widget.onSaved?.call(ids.first);
-      } else if (widget.popOnSave) {
-        context.pop();
-      } else {
-        context.go('/dives');
+      // Leaving needs the page; saying what was saved does not, as the
+      // rules may have run on after the diver left (#4411).
+      if (mounted) {
+        if (widget.embedded) {
+          widget.onSaved?.call(ids.first);
+        } else if (widget.popOnSave) {
+          context.pop();
+        } else {
+          context.go('/dives');
+        }
       }
       final stretched = tripDateStretchMessage(
         l10n,
@@ -473,9 +504,10 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
         snapshot.tripDateStretches,
       );
       final applied = l10n.diveLog_bulkEdit_applied(ids.length);
+      final rulesLine = rulesAfterEdit.bulkLine(rulesRun);
       messenger.showSnackBar(
         SnackBar(
-          content: Text(stretched == null ? applied : '$applied\n$stretched'),
+          content: Text([applied, ?stretched, ?rulesLine].join('\n')),
           duration: const Duration(seconds: 5),
           // A SnackBar with an action defaults to persist: true, which makes the
           // auto-dismiss timer a no-op so the banner never hides on its own.
@@ -485,19 +517,38 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
           showCloseIcon: true,
           action: SnackBarAction(
             label: l10n.diveLog_bulkDelete_undo,
-            onPressed: () => service.undo(snapshot),
+            // The rules' run first: the edit's undo writes back each dive's
+            // whole earlier copy, which would erase it out of step with the
+            // rule history (#4411).
+            onPressed: () async {
+              try {
+                await undoRulesThenEdit(
+                  rules: ruleUndo,
+                  runId: rulesRun.result?.runId,
+                  undoEdit: () => service.undo(snapshot),
+                );
+              } catch (e, stackTrace) {
+                _BulkDiveEditPageState._log.error(
+                  'Undo of bulk dive edit failed',
+                  error: e,
+                  stackTrace: stackTrace,
+                );
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.diveLog_bulkEdit_undoFailed)),
+                );
+              }
+            },
           ),
         ),
       );
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.diveLog_edit_snackbar_errorSaving(e.toString())),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
+      // Said even when the page is gone, as a saved edit is.
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.diveLog_edit_snackbar_errorSaving(e.toString())),
+          backgroundColor: errorColor,
+        ),
+      );
     } finally {
       if (mounted) _update(() => _isSaving = false);
     }

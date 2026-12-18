@@ -73,7 +73,7 @@ void main() {
             careerTimeSeconds: 386 * 3600,
             daysSinceLastDive: 12,
             lastDiveId: 'd',
-            lastDiveSite: 'Salt Pier',
+            lastDiveTitle: 'Salt Pier',
           ),
         );
         expect(tester.takeException(), isNull);
@@ -416,6 +416,25 @@ void main() {
     await pumpHome(tester, dives: 0, width: 320, height: 4000, textScale: 2);
     expect(find.byType(FirstDivePanel, skipOffstage: false), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the first-dive panel ends under its buttons (issue #5818)', (
+    tester,
+  ) async {
+    await pumpHome(tester, dives: 0);
+    final card = tester.getRect(
+      find.descendant(
+        of: find.byType(FirstDivePanel),
+        matching: find.byType(Card),
+      ),
+    );
+    final button = tester.getRect(
+      find.descendant(
+        of: find.byType(FirstDivePanel),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    expect(card.bottom - button.bottom, lessThanOrEqualTo(16));
   });
 
   testWidgets('no dives and every panel hidden still offers a first dive', (
