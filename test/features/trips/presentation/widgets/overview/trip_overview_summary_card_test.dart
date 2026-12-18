@@ -1,10 +1,10 @@
-import 'package:submersion/core/theme/feature_accent_colors.dart';
-import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
@@ -366,20 +366,21 @@ void main() {
       expect(iconColor(tester, Icons.tune), accents.of('settings'));
     });
 
-    testWidgets('with list accents off every row icon is primary', (
+    // The maintainer's call (issue #5886): the planned page's colour is for
+    // every diver, not only those who turned list accents on.
+    testWidgets('with list accents off the row icons keep their colours', (
       tester,
     ) async {
       await _pump(tester, theme: theme, listAccents: false);
-      final primary = theme.colorScheme.primary;
+      final accents = theme.extension<FeatureAccentColors>()!;
 
-      for (final icon in [
-        Icons.checklist,
-        Icons.luggage_outlined,
-        Icons.event_note,
-        Icons.tune,
-      ]) {
-        expect(iconColor(tester, icon), primary);
-      }
+      expect(iconColor(tester, Icons.checklist), accents.of('planning'));
+      expect(
+        iconColor(tester, Icons.luggage_outlined),
+        accents.of('equipment'),
+      );
+      expect(iconColor(tester, Icons.event_note), accents.of('trips'));
+      expect(iconColor(tester, Icons.tune), accents.of('settings'));
     });
   });
 }

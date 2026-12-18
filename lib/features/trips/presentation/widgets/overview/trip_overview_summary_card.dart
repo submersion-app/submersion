@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:submersion/shared/widgets/feature_accent.dart';
+import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
@@ -232,8 +232,9 @@ class _Row extends StatelessWidget {
   final Widget? trailing;
 
   /// The feature accent its icon wears (issue #5886): the planning,
-  /// equipment, trips or settings colour, or the primary colour with list
-  /// accents off.
+  /// equipment, trips or settings colour. Always, not only with list accents
+  /// on: the maintainer wants the planned page's colour for every diver. The
+  /// theme's palette, so it follows light, dark and each preset.
   final String accentFeatureId;
 
   const _Row({
@@ -250,18 +251,11 @@ class _Row extends StatelessWidget {
     final theme = Theme.of(context);
     final spans = summary;
     return ListTile(
-      leading: Consumer(
-        builder: (context, ref, _) => Icon(
-          icon,
-          color:
-              resolveFeatureAccent(
-                context,
-                ref,
-                surface: AccentSurface.list,
-                featureId: accentFeatureId,
-              ) ??
-              theme.colorScheme.primary,
-        ),
+      leading: Icon(
+        icon,
+        color:
+            FeatureAccentColors.resolve(theme).of(accentFeatureId) ??
+            theme.colorScheme.primary,
       ),
       title: Text(label),
       // The summary is the subtitle, never the trailing slot: a trailing
