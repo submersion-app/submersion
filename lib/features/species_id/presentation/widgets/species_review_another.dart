@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/species_picker_sheet.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
@@ -28,27 +29,35 @@ String namedSpeciesName(
   return candidateDisplayName(l10n, named.candidate!, names);
 }
 
+/// How many of a row's photos, best first, the possible matches are drawn
+/// from: a row can hold hundreds, each an app tag read from the database.
+const int kReviewMatchItems = 3;
+
+/// The most possible matches the sheet lists; the search finds the rest.
+const int kReviewMatchesShown = 5;
+
 /// The app's other names for what [items] show, best item first and each
 /// name once, less [row]'s own species: a suggestion's alternatives, else
-/// the candidates of the animal an app tag was made from, when this device
-/// holds it.
+/// the candidates of the animal an app tag was made from, read by
+/// [forMedia] when this device holds it. Only the best
+/// [kReviewMatchItems] items are read, and at most [kReviewMatchesShown]
+/// matches kept.
 Future<List<PackCandidate>> reviewMatches(
-  WidgetRef ref,
   ReviewRow row,
-  List<ReviewItem> items,
-) async {
+  List<ReviewItem> items, {
+  required Future<List<MediaIdentification>> Function(String mediaId) forMedia,
+}) async {
   final seen = <int>{};
   final matches = <PackCandidate>[];
-  final ordered = [...items]
-    ..sort((a, b) => (b.score ?? -1.0).compareTo(a.score ?? -1.0));
+  final ordered =
+      ([...items]..sort((a, b) => (b.score ?? -1.0).compareTo(a.score ?? -1.0)))
+          .take(kReviewMatchItems);
   for (final item in ordered) {
     var named = item.suggestion?.alternatives;
     final crop = item.cropIdentificationId;
     if (named == null && crop != null) {
       try {
-        final found = await ref
-            .read(mediaIdentificationRepositoryProvider)
-            .forMedia(item.media.id);
+        final found = await forMedia(item.media.id);
         named = found
             .where((i) => i.id == crop)
             .firstOrNull
@@ -64,6 +73,7 @@ Future<List<PackCandidate>> reviewMatches(
       final candidate = n.candidate;
       if (NamedSpecies.candidate(candidate).namesSpeciesOf(row)) continue;
       if (seen.add(candidate.gbifKey)) matches.add(candidate);
+      if (matches.length == kReviewMatchesShown) return matches;
     }
   }
   return matches;
@@ -78,7 +88,11 @@ Future<NamedSpecies?> pickAnotherSpecies(
   required ReviewRow row,
   required List<ReviewItem> items,
 }) async {
-  final matches = await reviewMatches(ref, row, items);
+  final matches = await reviewMatches(
+    row,
+    items,
+    forMedia: ref.read(mediaIdentificationRepositoryProvider).forMedia,
+  );
   if (!context.mounted) return null;
   final picked = await showModalBottomSheet<Object>(
     context: context,
