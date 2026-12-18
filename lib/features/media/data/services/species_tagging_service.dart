@@ -183,6 +183,13 @@ class SpeciesTaggingService {
     required String speciesId,
   }) => _removal.removeTag(mediaId: mediaId, speciesId: speciesId);
 
+  /// What untagging [speciesIds] from [mediaId] would delete besides the
+  /// tags, by table: see [SpeciesTagRemoval.reach].
+  Future<Map<String, int>> untagReach(
+    String mediaId,
+    Iterable<String> speciesIds,
+  ) => _removal.reach(mediaId, speciesIds);
+
   /// Moves [mediaIds] onto [diveId] (`MediaRepository.reassignMediaToDive`)
   /// and takes their species tags along (issue #5122), as one History entry
   /// labelled as a move.

@@ -241,9 +241,14 @@ class MediaWrites extends WritableEntry {
       };
       sightings = added.where((s) => !logged.contains(s)).length;
     }
+    // Untagging takes the sighting a tag logged (issue #5845).
+    final removed = update.relations['species_ids']?.remove ?? const {};
     return SideEffects(
       parts: parts,
       created: {if (sightings > 0) 'sightings': sightings},
+      records: removed.isEmpty
+          ? const {}
+          : await _tagging.untagReach(id, removed),
     );
   }
 
@@ -257,8 +262,15 @@ class MediaWrites extends WritableEntry {
       'id = ?1 AND remote_uploaded_at IS NOT NULL',
       id,
     );
+    // Deleting the photo takes the sightings its tags logged (issue #5845).
+    final tagged = [
+      for (final tag in await _speciesTags.getTagsForMedia(id)) tag.speciesId,
+    ];
     return DeleteReach(
-      records: {if (cloud > 0) 'cloud_copies': cloud},
+      records: {
+        if (cloud > 0) 'cloud_copies': cloud,
+        if (tagged.isNotEmpty) ...await _tagging.untagReach(id, tagged),
+      },
       parts: await countOwned(const {
         'media_people': 'media_id',
         'media_species': 'media_id',

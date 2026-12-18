@@ -322,6 +322,49 @@ void main() {
     });
   });
 
+  // Issue #5845: the preview of an untag names what the removal takes.
+  group('untagReach', () {
+    test('names the sighting and species an app tag created', () async {
+      final own = await species.createSpecies(
+        commonName: 'Creole Wrasse',
+        scientificName: 'Clepticus parrae',
+        category: SpeciesCategory.fish,
+      );
+      await service.applyAppTag(
+        mediaId: 'p1',
+        speciesId: own.id,
+        timing: SightingTiming.straightAway,
+        createdSpecies: true,
+      );
+
+      expect(await service.untagReach('p1', [own.id]), {
+        'sightings': 1,
+        'species': 1,
+      });
+      await service.untagPhoto(mediaId: 'p1', speciesId: own.id);
+      expect(await species.getSightingsForDive('d1'), isEmpty);
+      expect(await species.getSpeciesById(own.id), isNull);
+    });
+
+    test('names nothing while another tag uses them', () async {
+      final own = await species.createSpecies(
+        commonName: 'Creole Wrasse',
+        scientificName: 'Clepticus parrae',
+        category: SpeciesCategory.fish,
+      );
+      for (final mediaId in ['p1', 'p2']) {
+        await service.applyAppTag(
+          mediaId: mediaId,
+          speciesId: own.id,
+          timing: SightingTiming.straightAway,
+          createdSpecies: mediaId == 'p1',
+        );
+      }
+
+      expect(await service.untagReach('p1', [own.id]), isEmpty);
+    });
+  });
+
   group('several app tags share what one created', () {
     late String own;
 

@@ -58,6 +58,83 @@ class SpeciesTagRemoval {
     }
   }
 
+  /// What removing the tags of [speciesIds] from [mediaId] would delete
+  /// besides the tags, by table (`sightings`, `species`), by the same
+  /// guards as [removeTag]: for a preview that must name every deletion
+  /// before it happens. Writes nothing.
+  Future<Map<String, int>> reach(
+    String mediaId,
+    Iterable<String> speciesIds,
+  ) async {
+    final tags = [
+      for (final speciesId in speciesIds.toSet())
+        ?await _tags.findTag(mediaId, speciesId),
+    ];
+    final goingSightings = <String>{};
+    for (final tag in tags) {
+      final sightingId = tag.sightingId;
+      if (!tag.createdSighting || sightingId == null) continue;
+      final sighting = await _species.getSightingById(sightingId);
+      if (sighting == null) continue;
+      final others = (await _tags.tagsForSighting(
+        sightingId,
+      )).where((t) => t.mediaId != mediaId).length;
+      if (mayRemoveCreatedSighting(
+        sighting: sighting,
+        otherTagsPointingAtIt: others,
+      )) {
+        goingSightings.add(sightingId);
+      }
+    }
+    var species = 0;
+    final appSpecies = [
+      for (final tag in tags)
+        if (tag.unconfirmed && tag.createdSpecies) tag,
+    ];
+    if (appSpecies.isNotEmpty) {
+      final sightingCounts = await _species.sightingCountsBySpecies();
+      for (final tag in appSpecies) {
+        if (await _speciesGoes(tag, goingSightings, sightingCounts)) {
+          species += 1;
+        }
+      }
+    }
+    return {
+      if (goingSightings.isNotEmpty) 'sightings': goingSightings.length,
+      if (species > 0) 'species': species,
+    };
+  }
+
+  /// Whether [_removeCreatedSpecies] would delete [tag]'s species once
+  /// [goingSightings] are gone: unused by any other tag or sighting, on no
+  /// site, and unedited since the tag.
+  Future<bool> _speciesGoes(
+    MediaSpeciesTag tag,
+    Set<String> goingSightings,
+    Map<String, int> sightingCounts,
+  ) async {
+    final species = await _species.getSpeciesById(tag.speciesId);
+    if (species == null) return false;
+    final otherTags = (await _tags.tagsOfSpecies(
+      species.id,
+    )).where((t) => t.id != tag.id).length;
+    final goingOfSpecies =
+        tag.sightingId != null && goingSightings.contains(tag.sightingId)
+        ? 1
+        : 0;
+    final otherSightings = (sightingCounts[species.id] ?? 0) - goingOfSpecies;
+    final inUse =
+        otherTags > 0 ||
+        otherSightings > 0 ||
+        await _species.isSpeciesOnAnySite(species.id);
+    return mayRemoveCreatedSpecies(
+      species: species,
+      speciesHlc: await _species.hlcOf(species.id),
+      tagHlc: tag.hlc,
+      inUseElsewhere: inUse,
+    );
+  }
+
   Future<void> _removeCreatedSighting(String sightingId) async {
     // By its id, not through the photo's dive: the photo may have moved to
     // another dive since, keeping its link to this sighting.

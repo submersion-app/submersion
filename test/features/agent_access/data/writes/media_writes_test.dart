@@ -185,6 +185,71 @@ void main() {
     expect(await db.select(db.sightings).get(), hasLength(1));
   });
 
+  // Issue #5845: removing a tag, or the photo, takes the sighting the tag
+  // logged, so the preview lists it.
+  group('the sighting a species tag logged', () {
+    late String fish;
+
+    setUp(() async {
+      fish = await ChildWriteHarness(db)
+          .run([
+            createOp('species', {
+              'common_name': 'Clownfish',
+              'category': 'fish',
+            }),
+          ])
+          .then((r) => r.created.single.id);
+      await h.run([
+        {
+          ...updateOp('media', 'm1', {}),
+          'relations': {
+            'species_ids': {
+              'add': [fish],
+            },
+          },
+        },
+      ]);
+    });
+
+    test('is listed and deleted when the tag is removed', () async {
+      final plan = await h.preview([
+        {
+          ...updateOp('media', 'm1', {}),
+          'relations': {
+            'species_ids': {
+              'remove': [fish],
+            },
+          },
+        },
+      ]);
+      expect(plan.items.single.reach.records, {'sightings': 1});
+      await h.apply(plan);
+
+      expect(await db.select(db.sightings).get(), isEmpty);
+    });
+
+    test('is listed and deleted with the photo', () async {
+      final plan = await h.preview([deleteOp('media', 'm1')]);
+      expect(plan.items.single.reach.records, {'sightings': 1});
+      await h.apply(plan);
+
+      expect(await db.select(db.sightings).get(), isEmpty);
+    });
+
+    test(
+      'a sighting the diver changed is neither listed nor deleted',
+      () async {
+        await db.customStatement("UPDATE sightings SET notes = 'Anemone'");
+
+        final plan = await h.preview([deleteOp('media', 'm1')]);
+        expect(plan.items.single.reach.records, isEmpty);
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), hasLength(1));
+      },
+    );
+  });
+
   test('gear is linked to a photo and unlinked (issue #5046)', () async {
     await db.customStatement(
       'INSERT INTO equipment (id, name, type, created_at, updated_at, '
