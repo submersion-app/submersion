@@ -78,9 +78,14 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     if (!_custom) {
       return litersPerBar(_preset.volumeLiters, _preset.workingPressureBar);
     }
-    // An unreadable custom field is not the value in use, so it bridges
-    // nothing until corrected.
-    if ([_customWater, _customBar, _customPsi].any(_errors.containsKey)) {
+    // An unreadable or half-typed custom field ("." or "-") is not the value
+    // in use, so it bridges nothing until it reads as a number; the figure it
+    // replaced must not keep converting.
+    if ([
+      _customWater,
+      _customBar,
+      _customPsi,
+    ].any((c) => _errors.containsKey(c) || isPendingNumber(c.text))) {
       return null;
     }
     final water = _waterLiters;

@@ -383,6 +383,38 @@ void main() {
     });
   });
 
+  group('third review fixes', () {
+    for (final unit in ['L', 'bar', 'psi']) {
+      testWidgets('a half-typed custom $unit bridges nothing', (tester) async {
+        await _pump(tester);
+
+        await _pickCylinder(tester, 'Custom');
+        await tester.enterText(_field('L/min'), '20');
+        await tester.pump();
+        expect(_text(tester, 'bar/min'), isNot(''));
+
+        await tester.enterText(_field(unit), '.');
+        await tester.pump();
+
+        // Not an error yet, but not a number either: the old figure it
+        // replaced must not keep converting.
+        expect(find.text('Enter a number'), findsNothing);
+        expect(_text(tester, 'bar/min'), '');
+        expect(_text(tester, 'psi/min'), '');
+
+        await tester.enterText(_field(unit), '');
+        await tester.pump();
+        await tester.enterText(_field(unit), switch (unit) {
+          'L' => '11.1',
+          'bar' => '207',
+          _ => '3000',
+        });
+        await tester.pump();
+        expect(_text(tester, 'bar/min'), isNot(''));
+      });
+    }
+  });
+
   group('cylinder sheet', () {
     testWidgets('the row names the cylinder in use', (tester) async {
       await _pump(tester);
