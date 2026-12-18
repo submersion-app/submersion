@@ -1895,7 +1895,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
         }
         await _ref.read(postRestoreSyncStoreProvider).clear();
         await _surfaceOldBackendCleanupOffer();
-        // Dropbox rows signed in before v450 get their account id here, once
+        // Dropbox rows signed in before v453 get their account id here, once
         // per run, after the pull: a roster write before it would stamp a
         // fresh clock on a stale row and undo a peer's edit to it. Swallows
         // its own errors.

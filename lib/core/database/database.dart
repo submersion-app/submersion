@@ -47,6 +47,7 @@ import 'package:submersion/core/database/tables/track_tables.dart';
 import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 import 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+import 'package:submersion/core/database/tables/buddy_group_tables.dart';
 import 'package:submersion/core/database/tables/trip_cost_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 import 'package:submersion/core/database/tables/weight_tables.dart';
@@ -96,6 +97,7 @@ export 'package:submersion/core/database/tables/track_tables.dart';
 export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 export 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+export 'package:submersion/core/database/tables/buddy_group_tables.dart';
 export 'package:submersion/core/database/tables/trip_cost_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
 export 'package:submersion/core/database/tables/weight_tables.dart';
@@ -314,6 +316,10 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     // Dive centre prices and tags (v414, issue #5286)
     DiveCenterPrices,
     DiveCenterTags,
+    // Buddy groups, their members and buddy tags (v451, issue #5814)
+    BuddyGroups,
+    BuddyGroupMembers,
+    BuddyTags,
     // Cylinder fill history (v228, issue #2334)
     CylinderFills,
     // Twin set pairings (v345, issue #4242)
@@ -370,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 450;
+  static const int currentSchemaVersion = 453;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2130,11 +2136,18 @@ class AppDatabase extends _$AppDatabase {
     // name to tell same-named buddies apart (issue #5795). Additive and
     // nullable, no backfill; the floor does not move.
     447,
-    // v450: connected_accounts.provider_account_id, the provider's own id
+    // v451: buddy groups, their members, buddy tags, tags.applies_to_buddies
+    // and diver_settings.buddy_list_group_by (issue #5814). New tables and
+    // nullable or defaulted columns; the floor does not move. Numbered 451:
+    // main holds 447 (#5795), and open #5738, #5846 and #5850 claim 448 to
+    // 450.
+    451,
+    // v453: connected_accounts.provider_account_id, the provider's own id
     // for the account a row signed in to (a Dropbox account_id). Additive
-    // and nullable, so the floor does not move. Numbered 450: open work
-    // claims 448 (#5836, #5738) and 449 (#5846).
-    450,
+    // and nullable, so the floor does not move. Renumbered from 450,
+    // which main passed (451, #5836) while this was open; numbered 453:
+    // open #5853 claims 452.
+    453,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

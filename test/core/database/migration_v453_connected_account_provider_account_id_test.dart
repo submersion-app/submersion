@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v450: connected_accounts.provider_account_id, the provider's own
+/// Schema v453: connected_accounts.provider_account_id, the provider's own
 /// id for the account a row signed in to (a Dropbox `account_id`).
 /// Additive and nullable, so the sync floor holds.
 void main() {
@@ -41,19 +41,19 @@ void main() {
               .getSingle())
           .data;
 
-  test('v450 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(450));
-    expect(AppDatabase.migrationVersions, contains(450));
+  test('v453 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(453));
+    expect(AppDatabase.migrationVersions, contains(453));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(450));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(453));
   });
 
   test(
-    'upgrading from v447 adds the column, empty, and keeps the row',
+    'upgrading from v451 adds the column, empty, and keeps the row',
     () async {
-      final db = AppDatabase(dbAt(447));
+      final db = AppDatabase(dbAt(451));
       addTearDown(db.close);
       expect(await row(db), {
         'account_identifier': 'diver@example.com',
@@ -62,7 +62,7 @@ void main() {
     },
   );
 
-  for (final version in [447, 450]) {
+  for (final version in [451, 453]) {
     test(
       'a database at v$version already carrying the column keeps its id',
       () async {

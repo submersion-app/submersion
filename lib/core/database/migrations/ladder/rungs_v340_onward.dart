@@ -760,14 +760,24 @@ extension RungsFromV340 on AppDatabase {
     if (from < 447) await _assertBuddyNameSuffixColumn();
     if (from < 447) await reportProgress();
 
-    // v450: connected_accounts.provider_account_id, the provider's own id
+    // v451 (issue #5814): buddy groups, their members, buddy tags,
+    // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
+    // tables and nullable or defaulted columns, re-asserted in beforeOpen.
+    // The floor does not move. Numbered 451: main holds 447 (#5795), and
+    // open #5738, #5846 and #5850 claim 448 to 450.
+    if (from < 451) await _assertBuddyGroupSchema();
+    if (from < 451) await reportProgress();
+
+    // v453: connected_accounts.provider_account_id, the provider's own id
     // for the account a row signed in to (a Dropbox account_id), so a
     // sign-in is checked by account rather than by email. Additive and
     // nullable, no backfill here (a pass after a completed sync records
     // it while a token works); re-asserted in beforeOpen through
-    // _assertConnectedAccountsSchema. The floor does not move. Numbered
-    // 450: open work claims 448 (#5836, #5738) and 449 (#5846).
-    if (from < 450) await _assertConnectedAccountsSchema();
-    if (from < 450) await reportProgress();
+    // _assertConnectedAccountsSchema. The floor does not move.
+    // Renumbered from 450, which main passed (451, #5836) while this was
+    // open: a database at 451 would never run a rung below it. Numbered
+    // 453: open #5853 claims 452.
+    if (from < 453) await _assertConnectedAccountsSchema();
+    if (from < 453) await reportProgress();
   }
 }

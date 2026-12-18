@@ -16,7 +16,7 @@ import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_stor
 import '../../../helpers/test_database.dart';
 import '../../../support/fake_keychain_storage.dart';
 
-/// A Dropbox row signed in before v450 has no account id on record. The pass
+/// A Dropbox row signed in before v453 has no account id on record. The pass
 /// run after a completed sync records it while the token still works,
 /// because "Sign in again" only runs once Dropbox has refused the token, too
 /// late to ask.

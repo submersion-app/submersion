@@ -58968,7 +58968,7 @@ abstract class AppLocalizations {
   /// No description provided for @tags_manage_scopeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Choose at least one: dives, sites, equipment, media, documents, or dive centers'**
+  /// **'Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies'**
   String get tags_manage_scopeRequired;
 
   /// No description provided for @tags_manage_existingTagNote.
@@ -114218,6 +114218,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
+
+  /// Buddies list grouping option: no grouping
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get buddies_list_groupBy_none;
+
+  /// Buddies list grouping option: by buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy group'**
+  String get buddies_list_groupBy_group;
+
+  /// Buddies list grouping option: by tag
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get buddies_list_groupBy_tag;
+
+  /// Sync conflict field: how the Buddies list is grouped
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies: grouping'**
+  String get settings_conflict_field_buddyListGroupBy;
+
+  /// Sync conflict field: whether a tag is offered on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Offered on buddies'**
+  String get settings_conflict_field_appliesToBuddies;
+
+  /// Sync conflict field: the buddy group a membership belongs to
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy group'**
+  String get settings_conflict_field_groupId;
+
+  /// Tag scope name: buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get tags_manage_scope_buddies;
+
+  /// Tag editor checkbox: offer the tag on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Use for buddies'**
+  String get tags_manage_useForBuddies;
+
+  /// Number of buddies a tag is on
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 buddies} =1{{count} buddy} other{{count} buddies}}'**
+  String tags_manage_buddyCount(int count);
+
+  /// Warning when turning off a tag's buddy scope
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This tag is on {count} buddy. Turning off \"Use for buddies\" removes it from that buddy.} other{This tag is on {count} buddies. Turning off \"Use for buddies\" removes it from those buddies.}}'**
+  String tags_manage_narrowDialog_buddies(int count);
+
+  /// Confirm deleting a tag used on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'\"{tagName}\" will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}}. This cannot be undone.'**
+  String tags_manage_deleteMessage_buddies(String tagName, int count);
+
+  /// Confirm deleting several tags used on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'These tags will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}} total. This cannot be undone.'**
+  String tags_manage_bulkDeleteMessage_buddies(int count);
+
+  /// Merge dialog: buddies affected
+  ///
+  /// In en, this message translates to:
+  /// **'This will affect {count, plural, =1{{count} buddy} other{{count} buddies}} total.'**
+  String tags_manage_mergeAffected_buddies(int count);
+
+  /// Buddies sort sheet: heading of the grouping choice
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get buddies_list_groupBy;
+
+  /// Buddies list grouped by buddy group: section of buddies in no group
+  ///
+  /// In en, this message translates to:
+  /// **'No group'**
+  String get buddies_group_noGroup;
+
+  /// Buddies list grouped by tag: section of buddies with no tag
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get buddies_group_noTags;
+
+  /// Action that opens the page for managing buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Manage groups'**
+  String get buddies_groups_manage;
+
+  /// Hint above the Buddies list grouped by buddy group when the diver has no groups
+  ///
+  /// In en, this message translates to:
+  /// **'Make groups for the shops, clubs and crews you dive with.'**
+  String get buddies_group_emptyHintGroups;
+
+  /// Hint above the Buddies list grouped by tag when no buddy has a tag
+  ///
+  /// In en, this message translates to:
+  /// **'Tag your buddies to group them here.'**
+  String get buddies_group_emptyHintTags;
+
+  /// Title of the page listing buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy groups'**
+  String get buddies_groups_title;
+
+  /// Title when creating a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get buddies_groups_new;
+
+  /// Title when editing a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get buddies_groups_edit;
+
+  /// Buddy group name field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get buddies_groups_name;
+
+  /// Error when a buddy group has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get buddies_groups_nameRequired;
+
+  /// Warning under the name when another buddy group has the same name; saving is still allowed
+  ///
+  /// In en, this message translates to:
+  /// **'Another group has this name'**
+  String get buddies_groups_duplicateName;
+
+  /// Shown when a buddy group links no dive center
+  ///
+  /// In en, this message translates to:
+  /// **'No dive center'**
+  String get buddies_groups_noCenter;
+
+  /// Explains what linking a buddy group to a dive center does
+  ///
+  /// In en, this message translates to:
+  /// **'On dives at this center, the buddy picker lists this group first.'**
+  String get buddies_groups_centerHelp;
+
+  /// Tooltip: unlink the dive center from a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dive center'**
+  String get buddies_groups_clearCenter;
+
+  /// Buddy group notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get buddies_groups_notes;
+
+  /// Heading of a buddy group's member list
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get buddies_groups_members;
+
+  /// Action that picks buddies to add to a group
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get buddies_groups_addMembers;
+
+  /// Search field hint when picking group members
+  ///
+  /// In en, this message translates to:
+  /// **'Search buddies'**
+  String get buddies_groups_searchBuddies;
+
+  /// Delete a buddy group: tooltip and dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get buddies_groups_delete;
+
+  /// Confirm deleting a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? The buddies stay; only the group goes.'**
+  String buddies_groups_deleteConfirm(String name);
+
+  /// Empty state title on the buddy groups page
+  ///
+  /// In en, this message translates to:
+  /// **'Group your buddies'**
+  String get buddies_groups_empty;
+
+  /// Tooltip on a member chip: take the buddy out of the group
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String buddies_groups_removeMember(String name);
+
+  /// Buddy page section: the buddy groups the buddy is in
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get buddies_section_groups;
+
+  /// Buddy page sitting: add the buddy to a group
+  ///
+  /// In en, this message translates to:
+  /// **'Add to group'**
+  String get buddies_groups_addToGroup;
+
+  /// Menu item: make a new buddy group and put the buddy in it
+  ///
+  /// In en, this message translates to:
+  /// **'New group…'**
+  String get buddies_groups_newEllipsis;
+
+  /// Tooltip on a group chip in the buddy sitting: take the buddy out of the group
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {name}'**
+  String buddies_groups_removeFrom(String name);
+
+  /// Tooltip on a buddy's tag chip: show the buddies with this tag
+  ///
+  /// In en, this message translates to:
+  /// **'Show buddies tagged {tag}'**
+  String buddies_detail_showBuddiesWith(String tag);
+
+  /// Buddy picker: heading of everyone below the dive centre's groups
+  ///
+  /// In en, this message translates to:
+  /// **'All buddies'**
+  String get buddies_picker_allBuddies;
+
+  /// Dive center page section: the buddies in the groups linked to this center
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get diveCenters_detail_people;
+
+  /// Query field: a buddy's groups
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get query_buddies_groups;
+
+  /// Query field: a buddy's tags
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get query_buddies_tags;
+
+  /// Query field: a buddy group's name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get query_buddyGroups_name;
+
+  /// Query field: a buddy group's notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get query_buddyGroups_notes;
+
+  /// Query field: how many buddies a group holds
+  ///
+  /// In en, this message translates to:
+  /// **'Member count'**
+  String get query_buddyGroups_memberCount;
+
+  /// Query field: the buddies in a group
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get query_buddyGroups_members;
+
+  /// Query subject name: buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy groups'**
+  String get query_entity_buddyGroups;
+
+  /// Shown when a buddy group page is opened for a group that was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'This group no longer exists'**
+  String get buddies_groups_notFound;
+
+  /// Shown when saving or deleting a buddy group fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the group'**
+  String get buddies_groups_saveFailed;
+
+  /// Shown when a buddy group could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the group'**
+  String get buddies_groups_loadFailed;
+
+  /// Shown when deleting a buddy group fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the group'**
+  String get buddies_groups_deleteFailed;
 }
 
 class _AppLocalizationsDelegate

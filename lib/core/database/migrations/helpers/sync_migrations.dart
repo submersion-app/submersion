@@ -89,6 +89,8 @@ extension SyncMigrations on AppDatabase {
       'media_tags',
       'document_tags',
       'dive_center_tags',
+      'buddy_group_members',
+      'buddy_tags',
       'equipment_shares',
       'equipment_ownership_events',
       'equipment_location_moves',

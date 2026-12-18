@@ -445,7 +445,7 @@ class ConnectedAccounts extends Table {
   /// well-known service's host replaced by the service's name.
   TextColumn get nickname => text().nullable()();
 
-  /// v450: the provider's own id for the account this row signed in to (a
+  /// v453: the provider's own id for the account this row signed in to (a
   /// Dropbox `account_id`). An email names an account but does not identify
   /// it: one address can hold several Dropbox accounts, and an address can
   /// change. Null until a device signs in or reads it while signed in.
