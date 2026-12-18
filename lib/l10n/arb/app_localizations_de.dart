@@ -63333,36 +63333,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count Einträge werden zu einem. Tauchgänge, Profile und Download-Verlauf wandern zu dem Eintrag, den du behältst. Die anderen Einträge werden gelöscht.';
-  }
-
-  @override
-  String get diveComputer_merge_gearNote =>
-      'Der Ausrüstungseintrag jedes anderen Datensatzes wird mit diesem zusammengeführt: Wartungsverlauf, Dokumente und Fotos wandern hierher, und der leere Eintrag wird gelöscht.';
-
-  @override
-  String get diveComputer_merge_keepLabel => 'Diesen Eintrag behalten';
-
-  @override
   String diveComputer_merge_serialLabel(String serial) {
     return 'Seriennummer $serial';
   }
 
   @override
   String get diveComputer_merge_noSerial => 'Keine Seriennummer';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Tauchgänge wandern zu dem Eintrag, den du behältst.',
-      one: '1 Tauchgang wandert zu dem Eintrag, den du behältst.',
-      zero: 'Den anderen Einträgen sind keine Tauchgänge zugeordnet.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

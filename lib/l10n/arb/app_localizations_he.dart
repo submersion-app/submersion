@@ -62123,36 +62123,12 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count רשומות יהפכו לאחת. הצלילות, הפרופילים והיסטוריית ההורדות יעברו לרשומה שתשמור. שאר הרשומות יימחקו.';
-  }
-
-  @override
-  String get diveComputer_merge_gearNote =>
-      'פריט הציוד של כל רשומה אחרת מתמזג לפריט זה: היסטוריית השירות, המסמכים והתמונות עוברים לכאן, והפריט הריק נמחק.';
-
-  @override
-  String get diveComputer_merge_keepLabel => 'לשמור רשומה זו';
-
-  @override
   String diveComputer_merge_serialLabel(String serial) {
     return 'מספר סידורי $serial';
   }
 
   @override
   String get diveComputer_merge_noSerial => 'אין מספר סידורי';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count צלילות יעברו לרשומה שתישמר.',
-      one: 'צלילה אחת תעבור לרשומה שתישמר.',
-      zero: 'לא משויכות צלילות לרשומות האחרות.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

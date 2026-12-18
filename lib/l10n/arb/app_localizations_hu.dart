@@ -63112,36 +63112,12 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count bejegyzésből egy lesz. A merülések, profilok és a letöltési előzmények a megtartott bejegyzéshez kerülnek. A többi bejegyzés törlődik.';
-  }
-
-  @override
-  String get diveComputer_merge_gearNote =>
-      'A többi rekord felszerelési eleme ebbe olvad bele: a szervizelési előzmények, a dokumentumok és a fotók ide kerülnek, a kiürült elem pedig törlődik.';
-
-  @override
-  String get diveComputer_merge_keepLabel => 'Ezt a bejegyzést megtartom';
-
-  @override
   String diveComputer_merge_serialLabel(String serial) {
     return 'Sorozatszám: $serial';
   }
 
   @override
   String get diveComputer_merge_noSerial => 'Nincs sorozatszám';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count merülés kerül át a megtartott bejegyzéshez.',
-      one: '1 merülés kerül át a megtartott bejegyzéshez.',
-      zero: 'A többi bejegyzéshez nem tartozik merülés.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

@@ -60784,36 +60784,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count件の記録が1件にまとめられます。ダイブ、プロファイル、ダウンロード履歴は残す記録に移動し、他の記録は削除されます。';
-  }
-
-  @override
-  String get diveComputer_merge_gearNote =>
-      '他の各記録の器材アイテムはこのアイテムに統合されます。メンテナンス履歴、ドキュメント、写真がここに移動し、空になったアイテムは削除されます。';
-
-  @override
-  String get diveComputer_merge_keepLabel => 'この記録を残す';
-
-  @override
   String diveComputer_merge_serialLabel(String serial) {
     return 'シリアル$serial';
   }
 
   @override
   String get diveComputer_merge_noSerial => 'シリアル番号なし';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count本のダイブが残す記録に移動します。',
-      one: '1本のダイブが残す記録に移動します。',
-      zero: '他の記録に紐付いたダイブはありません。',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

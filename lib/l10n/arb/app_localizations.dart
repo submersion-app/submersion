@@ -98948,24 +98948,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 item merged into {name}} other{{count} items merged into {name}}}'**
   String diveComputer_merge_itemsSnackbar(int count, String name);
 
-  /// No description provided for @diveComputer_merge_intro.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} records will become one. Dives, profiles and download history move to the record you keep. The other records are deleted.'**
-  String diveComputer_merge_intro(int count);
-
-  /// No description provided for @diveComputer_merge_gearNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Each other record\'s Equipment item is folded into this one: its service history, documents and photos move here, and the emptied item is deleted.'**
-  String get diveComputer_merge_gearNote;
-
-  /// No description provided for @diveComputer_merge_keepLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep this record'**
-  String get diveComputer_merge_keepLabel;
-
   /// No description provided for @diveComputer_merge_serialLabel.
   ///
   /// In en, this message translates to:
@@ -98977,12 +98959,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No serial number'**
   String get diveComputer_merge_noSerial;
-
-  /// No description provided for @diveComputer_merge_affectedDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No dives are attached to the other records.} =1{1 dive will move to the record you keep.} other{{count} dives will move to the record you keep.}}'**
-  String diveComputer_merge_affectedDives(int count);
 
   /// No description provided for @diveComputer_merge_serialMismatchWarning.
   ///

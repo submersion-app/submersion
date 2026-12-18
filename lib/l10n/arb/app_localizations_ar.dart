@@ -64429,39 +64429,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return 'ستصبح $count سجلات سجلاً واحداً. تنتقل الغطسات والملفات وسجل التنزيل إلى السجل الذي تحتفظ به، وتُحذف السجلات الأخرى.';
-  }
-
-  @override
-  String get diveComputer_merge_gearNote =>
-      'يُدمج عنصر المعدات لكل سجل آخر في هذا العنصر: ينتقل سجل الصيانة والمستندات والصور إلى هنا، ويُحذف العنصر الفارغ.';
-
-  @override
-  String get diveComputer_merge_keepLabel => 'الاحتفاظ بهذا السجل';
-
-  @override
   String diveComputer_merge_serialLabel(String serial) {
     return 'الرقم التسلسلي $serial';
   }
 
   @override
   String get diveComputer_merge_noSerial => 'لا يوجد رقم تسلسلي';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ستنتقل $count غطسة إلى السجل المحتفظ به.',
-      many: 'ستنتقل $count غطسة إلى السجل المحتفظ به.',
-      few: 'ستنتقل $count غطسات إلى السجل المحتفظ به.',
-      two: 'ستنتقل غطستان إلى السجل المحتفظ به.',
-      one: 'ستنتقل غطسة واحدة إلى السجل المحتفظ به.',
-      zero: 'لا توجد غطسات مرتبطة بالسجلات الأخرى.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

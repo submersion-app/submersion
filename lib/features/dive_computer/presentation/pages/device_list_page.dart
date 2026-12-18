@@ -10,7 +10,7 @@ import 'package:submersion/features/dive_computer/presentation/utils/connection_
 import 'package:submersion/features/dive_computer/presentation/utils/last_download_formatter.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/clock_sync_global_switch.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/garmin_watch_usb_entry.dart';
-import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_merge_sheet.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_merge_actions.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
 import 'package:submersion/features/equipment/presentation/providers/device_item_providers.dart';
@@ -201,37 +201,21 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     );
   }
 
-  /// Folds the registrations behind the checked items into one (#645). The
-  /// sheet owns the confirmation; this only reports the outcome and leaves
-  /// selection mode.
+  /// Merges the checked items into the one the diver keeps (#645, #5840),
+  /// those added by hand included. The sheet owns the confirmation; this
+  /// only reports the outcome and leaves selection mode.
   Future<BulkActionOutcome> _startMerge() async {
     final ids = _selectedIds;
-    final computers = [
+    final items = [
       for (final row
           in ref.read(computerItemsProvider).value ?? const <ComputerItem>[])
-        // Every registration behind a checked item: one left out would keep
-        // its item linked, and the item would not be folded in.
-        if (ids.contains(row.item.id)) ...row.computers,
+        if (ids.contains(row.item.id)) row,
     ];
-    if (computers.length < 2) return BulkActionOutcome.cancelled;
+    if (items.length < 2) return BulkActionOutcome.cancelled;
 
-    final messenger = ScaffoldMessenger.of(context);
-    final result = await DiveComputerMergeSheet.show(context, computers);
-    if (result == null) return BulkActionOutcome.cancelled;
-    if (!mounted) return BulkActionOutcome.completed;
-
-    _selection.exit();
-    final survivor = computers.firstWhere((c) => c.id == result.survivorId);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          context.l10n.diveComputer_merge_snackbar(
-            result.mergedComputerIds.length,
-            survivor.displayName,
-          ),
-        ),
-      ),
-    );
+    final merged = await mergeComputerItems(context, ref, items);
+    if (!merged) return BulkActionOutcome.cancelled;
+    if (mounted) _selection.exit();
     return BulkActionOutcome.completed;
   }
 

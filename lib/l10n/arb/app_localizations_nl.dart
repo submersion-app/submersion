@@ -63076,36 +63076,12 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count records worden één. Duiken, profielen en downloadgeschiedenis gaan naar het record dat je bewaart. De andere records worden verwijderd.';
-  }
-
-  @override
-  String get diveComputer_merge_gearNote =>
-      'Het uitrustingsitem van elk ander record wordt hierin samengevoegd: onderhoudsgeschiedenis, documenten en foto\'s gaan hierheen, en het lege item wordt verwijderd.';
-
-  @override
-  String get diveComputer_merge_keepLabel => 'Dit record bewaren';
-
-  @override
   String diveComputer_merge_serialLabel(String serial) {
     return 'Serienummer $serial';
   }
 
   @override
   String get diveComputer_merge_noSerial => 'Geen serienummer';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count duiken gaan naar het record dat je bewaart.',
-      one: '1 duik gaat naar het record dat je bewaart.',
-      zero: 'Aan de andere records zijn geen duiken gekoppeld.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

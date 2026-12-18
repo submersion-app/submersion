@@ -3,12 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_controls.dart';
-import 'package:submersion/features/dive_log/data/repositories/dive_computer_merge_repository.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_item_merge_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/providers/device_item_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/fake_computer_item_merger.dart';
 import '../../../../helpers/mock_providers.dart';
 
 DiveComputer _computer({
@@ -32,47 +37,11 @@ DiveComputer _computer({
   );
 }
 
-class _FakeMergeRepository implements DiveComputerMergeRepository {
-  @override
-  Future<int> countAffectedDives({
-    required String survivorId,
-    required List<String> duplicateIds,
-  }) async => 2;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _CapturingNotifier extends StateNotifier<AsyncValue<List<DiveComputer>>>
-    implements DiveComputerNotifier {
-  _CapturingNotifier() : super(const AsyncValue.data([]));
-
-  String? survivorId;
-  List<String>? duplicateIds;
-
-  @override
-  Future<DiveComputerMergeResult> merge({
-    required String survivorId,
-    required List<String> duplicateIds,
-  }) async {
-    this.survivorId = survivorId;
-    this.duplicateIds = duplicateIds;
-    return DiveComputerMergeResult(
-      survivorId: survivorId,
-      mergedComputerIds: duplicateIds,
-      movedDiveCount: 2,
-    );
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
 void main() {
-  late _CapturingNotifier notifier;
+  late FakeComputerItemMerger merger;
 
   setUp(() {
-    notifier = _CapturingNotifier();
+    merger = FakeComputerItemMerger();
   });
 
   /// Routes the detail page for every computer in [all] so a merge that
@@ -81,6 +50,7 @@ void main() {
     WidgetTester tester, {
     required DiveComputer computer,
     required List<DiveComputer> all,
+    List<EquipmentItem> handAdded = const [],
   }) async {
     final router = GoRouter(
       initialLocation: '/dive-computers/${computer.id}',
@@ -107,11 +77,24 @@ void main() {
       ProviderScope(
         overrides: [
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
-          diveComputerNotifierProvider.overrideWith((ref) => notifier),
-          diveComputerMergeRepositoryProvider.overrideWithValue(
-            _FakeMergeRepository(),
-          ),
+          computerItemMergerProvider.overrideWithValue(merger),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
           allDiveComputersProvider.overrideWith((ref) async => all),
+          computerItemsProvider.overrideWith(
+            (ref) async => [
+              for (final c in all)
+                (
+                  item: EquipmentItem(
+                    id: 'gear-${c.id}',
+                    name: c.name,
+                    type: EquipmentType.computer,
+                  ),
+                  computers: [c],
+                ),
+              for (final item in handAdded)
+                (item: item, computers: const <DiveComputer>[]),
+            ],
+          ),
           for (final c in all)
             diveComputerByIdProvider(c.id).overrideWith((ref) async => c),
         ],
@@ -179,15 +162,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Merge Dive Computers'), findsOneWidget);
-      expect(find.byKey(const ValueKey('merge_keep_a')), findsOneWidget);
-      expect(find.byKey(const ValueKey('merge_keep_b')), findsOneWidget);
+      expect(find.byKey(const ValueKey('merge_keep_gear-a')), findsOneWidget);
+      expect(find.byKey(const ValueKey('merge_keep_gear-b')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('merge_confirm')));
       await tester.pumpAndSettle();
 
-      expect(notifier.survivorId, 'a');
-      expect(notifier.duplicateIds, ['b']);
-      expect(find.text('1 record merged into Petrel 3'), findsOneWidget);
+      expect(merger.keptItemId, 'gear-a');
+      expect(merger.itemIds, ['gear-a', 'gear-b']);
+      expect(find.text('1 item merged into Petrel 3'), findsOneWidget);
     });
   });
 
@@ -204,9 +187,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Merge with'), findsOneWidget);
-      expect(find.byKey(const ValueKey('merge_pick_b')), findsOneWidget);
-      expect(find.byKey(const ValueKey('merge_pick_c')), findsOneWidget);
-      expect(find.byKey(const ValueKey('merge_pick_a')), findsNothing);
+      expect(find.byKey(const ValueKey('merge_pick_gear-b')), findsOneWidget);
+      expect(find.byKey(const ValueKey('merge_pick_gear-c')), findsOneWidget);
+      expect(find.byKey(const ValueKey('merge_pick_gear-a')), findsNothing);
       expect(find.text('Same serial number'), findsOneWidget);
     });
 
@@ -232,18 +215,124 @@ void main() {
         await pumpDetail(tester, computer: petrel, all: [petrel, ssss]);
         await tester.tap(find.byKey(const ValueKey('dive_computer_merge')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('merge_pick_b')));
+        await tester.tap(find.byKey(const ValueKey('merge_pick_gear-b')));
         await tester.pumpAndSettle();
 
-        // ssss has more dives, so it is the default survivor.
+        // ssss has more dives, so its item is kept by default.
         await tester.tap(find.byKey(const ValueKey('merge_confirm')));
         await tester.pumpAndSettle();
 
-        expect(notifier.survivorId, 'b');
-        expect(notifier.duplicateIds, ['a']);
+        expect(merger.keptItemId, 'gear-b');
+        expect(merger.itemIds, ['gear-a', 'gear-b']);
         // The survivor's Equipment item is the page now (#3676).
         expect(find.text('ITEM gear-b'), findsOneWidget);
       },
     );
+    testWidgets('lists items added by hand too (issue #5840)', (tester) async {
+      final petrel = _computer(id: 'a', name: 'Petrel 3');
+      const hand = EquipmentItem(
+        id: 'hand',
+        name: 'My Petrel',
+        type: EquipmentType.computer,
+      );
+
+      await pumpDetail(
+        tester,
+        computer: petrel,
+        all: [petrel],
+        handAdded: [hand],
+      );
+      await tester.tap(find.byKey(const ValueKey('dive_computer_merge')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('merge_pick_hand')), findsOneWidget);
+      expect(find.text('Added by hand'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('merge_pick_hand')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('merge_keep_hand')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('merge_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(merger.keptItemId, 'hand');
+      // This page's item was folded into the one added by hand.
+      expect(find.text('ITEM hand'), findsOneWidget);
+    });
+  });
+
+  group('DiveComputerControls duplicate behind the same item', () {
+    testWidgets('the banner opens the records sheet for that one item', (
+      tester,
+    ) async {
+      final mac = _computer(id: 'a', name: 'Petrel 3', diveCount: 21);
+      final ipad = DiveComputer(
+        id: 'b',
+        name: 'Petrel 3',
+        diverId: 'diver-1',
+        manufacturer: 'Shearwater',
+        model: 'Petrel 3',
+        serialNumber: '3101949313',
+        equipmentId: 'gear-a',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      final router = GoRouter(
+        initialLocation: '/dive-computers/a',
+        routes: [
+          GoRoute(
+            path: '/dive-computers/:id',
+            builder: (context, state) => const Scaffold(
+              body: SingleChildScrollView(
+                child: DiveComputerControls(computerId: 'a'),
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            computerItemMergerProvider.overrideWithValue(merger),
+            validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+            allDiveComputersProvider.overrideWith((ref) async => [mac, ipad]),
+            diveComputerByIdProvider('a').overrideWith((ref) async => mac),
+            computerItemsProvider.overrideWith(
+              (ref) async => [
+                (
+                  item: const EquipmentItem(
+                    id: 'gear-a',
+                    name: 'Petrel 3',
+                    type: EquipmentType.computer,
+                  ),
+                  computers: [mac, ipad],
+                ),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('duplicate_banner_merge')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('This computer has 2 records'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('merge_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(merger.itemIds, ['gear-a']);
+      expect(merger.keptItemId, 'gear-a');
+    });
   });
 }

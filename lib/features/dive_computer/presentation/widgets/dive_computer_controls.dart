@@ -119,18 +119,10 @@ class _Controls extends ConsumerWidget {
               ),
       );
     }
-    final operations = controller == null
-        ? null
-        : (
-            reason: recordOperationReason(
-              context.l10n,
-              recordOperationBlockOf(controller),
-            ),
-            run: recordOperationRunnerOf(
-              controller,
-              record: 'dive computer ${computer.id}',
-            ),
-          );
+    final operations = itemPageOperations(
+      context,
+      record: 'dive computer ${computer.id}',
+    );
     final connections =
         ref.watch(diveComputerConnectionsProvider(computer.id)).valueOrNull ??
         const <DiveComputerConnection>[];
@@ -308,20 +300,23 @@ class _Header extends ConsumerWidget {
             },
             tooltip: l10n.diveComputer_action_setFavorite,
           ),
-        RecordOperationButton(
-          reason: operations?.reason,
-          onPressed: () => runDiveComputerOperation(
-            operations,
-            () => showDiveComputerMergePicker(context, ref, computer),
-            'open merge picker',
+        // A record whose item was deleted has nothing to merge items with
+        // until the gear heal mints it a new one.
+        if (computer.equipmentId case final itemId?)
+          RecordOperationButton(
+            reason: operations?.reason,
+            onPressed: () => runDiveComputerOperation(
+              operations,
+              () => showComputerItemMergePicker(context, ref, itemId),
+              'open merge picker',
+            ),
+            builder: (onPressed) => IconButton(
+              key: const ValueKey('dive_computer_merge'),
+              icon: const Icon(Icons.merge_type),
+              tooltip: l10n.diveComputer_detail_mergeMenu,
+              onPressed: onPressed,
+            ),
           ),
-          builder: (onPressed) => IconButton(
-            key: const ValueKey('dive_computer_merge'),
-            icon: const Icon(Icons.merge_type),
-            tooltip: l10n.diveComputer_detail_mergeMenu,
-            onPressed: onPressed,
-          ),
-        ),
       ],
     );
   }
