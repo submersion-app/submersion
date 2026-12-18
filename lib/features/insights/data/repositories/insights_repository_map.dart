@@ -72,6 +72,110 @@ extension InsightsRepositoryMap on InsightsRepository {
     }
   }
 
+  /// For each on-map site, how many dives under [filter] carry each value
+  /// of [category]: siteId to key to dives. A dive with no value counts under
+  /// [kSiteMapNoValueKey], so a site's counts add up to its dive count
+  /// (except dive type, where a dive with several types counts once under
+  /// each).
+  ///
+  /// Every category reads the same scope as [getSiteMapAggregates]. For gas,
+  /// a dive excluded from gas statistics and a gauge dive count as no value.
+  Future<Map<String, Map<String, int>>> getSiteMapCategoryCounts({
+    required SiteMapCategory category,
+    required VisibilityScales scales,
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final q = _siteMapCategoryQuery(category, scales, diverId, filter);
+      final rows = await _db
+          .customSelect(
+            'SELECT site_id, k, COUNT(*) AS n FROM (${q.sql}) '
+            'GROUP BY site_id, k',
+            variables: [for (final p in q.params) Variable(p)],
+          )
+          .get();
+      final result = <String, Map<String, int>>{};
+      for (final r in rows) {
+        final site = result[r.read<String>('site_id')] ??= {};
+        site[r.read<String>('k')] = r.read<int>('n');
+      }
+      return result;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get site map category counts',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// One row per (dive, key): `site_id` and `k`. Bind order follows the SQL
+  /// text, so parameters in the SELECT list come before the WHERE clause's.
+  ({String sql, List<Object?> params}) _siteMapCategoryQuery(
+    SiteMapCategory category,
+    VisibilityScales scales,
+    String? diverId,
+    DiveFilterState filter,
+  ) {
+    final df = _diveFilter(filter, alias: 'd');
+    final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+    final where = [?diverId, ...df.params];
+    String select(String key, {String joins = ''}) =>
+        "SELECT s.id AS site_id, COALESCE($key, '') AS k "
+        'FROM dives d JOIN dive_sites s ON s.id = d.site_id $joins '
+        'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}';
+
+    switch (category) {
+      case SiteMapCategory.gas:
+        return (
+          sql: select(
+            "CASE WHEN d.excluded_from_gas_stats = 0 "
+            "AND d.dive_mode <> 'gauge' THEN ${diveGasClassSql('d')} END",
+          ),
+          params: where,
+        );
+      case SiteMapCategory.circuit:
+        return (sql: select("NULLIF(d.dive_mode, '')"), params: where);
+      case SiteMapCategory.entry:
+        return (
+          sql: select(
+            "COALESCE(NULLIF(d.entry_method, ''), "
+            "${singleSiteEntryMethodSql('s.entry_method')})",
+          ),
+          params: where,
+        );
+      case SiteMapCategory.waterType:
+        return (sql: select(diveEffectiveWaterTypeSql('d')), params: where);
+      case SiteMapCategory.visibility:
+        // The visibility card's own branches, so a band here is the band
+        // the card shows for the same dive.
+        final waterType = VisibilityBandSql.waterTypeExpr('d', 's');
+        final band =
+            'CASE WHEN d.visibility_meters IS NULL '
+            'AND d.visibility_min_meters IS NULL '
+            'AND d.visibility_max_meters IS NULL '
+            "AND (d.visibility IS NULL OR d.visibility = '') THEN NULL "
+            '${VisibilityBandSql.whenBranches('d.', waterType: waterType)} '
+            "ELSE 'legacy_' || d.visibility END";
+        return (
+          sql: select(band, joins: VisibilityBandSql.tripJoins('d')),
+          params: [...VisibilityBandSql.params(scales), ...where],
+        );
+      case SiteMapCategory.diveType:
+        final typed =
+            'SELECT s.id AS site_id, ddt.dive_type_id AS k '
+            'FROM dive_dive_types ddt JOIN dives d ON d.id = ddt.dive_id '
+            'JOIN dive_sites s ON s.id = d.site_id '
+            'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}';
+        final untyped =
+            "${select("''")} AND NOT EXISTS "
+            '(SELECT 1 FROM dive_dive_types x WHERE x.dive_id = d.id)';
+        return (sql: '$typed UNION ALL $untyped', params: [...where, ...where]);
+    }
+  }
+
   /// A SUM over an integer column (rating) is an int and over a real one a
   /// double, so the raw value is read as a num.
   SumCount _sumCount(QueryRow r, String sum, String count) =>
