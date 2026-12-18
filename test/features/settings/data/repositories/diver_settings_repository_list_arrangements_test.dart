@@ -48,6 +48,7 @@ void main() {
       equipmentSort: 'type:ascending',
       siteGroupBy: 'country',
       certificationGroupBy: 'agency',
+      buddyGroupBy: 'group',
       equipmentArrangement: '{"typeOrder":"headToToe"}',
       equipmentGroupByLocation: true,
       equipmentCollapsedGroups: '["loc:a","loc:a/type:bcd"]',

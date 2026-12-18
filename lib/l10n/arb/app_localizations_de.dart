@@ -29280,7 +29280,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Sichtung von der App erfasst';
+      'Sichtung für diese Markierung erfasst';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -37500,7 +37500,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien, Dokumente oder Tauchcenter';
+      'Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien, Dokumente, Tauchcenter oder Tauchpartner';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -60496,6 +60496,30 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Andere Art';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Nicht $name: die richtige Art angeben';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Was ist es?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Alle Arten durchsuchen';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Als $name markiert';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Andere Art auf $count von $total Fotos';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Ja zu allen';
 
   @override
@@ -73436,4 +73460,226 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
+
+  @override
+  String get buddies_list_groupBy_none => 'Keine';
+
+  @override
+  String get buddies_list_groupBy_group => 'Tauchpartner-Gruppe';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Tag';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Tauchpartner: Gruppierung';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Für Tauchpartner angeboten';
+
+  @override
+  String get settings_conflict_field_groupId => 'Tauchpartner-Gruppe';
+
+  @override
+  String get tags_manage_scope_buddies => 'Tauchpartner';
+
+  @override
+  String get tags_manage_useForBuddies => 'Für Tauchpartner verwenden';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartner',
+      one: '$count Tauchpartner',
+      zero: '0 Tauchpartner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dieser Tag ist an $count Tauchpartnern. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesen Tauchpartnern entfernt.',
+      one:
+          'Dieser Tag ist an $count Tauchpartner. Wenn „Für Tauchpartner verwenden“ ausgeschaltet wird, wird er von diesem Tauchpartner entfernt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartnern',
+      one: '$count Tauchpartner',
+    );
+    return '\"$tagName\" wird von $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartnern',
+      one: '$count Tauchpartner',
+    );
+    return 'Diese Tags werden von insgesamt $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchpartner',
+      one: '$count Tauchpartner',
+    );
+    return 'Dies betrifft insgesamt $_temp0.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Gruppieren nach';
+
+  @override
+  String get buddies_group_noGroup => 'Keine Gruppe';
+
+  @override
+  String get buddies_group_noTags => 'Keine Tags';
+
+  @override
+  String get buddies_groups_manage => 'Gruppen verwalten';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Lege Gruppen für die Tauchbasen, Vereine und Crews an, mit denen du tauchst.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Versieh deine Tauchpartner mit Tags, um sie hier zu gruppieren.';
+
+  @override
+  String get buddies_groups_title => 'Tauchpartner-Gruppen';
+
+  @override
+  String get buddies_groups_new => 'Neue Gruppe';
+
+  @override
+  String get buddies_groups_edit => 'Gruppe bearbeiten';
+
+  @override
+  String get buddies_groups_name => 'Name';
+
+  @override
+  String get buddies_groups_nameRequired => 'Gib einen Namen ein';
+
+  @override
+  String get buddies_groups_duplicateName =>
+      'Eine andere Gruppe hat diesen Namen';
+
+  @override
+  String get buddies_groups_noCenter => 'Kein Tauchcenter';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Bei Tauchgängen mit diesem Tauchcenter zeigt die Tauchpartner-Auswahl diese Gruppe zuerst.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Tauchcenter entfernen';
+
+  @override
+  String get buddies_groups_notes => 'Notizen';
+
+  @override
+  String get buddies_groups_members => 'Mitglieder';
+
+  @override
+  String get buddies_groups_addMembers => 'Mitglieder hinzufügen';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Tauchpartner suchen';
+
+  @override
+  String get buddies_groups_delete => 'Gruppe löschen';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '\"$name\" löschen? Die Tauchpartner bleiben, nur die Gruppe wird gelöscht.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Gruppiere deine Tauchpartner';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$name entfernen';
+  }
+
+  @override
+  String get buddies_section_groups => 'Gruppen';
+
+  @override
+  String get buddies_groups_addToGroup => 'Zu Gruppe hinzufügen';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Neue Gruppe…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Aus $name entfernen';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Tauchpartner mit dem Tag $tag zeigen';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Alle Tauchpartner';
+
+  @override
+  String get diveCenters_detail_people => 'Personen';
+
+  @override
+  String get query_buddies_groups => 'Gruppen';
+
+  @override
+  String get query_buddies_tags => 'Tags';
+
+  @override
+  String get query_buddyGroups_name => 'Name';
+
+  @override
+  String get query_buddyGroups_notes => 'Notizen';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Anzahl der Mitglieder';
+
+  @override
+  String get query_buddyGroups_members => 'Mitglieder';
+
+  @override
+  String get query_entity_buddyGroups => 'Tauchpartner-Gruppen';
+
+  @override
+  String get buddies_groups_notFound => 'Diese Gruppe gibt es nicht mehr';
+
+  @override
+  String get buddies_groups_saveFailed =>
+      'Die Gruppe konnte nicht gespeichert werden';
+
+  @override
+  String get buddies_groups_loadFailed =>
+      'Die Gruppe konnte nicht geladen werden';
+
+  @override
+  String get buddies_groups_deleteFailed =>
+      'Die Gruppe konnte nicht gelöscht werden';
 }

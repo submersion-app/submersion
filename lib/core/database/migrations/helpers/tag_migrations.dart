@@ -61,6 +61,12 @@ extension TagMigrations on AppDatabase {
         'INTEGER NOT NULL DEFAULT 0 CHECK (applies_to_centers IN (0, 1))',
       );
     }
+    if (!names.contains('applies_to_buddies')) {
+      await customStatement(
+        'ALTER TABLE tags ADD COLUMN applies_to_buddies '
+        'INTEGER NOT NULL DEFAULT 0 CHECK (applies_to_buddies IN (0, 1))',
+      );
+    }
   }
 
   /// Idempotent creation of the v309 media and document tag schema (issue

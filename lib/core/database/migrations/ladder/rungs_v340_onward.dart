@@ -760,12 +760,20 @@ extension RungsFromV340 on AppDatabase {
     if (from < 447) await _assertBuddyNameSuffixColumn();
     if (from < 447) await reportProgress();
 
-    // v449 (issue #5735): more_agencies_refresher loses 'vdst', which now
+    // v451 (issue #5814): buddy groups, their members, buddy tags,
+    // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
+    // tables and nullable or defaulted columns, re-asserted in beforeOpen.
+    // The floor does not move. Numbered 451: main holds 447 (#5795), and
+    // open #5738, #5846 and #5850 claim 448 to 450.
+    if (from < 451) await _assertBuddyGroupSchema();
+    if (from < 451) await reportProgress();
+
+    // v453 (issue #5735): more_agencies_refresher loses 'vdst', which now
     // has its own vdst_refresher, so an upgraded database matches a fresh
     // one. A built-in rule's scope only, rewritten alike by every device;
-    // the floor does not move. Numbered 449: main holds 447
-    // and #5737 claims 448.
-    if (from < 449) await _removeVdstFromMoreAgenciesRefresher();
-    if (from < 449) await reportProgress();
+    // the floor does not move. Numbered 453: main holds 451
+    // and #5737 claims 452.
+    if (from < 453) await _removeVdstFromMoreAgenciesRefresher();
+    if (from < 453) await reportProgress();
   }
 }
