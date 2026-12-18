@@ -372,7 +372,7 @@ const List<DiverDeleteStep> diverLibrarySteps = [
     entityType: 'certifications',
     where: 'buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1)',
   ),
-  // Buddy groups and their members (v448, issue #5814), before the buddies
+  // Buddy groups and their members (v451, issue #5814), before the buddies
   // the members point at: the members of this diver's groups, and this
   // diver's buddies wherever they are members, which the buddies' cascade
   // would otherwise drop without a tombstone.

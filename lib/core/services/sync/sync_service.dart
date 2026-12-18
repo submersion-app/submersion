@@ -2244,7 +2244,7 @@ class SyncService {
             records: data.diveCenterPrices,
             hasUpdatedAt: false,
           ),
-          // After its parents: the diver, the buddies and the centre (v448,
+          // After its parents: the diver, the buddies and the centre (v451,
           // issue #5814); its members follow it.
           (type: 'buddyGroups', records: data.buddyGroups, hasUpdatedAt: true),
           (

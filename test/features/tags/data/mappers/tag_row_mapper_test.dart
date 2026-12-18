@@ -79,7 +79,7 @@ void main() {
     });
   });
 
-  test('reads the buddy flag (v448)', () {
+  test('reads the buddy flag (v451)', () {
     expect(tagScopesOf(row(dives: false, sites: false, buddies: true)), {
       TagScope.buddies,
     });

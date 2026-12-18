@@ -5,11 +5,13 @@ import 'package:submersion/core/query/registry/query_relation.dart';
 
 /// Every field and relation a buddy group query can name (issue #5814),
 /// reached through `buddies.groups`. Scoped to the active diver, whose
-/// groups alone it reads.
+/// groups alone it reads, on a hop too: a buddy every profile sees can sit
+/// in another profile's private group, which must not match.
 const buddyGroupQueryEntity = QueryEntity(
   subject: QuerySubject.buddyGroups,
   table: 'buddy_groups',
   diverScopeColumn: 'diver_id',
+  scopesHopsToDiver: true,
   textSearchSql: ["search_fold({r}.name) LIKE ? ESCAPE '\\'"],
   fields: [
     QueryField(

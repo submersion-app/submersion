@@ -220,7 +220,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
 
-    // v448 backstop: buddy groups, their members, buddy tags and the
+    // v451 backstop: buddy groups, their members, buddy tags and the
     // Buddies list's grouping column (synced, idempotent, issue #5814).
     await _assertBuddyGroupSchema();
 

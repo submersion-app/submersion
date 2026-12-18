@@ -55,8 +55,8 @@ class Tags extends Table {
   BoolColumn get appliesToCenters =>
       boolean().withDefault(const Constant(false))();
 
-  /// Whether the tag is offered on buddies (v448, issue #5814). No tag that
-  /// existed before v448 is a buddy tag.
+  /// Whether the tag is offered on buddies (v451, issue #5814). No tag that
+  /// existed before v451 is a buddy tag.
   BoolColumn get appliesToBuddies =>
       boolean().withDefault(const Constant(false))();
 

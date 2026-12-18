@@ -316,7 +316,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     // Dive centre prices and tags (v414, issue #5286)
     DiveCenterPrices,
     DiveCenterTags,
-    // Buddy groups, their members and buddy tags (v448, issue #5814)
+    // Buddy groups, their members and buddy tags (v451, issue #5814)
     BuddyGroups,
     BuddyGroupMembers,
     BuddyTags,
@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 448;
+  static const int currentSchemaVersion = 451;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2136,11 +2136,12 @@ class AppDatabase extends _$AppDatabase {
     // name to tell same-named buddies apart (issue #5795). Additive and
     // nullable, no backfill; the floor does not move.
     447,
-    // v448: buddy groups, their members, buddy tags, tags.applies_to_buddies
+    // v451: buddy groups, their members, buddy tags, tags.applies_to_buddies
     // and diver_settings.buddy_list_group_by (issue #5814). New tables and
-    // nullable or defaulted columns; the floor does not move. Numbered 448:
-    // main holds 447 (#5795).
-    448,
+    // nullable or defaulted columns; the floor does not move. Numbered 451:
+    // main holds 447 (#5795), and open #5738, #5846 and #5850 claim 448 to
+    // 450.
+    451,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

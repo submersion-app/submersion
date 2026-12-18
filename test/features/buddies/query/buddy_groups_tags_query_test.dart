@@ -93,6 +93,32 @@ void main() {
     expect(await run(buddyTagQuery(tag)), {'c'});
   });
 
+  // A group is one profile's alone: another profile's group holding the
+  // same buddy must not match "my groups named Staff".
+  test("a hop into groups reads only the active diver's", () async {
+    await db.customStatement(
+      'INSERT INTO buddy_groups (id, diver_id, name, created_at, updated_at) '
+      "VALUES ('mine', 'd1', 'Club', 0, 0), ('theirs', 'd2', 'Staff', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO buddy_group_members (id, group_id, buddy_id, created_at) '
+      "VALUES ('m1', 'mine', 'a', 0), ('m2', 'theirs', 'b', 0)",
+    );
+    final ids = await QueryIdSetRunner(db).ids(
+      compileQuery(
+        ConditionNode(
+          FieldPath(const ['groups', 'name']),
+          QueryOp.contains,
+          const StringValue('Staff'),
+        ),
+        buddyQueryEntity,
+        appQueryRegistry,
+        diverId: 'd1',
+      ),
+    );
+    expect(ids, isEmpty);
+  });
+
   test('buddy groups are a registered subject scoped to the diver', () {
     final entity = appQueryRegistry.entityFor(QuerySubject.buddyGroups);
     expect(entity.table, 'buddy_groups');
