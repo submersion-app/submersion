@@ -278,27 +278,41 @@ FactResolution mergeFactGroups({
   return (row: row, fromRemote: fromRemote);
 }
 
-/// [row] without the fact groups it carries as never chosen: each
-/// [SyncFactGroup.nullValueIsUnset] group whose every column is null or
-/// absent loses its columns and its clock. A wholesale apply (adopt) takes
-/// the latest copy of a row; dropped, the keys leave the earlier copy's
-/// choice in place instead of a null that means nothing was chosen (issue
-/// #5844), as the live merge does. Other groups are left as they are: their
-/// explicit nulls are clears that must land.
-Map<String, dynamic> withoutUnchosenFactGroups(
+/// [incoming] without each [SyncFactGroup.nullValueIsUnset] group it does
+/// not win over [existing], the copy of the same row a wholesale apply
+/// (adopt) has already taken. Adopt resolves a row by latest export wins;
+/// the live merge orders such a group by its own clock instead, and a copy
+/// that never chose carries no clock at all (issue #5844). Dropped, the keys
+/// leave [existing]'s choice in place, so an adopting device ends where the
+/// devices it joins did. With no [existing] copy, [incoming] stands as it
+/// is, so a library whose only copy never chose still replaces this
+/// device's value. Other groups are left alone: adopt's sequence is their
+/// resolution, and their explicit nulls are clears that must land.
+Map<String, dynamic> withoutOlderFactChoices(
   String entityType,
-  Map<String, dynamic> row,
+  Map<String, dynamic> incoming,
+  Map<String, dynamic>? existing,
 ) {
-  final unchosen = [
-    for (final g in SyncFactGroups.of(entityType))
-      if (g.nullValueIsUnset && g.columns.keys.every((k) => row[k] == null)) g,
-  ];
-  if (unchosen.isEmpty) return row;
-  final dropped = {
-    for (final g in unchosen) ...{...g.columns.keys, g.clockKey},
-  };
+  if (existing == null) return incoming;
+  final dropped = <String>{};
+  for (final g in SyncFactGroups.of(entityType)) {
+    if (!g.nullValueIsUnset) continue;
+    final incomingClock = _effectiveClock(incoming, g);
+    final existingClock = _effectiveClock(existing, g);
+    final wins =
+        incomingClock != null &&
+        (existingClock == null || incomingClock.compareTo(existingClock) > 0);
+    if (!wins) dropped.addAll({...g.columns.keys, g.clockKey});
+  }
+  if (dropped.isEmpty) return incoming;
   return {
-    for (final e in row.entries)
+    for (final e in incoming.entries)
       if (!dropped.contains(e.key)) e.key: e.value,
   };
 }
+
+/// Whether [entityType] carries a [SyncFactGroup.nullValueIsUnset] group,
+/// so adopt must compare each copy with the one it already took
+/// ([withoutOlderFactChoices]).
+bool hasUnsetValueFactGroups(String entityType) =>
+    SyncFactGroups.of(entityType).any((g) => g.nullValueIsUnset);

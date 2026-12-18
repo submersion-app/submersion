@@ -348,6 +348,74 @@ void main() {
       serializer: SyncDataSerializer(),
     );
 
+    // Two choices made concurrently: the newer level clock rides the older
+    // export. [laterChoiceWins] flips which copy holds the newer choice.
+    Future<List<SyncPayload>> twoChoices({
+      required bool laterChoiceWins,
+    }) async {
+      final diver = (await SyncDataSerializer().fetchRecord('divers', 'd1'))!;
+      final row = await local();
+      final older = await laterClock();
+      final newer = await laterClock();
+      final first = {
+        ...row,
+        'marineLifeNamingLevel': 'surer',
+        'marineLifeNamingLevelHlc': laterChoiceWins ? older : newer,
+        'hlc': await laterClock(),
+      };
+      final second = {
+        ...row,
+        'depthUnit': 'feet',
+        'marineLifeNamingLevel': 'balanced',
+        'marineLifeNamingLevelHlc': laterChoiceWins ? newer : older,
+        'hlc': await laterClock(),
+      };
+      return [at(1, diver, first), at(2, diver, second)];
+    }
+
+    Future<void> adoptStreaming(List<SyncPayload> payloads) async {
+      // An empty base: the copies arrive as changesets.
+      final dir = await Directory.systemTemp.createTemp('naming_level_adopt');
+      addTearDown(() => dir.delete(recursive: true));
+      final base = File('${dir.path}/base.json');
+      await base.writeAsBytes(
+        utf8.encode(
+          jsonEncode(
+            const SyncPayload(
+              version: 1,
+              exportedAt: 0,
+              deviceId: 'peer',
+              checksum: '',
+              data: SyncData(),
+              deletions: {},
+            ).toJson(),
+          ),
+        ),
+      );
+      await service().debugAdoptStreaming([base.path], [0], payloads);
+    }
+
+    for (final streaming in [false, true]) {
+      final path = streaming ? 'streaming' : 'in memory';
+      Future<void> adopt(List<SyncPayload> p) =>
+          streaming ? adoptStreaming(p) : service().debugAdoptInMemory(p);
+
+      test('$path, a later copy with an older level clock keeps the newer '
+          'choice', () async {
+        await adopt(await twoChoices(laterChoiceWins: false));
+
+        final row = await read();
+        expect(row.depth, 'feet');
+        expect(row.level, 'surer');
+      });
+
+      test('$path, a later copy with a newer level clock takes over', () async {
+        await adopt(await twoChoices(laterChoiceWins: true));
+
+        expect((await read()).level, 'balanced');
+      });
+    }
+
     test('in memory, a later unset copy keeps the chosen level', () async {
       await service().debugAdoptInMemory(await chosenThenUnset());
 
