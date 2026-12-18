@@ -24,4 +24,13 @@ void main() {
     expect(field.enumLabel!(l10n, 'eager'), l10n.settings_speciesId_levelEager);
     expect(field.enumLabel!(l10n, 'fromANewerPeer'), isNull);
   });
+
+  test('labels the clock the level syncs under', () {
+    final field = conflictFieldFor('diverSettings', 'marineLifeNamingLevelHlc');
+    expect(
+      field.label(l10n),
+      l10n.settings_conflict_field_marineLifeNamingLevelHlc,
+    );
+    expect(field.kind, FieldKind.opaque);
+  });
 }

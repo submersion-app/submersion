@@ -26605,6 +26605,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_listArrangementHlc => '列表排列记录';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc => '物种建议时钟';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field，$direction';
   }

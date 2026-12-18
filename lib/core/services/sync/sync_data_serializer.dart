@@ -11375,12 +11375,14 @@ class SyncDataSerializer {
     final query = _db.select(_db.diverSettings);
     if (hlcSince != null) {
       // A list arrangement change stamps its own clock, not the row clock
-      // (issue #3748), so a row is due when either has moved past the
+      // (issue #3748), and so does the marine life naming level (issue
+      // #5844), so a row is due when any of them has moved past the
       // watermark.
       query.where(
         (t) =>
             t.hlc.isBiggerThanValue(hlcSince) |
-            t.listArrangementHlc.isBiggerThanValue(hlcSince),
+            t.listArrangementHlc.isBiggerThanValue(hlcSince) |
+            t.marineLifeNamingLevelHlc.isBiggerThanValue(hlcSince),
       );
     }
     final rows = await query.get();

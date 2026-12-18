@@ -43830,6 +43830,12 @@ abstract class AppLocalizations {
   /// **'List arrangement record'**
   String get settings_conflict_field_listArrangementHlc;
 
+  /// Label for the clock the marine life naming level (how readily species identification suggests a species) syncs under, in a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Species suggestion clock'**
+  String get settings_conflict_field_marineLifeNamingLevelHlc;
+
   /// A saved list sort in a sync conflict: the sort field, then its direction
   ///
   /// In en, this message translates to:

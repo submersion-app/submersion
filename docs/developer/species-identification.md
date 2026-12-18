@@ -410,7 +410,12 @@ default until the diver picks a level (issue #4789).
 The choice is the diver's, synced with the logbook in
 `diver_settings.marine_life_naming_level` (v449, issue #5844), so every
 device suggests, and counts in Species to review, the same species. Null
-means never chosen and reads as the default. A device adopts the level it
+means never chosen and reads as the default. The level syncs under its own
+clock, `marine_life_naming_level_hlc` (`SyncFactGroups.diverSettingsNamingLevel`),
+not the row's: under the row clock a device whose row was newer for another
+setting refused the older row that carried the level, and the two devices
+kept different levels. A peer on an older build sends no clock and never
+takes the level. A device adopts the level it
 held as its own preference before v449 only when that level is not the
 default and the row holds none (the rule in `SettingsNotifier`'s load);
 while no diver exists that preference is the store.

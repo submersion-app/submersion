@@ -2407,9 +2407,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         ? zoomTimeOnlyPref
         : null;
     // The pref was written only when the diver picked a level, but the
-    // default level is still not adopted: a forced write stamps the whole
-    // row's clock, and then this device's default would overwrite a level
-    // chosen on another device that upgraded first.
+    // default level is still not adopted: a forced write stamps the level's
+    // clock, and then this device's default would beat a level chosen on
+    // another device that upgraded first.
     final namingLevelCandidate = namingLevelPref != NamingLevel.byDefault.id
         ? namingLevelPref
         : null;

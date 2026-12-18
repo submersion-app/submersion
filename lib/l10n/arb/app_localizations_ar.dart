@@ -28608,6 +28608,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_listArrangementHlc => 'سجل ترتيب القوائم';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'ساعة اقتراح الأنواع';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field، $direction';
   }

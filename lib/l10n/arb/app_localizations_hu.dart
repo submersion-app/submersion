@@ -28012,6 +28012,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Listaelrendezési napló';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Fajjavaslatok órája';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

@@ -28122,6 +28122,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Registro de organización de listas';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Reloj de las sugerencias de especies';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

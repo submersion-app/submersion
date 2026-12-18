@@ -463,6 +463,12 @@ class DiverSettings extends Table {
   /// never held a value, which adopts this device's pref. Null reads as the
   /// default level.
   TextColumn get marineLifeNamingLevel => text().nullable()();
+
+  /// v449 (issue #5844): the clock [marineLifeNamingLevel] syncs under, its
+  /// own rather than the row's (SyncFactGroups.diverSettingsNamingLevel), so
+  /// a device whose row is newer for another setting still takes a level
+  /// chosen elsewhere. Null while the level has never been chosen.
+  TextColumn get marineLifeNamingLevelHlc => text().nullable()();
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();

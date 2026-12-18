@@ -28088,6 +28088,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Protokoll der Listenanordnung';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Uhr der Artvorschläge';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

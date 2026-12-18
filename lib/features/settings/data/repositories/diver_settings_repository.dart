@@ -187,7 +187,8 @@ class DiverSettingsRepository {
   /// caller probed always wins. The diff in [updateSettingsForDiver] cannot
   /// do this: a null column reads as the default, so a default-valued pref
   /// would look like no change. Returns whether any column was written;
-  /// only then is the row queued for sync.
+  /// only then is the row queued for sync. The marine life naming level
+  /// moves only its own clock (issue #5844), the others the row clock.
   Future<bool> adoptDeviceLocalValues(
     String diverId, {
     double? pscrRatio,
@@ -252,8 +253,12 @@ class DiverSettingsRepository {
                     ),
                   );
         }
+        // The naming level stamps only its own clock (issue #5844), so
+        // adopting it never makes this device's copy of the other settings
+        // the newest row.
+        var levelWritten = 0;
         if (marineLifeNamingLevel != null) {
-          written +=
+          levelWritten =
               await (_db.update(_db.diverSettings)..where(
                     (t) =>
                         t.diverId.equals(diverId) &
@@ -266,8 +271,14 @@ class DiverSettingsRepository {
                     ),
                   );
         }
-        if (written == 0) return false;
-        await _markSettingsPending(diverId, now, notify: false);
+        if (written == 0 && levelWritten == 0) return false;
+        await _markSettingsPending(
+          diverId,
+          now,
+          notify: false,
+          rowClock: written > 0,
+          namingLevelClock: levelWritten > 0,
+        );
         return true;
       });
       if (adopted) {
@@ -681,16 +692,23 @@ class DiverSettingsRepository {
       );
       // A list arrangement change stamps only its own clock (issue #3748):
       // stamping the row clock for a sort would republish this device's
-      // copy of every other setting over a peer's newer change.
+      // copy of every other setting over a peer's newer change. The marine
+      // life naming level does the same (issue #5844).
       final arrangement = SyncFactGroups.diverSettingsListArrangement.columns;
+      final namingLevel = SyncFactGroups.diverSettingsNamingLevel.columns;
       final synced = changed.keys.where(
         (name) => !isDeviceLocalColumn('diverSettings', name),
       );
       await _markSettingsPending(
         diverId,
         now,
-        rowClock: !synced.every(arrangement.containsValue),
+        rowClock: !synced.every(
+          (name) =>
+              arrangement.containsValue(name) ||
+              namingLevel.containsValue(name),
+        ),
         arrangementClock: synced.any(arrangement.containsValue),
+        namingLevelClock: synced.any(namingLevel.containsValue),
       );
       if (changed.containsKey('dive_detail_sections')) {
         await _recordIncidentsShown(diverId, settings.diveDetailSections);
@@ -710,19 +728,24 @@ class DiverSettingsRepository {
   /// unless [notify] is false (a caller inside a transaction notifies after
   /// its commit) tells the sync scheduler.
   ///
-  /// [rowClock] and [arrangementClock] say which clocks the write moves: the
-  /// row clock for any setting outside the list arrangement group, the
-  /// group's own clock for a list arrangement (issue #3748).
+  /// [rowClock], [arrangementClock] and [namingLevelClock] say which clocks
+  /// the write moves: the row clock for any setting outside the groups, a
+  /// group's own clock for a list arrangement (issue #3748) or the marine
+  /// life naming level (issue #5844).
   Future<void> _markSettingsPending(
     String diverId,
     int now, {
     bool notify = true,
     bool rowClock = true,
     bool arrangementClock = false,
+    bool namingLevelClock = false,
   }) async {
     final row = await _rowFor(diverId);
     if (row == null) return;
-    const group = SyncFactGroups.diverSettingsListArrangement;
+    final groups = [
+      if (arrangementClock) SyncFactGroups.diverSettingsListArrangement,
+      if (namingLevelClock) SyncFactGroups.diverSettingsNamingLevel,
+    ];
     // A row with no row clock (from before the HLC rollout, never edited
     // since) cannot be ordered against a peer, whose updatedAt fallback would
     // then take this whole row, stale settings included. Give it one now.
@@ -731,15 +754,17 @@ class DiverSettingsRepository {
         entityType: 'diverSettings',
         recordId: row.id,
         localUpdatedAt: now,
-        alsoStamp: [if (arrangementClock) group],
+        alsoStamp: groups,
       );
     } else {
-      await _syncRepository.markFactsPending(
-        entityType: 'diverSettings',
-        recordId: row.id,
-        localUpdatedAt: now,
-        group: group,
-      );
+      for (final group in groups) {
+        await _syncRepository.markFactsPending(
+          entityType: 'diverSettings',
+          recordId: row.id,
+          localUpdatedAt: now,
+          group: group,
+        );
+      }
     }
     if (notify) SyncEventBus.notifyLocalChange();
   }

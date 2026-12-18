@@ -38,6 +38,15 @@ void main() {
               .getSingle())
           .read<String?>('marine_life_naming_level');
 
+  // The clock the level syncs under (SyncFactGroups.diverSettingsNamingLevel).
+  Future<String?> levelClock(AppDatabase db) async =>
+      (await db
+              .customSelect(
+                'SELECT marine_life_naming_level_hlc FROM diver_settings',
+              )
+              .getSingle())
+          .read<String?>('marine_life_naming_level_hlc');
+
   test('v449 is in the ladder', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(449));
     expect(AppDatabase.migrationVersions, contains(449));
@@ -51,16 +60,18 @@ void main() {
     expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(449));
   });
 
-  test('upgrading from v447 adds the column, unset', () async {
+  test('upgrading from v447 adds the level and its clock, unset', () async {
     final db = AppDatabase(dbAt(447));
     addTearDown(db.close);
     expect(await level(db), isNull);
+    expect(await levelClock(db), isNull);
   });
 
-  test('beforeOpen heals a database already at v449 that lacks it', () async {
+  test('beforeOpen heals a database already at v449 that lacks them', () async {
     final db = AppDatabase(dbAt(449));
     addTearDown(db.close);
     expect(await level(db), isNull);
+    expect(await levelClock(db), isNull);
   });
 
   for (final version in [447, 449]) {
@@ -70,6 +81,8 @@ void main() {
         final db = AppDatabase(dbAt(version, withColumn: true));
         addTearDown(db.close);
         expect(await level(db), 'surer');
+        // A database a build without the clock wrote gains it, unset.
+        expect(await levelClock(db), isNull);
       },
     );
   }

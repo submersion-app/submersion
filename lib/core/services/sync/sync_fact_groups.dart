@@ -11,6 +11,7 @@ class SyncFactGroup {
     required this.clockColumn,
     required this.columns,
     this.nullClockIsUnset = false,
+    this.rowClockFallback = true,
   });
 
   final String name;
@@ -36,6 +37,16 @@ class SyncFactGroup {
   /// settings save. Only a key the side does not send at all (an older peer)
   /// still falls back to the row clock.
   final bool nullClockIsUnset;
+
+  /// Whether a side that sends no clock key at all (a peer on an older
+  /// build) is ordered by its row clock.
+  ///
+  /// On for groups whose columns an older build also wrote, through the row
+  /// clock. Off for a group whose columns are as new as its clock (the
+  /// marine life naming level, issue #5844): such a peer never wrote them,
+  /// and its row clock taking the group would let this device's unchanged
+  /// value beat a level chosen elsewhere before it.
+  final bool rowClockFallback;
 }
 
 /// Which entities carry fact groups: media's device observations, and a
@@ -108,6 +119,23 @@ abstract final class SyncFactGroups {
     nullClockIsUnset: true,
   );
 
+  /// How readily marine life identification suggests a species (issue
+  /// #5844), the diver's choice of naming level. Under the row clock a device
+  /// whose row was newer for any other setting refused the older row that
+  /// carried the level, while the other device kept it, so the two counted
+  /// different species to review for good; and adopting a device's old level
+  /// stamped the row clock, letting its stale copy of every other setting
+  /// win. Under its own clock neither happens. Null is unset, and a peer that
+  /// sends no clock never chose one.
+  static const SyncFactGroup diverSettingsNamingLevel = SyncFactGroup(
+    name: 'namingLevel',
+    clockKey: 'marineLifeNamingLevelHlc',
+    clockColumn: 'marine_life_naming_level_hlc',
+    columns: {'marineLifeNamingLevel': 'marine_life_naming_level'},
+    nullClockIsUnset: true,
+    rowClockFallback: false,
+  );
+
   /// The diver's decision on one of the marine life model's identifications
   /// (issue #4876): accepted or dismissed, the species decided, when, and a
   /// species named from the frame. A machine rewrite (a rename, a video
@@ -130,7 +158,7 @@ abstract final class SyncFactGroups {
 
   static const Map<String, List<SyncFactGroup>> byEntity = {
     'media': [mediaUpload, mediaVerification],
-    'diverSettings': [diverSettingsListArrangement],
+    'diverSettings': [diverSettingsListArrangement, diverSettingsNamingLevel],
     'mediaIdentifications': [identificationDecision],
   };
 
@@ -164,6 +192,9 @@ String? _effectiveClock(Map<String, dynamic>? side, SyncFactGroup g) {
   if (own is String && own.isNotEmpty) return own;
   // Sent, and null: never written (see SyncFactGroup.nullClockIsUnset).
   if (g.nullClockIsUnset && side.containsKey(g.clockKey)) return null;
+  // Not sent: a peer on an older build, which never wrote a group as new as
+  // its clock (see SyncFactGroup.rowClockFallback).
+  if (!g.rowClockFallback) return null;
   final row = side['hlc'];
   return row is String && row.isNotEmpty ? row : null;
 }

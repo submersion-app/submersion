@@ -7896,6 +7896,7 @@
   "settings_conflict_field_equipmentCollapsedGroups": "Gruppi di attrezzatura compressi",
   "settings_conflict_field_recentEquipmentColors": "Colori recenti dell'attrezzatura",
   "settings_conflict_field_listArrangementHlc": "Registro della disposizione degli elenchi",
+  "settings_conflict_field_marineLifeNamingLevelHlc": "Orologio dei suggerimenti di specie",
   "settings_conflict_sortValue": "{field}, {direction}",
   "settings_conflict_field_avgSpeed": "Velocità media",
   "settings_conflict_field_batteryReserveFraction": "Riserva della batteria",
