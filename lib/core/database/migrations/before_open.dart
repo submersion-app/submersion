@@ -307,7 +307,7 @@ extension BeforeOpenBackstops on AppDatabase {
     // v198 backstop: re-assert diver_settings.default_planner_water_type.
     await _assertDefaultPlannerWaterTypeColumn();
 
-    // v199 and v448 backstops: re-assert the certification credential columns.
+    // v199 and v452 backstops: re-assert the certification credential columns.
     await _assertCertificationCredentialColumns();
 
     // v200 backstop: re-assert the transmitter table and the source index

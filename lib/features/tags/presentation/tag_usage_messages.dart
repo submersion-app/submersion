@@ -62,6 +62,10 @@ String tagDeleteMessage(
         tagName,
         usage[scope]!,
       ),
+      TagScope.buddies => l10n.tags_manage_deleteMessage_buddies(
+        tagName,
+        usage[scope]!,
+      ),
     },
     _ => _listed(
       l10n,
@@ -90,6 +94,9 @@ String tagsBulkDeleteMessage(AppLocalizations l10n, Map<TagScope, int> usage) {
         usage[scope]!,
       ),
       TagScope.centers => l10n.tags_manage_bulkDeleteMessage_centers(
+        usage[scope]!,
+      ),
+      TagScope.buddies => l10n.tags_manage_bulkDeleteMessage_buddies(
         usage[scope]!,
       ),
     },
@@ -123,6 +130,7 @@ String tagsMergeAffectedMessage(
         usage[scope]!,
       ),
       TagScope.centers => l10n.tags_manage_mergeAffected_centers(usage[scope]!),
+      TagScope.buddies => l10n.tags_manage_mergeAffected_buddies(usage[scope]!),
     },
     _ => _listed(l10n, l10n.tags_manage_mergeAffected_several, usage, affected),
   };

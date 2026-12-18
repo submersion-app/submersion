@@ -516,6 +516,22 @@ class MediaIdentificationService {
     }
   }
 
+  /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
+  /// are [toSpeciesId] (issue #5854): they are claimed for it, to be
+  /// accepted as it once its tag is written. Runs after any reconcile of
+  /// the same item under way, as a dismissal does. Never throws.
+  Future<void> reclaim(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) => _decisionWrites.run(mediaId, () async {
+    try {
+      await _identifications.reclaim(mediaId, fromSpeciesId, toSpeciesId);
+    } on Object catch (e) {
+      _log.debug('Could not re-name the animals on $mediaId', error: e);
+    }
+  });
+
   /// For media deleted for good: drops their queued requests and waits for
   /// the one running, if it is one of them, so that what it found is
   /// written before the caller purges it rather than after.

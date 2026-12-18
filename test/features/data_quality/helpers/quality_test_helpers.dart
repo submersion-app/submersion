@@ -52,6 +52,7 @@ DiveQualityContext makeContext({
   // as a reason to withhold itself (#1720).
   bool? carriesDiverData = false,
   List<SharedGearOverlap> sharedGearOverlaps = const [],
+  Map<String, TericSourceSerials> tericSerialCorrections = const {},
   StarterCylinder? starterCylinder,
 }) => DiveQualityContext(
   dive: dive,
@@ -70,6 +71,7 @@ DiveQualityContext makeContext({
   knownTransmitterSerials: knownTransmitterSerials,
   mismatchedTransmitterSerials: mismatchedTransmitterSerials,
   sharedGearOverlaps: sharedGearOverlaps,
+  tericSerialCorrections: tericSerialCorrections,
   starterCylinder: starterCylinder,
 );
 

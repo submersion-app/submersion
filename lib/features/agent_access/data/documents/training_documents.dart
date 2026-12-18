@@ -1,5 +1,6 @@
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_level.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -35,6 +36,17 @@ Map<String, Object?> buddyDocument(Buddy b) => {
   'card_diving_since_date': calendarDate(b.cardDivingSince),
   'card_last_dive_date': calendarDate(b.cardLastDive),
   'card_received_at': instant(b.cardReceivedAt),
+};
+
+/// The agent-facing document for a buddy group (issue #5814): a shop's
+/// people when it links a dive centre, or any other circle of buddies.
+Map<String, Object?> buddyGroupDocument(BuddyGroup g) => {
+  'id': g.id,
+  'diver_id': g.diverId,
+  'name': g.name,
+  'dive_center_id': g.diveCenterId,
+  'notes': g.notes,
+  'member_ids': g.memberIds,
 };
 
 /// A certification without its card images, which are bytes.

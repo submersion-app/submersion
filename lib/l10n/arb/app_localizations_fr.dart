@@ -29398,7 +29398,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Observation enregistrée par l\'app';
+      'Observation enregistrée pour cette étiquette';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -37684,7 +37684,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Choisissez au moins une option : plongées, sites, équipement, médias, documents ou centres de plongée';
+      'Choisissez au moins une option : plongées, sites, équipement, médias, documents, centres de plongée ou binômes';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -60756,6 +60756,31 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Autre espèce';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Pas $name : indiquer la bonne espèce';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Qu\'est-ce que c\'est ?';
+
+  @override
+  String get speciesReview_searchAllSpecies =>
+      'Rechercher parmi toutes les espèces';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Identifiée comme $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Autre espèce sur $count photos sur $total';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Oui à tout';
 
   @override
@@ -63586,6 +63611,65 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'L\'émetteur $serial est associé à un article d\'équipement enregistré avec un numéro de série différent';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Numéro de série Teric inversé';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Le Teric a enregistré les numéros de série des émetteurs avec les paires de chiffres inversées : $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored est $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Corriger les numéros de série Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Numéros de série corrigés sur $count plongées',
+      one: 'Numéros de série corrigés sur $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Blocs en double fusionnés sur $count plongées',
+      one: 'Blocs en double fusionnés sur $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossible de fusionner les blocs en double sur $count plongées',
+      one: 'Impossible de fusionner les blocs en double sur $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Entrées d\'émetteur à vérifier : $count';
   }
 
   @override
@@ -73668,4 +73752,222 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveIncidents_lessonsLearned =>
       'Ce qui aiderait la prochaine fois';
+
+  @override
+  String get buddies_list_groupBy_none => 'Aucun';
+
+  @override
+  String get buddies_list_groupBy_group => 'Groupe de binômes';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Étiquette';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Binômes : regroupement';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Proposée pour les binômes';
+
+  @override
+  String get settings_conflict_field_groupId => 'Groupe de binômes';
+
+  @override
+  String get tags_manage_scope_buddies => 'Binômes';
+
+  @override
+  String get tags_manage_useForBuddies => 'Utiliser pour les binômes';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+      zero: '0 binôme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cette étiquette est sur $count binômes. Désactiver « Utiliser pour les binômes » la retire de ces binômes.',
+      one:
+          'Cette étiquette est sur $count binôme. Désactiver « Utiliser pour les binômes » la retire de ce binôme.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return '« $tagName » sera retirée de $_temp0. Cette action est irréversible.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return 'Ces étiquettes seront retirées de $_temp0 au total. Cette action est irréversible.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binômes',
+      one: '$count binôme',
+    );
+    return 'Cela concernera $_temp0 au total.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Regrouper par';
+
+  @override
+  String get buddies_group_noGroup => 'Sans groupe';
+
+  @override
+  String get buddies_group_noTags => 'Sans étiquette';
+
+  @override
+  String get buddies_groups_manage => 'Gérer les groupes';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Créez des groupes pour les centres, clubs et équipes avec qui vous plongez.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Étiquetez vos binômes pour les regrouper ici.';
+
+  @override
+  String get buddies_groups_title => 'Groupes de binômes';
+
+  @override
+  String get buddies_groups_new => 'Nouveau groupe';
+
+  @override
+  String get buddies_groups_edit => 'Modifier le groupe';
+
+  @override
+  String get buddies_groups_name => 'Nom';
+
+  @override
+  String get buddies_groups_nameRequired => 'Saisissez un nom';
+
+  @override
+  String get buddies_groups_duplicateName => 'Un autre groupe porte ce nom';
+
+  @override
+  String get buddies_groups_noCenter => 'Aucun centre de plongée';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Pour les plongées avec ce centre, le sélecteur de binômes affiche ce groupe en premier.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Retirer le centre de plongée';
+
+  @override
+  String get buddies_groups_notes => 'Notes';
+
+  @override
+  String get buddies_groups_members => 'Membres';
+
+  @override
+  String get buddies_groups_addMembers => 'Ajouter des membres';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Rechercher des binômes';
+
+  @override
+  String get buddies_groups_delete => 'Supprimer le groupe';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Supprimer « $name » ? Les binômes restent ; seul le groupe est supprimé.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Regroupez vos binômes';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Retirer $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'Groupes';
+
+  @override
+  String get buddies_groups_addToGroup => 'Ajouter à un groupe';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Nouveau groupe…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Retirer de $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Afficher les binômes avec l\'étiquette $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Tous les binômes';
+
+  @override
+  String get diveCenters_detail_people => 'Personnes';
+
+  @override
+  String get query_buddies_groups => 'Groupes';
+
+  @override
+  String get query_buddies_tags => 'Étiquettes';
+
+  @override
+  String get query_buddyGroups_name => 'Nom';
+
+  @override
+  String get query_buddyGroups_notes => 'Notes';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Nombre de membres';
+
+  @override
+  String get query_buddyGroups_members => 'Membres';
+
+  @override
+  String get query_entity_buddyGroups => 'Groupes de binômes';
+
+  @override
+  String get buddies_groups_notFound => 'Ce groupe n\'existe plus';
+
+  @override
+  String get buddies_groups_saveFailed => 'Impossible d\'enregistrer le groupe';
+
+  @override
+  String get buddies_groups_loadFailed => 'Impossible de charger le groupe';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Impossible de supprimer le groupe';
 }
