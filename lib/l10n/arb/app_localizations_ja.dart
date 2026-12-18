@@ -58097,6 +58097,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => '別の種';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return '$nameではない：正しい種を指定';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'これは何ですか？';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'すべての種を検索';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return '$nameとしてタグ付け';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return '$total枚中$count枚が別の種';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'すべてはい';
 
   @override

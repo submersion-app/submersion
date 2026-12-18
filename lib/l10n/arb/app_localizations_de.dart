@@ -60479,6 +60479,30 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Andere Art';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Nicht $name: die richtige Art angeben';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Was ist es?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Alle Arten durchsuchen';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Als $name markiert';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Andere Art auf $count von $total Fotos';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Ja zu allen';
 
   @override
