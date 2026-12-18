@@ -177,22 +177,83 @@ void main() {
       );
     });
 
-    test('an answer with no account id falls back to the email', () async {
+    // With an id on record, an account that cannot be confirmed is refused
+    // rather than let through on its email: that is the very case the id
+    // exists for. The old connection stays and the new token is ended.
+    test(
+      'an answer with no account id is refused when one is expected',
+      () async {
+        final revoked = <String>[];
+        await store.save(DropboxAuthData(refreshToken: 'rt-existing'));
+        final m = manager(
+          connects({
+            'email': 'diver@example.com',
+            'name': {'display_name': 'Diver'},
+          }, revoked: revoked),
+        );
+        m.beginAuthorization();
+
+        await expectLater(
+          m.completeAuthorization(
+            'the-code',
+            expectedAccount: 'DIVER@example.com',
+            expectedAccountId: 'dbid:personal',
+          ),
+          throwsA(
+            isA<CloudStorageException>().having(
+              (e) => e,
+              'kind',
+              isNot(isA<CloudAccountMismatchException>()),
+            ),
+          ),
+        );
+        expect((await store.load())!.refreshToken, 'rt-existing');
+        expect(revoked, ['Bearer at-1']);
+      },
+    );
+
+    test('a failed lookup is refused when an id is expected', () async {
+      final revoked = <String>[];
+      await store.save(DropboxAuthData(refreshToken: 'rt-existing'));
       final m = manager(
-        connects({
-          'email': 'diver@example.com',
-          'name': {'display_name': 'Diver'},
+        MockClient((request) async {
+          if (request.url.path == '/oauth2/token') return tokenResponse();
+          if (request.url.path == '/2/auth/token/revoke') {
+            revoked.add(request.headers['Authorization'] ?? '');
+            return http.Response('null', 200);
+          }
+          return http.Response('down', 503);
+        }),
+      );
+      m.beginAuthorization();
+
+      await expectLater(
+        m.completeAuthorization(
+          'the-code',
+          expectedAccount: 'diver@example.com',
+          expectedAccountId: 'dbid:personal',
+        ),
+        throwsA(isA<CloudStorageException>()),
+      );
+      expect((await store.load())!.refreshToken, 'rt-existing');
+      expect(revoked, ['Bearer at-1']);
+    });
+
+    test('a failed lookup with no id on record still connects', () async {
+      final m = manager(
+        MockClient((request) async {
+          if (request.url.path == '/oauth2/token') return tokenResponse();
+          return http.Response('down', 503);
         }),
       );
       m.beginAuthorization();
 
       final auth = await m.completeAuthorization(
         'the-code',
-        expectedAccount: 'DIVER@example.com',
-        expectedAccountId: 'dbid:personal',
+        expectedAccount: 'diver@example.com',
       );
 
-      expect(auth.accountId, isNull);
+      expect(auth.refreshToken, 'rt-1');
     });
   });
 

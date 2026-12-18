@@ -1,32 +1,55 @@
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/adapters/dropbox_account_adapter.dart';
 import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_manager.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
-/// Records the Dropbox `account_id` on every Dropbox roster row this device
-/// is signed in to and that has none yet (rows signed in before v450).
+/// Records the Dropbox `account_id` on every Dropbox roster row this device is
+/// signed in to and that has none yet (rows signed in before v450).
 ///
-/// "Sign in again" checks a sign-in against that id, and only runs once
-/// Dropbox has refused the token, when the id can no longer be read. So it
-/// is read here, while the token still works: after a completed sync (see
-/// SyncNotifier), never at launch, since a roster write before the pull
-/// would stamp a fresh clock on a stale row and undo a peer's edit to it. A row with an id
-/// costs one database read; one without asks Dropbox once, through the
-/// row's own stored connection, which then keeps the answer. A row with no
-/// email on record (one seeded from the pre-account config) gets the stored
-/// connection's email too, so a refused sign-in can name the account.
+/// "Sign in again" checks a sign-in against that id, and only runs once Dropbox
+/// has refused the token, when the id can no longer be read. So it is read
+/// here, while the token still works: after a completed sync (see
+/// SyncNotifier), never at launch, since a roster write before the pull would
+/// stamp a fresh clock on a stale row and undo a peer's edit to it. A device
+/// with no sync backend has no peers, so it runs at launch instead
+/// ([runWhenNotSyncing]). A row with an id costs one database read; one without
+/// asks Dropbox once, through the row's own stored connection, which then keeps
+/// the answer. A row with no email on record (one seeded from the pre-account
+/// config) gets the stored connection's email too, so a refused sign-in can
+/// name the account.
 class DropboxAccountIdBackfill {
   DropboxAccountIdBackfill({
     ConnectedAccountsRepository? accounts,
     DropboxAccountAdapter? adapter,
+    SyncRepository? syncRepository,
   }) : _accounts = accounts ?? ConnectedAccountsRepository(),
-       _adapter = adapter ?? DropboxAccountAdapter();
+       _adapter = adapter ?? DropboxAccountAdapter(),
+       _syncRepository = syncRepository;
 
   static final _log = LoggerService.forClass(DropboxAccountIdBackfill);
 
   final ConnectedAccountsRepository _accounts;
   final DropboxAccountAdapter _adapter;
+  final SyncRepository? _syncRepository;
+
+  /// [run] for a device with no sync backend selected, at launch: nothing
+  /// else would run it there, and with no peers there is no newer edit for
+  /// its write to undo. A syncing device is left to the after-sync pass.
+  /// Never throws.
+  Future<void> runWhenNotSyncing() async {
+    try {
+      final syncing =
+          await (_syncRepository ?? SyncRepository()).getCloudProvider() !=
+          null;
+      if (syncing) return;
+    } catch (e) {
+      _log.warning('Could not read the sync backend: $e');
+      return;
+    }
+    await run();
+  }
 
   /// Never throws: a row that cannot be read (signed out, refused token, no
   /// network) is left for the next app run.

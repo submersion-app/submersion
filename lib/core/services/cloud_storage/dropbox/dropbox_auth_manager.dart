@@ -100,7 +100,11 @@ class DropboxAuthManager {
   /// `account_id`), another account throws [CloudAccountMismatchException]
   /// before anything is persisted. The id decides wherever both sides have
   /// one: several accounts can share an email, and an email can change while
-  /// the account stays. The email decides only when either id is missing.
+  /// the account stays. With [expectedAccountId], an account whose id cannot
+  /// be read (a failed lookup, or an answer without one) is refused too, as a
+  /// [CloudStorageException]: it may be the very account the id is there to
+  /// keep out. Without one, the email decides, and an unreadable account is
+  /// not a refusal.
   Future<DropboxAuthData> completeAuthorization(
     String code, {
     String? expectedAccount,
@@ -137,6 +141,15 @@ class DropboxAuthManager {
     }
 
     final signedInAs = account.email ?? account.displayName;
+    final idExpected = expectedAccountId?.trim().isNotEmpty ?? false;
+    if (idExpected && account.accountId == null) {
+      _pendingVerifier = null;
+      await _revokeRefused(tokens['access_token'] as String);
+      throw const CloudStorageException(
+        'Could not confirm which Dropbox account this is, so nothing was '
+        'changed. Try connecting again.',
+      );
+    }
     if (!_isExpectedAccount(account, expectedAccount, expectedAccountId)) {
       _pendingVerifier = null;
       await _revokeRefused(tokens['access_token'] as String);

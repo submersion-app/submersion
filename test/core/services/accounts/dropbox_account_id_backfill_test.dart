@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/accounts/account_credentials_store.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/adapters/dropbox_account_adapter.dart';
@@ -173,6 +174,33 @@ void main() {
       DropboxAccountIdBackfill(accounts: _UnreadableAccounts()).run(),
       completes,
     );
+  });
+
+  group('runWhenNotSyncing', () {
+    test('records the id on a device with no sync backend', () async {
+      final id = await signedInRow();
+
+      await backfill().runWhenNotSyncing();
+
+      expect((await accounts.getById(id))!.providerAccountId, 'dbid:personal');
+    });
+
+    // A syncing device waits for its first completed sync, so the row it
+    // stamps already holds the peers' edits.
+    test('leaves a syncing device to the after-sync pass', () async {
+      final id = await signedInRow();
+      // setSyncAccount updates the metadata row, which the app always has.
+      await SyncRepository().getOrCreateMetadata();
+      await SyncRepository().setSyncAccount(
+        accountId: id,
+        providerType: CloudProviderType.dropbox,
+      );
+
+      await backfill().runWhenNotSyncing();
+
+      expect((await accounts.getById(id))!.providerAccountId, isNull);
+      expect(accountCalls, 0);
+    });
   });
 
   test('another kind is never touched', () async {
