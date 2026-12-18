@@ -6,6 +6,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
+import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
@@ -40,6 +42,10 @@ enum Held {
 
   /// A plan handed over clean (the dive lab, a replan), never saved.
   handedOver,
+
+  /// A saved series of two dives showing its first, unchanged, while its
+  /// second has changes not saved yet.
+  seriesOtherDiveEdited,
 
   /// A blank plan.
   blank,
@@ -108,6 +114,33 @@ void main() {
             c.read(divePlanNotifierProvider).copyWith(isDirty: true),
           );
         }
+      case Held.seriesOtherDiveEdited:
+        await tester.runAsync(() async {
+          await DivePlanSeriesRepository(
+            plans: DivePlanRepository(),
+          ).saveSeries(
+            StoredSeries(
+              id: 's1',
+              name: 'Reef day',
+              dives: [
+                StoredSeriesDive(plan: divePlanFromState(plan)),
+                StoredSeriesDive(
+                  plan: divePlanFromState(
+                    seriesDiveState(
+                      id: 'second',
+                      surfaceInterval: const Duration(hours: 2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+          await openSavedPlan(c, 'held');
+        });
+        final seriesNotifier = c.read(planSeriesNotifierProvider.notifier);
+        seriesNotifier.select(1);
+        editor.updateName('Edited second dive');
+        seriesNotifier.select(0);
       case Held.handedOver:
         editor.loadPlan(plan);
       case Held.blank:
@@ -139,6 +172,17 @@ void main() {
 
     testWidgets('a saved plan with unsaved changes stays', (tester) async {
       await pumpHome(tester, Held.edited);
+
+      expect(startNewPlanUnlessUnsaved(c.read), isFalse);
+      expect(c.read(divePlanNotifierProvider).id, 'held');
+    });
+
+    testWidgets('an unsaved edit on another dive of the series keeps the '
+        'series', (tester) async {
+      await pumpHome(tester, Held.seriesOtherDiveEdited);
+      expect(c.read(divePlanNotifierProvider).id, 'held');
+      expect(c.read(divePlanNotifierProvider).isDirty, isFalse);
+      expect(c.read(planSeriesDirtyProvider), isTrue);
 
       expect(startNewPlanUnlessUnsaved(c.read), isFalse);
       expect(c.read(divePlanNotifierProvider).id, 'held');
