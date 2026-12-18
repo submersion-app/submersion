@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 453;
+  static const int currentSchemaVersion = 454;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2159,6 +2159,12 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Renumbered from 452 when main took
     // it (#5581): a database past a rung never runs it.
     453,
+    // v454: certifications.credential_card_numbers (issue #5734). A nullable
+    // column an older peer omits, so the floor does not move. Renumbered
+    // from 444, 447, 448 and 452: main passed them while this was open, and
+    // a database at 452 never runs a rung below it. Main holds 453
+    // (#5851) and #5738 claims 455.
+    454,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

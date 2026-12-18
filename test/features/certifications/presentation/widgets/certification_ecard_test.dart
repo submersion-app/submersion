@@ -422,6 +422,52 @@ void main() {
       expect(find.text('Open Water'), findsOneWidget);
     });
 
+    group('extra credential numbers (issue #5734)', () {
+      Certification dual({Uint8List? photoFront}) =>
+          _makeCert(
+            agency: 'ffessm',
+            level: CertificationLevel.ffessmN1.name,
+            cardNumber: 'FF-1',
+            photoFront: photoFront,
+          ).copyWith(
+            additionalCredentials: const [
+              CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+            ],
+            credentialCardNumbers: const {'cmas': 'GER-1'},
+          );
+
+      testWidgets('the Also line carries an extra credential number', (
+        tester,
+      ) async {
+        await _pumpCard(tester, certification: dual());
+
+        expect(find.text('Also: CMAS 1★ Diver (GER-1)'), findsOneWidget);
+        expect(find.text('FF-1'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('the photo strip lists an extra credential number', (
+        tester,
+      ) async {
+        await _pumpCard(tester, certification: dual(photoFront: _onePixelPng));
+
+        expect(find.text('CMAS NO. GER-1'), findsOneWidget);
+      });
+
+      testWidgets('a number for an agency the card no longer lists is not '
+          'shown', (tester) async {
+        await _pumpCard(
+          tester,
+          certification: dual().copyWith(
+            credentialCardNumbers: const {'ssi': 'SSI-1'},
+          ),
+        );
+
+        expect(find.textContaining('SSI-1'), findsNothing);
+        expect(find.text('Also: CMAS 1★ Diver'), findsOneWidget);
+      });
+    });
+
     testWidgets('does not overflow on a narrow card with every field filled', (
       tester,
     ) async {

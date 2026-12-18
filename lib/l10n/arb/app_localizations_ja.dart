@@ -4350,6 +4350,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certifications_detail_label_cardNumber => 'カード番号';
 
   @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency カード番号';
+  }
+
+  @override
   String get certifications_detail_label_certification => '認定';
 
   @override
@@ -4610,7 +4615,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String certifications_ecard_credentialWithNumber(
+    String credential,
+    String number,
+  ) {
+    return '$credential（$number）';
+  }
+
+  @override
   String get certifications_ecard_label_cardNumber => 'カード番号';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency カード番号';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -26969,6 +26987,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_additionalCredentials => '追加の認定';
+
+  @override
+  String get settings_conflict_field_credentialCardNumbers => '追加の認定のカード番号';
 
   @override
   String get settings_conflict_field_advisoryKey => '組み込みのアドバイス';

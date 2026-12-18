@@ -13,6 +13,7 @@ import 'package:submersion/features/certifications/domain/certification_title.da
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_edit_fields.dart';
+import 'package:submersion/features/certifications/presentation/editing/credential_card_number_field.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
@@ -106,6 +107,53 @@ class _CertificationDetailsCardEditorState
     _session.set(certificationTitleField, repeats ? stored.name : '');
   }
 
+  /// Sets row [i]'s agency, and moves the row's card number to it. The
+  /// primary row also swaps the card number with the new agency's extra
+  /// number, or hands it to an extra row of the old agency.
+  void _setAgency(int i, String agency) {
+    final rows = _rows;
+    final numbers = _session.valueOf(certificationCredentialCardNumbersField);
+    if (i == 0) {
+      final moved = movePrimaryCardNumber(
+        rows,
+        _session.valueOf(certificationCardNumberField),
+        numbers,
+        agency,
+      );
+      _session.set(certificationCardNumberField, moved.cardNumber);
+      _session.set(certificationCredentialCardNumbersField, moved.numbers);
+    } else {
+      _session.set(
+        certificationCredentialCardNumbersField,
+        moveCredentialCardNumber(numbers, rows, i, agency),
+      );
+    }
+    _setRows(
+      setCredentialAgency(
+        rows,
+        i,
+        agency,
+        catalog: context.certificationCatalog,
+      ),
+    );
+  }
+
+  /// Removes row [i]. Removing the primary row promotes the next, whose
+  /// number becomes the card's own number.
+  void _removeRow(int i) {
+    final rows = _rows;
+    if (i == 0 && rows.length > 1) {
+      final promoted = promoteCredentialCardNumber(
+        rows,
+        _session.valueOf(certificationCardNumberField),
+        _session.valueOf(certificationCredentialCardNumbersField),
+      );
+      _session.set(certificationCardNumberField, promoted.cardNumber);
+      _session.set(certificationCredentialCardNumbersField, promoted.numbers);
+    }
+    _setRows(removeCredential(rows, i));
+  }
+
   @override
   void dispose() {
     _title.dispose();
@@ -156,9 +204,7 @@ class _CertificationDetailsCardEditorState
                 value: agency,
                 labelText: l10n.certifications_edit_label_agency,
                 isDense: true,
-                onChanged: (value) => _setRows(
-                  setCredentialAgency(_rows, i, value, catalog: catalog),
-                ),
+                onChanged: (value) => _setAgency(i, value),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<CertificationOption>(
@@ -177,6 +223,16 @@ class _CertificationDetailsCardEditorState
                 items: certificationLevelItems(context, catalog, agency, level),
                 onChanged: (option) => _onLevelChanged(i, agency, option),
               ),
+              // An extra credential's own number; the primary one's is the
+              // card number field below the title.
+              if (credentialRowHasOwnCardNumber(rows, i)) ...[
+                const SizedBox(height: Spacing.s12),
+                CredentialCardNumberField(
+                  key: ValueKey('cert-edit-card-number-$i-$agency'),
+                  session: _session,
+                  agency: agency,
+                ),
+              ],
             ],
           ),
         ),
@@ -184,7 +240,7 @@ class _CertificationDetailsCardEditorState
           IconButton(
             icon: const Icon(Icons.close),
             tooltip: l10n.certifications_edit_removeRecognition,
-            onPressed: () => _setRows(removeCredential(_rows, i)),
+            onPressed: () => _removeRow(i),
           ),
       ],
     );

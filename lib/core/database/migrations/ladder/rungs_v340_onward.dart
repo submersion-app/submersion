@@ -791,5 +791,10 @@ extension RungsFromV340 on AppDatabase {
     // 452 when main took it (#5581): a database past a rung never runs it.
     if (from < 453) await _assertServiceTimeColumn();
     if (from < 453) await reportProgress();
+
+    // v454 (issue #5734): certifications.credential_card_numbers, nullable,
+    // re-asserted in beforeOpen. The floor does not move.
+    if (from < 454) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 454) await reportProgress();
   }
 }

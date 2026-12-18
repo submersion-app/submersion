@@ -54,7 +54,8 @@ class CustomAgencyMerger {
       .customSelect(
         'SELECT c.id AS id, COALESCE(c.diver_id, b.diver_id) AS diver_id, '
         'c.agency AS agency, '
-        'c.additional_credentials AS additional_credentials '
+        'c.additional_credentials AS additional_credentials, '
+        'c.credential_card_numbers AS credential_card_numbers '
         'FROM certifications c LEFT JOIN buddies b ON b.id = c.buddy_id '
         'WHERE c.agency = ?1 OR c.additional_credentials LIKE ?2',
         variables: [
@@ -122,6 +123,25 @@ class CustomAgencyMerger {
     ]);
   }
 
+  /// The extra credentials' card numbers [raw] (issue #5734) with the
+  /// number kept under [from] moved to [to], or null when it holds none
+  /// under [from]. A number [to] already has stays.
+  static String? _rewriteCardNumbers(String? raw, String from, String to) {
+    if (raw == null || raw.isEmpty) return null;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      return null;
+    }
+    if (decoded is! Map || !decoded.containsKey(from)) return null;
+    return jsonEncode({
+      for (final MapEntry(:key, :value) in decoded.entries)
+        if (key != from) key: value,
+      if (!decoded.containsKey(to)) to: decoded[from],
+    });
+  }
+
   Future<void> merge(
     String customId,
     CertificationAgency target, {
@@ -146,6 +166,11 @@ class CustomAgencyMerger {
             to,
           );
           if (agency != customId && credentials == null) continue;
+          final numbers = _rewriteCardNumbers(
+            r.readNullable<String>('credential_card_numbers'),
+            customId,
+            to,
+          );
           await (_db.update(
             _db.certifications,
           )..where((t) => t.id.equals(id))).write(
@@ -154,6 +179,9 @@ class CustomAgencyMerger {
               additionalCredentials: credentials == null
                   ? const Value.absent()
                   : Value(credentials),
+              credentialCardNumbers: numbers == null
+                  ? const Value.absent()
+                  : Value(numbers),
               updatedAt: Value(now),
             ),
           );

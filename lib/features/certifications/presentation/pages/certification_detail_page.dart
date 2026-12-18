@@ -21,6 +21,7 @@ import 'package:submersion/features/certifications/presentation/widgets/certific
 import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_currency_section.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_credential_rows.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_ecard.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
@@ -703,33 +704,8 @@ class _CertificationDetailContent extends ConsumerWidget {
                       .level(certification.level!)
                       .localizedName(context.l10n),
                 ),
-              if (certification.hasMultipleCredentials)
-                IconDetailRow(
-                  icon: Icons.workspace_premium_outlined,
-                  label:
-                      context.l10n.certifications_detail_label_alsoRecognized,
-                  value: certification.additionalCredentials
-                      .map((c) {
-                        final a = context.certificationCatalog
-                            .agency(c.agency)
-                            .localizedName(context.l10n);
-                        final level = c.level;
-                        final l = level == null
-                            ? null
-                            : context.certificationCatalog
-                                  .level(level)
-                                  .localizedName(context.l10n);
-                        return l == null ? a : '$a $l';
-                      })
-                      .join(' · '),
-                ),
-              if (certification.cardNumber != null)
-                IconDetailRow(
-                  icon: Icons.numbers,
-                  label: context.l10n.certifications_detail_label_cardNumber,
-                  value: certification.cardNumber!,
-                  copyable: true,
-                ),
+              // The extra credentials and every card number (issue #5734).
+              ...certificationCredentialRows(context, certification),
             ],
           ),
         ),
