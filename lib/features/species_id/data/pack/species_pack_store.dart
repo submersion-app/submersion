@@ -70,14 +70,23 @@ class SpeciesPackStore {
     required Future<String> Function() supportPath,
     required this.engine,
     Future<void> Function(String directory)? excludeFromBackup,
+    Future<void> Function(String zipPath, String outPath)? unpack,
   }) : _supportPath = supportPath,
-       _excludeFromBackup = excludeFromBackup;
+       _excludeFromBackup = excludeFromBackup,
+       _unpack = unpack ?? _unpackOffIsolate;
 
   final Future<String> Function() _supportPath;
 
   /// The engine whose model files this device uses.
   final String engine;
   final Future<void> Function(String directory)? _excludeFromBackup;
+
+  /// Unpacks a model zip into a folder; tests count it.
+  final Future<void> Function(String zipPath, String outPath) _unpack;
+
+  /// [unpackModelZip] off the UI isolate: a model is hundreds of megabytes.
+  static Future<void> _unpackOffIsolate(String zipPath, String outPath) =>
+      Isolate.run(() => unpackModelZip(zipPath, outPath));
 
   static const _manifestName = 'manifest.json';
   static final _log = LoggerService.forClass(SpeciesPackStore);
@@ -86,6 +95,10 @@ class SpeciesPackStore {
   /// Each pack folder's repair of a people model an older app left zipped,
   /// once per store, so concurrent and later reads share it.
   final Map<String, Future<void>> _peopleRepairs = {};
+
+  /// Pack folders whose unreadable people detector block has been logged,
+  /// once per store.
+  final Set<String> _peopleProblemsLogged = {};
 
   Future<Directory> root() async =>
       Directory(p.join(await _supportPath(), 'species_id', 'pack'));
@@ -128,14 +141,14 @@ class SpeciesPackStore {
     InstalledPack pack,
     Directory dir,
   ) async {
-    if (pack.peopleDetectorPath != null) return pack;
     final config = pack.manifest.peopleDetectorFor(engine);
     if (config == null) return pack;
     final name = SpeciesPackManifest.modelFile(config.detector.file, engine);
     final zip = File(p.join(dir.path, name));
-    if (!_peopleRepairs.containsKey(dir.path) && !await zip.exists()) {
-      return pack;
-    }
+    // The zip is removed only after a good unpack, so while it is here the
+    // model's folder is not to be trusted, whatever it holds: a repair cut
+    // short leaves part of a model in it.
+    if (!await zip.exists()) return pack;
     await _peopleRepairs.putIfAbsent(
       dir.path,
       () => _repairPeople(zip, pack.manifest.fileNamed(name, engine)!, dir),
@@ -164,20 +177,32 @@ class SpeciesPackStore {
     }
   }
 
-  /// Unpacks the people model [zip] into [out] and removes the zip; a
-  /// partial folder is removed and the failure rethrown.
-  static Future<void> _unpackPeople(File zip, Directory out) async {
-    if (await out.exists()) await out.delete(recursive: true);
-    final zipPath = zip.path;
-    final outPath = out.path;
+  /// Unpacks the people model [zip] into [out] and removes the zip. It is
+  /// unpacked beside [out] and renamed into place only once it holds a
+  /// model, so a repair cut short never leaves part of a model where the
+  /// model goes. A zip holding no model fails like one that will not
+  /// unpack: the partial folder is removed and the failure rethrown.
+  Future<void> _unpackPeople(File zip, Directory out) async {
+    final temp = Directory('${out.path}$_unpackingSuffix');
+    if (await temp.exists()) await temp.delete(recursive: true);
     try {
-      await Isolate.run(() => unpackModelZip(zipPath, outPath));
-    } on Object {
+      await _unpack(zip.path, temp.path);
+      if (await _model(temp) == null) {
+        throw const PackManifestException(
+          PackManifestFailure.malformed,
+          'the people model zip holds no model',
+        );
+      }
       if (await out.exists()) await out.delete(recursive: true);
+      await temp.rename(out.path);
+    } on Object {
+      if (await temp.exists()) await temp.delete(recursive: true);
       rethrow;
     }
     await zip.delete();
   }
+
+  static const _unpackingSuffix = '.unpacking';
 
   /// Installs the version in staging, whose files the caller has verified:
   /// unpacks every model (each detector's and the classifier), writes the
@@ -196,8 +221,7 @@ class SpeciesPackStore {
       final zipPath = zip.path;
       final outPath = out.path;
       try {
-        // Hundreds of megabytes: off the UI isolate.
-        await Isolate.run(() => unpackModelZip(zipPath, outPath));
+        await _unpack(zipPath, outPath);
       } on Object {
         if (await out.exists()) await out.delete(recursive: true);
         rethrow;
@@ -402,6 +426,12 @@ class SpeciesPackStore {
       manifest = SpeciesPackManifest.parse(await manifestFile.readAsString());
     } on PackManifestException {
       return null;
+    }
+    final problem = manifest.peopleDetectorProblem;
+    if (problem != null && _peopleProblemsLogged.add(dir.path)) {
+      _log.warning(
+        'The pack\'s people detector block cannot be read: $problem',
+      );
     }
     final detectors = <String>[];
     for (final detector in manifest.detectors) {

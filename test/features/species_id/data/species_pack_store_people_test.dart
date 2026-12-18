@@ -7,6 +7,8 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/services/float16.dart';
@@ -25,6 +27,13 @@ Uint8List _zipOf(String folder) {
 
 /// A people model zip that is not a zip at all.
 final _brokenZip = Uint8List.fromList(List.generate(64, (i) => i));
+
+/// A people model zip whose one entry would land outside its folder.
+Uint8List get _escapingZip {
+  final archive = Archive()
+    ..addFile(ArchiveFile.bytes('../escaped.bin', Uint8List(16)));
+  return Uint8List.fromList(ZipEncoder().encodeBytes(archive));
+}
 
 final _peopleZip = _zipOf('detector-people.mlpackage');
 
@@ -59,15 +68,34 @@ SpeciesPackManifest _manifest(
 void main() {
   late Directory support;
   late SpeciesPackStore store;
+  late List<String> unpacked;
+  late List<String> logged;
+
+  /// A store whose unpacking is counted, by the folder it unpacks into.
+  SpeciesPackStore newStore() => SpeciesPackStore(
+    supportPath: () async => support.path,
+    engine: 'coreml',
+    unpack: (zipPath, outPath) async {
+      unpacked.add(p.basename(outPath));
+      unpackModelZip(zipPath, outPath);
+    },
+  );
 
   setUp(() async {
     support = await Directory.systemTemp.createTemp('pack_store_people_test');
-    store = SpeciesPackStore(
-      supportPath: () async => support.path,
-      engine: 'coreml',
-    );
+    unpacked = [];
+    logged = [];
+    store = newStore();
+    final sub = LoggerService.logStream.listen((LogEntry entry) {
+      if (entry.message.contains('people')) logged.add(entry.message);
+    });
+    addTearDown(sub.cancel);
   });
   tearDown(() => deleteTempDir(support));
+
+  /// Unpackings of the people model, wherever they went.
+  int peopleUnpacks() =>
+      unpacked.where((f) => f.startsWith('detector-people')).length;
 
   /// Writes every file of [manifest] into staging, the people model as
   /// [people].
@@ -120,10 +148,8 @@ void main() {
       p.join(pack.directory, 'detector-people.coreml.zip'),
     ).writeAsBytesSync(zip);
     // A fresh store, as after the app updates.
-    store = SpeciesPackStore(
-      supportPath: () async => support.path,
-      engine: 'coreml',
-    );
+    store = newStore();
+    unpacked.clear();
     return pack;
   }
 
@@ -159,13 +185,16 @@ void main() {
       expect(pack.detectorPaths, hasLength(1));
     });
 
-    test(
-      'a people zip that will not unpack leaves the pack installed',
-      () async {
-        final manifest = _manifest('2026.12.1', people: _brokenZip);
-        await stage(manifest, people: _brokenZip);
+    for (final (name, zip) in [
+      ('holds no model', _brokenZip),
+      ('would land outside its folder', _escapingZip),
+    ]) {
+      test('a people zip that $name leaves the pack installed', () async {
+        final manifest = _manifest('2026.12.1', people: zip);
+        await stage(manifest, people: zip);
 
         final pack = await store.install(manifest);
+        await pumpEventQueue();
 
         expect(pack.peopleDetectorPath, isNull);
         expect(pack.detectorPaths, hasLength(1));
@@ -173,8 +202,9 @@ void main() {
           Directory(p.join(pack.directory, 'detector-people')).existsSync(),
           isFalse,
         );
-      },
-    );
+        expect(logged, hasLength(1));
+      });
+    }
 
     test('a pack installed by an older app is repaired on read', () async {
       final manifest = _manifest('2026.12.1', people: _peopleZip);
@@ -222,19 +252,83 @@ void main() {
 
       expect(packs[0]!.peopleDetectorPath, isNotNull);
       expect(packs[1]!.peopleDetectorPath, packs[0]!.peopleDetectorPath);
+      expect(peopleUnpacks(), 1);
     });
 
-    test('a repair that fails is not tried again in this store', () async {
-      final manifest = _manifest('2026.12.1', people: _brokenZip);
-      await installedByAnOlderApp(manifest, _brokenZip);
+    for (final (name, zip) in [
+      ('holds no model', _brokenZip),
+      ('would land outside its folder', _escapingZip),
+    ]) {
+      test('a repair whose zip $name is logged, left, and not tried again '
+          'in this store', () async {
+        final manifest = _manifest('2026.12.1', people: zip);
+        final pack = await installedByAnOlderApp(manifest, zip);
 
-      final first = await store.installed();
-      // A second read finds the zip still there and must not try it again.
-      final second = await store.installed();
+        final first = await store.installed();
+        final second = await store.installed();
+        await pumpEventQueue();
 
-      expect(first!.peopleDetectorPath, isNull);
-      expect(second!.peopleDetectorPath, isNull);
-      expect(second.detectorPaths, hasLength(1));
+        expect(first!.peopleDetectorPath, isNull);
+        expect(second!.peopleDetectorPath, isNull);
+        expect(second.detectorPaths, hasLength(1));
+        expect(peopleUnpacks(), 1);
+        expect(logged, hasLength(1));
+        expect(
+          File(
+            p.join(pack.directory, 'detector-people.coreml.zip'),
+          ).existsSync(),
+          isTrue,
+        );
+        expect(
+          Directory(p.join(pack.directory, 'detector-people')).existsSync(),
+          isFalse,
+        );
+      });
+    }
+
+    test('a repair cut short is done again at the next launch', () async {
+      final manifest = _manifest('2026.12.1', people: _peopleZip);
+      final pack = await installedByAnOlderApp(manifest, _peopleZip);
+      // What a repair killed partway leaves: part of the model where the
+      // model goes, and the zip, removed only after a good unpack.
+      final partial = Directory(p.join(pack.directory, 'detector-people'))
+        ..createSync();
+      File(p.join(partial.path, 'half.bin')).writeAsBytesSync(Uint8List(4));
+
+      final repaired = await store.installed();
+
+      expect(
+        p.basename(repaired!.peopleDetectorPath!),
+        'detector-people.mlpackage',
+      );
+      expect(File(p.join(partial.path, 'half.bin')).existsSync(), isFalse);
+      expect(
+        File(p.join(pack.directory, 'detector-people.coreml.zip')).existsSync(),
+        isFalse,
+      );
+    });
+
+    test('a block this build cannot read is logged once per store', () async {
+      final manifest = SpeciesPackManifest.parse(
+        manifestV2Json((m) {
+          m['packVersion'] = '2026.12.1';
+          (m['classifier']! as Map)['embeddingSize'] = 3;
+          (m['detectors']! as List).removeAt(1);
+          (m['files']! as List).removeWhere(
+            (f) => (f as Map)['name'] == 'detector-megalodon.coreml.zip',
+          );
+          m['peopleDetector'] = {...peopleDetectorBlock(), 'format': 'yolo'};
+        }),
+      );
+      await stage(manifest);
+      await store.install(manifest);
+
+      await store.installed();
+      await store.installed();
+      await pumpEventQueue();
+
+      expect(logged, hasLength(1));
+      expect(logged.single, contains('yolo'));
     });
 
     test('adoptManifest keeps the people path while the block stays', () async {
