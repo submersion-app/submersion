@@ -88,7 +88,7 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
     blocks: {
       'members': (group, _) async => [
         for (final m in await r.buddyGroups.memberNames(group.id))
-          {'id': m.id, 'name': m.name},
+          {'id': m.id, 'name': m.name, 'name_suffix': m.nameSuffix},
       ],
     },
   ),

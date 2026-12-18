@@ -71,11 +71,12 @@ class FakeBuddyGroupRepository implements BuddyGroupRepository {
 
   /// The fake holds no buddies, so each member is named by its id.
   @override
-  Future<List<({String id, String name})>> memberNames(String groupId) async =>
-      [
-        for (final id in _groups[groupId]?.memberIds ?? const <String>[])
-          (id: id, name: id),
-      ];
+  Future<List<({String id, String name, String? nameSuffix})>> memberNames(
+    String groupId,
+  ) async => [
+    for (final id in _groups[groupId]?.memberIds ?? const <String>[])
+      (id: id, name: id, nameSuffix: null),
+  ];
 
   @override
   Future<Map<String, Set<String>>> membershipByBuddy({

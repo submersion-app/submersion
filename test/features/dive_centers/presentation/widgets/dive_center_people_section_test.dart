@@ -35,6 +35,7 @@ void main() {
     WidgetTester tester,
     List<BuddyGroup> groups, {
     int buddyCount = 4,
+    Map<int, String> suffixes = const {},
     Size size = const Size(1024, 800),
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -50,7 +51,13 @@ void main() {
           allBuddiesProvider.overrideWith(
             (ref) async => [
               for (var i = 0; i < buddyCount; i++)
-                Buddy(id: 'b$i', name: 'Buddy $i', createdAt: t, updatedAt: t),
+                Buddy(
+                  id: 'b$i',
+                  name: 'Buddy $i',
+                  nameSuffix: suffixes[i],
+                  createdAt: t,
+                  updatedAt: t,
+                ),
             ],
           ),
         ],
@@ -94,6 +101,19 @@ void main() {
     expect(find.text('Instructors'), findsOneWidget);
     // In two of the shop's groups: listed under both.
     expect(find.text('Buddy 1'), findsNWidgets(2));
+  });
+
+  testWidgets('a name suffix shows after the name (issue #5795)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      [
+        group('g1', 'Staff', ['b0']),
+      ],
+      suffixes: {0: 'Boat crew'},
+    );
+    expect(find.text('Buddy 0 (Boat crew)'), findsOneWidget);
   });
 
   testWidgets("people section ignores another profile's group", (tester) async {

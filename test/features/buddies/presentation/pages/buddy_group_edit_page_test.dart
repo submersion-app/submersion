@@ -21,6 +21,13 @@ void main() {
     Buddy(id: 'b1', name: 'Maria Lopez', createdAt: t, updatedAt: t),
     Buddy(id: 'b2', name: 'Javier Ruiz', createdAt: t, updatedAt: t),
     Buddy(id: 'b3', name: 'Sam Keller', createdAt: t, updatedAt: t),
+    Buddy(
+      id: 'b4',
+      name: 'Maria Lopez',
+      nameSuffix: 'Cozumel',
+      createdAt: t,
+      updatedAt: t,
+    ),
   ];
   final center = DiveCenter(
     id: 'c1',
@@ -141,6 +148,26 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(repository.all.single.memberIds, ['b2']);
+  });
+
+  // Two buddies with one name are told apart by the suffix, as every other
+  // buddy list does (issue #5795).
+  testWidgets('member chips show a name suffix', (tester) async {
+    await pump(
+      tester,
+      groupId: 'g1',
+      groups: [
+        stored('g1', 'Club', members: ['b1', 'b4']),
+      ],
+    );
+    expect(find.text('Maria Lopez'), findsOneWidget);
+    expect(find.text('Maria Lopez (Cozumel)'), findsOneWidget);
+    await tester.tap(find.text('Add members'));
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(CheckboxListTile, 'Maria Lopez (Cozumel)'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('delete asks first and says the buddies stay', (tester) async {

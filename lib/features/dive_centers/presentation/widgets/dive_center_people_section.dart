@@ -38,7 +38,10 @@ class DiveCenterPeopleSection extends ConsumerWidget {
         (
           group: g,
           members: [for (final id in g.memberIds) ?buddies[id]]
-            ..sort((a, b) => compareTextForSort(a.name, b.name)),
+            ..sort(
+              (a, b) =>
+                  compareTextForSort(a.labelWithSuffix, b.labelWithSuffix),
+            ),
         ),
     ];
     final several = groups.length > 1;
@@ -83,7 +86,12 @@ class DiveCenterPeopleSection extends ConsumerWidget {
           for (final b in s.members)
             ListTile(
               leading: const Icon(Icons.person_outline),
-              title: Text(b.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              // With its suffix, as every buddy list shows it (#5795).
+              title: Text(
+                b.labelWithSuffix,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               onTap: () => context.push('/buddies/${b.id}'),
             ),
         ],

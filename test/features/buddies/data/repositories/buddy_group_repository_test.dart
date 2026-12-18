@@ -225,11 +225,15 @@ void main() {
     await db.customStatement(
       "UPDATE buddies SET name = 'adam' WHERE id = 'b2'",
     );
+    // A suffix tells two buddies of one name apart (issue #5795).
+    await db.customStatement(
+      "UPDATE buddies SET name_suffix = 'Boat' WHERE id = 'b1'",
+    );
     await repository.setMembers(a.id, {'b1', 'b2', 'shared'});
     expect(await repository.memberNames(a.id), [
-      (id: 'b2', name: 'adam'),
-      (id: 'shared', name: 'shared'),
-      (id: 'b1', name: 'Zoe'),
+      (id: 'b2', name: 'adam', nameSuffix: null),
+      (id: 'shared', name: 'shared', nameSuffix: null),
+      (id: 'b1', name: 'Zoe', nameSuffix: 'Boat'),
     ]);
     expect(await repository.memberNames('missing'), isEmpty);
   });

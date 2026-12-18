@@ -48,7 +48,8 @@ class _BuddyMultiSelectState extends ConsumerState<_BuddyMultiSelect> {
     final folded = foldForSearch(_query.trim());
     final buddies = [
       for (final b in ref.watch(allBuddiesProvider).value ?? const [])
-        if (folded.isEmpty || foldForSearch(b.name).contains(folded)) b,
+        if (folded.isEmpty || foldForSearch(b.labelWithSuffix).contains(folded))
+          b,
     ];
     return Column(
       children: [
@@ -93,7 +94,8 @@ class _BuddyMultiSelectState extends ConsumerState<_BuddyMultiSelect> {
               return CheckboxListTile(
                 value: _chosen.contains(buddy.id),
                 title: Text(
-                  buddy.name,
+                  // With its suffix, as every buddy list shows it (#5795).
+                  buddy.labelWithSuffix,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

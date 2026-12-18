@@ -9,6 +9,8 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart'
+    show buddyLabel;
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 
 /// Buddy groups and their members (issue #5814).
@@ -103,9 +105,11 @@ class BuddyGroupRepository {
     return _withMembers(rows);
   }
 
-  /// The group's members by name (case and accents folded), read in one
-  /// query however large the group.
-  Future<List<({String id, String name})>> memberNames(String groupId) async {
+  /// The group's members by name (case and accents folded), each with its
+  /// name suffix (issue #5795), read in one query however large the group.
+  Future<List<({String id, String name, String? nameSuffix})>> memberNames(
+    String groupId,
+  ) async {
     final query = _db.select(_db.buddyGroupMembers).join([
       innerJoin(
         _db.buddies,
@@ -114,9 +118,18 @@ class BuddyGroupRepository {
     ])..where(_db.buddyGroupMembers.groupId.equals(groupId));
     final members = [
       for (final r in await query.get())
-        (id: r.readTable(_db.buddies).id, name: r.readTable(_db.buddies).name),
+        (
+          id: r.readTable(_db.buddies).id,
+          name: r.readTable(_db.buddies).name,
+          nameSuffix: r.readTable(_db.buddies).nameSuffix,
+        ),
     ];
-    return members..sort((a, b) => compareTextForSort(a.name, b.name));
+    return members..sort(
+      (a, b) => compareTextForSort(
+        buddyLabel(a.name, a.nameSuffix),
+        buddyLabel(b.name, b.nameSuffix),
+      ),
+    );
   }
 
   /// Buddy id to the ids of the profile's groups the buddy is in.

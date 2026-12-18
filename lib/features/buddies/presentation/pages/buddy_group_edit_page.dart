@@ -318,7 +318,8 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
         .firstOrNull;
     final memberNames = [
       for (final id in _members)
-        if (buddies[id] != null) (id: id, name: buddies[id]!.name),
+        // With its suffix, so two buddies of one name tell apart (#5795).
+        if (buddies[id] case final b?) (id: id, name: b.labelWithSuffix),
     ]..sort((a, b) => compareTextForSort(a.name, b.name));
 
     return PopScope(
