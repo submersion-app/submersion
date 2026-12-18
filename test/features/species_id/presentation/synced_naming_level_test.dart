@@ -13,7 +13,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 
 import '../../../helpers/test_database.dart';
 
-/// The marine life naming level is per-diver and synced since v454 (issue
+/// The marine life naming level is per-diver and synced since v456 (issue
 /// #5844). As a per-device pref it let two synced devices suggest, and count
 /// to review, different species: 118 on one and 315 on the other.
 void main() {

@@ -14,12 +14,13 @@ extension RungsFromV454 on AppDatabase {
     int from,
     Future<void> Function() reportProgress,
   ) async {
-    // v454 (issue #5844): diver_settings.marine_life_naming_level, its own
+    // v456 (issue #5844): diver_settings.marine_life_naming_level, its own
     // sync clock and the mark of a level carried over from an old
     // preference. Nullable, no backfill (each device adopts its own pref on
     // load), re-asserted in beforeOpen. The floor does not move. Numbered
-    // 454: main holds 453 (#5851).
-    if (from < 454) await _assertMarineLifeNamingLevelColumn();
-    if (from < 454) await reportProgress();
+    // 456: main holds 453 (#5851), and open #5737 claims 454 and #5738 and
+    // #5850 455.
+    if (from < 456) await _assertMarineLifeNamingLevelColumn();
+    if (from < 456) await reportProgress();
   }
 }

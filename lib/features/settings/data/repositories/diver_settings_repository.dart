@@ -40,6 +40,7 @@ import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
@@ -730,6 +731,9 @@ class DiverSettingsRepository {
       // The value and its clocks land in one transaction (issue #5844): a
       // sync applying a peer's value between them would take the new clock.
       await _db.transaction(() async {
+        // When the row was last written, read before this write moves it:
+        // the honest clock for a row with none (see _markSettingsPending).
+        final lastWrittenAt = (await _rowFor(diverId))?.updatedAt;
         await (_db.update(
           _db.diverSettings,
         )..where((t) => t.diverId.equals(diverId))).write(
@@ -763,6 +767,7 @@ class DiverSettingsRepository {
           arrangementClock: synced.any(arrangement.containsValue),
           namingLevelClock: synced.any(namingLevel.containsValue),
           notify: false,
+          lastWrittenAt: lastWrittenAt,
         );
       });
       // After the commit, so a sync it starts sees the write.
@@ -789,6 +794,13 @@ class DiverSettingsRepository {
   /// the write moves: the row clock for any setting outside the groups, a
   /// group's own clock for a list arrangement (issue #3748) or the marine
   /// life naming level (issue #5844).
+  ///
+  /// A row with no row clock (from before the HLC rollout) takes one: a
+  /// fresh one when [rowClock] is set, else, given [lastWrittenAt], an
+  /// honest one from when the row was last written, so a group-only write
+  /// never makes the row's stale settings the newest while its group still
+  /// orders against a peer's (issue #5844). Without [lastWrittenAt] it takes
+  /// a fresh one, as before.
   Future<void> _markSettingsPending(
     String diverId,
     int now, {
@@ -796,6 +808,7 @@ class DiverSettingsRepository {
     bool rowClock = true,
     bool arrangementClock = false,
     bool namingLevelClock = false,
+    int? lastWrittenAt,
   }) async {
     final row = await _rowFor(diverId);
     if (row == null) return;
@@ -806,7 +819,23 @@ class DiverSettingsRepository {
     // A row with no row clock (from before the HLC rollout, never edited
     // since) cannot be ordered against a peer, whose updatedAt fallback would
     // then take this whole row, stale settings included. Give it one now.
-    if (rowClock || row.hlc == null) {
+    final honestClock = !rowClock && row.hlc == null && lastWrittenAt != null;
+    if (honestClock) {
+      await (_db.update(
+        _db.diverSettings,
+      )..where((t) => t.id.equals(row.id) & t.hlc.isNull())).write(
+        DiverSettingsCompanion(
+          hlc: Value(
+            Hlc(
+              lastWrittenAt,
+              0,
+              await _syncRepository.getDeviceId(),
+            ).toString(),
+          ),
+        ),
+      );
+    }
+    if (rowClock || (row.hlc == null && !honestClock)) {
       await _syncRepository.markRecordPending(
         entityType: 'diverSettings',
         recordId: row.id,
@@ -1328,7 +1357,7 @@ class DiverSettingsRepository {
           _defaults.profileMetricsFollowViewport,
       profileZoomTimeOnly:
           row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
-      // Null: never chosen (v454); the species id feature reads the default.
+      // Null: never chosen (v456); the species id feature reads the default.
       marineLifeNamingLevel: row.marineLifeNamingLevel,
       mapStyle: MapStyle.fromName(row.mapStyle),
       mapSeamarks: row.mapSeamarks,

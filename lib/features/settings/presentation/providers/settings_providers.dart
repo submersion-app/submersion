@@ -146,7 +146,7 @@ class SettingsKeys {
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';
 
   /// How sure the app must be before it names a fish, a naming level's id
-  /// (issue #4721). Per-diver (synced) since v454 (issue #5844): this pref is
+  /// (issue #4721). Per-diver (synced) since v456 (issue #5844): this pref is
   /// the store while no diver exists, and the value a diver row that has
   /// never held one adopts.
   static const String marineLifeNamingLevel = 'species_id_naming_level';
@@ -1044,7 +1044,7 @@ class AppSettings implements UnitFormatterSettings {
 
   /// How readily marine life identification suggests a species: a
   /// `NamingLevel` id, or null while the diver has never chosen one, which
-  /// reads as the default level. Per-diver (synced) since v454 (issue
+  /// reads as the default level. Per-diver (synced) since v456 (issue
   /// #5844): as a per-device pref it let two synced devices name, and count
   /// to review, different species.
   final String? marineLifeNamingLevel;
@@ -2334,7 +2334,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     // The Time only zoom choice (v389, issue #5069) follows the same rule.
     final zoomTimeOnlyPref = prefs.getBool(SettingsKeys.profileZoomTimeOnly);
-    // The marine life naming level (v454, issue #5844) too.
+    // The marine life naming level (v456, issue #5844) too.
     final namingLevelPref = prefs.getString(SettingsKeys.marineLifeNamingLevel);
     final o2CellUnit = O2CellUnit.values.firstWhere(
       (u) => u.name == prefs.getString(SettingsKeys.o2CellUnit),

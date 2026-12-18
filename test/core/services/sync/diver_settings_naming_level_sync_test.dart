@@ -8,6 +8,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
@@ -165,6 +166,32 @@ void main() {
       );
       expect(payload.data.diverSettings.map((r) => r['id']), [rowId]);
     });
+  });
+
+  // Review on #5846: a row from before the HLC rollout has no row clock. A
+  // level chosen on it gets the row an honest clock, from when the row was
+  // last written, so its stale settings never become the newest.
+  test('choosing a level on a row with no row clock does not make its other '
+      'settings the newest', () async {
+    const writtenAt = 1000000;
+    await db.customStatement(
+      "UPDATE diver_settings SET hlc = NULL, updated_at = $writtenAt "
+      "WHERE diver_id = 'd1'",
+    );
+
+    await save((s) => s.copyWith(marineLifeNamingLevel: 'surer'));
+
+    final after = await read();
+    expect(after.level, 'surer');
+    expect(Hlc.parse(after.hlc!).physicalTime, writtenAt);
+    expect(after.levelClock!.compareTo(after.hlc!), greaterThan(0));
+
+    // A peer's settings, newer than this row's, still win; the level stays.
+    final peer = await local();
+    await apply({...peer, 'depthUnit': 'feet', 'hlc': await laterClock()});
+    final merged = await read();
+    expect(merged.depth, 'feet');
+    expect(merged.level, 'surer');
   });
 
   group('adopting this device\'s old level', () {

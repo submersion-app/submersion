@@ -460,7 +460,7 @@ class DiverSettings extends Table {
   /// as off.
   BoolColumn get profileZoomTimeOnly => boolean().nullable()();
 
-  /// v454 (issue #5844): how readily marine life identification suggests a
+  /// v456 (issue #5844): how readily marine life identification suggests a
   /// species, a NamingLevel id. It was a per-device preference, so two
   /// synced devices named, and counted to review, different species.
   /// Nullable ON PURPOSE, like the columns above: null marks a row that has
@@ -468,13 +468,13 @@ class DiverSettings extends Table {
   /// default level.
   TextColumn get marineLifeNamingLevel => text().nullable()();
 
-  /// v454 (issue #5844): the clock [marineLifeNamingLevel] syncs under, its
+  /// v456 (issue #5844): the clock [marineLifeNamingLevel] syncs under, its
   /// own rather than the row's (SyncFactGroups.diverSettingsNamingLevel), so
   /// a device whose row is newer for another setting still takes a level
   /// chosen elsewhere. Null while the level has never been chosen.
   TextColumn get marineLifeNamingLevelHlc => text().nullable()();
 
-  /// v454 (issue #5844): true when [marineLifeNamingLevel] was carried over
+  /// v456 (issue #5844): true when [marineLifeNamingLevel] was carried over
   /// from this device's old preference rather than chosen. A chosen level
   /// outranks a carried-over one whatever the clocks say, so a device that
   /// upgrades late never lets its old preference beat a level picked on
