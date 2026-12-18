@@ -518,9 +518,14 @@ It writes nothing when the rule returns nothing.
   3. the diver has not changed it: count, abundance and notes are still
      what the app wrote (count 1, abundance null, notes empty).
   Otherwise the sighting stays, as today.
-- Once a tag is confirmed it is the diver's own; removing it later follows
-  today's rule and never removes a sighting **(proposed)**. Confirming
-  therefore clears the "created its sighting" mark.
+- Once a tag is confirmed it is the diver's own, but the sighting it
+  created is still only there because of the photo **(decided, issue
+  #5845)**. Confirming keeps the "created its sighting" mark, a hand tag
+  that logs the dive's sighting records it too, and removing any tag (or
+  deleting its photo) removes that sighting under the same guards 2 and 3.
+  A sighting the diver logged before tagging carries no mark and stays. A
+  species the app created goes only with an unconfirmed tag: confirming
+  still clears that mark.
 - A tag on media with no dive (site photos) never has a sighting, as
   today.
 

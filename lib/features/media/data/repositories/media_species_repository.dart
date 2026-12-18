@@ -92,9 +92,10 @@ class MediaSpeciesRepository {
   /// is already linked: uniqueness lives here, not in a schema constraint.
   ///
   /// [unconfirmed] marks a tag the app applied (issue #4727);
-  /// [createdSighting] and [createdSpecies] record what the app created for
-  /// it, so rejecting the tag can take them too. All false for the diver's
-  /// own tags, stored as null.
+  /// [createdSighting] and [createdSpecies] record what was created for it,
+  /// so removing the tag can take them too. A hand tag can carry
+  /// [createdSighting] (issue #5845), never the other two. False is stored
+  /// as null.
   Future<MediaSpeciesTag> addTag({
     required String mediaId,
     required String speciesId,
@@ -152,13 +153,17 @@ class MediaSpeciesRepository {
   }
 
   /// Makes a tag the app applied the diver's own (issue #4727): clears the
-  /// three marks and, when given, links [sightingId]. The row's clock is
-  /// restamped so the confirm reaches peers and wins over older copies. A
-  /// hand tag, or no tag, is left alone.
+  /// unconfirmed and created-species marks and, when given, links
+  /// [sightingId]. The created-sighting mark stays (issue #5845): the tag
+  /// still created that sighting, so removing the tag later takes it.
+  /// [createdSighting] marks a [sightingId] logged now for this tag. The
+  /// row's clock is restamped so the confirm reaches peers and wins over
+  /// older copies. A hand tag, or no tag, is left alone.
   Future<void> confirmTag({
     required String mediaId,
     required String speciesId,
     String? sightingId,
+    bool createdSighting = false,
   }) async {
     final existing = await _findTag(mediaId, speciesId);
     if (existing == null || existing.unconfirmed != 1) return;
@@ -167,7 +172,9 @@ class MediaSpeciesRepository {
     )..where((t) => t.id.equals(existing.id))).write(
       MediaSpeciesCompanion(
         unconfirmed: const Value(null),
-        createdSighting: const Value(null),
+        createdSighting: createdSighting
+            ? const Value(1)
+            : const Value.absent(),
         createdSpecies: const Value(null),
         sightingId: sightingId == null
             ? const Value.absent()
@@ -184,13 +191,15 @@ class MediaSpeciesRepository {
 
   /// Points the tag linking [mediaId] and [speciesId] at [sightingId], or at
   /// no sighting when null, for media moved onto another dive (issue #5122).
-  /// The tag's "created the sighting" mark goes with the old link: the app
-  /// created that sighting, not the one the tag points at now. No tag, or a
-  /// tag already pointing there, is left alone.
+  /// The tag's "created the sighting" mark goes with the old link: it
+  /// created that sighting, not the one the tag points at now, unless
+  /// [createdSighting] says [sightingId] was logged now for this tag (issue
+  /// #5845). No tag, or a tag already pointing there, is left alone.
   Future<void> setTagSighting({
     required String mediaId,
     required String speciesId,
     required String? sightingId,
+    bool createdSighting = false,
   }) async {
     final existing = await _findTag(mediaId, speciesId);
     if (existing == null || existing.sightingId == sightingId) return;
@@ -199,7 +208,7 @@ class MediaSpeciesRepository {
     )..where((t) => t.id.equals(existing.id))).write(
       MediaSpeciesCompanion(
         sightingId: Value(sightingId),
-        createdSighting: const Value(null),
+        createdSighting: Value(_flag(createdSighting && sightingId != null)),
       ),
     );
     await _syncRepository.markRecordPending(
@@ -259,11 +268,12 @@ class MediaSpeciesRepository {
     return rows.map(_tagFromRow).toList();
   }
 
-  /// Hands the app's "created its sighting" and "created its species"
-  /// marks to [tagId], another unconfirmed app tag of the same sighting or
-  /// species, when the tag that held them is rejected (issue #4727): the
-  /// last of them to go then takes what the app created. Restamped, so the
-  /// hand-over reaches peers.
+  /// Hands the "created its sighting" and "created its species" marks to
+  /// [tagId], another tag of the same sighting or species, when the tag
+  /// that held them is removed (issue #4727): the last of them to go then
+  /// takes what was created. The species mark only ever goes to another
+  /// unconfirmed app tag; the sighting mark to any tag still linking that
+  /// sighting (issue #5845). Restamped, so the hand-over reaches peers.
   Future<void> handOverCreatedMarks(
     String tagId, {
     bool sighting = false,

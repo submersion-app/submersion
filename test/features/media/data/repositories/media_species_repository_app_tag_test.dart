@@ -45,8 +45,8 @@ void main() {
     expect(tag.createdSpecies, isFalse);
   });
 
-  test('confirming clears every mark, links the sighting and restamps the '
-      'clock', () async {
+  test('confirming clears the app marks, keeps the sighting mark, links the '
+      'sighting and restamps the clock', () async {
     await insertTestSighting(id: 'sg1', diveId: 'd1', speciesId: 'sp_a');
     await tags.addTag(
       mediaId: 'p1',
@@ -61,11 +61,29 @@ void main() {
 
     final after = await tags.findTag('p1', 'sp_a');
     expect(after!.unconfirmed, isFalse);
-    expect(after.createdSighting, isFalse);
+    // Issue #5845: the tag still created the sighting, so removing the
+    // confirmed tag later can take it.
+    expect(after.createdSighting, isTrue);
     expect(after.createdSpecies, isFalse);
     expect(after.sightingId, 'sg1');
     expect(after.hlc, isNotNull);
     expect(after.hlc, isNot(before!.hlc));
+  });
+
+  test('confirming marks the sighting it logged for the tag', () async {
+    await insertTestSighting(id: 'sg1', diveId: 'd1', speciesId: 'sp_a');
+    await tags.addTag(mediaId: 'p1', speciesId: 'sp_a', unconfirmed: true);
+
+    await tags.confirmTag(
+      mediaId: 'p1',
+      speciesId: 'sp_a',
+      sightingId: 'sg1',
+      createdSighting: true,
+    );
+
+    final after = await tags.findTag('p1', 'sp_a');
+    expect(after!.sightingId, 'sg1');
+    expect(after.createdSighting, isTrue);
   });
 
   test('confirming a hand tag changes nothing', () async {
