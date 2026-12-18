@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
+import 'package:submersion/core/theme/backdrop_color.dart';
+import 'package:submersion/core/theme/legible_hue.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
@@ -91,9 +94,17 @@ class BuddyListTile extends ConsumerWidget {
       return text.isEmpty || text == '--' ? null : text;
     }
 
-    final title =
-        slotText(resolveCardSlot(slots, 'title', BuddyField.buddyName)) ??
-        buddy.name;
+    final titleField = resolveCardSlot(slots, 'title', BuddyField.buddyName);
+    // The name draws its suffix muted after it (issue #5795), whether the
+    // title slot shows the name or falls back to it when its value is empty.
+    // Another slot's value is shown as it is.
+    final slotTitle = titleField == BuddyField.buddyName
+        ? null
+        : slotText(titleField);
+    final title = slotTitle ?? buddy.name;
+    final suffixSpan = slotTitle == null
+        ? buddyNameSuffixSpan(context, buddy.nameSuffix)
+        : null;
     final subtitleField = resolveCardSlot(slots, 'subtitle', BuddyField.email);
     final subtitle = slotText(subtitleField);
     // The buddy's flag follows the name, as a trip's does, whatever the
@@ -120,8 +131,11 @@ class BuddyListTile extends ConsumerWidget {
         ].contains(BuddyField.country) ||
         config.extraFields.contains(BuddyField.country);
     final label = flagCode != null && !rowShowsCountry
-        ? l10n.buddies_listTile_semanticsWithCountry(buddy.name, country)
-        : buddy.name;
+        ? l10n.buddies_listTile_semanticsWithCountry(
+            buddy.labelWithSuffix,
+            country,
+          )
+        : buddy.labelWithSuffix;
 
     String formatStat(BuddyField field, dynamic value) {
       if (field == BuddyField.diveCount) {
@@ -248,6 +262,7 @@ class BuddyListTile extends ConsumerWidget {
                         TextSpan(
                           text: title,
                           children: [
+                            ?suffixSpan,
                             if (flagCode != null)
                               WidgetSpan(
                                 alignment: PlaceholderAlignment.middle,
@@ -383,18 +398,33 @@ class _BuddyChip extends StatelessWidget {
     required this.color,
   });
 
+  /// Deliberately above the 3:1 that docs/developer/ui-conventions.md asks
+  /// of icons: it matches a tag chip's label, because this icon is the
+  /// chip's only colour cue and the agency colour behind it is often a dark
+  /// brand navy (issue #5809).
+  static const double _minIconContrast = 4.5;
+
   @override
   Widget build(BuildContext context) {
+    final tint = color.withValues(alpha: 0.12);
+    // The icon is checked against the tint as it lands on this card, so a
+    // dark agency colour lightens on a dark card and keeps its hue
+    // (issue #5809). A theme colour that already reads comes back unchanged.
+    final iconColor = legibleHueOn(
+      color,
+      Color.alphaBlend(tint, backdropColorOf(context)),
+      minContrast: _minIconContrast,
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: tint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(child: Icon(icon, size: 12, color: color)),
+          ExcludeSemantics(child: Icon(icon, size: 12, color: iconColor)),
           const SizedBox(width: 4),
           Flexible(
             child: Text(

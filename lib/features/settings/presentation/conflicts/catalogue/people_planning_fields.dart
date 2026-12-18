@@ -43,6 +43,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_annotationsJson,
     FieldKind.opaque,
   ),
+  // A buddy's name suffix (issue #5795).
+  'nameSuffix': ConflictField(
+    (l) => l.settings_conflict_field_nameSuffix,
+    FieldKind.shortText,
+  ),
   // A plan's overhead (cave) settings (issue #5534): a JSON object, compared
   // as a whole.
   'overheadJson': ConflictField(

@@ -25,6 +25,9 @@ domain.DivePlan _plan({
   gfLow: 50,
   gfHigh: 80,
   problemSolvingMinutes: 0,
+  // The deco RMV after the first stop (#5628) at the stressed rate (15 x
+  // 2.5), so these tests price the gas split alone.
+  sacDeco: 37.5,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
   hypercapniaExplicitlyOff: true,

@@ -3781,6 +3781,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get buddies_field_nameHint => 'Tauchpartnername eingeben';
 
   @override
+  String get buddies_field_nameSuffix => 'Zusatz';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Unterscheidet Buddys mit gleichem Namen';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '„$suffix“ in den Zusatz verschieben';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Nicht in Buddy-Ranglisten anzeigen';
 
@@ -5094,6 +5106,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get certifications_edit_photo_chooseFromGallery =>
       'Aus Galerie auswählen';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles =>
+      'Aus Dateien auswählen';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9881,6 +9897,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Foto auswählen';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Datei auswählen';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Foto aufnehmen';
 
   @override
@@ -11032,6 +11051,27 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count fehlend';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Fehlender Tauchgang #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Fehlende Tauchgänge #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Lücken',
+      one: '$count weitere Lücke',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -26870,6 +26910,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Datei ist kein Backup dieser Bibliothek.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Dieses Backup ist zu groß zum Öffnen, oder seine Größe ließ sich nicht lesen.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Diese Bibliothek ist zu groß für ein Backup.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Nur Eigentümer verwalten Backups.';
 
@@ -29588,6 +29636,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'Social-Media-Name';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Namenszusatz';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -34451,7 +34502,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_category_gas_title => 'Luftverbrauch';
 
   @override
-  String get insights_category_geographic_subtitle => 'Länder & Regionen';
+  String get insights_category_geographic_subtitle =>
+      'Länder, Regionen & Gewässer';
 
   @override
   String get insights_category_geographic_title => 'Geografie';
@@ -35690,6 +35742,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Tauchgänge pro Reise';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Keine Tauchgänge an einem Platz mit Gewässer';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Gewässerdaten konnten nicht geladen werden';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Tauchgänge nach Gewässer';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count Gewässer. Spitzenreiter: $topName mit $topCount Tauchgängen';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Gewässer';
 
   @override
   String get insights_listContent_selectedSuffix => ', ausgewählt';
@@ -48666,6 +48741,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Flasche $tankNumber ist die Standardflasche, mit der ein neuer Tauchgang beginnt: nie bearbeitet, und kein Computer dieses Tauchgangs hat ihr Gas aufgezeichnet. Trotzdem zählt die Flasche zu Gasverbrauch und Statistiken.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gaswechsel auf $depth liegt über der MOD dieses Gases von $mod';
   }
@@ -48978,6 +49058,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Auf $gas korrigieren';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Flasche entfernen';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -62581,6 +62665,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilePhoto_source_library => 'Aus Mediathek wählen';
 
   @override
+  String get profilePhoto_source_files => 'Aus Dateien wählen';
+
+  @override
   String get profilePhoto_source_file => 'Datei wählen';
 
   @override
@@ -63171,6 +63258,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Abweichende Sender-Seriennummer';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Ungenutzte Standardflasche';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
@@ -64876,6 +64967,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Name';
+
+  @override
+  String get query_sites_bodyOfWater => 'Gewässer';
 
   @override
   String get query_sites_city => 'Stadt';

@@ -5813,6 +5813,24 @@ abstract class AppLocalizations {
   /// **'Enter buddy name'**
   String get buddies_field_nameHint;
 
+  /// No description provided for @buddies_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix'**
+  String get buddies_field_nameSuffix;
+
+  /// No description provided for @buddies_field_nameSuffix_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells buddies with the same name apart'**
+  String get buddies_field_nameSuffix_hint;
+
+  /// Offer in the buddy editor to move a bracketed hint at the end of the name into the name suffix field.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{suffix}\" to suffix'**
+  String buddies_edit_moveToSuffix(String suffix);
+
   /// No description provided for @buddies_field_excludedFromRankings.
   ///
   /// In en, this message translates to:
@@ -7769,6 +7787,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Gallery'**
   String get certifications_edit_photo_chooseFromGallery;
+
+  /// No description provided for @certifications_edit_photo_chooseFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get certifications_edit_photo_chooseFromFiles;
 
   /// No description provided for @certifications_edit_photo_removeTooltip.
   ///
@@ -15494,6 +15518,12 @@ abstract class AppLocalizations {
   /// **'Choose Photo'**
   String get ocrImport_scanPage_pickPhoto;
 
+  /// No description provided for @ocrImport_scanPage_pickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get ocrImport_scanPage_pickFile;
+
   /// No description provided for @ocrImport_scanPage_takePhoto.
   ///
   /// In en, this message translates to:
@@ -17299,6 +17329,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} missing'**
   String diveLog_numbering_missingCount(Object count);
+
+  /// No description provided for @diveLog_numbering_missingDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dive #{number}'**
+  String diveLog_numbering_missingDive(Object number);
+
+  /// No description provided for @diveLog_numbering_missingDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dives #{start}-{end}'**
+  String diveLog_numbering_missingDives(Object start, Object end);
+
+  /// No description provided for @diveLog_numbering_moreGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more gap} other{{count} more gaps}}'**
+  String diveLog_numbering_moreGaps(int count);
 
   /// No description provided for @diveLog_numbering_renumberAll.
   ///
@@ -42107,6 +42155,18 @@ abstract class AppLocalizations {
   /// **'That file is not a backup of this library.'**
   String get sharedLibrary_backups_importRefused;
 
+  /// No description provided for @sharedLibrary_backups_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That backup is too large to open, or its size could not be read.'**
+  String get sharedLibrary_backups_tooLarge;
+
+  /// No description provided for @sharedLibrary_backups_libraryTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This library is too large to back up.'**
+  String get sharedLibrary_backups_libraryTooLarge;
+
   /// No description provided for @sharedLibrary_backups_ownersOnly.
   ///
   /// In en, this message translates to:
@@ -46481,6 +46541,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Social handle'**
   String get settings_conflict_field_socialHandle;
+
+  /// No description provided for @settings_conflict_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Name suffix'**
+  String get settings_conflict_field_nameSuffix;
 
   /// No description provided for @settings_conflict_field_priorDiveTimeSeconds.
   ///
@@ -54526,7 +54592,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_category_geographic_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Countries & regions'**
+  /// **'Countries, regions & waters'**
   String get insights_category_geographic_subtitle;
 
   /// No description provided for @insights_category_geographic_title.
@@ -56400,6 +56466,40 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dives Per Trip'**
   String get insights_geographic_trips_title;
+
+  /// No description provided for @insights_geographic_waters_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives at a site with a body of water'**
+  String get insights_geographic_waters_empty;
+
+  /// No description provided for @insights_geographic_waters_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load body of water data'**
+  String get insights_geographic_waters_error;
+
+  /// No description provided for @insights_geographic_waters_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives by body of water'**
+  String get insights_geographic_waters_subtitle;
+
+  /// No description provided for @insights_geographic_waters_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bodies of water. Top: {topName} with {topCount} dives'**
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  );
+
+  /// No description provided for @insights_geographic_waters_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodies of Water'**
+  String get insights_geographic_waters_title;
 
   /// No description provided for @insights_listContent_selectedSuffix.
   ///
@@ -75890,6 +75990,12 @@ abstract class AppLocalizations {
     String gas,
   );
 
+  /// A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.'**
+  String dataQuality_msg_starterCylinder(int tankNumber);
+
   /// No description provided for @dataQuality_msg_switchMod.
   ///
   /// In en, this message translates to:
@@ -76251,6 +76357,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Correct to {gas}'**
   String dataQuality_repairLabel_rescaleGasMix(String gas);
+
+  /// Button that removes an untouched default cylinder no computer recorded from the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cylinder'**
+  String get dataQuality_repairLabel_removeStarterCylinder;
 
   /// No description provided for @dataQuality_repairLabel_recompute.
   ///
@@ -97756,6 +97868,12 @@ abstract class AppLocalizations {
   /// **'Choose from Library'**
   String get profilePhoto_source_library;
 
+  /// No description provided for @profilePhoto_source_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get profilePhoto_source_files;
+
   /// No description provided for @profilePhoto_source_file.
   ///
   /// In en, this message translates to:
@@ -98570,6 +98688,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transmitter serial mismatch'**
   String get dataQuality_detector_transmitter_gear_serial_mismatch;
+
+  /// No description provided for @dataQuality_detector_starter_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused default cylinder'**
+  String get dataQuality_detector_starter_cylinder;
 
   /// No description provided for @dataQuality_msg_transmitterGearSerialMismatch.
   ///
@@ -101411,6 +101535,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get query_siteTypes_name;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Body of water'**
+  String get query_sites_bodyOfWater;
 
   /// Field label in the query builder
   ///

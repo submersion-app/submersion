@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
@@ -48,7 +49,7 @@ class DenseBuddyListTile extends StatelessWidget {
       layout: EntityListItemLayout.dense,
       color: rowColor,
       onTap: onTap,
-      semanticsLabel: buddy.name,
+      semanticsLabel: buddy.labelWithSuffix,
       selected: isSelected || isHighlighted,
       child: Row(
         children: [
@@ -60,12 +61,11 @@ class DenseBuddyListTile extends StatelessWidget {
           ),
           // Buddy name (expanded)
           Expanded(
-            child: Text(
-              buddy.name,
+            child: BuddyName.of(
+              buddy,
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: Spacing.s8),

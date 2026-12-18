@@ -3,6 +3,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/data_quality/domain/entities/shared_gear_overlap.dart';
 
 export 'package:submersion/features/data_quality/domain/entities/shared_gear_overlap.dart';
@@ -78,6 +79,7 @@ class DiveQualityContext {
     this.mismatchedTransmitterSerials = const {},
     this.sharedGearOverlaps = const [],
     this.tericSerialCorrections = const {},
+    this.starterCylinder,
   });
 
   /// The dive, with its [domain.Dive.profile] empty on nearly every context:
@@ -149,6 +151,12 @@ class DiveQualityContext {
   /// this one (issue #2853). Empty for a dive without a profile and in a
   /// library with fewer than two profiles.
   final List<SharedGearOverlap> sharedGearOverlaps;
+
+  /// The cylinder the new-dive form starts the dive's diver's dives with,
+  /// from their default tank settings (issue #5798). Null when the dive has
+  /// no diver or the settings are unavailable: no cylinder is then taken
+  /// for an untouched placeholder.
+  final StarterCylinder? starterCylinder;
 
   /// For each stored Shearwater Teric download on the dive of log version 16
   /// or newer, what its raw bytes say about the serials the old parser

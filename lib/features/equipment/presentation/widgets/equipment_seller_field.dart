@@ -37,7 +37,13 @@ class _Option {
   final String? id;
   final String name;
 
-  const _Option(this.kind, this.name, [this.id]);
+  /// What the list shows: a buddy with its name suffix (issue #5795). The
+  /// pick stores [name].
+  final String? shown;
+
+  const _Option(this.kind, this.name, [this.id, this.shown]);
+
+  String get label => shown ?? name;
 }
 
 bool _isLinked(GearSeller v) => v.buddyId != null || v.centerId != null;
@@ -86,7 +92,8 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
     return [
       ...[
         for (final b in buddies)
-          if (matches(b.name)) _Option(_Kind.buddy, b.name, b.id),
+          if (matches(b.labelWithSuffix))
+            _Option(_Kind.buddy, b.name, b.id, b.labelWithSuffix),
         for (final c in centers)
           if (matches(c.name)) _Option(_Kind.center, c.name, c.id),
       ].take(_maxSuggestions),
@@ -152,7 +159,10 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
     // The current name when this profile can open the link; otherwise the
     // name stored with it.
     final name = isBuddy
-        ? buddies.where((b) => b.id == value.buddyId).firstOrNull?.name
+        ? buddies
+              .where((b) => b.id == value.buddyId)
+              .firstOrNull
+              ?.labelWithSuffix
         : centers.where((c) => c.id == value.centerId).firstOrNull?.name;
     return InputDecorator(
       decoration: InputDecoration(labelText: l10n.attrLabel_retailer),
@@ -214,7 +224,7 @@ class _OptionsList extends StatelessWidget {
                   title: Text(
                     option.kind == _Kind.typed
                         ? l10n.equipment_seller_keepTyped(option.name)
-                        : option.name,
+                        : option.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

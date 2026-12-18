@@ -463,6 +463,14 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             findingId: f.id,
           ),
         );
+      case RemoveStarterCylinderRepair(:final diveId, :final tankId):
+        await withUndo(
+          () => executor.removeStarterCylinder(
+            diveId: diveId,
+            tankId: tankId,
+            findingId: f.id,
+          ),
+        );
       case SwapTankRecordPressuresRepair(
         :final diveId,
         :final tankId,

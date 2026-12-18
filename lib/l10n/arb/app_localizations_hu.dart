@@ -3772,6 +3772,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get buddies_field_nameHint => 'Add meg a búvártárs nevét';
 
   @override
+  String get buddies_field_nameSuffix => 'Kiegészítés';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Megkülönbözteti az azonos nevű társakat';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '„$suffix” áthelyezése a kiegészítésbe';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Kihagyás a merülőtárs-rangsorokból';
 
@@ -5077,6 +5089,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get certifications_edit_photo_chooseFromGallery =>
       'Válasszon a galériából';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles =>
+      'Válasszon a fájlok közül';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9871,6 +9887,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Fotó kiválasztása';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Fájl kiválasztása';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Fotó készítése';
 
   @override
@@ -11017,6 +11036,26 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count hiányzik';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Hiányzó merülés: #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Hiányzó merülések: #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count hézag',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -26796,6 +26835,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a fájl nem ennek a könyvtárnak a mentése.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Ez a mentés túl nagy a megnyitáshoz, vagy a mérete nem olvasható.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Ez a könyvtár túl nagy a mentéshez.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Csak a tulajdonosok kezelik a mentéseket.';
 
@@ -29497,6 +29544,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'Közösségimédia-név';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Névkiegészítés';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -34350,7 +34400,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_category_gas_title => 'Levegőfelhasználás';
 
   @override
-  String get insights_category_geographic_subtitle => 'Országok és régiók';
+  String get insights_category_geographic_subtitle =>
+      'Országok, régiók és víztestek';
 
   @override
   String get insights_category_geographic_title => 'Földrajzi';
@@ -35577,6 +35628,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Merülések utazásonként';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Nincs merülés víztesttel rendelkező helyen';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'A víztestadatok betöltése sikertelen';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Merülések víztest szerint';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count víztest. Első: $topName, $topCount merüléssel';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Víztestek';
 
   @override
   String get insights_listContent_selectedSuffix => ', kiválasztva';
@@ -48484,6 +48558,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'A(z) $tankNumber. palack az az alapértelmezett palack, amellyel minden új merülés indul. Soha nem szerkesztették, és a merülés egyik komputere sem rögzítette a gázát. Ennek ellenére beleszámít a gázfogyasztásba és a statisztikákba.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'A gázcsere $depth mélységben meghaladja az adott gáz $mod MOD-értékét';
   }
@@ -48797,6 +48876,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Javítás erre: $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Palack eltávolítása';
 
   @override
   String get dataQuality_repairLabel_recompute => 'Újraszámítás a profilból';
@@ -62365,6 +62448,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get profilePhoto_source_library => 'Választás a könyvtárból';
 
   @override
+  String get profilePhoto_source_files => 'Választás a fájlokból';
+
+  @override
   String get profilePhoto_source_file => 'Fájl választása';
 
   @override
@@ -62950,6 +63036,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Jeladó sorozatszám-eltérés';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Nem használt alapértelmezett palack';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
@@ -64654,6 +64744,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Név';
+
+  @override
+  String get query_sites_bodyOfWater => 'Víztest';
 
   @override
   String get query_sites_city => 'Város';

@@ -84,6 +84,7 @@ String detectorTitle(AppLocalizations l10n, String detectorId) =>
       'teric_serial_order' => l10n.dataQuality_detector_teric_serial_order,
       'source_conflict' => l10n.dataQuality_detector_source_conflict,
       'shared_gear_overlap' => l10n.dataQuality_detector_shared_gear_overlap,
+      'starter_cylinder' => l10n.dataQuality_detector_starter_cylinder,
       _ => detectorId,
     };
 
@@ -232,6 +233,11 @@ QualityFindingMessage buildFindingMessage(
       }
     case 'impossible_gas_mix':
       detail = _impossibleGasMixDetail(l10n, p);
+    case 'starter_cylinder':
+      // Stored 0-based, as the other cylinder findings store it.
+      detail = l10n.dataQuality_msg_starterCylinder(
+        ((p['tankPosition'] as num?)?.toInt() ?? 0) + 1,
+      );
     case 'unknown_transmitter':
       detail = l10n.dataQuality_msg_unknownTransmitter(
         (p['serial'] as String?) ?? '',

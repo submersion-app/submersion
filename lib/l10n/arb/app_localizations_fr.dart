@@ -3797,6 +3797,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get buddies_field_nameHint => 'Entrer le nom du binôme';
 
   @override
+  String get buddies_field_nameSuffix => 'Complément';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Distingue les binômes portant le même nom';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Déplacer « $suffix » vers le complément';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Exclure des classements de binômes';
 
@@ -5108,6 +5120,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get certifications_edit_photo_chooseFromGallery =>
       'Choisir dans la galerie';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles =>
+      'Choisir dans les fichiers';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9918,6 +9934,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Choisir une photo';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Choisir un fichier';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Prendre une photo';
 
   @override
@@ -11071,6 +11090,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count manquant(s)';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Plongée manquante #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Plongées manquantes #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres écarts',
+      one: '$count autre écart',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -26958,6 +26998,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce fichier n\'est pas une sauvegarde de cette bibliothèque.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Cette sauvegarde est trop volumineuse pour être ouverte, ou sa taille n\'a pas pu être lue.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Cette bibliothèque est trop volumineuse pour être sauvegardée.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Seuls les propriétaires gèrent les sauvegardes.';
 
@@ -29705,6 +29753,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_socialHandle =>
       'Pseudo sur les réseaux sociaux';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Complément du nom';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -34603,7 +34654,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_category_gas_title => 'Consommation d\'air';
 
   @override
-  String get insights_category_geographic_subtitle => 'Pays et régions';
+  String get insights_category_geographic_subtitle =>
+      'Pays, régions et plans d\'eau';
 
   @override
   String get insights_category_geographic_title => 'Géographie';
@@ -35847,6 +35899,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Plongées par voyage';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Aucune plongée sur un site avec un plan d\'eau';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Impossible de charger les données des plans d\'eau';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Plongées par plan d\'eau';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count plans d\'eau. En tête : $topName avec $topCount plongées';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Plans d\'eau';
 
   @override
   String get insights_listContent_selectedSuffix => ', sélectionné';
@@ -48876,6 +48951,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Le bloc $tankNumber est le bloc par défaut d\'une nouvelle plongée, jamais modifié, et aucun ordinateur de cette plongée n\'a enregistré son gaz. Il compte pourtant dans la consommation de gaz et les statistiques.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Le changement de gaz à $depth dépasse la MOD de $mod de ce gaz';
   }
@@ -49189,6 +49269,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Corriger en $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Supprimer le bloc';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -62838,6 +62922,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profilePhoto_source_library => 'Choisir dans la galerie';
 
   @override
+  String get profilePhoto_source_files => 'Choisir dans les fichiers';
+
+  @override
   String get profilePhoto_source_file => 'Choisir un fichier';
 
   @override
@@ -63426,6 +63513,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Numéro de série de l\'émetteur incohérent';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Bloc par défaut inutilisé';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
@@ -65135,6 +65226,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Nom';
+
+  @override
+  String get query_sites_bodyOfWater => 'Plan d\'eau';
 
   @override
   String get query_sites_city => 'Ville';

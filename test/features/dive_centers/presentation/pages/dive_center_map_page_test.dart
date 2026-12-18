@@ -20,6 +20,7 @@ import 'package:submersion/features/maps/presentation/widgets/my_location_button
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
+import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -310,6 +311,30 @@ void main() {
       findsWidgets,
     );
     expect(find.byIcon(Icons.store), findsNothing);
+  });
+
+  testWidgets('the info card draws the logo as a rounded square (#5813)', (
+    tester,
+  ) async {
+    final image = img.Image(width: 32, height: 32);
+    img.fill(image, color: img.ColorRgb8(0, 90, 160));
+    final logo = Uint8List.fromList(img.encodeJpg(image, quality: 80));
+
+    await _pumpPage(tester, [_southWest.copyWith(logo: logo)]);
+    await tester.tap(_onScreen(tester, _markerFor('South West Divers')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 1));
+
+    // The card's avatar, as opposed to the marker's, which stays round inside
+    // its round pin.
+    final card = tester.widget<DiveCenterAvatar>(
+      find.descendant(
+        of: find.byType(MapInfoCard),
+        matching: find.byType(DiveCenterAvatar),
+      ),
+    );
+    expect(identical(card.logo, logo), isTrue);
+    expect(card.shape, DiveCenterAvatarShape.roundedSquare);
   });
 
   group('Show my location (#4808)', () {

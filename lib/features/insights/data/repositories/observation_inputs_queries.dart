@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -87,7 +88,8 @@ class ObservationInputsQueries {
   ) async {
     final rows = await _db
         .customSelect(
-          'SELECT DISTINCT db.dive_id AS dive_id, b.id AS id, b.name AS name '
+          'SELECT DISTINCT db.dive_id AS dive_id, b.id AS id, b.name AS name, '
+          'b.name_suffix AS name_suffix '
           'FROM dive_buddies db JOIN buddies b ON b.id = db.buddy_id '
           'JOIN dives d ON d.id = db.dive_id '
           'WHERE b.excluded_from_rankings = 0 '
@@ -105,7 +107,11 @@ class ObservationInputsQueries {
           .add(
             ObservationBuddy(
               id: r.read<String>('id'),
-              name: r.read<String>('name'),
+              // With the suffix, as the rankings name them (#5795).
+              name: buddyLabel(
+                r.read<String>('name'),
+                r.readNullable<String>('name_suffix'),
+              ),
             ),
           );
     }

@@ -642,7 +642,13 @@ interface DiveComputerHostApi {
   fun getDeviceDescriptors(callback: (Result<List<DeviceDescriptor>>) -> Unit)
   fun startDiscovery(transport: TransportType, callback: (Result<Unit>) -> Unit)
   fun stopDiscovery()
-  fun startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Boolean, callback: (Result<Unit>) -> Unit)
+  /**
+   * [cutoffSeconds], when set, ends a newest-first download once its dives
+   * reach it (two in a row starting on or before it): the dive's wall-clock
+   * fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+   * backends ignore it.
+   */
+  fun startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Boolean, cutoffSeconds: Long?, callback: (Result<Unit>) -> Unit)
   fun cancelDownload()
   fun submitPinCode(pinCode: String)
   fun getLibdivecomputerVersion(): String
@@ -718,7 +724,8 @@ interface DiveComputerHostApi {
             val deviceArg = args[0] as DiscoveredDevice
             val fingerprintArg = args[1] as String?
             val syncClockArg = args[2] as Boolean
-            api.startDownload(deviceArg, fingerprintArg, syncClockArg) { result: Result<Unit> ->
+            val cutoffSecondsArg = args[3] as Long?
+            api.startDownload(deviceArg, fingerprintArg, syncClockArg, cutoffSecondsArg) { result: Result<Unit> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(wrapError(error))
