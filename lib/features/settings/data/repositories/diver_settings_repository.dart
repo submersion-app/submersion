@@ -1277,7 +1277,7 @@ class DiverSettingsRepository {
           _defaults.profileMetricsFollowViewport,
       profileZoomTimeOnly:
           row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
-      // Null: never chosen (v453); the species id feature reads the default.
+      // Null: never chosen (v454); the species id feature reads the default.
       marineLifeNamingLevel: row.marineLifeNamingLevel,
       mapStyle: MapStyle.fromName(row.mapStyle),
       mapSeamarks: row.mapSeamarks,

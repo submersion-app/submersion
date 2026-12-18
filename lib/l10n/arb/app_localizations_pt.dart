@@ -18926,6 +18926,23 @@ class AppLocalizationsPt extends AppLocalizations {
       'Selecionar data da manutenção';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Limpar hora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Os mergulhos a partir desta hora contam para o novo intervalo. Sem hora, contam todos os mergulhos desse dia.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Hora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Não definida';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Selecionar hora da manutenção';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Tipo de manutenção';
 
   @override
@@ -29983,6 +30000,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Data da manutenção';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Hora da manutenção';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

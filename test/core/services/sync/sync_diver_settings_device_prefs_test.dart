@@ -117,37 +117,37 @@ void main() {
     });
   }
 
-  // v453 (issue #5844): the marine life naming level was a per-device pref,
+  // v454 (issue #5844): the marine life naming level was a per-device pref,
   // so two synced devices counted different species to review. It now rides
   // the row, with the same null rule.
   test('a naming level exports and re-imports unchanged', () async {
-    await insertRow('ds-453');
+    await insertRow('ds-454');
     await db.customStatement(
       "UPDATE diver_settings SET marine_life_naming_level = 'surer' "
-      "WHERE id = 'ds-453'",
+      "WHERE id = 'ds-454'",
     );
-    final exported = await serializer.fetchRecord('diverSettings', 'ds-453');
+    final exported = await serializer.fetchRecord('diverSettings', 'ds-454');
     expect(exported!['marineLifeNamingLevel'], 'surer');
 
     await (db.delete(
       db.diverSettings,
-    )..where((t) => t.id.equals('ds-453'))).go();
+    )..where((t) => t.id.equals('ds-454'))).go();
     await serializer.upsertRecord('diverSettings', exported);
 
-    expect((await readRow('ds-453')).marineLifeNamingLevel, 'surer');
+    expect((await readRow('ds-454')).marineLifeNamingLevel, 'surer');
   });
 
   for (final batch in [false, true]) {
     test('an incoming null never clears a local naming level '
         '(${batch ? 'batch' : 'single'})', () async {
-      await insertRow('ds-453-null');
+      await insertRow('ds-454-null');
       await db.customStatement(
         "UPDATE diver_settings SET marine_life_naming_level = 'balanced' "
-        "WHERE id = 'ds-453-null'",
+        "WHERE id = 'ds-454-null'",
       );
       final exported = await serializer.fetchRecord(
         'diverSettings',
-        'ds-453-null',
+        'ds-454-null',
       );
       final peer = Map<String, dynamic>.from(exported!)
         ..['marineLifeNamingLevel'] = null
@@ -159,17 +159,17 @@ void main() {
         await serializer.upsertRecord('diverSettings', peer);
       }
 
-      final row = await readRow('ds-453-null');
+      final row = await readRow('ds-454-null');
       expect(row.gfHigh, 70);
       expect(row.marineLifeNamingLevel, 'balanced');
     });
   }
 
   test('a peer level replaces an unset one', () async {
-    await insertRow('ds-453-peer');
+    await insertRow('ds-454-peer');
     final exported = await serializer.fetchRecord(
       'diverSettings',
-      'ds-453-peer',
+      'ds-454-peer',
     );
     expect(exported!['marineLifeNamingLevel'], isNull);
     final peer = Map<String, dynamic>.from(exported)
@@ -177,7 +177,7 @@ void main() {
 
     await serializer.upsertRecord('diverSettings', peer);
 
-    expect((await readRow('ds-453-peer')).marineLifeNamingLevel, 'surer');
+    expect((await readRow('ds-454-peer')).marineLifeNamingLevel, 'surer');
   });
 
   test('a pre-v262 payload without the columns still applies', () async {

@@ -784,12 +784,20 @@ extension RungsFromV340 on AppDatabase {
     if (from < 452) await _assertDiveRoleOrderColumn();
     if (from < 452) await reportProgress();
 
-    // v453 (issue #5844): diver_settings.marine_life_naming_level and its own
+    // v453 (issue #5851): service_records.service_time_minutes, the
+    // wall-clock time of day a service was done, which hours and dives
+    // clocks count usage from. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 452 when main took it (#5581): a database past a rung never runs it.
+    if (from < 453) await _assertServiceTimeColumn();
+    if (from < 453) await reportProgress();
+
+    // v454 (issue #5844): diver_settings.marine_life_naming_level and its own
     // sync clock, the marine life naming level that was a per-device
     // preference. Nullable, no backfill (each device adopts its own pref on
-    // load), re-asserted in beforeOpen. The floor does not move. Numbered 453:
-    // main holds 452 (#5581).
-    if (from < 453) await _assertMarineLifeNamingLevelColumn();
-    if (from < 453) await reportProgress();
+    // load), re-asserted in beforeOpen. The floor does not move. Numbered 454:
+    // main holds 453 (#5851).
+    if (from < 454) await _assertMarineLifeNamingLevelColumn();
+    if (from < 454) await reportProgress();
   }
 }
