@@ -15742,6 +15742,16 @@
       }
     }
   },
+  "plannerCanvas_rmvPhase_problemSolving": "Problem solving",
+  "@plannerCanvas_rmvPhase_problemSolving": {"description": "Bailout chart scrub readout: the problem-solving hold at the failure depth"},
+  "plannerCanvas_rmvPhase_hypercapnia": "Hypercapnia",
+  "@plannerCanvas_rmvPhase_hypercapnia": {"description": "Bailout chart scrub readout: the hypercapnia breathing-rate phase"},
+  "plannerCanvas_rmvPhase_stressed": "Stressed",
+  "@plannerCanvas_rmvPhase_stressed": {"description": "Bailout chart scrub readout: the stressed breathing-rate phase"},
+  "plannerCanvas_rmvPhase_deco": "Deco",
+  "@plannerCanvas_rmvPhase_deco": {"description": "Bailout chart scrub readout: the deco breathing-rate phase"},
+  "plannerCanvas_scrub_rmv": "{phase} {rate}",
+  "@plannerCanvas_scrub_rmv": {"description": "Bailout chart scrub readout: breathing-rate phase and its rate", "placeholders": {"phase": {"type": "String"}, "rate": {"type": "String"}}},
   "plannerCanvas_scrub_readout": "RT {minutes}′ · {depth}",
   "@plannerCanvas_scrub_readout": {
     "placeholders": {

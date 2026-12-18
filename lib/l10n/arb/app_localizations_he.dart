@@ -23954,6 +23954,23 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'פתרון בעיה';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'היפרקפניה';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'לחץ';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'דקו';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }

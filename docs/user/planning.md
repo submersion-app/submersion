@@ -277,7 +277,9 @@ an empty spot of the sketch, to let go.
   your stressed RMV until the end of the first decompression stop, then your
   deco RMV to the surface. A bailout that owes no stop stays on the stressed
   RMV to the surface. The bailout plans for you alone: the SAC factor for a
-  buddy sharing your gas does not apply here.
+  buddy sharing your gas does not apply here. With **Bailout** on, a coloured
+  band along the bottom of the chart marks these phases, and the readout
+  under your cursor names the phase and its rate.
 - **Contingencies** recompute the dive deeper, longer, and both, and with each
   deco or stage gas lost. Select one to preview it on the chart; every headline
   figure switches to it.
