@@ -72,11 +72,16 @@ never cut them off:
   keeps one line and names the service after the item (`Reg · Annual`).
 - Equipment summary: the marks lead the row's subtitle.
 - Trip gear sheet: the marks sit under the title.
-- Gear status light: a chip has one line, so the marks follow the name
-  (`HP100 · S/N 4711 overdue`).
+- Gear status light: a chip has one line, cut from its end, so it names
+  only the diver's Identifier after the item (`HP100 · P2 service
+  overdue`). A serial or a date would push "overdue" out of sight on a
+  phone (review); the chip opens the item.
 
 Each line is cut from its end, and the value column (Overdue, days left)
-is never cut.
+is never cut. The Home panels have a fixed height and clip what they
+cannot hold; their rows go through `HomeWholeRows`, which leaves out a row
+the panel cannot show whole instead of cutting it, so a cut never falls
+between a name and the line that tells it apart (review).
 
 ## Decisions
 

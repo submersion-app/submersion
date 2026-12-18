@@ -9,6 +9,7 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_whole_rows.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
@@ -106,8 +107,11 @@ class GearServicePanel extends ConsumerWidget {
             for (final bar in b)
               if (bar.status.severity == ServiceClockSeverity.ok) bar,
           ].take(firmwareRoom - firmwareShown);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
+          // Whole rows only: a cut between a two-line row's name and the
+          // line that tells it apart would read like its namesake (#5622).
+          // The slack is HomeBarRow's bottom padding.
+          return HomeWholeRows(
+            slack: 6,
             children: [
               for (final bar in due) _barRow(l10n, units, bar),
               if (updates.isNotEmpty)

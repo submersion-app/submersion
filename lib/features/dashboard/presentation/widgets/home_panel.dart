@@ -68,6 +68,13 @@ class HomePanel extends StatefulWidget {
   static Color? accentOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_HomePanelScope>()?.accent;
 
+  /// The height a [HomePanelFit.clip] panel shows of the content
+  /// [context] sits in, or null outside one. Content there lays out at its
+  /// own height, so this is how a list can tell which rows the panel shows
+  /// whole (`HomeWholeRows`).
+  static double? bodyHeightOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HomePanelBody>()?.height;
+
   @override
   State<HomePanel> createState() => _HomePanelState();
 }
@@ -223,14 +230,26 @@ class _Overflowing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => OverflowBox(
-      alignment: Alignment.topLeft,
-      minHeight: 0,
-      maxHeight: double.infinity,
-      maxWidth: math.max(constraints.maxWidth, 0),
-      child: child,
+    builder: (context, constraints) => _HomePanelBody(
+      height: constraints.maxHeight,
+      child: OverflowBox(
+        alignment: Alignment.topLeft,
+        minHeight: 0,
+        maxHeight: double.infinity,
+        maxWidth: math.max(constraints.maxWidth, 0),
+        child: child,
+      ),
     ),
   );
+}
+
+class _HomePanelBody extends InheritedWidget {
+  final double height;
+
+  const _HomePanelBody({required this.height, required super.child});
+
+  @override
+  bool updateShouldNotify(_HomePanelBody old) => old.height != height;
 }
 
 /// An always-on panel's content for an [AsyncValue]: a quiet bar while

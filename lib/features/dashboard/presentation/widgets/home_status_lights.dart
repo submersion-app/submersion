@@ -117,12 +117,16 @@ List<HomeStatusLight> buildHomeStatusLights(
     final days = worst.status.daysUntilDue ?? 0;
     final String label;
     if (group.count == 1) {
-      // A chip has one line, so what tells same-named gear apart follows
-      // the name on it (issue #5622).
+      // A chip has one line, cut from its end, so it names only the
+      // diver's own Identifier after the item (issue #5622): a serial or a
+      // date would push "overdue" out of sight. The chip opens the item.
       final name = gearAlertNameText(
         l10n,
         units,
-        GearAlertName(worst.itemName, worst.marks),
+        GearAlertName(worst.itemName, [
+          for (final mark in worst.marks)
+            if (mark is GearIdentifierMark) mark,
+        ]),
       );
       label = overdue
           ? l10n.dashboard_gauges_gearOverdue(name)

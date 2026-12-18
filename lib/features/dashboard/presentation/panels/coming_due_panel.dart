@@ -7,6 +7,7 @@ import 'package:submersion/features/dashboard/presentation/home_panel_accent.dar
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_whole_rows.dart';
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
@@ -105,8 +106,10 @@ class ComingDuePanel extends ConsumerWidget {
         isEmpty: (i) => i.isEmpty,
         emptyText: l10n.dashboard_panel_nothingDue,
         emptyIcon: Icons.event_outlined,
-        builder: (list) => Column(
-          mainAxisSize: MainAxisSize.min,
+        // Whole rows only, as in the gear service panel (#5622); the slack
+        // is each row's bottom padding.
+        builder: (list) => HomeWholeRows(
+          slack: 3,
           children: [
             for (final item in list)
               InkWell(

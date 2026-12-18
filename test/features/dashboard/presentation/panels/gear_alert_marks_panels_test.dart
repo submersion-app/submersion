@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dashboard/presentation/panels/coming_due_panel.dart';
@@ -78,6 +79,71 @@ void main() {
     );
     expect(name.didExceedMaxLines, isTrue);
     expect(detail.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('a row the panel cannot hold whole is left out, not cut', (
+    tester,
+  ) async {
+    GearServiceBar plain(String id) => GearServiceBar(
+      itemId: id,
+      itemName: 'Reg $id',
+      status: overdue(),
+      fraction: 1,
+    );
+    await pumpPanel(
+      tester,
+      const GearServicePanel(),
+      width: 1200,
+      overrides: [
+        homeGearServiceProvider.overrideWith(
+          (ref) async => [
+            // Two two-line rows and a one-line row leave the panel's edge
+            // inside the fourth row, between its name and its mark.
+            bar('a', const [GearSerialMark('FB-2019-004512')]),
+            bar('b', const [GearSerialMark('FB-2019-004513')]),
+            plain('1'),
+            bar('c', const [GearSerialMark('FB-2019-004514')]),
+          ],
+        ),
+        homeHasGearProvider.overrideWith((ref) async => true),
+        firmwareUpdatesProvider.overrideWith((ref) async => const []),
+      ],
+    );
+    final body = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(GearServicePanel),
+            matching: find.byType(ClipRect),
+          )
+          .first,
+    );
+    Rect rectOf(Element e) {
+      final box = e.renderObject! as RenderBox;
+      return box.localToGlobal(Offset.zero) & box.size;
+    }
+
+    bool shown(Element e) => rectOf(e).bottom <= body.bottom + 0.5;
+    // No line is cut through by the panel's edge.
+    for (final text
+        in find
+            .descendant(
+              of: find.byType(GearServicePanel),
+              matching: find.byType(Text),
+            )
+            .evaluate()) {
+      final r = rectOf(text);
+      expect(
+        r.bottom <= body.bottom + 0.5 || r.top >= body.bottom - 0.5,
+        isTrue,
+        reason: '${(text.widget as Text).data} is cut by the panel edge',
+      );
+    }
+    // A same-named item's name never shows without the line that tells it
+    // apart.
+    final names = find.text(longName).evaluate();
+    final details = find.textContaining('S/N').evaluate();
+    expect(names.where(shown).length, details.where(shown).length);
+    expect(find.text('Reg 1 · Hydro'), findsOneWidget);
   });
 
   testWidgets('a gear row with no marks keeps the service after the name', (
