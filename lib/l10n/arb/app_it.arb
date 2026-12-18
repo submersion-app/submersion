@@ -3568,6 +3568,7 @@
   "diveLog_cylinders_gasUsed": "Gas usato {amount}",
   "diveLog_cylinders_partialSeries": "Le letture del trasmettitore coprono {covered} di {total} min, quindi gas usato e consumi si basano sulle pressioni iniziale e finale",
   "diveLog_cylinders_loopUse": "Uso sul loop {rate}",
+  "diveLog_cylinders_rmvShare": "RMV {share} su {total}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "La pressione dell'Hydrotank non misura il gas consumato",

@@ -18356,6 +18356,12 @@ abstract class AppLocalizations {
   /// **'Loop use {rate}'**
   String diveLog_cylinders_loopUse(String rate);
 
+  /// Cylinders card detail item for a cylinder breathed in turns with another over one shared time, as a sidemount pair is (issue #5810): its RMV is its share of the diver's RMV over that time, shown against that total, e.g. "RMV 8.1 of 14.8 L/min". share is the number alone; total carries the unit.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV {share} of {total}'**
+  String diveLog_cylinders_rmvShare(String share, String total);
+
   /// Cylinders card detail item: maximum operating depth, e.g. "MOD 33m"
   ///
   /// In en, this message translates to:
