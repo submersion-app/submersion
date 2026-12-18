@@ -237,4 +237,28 @@ void main() {
       expect(find.text('Enter zero or more'), findsNothing);
     });
   });
+
+  group('coverage', () {
+    testWidgets('a lone separator is pending, not an error', (tester) async {
+      await _pump(tester);
+
+      await tester.enterText(_field('L'), 'x');
+      await tester.pump();
+      await tester.enterText(_field('L'), '.');
+      await tester.pump();
+
+      expect(find.text('Enter a number'), findsNothing);
+    });
+
+    testWidgets('a negative working pressure must be above zero', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.enterText(_field('bar'), '-5');
+      await tester.pump();
+
+      expect(find.text('Must be greater than 0'), findsOneWidget);
+    });
+  });
 }

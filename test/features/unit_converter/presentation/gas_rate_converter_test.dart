@@ -278,4 +278,35 @@ void main() {
       expect(_text(tester, 'bar/min'), '');
     });
   });
+
+  group('coverage', () {
+    testWidgets('a lone separator in a rate is pending, not an error', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.enterText(_field('L/min'), 'abc');
+      await tester.pump();
+      await tester.enterText(_field('L/min'), '.');
+      await tester.pump();
+
+      expect(find.text('Enter a number'), findsNothing);
+    });
+
+    testWidgets('a custom working pressure typed in psi converts', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('psi'), '3442');
+      await tester.pump();
+      expect(_text(tester, 'bar'), '237.3');
+
+      await tester.enterText(_field('psi'), '');
+      await tester.pump();
+      expect(_text(tester, 'bar'), '');
+    });
+  });
 }
