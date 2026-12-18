@@ -2498,6 +2498,17 @@ void main() {
       // The persisted value appears in the dropdown's options.
       expect(find.byType(DropdownButton<int>), findsOneWidget);
     });
+
+    testWidgets('ends with the Haptics group (issue #5715)', (tester) async {
+      await tester.pumpWidget(buildNotificationsWidget(getOverrides()));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Haptic feedback'), 200);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Haptics'), findsOneWidget);
+      expect(find.text('Haptic feedback'), findsOneWidget);
+    });
   });
 
   group('Section navigation stack (#647)', () {

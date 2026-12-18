@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -217,46 +216,13 @@ void main() {
     });
   });
 
-  group('Haptic feedback switch (issue #5715)', () {
-    Finder hapticTile() => find.ancestor(
-      of: find.text('Haptic feedback'),
-      matching: find.byType(SwitchListTile),
-    );
+  testWidgets('no longer holds the haptic feedback switch (issue #5715)', (
+    tester,
+  ) async {
+    // It lives under Settings > Notifications > Haptics; the test platform
+    // is Android, where the switch exists.
+    await _pumpGeneralTiles(tester);
 
-    testWidgets('is on by default and turns haptics off', (tester) async {
-      final notifier = await _pumpGeneralTiles(tester);
-
-      expect(tester.widget<SwitchListTile>(hapticTile()).value, isTrue);
-
-      await tester.tap(hapticTile());
-      await tester.pumpAndSettle();
-
-      expect(notifier.state.hapticFeedbackEnabled, isFalse);
-      expect(tester.widget<SwitchListTile>(hapticTile()).value, isFalse);
-    });
-
-    testWidgets('shows on iOS', (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      await _pumpGeneralTiles(tester);
-
-      expect(hapticTile(), findsOneWidget);
-      debugDefaultTargetPlatformOverride = null;
-    });
-
-    for (final platform in [
-      TargetPlatform.windows,
-      TargetPlatform.macOS,
-      TargetPlatform.linux,
-    ]) {
-      testWidgets('is hidden on ${platform.name}', (tester) async {
-        debugDefaultTargetPlatformOverride = platform;
-        addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        await _pumpGeneralTiles(tester);
-
-        expect(find.text('Haptic feedback'), findsNothing);
-        debugDefaultTargetPlatformOverride = null;
-      });
-    }
+    expect(find.text('Haptic feedback'), findsNothing);
   });
 }

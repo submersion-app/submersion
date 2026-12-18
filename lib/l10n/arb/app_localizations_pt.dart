@@ -43187,11 +43187,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar longas pausas sem mergulho como uma faixa tracejada estreita';
 
   @override
-  String get settings_appearance_hapticFeedback => 'Feedback tátil';
+  String get settings_notifications_hapticFeedback => 'Feedback tátil';
 
   @override
-  String get settings_appearance_hapticFeedback_subtitle =>
+  String get settings_notifications_hapticFeedback_subtitle =>
       'Vibrações curtas confirmam ações e marcam o fim de uma lista';
+
+  @override
+  String get settings_notifications_header_haptics => 'Háptica';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Lembretes de manutenção e háptica';
 
   @override
   String get settings_appearance_countryFlags_title => 'Bandeiras dos países';

@@ -52,9 +52,10 @@ them all off.
   device-local SharedPreferences key `haptic_feedback_enabled` (same shape as
   `counterdiffusionShowAll`): written with the device prefs, kept across a
   diver switch, not synced, not per diver.
-- A `SwitchListTile` "Haptic feedback" at the end of the general appearance
-  tiles (`AppearanceGeneralTiles`), shown only on iOS and Android outside the
-  web.
+- A `SwitchListTile` "Haptic feedback" in a "Haptics" group at the end of
+  Settings > Notifications (`HapticFeedbackSettingsGroup`), shown, header and
+  all, only on iOS and Android outside the web. There the section subtitle
+  reads "Service reminders & haptics".
 - System settings (Android touch feedback, iOS system haptics) still mute the
   feedback underneath.
 
@@ -221,6 +222,12 @@ Cross-examination of the concept against the code (13.12.2026).
     a `lightImpact` detent was too faint, and its years too close to the
     entries. Rejected: a tick per entry without a pulse limit, and
     boundaries alone, which were too sparse between them.
+19. **Where the switch lives.** A Haptics group at the end of Settings >
+    Notifications, as iOS (Sounds & Haptics) and Android (Sound & vibration)
+    file vibration with alerts. Rejected: Appearance (its subtitle is "Theme &
+    display", and every other general tile changes how the app looks, not
+    how it feels) and a top-level Haptics section (it would only ever hold
+    this one switch).
 
 ## Out of scope
 

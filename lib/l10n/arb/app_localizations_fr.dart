@@ -43315,11 +43315,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher les longues pauses sans plongée comme une bande hachurée étroite';
 
   @override
-  String get settings_appearance_hapticFeedback => 'Retour haptique';
+  String get settings_notifications_hapticFeedback => 'Retour haptique';
 
   @override
-  String get settings_appearance_hapticFeedback_subtitle =>
+  String get settings_notifications_hapticFeedback_subtitle =>
       'De courtes vibrations confirment les actions et signalent la fin d\'une liste';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptique';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Rappels d\'entretien et haptique';
 
   @override
   String get settings_appearance_countryFlags_title => 'Drapeaux des pays';

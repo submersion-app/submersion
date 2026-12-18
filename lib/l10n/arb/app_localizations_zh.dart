@@ -40604,10 +40604,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_trendGaps_subtitle => '将长时间未潜水的时段显示为窄的斜线带';
 
   @override
-  String get settings_appearance_hapticFeedback => '触觉反馈';
+  String get settings_notifications_hapticFeedback => '触觉反馈';
 
   @override
-  String get settings_appearance_hapticFeedback_subtitle => '短暂振动确认操作并提示列表已到尽头';
+  String get settings_notifications_hapticFeedback_subtitle =>
+      '短暂振动确认操作并提示列表已到尽头';
+
+  @override
+  String get settings_notifications_header_haptics => '触觉';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics => '维护提醒与触觉反馈';
 
   @override
   String get settings_appearance_countryFlags_title => '国家/地区旗帜';

@@ -41322,11 +41322,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_trendGaps_subtitle => 'ダイビングの長いブランクを細い斜線の帯で表示';
 
   @override
-  String get settings_appearance_hapticFeedback => '触覚フィードバック';
+  String get settings_notifications_hapticFeedback => '触覚フィードバック';
 
   @override
-  String get settings_appearance_hapticFeedback_subtitle =>
+  String get settings_notifications_hapticFeedback_subtitle =>
       '短い振動で操作を確認し、リストの端を知らせます';
+
+  @override
+  String get settings_notifications_header_haptics => '触覚';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'メンテナンスのリマインダーと触覚';
 
   @override
   String get settings_appearance_countryFlags_title => '国旗';
