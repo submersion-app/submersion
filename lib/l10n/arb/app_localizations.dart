@@ -29317,6 +29317,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 part} other{{count} parts}}'**
   String equipment_list_partCount(int count);
 
+  /// Equipment list assembly view: separator between part names on a folded assembly's card, such as "Head, Cell 1, Cell 2"
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get equipment_list_partNamesSeparator;
+
   /// Chip in the active filters bar when the list is filtered by location
   ///
   /// In en, this message translates to:
