@@ -2,6 +2,7 @@
 // Handles the full lifecycle: context -> descriptor -> iostream -> device -> parse.
 
 #include "libdc_wrapper.h"
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -753,6 +754,7 @@ static int parse_dive(download_state_t *state,
 
 static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
                                int dives_reported);
+static void log_download_line(const char *line);
 
 static int dive_callback(const unsigned char *data, unsigned int size,
                           const unsigned char *fingerprint, unsigned int fsize,
@@ -760,12 +762,24 @@ static int dive_callback(const unsigned char *data, unsigned int size,
     download_state_t *state = (download_state_t *)userdata;
 
     if (cancel_flag_get(&state->session->cancelled)) {
+        // The backend ends its loop here and still reports success, so this
+        // line is the only sign in the log that the run was cancelled
+        // (issue #5820).
+        char line[160];
+        libdc_describe_cancelled_dive(state->dive_count, line, sizeof(line));
+        log_download_line(line);
         return 0;
     }
 
     libdc_parsed_dive_t dive;
     const int parsed =
         parse_dive(state, data, size, fingerprint, fsize, &dive) == 0;
+    if (!parsed) {
+        char line[160];
+        libdc_describe_unparsed_dive(state->dive_count, size, line,
+                                     sizeof(line));
+        log_download_line(line);
+    }
     if (parsed && state->stop_at_cutoff &&
         libdc_cutoff_ends_download(&state->cutoff_run, &dive,
                                    state->session->cutoff_seconds)) {
@@ -1054,7 +1068,82 @@ static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
              "%04d-%02d-%02d %02d:%02d:%02d; stopping after %d dives",
              dive->year, dive->month, dive->day, dive->hour, dive->minute,
              dive->second, dives_reported);
-    g_log_callback((int)DC_LOGLEVEL_INFO, msg, g_log_userdata);
+    g_log_callback(LIBDC_LOGLEVEL_SUMMARY, msg, g_log_userdata);
+}
+
+// Appends fmt's output to the line in out, which already holds written
+// characters (snprintf's count, so it may exceed what fit). Returns the new
+// count, or out_size once the line is full or on an encoding error, so every
+// later append is a no-op.
+static size_t append_line(char *out, size_t out_size, size_t written,
+                          const char *fmt, ...) {
+    if (written >= out_size - 1) {
+        return out_size;
+    }
+    va_list args;
+    va_start(args, fmt);
+    int added = vsnprintf(out + written, out_size - written, fmt, args);
+    va_end(args);
+    return added < 0 ? out_size : written + (size_t)added;
+}
+
+void libdc_describe_resume_point(const unsigned char *fingerprint,
+                                 unsigned int size, int status,
+                                 int stops_at_cutoff, char *out,
+                                 size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    out[0] = '\0';
+    // Where a run with no usable fingerprint ends.
+    const char *extent = stops_at_cutoff
+                             ? "the download stops at the date cutoff"
+                             : "the whole logbook will be transferred";
+    if (fingerprint == NULL || size == 0) {
+        append_line(out, out_size, 0, "Fingerprint: none, %s", extent);
+        return;
+    }
+    size_t written = append_line(
+        out, out_size, 0, "%s",
+        status == DC_STATUS_SUCCESS ? "Fingerprint: resuming after "
+                                    : "Fingerprint: ");
+    for (unsigned int i = 0; i < size; ++i) {
+        written = append_line(out, out_size, written, "%02x", fingerprint[i]);
+    }
+    if (status != DC_STATUS_SUCCESS) {
+        append_line(out, out_size, written,
+                    " refused by the computer's driver (status %d); %s",
+                    status, extent);
+    }
+}
+
+void libdc_describe_cancelled_dive(int dives_delivered, char *out,
+                                   size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    snprintf(out, out_size,
+             "Download cancelled after %d dives; the dive just transferred "
+             "was not delivered",
+             dives_delivered);
+}
+
+void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
+                                  char *out, size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    snprintf(out, out_size,
+             "A transferred dive (%u bytes) could not be parsed and was "
+             "skipped; %d dives delivered before it",
+             size, dives_delivered);
+}
+
+// Logs one summary line from the app's download log helpers above.
+static void log_download_line(const char *line) {
+    if (g_log_callback != NULL) {
+        g_log_callback(LIBDC_LOGLEVEL_SUMMARY, line, g_log_userdata);
+    }
 }
 
 libdc_download_session_t *libdc_download_session_new(void) {
@@ -1217,9 +1306,21 @@ int libdc_download_run(
     dc_device_set_events(device, DC_EVENT_PROGRESS | DC_EVENT_DEVINFO,
                          event_callback, &state);
 
-    // 6. Set fingerprint for incremental downloads.
+    // 6. Set fingerprint for incremental downloads, and say in the log where
+    // this run resumes (issue #5820): without it, a full download caused by
+    // a missing fingerprint looks the same as one caused by a stale one.
+    // A driver refuses a fingerprint of the wrong size, and one with no
+    // set_fingerprint refuses every one; the computer then sends its whole
+    // logbook, which the line says instead of claiming a resume.
+    dc_status_t fingerprint_status = DC_STATUS_SUCCESS;
     if (fingerprint != NULL && fsize > 0) {
-        dc_device_set_fingerprint(device, fingerprint, fsize);
+        fingerprint_status = dc_device_set_fingerprint(device, fingerprint, fsize);
+    }
+    {
+        char line[224];
+        libdc_describe_resume_point(fingerprint, fsize, (int)fingerprint_status,
+                                    state.stop_at_cutoff, line, sizeof(line));
+        log_download_line(line);
     }
 
     // 7. Download dives.

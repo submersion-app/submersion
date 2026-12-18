@@ -17,8 +17,24 @@ const char *libdc_get_version(void);
 // ============================================================
 
 // Log callback for libdivecomputer diagnostic messages.
-// level maps to dc_loglevel_t: 0=NONE, 1=ERROR, 2=WARNING, 3=INFO, 4=DEBUG, 5=ALL
+// level maps to dc_loglevel_t: 0=NONE, 1=ERROR, 2=WARNING, 3=INFO, 4=DEBUG, 5=ALL,
+// plus LIBDC_LOGLEVEL_SUMMARY for the wrapper's own lines.
 typedef void (*libdc_log_callback_fn)(int level, const char *message, void *userdata);
+
+// The wrapper's own once-per-download lines (where the download resumed, the
+// date cutoff that ended it, a cancel or an unparsed dive; issue #5820). A
+// level past dc_loglevel_t's range, so a binding can keep these in the
+// exported debug log without libdivecomputer's per-packet INFO dumps.
+#define LIBDC_LOGLEVEL_SUMMARY 6
+
+// Whether a line at level belongs in the exported debug log of a binding that
+// cannot afford one platform-thread hop per packet (Windows, Linux, Android):
+// errors, warnings and summary lines, never INFO or DEBUG.
+int libdc_log_level_exported(int level);
+
+// The app log's level name for level: "ERROR", "WARN", "INFO" (for INFO and
+// summary lines) or "DEBUG".
+const char *libdc_log_level_name(int level);
 
 // Set the log callback that receives libdivecomputer's internal diagnostic messages.
 // Call this before creating a download session or starting operations.
@@ -496,6 +512,30 @@ int libdc_dive_reaches_cutoff(const libdc_parsed_dive_t *dive,
 // download goes on. Returns 0 when run is NULL.
 int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
                                long long cutoff_seconds);
+
+// Download log lines (issue #5820). Each writes one NUL-terminated line into
+// out, cut to fit out_size; nothing is written when out is NULL or out_size
+// is 0. libdc_download_run logs them so a debug log shows where a download
+// resumed and why a transferred dive did not arrive.
+
+// "Fingerprint: resuming after <hex>" when the computer's driver accepted
+// the fingerprint (status is the dc_status_t dc_device_set_fingerprint
+// returned, 0 for success). With no fingerprint (NULL or size 0), or one the
+// driver refused, it says the run goes back to the date cutoff when
+// stops_at_cutoff is set, otherwise through the whole logbook.
+void libdc_describe_resume_point(const unsigned char *fingerprint,
+                                 unsigned int size, int status,
+                                 int stops_at_cutoff, char *out,
+                                 size_t out_size);
+
+// A cancel seen after a dive was transferred: that dive is not delivered.
+void libdc_describe_cancelled_dive(int dives_delivered, char *out,
+                                   size_t out_size);
+
+// A transferred dive the parser could not read, after dives_delivered dives
+// of this download arrived.
+void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
+                                  char *out, size_t out_size);
 
 // Whether the backend family (a dc_family_t value) delivers dives
 // oldest-first. Upstream libdivecomputer is newest-first throughout; the fork
