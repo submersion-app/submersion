@@ -195,8 +195,8 @@ void main() {
       );
     });
 
-    test('a match or pick of the row\'s species by scientific name is a '
-        'Yes, whatever its key', () {
+    test('a possible match of the row\'s species by scientific name is a '
+        'Yes, whatever its key: Save finds the species by that name', () {
       final known = ReviewRow(
         key: 's:sp_wrasse',
         species: const Species(
@@ -221,8 +221,12 @@ void main() {
             .decisionFor(known.key, 'b'),
         ReviewDecision.add,
       );
-      // A suggestions-only row, and a species picked from the search that
-      // carries the candidate's scientific name.
+    });
+
+    test('a species picked from the search is the one named, though it '
+        'shares the row\'s scientific name: Save tags it by its id', () {
+      // The diver's own species beside the catalogue's, of one scientific
+      // name: a Yes would tag the catalogue's instead.
       final suggestedRow = ReviewRow(
         key: 'g:2393681',
         candidate: suggestion.top.candidate,
@@ -231,17 +235,19 @@ void main() {
       const picked = NamedSpecies.species(
         Species(
           id: 'own-queen',
-          commonName: 'Queen Parrotfish',
+          commonName: 'Queen Parrotfish (terminal phase)',
           scientificName: 'Scarus vetula',
           category: SpeciesCategory.fish,
         ),
       );
-      expect(
-        SpeciesReviewEdits.none
-            .nameItem(suggestedRow, suggested, picked)
-            .decisionFor(suggestedRow.key, 'b'),
-        ReviewDecision.add,
+      final edits = SpeciesReviewEdits.none.nameItem(
+        suggestedRow,
+        suggested,
+        picked,
       );
+
+      expect(edits.decisionFor(suggestedRow.key, 'b'), ReviewDecision.another);
+      expect(edits.namedFor(suggestedRow.key, 'b'), picked);
     });
 
     test('two holds naming the same species are equal; a different one '

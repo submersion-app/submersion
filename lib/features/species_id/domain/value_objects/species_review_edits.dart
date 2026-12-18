@@ -41,8 +41,11 @@ class NamedSpecies extends Equatable {
   final Species? species;
   final PackCandidate? candidate;
 
-  /// Whether this is [row]'s own species: by catalogue id (its species',
-  /// its tags' or its candidate's), by the GBIF keys its suggestions carry,
+  /// Whether this is [row]'s own species. A species picked from the
+  /// search is by its id alone (the species' own, its tags' or its
+  /// candidate's catalogue id): Save tags a pick by its id, so a species of
+  /// the diver's own that shares the row's scientific name is another one.
+  /// A possible match is also by the GBIF keys the row's suggestions carry,
   /// or by scientific name, ignoring case and surrounding space, as Save
   /// finds a species for a match: a synonym's key is still the species.
   bool namesSpeciesOf(ReviewRow row) {
@@ -51,15 +54,12 @@ class NamedSpecies extends Equatable {
       ?row.candidate?.catalogId,
       for (final i in row.items) ?i.tag?.speciesId,
     };
+    final picked = species;
+    if (picked != null) return rowIds.contains(picked.id);
     final rowNames = {
       ?_sciKey(row.species?.scientificName),
       ?_sciKey(row.candidate?.scientificName),
     };
-    final picked = species;
-    if (picked != null) {
-      return rowIds.contains(picked.id) ||
-          rowNames.contains(_sciKey(picked.scientificName));
-    }
     final match = candidate!;
     return row.gbifKeys.contains(match.gbifKey) ||
         (match.catalogId != null && rowIds.contains(match.catalogId)) ||
