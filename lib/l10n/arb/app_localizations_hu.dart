@@ -18864,6 +18864,23 @@ class AppLocalizationsHu extends AppLocalizations {
       'Szerviz dátum kiválasztása';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Időpont törlése';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Az ettől az időponttól kezdődő merülések az új intervallumba számítanak. Időpont nélkül a nap összes merülése beszámít.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Időpont';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Nincs megadva';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Szerviz időpontjának kiválasztása';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Szerviz típus';
 
   @override
@@ -29845,6 +29862,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Szerviz dátuma';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Szerviz időpontja';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

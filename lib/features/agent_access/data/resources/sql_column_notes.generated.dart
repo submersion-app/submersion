@@ -804,6 +804,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'provider': 'Shop or technician name',
     'service_category': 'renamed from serviceType',
     'service_kind_id': 'which service kind this record fulfills (resets that clock)',
+    'service_time_minutes': 'the wall-clock time of day the service was done, in minutes after midnight',
   },
   'service_schedules': {
     'anchor_date': 'The diver\'s baseline date: where the clock counts from (e.g. last hydro before app adoption)',
