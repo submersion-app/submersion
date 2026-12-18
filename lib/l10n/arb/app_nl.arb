@@ -13746,6 +13746,7 @@
   "unitConverter_yourUnit": "Jouw eenheid",
   "unitConverter_error_number": "Voer een getal in",
   "unitConverter_error_notNegative": "Voer nul of meer in",
+  "unitConverter_error_positive": "Moet groter zijn dan 0",
   "unitConverter_fieldSemantics": "{quantity}, {unit}",
   "unitConverter_cylinder_waterVolume": "Watervolume",
   "unitConverter_cylinder_ratedCapacity": "Nominale capaciteit",

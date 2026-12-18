@@ -47,24 +47,44 @@ class ConverterNumberField extends StatelessWidget {
           labelText: unitLabel,
           helperText: isYourUnit ? context.l10n.unitConverter_yourUnit : null,
           errorText: errorText,
+          // Half-width fields at large text in a long locale would otherwise
+          // cut "Deine Einheit" or an error message short.
+          helperMaxLines: 2,
+          errorMaxLines: 3,
         ),
       ),
     );
   }
 }
 
+/// Whether [text] is a number the diver has only started: a lone minus sign
+/// or decimal separator. It is neither an error nor a value, so it shows no
+/// message and leaves the other fields as they are.
+bool isPendingNumber(String text) =>
+    RegExp(r'^\s*[-\u2212]?[.,]?\s*$').hasMatch(text) && text.trim().isNotEmpty;
+
 /// Why [text] cannot be converted, or null when it can (or is blank): a
-/// negative where [allowNegative] is false gets its own message, so the diver
-/// is told what to fix rather than only that something is wrong.
+/// negative where [allowNegative] is false, or a zero or less where
+/// [positive] is set, gets its own message, so the diver is told what to fix
+/// rather than only that something is wrong.
 String? converterInputError(
   BuildContext context,
   String text, {
   required bool allowNegative,
+  bool positive = false,
 }) {
   final read = readNumber(text, allowNegative: allowNegative);
+  if (read is NumberValue) {
+    return positive && read.value <= 0
+        ? context.l10n.unitConverter_error_positive
+        : null;
+  }
   if (read is! NumberInvalid) return null;
   final signed = readNumber(text);
-  return signed is NumberValue && signed.value < 0
-      ? context.l10n.unitConverter_error_notNegative
-      : context.l10n.unitConverter_error_number;
+  if (signed is NumberValue && signed.value < 0) {
+    return positive
+        ? context.l10n.unitConverter_error_positive
+        : context.l10n.unitConverter_error_notNegative;
+  }
+  return context.l10n.unitConverter_error_number;
 }

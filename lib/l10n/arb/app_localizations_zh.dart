@@ -44724,6 +44724,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unitConverter_error_notNegative => '请输入零或更大的数';
 
   @override
+  String get unitConverter_error_positive => '必须大于 0';
+
+  @override
   String unitConverter_fieldSemantics(String quantity, String unit) {
     return '$quantity，$unit';
   }

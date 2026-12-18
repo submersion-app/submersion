@@ -48232,6 +48232,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitConverter_error_notNegative => 'أدخل صفراً أو أكثر';
 
   @override
+  String get unitConverter_error_positive => 'يجب أن يكون أكبر من 0';
+
+  @override
   String unitConverter_fieldSemantics(String quantity, String unit) {
     return '$quantity، $unit';
   }

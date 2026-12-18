@@ -201,4 +201,38 @@ void main() {
       expect(opened, 'unit-converter');
     });
   });
+
+  group('review fixes', () {
+    testWidgets('a lone minus is a number being started, not an error', (
+      tester,
+    ) async {
+      await _pump(tester, await _overrides());
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Temperature'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_field('°C'), '20');
+      await tester.pump();
+      await tester.enterText(_field('°C'), '-');
+      await tester.pump();
+
+      expect(find.text('Enter a number'), findsNothing);
+      expect(_text(tester, '°F'), '68');
+    });
+
+    testWidgets('a German diver types a decimal comma', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('de'),
+          overrides: await _overrides(),
+          child: const UnitConverterPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_field('bar'), '3,5');
+      await tester.pump();
+
+      expect(_text(tester, 'psi'), '51');
+    });
+  });
 }

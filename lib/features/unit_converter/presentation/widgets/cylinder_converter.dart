@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_field_pair.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -93,8 +94,21 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
 
   /// Reads [text] typed in [field]; returns the value, null for blank, or
   /// nothing at all (and shows an error) when it cannot be read.
-  ({double? value})? _read(TextEditingController field, String text) {
-    final error = converterInputError(context, text, allowNegative: false);
+  ({double? value})? _read(
+    TextEditingController field,
+    String text, {
+    bool positive = false,
+  }) {
+    if (isPendingNumber(text)) {
+      setState(_errors.clear);
+      return null;
+    }
+    final error = converterInputError(
+      context,
+      text,
+      allowNegative: false,
+      positive: positive,
+    );
     _errors
       ..clear()
       ..[field] = error;
@@ -123,14 +137,14 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
   }
 
   void _onBar(String text) {
-    final read = _read(_bar, text);
+    final read = _read(_bar, text, positive: true);
     if (read == null) return;
     _workingBar = read.value;
     _recompute(except: _bar);
   }
 
   void _onPsi(String text) {
-    final read = _read(_psi, text);
+    final read = _read(_psi, text, positive: true);
     if (read == null) return;
     final psi = read.value;
     _workingBar = psi == null
@@ -199,37 +213,29 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
         ),
         const SizedBox(height: Spacing.s16),
         heading(l10n.unitConverter_cylinder_workingPressure),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Spacing.s12,
-          children: [
-            Expanded(
-              child: ConverterNumberField(
-                controller: _bar,
-                unitLabel: PressureUnit.bar.symbol,
-                semanticLabel: l10n.unitConverter_fieldSemantics(
-                  l10n.unitConverter_cylinder_workingPressure,
-                  l10n.settings_units_pressure_bar,
-                ),
-                isYourUnit: barYours,
-                errorText: _errors[_bar],
-                onChanged: _onBar,
-              ),
+        ConverterFieldPair(
+          first: ConverterNumberField(
+            controller: _bar,
+            unitLabel: PressureUnit.bar.symbol,
+            semanticLabel: l10n.unitConverter_fieldSemantics(
+              l10n.unitConverter_cylinder_workingPressure,
+              l10n.settings_units_pressure_bar,
             ),
-            Expanded(
-              child: ConverterNumberField(
-                controller: _psi,
-                unitLabel: PressureUnit.psi.symbol,
-                semanticLabel: l10n.unitConverter_fieldSemantics(
-                  l10n.unitConverter_cylinder_workingPressure,
-                  l10n.settings_units_pressure_psi,
-                ),
-                isYourUnit: !barYours,
-                errorText: _errors[_psi],
-                onChanged: _onPsi,
-              ),
+            isYourUnit: barYours,
+            errorText: _errors[_bar],
+            onChanged: _onBar,
+          ),
+          second: ConverterNumberField(
+            controller: _psi,
+            unitLabel: PressureUnit.psi.symbol,
+            semanticLabel: l10n.unitConverter_fieldSemantics(
+              l10n.unitConverter_cylinder_workingPressure,
+              l10n.settings_units_pressure_psi,
             ),
-          ],
+            isYourUnit: !barYours,
+            errorText: _errors[_psi],
+            onChanged: _onPsi,
+          ),
         ),
         const SizedBox(height: Spacing.s16),
         heading(l10n.unitConverter_cylinder_ratedCapacity),

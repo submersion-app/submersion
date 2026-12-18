@@ -47606,6 +47606,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unitConverter_error_notNegative => 'Introduce cero o más';
 
   @override
+  String get unitConverter_error_positive => 'Debe ser mayor que 0';
+
+  @override
   String unitConverter_fieldSemantics(String quantity, String unit) {
     return '$quantity, $unit';
   }

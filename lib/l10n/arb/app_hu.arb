@@ -13746,6 +13746,7 @@
   "unitConverter_yourUnit": "A te egységed",
   "unitConverter_error_number": "Adj meg egy számot",
   "unitConverter_error_notNegative": "Adj meg nullát vagy többet",
+  "unitConverter_error_positive": "Nullánál nagyobbnak kell lennie",
   "unitConverter_fieldSemantics": "{quantity}, {unit}",
   "unitConverter_cylinder_waterVolume": "Víztérfogat",
   "unitConverter_cylinder_ratedCapacity": "Névleges kapacitás",

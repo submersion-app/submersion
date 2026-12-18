@@ -138,4 +138,15 @@ void main() {
     expect(find.text('Enter a number'), findsOneWidget);
     expect(_text(tester, 'psi'), '3000');
   });
+
+  testWidgets('a zero working pressure says why nothing converts', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.enterText(_field('bar'), '0');
+    await tester.pump();
+
+    expect(find.text('Must be greater than 0'), findsOneWidget);
+  });
 }

@@ -47271,6 +47271,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get unitConverter_error_notNegative => 'Voer nul of meer in';
 
   @override
+  String get unitConverter_error_positive => 'Moet groter zijn dan 0';
+
+  @override
   String unitConverter_fieldSemantics(String quantity, String unit) {
     return '$quantity, $unit';
   }

@@ -13746,6 +13746,7 @@
   "unitConverter_yourUnit": "你的单位",
   "unitConverter_error_number": "请输入数字",
   "unitConverter_error_notNegative": "请输入零或更大的数",
+  "unitConverter_error_positive": "必须大于 0",
   "unitConverter_fieldSemantics": "{quantity}，{unit}",
   "unitConverter_cylinder_waterVolume": "水容积",
   "unitConverter_cylinder_ratedCapacity": "额定容量",

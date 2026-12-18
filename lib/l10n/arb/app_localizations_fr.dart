@@ -47684,6 +47684,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unitConverter_error_notNegative => 'Saisissez zéro ou plus';
 
   @override
+  String get unitConverter_error_positive => 'Doit être supérieur à 0';
+
+  @override
   String unitConverter_fieldSemantics(String quantity, String unit) {
     return '$quantity, $unit';
   }
@@ -47703,7 +47706,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get unitConverter_cylinder_custom => 'Personnalisée';
+  String get unitConverter_cylinder_custom => 'Personnalisé';
 
   @override
   String get unitConverter_rates_rmvHeading => 'RMV (volume par minute)';

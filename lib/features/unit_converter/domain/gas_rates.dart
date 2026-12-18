@@ -43,17 +43,23 @@ GasRates gasRatesFrom(
   double value, {
   required double litersPerBar,
 }) {
-  final litersPerMin = switch (field) {
-    GasRateField.rmvLiters => value,
-    GasRateField.rmvCuft => VolumeUnit.cubicFeet.convert(
-      value,
-      VolumeUnit.liters,
-    ),
-    GasRateField.sacBar => value * litersPerBar,
-    GasRateField.sacPsi =>
-      PressureUnit.psi.convert(value, PressureUnit.bar) * litersPerBar,
-  };
-  final barPerMin = litersPerMin / litersPerBar;
+  // Each pair converts within itself directly; only crossing from one pair
+  // to the other goes through the cylinder. A NaN [litersPerBar] (no usable
+  // cylinder) therefore still converts L/min to cuft/min and bar to psi.
+  final double litersPerMin;
+  final double barPerMin;
+  switch (field) {
+    case GasRateField.rmvLiters || GasRateField.rmvCuft:
+      litersPerMin = field == GasRateField.rmvLiters
+          ? value
+          : VolumeUnit.cubicFeet.convert(value, VolumeUnit.liters);
+      barPerMin = litersPerMin / litersPerBar;
+    case GasRateField.sacBar || GasRateField.sacPsi:
+      barPerMin = field == GasRateField.sacBar
+          ? value
+          : PressureUnit.psi.convert(value, PressureUnit.bar);
+      litersPerMin = barPerMin * litersPerBar;
+  }
   return GasRates(
     rmvLitersPerMin: litersPerMin,
     rmvCuftPerMin: VolumeUnit.liters.convert(

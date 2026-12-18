@@ -13746,6 +13746,7 @@
   "unitConverter_yourUnit": "وحدتك",
   "unitConverter_error_number": "أدخل رقماً",
   "unitConverter_error_notNegative": "أدخل صفراً أو أكثر",
+  "unitConverter_error_positive": "يجب أن يكون أكبر من 0",
   "unitConverter_fieldSemantics": "{quantity}، {unit}",
   "unitConverter_cylinder_waterVolume": "سعة الماء",
   "unitConverter_cylinder_ratedCapacity": "السعة الاسمية",

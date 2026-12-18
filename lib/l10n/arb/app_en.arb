@@ -28939,6 +28939,7 @@
   "unitConverter_yourUnit": "Your unit",
   "unitConverter_error_number": "Enter a number",
   "unitConverter_error_notNegative": "Enter zero or more",
+  "unitConverter_error_positive": "Must be greater than 0",
   "unitConverter_fieldSemantics": "{quantity}, {unit}",
   "@unitConverter_fieldSemantics": {
     "description": "Screen reader label of a converter field: the quantity, then the unit name.",

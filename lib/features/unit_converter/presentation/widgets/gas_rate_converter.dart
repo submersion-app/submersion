@@ -8,6 +8,7 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
 import 'package:submersion/features/unit_converter/domain/gas_rates.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_field_pair.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -98,8 +99,21 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
 
   /// The value of [text] typed in [controller]: null when blank, nothing at
   /// all (and an error shown) when it cannot be read.
-  ({double? value})? _read(TextEditingController controller, String text) {
-    final error = converterInputError(context, text, allowNegative: false);
+  ({double? value})? _read(
+    TextEditingController controller,
+    String text, {
+    bool positive = false,
+  }) {
+    if (isPendingNumber(text)) {
+      setState(_errors.clear);
+      return null;
+    }
+    final error = converterInputError(
+      context,
+      text,
+      allowNegative: false,
+      positive: positive,
+    );
     _errors
       ..clear()
       ..[controller] = error;
@@ -122,12 +136,14 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   void _onPreset(TankPreset preset) {
     _preset = preset;
     _custom = false;
+    _errors.clear();
     _recompute();
   }
 
   void _onCustom() {
     // A custom cylinder starts from the one chosen, so it is never blank.
     _custom = true;
+    _errors.clear();
     _waterLiters = _preset.volumeLiters;
     _workingBar = _preset.workingPressureBar;
     _customWater.text = formatRoundedForInput(_preset.volumeLiters, 1);
@@ -151,14 +167,14 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   }
 
   void _onCustomWater(String text) {
-    final read = _read(_customWater, text);
+    final read = _read(_customWater, text, positive: true);
     if (read == null) return;
     _waterLiters = read.value;
     _recompute();
   }
 
   void _onCustomBar(String text) {
-    final read = _read(_customBar, text);
+    final read = _read(_customBar, text, positive: true);
     if (read == null) return;
     _workingBar = read.value;
     _writeWorkingPressure(except: _customBar);
@@ -166,7 +182,7 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   }
 
   void _onCustomPsi(String text) {
-    final read = _read(_customPsi, text);
+    final read = _read(_customPsi, text, positive: true);
     if (read == null) return;
     final psi = read.value;
     _workingBar = psi == null
@@ -190,25 +206,21 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     );
 
     Widget rate(GasRateField field, String unit, String unitName, bool yours) =>
-        Expanded(
-          child: ConverterNumberField(
-            controller: _rates[field]!,
-            unitLabel: unit,
-            semanticLabel: l10n.unitConverter_fieldSemantics(
-              l10n.unitConverter_category_sacRmv,
-              unitName,
-            ),
-            isYourUnit: yours,
-            errorText: _errors[_rates[field]],
-            onChanged: (text) => _onRate(field, text),
-          ),
+        ConverterNumberField(
+          controller: _rates[field]!,
+          unitLabel: unit,
+          semanticLabel: l10n.unitConverter_fieldSemantics(switch (field) {
+            GasRateField.rmvLiters ||
+            GasRateField.rmvCuft => l10n.unitConverter_rates_rmvHeading,
+            GasRateField.sacBar ||
+            GasRateField.sacPsi => l10n.unitConverter_rates_sacHeading,
+          }, unitName),
+          isYourUnit: yours,
+          errorText: _errors[_rates[field]],
+          onChanged: (text) => _onRate(field, text),
         );
 
-    Widget pair(Widget a, Widget b) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: Spacing.s12,
-      children: [a, b],
-    );
+    Widget pair(Widget a, Widget b) => ConverterFieldPair(first: a, second: b);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,37 +258,33 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
               l10n.unitConverter_cylinder_waterVolume,
               l10n.settings_units_volume_liters,
             ),
-            isYourUnit: false,
+            isYourUnit: litresYours,
             errorText: _errors[_customWater],
             onChanged: _onCustomWater,
           ),
           const SizedBox(height: Spacing.s12),
           pair(
-            Expanded(
-              child: ConverterNumberField(
-                controller: _customBar,
-                unitLabel: PressureUnit.bar.symbol,
-                semanticLabel: l10n.unitConverter_fieldSemantics(
-                  l10n.unitConverter_cylinder_workingPressure,
-                  l10n.settings_units_pressure_bar,
-                ),
-                isYourUnit: false,
-                errorText: _errors[_customBar],
-                onChanged: _onCustomBar,
+            ConverterNumberField(
+              controller: _customBar,
+              unitLabel: PressureUnit.bar.symbol,
+              semanticLabel: l10n.unitConverter_fieldSemantics(
+                l10n.unitConverter_cylinder_workingPressure,
+                l10n.settings_units_pressure_bar,
               ),
+              isYourUnit: barYours,
+              errorText: _errors[_customBar],
+              onChanged: _onCustomBar,
             ),
-            Expanded(
-              child: ConverterNumberField(
-                controller: _customPsi,
-                unitLabel: PressureUnit.psi.symbol,
-                semanticLabel: l10n.unitConverter_fieldSemantics(
-                  l10n.unitConverter_cylinder_workingPressure,
-                  l10n.settings_units_pressure_psi,
-                ),
-                isYourUnit: false,
-                errorText: _errors[_customPsi],
-                onChanged: _onCustomPsi,
+            ConverterNumberField(
+              controller: _customPsi,
+              unitLabel: PressureUnit.psi.symbol,
+              semanticLabel: l10n.unitConverter_fieldSemantics(
+                l10n.unitConverter_cylinder_workingPressure,
+                l10n.settings_units_pressure_psi,
               ),
+              isYourUnit: !barYours,
+              errorText: _errors[_customPsi],
+              onChanged: _onCustomPsi,
             ),
           ),
         ],

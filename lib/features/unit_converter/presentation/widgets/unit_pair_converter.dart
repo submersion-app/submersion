@@ -61,6 +61,13 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
     required int decimals,
     required void Function(String?) setError,
   }) {
+    if (isPendingNumber(text)) {
+      setState(() {
+        _metricError = null;
+        _imperialError = null;
+      });
+      return;
+    }
     final error = converterInputError(
       context,
       text,

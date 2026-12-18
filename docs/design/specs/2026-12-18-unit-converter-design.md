@@ -191,7 +191,8 @@ the diver's gas model, and a converter has none of those. The gas model
 setting plays no part here.
 
 Worked check: 25 psi/min on an AL80 is 1.724 bar/min, which is 18.3 L/min or
-0.64 cuft/min.
+0.64 cuft/min (0.645 sits on the rounding boundary; the app's
+constants put it a hair below).
 
 *Builder's call (made in design):* the SAC / RMV cylinder, including a custom
 one, is its own state, not shared with the Cylinder category.

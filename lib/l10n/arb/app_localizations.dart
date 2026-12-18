@@ -74327,6 +74327,12 @@ abstract class AppLocalizations {
   /// **'Enter zero or more'**
   String get unitConverter_error_notNegative;
 
+  /// No description provided for @unitConverter_error_positive.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be greater than 0'**
+  String get unitConverter_error_positive;
+
   /// Screen reader label of a converter field: the quantity, then the unit name.
   ///
   /// In en, this message translates to:

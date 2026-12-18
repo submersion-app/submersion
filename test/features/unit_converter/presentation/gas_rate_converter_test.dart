@@ -45,7 +45,9 @@ void main() {
 
     expect(_text(tester, 'bar/min'), '1.72');
     expect(_text(tester, 'L/min'), '18.3');
-    // 0.64499 exactly: 77.4 cuft x 1.72368 bar/min / 206.843 bar.
+    // On the rounding boundary: the tank factor gives 25 x 77.4 / 3000 = 0.645
+    // exactly, and the app's constants (28.3168 L per cuft, 206.843 bar) put
+    // it a hair below, at 0.64499.
     expect(_text(tester, 'cuft/min'), '0.64');
   });
 
@@ -115,5 +117,83 @@ void main() {
 
     expect(find.text('Enter zero or more'), findsOneWidget);
     expect(_text(tester, 'cuft/min'), '0.64');
+  });
+
+  group('review fixes', () {
+    testWidgets('a cylinder tap clears an error the new numbers replace', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.enterText(_field('L/min'), '20');
+      await tester.pump();
+      await tester.enterText(_field('bar/min'), 'abc');
+      await tester.pump();
+      expect(find.text('Enter a number'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'HP100'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a number'), findsNothing);
+    });
+
+    testWidgets('bar/min converts to psi/min with no usable cylinder', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('L'), '');
+      await tester.pump();
+      await tester.enterText(_field('bar/min'), '2');
+      await tester.pump();
+
+      expect(_text(tester, 'psi/min'), '29');
+      expect(_text(tester, 'L/min'), '');
+    });
+
+    testWidgets('custom working pressure marks the diver unit', (tester) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: _field('psi'), matching: find.text('Your unit')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a zero custom pressure says why nothing converts', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('bar'), '0');
+      await tester.pump();
+
+      expect(find.text('Must be greater than 0'), findsOneWidget);
+    });
+
+    testWidgets('each rate names its own quantity for screen readers', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^RMV \(volume per minute\), Liters per minute'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^SAC \(pressure per minute\), PSI per minute'),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }

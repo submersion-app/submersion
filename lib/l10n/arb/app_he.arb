@@ -13746,6 +13746,7 @@
   "unitConverter_yourUnit": "היחידה שלך",
   "unitConverter_error_number": "הזן מספר",
   "unitConverter_error_notNegative": "הזן אפס או יותר",
+  "unitConverter_error_positive": "חייב להיות גדול מ-0",
   "unitConverter_fieldSemantics": "{quantity}, {unit}",
   "unitConverter_cylinder_waterVolume": "נפח מים",
   "unitConverter_cylinder_ratedCapacity": "קיבולת נקובה",

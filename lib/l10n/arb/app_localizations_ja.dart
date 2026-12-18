@@ -45523,6 +45523,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unitConverter_error_notNegative => '0以上を入力してください';
 
   @override
+  String get unitConverter_error_positive => '0より大きい値を入力してください';
+
+  @override
   String unitConverter_fieldSemantics(String quantity, String unit) {
     return '$quantity、$unit';
   }

@@ -14063,6 +14063,7 @@
   "unitConverter_yourUnit": "あなたの単位",
   "unitConverter_error_number": "数値を入力してください",
   "unitConverter_error_notNegative": "0以上を入力してください",
+  "unitConverter_error_positive": "0より大きい値を入力してください",
   "unitConverter_fieldSemantics": "{quantity}、{unit}",
   "unitConverter_cylinder_waterVolume": "内容積",
   "unitConverter_cylinder_ratedCapacity": "定格容量",

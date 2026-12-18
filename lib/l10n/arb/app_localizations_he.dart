@@ -46430,6 +46430,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get unitConverter_error_notNegative => 'הזן אפס או יותר';
 
   @override
+  String get unitConverter_error_positive => 'חייב להיות גדול מ-0';
+
+  @override
   String unitConverter_fieldSemantics(String quantity, String unit) {
     return '$quantity, $unit';
   }

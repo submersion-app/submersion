@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter/rendering.dart';
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
@@ -113,6 +114,52 @@ void main() {
       await _type(tester, 'cuft/min', '0.4');
       expect(tester.takeException(), isNull);
       expect(find.text('11.3'), findsOneWidget);
+    });
+  });
+
+  group('review fixes', () {
+    testWidgets('German markers and errors wrap rather than clip at 2x', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(
+        tester,
+        ConverterCategory.sacRmv,
+        size: const Size(360, 1600),
+        locale: const Locale('de'),
+      );
+      await _type(tester, 'L/min', '-1');
+
+      for (final text in ['Deine Einheit', 'Gib null oder mehr ein']) {
+        expect(find.text(text), findsWidgets, reason: text);
+        for (final e in find.text(text).evaluate()) {
+          final paragraph = e.renderObject! as RenderParagraph;
+          expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+        }
+      }
+    });
+
+    testWidgets('a remembered category at the end of the row is in view', (
+      tester,
+    ) async {
+      await _open(tester, ConverterCategory.sacRmv, size: const Size(360, 780));
+
+      final chip = tester.getRect(find.widgetWithText(ChoiceChip, 'SAC / RMV'));
+      expect(chip.right, lessThanOrEqualTo(360));
+      expect(chip.left, greaterThanOrEqualTo(0));
+    });
+
+    testWidgets('fields keep a readable width in a wide pane', (tester) async {
+      await _open(
+        tester,
+        ConverterCategory.pressure,
+        size: const Size(1400, 900),
+        embedded: true,
+      );
+
+      final field = tester.getSize(find.widgetWithText(TextField, 'bar'));
+      expect(field.width, lessThanOrEqualTo(kUnitConverterMaxBodyWidth));
     });
   });
 }

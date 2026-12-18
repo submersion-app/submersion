@@ -13924,6 +13924,7 @@
   "unitConverter_yourUnit": "Deine Einheit",
   "unitConverter_error_number": "Gib eine Zahl ein",
   "unitConverter_error_notNegative": "Gib null oder mehr ein",
+  "unitConverter_error_positive": "Muss größer als 0 sein",
   "unitConverter_fieldSemantics": "{quantity}, {unit}",
   "unitConverter_cylinder_waterVolume": "Wasservolumen",
   "unitConverter_cylinder_ratedCapacity": "Nennkapazität",

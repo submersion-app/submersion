@@ -30,4 +30,18 @@ void main() {
       }
     }
   });
+
+  test('each pair converts on its own without a cylinder', () {
+    final sac = gasRatesFrom(GasRateField.sacBar, 2, litersPerBar: double.nan);
+    expect(sac.sacPsiPerMin, closeTo(29.01, 0.01));
+    expect(sac.rmvLitersPerMin.isNaN, isTrue);
+
+    final rmv = gasRatesFrom(
+      GasRateField.rmvCuft,
+      0.6,
+      litersPerBar: double.nan,
+    );
+    expect(rmv.rmvLitersPerMin, closeTo(16.99, 0.01));
+    expect(rmv.sacBarPerMin.isNaN, isTrue);
+  });
 }
