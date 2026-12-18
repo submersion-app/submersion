@@ -91,7 +91,7 @@ class OnnxWorkerCore {
       _withFallback((pipeline) => pipeline.analyze(image));
 
   List<PipelineBox> detect(RgbaImage frame) =>
-      _withFallback((pipeline) => pipeline.detectFrame(frame));
+      _withFallback((pipeline) => pipeline.detectFrame(frame).boxes);
 
   VisionMomentCrop? cropAndEmbed(RgbaImage frame, IdentificationBox box) =>
       _withFallback((pipeline) => pipeline.cropAndEmbed(frame, box));
