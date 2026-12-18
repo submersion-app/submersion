@@ -138,6 +138,17 @@ final _breaksBetweenCharacters = RegExp(
   r'[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]',
 );
 
+/// Whitespace a line may break at: not before a character that cannot
+/// start a line, so "galleggiante /" counts as the one piece it lays out
+/// as (UAX 14 keeps a slash, a closing bracket or a stop with the word
+/// before it).
+final _lineBreakSpace = RegExp(r'\s+(?![/)\]},.:;!?])');
+
+/// The least room ListTile keeps for a trailing widget, gap included,
+/// however narrow the widget (its trailing slot is
+/// max(width + horizontalTitleGap, 32)).
+const double _minTrailingSlot = 32;
+
 /// The service status dot (ServiceIndicatorDensity.dot).
 const double _serviceDotSize = 8;
 
@@ -157,9 +168,13 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
   /// narrower than the widest piece of any label that cannot break, so a
   /// name wraps where its script allows and never inside a word
   /// ("Tauchcomputer", "Merülésszámítógép"), while Japanese, Chinese and
-  /// Korean, which may break between characters, keep to the cap. Measured in the
-  /// style the label renders in, at the diver's text size.
-  double _gutterWidth(
+  /// Korean, which may break between characters, keep to the cap. Measured
+  /// in the style the label renders in, at the diver's text size.
+  ///
+  /// Null when a label would still need more than
+  /// [EquipmentGroupHeader.gutterMaxLines] lines at that width: the list
+  /// then shows headings rather than cut a type name short.
+  double? _gutterWidth(
     BuildContext context,
     Iterable<EquipmentType> types,
     double listWidth,
@@ -187,7 +202,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
     for (final type in types) {
       final name = type.localizedName(l10n);
       widestLabel = math.max(widestLabel, measure(name));
-      for (final word in name.split(RegExp(r'\s+'))) {
+      for (final word in name.split(_lineBreakSpace)) {
         // A word in Japanese, Chinese or Korean script may break between
         // its characters, so it sets no floor. (TextPainter's
         // minIntrinsicWidth cannot stand in here: it treats a run of
@@ -200,7 +215,20 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
       DiveGearTreeView.maxGutterWidth,
       listWidth * DiveGearTreeView.maxGutterScreenShare,
     );
-    return math.max(math.min(widestLabel, cap), widestWord).ceilToDouble();
+    final width = math.max(math.min(widestLabel, cap), widestWord);
+    final column = width.ceilToDouble();
+    for (final type in types) {
+      final painter = TextPainter(
+        text: TextSpan(text: type.localizedName(l10n), style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: EquipmentGroupHeader.gutterMaxLines,
+      )..layout(maxWidth: column);
+      final cut = painter.didExceedMaxLines;
+      painter.dispose();
+      if (cut) return null;
+    }
+    return column;
   }
 
   /// The width a row's controls take on its trailing edge, as [_rows]
@@ -241,8 +269,10 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
 
   /// Whether every row, parts included and expanded or not, keeps
   /// [DiveGearTreeView.minNameWidth] for its name beside a type column
-  /// [gutter] wide, in a list [listWidth] wide. Parts count while folded,
-  /// so opening an assembly never switches the list's layout.
+  /// [gutter] wide, in a list [listWidth] wide: what ListTile hands its
+  /// title once the icon with its gap and the trailing slot with its gap
+  /// are laid out. Parts count while folded, so opening an assembly never
+  /// switches the list's layout.
   bool _namesFit(
     Iterable<GearNode> nodes,
     Map<String, AssemblyShortfall> gaps, {
@@ -259,11 +289,15 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
           Spacing.s12 -
           _depthIndent * depth -
           leading -
-          _controlsWidth(
-            node,
-            gaps,
-            depth: depth,
-            multipleDivers: multipleDivers,
+          math.max(
+            _controlsWidth(
+                  node,
+                  gaps,
+                  depth: depth,
+                  multipleDivers: multipleDivers,
+                ) +
+                Spacing.s12,
+            _minTrailingSlot,
           );
       if (room < DiveGearTreeView.minNameWidth) return false;
       if (!_namesFit(

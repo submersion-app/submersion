@@ -28,6 +28,10 @@ class EquipmentGroupHeader extends StatelessWidget {
   final EquipmentType type;
   final bool inGutter;
 
+  /// The most lines the gutter form wraps a type name onto. A list that
+  /// sizes the column checks its labels fit, rather than cut one short.
+  static const int gutterMaxLines = 3;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -42,7 +46,7 @@ class EquipmentGroupHeader extends StatelessWidget {
         style: Theme.of(
           context,
         ).textTheme.labelLarge?.copyWith(color: colorScheme.primary),
-        maxLines: inGutter ? 3 : null,
+        maxLines: inGutter ? gutterMaxLines : null,
         overflow: inGutter ? TextOverflow.ellipsis : null,
       ),
     );

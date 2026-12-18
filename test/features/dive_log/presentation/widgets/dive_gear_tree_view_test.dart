@@ -182,9 +182,9 @@ void main() {
     testWidgets('the owner icon counts toward the room a name keeps', (
       tester,
     ) async {
-      // 320 wide leaves this row's name just enough room beside the type
+      // 332 wide leaves this row's name just enough room beside the type
       // column, until the owner's icon takes its share.
-      tester.view.physicalSize = const Size(320, 800);
+      tester.view.physicalSize = const Size(332, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       Future<Rect> labelOver(String reference) async {
@@ -687,9 +687,9 @@ void main() {
     testWidgets('the service dot counts toward the room a name keeps', (
       tester,
     ) async {
-      // 316 wide leaves the regulator's name just enough room beside the
+      // 328 wide leaves the regulator's name just enough room beside the
       // type column, until a present-tense view reserves the dot's place.
-      tester.view.physicalSize = const Size(316, 800);
+      tester.view.physicalSize = const Size(328, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       Future<Rect> labelWith({required bool serviceStatus}) async {
@@ -712,6 +712,80 @@ void main() {
       expect(past.right, lessThanOrEqualTo(tester.getRect(row('reg')).left));
       final present = await labelWith(serviceStatus: true);
       expect(present.bottom, lessThanOrEqualTo(tester.getRect(row('reg')).top));
+    });
+
+    testWidgets('wherever the column shows, every name keeps its room', (
+      tester,
+    ) async {
+      // The invariant behind the fallback, checked across phone widths:
+      // the width ListTile hands a row's title, after its icon and its
+      // trailing controls with their gap, never drops below minNameWidth.
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      final one = gearLinksFor([
+        item('reg', 'Cold water reg', EquipmentType.regulator),
+      ], const []);
+      for (var width = 300.0; width <= 420; width += 2) {
+        tester.view.physicalSize = Size(width, 800);
+        await tester.pumpWidget(
+          build(
+            arrangement: grouped,
+            gear: one,
+            onTap: (_) {},
+            rowTrailing: (_) => const SizedBox.square(dimension: 48),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final label = tester.getRect(header(EquipmentType.regulator));
+        if (label.right > tester.getRect(row('reg')).left) continue;
+        final title = tester.renderObject<RenderParagraph>(
+          find.text('Cold water reg'),
+        );
+        expect(
+          title.constraints.maxWidth,
+          greaterThanOrEqualTo(DiveGearTreeView.minNameWidth),
+          reason: 'at $width wide',
+        );
+      }
+    });
+
+    testWidgets('a spaced slash stays with the word before it', (tester) async {
+      // No line may start with "/", so "galleggiante /" is one piece the
+      // column must hold whole.
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          locale: const Locale('it'),
+          gear: gearLinksFor([
+            item('arm', 'Arm', EquipmentType.floatArm),
+          ], const []),
+        ),
+      );
+      await tester.pumpAndSettle();
+      const name = 'Braccio galleggiante / Galleggiante';
+      expect(linesSpanned(tester, name, 8, 22), 1);
+    });
+
+    testWidgets('a label that would need more than three lines goes back '
+        'to headings', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+          child: build(
+            arrangement: grouped,
+            locale: const Locale('ja'),
+            gear: gearLinksFor([
+              item('teric', 'Teric black', EquipmentType.computer),
+            ], const []),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.computer));
+      expect(label.bottom, lessThanOrEqualTo(tester.getRect(row('teric')).top));
     });
 
     testWidgets('a list too narrow for the column goes back to headings', (
