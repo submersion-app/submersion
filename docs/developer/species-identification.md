@@ -300,8 +300,8 @@ two of its own: `classIndex`, the class kept among the model's class scores
 91 classes), and `suppressIoU`, above 0 and at most 1.
 
 - **It never fails the pack.** A block this build cannot read (an unknown
-  format, a missing or bad field, a `file` that matches a detector's or
-  the classifier's, ignoring case) leaves the people detector absent and
+  format, a missing or bad field, an `inputSize` above 2048, a `file` that
+  matches a detector's or the classifier's, ignoring case) leaves the people detector absent and
   the reason in `SpeciesPackManifest.peopleDetectorProblem`; the rest of
   the pack reads as before. No format bump: older apps ignore the block,
   and download the people model listed for their engine without unpacking

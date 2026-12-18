@@ -27,6 +27,12 @@ class PeopleDetectorConfig extends Equatable {
     required this.suppressIoU,
   });
 
+  /// The largest square input a people model may take. Its input is drawn
+  /// and turned into a tensor of this side squared, so a larger one is an
+  /// unreadable block rather than a buffer too big to allocate (or, in
+  /// Swift, one whose size overflows).
+  static const maxInputSize = 2048;
+
   /// The model and how it is run, as an animal detector's.
   final DetectorConfig detector;
 
@@ -73,6 +79,9 @@ class PeopleDetectorConfig extends Equatable {
     // one-class reading exists for people.
     if (detector.format != DetectorFormat.rfdetr) {
       _bad('format ${detector.format.name} cannot read one class');
+    }
+    if (detector.inputSize > PeopleDetectorConfig.maxInputSize) {
+      _bad('inputSize is above ${PeopleDetectorConfig.maxInputSize}');
     }
     final file = detector.file.toLowerCase();
     if (detectors.any((d) => d.file.toLowerCase() == file)) {

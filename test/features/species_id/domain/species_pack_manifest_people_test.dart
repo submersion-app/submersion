@@ -75,6 +75,10 @@ void main() {
         'a suppressIoU over 1': blockWith({'suppressIoU': 1.2}),
         'no suppressIoU': blockWithout('suppressIoU'),
         'no input size': blockWithout('inputSize'),
+        'an input size over 2048': blockWith({'inputSize': 2049}),
+        'an input size that overflows a buffer': blockWith({
+          'inputSize': 1 << 40,
+        }),
         'a file colliding with a detector': blockWith({'file': 'Detector'}),
         'a file colliding with the classifier': blockWith({
           'file': 'CLASSIFIER',
@@ -101,6 +105,13 @@ void main() {
           expect(m.files, hasLength(without.files.length + 1));
         });
       }
+    });
+
+    test('an input size of 2048 reads', () {
+      final m = withBlock(blockWith({'inputSize': 2048}));
+
+      expect(m.peopleDetector!.detector.inputSize, 2048);
+      expect(m.peopleDetectorProblem, isNull);
     });
 
     test(

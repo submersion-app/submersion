@@ -215,18 +215,24 @@ class OnnxPipeline {
                 height: detector.inputSize.toDouble(),
               ), canvas: detector.inputSize),
     ];
-    final size = people?.detector.inputSize.toDouble();
-    return (
-      animals,
-      size == null
-          ? null
-          : drawer.draw((
-              left: 0,
-              top: 0,
-              width: size,
-              height: size,
-            ), canvas: size.toInt()),
-    );
+    return (animals, people == null ? null : _peopleInput(drawer, people));
+  }
+
+  /// The people detector's square, or null with the detector turned off
+  /// when it cannot be drawn: a failure there never costs the animals.
+  RgbaImage? _peopleInput(CanvasDrawer drawer, VisionPeopleDetector people) {
+    try {
+      final size = people.detector.inputSize;
+      return drawer.draw((
+        left: 0,
+        top: 0,
+        width: size.toDouble(),
+        height: size.toDouble(),
+      ), canvas: size);
+    } on Object catch (e) {
+      _turnPeopleOff(e);
+      return null;
+    }
   }
 
   /// The people in [input] (issue #5887); null when the people detector
@@ -256,12 +262,18 @@ class OnnxPipeline {
         maxBoxes: people.detector.maxBoxes,
       );
     } on Object catch (e) {
-      _people = null;
-      _peopleFailure = e is VisionEngineException
-          ? '${e.code}: ${e.message}'
-          : '$e';
+      _turnPeopleOff(e);
       return null;
     }
+  }
+
+  /// Turns the people detector off until the models load again, keeping
+  /// why.
+  void _turnPeopleOff(Object e) {
+    _people = null;
+    _peopleFailure = e is VisionEngineException
+        ? '${e.code}: ${e.message}'
+        : '$e';
   }
 
   /// One detector's boxes as they are; two detectors' merged.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -36,6 +37,47 @@ Uint8List get _escapingZip {
 }
 
 final _peopleZip = _zipOf('detector-people.mlpackage');
+
+/// Holds the first check of whether [path] exists until [release], so a
+/// read can be stopped between taking the pack and looking for its zip.
+final class _HoldFirstExists extends IOOverrides {
+  _HoldFirstExists(this.path);
+
+  final String path;
+
+  /// Completes when the check is reached.
+  final reached = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  File createFile(String path) {
+    final file = super.createFile(path);
+    return path == this.path ? _HeldFile(file, this) : file;
+  }
+}
+
+class _HeldFile implements File {
+  _HeldFile(this._file, this._hold);
+
+  final File _file;
+  final _HoldFirstExists _hold;
+
+  @override
+  String get path => _file.path;
+
+  @override
+  Future<bool> exists() async {
+    if (!_hold.reached.isCompleted) {
+      _hold.reached.complete();
+      await _hold.release.future;
+    }
+    return _file.exists();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('${invocation.memberName}');
+}
 
 /// A format 2 pack with one fish detector and, unless [people] is null, a
 /// people detector whose Core ML model is [people], listed by its real
@@ -252,6 +294,25 @@ void main() {
 
       expect(packs[0]!.peopleDetectorPath, isNotNull);
       expect(packs[1]!.peopleDetectorPath, packs[0]!.peopleDetectorPath);
+      expect(peopleUnpacks(), 1);
+    });
+
+    test('a read that finds the zip gone after another read repaired the '
+        'pack gives the repaired model', () async {
+      final manifest = _manifest('2026.12.1', people: _peopleZip);
+      final old = await installedByAnOlderApp(manifest, _peopleZip);
+      final hold = _HoldFirstExists(
+        p.join(old.directory, 'detector-people.coreml.zip'),
+      );
+
+      // This read takes the pack before any repair, then waits at the zip.
+      final first = IOOverrides.runWithIOOverrides(store.installed, hold);
+      await hold.reached.future;
+      final repaired = await store.installed();
+      hold.release.complete();
+
+      expect(repaired!.peopleDetectorPath, isNotNull);
+      expect((await first)!.peopleDetectorPath, repaired.peopleDetectorPath);
       expect(peopleUnpacks(), 1);
     });
 

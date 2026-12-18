@@ -116,6 +116,11 @@ struct DetectorSettings: Equatable {
 /// of which only [classIndex]'s boxes are kept, overlapping ones dropped at
 /// [suppressIoU]. Never merged with the animal detectors' boxes.
 struct PeopleDetectorSettings: Equatable {
+  /// The largest square input, as the Dart manifest reader allows: a
+  /// larger side's buffers would be too big to draw, or their size would
+  /// overflow and stop the app.
+  static let maxInputSize = 2048
+
   let detector: DetectorSettings
   let classIndex: Int
   let suppressIoU: Double
@@ -123,6 +128,9 @@ struct PeopleDetectorSettings: Equatable {
   init(_ values: [String: Any]) throws {
     detector = try DetectorSettings(values)
     guard detector.format == .rfdetr else { throw VisionError.badArguments("peopleDetector.format") }
+    guard detector.inputSize <= Self.maxInputSize else {
+      throw VisionError.badArguments("peopleDetector.inputSize")
+    }
     guard let index = values["classIndex"] as? NSNumber, index.intValue >= 0 else {
       throw VisionError.badArguments("classIndex")
     }

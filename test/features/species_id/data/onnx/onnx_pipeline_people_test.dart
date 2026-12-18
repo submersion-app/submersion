@@ -186,6 +186,30 @@ void main() {
       expect(result.analysis.detections, hasLength(1));
     });
 
+    test('a people input that cannot be drawn leaves the animals intact', () {
+      // A side whose RGBA buffer size wraps to a negative 64-bit length.
+      final huge = _peopleDetector.copyWith(
+        detector: _peopleDetector.detector.copyWith(inputSize: 2630119585),
+      );
+      final people = _people(_diverBoxes);
+      final pipeline = OnnxPipeline(
+        models: _models(people: huge),
+        detectors: [_rfdetr(_fishBoxes)],
+        classifier: _classifier(),
+        people: people,
+      );
+
+      final result = pipeline.analyze(_image);
+      final frame = pipeline.detectFrame(_image);
+
+      expect(result.analysis.detections, hasLength(1));
+      expect(result.analysis.people, isNull);
+      expect(result.analysis.peopleFailure, isNotEmpty);
+      expect(frame.boxes, hasLength(1));
+      expect(frame.people, isNull);
+      expect(people.shapes, isEmpty);
+    });
+
     test('a failed people runner is not run again', () {
       final broken = _Runner(() => throw StateError('the model broke'));
       final pipeline = _pipeline(people: broken);

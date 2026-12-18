@@ -148,7 +148,14 @@ class SpeciesPackStore {
     // The zip is removed only after a good unpack, so while it is here the
     // model's folder is not to be trusted, whatever it holds: a repair cut
     // short leaves part of a model in it.
-    if (!await zip.exists()) return pack;
+    if (!await zip.exists()) {
+      // Another read may have repaired the folder after [pack] was read,
+      // which then has no people model: wait for it and read again.
+      final repair = _peopleRepairs[dir.path];
+      if (repair == null || pack.peopleDetectorPath != null) return pack;
+      await repair;
+      return await _read(dir) ?? pack;
+    }
     await _peopleRepairs.putIfAbsent(
       dir.path,
       () => _repairPeople(zip, pack.manifest.fileNamed(name, engine)!, dir),
