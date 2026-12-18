@@ -22,6 +22,7 @@ class InstalledPack extends Equatable {
     required this.directory,
     required this.detectorPaths,
     required this.classifierPath,
+    this.peopleDetectorPath,
   });
 
   final SpeciesPackManifest manifest;
@@ -31,12 +32,17 @@ class InstalledPack extends Equatable {
   final List<String> detectorPaths;
   final String classifierPath;
 
+  /// The people detector's model (issue #5887); null when the pack has none
+  /// for this engine, or its model is not on disk.
+  final String? peopleDetectorPath;
+
   @override
   List<Object?> get props => [
     manifest,
     directory,
     detectorPaths,
     classifierPath,
+    peopleDetectorPath,
   ];
 }
 
@@ -77,6 +83,10 @@ class SpeciesPackStore {
   static final _log = LoggerService.forClass(SpeciesPackStore);
   static const _stagingSuffix = '.staging';
 
+  /// Each pack folder's repair of a people model an older app left zipped,
+  /// once per store, so concurrent and later reads share it.
+  final Map<String, Future<void>> _peopleRepairs = {};
+
   Future<Directory> root() async =>
       Directory(p.join(await _supportPath(), 'species_id', 'pack'));
 
@@ -106,9 +116,67 @@ class SpeciesPackStore {
     candidates.sort((a, b) => modified[b.path]!.compareTo(modified[a.path]!));
     for (final dir in candidates) {
       final pack = await _read(dir);
-      if (pack != null) return pack;
+      if (pack != null) return _withPeopleRepaired(pack, dir);
     }
     return null;
+  }
+
+  /// [pack] with its people model unpacked when an older app installed it
+  /// and left the model zipped beside it, since it unpacks only the models
+  /// it knows (issue #5887). Tried once per store; never throws.
+  Future<InstalledPack> _withPeopleRepaired(
+    InstalledPack pack,
+    Directory dir,
+  ) async {
+    if (pack.peopleDetectorPath != null) return pack;
+    final config = pack.manifest.peopleDetectorFor(engine);
+    if (config == null) return pack;
+    final name = SpeciesPackManifest.modelFile(config.detector.file, engine);
+    final zip = File(p.join(dir.path, name));
+    if (!_peopleRepairs.containsKey(dir.path) && !await zip.exists()) {
+      return pack;
+    }
+    await _peopleRepairs.putIfAbsent(
+      dir.path,
+      () => _repairPeople(zip, pack.manifest.fileNamed(name, engine)!, dir),
+    );
+    return await _read(dir) ?? pack;
+  }
+
+  /// Unpacks [zip] into the people model's folder when it is the file
+  /// [entry] lists, by size and SHA-256, and removes it after. A zip that
+  /// is not, or does not unpack, is left and logged.
+  Future<void> _repairPeople(File zip, PackFile entry, Directory dir) async {
+    final stem = p.basenameWithoutExtension(
+      p.basenameWithoutExtension(zip.path),
+    );
+    final out = Directory(p.join(dir.path, stem));
+    try {
+      if (await zip.length() != entry.size ||
+          (await sha256.bind(zip.openRead()).first).toString() !=
+              entry.sha256) {
+        _log.warning('The leftover people model is not the one listed');
+        return;
+      }
+      await _unpackPeople(zip, out);
+    } on Object catch (e) {
+      _log.warning('Could not unpack the leftover people model', error: e);
+    }
+  }
+
+  /// Unpacks the people model [zip] into [out] and removes the zip; a
+  /// partial folder is removed and the failure rethrown.
+  static Future<void> _unpackPeople(File zip, Directory out) async {
+    if (await out.exists()) await out.delete(recursive: true);
+    final zipPath = zip.path;
+    final outPath = out.path;
+    try {
+      await Isolate.run(() => unpackModelZip(zipPath, outPath));
+    } on Object {
+      if (await out.exists()) await out.delete(recursive: true);
+      rethrow;
+    }
+    await zip.delete();
   }
 
   /// Installs the version in staging, whose files the caller has verified:
@@ -135,6 +203,19 @@ class SpeciesPackStore {
         rethrow;
       }
       await zip.delete();
+    }
+    // The people model never stops a pack from installing (issue #5887).
+    final people = manifest.peopleDetectorFor(engine);
+    if (people != null) {
+      final file = people.detector.file;
+      try {
+        await _unpackPeople(
+          File(p.join(stage.path, SpeciesPackManifest.modelFile(file, engine))),
+          Directory(p.join(stage.path, file)),
+        );
+      } on Object catch (e) {
+        _log.warning('Could not unpack the people model', error: e);
+      }
     }
     await File(
       p.join(stage.path, _manifestName),
@@ -194,6 +275,9 @@ class SpeciesPackStore {
       directory: pack.directory,
       detectorPaths: pack.detectorPaths,
       classifierPath: pack.classifierPath,
+      peopleDetectorPath: manifest.peopleDetectorFor(engine) == null
+          ? null
+          : pack.peopleDetectorPath,
     );
   }
 
@@ -329,11 +413,15 @@ class SpeciesPackStore {
       Directory(p.join(dir.path, SpeciesPackManifest.classifierStem)),
     );
     if (classifier == null) return null;
+    final people = manifest.peopleDetectorFor(engine);
     return InstalledPack(
       manifest: manifest,
       directory: dir.path,
       detectorPaths: List.unmodifiable(detectors),
       classifierPath: classifier,
+      peopleDetectorPath: people == null
+          ? null
+          : await _model(Directory(p.join(dir.path, people.detector.file))),
     );
   }
 
