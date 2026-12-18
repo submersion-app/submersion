@@ -19,5 +19,6 @@ void main() {
     expect(text, contains('CC BY-SA 3.0'));
     expect(text, contains('Peter Southwood'));
     expect(text, contains('Thomei08'));
+    expect(text, contains('Submersion Contributors'));
   });
 }

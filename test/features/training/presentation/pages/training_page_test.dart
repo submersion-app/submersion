@@ -132,6 +132,8 @@ Future<GoRouter> _pump(
       ],
       child: MaterialApp.router(
         routerConfig: router,
+        // The tests find the tabs by their English names.
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(

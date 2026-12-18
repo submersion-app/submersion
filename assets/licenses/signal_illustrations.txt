@@ -81,3 +81,7 @@ Drawn for Submersion in the style of the set above, and released under the
 same CC BY-SA 3.0 licence:
 
   follow_me.png, light_ok.png, light_attention.png, light_emergency.png
+    By Submersion Contributors, CC BY-SA 3.0
+    Source: https://github.com/submersion-app/submersion (assets/signals/)
+    follow_me.png is a new drawing; the light signals show a dive light,
+    its beam and the motion, drawn new with no source image.
