@@ -19,7 +19,7 @@ class EquipmentGroupHeader extends StatelessWidget {
 
   /// The same heading set in a column beside its first row, as the dive's
   /// gear list shows it (issue #5859): no padding of its own, since the row
-  /// beside it sets the height, and a long name wraps onto a second line
+  /// beside it sets the height, and a long name wraps onto further lines
   /// rather than widening the column.
   EquipmentGroupHeader.gutter({required this.type})
     : inGutter = true,
@@ -42,7 +42,7 @@ class EquipmentGroupHeader extends StatelessWidget {
         style: Theme.of(
           context,
         ).textTheme.labelLarge?.copyWith(color: colorScheme.primary),
-        maxLines: inGutter ? 2 : null,
+        maxLines: inGutter ? 3 : null,
         overflow: inGutter ? TextOverflow.ellipsis : null,
       ),
     );

@@ -73,7 +73,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final text = tester.widget<Text>(find.text('Dive Computer'));
-    expect(text.maxLines, 2);
+    expect(text.maxLines, 3);
     expect(
       tester.getSize(find.byType(EquipmentGroupHeader)).height,
       tester.getSize(find.text('Dive Computer')).height,

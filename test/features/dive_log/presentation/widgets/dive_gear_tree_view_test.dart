@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -567,7 +568,20 @@ void main() {
       expect(find.byType(EquipmentGroupHeader), findsNothing);
     });
 
-    testWidgets('large text wraps the label rather than widening the gutter', (
+    // How many lines [text]'s characters from [from] to [to] fall on, in
+    // the paragraph that renders [text].
+    int linesSpanned(WidgetTester tester, String text, int from, int to) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+      return paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: from, extentOffset: to),
+          )
+          .map((box) => box.top)
+          .toSet()
+          .length;
+    }
+
+    testWidgets('large text keeps every word of a type name whole', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -577,36 +591,81 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        tester.getSize(header(EquipmentType.computer)).width,
-        lessThanOrEqualTo(DiveGearTreeView.maxGutterWidth),
+      expect(tester.takeException(), isNull);
+      // "Computer" of "Dive Computer" stays on one line.
+      expect(linesSpanned(tester, 'Dive Computer', 5, 13), 1);
+    });
+
+    testWidgets('on a phone a long type name wraps between its words', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          gear: gearLinksFor([
+            item('teric', 'Teric black', EquipmentType.computer),
+          ], const []),
+        ),
       );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.computer));
+      final tile = tester.getRect(row('teric'));
+      // Still beside the row, wrapped onto two lines rather than widening
+      // the column to the whole name, and never inside "Computer".
+      expect(label.right, lessThanOrEqualTo(tile.left));
+      expect(linesSpanned(tester, 'Dive Computer', 0, 13), 2);
+      expect(linesSpanned(tester, 'Dive Computer', 5, 13), 1);
+    });
+
+    testWidgets('a list too narrow for the column goes back to headings', (
+      tester,
+    ) async {
+      // The edit card on a phone: the regulator is behind its template, so
+      // its row carries update, expand and remove beside its name.
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          gear: rig,
+          onRemoveSubtree: (_) {},
+          onRemovePart: (_) {},
+          onUpdateAssembly: (_) {},
+          template: grownTemplate,
+          activeParts: const {'hose', 'first'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.regulator));
+      final tile = tester.getRect(row('reg'));
+      expect(label.bottom, lessThanOrEqualTo(tile.top));
+      expect(tester.getTopLeft(row('mask')).dx, tile.left);
       expect(tester.takeException(), isNull);
     });
-  });
 
-  testWidgets('on a phone a long type name wraps rather than squeezing '
-      'the item names', (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      build(
-        arrangement: EquipmentArrangement.defaults,
-        gear: gearLinksFor([
-          item('teric', 'Teric black', EquipmentType.computer),
-        ], const []),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .getSize(
-            find.byKey(const ValueKey('equipment-group-header-computer')),
-          )
-          .width,
-      lessThanOrEqualTo(360 * DiveGearTreeView.maxGutterScreenShare),
-    );
+    testWidgets('the same edit card on a wide screen keeps the column', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          gear: rig,
+          onRemoveSubtree: (_) {},
+          onRemovePart: (_) {},
+          onUpdateAssembly: (_) {},
+          template: grownTemplate,
+          activeParts: const {'hose', 'first'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.regulator));
+      final tile = tester.getRect(row('reg'));
+      expect(label.right, lessThanOrEqualTo(tile.left));
+    });
   });
 
   testWidgets('rows are compact', (tester) async {
