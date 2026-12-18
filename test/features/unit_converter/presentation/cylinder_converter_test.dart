@@ -316,4 +316,34 @@ void main() {
       tester.getSize(_card('cuft')).height,
     );
   });
+
+  testWidgets('cards do not overflow at desktop (compact) density', (
+    tester,
+  ) async {
+    // macOS, Windows and Linux default to compact density, under which a
+    // text field reports itself 8 px shorter than it lays out: a pair sized
+    // through IntrinsicHeight then overflowed every card.
+    final overrides = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(
+        const AppSettings(hasAcceptedPlanningDisclaimer: true),
+      ),
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides,
+        child: Builder(
+          builder: (context) => Theme(
+            data: Theme.of(
+              context,
+            ).copyWith(visualDensity: VisualDensity.compact),
+            child: const SingleChildScrollView(child: CylinderConverter()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
 }

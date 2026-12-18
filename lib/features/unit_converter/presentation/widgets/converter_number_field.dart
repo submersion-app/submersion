@@ -47,6 +47,10 @@ class ConverterNumberField extends StatefulWidget {
 
   final ConverterFieldSize size;
 
+  /// The style of the label above the figure, before its colour; a pair
+  /// sizes its cards by how much it grows.
+  static TextStyle? labelStyle(ThemeData theme) => theme.textTheme.titleSmall;
+
   @override
   State<ConverterNumberField> createState() => _ConverterNumberFieldState();
 }
@@ -69,7 +73,7 @@ class _ConverterNumberFieldState extends State<ConverterNumberField> {
         ? scheme.primary
         : scheme.outlineVariant;
     final ink = yours ? scheme.onPrimaryContainer : scheme.onSurface;
-    final labelStyle = theme.textTheme.titleSmall?.copyWith(
+    final labelStyle = ConverterNumberField.labelStyle(theme)?.copyWith(
       color: yours ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
     );
     final figureStyle =
@@ -140,6 +144,11 @@ class _ConverterNumberFieldState extends State<ConverterNumberField> {
                     filled: false,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
+                    // With no padding there is nothing for density to take
+                    // away, yet desktop's compact density still makes the
+                    // field report itself 8 px shorter than it draws; a pair
+                    // sized to that report (IntrinsicHeight) then overflows.
+                    visualDensity: VisualDensity.standard,
                     errorText: widget.errorText,
                     // Half-width cards at large text in a long locale would
                     // otherwise cut an error message short.

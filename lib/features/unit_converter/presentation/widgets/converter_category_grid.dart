@@ -39,6 +39,15 @@ class ConverterCategoryGrid extends StatelessWidget {
     }
     final minTile =
         longestWord + 2 * ConverterCategoryTile.verticalLayoutPadding + 1;
+    // Beside its icon a name has less room than under it. A single column
+    // keeps the shorter icon-beside-name tile unless that would break a word
+    // the icon-above tile still fits; when neither fits, the shorter one wins.
+    final besideWidth =
+        longestWord +
+        2 * ConverterCategoryTile.horizontalLayoutPadding +
+        (IconTheme.of(context).size ?? const IconThemeData.fallback().size!) +
+        ConverterCategoryTile.horizontalGap +
+        1;
     return LayoutBuilder(
       builder: (context, constraints) {
         final fit =
@@ -64,7 +73,10 @@ class ConverterCategoryGrid extends StatelessWidget {
                             ? ConverterCategoryTile(
                                 category: categories[i],
                                 selected: categories[i] == selected,
-                                horizontal: perRow == 1,
+                                horizontal:
+                                    perRow == 1 &&
+                                    (besideWidth <= constraints.maxWidth ||
+                                        minTile > constraints.maxWidth),
                                 onTap: () => onSelected(categories[i]),
                               )
                             : const SizedBox.shrink(),
@@ -101,6 +113,11 @@ class ConverterCategoryTile extends StatelessWidget {
   /// when sizing its columns.
   static const double verticalLayoutPadding = Spacing.s4;
 
+  /// Side padding of a tile with its icon beside its name, and the gap
+  /// between the two; the grid counts both before choosing that layout.
+  static const double horizontalLayoutPadding = Spacing.s12;
+  static const double horizontalGap = Spacing.s12;
+
   /// The style a tile's name is drawn in, before its colour; the grid
   /// measures names with it.
   static TextStyle? nameStyle(ThemeData theme) => theme.textTheme.labelMedium;
@@ -133,7 +150,9 @@ class ConverterCategoryTile extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: horizontal ? Spacing.s12 : verticalLayoutPadding,
+                horizontal: horizontal
+                    ? horizontalLayoutPadding
+                    : verticalLayoutPadding,
                 vertical: Spacing.s8,
               ),
               child: Flex(
@@ -141,7 +160,7 @@ class ConverterCategoryTile extends StatelessWidget {
                 mainAxisAlignment: horizontal
                     ? MainAxisAlignment.start
                     : MainAxisAlignment.center,
-                spacing: horizontal ? Spacing.s12 : Spacing.s4,
+                spacing: horizontal ? horizontalGap : Spacing.s4,
                 children: [
                   ExcludeSemantics(
                     child: Icon(

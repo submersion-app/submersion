@@ -9,6 +9,7 @@ import 'package:submersion/features/unit_converter/presentation/pages/unit_conve
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_category_grid.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_converter.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -420,6 +421,105 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('third review fixes', () {
+    /// How many lines the name of each tile in view takes, against how many
+    /// words it has: more lines than words means a word was broken.
+    void expectNoBrokenWord(WidgetTester tester) {
+      for (final tile in find.byType(ConverterCategoryTile).evaluate()) {
+        final paragraph =
+            find
+                    .descendant(
+                      of: find.byWidget(tile.widget),
+                      matching: find.byType(Text),
+                    )
+                    .evaluate()
+                    .single
+                    .renderObject!
+                as RenderParagraph;
+        final plain = paragraph.text.toPlainText();
+        final lines = paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: plain.length),
+            )
+            .map((box) => box.top.round())
+            .toSet()
+            .length;
+        expect(
+          lines,
+          lessThanOrEqualTo(plain.split(' ').length),
+          reason: plain,
+        );
+      }
+    }
+
+    testWidgets('one column keeps the icon above a name too long beside it', (
+      tester,
+    ) async {
+      // Wide enough for "Temperature" under its icon, too narrow for two
+      // columns, and too narrow for it beside the icon.
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: SingleChildScrollView(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 170,
+                child: ConverterCategoryGrid(
+                  selected: ConverterCategory.depth,
+                  onSelected: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expectNoBrokenWord(tester);
+    });
+
+    testWidgets('a nonlinear text scaler stacks a pair its labels outgrow', (
+      tester,
+    ) async {
+      // Android 14 and later: the labels nearly double while a width near
+      // 160 scaled like a font would barely grow, leaving the pair side by
+      // side in cards too narrow for them.
+      tester.view.physicalSize = const Size(412, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: overrides,
+          child: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const _NonlinearScaler()),
+              child: const SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: CylinderConverter(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final water = tester.getRect(
+        find.widgetWithText(ConverterNumberField, 'L'),
+      );
+      final cuft = tester.getRect(
+        find.widgetWithText(ConverterNumberField, 'cuft'),
+      );
+      expect(cuft.top, greaterThan(water.bottom));
     });
   });
 }

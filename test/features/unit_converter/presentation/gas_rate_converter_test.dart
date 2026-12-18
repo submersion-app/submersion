@@ -383,6 +383,34 @@ void main() {
     });
   });
 
+  testWidgets('rate cards do not overflow at desktop (compact) density', (
+    tester,
+  ) async {
+    final overrides = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(
+        const AppSettings(hasAcceptedPlanningDisclaimer: true),
+      ),
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides,
+        child: Builder(
+          builder: (context) => Theme(
+            data: Theme.of(
+              context,
+            ).copyWith(visualDensity: VisualDensity.compact),
+            child: const SingleChildScrollView(child: GasRateConverter()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _pickCylinder(tester, 'Custom');
+
+    expect(tester.takeException(), isNull);
+  });
+
   group('third review fixes', () {
     for (final unit in ['L', 'bar', 'psi']) {
       testWidgets('a half-typed custom $unit bridges nothing', (tester) async {

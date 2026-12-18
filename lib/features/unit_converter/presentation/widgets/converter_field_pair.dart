@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
 
 /// The narrowest a field of a pair may be, at normal text size, before the
 /// pair stacks. Off the spacing scale on purpose: it is a reading width, the
@@ -23,9 +24,16 @@ class ConverterFieldPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minWidth = MediaQuery.textScalerOf(
-      context,
-    ).scale(kConverterPairedFieldMinWidth);
+    // The room a card needs grows as its label does. Scaled by how much the
+    // label text itself grows, not as if 160 were a font size: Android 14 and
+    // later scale large text nonlinearly, and a size near 160 barely moves
+    // while the labels nearly double.
+    final labelSize =
+        ConverterNumberField.labelStyle(Theme.of(context))?.fontSize ??
+        kDefaultFontSize;
+    final growth =
+        MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
+    final minWidth = kConverterPairedFieldMinWidth * growth;
     return LayoutBuilder(
       builder: (context, constraints) {
         final sideBySide = (constraints.maxWidth - Spacing.s12) / 2 >= minWidth;
