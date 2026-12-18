@@ -28,10 +28,14 @@ up/down arrow buttons on each row. Other reorderable lists in the app, such as
    which would push the role name in.
 2. **Only the handle drags.** The rows hold text fields; a drag from anywhere
    in the row would compete with them. `buildDefaultDragHandles: false`.
-3. **Screen readers keep a non-drag path.** The arrows were the only way to
-   reorder without a pointer. The handle carries custom semantics actions
-   "Move {gas} up/down", reusing the arrows' existing translations, so no new
-   strings are needed. The first row offers no up, the last no down.
+3. **Keyboard and screen readers keep a non-drag path.** The arrows were
+   reachable without a pointer: Tab and Enter, or a screen reader. The handle
+   keeps both (found in review for the keyboard): Tab focuses it, with a
+   visible ring, and Alt+Up / Alt+Down move the row, keeping focus on the
+   handle; a screen reader gets custom actions "Move {gas} up/down", reusing
+   the arrows' existing translations, so no new strings are needed. The first
+   row offers no up, the last no down. Rejected: keeping the arrows next to
+   the handle, which the issue asked to replace.
 4. **Earlier "no drag" choice.** PR #1359 introduced the arrows with "no drag"
    and gave no reason in the commit or PR. The maintainer of this change asked
    for the handle explicitly; the screen reader actions cover what the arrows
@@ -41,6 +45,7 @@ up/down arrow buttons on each row. Other reorderable lists in the app, such as
 
 `test/features/gas_calculators/blender_fill_gases_card_test.dart`: dragging the
 handle reorders and saves, the arrows are gone and three handles show, a drag
-outside the handle does nothing, and the screen reader actions move rows and
-save (first row without up, last without down). The existing price and purge
+outside the handle does nothing, the screen reader actions move rows and
+save (first row without up, last without down), and a focused handle moves its
+row with Alt+Up / Alt+Down and keeps focus. The existing price and purge
 volume tests still check that both stay with their role after a reorder.

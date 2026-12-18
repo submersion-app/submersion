@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/blender_gas_role.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/flush_fee.dart';
@@ -79,7 +81,9 @@ class BlenderFillGasesCard extends ConsumerWidget {
                     // Keyed by role, so a row's fields keep their state as
                     // it moves.
                     key: ValueKey(order[position]),
-                    padding: EdgeInsets.only(top: position > 0 ? 16 : 0),
+                    padding: EdgeInsets.only(
+                      top: position > 0 ? Spacing.s16 : 0,
+                    ),
                     child: _roleRow(
                       context,
                       ref,
@@ -114,36 +118,20 @@ class BlenderFillGasesCard extends ConsumerWidget {
             Expanded(
               child: Text(label, style: Theme.of(context).textTheme.titleSmall),
             ),
-            ReorderableDragStartListener(
+            _FillGasDragHandle(
+              role: role,
               index: position,
-              child: Semantics(
-                key: Key('blender-gas-drag-${role.name}'),
-                container: true,
-                label: label,
-                // Dragging needs a pointer; these keep the order reachable
-                // from a screen reader, as the arrows did.
-                customSemanticsActions: {
-                  if (position > 0)
-                    CustomSemanticsAction(
-                      label: context.l10n.gasCalculators_blender_moveGasUp(
-                        label,
-                      ),
-                    ): () =>
-                        _move(ref, order, position, position - 1),
-                  if (position < order.length - 1)
-                    CustomSemanticsAction(
-                      label: context.l10n.gasCalculators_blender_moveGasDown(
-                        label,
-                      ),
-                    ): () =>
-                        _move(ref, order, position, position + 1),
-                },
-                child: const SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Icon(Icons.drag_handle),
-                ),
+              label: label,
+              moveUpLabel: context.l10n.gasCalculators_blender_moveGasUp(label),
+              moveDownLabel: context.l10n.gasCalculators_blender_moveGasDown(
+                label,
               ),
+              onMoveUp: position == 0
+                  ? null
+                  : () => _move(ref, order, position, position - 1),
+              onMoveDown: position == order.length - 1
+                  ? null
+                  : () => _move(ref, order, position, position + 1),
             ),
           ],
         ),
@@ -349,5 +337,86 @@ class BlenderFillGasesCard extends ConsumerWidget {
     updated.insert(to, role);
     ref.read(blenderFillOrderProvider.notifier).state = updated;
     saveBlenderPreferences(ref);
+  }
+}
+
+/// The drag handle of one fill gas row, where its up/down arrows used to be
+/// (issue #5880).
+///
+/// A pointer drags the row from here at once. The arrows were also reachable
+/// without one, so the handle keeps that: Tab focuses it, with a visible
+/// ring, and Alt+Up / Alt+Down move the row; a screen reader gets the same
+/// moves as custom actions. Null [onMoveUp] or [onMoveDown] means the row is
+/// already first or last.
+class _FillGasDragHandle extends StatefulWidget {
+  const _FillGasDragHandle({
+    required this.role,
+    required this.index,
+    required this.label,
+    required this.moveUpLabel,
+    required this.moveDownLabel,
+    required this.onMoveUp,
+    required this.onMoveDown,
+  });
+
+  final BlenderGasRole role;
+  final int index;
+  final String label;
+  final String moveUpLabel;
+  final String moveDownLabel;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+
+  @override
+  State<_FillGasDragHandle> createState() => _FillGasDragHandleState();
+}
+
+class _FillGasDragHandleState extends State<_FillGasDragHandle> {
+  var _focusHighlight = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final up = widget.onMoveUp;
+    final down = widget.onMoveDown;
+    return ReorderableDragStartListener(
+      index: widget.index,
+      child: Semantics(
+        key: Key('blender-gas-drag-${widget.role.name}'),
+        container: true,
+        label: widget.label,
+        customSemanticsActions: {
+          CustomSemanticsAction(label: widget.moveUpLabel): ?up,
+          CustomSemanticsAction(label: widget.moveDownLabel): ?down,
+        },
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): ?up,
+            const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
+                ?down,
+          },
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.grab,
+            onShowFocusHighlight: (show) =>
+                setState(() => _focusHighlight = show),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.r8),
+                border: _focusHighlight
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 2,
+                      )
+                    : null,
+              ),
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(Icons.drag_handle),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

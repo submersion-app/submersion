@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -246,6 +247,52 @@ void main() {
     const moved = [BlenderGasRole.he, BlenderGasRole.topup, BlenderGasRole.o2];
     expect(ref.read(blenderFillOrderProvider), moved);
     expect(repo.blenderPreferences?.fillOrder, moved);
+  });
+
+  testWidgets('a focused handle moves its row with Alt+Up and Alt+Down '
+      '(#5880)', (tester) async {
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
+
+    Future<void> focusHandle(String role) async {
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(Key('blender-gas-drag-$role')),
+            matching: find.byIcon(Icons.drag_handle),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+    }
+
+    Future<void> altPress(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(key);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pumpAndSettle();
+    }
+
+    await focusHandle('o2');
+    // The first row has nowhere up to go.
+    await altPress(LogicalKeyboardKey.arrowUp);
+    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
+
+    await altPress(LogicalKeyboardKey.arrowDown);
+    const moved = [BlenderGasRole.he, BlenderGasRole.o2, BlenderGasRole.topup];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+
+    // The handle keeps focus as its row moves, so a second press goes on.
+    await altPress(LogicalKeyboardKey.arrowDown);
+    expect(ref.read(blenderFillOrderProvider), [
+      BlenderGasRole.he,
+      BlenderGasRole.topup,
+      BlenderGasRole.o2,
+    ]);
   });
 
   testWidgets('a role keeps its own price after being reordered', (
