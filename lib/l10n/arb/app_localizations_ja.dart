@@ -25533,6 +25533,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => '水面休息';
 
   @override
+  String get navShortcut_short_unitConverter => '単位';
+
+  @override
   String get navShortcut_short_blender => 'ブレンダー';
 
   @override
@@ -45494,6 +45497,73 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => '前回のダイブ以降のリアルタイムの減衰';
+
+  @override
+  String get planning_card_unitConverter_title => '単位換算';
+
+  @override
+  String get planning_card_unitConverter_subtitle => '水深、圧力、シリンダー、ガス消費';
+
+  @override
+  String get unitConverter_category_gasVolume => 'ガス量';
+
+  @override
+  String get unitConverter_category_cylinder => 'シリンダー';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'あなたの単位';
+
+  @override
+  String get unitConverter_error_number => '数値を入力してください';
+
+  @override
+  String get unitConverter_error_notNegative => '0以上を入力してください';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity、$unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => '内容積';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => '定格容量';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => '使用圧力';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return '$name に一致';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'カスタム';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV（毎分の体積）';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC（毎分の圧力）';
+
+  @override
+  String get unitConverter_rates_measuredOn => '計測したシリンダー';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'リットル毎分';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => '立方フィート毎分';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'バール毎分';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI毎分';
 
   @override
   String get settings_section_safety_title => '安全';

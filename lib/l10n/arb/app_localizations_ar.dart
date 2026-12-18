@@ -27036,6 +27036,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'فترة السطح';
 
   @override
+  String get navShortcut_short_unitConverter => 'الوحدات';
+
+  @override
   String get navShortcut_short_blender => 'الخلاط';
 
   @override
@@ -48202,6 +48205,74 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => 'تناقص مباشر منذ غطستك الأخيرة';
+
+  @override
+  String get planning_card_unitConverter_title => 'محول الوحدات';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'العمق والضغط والأسطوانات واستهلاك الغاز';
+
+  @override
+  String get unitConverter_category_gasVolume => 'حجم الغاز';
+
+  @override
+  String get unitConverter_category_cylinder => 'الأسطوانة';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'وحدتك';
+
+  @override
+  String get unitConverter_error_number => 'أدخل رقماً';
+
+  @override
+  String get unitConverter_error_notNegative => 'أدخل صفراً أو أكثر';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity، $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'سعة الماء';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'السعة الاسمية';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'ضغط التشغيل';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'يطابق $name';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'مخصص';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (الحجم في الدقيقة)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (الضغط في الدقيقة)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'مُقاس على';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'لتر في الدقيقة';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'قدم مكعب في الدقيقة';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'بار في الدقيقة';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI في الدقيقة';
 
   @override
   String get settings_section_safety_title => 'السلامة';

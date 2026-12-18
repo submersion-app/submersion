@@ -70,8 +70,9 @@ UnitPair unitPairFor(ConverterCategory category) => switch (category) {
     isMetricYours: (s) => s.pressureUnit == PressureUnit.bar,
   ),
   ConverterCategory.temperature => UnitPair._(
-    metricSymbol: TemperatureUnit.celsius.symbol,
-    imperialSymbol: TemperatureUnit.fahrenheit.symbol,
+    // Written with the degree sign, as UnitFormatter.temperatureSymbol does.
+    metricSymbol: '°${TemperatureUnit.celsius.symbol}',
+    imperialSymbol: '°${TemperatureUnit.fahrenheit.symbol}',
     metricDecimals: 1,
     imperialDecimals: 1,
     allowNegative: true,

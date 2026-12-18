@@ -32,6 +32,7 @@ import 'package:submersion/features/maps/presentation/pages/offline_maps_page.da
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_disclaimer_gate.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/safety/presentation/pages/emergency_card_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/settings/presentation/pages/cloud_sync_page.dart';
@@ -58,6 +59,7 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   'gas-calculators': (_) => const GasCalculatorsPage(),
   'weight-calculator': (_) => const WeightPlannerPage(),
   'trim-calculator': (_) => const TrimCalculatorPage(),
+  'unit-converter': (_) => const UnitConverterPage(),
   'surface-interval': (_) => const SurfaceIntervalToolPage(),
   'no-fly': (_) => const NoFlyPage(),
   'cns-otu': (_) => const CnsOtuPage(),

@@ -177,6 +177,12 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     (l10n) => l10n.navShortcut_noFly,
   ),
   _planningTool('cns-otu', Icons.air, (l10n) => l10n.navShortcut_cnsOtu),
+  _planningTool(
+    'unit-converter',
+    Icons.swap_horiz,
+    (l10n) => l10n.planning_card_unitConverter_title,
+    navLabel: (l10n) => l10n.navShortcut_short_unitConverter,
+  ),
   _gasCalculator(
     'mod',
     Icons.arrow_downward,

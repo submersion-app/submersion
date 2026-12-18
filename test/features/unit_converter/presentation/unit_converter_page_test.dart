@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
+import 'package:submersion/features/planning/presentation/widgets/planning_list_content.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/unit_converter/domain/converter_category.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
+import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
+
+import '../../../helpers/mock_providers.dart';
+import '../../../helpers/test_app.dart';
+
+/// The text field whose decoration label is [unit] (the unit symbol).
+Finder _field(String unit) => find.widgetWithText(TextField, unit);
+
+String _text(WidgetTester tester, String unit) =>
+    tester.widget<TextField>(_field(unit)).controller!.text;
+
+Future<List<dynamic>> _overrides({
+  AppSettings settings = const AppSettings(hasAcceptedPlanningDisclaimer: true),
+}) async => [
+  ...await getBaseOverrides(settingsNotifier: MockSettingsNotifier(settings)),
+  divePlanSummariesProvider.overrideWith((ref) async => const []),
+];
+
+Future<void> _pump(WidgetTester tester, List<dynamic> overrides) async {
+  await tester.pumpWidget(
+    testApp(
+      locale: const Locale('en'),
+      overrides: overrides,
+      child: const UnitConverterPage(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('plain pairs', () {
+    testWidgets('psi converts to bar live, and back', (tester) async {
+      await _pump(tester, await _overrides());
+
+      await tester.enterText(_field('psi'), '3000');
+      await tester.pump();
+      expect(_text(tester, 'bar'), '206.8');
+
+      await tester.enterText(_field('bar'), '200');
+      await tester.pump();
+      expect(_text(tester, 'psi'), '2901');
+    });
+
+    testWidgets('unreadable input shows an error and keeps the other field', (
+      tester,
+    ) async {
+      await _pump(tester, await _overrides());
+
+      await tester.enterText(_field('psi'), '3000');
+      await tester.pump();
+      await tester.enterText(_field('psi'), 'abc');
+      await tester.pump();
+
+      expect(find.text('Enter a number'), findsOneWidget);
+      expect(_text(tester, 'bar'), '206.8');
+    });
+
+    testWidgets('clearing a field clears the other', (tester) async {
+      await _pump(tester, await _overrides());
+
+      await tester.enterText(_field('psi'), '3000');
+      await tester.pump();
+      await tester.enterText(_field('psi'), '');
+      await tester.pump();
+
+      expect(_text(tester, 'bar'), '');
+      expect(find.text('Enter a number'), findsNothing);
+    });
+
+    testWidgets('depth refuses a negative, temperature takes one', (
+      tester,
+    ) async {
+      await _pump(tester, await _overrides());
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Depth'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('m'), '-5');
+      await tester.pump();
+      expect(find.text('Enter zero or more'), findsOneWidget);
+      expect(_text(tester, 'ft'), '');
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Temperature'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('°C'), '-2');
+      await tester.pump();
+      expect(_text(tester, '°F'), '28.4');
+    });
+
+    testWidgets('marks the diver own unit only', (tester) async {
+      await _pump(
+        tester,
+        await _overrides(
+          settings: const AppSettings(
+            hasAcceptedPlanningDisclaimer: true,
+            pressureUnit: PressureUnit.bar,
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(of: _field('bar'), matching: find.text('Your unit')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: _field('psi'), matching: find.text('Your unit')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('fields carry their unit in words for screen readers', (
+      tester,
+    ) async {
+      await _pump(tester, await _overrides());
+
+      expect(find.bySemanticsLabel(RegExp('^Pressure, Bar')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Pressure, PSI')), findsOneWidget);
+    });
+  });
+
+  group('last category', () {
+    testWidgets('first open is Pressure', (tester) async {
+      await _pump(tester, await _overrides());
+
+      final chip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Pressure'),
+      );
+      expect(chip.selected, isTrue);
+    });
+
+    test('reopens on the category used last', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      ProviderContainer open() {
+        final c = ProviderContainer(
+          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        );
+        addTearDown(c.dispose);
+        return c;
+      }
+
+      await open()
+          .read(unitConverterCategoryProvider.notifier)
+          .select(ConverterCategory.temperature);
+
+      expect(prefs.getString(kUnitConverterCategoryPrefKey), 'temperature');
+      expect(
+        open().read(unitConverterCategoryProvider),
+        ConverterCategory.temperature,
+      );
+    });
+
+    testWidgets('tapping a chip selects and remembers it', (tester) async {
+      await _pump(tester, await _overrides());
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Temperature'));
+      await tester.pumpAndSettle();
+
+      final chip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Temperature'),
+      );
+      expect(chip.selected, isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(kUnitConverterCategoryPrefKey), 'temperature');
+    });
+  });
+
+  group('Planning hub', () {
+    testWidgets('lists the converter last among the tools', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      String? opened;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: await _overrides(),
+          child: PlanningListContent(
+            showAppBar: false,
+            onToolSelected: (id) => opened = id,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final converter = tester.getTopLeft(find.text('Unit converter')).dy;
+      final load = tester.getTopLeft(find.text('Current dive load')).dy;
+      expect(converter, greaterThan(load));
+
+      await tester.tap(find.text('Unit converter'));
+      await tester.pumpAndSettle();
+      expect(opened, 'unit-converter');
+    });
+  });
+}

@@ -156,6 +156,7 @@ import 'package:submersion/features/safety/presentation/pages/add_chamber_page.d
 import 'package:submersion/features/safety/presentation/pages/chambers_directory_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incident_edit_page.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incidents_list_page.dart';
 import 'package:submersion/features/emergency_tag/presentation/pages/emergency_tag_page.dart';
@@ -535,6 +536,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'cns-otu',
                     name: 'cnsOtu',
                     builder: (context, state) => const CnsOtuPage(),
+                  ),
+                  GoRoute(
+                    path: 'unit-converter',
+                    name: 'unitConverter',
+                    builder: (context, state) => const UnitConverterPage(),
                   ),
                   // The GPS logger moved into the Tracks area; keep old deep
                   // links working.

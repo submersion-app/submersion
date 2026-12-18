@@ -26453,6 +26453,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'Felszíni idő';
 
   @override
+  String get navShortcut_short_unitConverter => 'Egységek';
+
+  @override
   String get navShortcut_short_blender => 'Keverő';
 
   @override
@@ -47268,6 +47271,74 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get planning_card_cnsOtu_subtitle =>
       'Élő csökkenés az utolsó merülés óta';
+
+  @override
+  String get planning_card_unitConverter_title => 'Mértékegység-átváltó';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Mélység, nyomás, palackok és gázfogyasztás';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Gáztérfogat';
+
+  @override
+  String get unitConverter_category_cylinder => 'Palack';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'A te egységed';
+
+  @override
+  String get unitConverter_error_number => 'Adj meg egy számot';
+
+  @override
+  String get unitConverter_error_notNegative => 'Adj meg nullát vagy többet';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Víztérfogat';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Névleges kapacitás';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Üzemi nyomás';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Megfelel: $name';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Egyéni';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (térfogat percenként)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (nyomás percenként)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Mérve ezen';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Liter percenként';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Köbláb percenként';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar percenként';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI percenként';
 
   @override
   String get settings_section_safety_title => 'Biztonság';

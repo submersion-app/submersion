@@ -40,6 +40,7 @@ import 'package:submersion/features/marine_life/presentation/pages/species_page.
 import 'package:submersion/features/safety/presentation/pages/incident_edit_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incidents_list_page.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
 import 'package:submersion/features/settings/presentation/pages/manage_currency_rules_page.dart';
@@ -1553,6 +1554,28 @@ void main() {
         pageKey: const ValueKey('/planning/cns-otu'),
       );
       expect(cnsOtu!.builder!(context, state), isA<CnsOtuPage>());
+    });
+
+    testWidgets('unitConverter route builds the UnitConverterPage', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      final context = tester.element(find.byType(SizedBox));
+
+      final route = _findRouteByName(
+        router.configuration.routes,
+        'unitConverter',
+      );
+      expect(route, isNotNull);
+      final state = GoRouterState(
+        router.configuration,
+        uri: Uri.parse('/planning/unit-converter'),
+        matchedLocation: '/planning/unit-converter',
+        fullPath: '/planning/unit-converter',
+        pathParameters: const {},
+        pageKey: const ValueKey('/planning/unit-converter'),
+      );
+      expect(route!.builder!(context, state), isA<UnitConverterPage>());
     });
 
     testWidgets(
