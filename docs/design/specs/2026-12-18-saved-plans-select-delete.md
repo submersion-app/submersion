@@ -59,6 +59,13 @@ The list gets the selection and delete every other list in the app has:
 6. **Series dive lines while selecting.** Tapping a dive line under a series
    toggles the series row, since the series is what gets deleted.
 7. **No Select items on an empty list.** Nothing to select.
+8. **Failures and stale rows** (found in review). Rows are resolved from the
+   list when Delete is chosen; a row no longer in it is skipped, never
+   deleted as a single plan, which for a series would delete only its first
+   dive. A failing delete stops, reports "Something went wrong", returns
+   `failed` so the selection stays, and still lets the planner go of what was
+   already deleted. Everything is read through the provider container before
+   the first await, so the reset runs even if the host is gone.
 
 ## Tests
 
@@ -66,4 +73,5 @@ The list gets the selection and delete every other list in the app has:
 select and delete two plans on the phone page, cancel keeps plans and
 selection, a series is deleted whole, no Select items without plans,
 Ctrl-click and Shift-click on the desktop pane, Escape leaves the selection,
-and deleting the plan the planner holds clears the planner.
+deleting the plan the planner holds clears the planner, and a failed delete
+reports, keeps the selection and still clears the planner.

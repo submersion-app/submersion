@@ -10,6 +10,7 @@ import 'package:submersion/features/planner/data/repositories/dive_plan_reposito
 import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_store.dart';
 import 'package:submersion/features/planning/presentation/pages/planned_dives_page.dart';
@@ -31,6 +32,19 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A repository whose delete of [failOn] fails, as a locked database does.
+class _FailingRepository extends DivePlanRepository {
+  _FailingRepository({required this.failOn});
+
+  final String failOn;
+
+  @override
+  Future<void> deletePlan(String id) async {
+    if (id == failOn) throw StateError('database is locked');
+    return super.deletePlan(id);
+  }
 }
 
 /// Saved plans can be selected and deleted like the app's other lists
@@ -253,6 +267,44 @@ void main() {
       expect(find.text('1 selected'), findsNothing);
       expect(await savedNames(tester), hasLength(3));
     });
+  });
+
+  testWidgets('a failed delete says so, keeps the selection and still lets '
+      'the planner go of what was deleted', (tester) async {
+    await seedPlans(tester);
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...overrides(),
+          divePlanRepositoryProvider.overrideWithValue(
+            _FailingRepository(failOn: 'bravo'),
+          ),
+        ],
+        child: const PlannedDivesPage(),
+      ),
+    );
+    await settle(tester);
+    final c = ProviderScope.containerOf(tester.element(find.text('Alpha')));
+    c.read(planSeriesNotifierProvider);
+    await tester.runAsync(() => openSavedPlan(c, 'alpha'));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Select items'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alpha'));
+    await tester.tap(find.text('Bravo'));
+    await tester.pumpAndSettle();
+    await deleteFromBar(tester);
+    await confirm(tester);
+
+    expect(find.text('Something went wrong. Please try again.'), findsOne);
+    expect(await savedNames(tester), unorderedEquals(['Bravo', 'Charlie']));
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(c.read(divePlanNotifierProvider).id, isNot('alpha'));
   });
 
   testWidgets('deleting the plan the planner holds clears the planner', (
