@@ -251,6 +251,25 @@ void main() {
     expect(packReads, 0);
   });
 
+  test('a settings load that fails leaves the level unknown, so a reconcile '
+      'writes nothing', () async {
+    // The failed load leaves the default in place of the diver's level.
+    // Deciding by it would accept at a level the diver may not have chosen,
+    // so the failure reaches the reconcile, which skips its write.
+    final container = await containerWith(
+      {},
+      storedLevel: 'surer',
+      awaitLoad: false,
+      extra: [
+        diverSettingsRepositoryProvider.overrideWithValue(
+          _FailingLoadRepository(),
+        ),
+      ],
+    );
+
+    await expectLater(awaitLevelInForce(container), throwsStateError);
+  });
+
   test(
     'a settings load that fails leaves no error nobody listens to',
     () async {

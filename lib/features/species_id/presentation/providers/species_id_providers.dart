@@ -262,7 +262,8 @@ final levelInForceProvider = Provider<LevelInForce?>((ref) {
 
 /// The level in force for a write that must not miss it (tag
 /// reconciliation, issue #4721), at the level the diver chose once the
-/// diver's settings have loaded (issue #5844): none for Surer, which reads as the
+/// diver's settings have loaded (issue #5844), throwing when they cannot
+/// be: none for Surer, which reads as the
 /// stored flags; otherwise the pack's level once it is read, waiting
 /// up to [wait] for a read still under way, a first one or one again after
 /// an install, an update or an adopted manifest. None at once when the pack
@@ -279,12 +280,10 @@ Future<LevelInForce?> awaitLevelInForce(
   // decided at the default would accept at a level the diver did not choose.
   // Not bounded by [wait], which is for a pack read: a slow settings load
   // cut short would fall back to that default. The load ends, landing or
-  // failing, as every settings change waits for it to.
-  try {
-    await container.read(namingLevelNotifierProvider.notifier).loaded;
-  } on Object {
-    // Settings that cannot load leave the level they hold in force.
-  }
+  // failing, as every settings change waits for it to. A failed one leaves
+  // the default in the diver's place, so it is not caught: the level is
+  // unknown, and the reconcile that awaits this writes nothing.
+  await container.read(namingLevelNotifierProvider.notifier).loaded;
   final chosen = container.read(namingLevelNotifierProvider);
   // Surer is in force on any pack and reads as the stored flags, so there
   // is nothing to wait for; nor is there where no model can run (issue
