@@ -103,3 +103,33 @@ String manifestV2Json([void Function(Map<String, Object?> m)? edit]) {
 /// The detector entries of a format 2 manifest map, for editing.
 List<Map<String, Object?>> detectorsOf(Map<String, Object?> m) =>
     (m['detectors']! as List).cast<Map<String, Object?>>();
+
+/// A people detector block (issue #5887): the general-purpose RF-DETR Nano,
+/// keeping only its "person" class.
+Map<String, Object?> peopleDetectorBlock() => {
+  'id': 'rfdetr-nano-coco-person-384',
+  'format': 'rfdetr',
+  'file': 'detector-people',
+  'inputSize': 384,
+  'mean': [0.485, 0.456, 0.406],
+  'std': [0.229, 0.224, 0.225],
+  'scoreThreshold': 0.5,
+  'maxBoxes': 12,
+  'classIndex': 1,
+  'suppressIoU': 0.7,
+};
+
+/// Adds [block] (the people detector block by default) to [m], and its
+/// model file for each of [engines].
+void addPeopleDetector(
+  Map<String, Object?> m, {
+  Object? block,
+  List<String> engines = const ['coreml'],
+}) {
+  m['peopleDetector'] = block ?? peopleDetectorBlock();
+  for (final engine in engines) {
+    (m['files']! as List).add(
+      _file('detector-people.$engine.zip', engine, 50000000),
+    );
+  }
+}

@@ -88,6 +88,37 @@ List<PipelineBox> readRfdetr({
   return _bestFirst(found).take(maxBoxes).toList();
 }
 
+/// People in RF-DETR's boxes (issue #5887): as [readRfdetr], except that a
+/// query scores the sigmoid of its logit at [classIndex] alone, and boxes
+/// overlapping a better one by [suppressIoU] or more are dropped before
+/// [maxBoxes] are kept. Throws [RangeError] when the model has no class
+/// [classIndex].
+List<PipelineBox> readPeople({
+  required Float32List boxes,
+  required Float32List logits,
+  required int queries,
+  required int classes,
+  required int classIndex,
+  required double scoreThreshold,
+  required double suppressIoU,
+  required int maxBoxes,
+}) {
+  RangeError.checkValueInInterval(classIndex, 0, classes - 1, 'classIndex');
+  final threshold = _float32(scoreThreshold);
+  final found = <PipelineBox>[];
+  for (var q = 0; q < queries; q++) {
+    final logit = logits[q * classes + classIndex];
+    final score = _float32(1 / (1 + math.exp(-logit)));
+    // Written so NaN, which no comparison passes, is dropped too.
+    if (!(score >= threshold)) continue;
+    final cx = boxes[q * 4], cy = boxes[q * 4 + 1];
+    final w = boxes[q * 4 + 2], h = boxes[q * 4 + 3];
+    final box = _clamped(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, score);
+    if (box != null) found.add(box);
+  }
+  return suppress(found, iou: suppressIoU, limit: maxBoxes);
+}
+
 /// YOLO's boxes: [output] is `[1, channels, anchors]`, channel-major: the
 /// centre and size in letterbox pixels, then one already squashed score
 /// per class. Boxes are taken out of [letterbox] into the image's 0 to 1,
