@@ -254,6 +254,20 @@ void main() {
     expect(container.read(selectedMapSiteIdProvider), isNull);
   });
 
+  testWidgets('a pane taller than the world at its widest zoom rebuilds '
+      'without a camera assertion', (tester) async {
+    final container = await pumpAt(
+      tester,
+      const Size(1400, 1400),
+      embedded: true,
+    );
+    container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+    await settle(tester);
+    container.read(selectedMapSiteIdProvider.notifier).state = null;
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('two thousand sites merge into far fewer bubbles at world '
       'zoom', (tester) async {
     final random = math.Random(7);

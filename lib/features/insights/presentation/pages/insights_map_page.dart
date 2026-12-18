@@ -68,8 +68,26 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   /// width (open when docked, closed over a phone's map).
   bool? _panelOpen;
 
-  /// Set when the filter changes; the next data frames the new set.
+  /// Set when the filter changes, or when the map opened before its data;
+  /// the next data frames the new set.
   bool _refitPending = false;
+
+  /// Built once, with the first data's framing. flutter_map asserts the
+  /// camera is inside the latitude constraint whenever its options change,
+  /// and the opening world view is not on a pane taller than the world at
+  /// the widest zoom, so new options on every rebuild would trip it there.
+  MapOptions? _options;
+
+  MapOptions _mapOptions(List<LatLng> points) => MapOptions(
+    initialCenter: _worldCenter,
+    initialZoom: _worldZoom,
+    initialCameraFit: MapCameraAnimator.fitAllCameraFit(points),
+    minZoom: _worldZoom,
+    maxZoom: _maxZoom,
+    interactionOptions: rotatableMapInteraction,
+    cameraConstraint: worldMapCameraConstraint,
+    onTap: (_, _) => ref.read(selectedMapSiteIdProvider.notifier).state = null,
+  );
 
   @override
   void dispose() {
@@ -175,6 +193,11 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final selectedId = ref.watch(selectedMapSiteIdProvider);
     final selected = sites.where((s) => s.siteId == selectedId).firstOrNull;
     final points = _points(sites);
+    if (_options == null) {
+      // Opened before the data: frame it when it arrives.
+      if (!sitesAsync.hasValue) _refitPending = true;
+      _options = _mapOptions(points);
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) => Stack(
@@ -183,17 +206,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
             controller: _mapController,
             child: FlutterMap(
               mapController: _mapController,
-              options: MapOptions(
-                initialCenter: _worldCenter,
-                initialZoom: _worldZoom,
-                initialCameraFit: MapCameraAnimator.fitAllCameraFit(points),
-                minZoom: _worldZoom,
-                maxZoom: _maxZoom,
-                interactionOptions: rotatableMapInteraction,
-                cameraConstraint: worldMapCameraConstraint,
-                onTap: (_, _) =>
-                    ref.read(selectedMapSiteIdProvider.notifier).state = null,
-              ),
+              options: _options!,
               children: [
                 const SubmersionMapLayers(overlays: MapOverlayScope.all),
                 for (final layer in layers)
