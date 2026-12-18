@@ -8,6 +8,12 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
 
+/// A position a map can place: both coordinates set and inside their ranges,
+/// as `isUsableMapPoint` holds for points already read. A bad import can
+/// store a swapped or wrapped position; it is left off the maps.
+String _onMap(String lat, String lon) =>
+    '$lat BETWEEN -90 AND 90 AND $lon BETWEEN -180 AND 180';
+
 /// The read behind every trip map (issue #5886): the Trips list's world map,
 /// its card maps and a planned trip's banner.
 class TripMapPointQueries {
@@ -57,7 +63,7 @@ class TripMapPointQueries {
         FROM trips t
         $diveJoin
         JOIN dive_sites s ON s.id = d.site_id
-        WHERE s.latitude IS NOT NULL AND s.longitude IS NOT NULL
+        WHERE ${_onMap('s.latitude', 's.longitude')}
         ${diveTrip.whereClause}
         UNION ALL
         SELECT t.id, 'wishedSite', s.id, s.name, s.latitude, s.longitude,
@@ -66,7 +72,7 @@ class TripMapPointQueries {
         $homesJoin
         JOIN trip_site_wishes w ON w.trip_id = h.id
         JOIN dive_sites s ON s.id = w.site_id
-        WHERE s.latitude IS NOT NULL AND s.longitude IS NOT NULL
+        WHERE ${_onMap('s.latitude', 's.longitude')}
         ${wishTrip.whereClause}${wishHome.whereClause}
         UNION ALL
         SELECT t.id, 'itineraryStop', NULL, i.port_name, i.latitude,
@@ -74,7 +80,7 @@ class TripMapPointQueries {
         FROM trips t
         $homesJoin
         JOIN trip_itinerary_days i ON i.trip_id = h.id
-        WHERE i.latitude IS NOT NULL AND i.longitude IS NOT NULL
+        WHERE ${_onMap('i.latitude', 'i.longitude')}
           AND h.start_date IS NOT NULL
         ${stopTrip.whereClause}${stopHome.whereClause}
       ''',

@@ -241,4 +241,20 @@ void main() {
     await db.customStatement('DROP TABLE trip_site_wishes');
     await expectLater(queries.getTripMapPoints(), throwsA(anything));
   });
+
+  // Review round 1 (#5894): a bad import can leave a position outside the
+  // map's range; such a place is not drawn.
+  test('a position outside the map is not a point', () async {
+    await site('swapped', lat: 123.4, lon: 12.0);
+    await site('wrapped', lat: 10.0, lon: 200.0);
+    await trip('T');
+    await dive('d1', 'T', 'swapped');
+    await wish('w1', 'T', 'wrapped');
+    await stop('s1', 'T', date: DateTime(2027, 3, 3), lat: -91.0, lon: 10.0);
+    await dive('d2', 'T', 'a');
+
+    expect(shape((await queries.getTripMapPoints())['T']), [
+      (TripMapPointKind.diveSite, 'Site a'),
+    ]);
+  });
 }

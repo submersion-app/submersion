@@ -15,7 +15,6 @@ import 'package:submersion/features/maps/presentation/widgets/map_track_style.da
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_camera_fit.dart';
-import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
 import 'package:submersion/features/trips/domain/services/trip_map_geometry.dart';
 import 'package:submersion/features/trips/presentation/widgets/maps/trip_map_pins.dart';
@@ -178,7 +177,11 @@ class _TripPlanMapState extends ConsumerState<TripPlanMap> {
           initialCameraFit: _fit(maxZoom),
           minZoom: TripPlanMap.minZoom,
           maxZoom: maxZoom,
-          cameraConstraint: worldMapCameraConstraint,
+          // No stop at the poles, as on the trips world map: on a page taller
+          // than the world at the zoom that frames places continents apart,
+          // a pole stop refuses the fit and leaves the map on its default
+          // view.
+          cameraConstraint: const CameraConstraint.unconstrained(),
           interactionOptions: widget.interactive
               ? northUpMapInteraction()
               : locked,

@@ -31,12 +31,17 @@ class TripPrepareOverview extends StatelessWidget {
   /// nothing stored to map.
   final bool showMap;
 
+  /// Put on the Notes card, so a day's link to the trip's Notes scrolls
+  /// there (issue #5886).
+  final Key? notesKey;
+
   const TripPrepareOverview({
     super.key,
     required this.story,
     this.onOpenTab,
     this.tabRows = true,
     this.showMap = true,
+    this.notesKey,
   });
 
   void _openTab(BuildContext context, TripDetailTab tab) {
@@ -105,6 +110,7 @@ class TripPrepareOverview extends StatelessWidget {
         if (trip.notes.isNotEmpty ||
             (slots?.showsWhileEmpty(TripCardId.notes) ?? false))
           Padding(
+            key: notesKey,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: framed(
               TripCardId.notes,

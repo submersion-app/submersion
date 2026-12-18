@@ -89,7 +89,11 @@ class TripOverviewTab extends ConsumerWidget {
             },
       onEditDayNote: onEditDayNote,
       tripPageBuilder: planned
-          ? (_) => TripPrepareOverview(story: story, onOpenTab: onOpenTab)
+          ? (_, notesKey) => TripPrepareOverview(
+              story: story,
+              onOpenTab: onOpenTab,
+              notesKey: notesKey,
+            )
           : null,
     );
   }

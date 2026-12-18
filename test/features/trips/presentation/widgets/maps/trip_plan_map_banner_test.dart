@@ -351,4 +351,42 @@ void main() {
     );
     semantics.dispose();
   });
+
+  // Review round 1 (#5894): a tall page is taller than the world at the zoom
+  // that frames places on two continents; the map must still frame them.
+  testWidgets('full screen on a tall tablet frames widely spread places', (
+    tester,
+  ) async {
+    final overrides = await getBaseOverrides();
+    tester.view.physicalSize = const Size(1024, 1366);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // Four places a quarter of the globe apart: the narrowest band that holds
+    // them spans 270 degrees.
+    final spread = [
+      _wish('Hawaii', 20.0, -150.0),
+      _wish('Cozumel', 20.3, -60.0),
+      _wish('Red Sea', 27.2, 30.0),
+      _wish('Raja Ampat', -0.5, 120.0),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides.cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TripPlanMapPage(trip: _trip, points: spread),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    final screen = Offset.zero & const Size(1024, 1366);
+    for (final i in [0, 1, 2, 3]) {
+      final pin = find.byKey(Key('trip-plan-map-pin-$i'));
+      expect(pin, findsOneWidget);
+      expect(screen.contains(tester.getCenter(pin)), isTrue);
+    }
+  });
 }

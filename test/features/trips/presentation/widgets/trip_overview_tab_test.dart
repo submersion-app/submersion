@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/trips/presentation/widgets/story/trip_story_day_plan.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_trip_page.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_map_point_providers.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -49,8 +50,9 @@ Future<void> pumpTab(
   required List<Override> extra,
   TripWithStats? stats,
   ValueNotifier<TripStorySelection?>? selection,
+  Size size = const Size(800, 2600),
 }) async {
-  tester.view.physicalSize = const Size(800, 2600);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final overrides = await getBaseOverrides();
@@ -303,5 +305,45 @@ void main() {
     );
 
     expect(find.textContaining('Error'), findsOneWidget);
+  });
+
+  // Review round 1 (#5894): a planned day's link to the trip's Notes lands on
+  // the Notes card of the planned page, not at its top.
+  testWidgets("a planned day's notes link scrolls to the Notes card", (
+    tester,
+  ) async {
+    final noted = _trip.copyWith(notes: '## Day 2\nWreck dive at dawn');
+    await withClock(Clock.fixed(DateTime(2026, 3, 13, 9)), () async {
+      await pumpTab(
+        tester,
+        size: const Size(800, 700),
+        stats: TripWithStats(trip: noted, diveCount: 0),
+        extra: [
+          tripStoryProvider('trip-1').overrideWith(
+            (ref) async => buildTripStory(
+              trip: noted,
+              dives: const [],
+              itineraryDays: const [],
+              mediaByDiveId: const {},
+              sightingsByDiveId: const {},
+              checklistItems: const [],
+              today: DateTime(2026, 3, 13),
+            ),
+          ),
+          ...prepareOverrides(),
+        ],
+      );
+      await tester.tap(find.byKey(TripDayPicker.dayTileKey(2)));
+      await tester.pump();
+
+      await tester.tap(find.byKey(TripStoryDayPlan.fromTripNotesKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TripPrepareOverview), findsOneWidget);
+      final notes = find.text('Wreck dive at dawn');
+      expect(notes, findsOneWidget);
+      final screen = Offset.zero & const Size(800, 700);
+      expect(screen.contains(tester.getCenter(notes)), isTrue);
+    });
   });
 }
