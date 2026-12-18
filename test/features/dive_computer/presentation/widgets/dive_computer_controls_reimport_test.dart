@@ -81,6 +81,8 @@ Widget _buildTestWidget({required DiveComputer computer}) {
     ],
     child: MaterialApp.router(
       routerConfig: router,
+      // The assertions read English labels, so the host locale must not decide.
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     ),
