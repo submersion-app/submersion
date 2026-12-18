@@ -17770,7 +17770,7 @@
   "settings_conflict_field_maxSpeed": "Top speed",
   "settings_conflict_field_measuredAt": "Measured",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Tag not yet confirmed",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Sighting logged by the app",
+  "settings_conflict_field_mediaSpecies_createdSighting": "Sighting logged for this tag",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Species added by the app",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Model pack version",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Detector",

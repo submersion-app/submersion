@@ -8542,7 +8542,7 @@
   "settings_conflict_field_maxSpeed": "最高速度",
   "settings_conflict_field_measuredAt": "測定日時",
   "settings_conflict_field_mediaSpecies_unconfirmed": "未確認のタグ",
-  "settings_conflict_field_mediaSpecies_createdSighting": "アプリが記録した観察記録",
+  "settings_conflict_field_mediaSpecies_createdSighting": "このタグで記録された観察記録",
   "settings_conflict_field_mediaSpecies_createdSpecies": "アプリが追加した種",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "モデルパックのバージョン",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "検出モデル",

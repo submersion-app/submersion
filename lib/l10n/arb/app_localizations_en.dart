@@ -28814,7 +28814,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Sighting logged by the app';
+      'Sighting logged for this tag';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>

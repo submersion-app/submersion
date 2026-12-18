@@ -8224,7 +8224,7 @@
   "settings_conflict_field_maxSpeed": "Végsebesség",
   "settings_conflict_field_measuredAt": "Mérve",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Címke még nincs megerősítve",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Az alkalmazás rögzítette az észlelést",
+  "settings_conflict_field_mediaSpecies_createdSighting": "A címkéhez rögzített észlelés",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Az alkalmazás vette fel a fajt",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Modellcsomag verziója",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Detektor",

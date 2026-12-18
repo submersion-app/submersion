@@ -29338,7 +29338,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Observation enregistrée par l\'app';
+      'Observation enregistrée pour cette étiquette';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>

@@ -28036,7 +28036,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'アプリが記録した観察記録';
+      'このタグで記録された観察記録';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies => 'アプリが追加した種';

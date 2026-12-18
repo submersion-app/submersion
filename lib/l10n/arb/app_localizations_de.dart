@@ -29225,7 +29225,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Sichtung von der App erfasst';
+      'Sichtung für diese Markierung erfasst';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>

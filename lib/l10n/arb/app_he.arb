@@ -8510,7 +8510,7 @@
   "settings_conflict_field_maxSpeed": "מהירות מרבית",
   "settings_conflict_field_measuredAt": "נמדד",
   "settings_conflict_field_mediaSpecies_unconfirmed": "תיוג שטרם אושר",
-  "settings_conflict_field_mediaSpecies_createdSighting": "תצפית שנרשמה על ידי האפליקציה",
+  "settings_conflict_field_mediaSpecies_createdSighting": "תצפית שנרשמה עבור תיוג זה",
   "settings_conflict_field_mediaSpecies_createdSpecies": "מין שנוסף על ידי האפליקציה",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "גרסת חבילת המודלים",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "גלאי",

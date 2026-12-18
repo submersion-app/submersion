@@ -8224,7 +8224,7 @@
   "settings_conflict_field_maxSpeed": "Velocità massima",
   "settings_conflict_field_measuredAt": "Misurato",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Tag non ancora confermato",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Avvistamento registrato dall'app",
+  "settings_conflict_field_mediaSpecies_createdSighting": "Avvistamento registrato per questo tag",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Specie aggiunta dall'app",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Versione del pacchetto modelli",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Rilevatore",

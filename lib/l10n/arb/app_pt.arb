@@ -8506,7 +8506,7 @@
   "settings_conflict_field_maxSpeed": "Velocidade máxima",
   "settings_conflict_field_measuredAt": "Medido",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Marcação ainda não confirmada",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Avistamento registrado pelo app",
+  "settings_conflict_field_mediaSpecies_createdSighting": "Avistamento registrado por esta marcação",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Espécie adicionada pelo app",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Versão do pacote de modelos",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Detetor",

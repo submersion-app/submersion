@@ -29104,7 +29104,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Waarneming vastgelegd door de app';
+      'Waarneming vastgelegd voor deze tag';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
