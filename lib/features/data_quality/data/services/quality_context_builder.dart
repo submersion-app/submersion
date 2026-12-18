@@ -6,6 +6,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series.dart
     as series;
 import 'package:submersion/features/dive_log/domain/services/ccr_bailout_timeline.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_series_merge.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/data_quality/data/services/diver_data_sql.dart';
 import 'package:submersion/features/data_quality/data/services/quality_source_samples.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
@@ -73,6 +75,11 @@ class QualityContextBuilder {
   /// '' stands for the implicit default diver (a null diver_id).
   final Map<String, double> _ppO2MaxByDiver = {};
 
+  /// The starter cylinder per diver id (issue #5798), resolved once per
+  /// [buildAll] batch. '' stands for the null diver, like the ppO2 cache; a
+  /// diver without one is cached as null.
+  final Map<String, StarterCylinder?> _starterByDiver = {};
+
   /// How many profiles the library holds, read once per [buildAll] batch:
   /// with fewer than two, no dive can share gear with another profile's.
   int? _profileCount;
@@ -87,6 +94,7 @@ class QualityContextBuilder {
   }) async {
     final effectiveNow = now ?? DateTime.now();
     _ppO2MaxByDiver.clear();
+    _starterByDiver.clear();
     _knownSerialsByDiver.clear();
     _mismatchedSerialsByDiver.clear();
     _transmittersByDiver.clear();
@@ -115,6 +123,16 @@ class QualityContextBuilder {
       if (settings != null) value = settings.ppO2MaxDeco;
     }
     _ppO2MaxByDiver[key] = value;
+    return value;
+  }
+
+  /// The diver's starter cylinder, or null without a diver or settings.
+  /// Cached for the batch.
+  Future<StarterCylinder?> _starter(String? diverId) async {
+    final key = diverId ?? '';
+    if (_starterByDiver.containsKey(key)) return _starterByDiver[key];
+    final value = await readStarterCylinder(diverId, settings: _settingsRepo);
+    _starterByDiver[key] = value;
     return value;
   }
 
@@ -291,6 +309,7 @@ class QualityContextBuilder {
           ? await _mismatchedSerials(dive.diverId)
           : const {},
       sharedGearOverlaps: await _sharedGearOverlaps(dive),
+      starterCylinder: await _starter(dive.diverId),
     );
   }
 

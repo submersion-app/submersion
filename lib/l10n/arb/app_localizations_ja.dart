@@ -46737,6 +46737,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'タンク$tankNumberは新しいダイブに最初から入っているデフォルトのタンクで、一度も編集されておらず、このダイブのどのダイブコンピューターもそのガスを記録していません。それでもガス消費量と統計に含まれています。';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return '$depthでのガススイッチは、そのガスのMOD $modを超えています';
   }
@@ -47041,6 +47046,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return '$gasに修正';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'タンクを削除';
 
   @override
   String get dataQuality_repairLabel_recompute => 'プロファイルから再計算';
@@ -60724,6 +60732,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'トランスミッターのシリアル番号の不一致';
+
+  @override
+  String get dataQuality_detector_starter_cylinder => '未使用のデフォルトタンク';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

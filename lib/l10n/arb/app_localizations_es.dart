@@ -48874,6 +48874,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'La botella $tankNumber es la botella predeterminada con la que empieza una inmersión nueva; nunca se editó y ningún ordenador de esta inmersión registró su gas. Pese a ello, cuenta en el consumo de gas y en las estadísticas.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'El cambio de gas a $depth supera la MOD de ese gas de $mod';
   }
@@ -49186,6 +49191,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'Corregir a $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Eliminar botella';
 
   @override
   String get dataQuality_repairLabel_recompute =>
@@ -63437,6 +63446,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'Discrepancia de número de serie del transmisor';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Botella predeterminada sin usar';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {

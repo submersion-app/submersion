@@ -49561,6 +49561,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'الأسطوانة $tankNumber هي الأسطوانة الافتراضية التي تبدأ بها كل غطسة جديدة، ولم تُعدَّل قط، ولم يسجّل أي حاسوب في هذه الغطسة غازها. ومع ذلك فهي تُحتسب في استهلاك الغاز وفي الإحصاءات.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'تبديل الغاز عند $depth يتجاوز الحد الأقصى للعمق (MOD) لذلك الغاز البالغ $mod';
   }
@@ -49898,6 +49903,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return 'التصحيح إلى $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'إزالة الأسطوانة';
 
   @override
   String get dataQuality_repairLabel_recompute => 'إعادة الحساب من المخطط';
@@ -64370,6 +64378,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dataQuality_detector_transmitter_gear_serial_mismatch =>
       'عدم تطابق الرقم التسلسلي لجهاز الإرسال';
+
+  @override
+  String get dataQuality_detector_starter_cylinder =>
+      'أسطوانة افتراضية غير مستخدمة';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
