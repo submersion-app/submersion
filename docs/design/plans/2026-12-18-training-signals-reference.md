@@ -2,31 +2,47 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, inline in one session. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A third Training tab, Signals, showing original drawings of 27 hand, surface and light signals and the two dive flags, each with its name, how to make it and what it means, in all 12 languages.
+**Goal:** A third Training tab, Signals, showing illustrations of 25 hand, surface and light signals, each with its name, how to make it and what it means, in all 12 languages.
 
-**Architecture:** A constant Dart catalogue lists the groups and entries; each entry's drawing is an SVG asset drawn by `jovial_svg` with `currentColor` set from the theme. The tab joins Training's `SectionTabsHost` as `TrainingTab.signals` at `/signals`, and its body builds its own header from the host's `SectionHeaderTitle`, as the Documents tab does. No database, provider or sync change.
+**Architecture:** A constant Dart catalogue lists the groups and entries; each entry's illustration is a 500 x 500 PNG asset shown with `Image.asset`. The tab joins Training's `SectionTabsHost` as `TrainingTab.signals` at `/signals`, and its body builds its own header from the host's `SectionHeaderTitle`, as the Documents tab does. No database, provider or sync change.
 
-**Tech Stack:** Flutter, go_router, jovial_svg, gen-l10n ARB files.
+**Tech Stack:** Flutter, go_router, gen-l10n ARB files.
 
 **Spec:** `docs/design/specs/2026-12-18-training-signals-reference-design.md` (issue #5864)
+
+## Revisions during the build
+
+The artwork approval gate (Task 2) changed the design; the spec is updated to
+match and is the authority. In this plan:
+
+- No flags: `SignalGroup.flags`, `isFlag`, the two flag entries, flag strings
+  and flag tests are gone. The catalogue has 25 entries in six groups.
+- Illustrations are PNGs (`assets/signals/<id>.png`, 500 x 500), not themed
+  SVGs: 20 from the Wikimedia Commons RSTC set (CC BY-SA 3.0), `dizzy`
+  adapted from it, `follow_me` and the three light signals drawn to match.
+  Task 1's test checks each PNG is square, registered and credited instead of
+  parsing SVG.
+- New: `assets/licenses/signal_illustrations.txt` and
+  `SignalIllustrationAttribution` (licence page), and a credit line under the
+  list (string `training_signals_credit`).
+- Task 5's card shows the PNG with `Image.asset` at a fixed square size; the
+  dark-theme `currentColor` test and the flag-card test are dropped.
 
 ## Global Constraints
 
 - Colours, type, spacing and radii from `docs/developer/ui-conventions.md` APIs (`colorScheme`, `textTheme`, `Spacing.sNN`, `Radii.rNN`); no literals in widgets. The flag artwork's own fills inside its SVG are the one exception.
 - Every new string in `app_en.arb` and translated in all 11 other ARBs (ar, de, es, fr, he, hu, it, ja, nl, pt, zh), inserted by anchor line, never by JSON round trip; `flutter gen-l10n` runs only after every locale has its translations.
 - Files at most 800 lines; imports grouped dart, flutter, packages, local.
-- Drawings are original work, authored by hand as SVG; no agency art traced or imitated.
-- Hand, surface and light drawings: `viewBox="0 0 120 120"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="3"`, round caps and joins; motion shown by small curved arrows in the same stroke.
-- Flags: real colours, `viewBox="0 0 120 80"`, drawn with an outline by the widget, never themed.
+- Illustrations: see Revisions above; no agency artwork.
 - Run only the test files this plan creates or changes, by path.
 
 ## Review Focus
 
 - Largest text scale (the app clamps at 2.0) at 360 px phone width: cards must grow, never overflow. Owned by Task 5.
 - A long translation (German, Hungarian) in a "how" line: rows share the tallest card's height, so no card in a row is cut. Owned by Task 5.
-- Dark theme: hand drawings take the on-surface colour, so they are not black on near-black. Owned by Task 5 (test reads the colour passed as `currentColor`).
+- An illustration that fails to load would leave an empty slot; the card keeps its square slot so the layout does not jump. Owned by Task 5.
 - Switching tabs away from Signals and back keeps the scroll position (the host's per-tab key). Owned by Task 4.
-- An SVG that `jovial_svg` cannot parse would draw nothing silently. Owned by Task 1 (every asset parses in a test).
+- A non-square or unregistered PNG would be squashed or missing. Owned by Task 1 (every asset is checked in a test).
 
 ---
 

@@ -1,0 +1,83 @@
+Dive hand signal illustrations (Training > Signals)
+
+Most illustrations come from Wikimedia Commons and are licensed under the
+Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA 3.0):
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Each was resized to 500 x 500 pixels and colour-quantised to reduce its size.
+Adapted and redistributed images remain under CC BY-SA 3.0.
+
+Unchanged except for resizing:
+
+  ok.png
+    "Dive hand signal OK 1.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_OK_1.png
+  problem.png
+    "Dive hand signal Not Right.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Not_Right.png
+  up.png
+    "Dive hand signal Ascend.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Ascend.png
+  down.png
+    "Dive hand signal Descend.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Descend.png
+  stop.png
+    "Dive hand signal Stop.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Stop.png
+  slow_down.png
+    "Dive hand signal Slow down.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Slow_down.png
+  level_off.png
+    "Dive hand signal Level out.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Level_out.png
+  low_on_air.png
+    "Dive hand signal Reserve.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Reserve.png
+  out_of_air.png
+    "Dive hand signal Emergency Out of air.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Emergency_Out_of_air.png
+  share_air.png
+    "Dive hand signal Give me air.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Give_me_air.png
+  check_gas.png
+    "Dive hand signal Pressure.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Pressure.png
+  stay_together.png
+    "Dive hand signal Buddy up.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Buddy_up.png
+  look.png
+    "Dive hand signal-look.plain.svg" by Thomei08, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal-look.plain.svg
+  turn_around.png
+    "Dive hand signal Turn Around.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Turn_Around.png
+  ear_problem.png
+    "Dive hand signal-ear.plain.svg" by Thomei08, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal-ear.plain.svg
+  cramp.png
+    "Dive hand signal Cramps.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Cramps.png
+  cold.png
+    "Dive hand signal-cold.plain.svg" by Thomei08, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal-cold.plain.svg
+  surface_ok_head.png
+    "Dive hand signal OK surface 2.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_OK_surface_2.png
+  surface_ok_arms.png
+    "Dive hand signal OK surface 1.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_OK_surface_1.png
+  surface_distress.png
+    "Dive hand signal Help surface 1.png" by Peter Southwood, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal_Help_surface_1.png
+
+Adapted:
+
+  dizzy.png
+    Adapted from "Dive hand signal-tink.plain.svg" by Thomei08, CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Dive_hand_signal-tink.plain.svg
+    Change: a circling arrow added beside the fingertip.
+
+Drawn for Submersion in the style of the set above, and released under the
+same CC BY-SA 3.0 licence:
+
+  follow_me.png, light_ok.png, light_attention.png, light_emergency.png
