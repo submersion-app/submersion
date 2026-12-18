@@ -136,6 +136,25 @@ void main() {
     expect(canonical!.nickname, 'Dive sync');
   });
 
+  // The Dropbox account id a sign-in is checked against (v450) survives
+  // the collapse, as the nickname does.
+  test('carries a provider account id onto the canonical id', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await syncS3.save(syncConfig);
+    final a = await accounts.create(kind: AccountKind.s3, label: 'x');
+    await accounts.setProviderAccountId(a.id, 'dbid:personal');
+    await SyncRepository().setSyncAccount(
+      accountId: a.id,
+      providerType: CloudProviderType.s3,
+    );
+
+    await (await dedup(prefs)).run();
+
+    final canonical = await accounts.getById(syncCanonicalId());
+    expect(canonical!.providerAccountId, 'dbid:personal');
+  });
+
   test('is a no-op on a second run', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

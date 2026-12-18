@@ -8,6 +8,7 @@ import 'package:submersion/core/data/repositories/connected_accounts_repository.
 import 'package:submersion/core/services/accounts/account_credentials_store.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/adapters/dropbox_account_adapter.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/accounts/dropbox_account_id_backfill.dart';
 import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_store.dart';
 
@@ -166,6 +167,13 @@ void main() {
     expect((await accounts.getById(id))!.providerAccountId, isNull);
   });
 
+  test('a roster that cannot be read ends quietly', () async {
+    await expectLater(
+      DropboxAccountIdBackfill(accounts: _UnreadableAccounts()).run(),
+      completes,
+    );
+  });
+
   test('another kind is never touched', () async {
     final row = await accounts.create(kind: AccountKind.s3, label: 'b @ h');
 
@@ -174,4 +182,9 @@ void main() {
     expect((await accounts.getById(row.id))!.providerAccountId, isNull);
     expect(accountCalls, 0);
   });
+}
+
+class _UnreadableAccounts extends ConnectedAccountsRepository {
+  @override
+  Future<List<ConnectedAccount>> getAll() => Future.error(StateError('locked'));
 }

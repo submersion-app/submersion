@@ -245,6 +245,38 @@ void main() {
       expect(kept.displayName, 'Diver');
     });
 
+    test('an answer with no account id is null and keeps nothing', () async {
+      await store.save(DropboxAuthData(refreshToken: 'rt'));
+      final m = manager(
+        MockClient((request) async {
+          if (request.url.path == '/oauth2/token') return tokenResponse();
+          return json({'email': 'diver@example.com'});
+        }),
+      );
+
+      expect(await m.currentAccountId(), isNull);
+      expect((await store.load())!.accountId, isNull);
+    });
+
+    test('a connection replaced during the lookup keeps its own id', () async {
+      await store.save(DropboxAuthData(refreshToken: 'rt-old'));
+      final m = manager(
+        MockClient((request) async {
+          if (request.url.path == '/oauth2/token') return tokenResponse();
+          // A sign-in to another account lands while Dropbox answers.
+          await store.save(
+            DropboxAuthData(refreshToken: 'rt-new', accountId: 'dbid:new'),
+          );
+          return json(account(accountId: 'dbid:old'));
+        }),
+      );
+
+      expect(await m.currentAccountId(), 'dbid:new');
+      final kept = (await store.load())!;
+      expect(kept.refreshToken, 'rt-new');
+      expect(kept.accountId, 'dbid:new');
+    });
+
     test('a refused token propagates and keeps the connection', () async {
       await store.save(DropboxAuthData(refreshToken: 'rt'));
       final m = manager(
