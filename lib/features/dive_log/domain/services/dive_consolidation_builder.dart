@@ -386,10 +386,10 @@ class DiveConsolidationBuilder {
     // values before comparing any of them means one missing reading discards
     // the evidence the other pair provides, and a tank 87 bar apart at the
     // end merges because its start pressure happens to be absent.
-    if (!_pressuresAgree(primary.startPressure, secondary.startPressure)) {
+    if (!pressuresAgree(primary.startPressure, secondary.startPressure)) {
       return false;
     }
-    if (!_pressuresAgree(primary.endPressure, secondary.endPressure)) {
+    if (!pressuresAgree(primary.endPressure, secondary.endPressure)) {
       return false;
     }
     return true;
@@ -437,7 +437,9 @@ class DiveConsolidationBuilder {
   ///
   /// A reading missing on either side carries no evidence either way, so it
   /// cannot block a merge; two present readings must agree within tolerance.
-  bool _pressuresAgree(double? primary, double? secondary) {
+  /// Public so a per-computer gas breakdown tells two rows of one gas apart
+  /// as consolidation does (issue #5810).
+  static bool pressuresAgree(double? primary, double? secondary) {
     if (primary == null || secondary == null) return true;
     return (primary - secondary).abs() <= _pressureToleranceBar;
   }

@@ -2,7 +2,9 @@ import 'package:collection/collection.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The cylinders, switches and pressure series a gas consumption breakdown
@@ -107,6 +109,22 @@ ComputerConsumptionInputs computerConsumptionInputs({
     for (final t in tanks)
       if (othersOnly.contains(twinOf[t.id] ?? t.id)) ..._recordersOf(t),
   };
+  // A computer names its starting gas with a switch at its first sample. On
+  // a pair breathed in turns (a sidemount pair, independent doubles) each
+  // computer names its own side, and the second naming read as a switch
+  // would end the first side's breathing seconds into the dive: it is no
+  // switch, and the pair keeps sharing one window.
+  final diveStart = gasSwitches.map((sw) => sw.gasSwitch.timestamp).minOrNull;
+  bool namesSideOfPair(GasSwitchWithTank sw) {
+    if (diveStart == null ||
+        sw.gasSwitch.timestamp > diveStart + startingSwitchGraceSeconds) {
+      return false;
+    }
+    final tank = keptById[landing(sw)];
+    return tank != null &&
+        kept.any((t) => t.id != tank.id && isMatchedPair(tank, t));
+  }
+
   final stints = <GasSwitchWithTank>{};
   for (final recorder in otherRecorders) {
     final own = [
@@ -114,7 +132,8 @@ ComputerConsumptionInputs computerConsumptionInputs({
         if (sw.gasSwitch.computerId == recorder) sw,
     ]..sort((x, y) => x.gasSwitch.timestamp.compareTo(y.gasSwitch.timestamp));
     var onOthersOnly = false;
-    for (final sw in own) {
+    for (final (i, sw) in own.indexed) {
+      if (i == 0 && namesSideOfPair(sw)) continue;
       final onto = othersOnly.contains(landing(sw));
       if (onto || onOthersOnly) stints.add(sw);
       onOthersOnly = onto;
@@ -153,12 +172,18 @@ List<String> _recordersOf(DiveTank tank) => [
 /// Whether [a] and [b], logged by different computers, are one cylinder:
 /// one transmitter, whatever gas or role each computer gave it, since the
 /// serial is the cylinder's identity; without a serial on both, the same
-/// gas and role.
+/// gas and role, and logged pressures consolidation would accept as one
+/// cylinder's (two cylinders of one gas that ended 50 bar apart are two).
 bool _sameCylinder(DiveTank a, DiveTank b) {
   final serialA = normalizeTransmitterSerial(a.transmitterSerial);
   final serialB = normalizeTransmitterSerial(b.transmitterSerial);
   if (serialA != null && serialB != null) return serialA == serialB;
   return a.role == b.role &&
       (a.gasMix.o2 - b.gasMix.o2).abs() <= sameGasTolerancePct &&
-      (a.gasMix.he - b.gasMix.he).abs() <= sameGasTolerancePct;
+      (a.gasMix.he - b.gasMix.he).abs() <= sameGasTolerancePct &&
+      DiveConsolidationBuilder.pressuresAgree(
+        a.startPressure,
+        b.startPressure,
+      ) &&
+      DiveConsolidationBuilder.pressuresAgree(a.endPressure, b.endPressure);
 }

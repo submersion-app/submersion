@@ -453,6 +453,29 @@ void main() {
       return segments!.fold<double>(0, (sum, s) => sum + s.gasLiters!);
     }
 
+    test('each computer naming its own side at the start does not split '
+        'the pair\'s breathing time', () async {
+      final segments = await container(
+        sources: twoComputers,
+        profiles: sameProfiles,
+        switches: [
+          switchTo(right, 0, 'primary-dc'),
+          switchTo(left, 5, 'second-dc'),
+        ],
+        tanks: const [right, left],
+        profile: samples(1800),
+        mergedPressures: {'right': rightSeries},
+        pressures: _FakeTankPressures({
+          'primary-dc': {'right': rightSeries},
+        }),
+      ).read(timeSegmentsProvider((diveId: diveId, sourceId: 'a')).future);
+
+      // Six 5-minute columns of a steady breather: the first holds about a
+      // sixth of the gas, not the right side's whole drop.
+      final total = segments!.fold<double>(0, (sum, s) => sum + s.gasLiters!);
+      expect(segments.first.gasLiters!, lessThan(total / 4));
+    });
+
     for (final viewed in ['a', 'b']) {
       test('the time columns in source $viewed carry both cylinders', () async {
         // One source reads the dive whole: every cylinder, every series.

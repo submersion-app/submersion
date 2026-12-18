@@ -347,6 +347,69 @@ void main() {
       expect(inputs.tanks.map((t) => t.id), ['a2', 'b1']);
     });
 
+    test('rows whose logged pressures disagree are two cylinders', () {
+      // Two air back gas cylinders, one per computer, no transmitters: one
+      // ended at 100 bar, the other at 50, so consolidation kept both.
+      final other = tank('other', computerId: 'a');
+      final mine = tank('mine', computerId: 'b').copyWith(endPressure: 50);
+
+      final inputs = computerConsumptionInputs(
+        tanks: [other, mine],
+        computerId: 'b',
+        gasSwitches: const [],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      expect(inputs.tanks.map((t) => t.id), ['other', 'mine']);
+    });
+
+    test('another computer naming its side of a pair at the start is no '
+        'switch', () {
+      final right = tank(
+        'right',
+        computerId: 'a',
+        role: TankRole.sidemountRight,
+      );
+      final left = tank('left', computerId: 'b', role: TankRole.sidemountLeft);
+
+      final inputs = computerConsumptionInputs(
+        tanks: [right, left],
+        computerId: 'a',
+        gasSwitches: [switchTo('right', 0, 'a'), switchTo('left', 5, 'b')],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      expect(inputs.gasSwitches.map((s) => s.gasSwitch.id), ['right-0-a']);
+    });
+
+    test('a later switch to the other side still counts', () {
+      final right = tank(
+        'right',
+        computerId: 'a',
+        role: TankRole.sidemountRight,
+      );
+      final left = tank('left', computerId: 'b', role: TankRole.sidemountLeft);
+
+      final inputs = computerConsumptionInputs(
+        tanks: [right, left],
+        computerId: 'a',
+        gasSwitches: [
+          switchTo('right', 0, 'a'),
+          switchTo('left', 5, 'b'),
+          switchTo('left', 620, 'b'),
+        ],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      expect(inputs.gasSwitches.map((s) => s.gasSwitch.id), [
+        'right-0-a',
+        'left-620-b',
+      ]);
+    });
+
     test('one computer\'s two cylinders on one gas stay two', () {
       // Independent doubles on the other computer: one shared with the
       // view by consolidation, the other only its own.
