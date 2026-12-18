@@ -36,8 +36,12 @@ DiveComputer? diveCableKnownComputer({
 
 /// The makers whose computers a dive cable with reprogrammed ids serves
 /// (the cables in the plugin's DiveCableIds.kt); null for a stock bridge
-/// chip, which serves any. The Oceanic interface cable serves every
-/// computer Pelagic built, sold under many names.
+/// chip, which serves any. Each set is the vendors libdivecomputer's
+/// descriptor table lists for the families the cable serves, written as
+/// [_cableServes] normalises a manufacturer (letters only, lower case): the
+/// Oceanic cable serves every computer Pelagic built, the Seiko cables the
+/// Mares Nemo and Cressi Edy families (Tusa IQ-700) and the Zeagle N2iTiON3
+/// family (Apeks Quantum X, Dive Rite NiTek Trio, Scubapro XTender 5).
 Set<String>? diveCableMakers(int vendorId, int productId) =>
     switch ((vendorId, productId)) {
       (0x0403, 0xF460) => const {
@@ -56,8 +60,8 @@ Set<String>? diveCableMakers(int vendorId, int productId) =>
       },
       (0x0403, 0xF680) => const {'suunto'},
       (0x0403, 0x87D0) => const {'cressi'},
-      (0x04B8, 0x0521) => const {'mares', 'cressi'},
-      (0x04B8, 0x0522) => const {'zeagle'},
+      (0x04B8, 0x0521) => const {'mares', 'cressi', 'tusa'},
+      (0x04B8, 0x0522) => const {'zeagle', 'apeks', 'diverite', 'scubapro'},
       (0xFFFF, 0x0005) => const {'mares'},
       _ => null,
     };

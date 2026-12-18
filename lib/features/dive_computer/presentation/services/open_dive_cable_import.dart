@@ -41,7 +41,12 @@ Future<void> openDiveCableImport({
   // The page on screen, pushed pages included: the route information
   // provider reports only the page under them (go_router reflects pushes in
   // it only with optionURLReflectsImperativeAPIs, which the app leaves off).
-  Uri current() => router.state.uri;
+  // An error page has no matches, and router.state would throw on it.
+  Uri current() {
+    final configuration = router.routerDelegate.currentConfiguration;
+    return configuration.isEmpty ? configuration.uri : router.state.uri;
+  }
+
   if (isDiveComputerTransferLocation(current())) return;
   final computers = await container.read(allDiveComputersProvider.future);
   Map<String, List<DiveComputerConnection>> connections;

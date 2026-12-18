@@ -144,6 +144,27 @@ void main() {
       );
     });
 
+    test('a rebadged model of the cable\'s family counts', () {
+      for (final (manufacturer, productId) in [
+        ('Dive Rite', 0x0522),
+        ('Apeks', 0x0522),
+        ('Scubapro', 0x0522),
+        ('Tusa', 0x0521),
+      ]) {
+        final rebadged = _computer('mares', manufacturer: manufacturer);
+        expect(
+          diveCableKnownComputer(
+            computers: [rebadged],
+            connections: connections,
+            vendorId: 0x04B8,
+            productId: productId,
+          ),
+          rebadged,
+          reason: manufacturer,
+        );
+      }
+    });
+
     test('a maker name is matched however it is spelled', () {
       final aqualung = _computer('mares', manufacturer: 'Aqua Lung');
       expect(diveCableMakers(0x0403, 0xF460), contains('aqualung'));

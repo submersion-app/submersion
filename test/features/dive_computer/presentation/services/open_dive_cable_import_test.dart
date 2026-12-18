@@ -160,6 +160,16 @@ void main() {
       expect(find.text('discover'), findsOneWidget);
     });
 
+    testWidgets('an error page still opens the section', (tester) async {
+      final (router, container) = await setUpApp(tester, computers: []);
+      router.go('/no-such-page');
+      await tester.pumpAndSettle();
+
+      await plugIn(tester, router, container);
+
+      expect(router.state.uri.path, '/transfer');
+    });
+
     testWidgets('a download started during the reads keeps its screen', (
       tester,
     ) async {
