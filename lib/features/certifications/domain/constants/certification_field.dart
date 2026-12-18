@@ -169,15 +169,27 @@ class CertificationFieldAdapter
     extends EntityFieldAdapter<Certification, CertificationField> {
   static final CertificationFieldAdapter instance =
       CertificationFieldAdapter._();
-  CertificationFieldAdapter._({CertificationCatalog? catalog})
-    : _catalog = catalog ?? CertificationCatalog.builtInOnly;
+  CertificationFieldAdapter._({
+    CertificationCatalog? catalog,
+    String? Function(Certification)? inactiveStatus,
+  }) : _catalog = catalog ?? CertificationCatalog.builtInOnly,
+       _inactiveStatus = inactiveStatus;
 
   /// An adapter that names custom agencies and levels from [catalog]
   /// (issue #690). The shared [instance] knows built-ins only.
-  factory CertificationFieldAdapter.withCatalog(CertificationCatalog catalog) =>
-      CertificationFieldAdapter._(catalog: catalog);
+  /// [inactiveStatus] names an archived or superseded card's state (issue
+  /// #5601), or answers null for an active card; the status column shows it
+  /// in place of the expiry, which no longer warns.
+  factory CertificationFieldAdapter.withCatalog(
+    CertificationCatalog catalog, {
+    String? Function(Certification)? inactiveStatus,
+  }) => CertificationFieldAdapter._(
+    catalog: catalog,
+    inactiveStatus: inactiveStatus,
+  );
 
   final CertificationCatalog _catalog;
+  final String? Function(Certification)? _inactiveStatus;
 
   static const List<CertificationField> _allFields = CertificationField.values;
 
@@ -212,7 +224,8 @@ class CertificationFieldAdapter
       CertificationField.expiryDate => entity.expiryDate,
       CertificationField.instructorName => entity.instructorName,
       CertificationField.instructorNumber => entity.instructorNumber,
-      CertificationField.expiryStatus => entity.expiryStatus,
+      CertificationField.expiryStatus =>
+        _inactiveStatus?.call(entity) ?? entity.expiryStatus,
       CertificationField.notes => markdownToPlainText(entity.notes),
     };
   }

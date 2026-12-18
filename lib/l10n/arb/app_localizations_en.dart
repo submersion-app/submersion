@@ -4680,6 +4680,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inactive';
+
+  @override
+  String get certifications_status_superseded => 'Superseded';
+
+  @override
+  String get certifications_status_archived => 'Archived';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Kept as a record. It no longer warns or counts.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Replaced by the card issued on $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Replaced by a newer card.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archive';
+
+  @override
+  String get certifications_detail_action_restore => 'Restore';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certification archived';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certification restored';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inactive';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'More options';
 
   @override
@@ -9951,6 +9990,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Support Diver';
 
   @override
+  String get diveRoles_builtIn => 'Built-in';
+
+  @override
+  String get diveRoles_custom => 'Custom';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'Reorder $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Reset to default order';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Dive roles back in their default order';
+
+  @override
+  String get diveRoles_order_undo => 'Undo';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Add';
 
   @override
@@ -9970,12 +10030,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Dive Roles';
-
-  @override
-  String get diveRoles_builtInHeader => 'Built-in Dive Roles';
-
-  @override
-  String get diveRoles_customHeader => 'Custom Dive Roles';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -36168,6 +36222,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'With Buddy';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'No one else was on these dives';
+
+  @override
+  String get insights_social_othersRoles_error => 'Failed to load role data';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '$count person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Dives on which someone you dived with held each role';
+
+  @override
+  String get insights_social_othersRoles_title => 'Roles of others';
 
   @override
   String get insights_social_myRole_title => 'My role';
@@ -65679,6 +65769,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorite dive types';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => 'Dive role order';
 
   @override
   String get settings_conflict_field_diveTypeOrder => 'Dive type order';

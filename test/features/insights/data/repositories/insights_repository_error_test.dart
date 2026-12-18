@@ -37,6 +37,7 @@ void main() {
       'getRoleConsumptionPerDive': (r) => r.getRoleConsumptionPerDive(),
       'getDiveTypeDistribution': (r) => r.getDiveTypeDistribution(),
       'getDiverRoleDistribution': (r) => r.getDiverRoleDistribution(),
+      'getOthersRoleStats': (r) => r.getOthersRoleStats(),
       'getCalendarDayMatrix': (r) => r.getCalendarDayMatrix(),
       'getDepthPerDive': (r) => r.getDepthPerDive(),
       'getBottomTimePerDive': (r) => r.getBottomTimePerDive(),

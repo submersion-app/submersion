@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v452: diver_settings gains marine_life_naming_level, how readily
+/// Schema v453: diver_settings gains marine_life_naming_level, how readily
 /// marine life identification suggests a species (issue #5844). It was a
 /// per-device preference, so two synced devices counted different species to
 /// review. Nullable with no backfill: null means the diver has never chosen,
-/// and reads as the default level. Numbered 452: main holds 451 (#5814).
+/// and reads as the default level. Numbered 453: main holds 452 (#5581).
 void main() {
   NativeDatabase dbAt(int version, {bool withColumn = false}) =>
       NativeDatabase.memory(
@@ -46,34 +46,34 @@ void main() {
               .getSingle())
           .read<String?>('marine_life_naming_level_hlc');
 
-  test('v452 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(452));
-    expect(AppDatabase.migrationVersions, contains(452));
+  test('v453 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(453));
+    expect(AppDatabase.migrationVersions, contains(453));
     expect(
-      AppDatabase.migrationStepCount(451),
-      AppDatabase.migrationStepCount(452) + 1,
+      AppDatabase.migrationStepCount(452),
+      AppDatabase.migrationStepCount(453) + 1,
     );
   });
 
   test('the column is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(452));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(453));
   });
 
-  test('upgrading from v451 adds the level and its clock, unset', () async {
-    final db = AppDatabase(dbAt(451));
-    addTearDown(db.close);
-    expect(await level(db), isNull);
-    expect(await levelClock(db), isNull);
-  });
-
-  test('beforeOpen heals a database already at v452 that lacks them', () async {
+  test('upgrading from v452 adds the level and its clock, unset', () async {
     final db = AppDatabase(dbAt(452));
     addTearDown(db.close);
     expect(await level(db), isNull);
     expect(await levelClock(db), isNull);
   });
 
-  for (final version in [451, 452]) {
+  test('beforeOpen heals a database already at v453 that lacks them', () async {
+    final db = AppDatabase(dbAt(453));
+    addTearDown(db.close);
+    expect(await level(db), isNull);
+    expect(await levelClock(db), isNull);
+  });
+
+  for (final version in [452, 453]) {
     test(
       'a database at v$version already carrying the column keeps its level',
       () async {

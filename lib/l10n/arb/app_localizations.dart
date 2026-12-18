@@ -7218,6 +7218,72 @@ abstract class AppLocalizations {
   /// **'Expires on {date}'**
   String certifications_detail_status_expiresOn(Object date);
 
+  /// No description provided for @certifications_list_section_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get certifications_list_section_inactive;
+
+  /// No description provided for @certifications_status_superseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Superseded'**
+  String get certifications_status_superseded;
+
+  /// No description provided for @certifications_status_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get certifications_status_archived;
+
+  /// No description provided for @certifications_detail_status_archivedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as a record. It no longer warns or counts.'**
+  String get certifications_detail_status_archivedHint;
+
+  /// No description provided for @certifications_detail_status_supersededBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by the card issued on {date}.'**
+  String certifications_detail_status_supersededBy(Object date);
+
+  /// No description provided for @certifications_detail_status_supersededByNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by a newer card.'**
+  String get certifications_detail_status_supersededByNewer;
+
+  /// No description provided for @certifications_detail_action_archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get certifications_detail_action_archive;
+
+  /// No description provided for @certifications_detail_action_restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get certifications_detail_action_restore;
+
+  /// No description provided for @certifications_detail_snackBar_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Certification archived'**
+  String get certifications_detail_snackBar_archived;
+
+  /// No description provided for @certifications_detail_snackBar_restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Certification restored'**
+  String get certifications_detail_snackBar_restored;
+
+  /// No description provided for @certifications_summary_stat_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get certifications_summary_stat_inactive;
+
   /// No description provided for @certifications_detail_tooltip_moreOptions.
   ///
   /// In en, this message translates to:
@@ -15770,6 +15836,42 @@ abstract class AppLocalizations {
   /// **'Support Diver'**
   String get diveRole_builtin_supportDiver;
 
+  /// Dive Roles page: subtitle of a built-in role
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get diveRoles_builtIn;
+
+  /// Dive Roles page: subtitle of a role the diver created
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get diveRoles_custom;
+
+  /// Dive Roles page: screen reader label of a row's drag handle
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {name}'**
+  String diveRoles_order_dragHandle(String name);
+
+  /// Dive Roles page: app bar button that returns the dive roles to their default order
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default order'**
+  String get diveRoles_order_reset;
+
+  /// Dive Roles page: snack bar shown after the dive roles return to their default order
+  ///
+  /// In en, this message translates to:
+  /// **'Dive roles back in their default order'**
+  String get diveRoles_order_resetDone;
+
+  /// Dive Roles page: snack bar action that restores the order a reset replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diveRoles_order_undo;
+
   /// No description provided for @diveRoles_addDialog_addButton.
   ///
   /// In en, this message translates to:
@@ -15811,18 +15913,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive Roles'**
   String get diveRoles_appBar_title;
-
-  /// No description provided for @diveRoles_builtInHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Built-in Dive Roles'**
-  String get diveRoles_builtInHeader;
-
-  /// No description provided for @diveRoles_customHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Dive Roles'**
-  String get diveRoles_customHeader;
 
   /// No description provided for @diveRoles_deleteDialog_content.
   ///
@@ -57870,6 +57960,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With Buddy'**
   String get insights_social_soloVsBuddy_withBuddy;
+
+  /// Insights Social: dives a person held a role on, in the people sheet of the roles of others card
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive} other{{count} dives}}'**
+  String insights_social_othersRoles_dives(int count);
+
+  /// Insights Social: roles of others card when no one else was on the dives in scope
+  ///
+  /// In en, this message translates to:
+  /// **'No one else was on these dives'**
+  String get insights_social_othersRoles_empty;
+
+  /// Insights Social: roles of others card when loading fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load role data'**
+  String get insights_social_othersRoles_error;
+
+  /// Insights Social: how many different people held a role, under its bar
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} person} other{{count} people}}'**
+  String insights_social_othersRoles_people(int count);
+
+  /// Insights Social: subtitle of the roles of others card
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on which someone you dived with held each role'**
+  String get insights_social_othersRoles_subtitle;
+
+  /// Insights Social: title of the card counting the roles the other people on a dive held
+  ///
+  /// In en, this message translates to:
+  /// **'Roles of others'**
+  String get insights_social_othersRoles_title;
 
   /// Title of the Insights card breaking dives down by the diver's own role
   ///
@@ -104081,6 +104207,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorite dive types'**
   String get settings_conflict_field_favouriteDiveTypeIds;
+
+  /// Sync conflict dialog label for the diver's own order of dive roles
+  ///
+  /// In en, this message translates to:
+  /// **'Dive role order'**
+  String get settings_conflict_field_diveRoleOrder;
 
   /// Sync conflict dialog label for the diver's own order of dive types
   ///

@@ -146,7 +146,7 @@ class SettingsKeys {
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';
 
   /// How sure the app must be before it names a fish, a naming level's id
-  /// (issue #4721). Per-diver (synced) since v452 (issue #5844): this pref is
+  /// (issue #4721). Per-diver (synced) since v453 (issue #5844): this pref is
   /// the store while no diver exists, and the value a diver row that has
   /// never held one adopts.
   static const String marineLifeNamingLevel = 'species_id_naming_level';
@@ -889,6 +889,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Null means alphabetical by the name shown on screen.
   final List<String>? diveTypeOrder;
 
+  /// This diver's own order of dive roles, as dive role ids (issue #5581).
+  /// Null means the default order: built-in roles, then custom ones.
+  final List<String>? diveRoleOrder;
+
   /// Whether synthesized ("(est.)") tank pressure lines are drawn on the dive
   /// profile at all. Off means the estimate is never built, so no legend chip,
   /// tooltip row, or chart-options entry appears for it (issue #731).
@@ -1040,7 +1044,7 @@ class AppSettings implements UnitFormatterSettings {
 
   /// How readily marine life identification suggests a species: a
   /// `NamingLevel` id, or null while the diver has never chosen one, which
-  /// reads as the default level. Per-diver (synced) since v452 (issue
+  /// reads as the default level. Per-diver (synced) since v453 (issue
   /// #5844): as a per-device pref it let two synced devices name, and count
   /// to review, different species.
   final String? marineLifeNamingLevel;
@@ -1255,6 +1259,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
     this.diveTypeOrder,
+    this.diveRoleOrder,
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
     // Notification defaults
@@ -1529,6 +1534,8 @@ class AppSettings implements UnitFormatterSettings {
     Set<String>? favouriteDiveTypeIds,
     List<String>? diveTypeOrder,
     bool clearDiveTypeOrder = false,
+    List<String>? diveRoleOrder,
+    bool clearDiveRoleOrder = false,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
     bool? notificationsEnabled,
@@ -1829,6 +1836,9 @@ class AppSettings implements UnitFormatterSettings {
       diveTypeOrder: clearDiveTypeOrder
           ? null
           : (diveTypeOrder ?? this.diveTypeOrder),
+      diveRoleOrder: clearDiveRoleOrder
+          ? null
+          : (diveRoleOrder ?? this.diveRoleOrder),
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
           this.defaultShowEstimatedTankPressure,
@@ -2324,7 +2334,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     // The Time only zoom choice (v389, issue #5069) follows the same rule.
     final zoomTimeOnlyPref = prefs.getBool(SettingsKeys.profileZoomTimeOnly);
-    // The marine life naming level (v452, issue #5844) too.
+    // The marine life naming level (v453, issue #5844) too.
     final namingLevelPref = prefs.getString(SettingsKeys.marineLifeNamingLevel);
     final o2CellUnit = O2CellUnit.values.firstWhere(
       (u) => u.name == prefs.getString(SettingsKeys.o2CellUnit),
@@ -3009,6 +3019,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   /// Returns the dive types to alphabetical order (issue #5418).
   Future<void> resetDiveTypeOrder() =>
       _update((s) => s.copyWith(clearDiveTypeOrder: true));
+
+  /// Sets this diver's own order of dive roles (issue #5581), as dive role
+  /// ids in order.
+  Future<void> setDiveRoleOrder(List<String> ids) {
+    final copy = List<String>.unmodifiable(ids);
+    return _update((s) => s.copyWith(diveRoleOrder: copy));
+  }
+
+  /// Returns the dive roles to their default order (issue #5581).
+  Future<void> resetDiveRoleOrder() =>
+      _update((s) => s.copyWith(clearDiveRoleOrder: true));
 
   Future<void> setApplyDefaultTankToImports(bool value) =>
       _update((s) => s.copyWith(applyDefaultTankToImports: value));

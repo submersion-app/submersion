@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 452;
+  static const int currentSchemaVersion = 453;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2099,6 +2099,11 @@ class AppDatabase extends _$AppDatabase {
     // older peer omits, so the floor does not move. Numbered 437: main
     // holds 436 and open work (#5536) claims 435.
     437,
+    // v438: certifications.is_archived, a card kept as a record that no
+    // longer warns or counts (issue #5601). Defaulted off, no backfill; the
+    // floor does not move. Numbered 438: main holds 437 and 439
+    // and left 438 for this change.
+    438,
     // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
     // dive was spent in, which the Warmest dive record ranks by (issue
     // #5579), and profile_min_temp_c, which the Coldest dive record falls
@@ -2142,11 +2147,18 @@ class AppDatabase extends _$AppDatabase {
     // main holds 447 (#5795), and open #5738, #5846 and #5850 claim 448 to
     // 450.
     451,
-    // v452: diver_settings.marine_life_naming_level and its own sync clock,
-    // the marine life naming level that was a per-device preference (issue
-    // #5844). Nullable, no backfill; the floor does not move. Numbered 452:
-    // main holds 451 (#5814).
+    // v452: diver_settings.dive_role_order, each diver's own order of dive
+    // roles (issue #5581). Additive nullable column, no backfill; the floor
+    // does not move. Renumbered from 437 and then 448 as main moved past
+    // them while this was open: a database past a rung never runs it.
+    // Numbered 452: main holds 451 (#5814), and open #5738, #5846 and
+    // #5850 claim 448 to 450.
     452,
+    // v453: diver_settings.marine_life_naming_level and its own sync clock,
+    // the marine life naming level that was a per-device preference (issue
+    // #5844). Nullable, no backfill; the floor does not move. Numbered 453:
+    // main holds 452 (#5581).
+    453,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

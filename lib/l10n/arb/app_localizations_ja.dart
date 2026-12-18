@@ -4558,6 +4558,43 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => '無効';
+
+  @override
+  String get certifications_status_superseded => '更新済み';
+
+  @override
+  String get certifications_status_archived => 'アーカイブ済み';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      '記録として保管されています。警告や集計の対象外です。';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return '$date発行のカードに更新されました。';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      '新しいカードに更新されました。';
+
+  @override
+  String get certifications_detail_action_archive => 'アーカイブ';
+
+  @override
+  String get certifications_detail_action_restore => '元に戻す';
+
+  @override
+  String get certifications_detail_snackBar_archived => '認定をアーカイブしました';
+
+  @override
+  String get certifications_detail_snackBar_restored => '認定を元に戻しました';
+
+  @override
+  String get certifications_summary_stat_inactive => '無効';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'その他のオプション';
 
   @override
@@ -9717,6 +9754,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'サポートダイバー';
 
   @override
+  String get diveRoles_builtIn => '組み込み';
+
+  @override
+  String get diveRoles_custom => 'カスタム';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$nameを並べ替え';
+  }
+
+  @override
+  String get diveRoles_order_reset => '既定の順序に戻す';
+
+  @override
+  String get diveRoles_order_resetDone => 'ダイビングの役割を既定の順序に戻しました';
+
+  @override
+  String get diveRoles_order_undo => '元に戻す';
+
+  @override
   String get diveRoles_addDialog_addButton => '追加';
 
   @override
@@ -9736,12 +9793,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'ダイブロール';
-
-  @override
-  String get diveRoles_builtInHeader => '組み込みのダイブロール';
-
-  @override
-  String get diveRoles_customHeader => 'カスタムダイブロール';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -35114,6 +35165,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'バディあり';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本',
+      one: '1本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty => 'これらのダイブに他の人はいませんでした';
+
+  @override
+  String get insights_social_othersRoles_error => '役割データの読み込みに失敗しました';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人',
+      one: '$count人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle => '一緒に潜った人が各役割を担ったダイブ';
+
+  @override
+  String get insights_social_othersRoles_title => '他の人の役割';
 
   @override
   String get insights_social_myRole_title => '自分の役割';
@@ -63949,6 +64034,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_favouriteDiveTypeIds => 'お気に入りのダイブの種類';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => 'ダイビングの役割の順序';
 
   @override
   String get settings_conflict_field_diveTypeOrder => 'ダイブタイプの順序';

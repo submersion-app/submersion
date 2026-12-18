@@ -4730,6 +4730,44 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inaktív';
+
+  @override
+  String get certifications_status_superseded => 'Lecserélve';
+
+  @override
+  String get certifications_status_archived => 'Archivált';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Nyilvántartásként megőrizve. Már nem figyelmeztet és nem számít bele.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Felváltotta a(z) $date napon kiadott kártya.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Felváltotta egy újabb kártya.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archiválás';
+
+  @override
+  String get certifications_detail_action_restore => 'Visszaállítás';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'Képesítés archiválva';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Képesítés visszaállítva';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inaktív';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'További lehetőségek';
 
   @override
@@ -10087,6 +10125,27 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Támogató búvár';
 
   @override
+  String get diveRoles_builtIn => 'Beépített';
+
+  @override
+  String get diveRoles_custom => 'Egyedi';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$name áthelyezése';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Alapértelmezett sorrend visszaállítása';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'A merülési szerepek visszaálltak az alapértelmezett sorrendre';
+
+  @override
+  String get diveRoles_order_undo => 'Visszavonás';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Hozzáadás';
 
   @override
@@ -10106,12 +10165,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Merülési szerepek';
-
-  @override
-  String get diveRoles_builtInHeader => 'Beépített merülési szerepek';
-
-  @override
-  String get diveRoles_customHeader => 'Egyedi merülési szerepek';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -36575,6 +36628,43 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'Merülőtárssal';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+      one: '1 merülés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Ezeken a merüléseken senki más nem vett részt';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Nem sikerült betölteni a szerepadatokat';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count személy',
+      one: '$count személy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Merülések, amelyeken valaki a társaid közül az adott szerepet töltötte be';
+
+  @override
+  String get insights_social_othersRoles_title => 'Mások szerepei';
 
   @override
   String get insights_social_myRole_title => 'Saját szerep';
@@ -66323,6 +66413,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Kedvenc merülés típusok';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Merülési szerepek sorrendje';
 
   @override
   String get settings_conflict_field_diveTypeOrder =>

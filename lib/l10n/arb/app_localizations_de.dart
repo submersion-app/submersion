@@ -4744,6 +4744,45 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inaktiv';
+
+  @override
+  String get certifications_status_superseded => 'Abgelöst';
+
+  @override
+  String get certifications_status_archived => 'Archiviert';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Als Nachweis aufbewahrt: warnt nicht mehr und zählt nicht mehr mit.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Abgelöst durch die Karte vom $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Abgelöst durch eine neuere Karte.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archivieren';
+
+  @override
+  String get certifications_detail_action_restore => 'Wiederherstellen';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Zertifizierung archiviert';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Zertifizierung wiederhergestellt';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inaktiv';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'Weitere Optionen';
 
   @override
@@ -10098,6 +10137,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Support-Taucher';
 
   @override
+  String get diveRoles_builtIn => 'Integriert';
+
+  @override
+  String get diveRoles_custom => 'Benutzerdefiniert';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Standardreihenfolge wiederherstellen';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Tauchrollen in der Standardreihenfolge';
+
+  @override
+  String get diveRoles_order_undo => 'Rückgängig';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Hinzufügen';
 
   @override
@@ -10118,12 +10178,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Tauchrollen';
-
-  @override
-  String get diveRoles_builtInHeader => 'Integrierte Tauchrollen';
-
-  @override
-  String get diveRoles_customHeader => 'Benutzerdefinierte Tauchrollen';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -36694,6 +36748,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'Mit Buddy';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Niemand sonst war auf diesen Tauchgängen';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Rollendaten konnten nicht geladen werden';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '$count Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Tauchgänge, auf denen jemand aus deiner Begleitung die jeweilige Rolle hatte';
+
+  @override
+  String get insights_social_othersRoles_title => 'Rollen der anderen';
 
   @override
   String get insights_social_myRole_title => 'Meine Rolle';
@@ -66555,6 +66646,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorisierte Tauchgangstypen';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Reihenfolge der Tauchrollen';
 
   @override
   String get settings_conflict_field_diveTypeOrder =>
