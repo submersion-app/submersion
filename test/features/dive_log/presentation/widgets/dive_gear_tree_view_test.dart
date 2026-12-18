@@ -89,6 +89,7 @@ void main() {
     String? Function(String equipmentId)? overlapNote,
     void Function(EquipmentItem)? onTap,
     Locale locale = const Locale('en'),
+    bool showServiceStatus = false,
   }) => ProviderScope(
     overrides: [
       allDiversProvider.overrideWith((ref) async => divers),
@@ -97,6 +98,7 @@ void main() {
       settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       equipmentComponentsIndexProvider.overrideWith((ref) async => template),
       activeComponentIdsProvider.overrideWith((ref) async => activeParts),
+      equipmentRollupClockProvider.overrideWith((ref) async => const {}),
     ],
     child: MaterialApp(
       locale: locale,
@@ -107,6 +109,7 @@ void main() {
           child: DiveGearTreeView(
             links: gear ?? links,
             onTap: onTap,
+            showServiceStatus: showServiceStatus,
             onRemovePart: onRemovePart,
             onRemoveSubtree: onRemoveSubtree,
             onRemoveSet: onRemoveSet,
@@ -679,6 +682,36 @@ void main() {
         tester.getSize(header(EquipmentType.computer)).width,
         lessThanOrEqualTo(360 * DiveGearTreeView.maxGutterScreenShare),
       );
+    });
+
+    testWidgets('the service dot counts toward the room a name keeps', (
+      tester,
+    ) async {
+      // 316 wide leaves the regulator's name just enough room beside the
+      // type column, until a present-tense view reserves the dot's place.
+      tester.view.physicalSize = const Size(316, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<Rect> labelWith({required bool serviceStatus}) async {
+        await tester.pumpWidget(
+          build(
+            arrangement: grouped,
+            gear: gearLinksFor([
+              item('reg', 'Cold water reg', EquipmentType.regulator),
+            ], const []),
+            onTap: (_) {},
+            rowTrailing: (_) => const SizedBox.square(dimension: 48),
+            showServiceStatus: serviceStatus,
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getRect(header(EquipmentType.regulator));
+      }
+
+      final past = await labelWith(serviceStatus: false);
+      expect(past.right, lessThanOrEqualTo(tester.getRect(row('reg')).left));
+      final present = await labelWith(serviceStatus: true);
+      expect(present.bottom, lessThanOrEqualTo(tester.getRect(row('reg')).top));
     });
 
     testWidgets('a list too narrow for the column goes back to headings', (

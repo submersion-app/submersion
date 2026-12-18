@@ -138,6 +138,9 @@ final _breaksBetweenCharacters = RegExp(
   r'[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]',
 );
 
+/// The service status dot (ServiceIndicatorDensity.dot).
+const double _serviceDotSize = 8;
+
 /// The owner's icon in a dense row, as the equipment list's dense rows
 /// draw it (issue #5542).
 const double _ownerIconSize = 14;
@@ -201,9 +204,10 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
   }
 
   /// The width a row's controls take on its trailing edge, as [_rows]
-  /// draws them: the owner's icon, the check-in slot, the update, expand
-  /// and remove buttons, or the chevron. The service dot is left out: it
-  /// draws only on a present-tense view, and is a few pixels wide.
+  /// draws them: the owner's icon, the service dot, the check-in slot, the
+  /// update, expand and remove buttons, or the chevron. The dot counts on
+  /// every row of a present-tense view, due or not, so a clock coming due
+  /// never switches the list's layout.
   double _controlsWidth(
     GearNode node,
     Map<String, AssemblyShortfall> gaps, {
@@ -222,6 +226,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
       multipleDivers: multipleDivers,
     );
     return (owner ? _ownerIconSize + Spacing.s4 : 0) +
+        (widget.showServiceStatus ? _serviceDotSize : 0) +
         (widget.rowTrailing == null ? 0 : button) +
         (gaps[node.link.item.id] != null && widget.onUpdateAssembly != null
             ? button
@@ -460,6 +465,9 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
         dense: true,
         visualDensity: VisualDensity.compact,
         horizontalTitleGap: Spacing.s12,
+        // The leading slot is the avatar's own width, as _namesFit counts
+        // it, whatever a theme's ListTile default.
+        minLeadingWidth: _avatarRadius * 2,
         contentPadding: EdgeInsets.zero,
         tileColor: highlight?.fill,
         textColor: highlight?.onFill,
