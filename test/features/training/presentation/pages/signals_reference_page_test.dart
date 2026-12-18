@@ -8,6 +8,7 @@ import 'package:submersion/features/training/domain/signal_catalogue.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
 import 'package:submersion/features/training/presentation/signal_strings.dart';
 import 'package:submersion/features/training/presentation/widgets/signal_card.dart';
+import 'package:submersion/features/training/presentation/widgets/signal_group_grid.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/master_detail/pane_header_bar.dart';
 
@@ -133,6 +134,21 @@ void main() {
     expect(problem.top, ok.top, reason: 'two to a row on a phone');
     expect(problem.height, ok.height);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tablet-width window adds columns before a card grows past '
+      'its maximum width', (tester) async {
+    // 680 wide leaves 648 for the grid: two columns would make each card
+    // over 300 wide.
+    await _pump(tester, size: const Size(680, 900));
+
+    for (final id in ['ok', 'problem', 'up']) {
+      expect(
+        tester.getSize(_card(id)).width,
+        lessThanOrEqualTo(kSignalCardMaxWidth),
+        reason: id,
+      );
+    }
   });
 
   testWidgets('desktop: the pane header and four or more cards a row', (

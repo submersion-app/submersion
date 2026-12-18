@@ -21,9 +21,11 @@ class SignalGroupGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      // Enough columns that no card is wider than the maximum, and never
+      // fewer than two.
       final columns = math.max(
         2,
-        (constraints.maxWidth / kSignalCardMaxWidth).floor(),
+        (constraints.maxWidth / kSignalCardMaxWidth).ceil(),
       );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

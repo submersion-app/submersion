@@ -410,7 +410,8 @@ void main() {
   testWidgets('phone: the switch, gap and count fill the standard bar', (
     tester,
   ) async {
-    await _pump(tester);
+    // A real phone width, not the harness's wider default.
+    await _pump(tester, size: const Size(400, 800));
 
     final toolbar = find.descendant(
       of: find.byType(AppBar),
