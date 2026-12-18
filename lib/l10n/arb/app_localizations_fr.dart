@@ -29376,7 +29376,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Observation enregistrée par l\'app';
+      'Observation enregistrée pour cette étiquette';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -60859,6 +60859,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String speciesReview_resultSplit(int tagged, int total) {
     return 'Identifiée sur $tagged photos sur $total';
+  }
+
+  @override
+  String get speciesReview_another => 'Autre espèce';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Pas $name : indiquer la bonne espèce';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Qu\'est-ce que c\'est ?';
+
+  @override
+  String get speciesReview_searchAllSpecies =>
+      'Rechercher parmi toutes les espèces';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Identifiée comme $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Autre espèce sur $count photos sur $total';
   }
 
   @override

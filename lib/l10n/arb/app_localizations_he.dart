@@ -28617,7 +28617,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'תצפית שנרשמה על ידי האפליקציה';
+      'תצפית שנרשמה עבור תיוג זה';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -59472,6 +59472,30 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String speciesReview_resultSplit(int tagged, int total) {
     return 'מתויג ב-$tagged מתוך $total';
+  }
+
+  @override
+  String get speciesReview_another => 'מין אחר';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'לא $name: ציינו את המין הנכון';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'מה זה?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'חיפוש בכל המינים';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'מתויג כ-$name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'מין אחר ב-$count מתוך $total';
   }
 
   @override

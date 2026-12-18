@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter_map/flutter_map.dart' show TileProvider;
 import 'package:go_router/go_router.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set_geof
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_detail_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/fake_hosts.dart';
 import '../../../../helpers/fake_path_provider.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/pump_until.dart';
@@ -41,6 +43,14 @@ Future<void> seedSetPage({bool showFigure = false}) async {
   final cache = Directory.systemTemp.createTempSync('set_page_cache');
   addTearDown(() => deleteTempDir(cache));
   useFakePathProvider(_CachePath(cache.path));
+  // Its tiles come from the OSM tile server, answered with a blank tile
+  // (issue #5857). A failure would not do: a 503 leaves the tile client's
+  // retry timers pending, and a 404 reaches the test as an image error
+  // whenever the map drops a tile that is still loading.
+  serveFakeHost(
+    'tile.openstreetmap.org',
+    FakeResponse.bytes(TileProvider.transparentImage, contentType: 'image/png'),
+  );
   // A sitting's Save tells sync; CI runs many files in one isolate.
   addTearDown(SyncCoordinator.reset);
   final db = DatabaseService.instance.database;

@@ -60,6 +60,40 @@ void main() {
     expect((await tags.findTag('p1', 'sp_a'))!.sightingId, logged.id);
   });
 
+  // Issue #5845: the sighting the move logged on the new dive is the tag's,
+  // so removing the tag there takes it.
+  test('a sighting the move logged goes when the tag does', () async {
+    await service.tagPhoto(mediaId: 'free', speciesId: 'sp_a');
+    await service.moveMediaToDive(['free'], 'd2');
+    expect((await tags.findTag('free', 'sp_a'))!.createdSighting, isTrue);
+
+    await service.untagPhoto(mediaId: 'free', speciesId: 'sp_a');
+
+    expect(await species.getSightingsForDive('d2'), isEmpty);
+  });
+
+  test('a photo left behind takes over the mark of the sighting the moved '
+      'photo logged', () async {
+    await insertTestMedia(id: 'p2', diveId: 'd1');
+    await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_a');
+    await service.tagPhoto(mediaId: 'p2', speciesId: 'sp_a');
+
+    await service.moveMediaToDive(['p1'], 'd2');
+    expect((await tags.findTag('p2', 'sp_a'))!.createdSighting, isTrue);
+
+    await service.untagPhoto(mediaId: 'p2', speciesId: 'sp_a');
+    expect(await species.getSightingsForDive('d1'), isEmpty);
+  });
+
+  test('a sighting already on the new dive is not marked', () async {
+    await species.addSighting(diveId: 'd2', speciesId: 'sp_a');
+    await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_a');
+
+    await service.moveMediaToDive(['p1'], 'd2');
+
+    expect((await tags.findTag('p1', 'sp_a'))!.createdSighting, isFalse);
+  });
+
   test('the old dive keeps its sighting', () async {
     await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_a');
 

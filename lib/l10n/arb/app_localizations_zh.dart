@@ -27650,7 +27650,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_mediaSpecies_unconfirmed => '标记尚未确认';
 
   @override
-  String get settings_conflict_field_mediaSpecies_createdSighting => '由应用记录的目击';
+  String get settings_conflict_field_mediaSpecies_createdSighting =>
+      '为此标记记录的目击';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies => '由应用添加的物种';
@@ -56939,6 +56940,30 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String speciesReview_resultSplit(int tagged, int total) {
     return '已在 $total 张中的 $tagged 张上标记';
+  }
+
+  @override
+  String get speciesReview_another => '其他物种';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return '不是 $name：指定正确的物种';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => '这是什么？';
+
+  @override
+  String get speciesReview_searchAllSpecies => '搜索所有物种';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return '已标记为 $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return '$total 张中的 $count 张是其他物种';
   }
 
   @override

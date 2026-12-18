@@ -393,6 +393,48 @@ class MediaIdentificationRepository {
     if (count > 0) await _marks?.decisionsWritten([identificationId]);
   }
 
+  /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
+  /// are [toSpeciesId] (issue #5854): each is undecided again and claimed
+  /// for it, so reconcile accepts it as that species once its tag is
+  /// written. Not a reopened dismissal: the decision and its time go.
+  /// Returns the ids written.
+  Future<List<String>> reclaim(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) async {
+    final written = await _transaction((db) async {
+      final table = db.mediaIdentifications;
+      final ids =
+          await (db.selectOnly(table)
+                ..addColumns([table.id])
+                ..where(
+                  table.mediaId.equals(mediaId) &
+                      table.decision.equals(
+                        IdentificationDecision.accepted.name,
+                      ) &
+                      table.decidedSpeciesId.equals(fromSpeciesId),
+                ))
+              .map((r) => r.read(table.id)!)
+              .get();
+      for (final id in ids) {
+        await _writeOver(
+          db,
+          id,
+          MediaIdentificationsCompanion(
+            decision: Value(IdentificationDecision.undecided.name),
+            decidedSpeciesId: const Value(null),
+            decidedAt: const Value(null),
+            claimedSpeciesId: Value(toSpeciesId),
+          ),
+        );
+      }
+      return ids;
+    });
+    await _marks?.decisionsWritten(written);
+    return written;
+  }
+
   /// Writes [bars] onto the runs [packVersion] named on this device that
   /// kept none (made before runs kept them, issue #4876), and publishes
   /// them, so a device with no pack names their rows at the diver's level.

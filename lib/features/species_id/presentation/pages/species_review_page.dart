@@ -7,6 +7,7 @@ import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_another.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_preview.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_section_heading.dart';
@@ -295,6 +296,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     onRow: (keep) => _edits.value = keep == null
         ? _edits.value.undoRow(row)
         : _edits.value.decideRow(row, keep: keep),
+    onAnother: () => _nameRow(row),
     // Looking closer keeps every decision: the preview holds the same ones.
     onOpen: (index) => openSpeciesReviewPreview(
       context,
@@ -306,6 +308,19 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
       edits: _edits,
     ),
   );
+
+  /// The row's Another species (issue #5854): what the diver names is held
+  /// for every photo of [row] not yet answered, until Save.
+  Future<void> _nameRow(ReviewRow row) async {
+    final named = await pickAnotherSpecies(
+      context,
+      ref,
+      row: row,
+      items: row.items,
+    );
+    if (named == null || !mounted) return;
+    _edits.value = _edits.value.nameRow(row, named);
+  }
 
   Future<void> _save(List<ReviewGroup> groups) async {
     setState(() => _saving = true);
