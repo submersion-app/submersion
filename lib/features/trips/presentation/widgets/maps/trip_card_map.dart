@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_camera_fit.dart';
 import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
@@ -46,39 +47,44 @@ class TripCardMap extends StatelessWidget {
           borderRadius: BorderRadius.circular(Radii.r8),
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: FlutterMap(
-                // flutter_map applies its initial fit once: new places make
-                // a new map, framed on them.
-                key: ValueKey(Object.hashAll(latLngs)),
-                options: MapOptions(
-                  initialCameraFit: WorldCameraFit(
-                    points: latLngs,
-                    padding: const EdgeInsets.all(Spacing.s6),
+              // The app's locked options: no gestures, and no keyboard focus,
+              // so a list of cards is not a Tab stop per map.
+              child: LockedMapInteraction(
+                builder: (locked) => FlutterMap(
+                  // flutter_map applies its initial fit once: new places make
+                  // a new map, framed on them.
+                  key: ValueKey(Object.hashAll(latLngs)),
+                  options: MapOptions(
+                    initialCameraFit: WorldCameraFit(
+                      points: latLngs,
+                      padding: const EdgeInsets.all(Spacing.s6),
+                      maxZoom: maxZoom,
+                      singlePointZoom: maxZoom,
+                    ),
                     maxZoom: maxZoom,
-                    singlePointZoom: maxZoom,
+                    interactionOptions: locked,
                   ),
-                  maxZoom: maxZoom,
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.none,
-                  ),
+                  children: [
+                    const SubmersionMapLayers(
+                      overlays: MapOverlayScope.none,
+                      maxZoomOverride: maxZoom,
+                    ),
+                    MarkerLayer(
+                      markers: [
+                        for (final point in latLngs)
+                          Marker(
+                            point: point,
+                            width: _dotSize,
+                            height: _dotSize,
+                            child: TripMapDot(
+                              upcoming: upcoming,
+                              size: _dotSize,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
-                children: [
-                  const SubmersionMapLayers(
-                    overlays: MapOverlayScope.none,
-                    maxZoomOverride: maxZoom,
-                  ),
-                  MarkerLayer(
-                    markers: [
-                      for (final point in latLngs)
-                        Marker(
-                          point: point,
-                          width: _dotSize,
-                          height: _dotSize,
-                          child: TripMapDot(upcoming: upcoming, size: _dotSize),
-                        ),
-                    ],
-                  ),
-                ],
               ),
             ),
           ),
