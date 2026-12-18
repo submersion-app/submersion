@@ -203,4 +203,31 @@ void main() {
     expect(saved!.serviceDate, DateTime(2026, 6, 9));
     expect(saved!.serviceTimeMinutes, 750);
   });
+
+  testWidgets('a time picked in the picker is saved', (tester) async {
+    tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+    addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+    ServiceRecord? saved;
+    await pumpDialog(
+      tester,
+      kind: repack(),
+      existingRecord: existing(DateTime(2026, 6, 10)),
+      onSave: (r) async => saved = r,
+    );
+    await tester.tap(find.byKey(timeField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.at(0), '14');
+    await tester.enterText(fields.at(1), '05');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(saved!.serviceTimeMinutes, 14 * 60 + 5);
+  });
 }

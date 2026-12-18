@@ -127,6 +127,36 @@ void main() {
     expect(await lastService(), isNull);
   });
 
+  test('a record keeps its time of day until an edit sets or clears it '
+      '(#5851)', () async {
+    Future<int?> timeOf(String id) async => (await (db.select(
+      db.serviceRecords,
+    )..where((r) => r.id.equals(id))).getSingle()).serviceTimeMinutes;
+
+    final id = (await h.run([
+      createOp('service_records', {
+        ...record('2026-01-10'),
+        'service_time_minutes': 750,
+      }),
+    ])).created.single.id;
+    expect(await timeOf(id), 750);
+
+    await h.run([
+      updateOp('service_records', id, {'notes': 'Seals greased'}),
+    ]);
+    expect(await timeOf(id), 750);
+
+    await h.run([
+      updateOp('service_records', id, {'service_time_minutes': 480}),
+    ]);
+    expect(await timeOf(id), 480);
+
+    await h.run([
+      updateOp('service_records', id, {'service_time_minutes': null}),
+    ]);
+    expect(await timeOf(id), isNull);
+  });
+
   // The date is the newest record's (#4201), so a record back-filled from
   // paper leaves it, and the plan says so.
   test('an older record leaves the last service date', () async {

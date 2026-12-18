@@ -623,6 +623,15 @@ void main() {
       expect(statuses.single.dueDate, DateTime(2026, 7, 10));
     });
 
+    test('of two untimed services on one day, the later saved is newest, '
+        'as before #5851', () {
+      final early = record('hydro', DateTime(2026, 6, 10, 8, 0, 0, 100));
+      final late = record('hydro', DateTime(2026, 6, 10, 18, 0, 0, 100));
+      expect(newestServiceRecord('hydro', [early, late]), same(late));
+      expect(newestServiceRecord('hydro', [late, early]), same(late));
+      expect(newestServiceRecord('other', [early, late]), isNull);
+    });
+
     test('of two services on one day, the later time counts', () {
       final statuses = run(
         schedules: [sched('regulator-service', hours: 3.0)],
