@@ -40,7 +40,6 @@ import 'package:submersion/core/presentation/widgets/startup_recovery_dialogs.da
 import 'package:submersion/core/presentation/widgets/version_mismatch_view.dart';
 import 'package:submersion/core/services/accounts/account_deduplicator.dart';
 import 'package:submersion/core/services/accounts/account_startup_migration.dart';
-import 'package:submersion/core/services/accounts/dropbox_account_id_backfill.dart';
 import 'package:submersion/core/services/background_service.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -1172,9 +1171,6 @@ class _StartupWrapperState extends State<StartupWrapper>
       // install. Both swallow their own errors: neither can block startup.
       await AccountDeduplicator(prefs: prefs).run();
       await runSetUpCardSeed(prefs);
-      // Not awaited: it may ask Dropbox over the network, and nothing at
-      // startup waits on it. It swallows its own errors.
-      unawaited(DropboxAccountIdBackfill().run());
     });
     await timeStartupStep(
       'notifications',

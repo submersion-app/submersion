@@ -906,6 +906,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
   int _pendingCountGeneration = 0;
   bool _syncInFlight = false;
 
+  /// Whether this run has recorded the Dropbox account ids yet; see
+  /// [dropboxAccountIdBackfillProvider].
+  bool _dropboxAccountIdsRecorded = false;
+
   /// A sync requested while one was in flight, run once that flight ends
   /// (issue #3265). Null when none is waiting; otherwise whether every
   /// request folded into it was an auto sync, so one manual press among them
@@ -1805,6 +1809,15 @@ class SyncNotifier extends StateNotifier<SyncState> {
         }
         await _ref.read(postRestoreSyncStoreProvider).clear();
         await _surfaceOldBackendCleanupOffer();
+        // Dropbox rows signed in before v450 get their account id here, once
+        // per run, after the pull: a roster write before it would stamp a
+        // fresh clock on a stale row and undo a peer's edit to it. Swallows
+        // its own errors.
+        if (!_dropboxAccountIdsRecorded) {
+          _dropboxAccountIdsRecorded = true;
+          await _ref.read(dropboxAccountIdBackfillProvider).run();
+          if (!mounted) return false;
+        }
         // Sensor summaries and derived metrics are device-local: dives this
         // sync pulled in have none until the stale sweep builds them, and a
         // first sync can land after the launch sweep ran. The sweep is also

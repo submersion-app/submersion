@@ -9,7 +9,9 @@ import 'package:submersion/core/services/logger_service.dart';
 ///
 /// "Sign in again" checks a sign-in against that id, and only runs once
 /// Dropbox has refused the token, when the id can no longer be read. So it
-/// is read here, at startup, while the token still works. A row with an id
+/// is read here, while the token still works: after a completed sync (see
+/// SyncNotifier), never at launch, since a roster write before the pull
+/// would stamp a fresh clock on a stale row and undo a peer's edit to it. A row with an id
 /// costs one database read; one without asks Dropbox once, through the
 /// row's own stored connection, which then keeps the answer. A row with no
 /// email on record (one seeded from the pre-account config) gets the stored
@@ -27,7 +29,7 @@ class DropboxAccountIdBackfill {
   final DropboxAccountAdapter _adapter;
 
   /// Never throws: a row that cannot be read (signed out, refused token, no
-  /// network) is left for the next launch.
+  /// network) is left for the next app run.
   Future<void> run() async {
     try {
       final rows = await _accounts.getAll();

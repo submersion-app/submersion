@@ -763,8 +763,8 @@ extension RungsFromV340 on AppDatabase {
     // v450: connected_accounts.provider_account_id, the provider's own id
     // for the account a row signed in to (a Dropbox account_id), so a
     // sign-in is checked by account rather than by email. Additive and
-    // nullable, no backfill here (the startup pass records it while a
-    // token works); re-asserted in beforeOpen through
+    // nullable, no backfill here (a pass after a completed sync records
+    // it while a token works); re-asserted in beforeOpen through
     // _assertConnectedAccountsSchema. The floor does not move. Numbered
     // 450: open work claims 448 (#5836, #5738) and 449 (#5846).
     if (from < 450) await _assertConnectedAccountsSchema();
