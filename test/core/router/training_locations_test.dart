@@ -54,6 +54,12 @@ GoRouter _router(List<TrainingTab> created, {String initial = '/home'}) {
               _Probe(tab: TrainingTab.courses, created: created),
             ),
           ),
+          GoRoute(
+            path: '/signals',
+            pageBuilder: (_, _) => trainingHostPage(
+              _Probe(tab: TrainingTab.signals, created: created),
+            ),
+          ),
         ],
       ),
     ],
@@ -81,6 +87,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('host courses'), findsOneWidget);
+    expect(created, [TrainingTab.certifications]);
+  });
+
+  testWidgets('go to the Signals tab keeps the host State', (tester) async {
+    final created = <TrainingTab>[];
+    final router = await _pump(tester, created, initial: '/certifications');
+
+    router.go('/signals');
+    await tester.pumpAndSettle();
+
+    expect(find.text('host signals'), findsOneWidget);
     expect(created, [TrainingTab.certifications]);
   });
 
@@ -144,6 +161,8 @@ void main() {
         sectionTabForPath(TrainingTab.values, path);
     expect(tabFor('/certifications'), TrainingTab.certifications);
     expect(tabFor('/courses'), TrainingTab.courses);
+    expect(tabFor('/signals'), TrainingTab.signals);
+    expect(TrainingTab.signals.featureId, 'signals');
     expect(tabFor('/certifications/abc'), isNull);
     expect(tabFor('/training'), isNull);
   });
@@ -156,8 +175,8 @@ void main() {
     // By path (push, pushReplacement, pushOrReturnTo) or by route name
     // (pushNamed, pushReplacementNamed), with or without more arguments.
     final rootPush = RegExp(
-      r'''(?:(?:push|pushReplacement|pushOrReturnTo)(?:<[^>]*>)?\(\s*'/(?:certifications|courses)(?:\?[^']*)?'\s*[,)])'''
-      r'''|(?:(?:pushNamed|pushReplacementNamed)(?:<[^>]*>)?\(\s*'(?:certifications|courses)'\s*[,)])''',
+      r'''(?:(?:push|pushReplacement|pushOrReturnTo)(?:<[^>]*>)?\(\s*'/(?:certifications|courses|signals)(?:\?[^']*)?'\s*[,)])'''
+      r'''|(?:(?:pushNamed|pushReplacementNamed)(?:<[^>]*>)?\(\s*'(?:certifications|courses|signals)'\s*[,)])''',
     );
     final allowed = p.join(
       'lib',

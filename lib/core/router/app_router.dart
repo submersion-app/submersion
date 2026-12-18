@@ -1170,6 +1170,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
+          // Training Signals, the hand signals reference (#5864). Read-only:
+          // no records, so no leave guard and no sub-routes.
+          GoRoute(
+            path: '/signals',
+            name: 'signals',
+            pageBuilder: (context, state) =>
+                trainingHostPage(const TrainingPage(tab: TrainingTab.signals)),
+          ),
+
           // Dive Centers
           GoRoute(
             path: '/dive-centers',

@@ -7,8 +7,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
 import 'package:submersion/shared/widgets/section_tabs/section_tabs_host.dart';
 
-/// The Training screen: Certifications and Courses as two tabs of a
-/// [SectionTabsHost] (#3437).
+/// The Training screen: Certifications and Courses (#3437) and the Signals
+/// reference (#5864) as tabs of a [SectionTabsHost].
 class TrainingPage extends StatelessWidget {
   const TrainingPage({super.key, required this.tab, this.tabBodyBuilder});
 
@@ -22,6 +22,7 @@ class TrainingPage extends StatelessWidget {
   static List<String> labels(BuildContext context) => [
     context.l10n.nav_certifications,
     context.l10n.nav_courses,
+    context.l10n.nav_signals,
   ];
 
   static Widget _list(
@@ -34,6 +35,7 @@ class TrainingPage extends StatelessWidget {
       headerTitle: headerTitle,
     ),
     TrainingTab.courses => CourseListPage(headerTitle: headerTitle),
+    TrainingTab.signals => const SizedBox.shrink(),
   };
 
   @override

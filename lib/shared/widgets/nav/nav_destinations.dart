@@ -155,6 +155,7 @@ final List<NavDestination> kNavDestinations = List.unmodifiable([
     extraMatchPaths: [
       TrainingTab.certifications.path,
       TrainingTab.courses.path,
+      TrainingTab.signals.path,
     ],
     icon: Icons.school_outlined,
     selectedIcon: Icons.school,

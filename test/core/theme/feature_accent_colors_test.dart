@@ -2,8 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/router/media_documents_locations.dart';
+import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
+import 'package:submersion/shared/widgets/section_tabs/section_tab.dart';
 
 void main() {
   group('FeatureAccentColors', () {
@@ -23,6 +26,26 @@ void main() {
           FeatureAccentColors.dark.of(id),
           isNotNull,
           reason: 'dark palette missing $id',
+        );
+      }
+    });
+
+    test('every section tab has an entry in both palettes', () {
+      // A tab's header is coloured by its featureId, such as Training's
+      // Signals tab (#5864).
+      for (final SectionTab tab in <SectionTab>[
+        ...TrainingTab.values,
+        ...MediaDocumentsTab.values,
+      ]) {
+        expect(
+          FeatureAccentColors.light.of(tab.featureId),
+          isNotNull,
+          reason: 'light palette missing ${tab.featureId}',
+        );
+        expect(
+          FeatureAccentColors.dark.of(tab.featureId),
+          isNotNull,
+          reason: 'dark palette missing ${tab.featureId}',
         );
       }
     });

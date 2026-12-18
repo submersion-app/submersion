@@ -98,6 +98,15 @@ GoRouter _router(String initialLocation) => GoRouter(
             ),
           ),
         ),
+        GoRoute(
+          path: '/signals',
+          pageBuilder: (_, _) => trainingHostPage(
+            const TrainingPage(
+              tab: TrainingTab.signals,
+              tabBodyBuilder: _stubBody,
+            ),
+          ),
+        ),
       ],
     ),
   ],
@@ -106,7 +115,9 @@ GoRouter _router(String initialLocation) => GoRouter(
 Future<GoRouter> _pump(
   WidgetTester tester, {
   String initialLocation = '/certifications',
-  Size size = const Size(400, 800),
+  // Wide enough for three names in the test font, where every glyph is a
+  // full em: still the phone layout, which starts at 1100.
+  Size size = const Size(700, 800),
   double textScale = 1,
 }) async {
   tester.view.devicePixelRatio = 1.0;
@@ -144,6 +155,20 @@ TabController _controller(WidgetTester tester) => tester
     .widget<TabBar>(find.byKey(const ValueKey('training_section_toggle')).first)
     .controller!;
 
+/// Taps the switch's [label], scrolled into view first in case the switch
+/// scrolls (long names at large text), and waits for the switch to settle.
+Future<void> _tapTab(
+  WidgetTester tester,
+  String label, {
+  bool last = false,
+}) async {
+  final finder = last ? find.text(label).last : find.text(label).first;
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('opens on Certifications and builds Courses only when shown', (
     tester,
@@ -159,13 +184,11 @@ void main() {
   testWidgets('tapping a tab moves the address there and back', (tester) async {
     final router = await _pump(tester);
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(_location(router), '/courses');
     expect(find.text('built-courses'), findsOneWidget);
 
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Certifications', last: true);
     expect(_location(router), '/certifications');
   });
 
@@ -259,10 +282,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
+    await _tapTab(tester, 'Certifications', last: true);
 
     expect(find.text('certifications item 60'), findsOneWidget);
     expect(find.text('abc'), findsOneWidget);
@@ -306,18 +327,15 @@ void main() {
       size: const Size(1200, 800),
     );
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(_location(router), '/courses');
     router.go('/courses?selected=9');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Certifications', last: true);
     expect(_location(router), '/certifications?selected=1');
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(_location(router), '/courses?selected=9');
   });
 
@@ -334,8 +352,7 @@ void main() {
 
     router.push('/certifications');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     // A pushed page leaves currentConfiguration.uri at the page under it, so
     // read the top page's own location.
     expect(router.state.uri.toString(), '/courses');
@@ -419,12 +436,10 @@ void main() {
     await tester.pump();
     expect(certFocus.hasFocus, isTrue);
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(certFocus.hasFocus, isFalse);
 
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Certifications', last: true);
     expect(certFocus.hasFocus, isTrue);
   });
 
@@ -432,10 +447,8 @@ void main() {
     tester,
   ) async {
     final router = await _pump(tester);
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
+    await _tapTab(tester, 'Certifications', last: true);
 
     router.push('/certifications/detail');
     await tester.pumpAndSettle();
@@ -444,5 +457,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the switch names all three tabs and Signals has an address', (
+    tester,
+  ) async {
+    final router = await _pump(tester);
+
+    expect(find.text('Signals'), findsWidgets);
+    await _tapTab(tester, 'Signals');
+
+    expect(_location(router), '/signals');
+    expect(find.text('built-signals'), findsOneWidget);
+    expect(_controller(tester).index, TrainingTab.signals.index);
+  });
+
+  testWidgets('Signals keeps its scroll across a switch', (tester) async {
+    await _pump(tester, initialLocation: '/signals');
+    await tester.scrollUntilVisible(
+      find.text('signals item 60'),
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('list-signals')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+
+    await _tapTab(tester, 'Courses', last: true);
+    await _tapTab(tester, 'Signals', last: true);
+
+    expect(find.text('signals item 60'), findsOneWidget);
   });
 }
