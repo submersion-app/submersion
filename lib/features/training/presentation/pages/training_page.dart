@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_list_page.dart';
 import 'package:submersion/features/courses/presentation/pages/course_list_page.dart';
+import 'package:submersion/features/training/presentation/pages/signals_reference_page.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
 import 'package:submersion/shared/widgets/section_tabs/section_tabs_host.dart';
@@ -35,7 +36,7 @@ class TrainingPage extends StatelessWidget {
       headerTitle: headerTitle,
     ),
     TrainingTab.courses => CourseListPage(headerTitle: headerTitle),
-    TrainingTab.signals => const SizedBox.shrink(),
+    TrainingTab.signals => SignalsReferencePage(headerTitle: headerTitle),
   };
 
   @override
