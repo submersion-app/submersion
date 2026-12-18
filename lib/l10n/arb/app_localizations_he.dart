@@ -59298,6 +59298,30 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'מין אחר';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'לא $name: ציינו את המין הנכון';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'מה זה?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'חיפוש בכל המינים';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'מתויג כ-$name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'מין אחר ב-$count מתוך $total';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'כן לכולם';
 
   @override

@@ -61535,6 +61535,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'نوع آخر';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'ليس $name: سمِّ النوع الصحيح';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'ما هذا؟';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'البحث في كل الأنواع';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'موسوم كـ $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'نوع آخر في $count من $total';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'نعم للكل';
 
   @override

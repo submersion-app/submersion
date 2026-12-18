@@ -94263,6 +94263,42 @@ abstract class AppLocalizations {
   /// **'Tagged on {tagged} of {total}'**
   String speciesReview_resultSplit(int tagged, int total);
 
+  /// The third answer beside Yes and No on Species to review: the app named the wrong species, and the diver names the right one (issue #5854).
+  ///
+  /// In en, this message translates to:
+  /// **'Another species'**
+  String get speciesReview_another;
+
+  /// Tooltip on the Another species button: name is the species the app suggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not {name}: name the right species'**
+  String speciesReview_anotherTooltip(String name);
+
+  /// Title of the sheet where the diver names the species a photo really shows, from the app's possible matches or a search (issue #5854).
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get speciesReview_anotherTitle;
+
+  /// Button on the Another species sheet that opens a search of every species.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all species'**
+  String get speciesReview_searchAllSpecies;
+
+  /// A photo or row answered with another species: tagged as the species the diver named.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged as {name}'**
+  String speciesReview_resultNamedAs(String name);
+
+  /// A row where some photos were answered with another species, of how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Another species on {count} of {total}'**
+  String speciesReview_resultAnother(int count, int total);
+
   /// No description provided for @speciesReview_yesToAll.
   ///
   /// In en, this message translates to:

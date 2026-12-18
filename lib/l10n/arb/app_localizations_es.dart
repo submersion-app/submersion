@@ -60620,6 +60620,30 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => 'Otra especie';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'No es $name: indica la especie correcta';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => '¿Qué es?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Buscar en todas las especies';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Etiquetada como $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Otra especie en $count de $total fotos';
+  }
+
+  @override
   String get speciesReview_yesToAll => 'Sí a todas';
 
   @override
