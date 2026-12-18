@@ -4,6 +4,8 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_grouping_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_grouping_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_grouping.dart';
@@ -105,9 +107,11 @@ void main() {
       const ListArrangements(
         siteGroupBy: 'water',
         certificationGroupBy: 'agency',
+        buddyGroupBy: 'tag',
       ),
     );
     expect(container.read(siteGroupByProvider), SiteGroupBy.water);
+    expect(container.read(buddyGroupByProvider), BuddyGroupBy.tag);
     expect(
       container.read(certificationGroupByProvider),
       CertificationGroupBy.agency,
@@ -123,6 +127,7 @@ void main() {
       ),
     );
     expect(container.read(siteGroupByProvider), SiteGroupBy.none);
+    expect(container.read(buddyGroupByProvider), BuddyGroupBy.none);
     expect(
       container.read(certificationGroupByProvider),
       CertificationGroupBy.status,

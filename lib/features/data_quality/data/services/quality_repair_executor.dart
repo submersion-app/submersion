@@ -21,6 +21,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
 import 'package:submersion/features/data_quality/domain/repairs/repair_predicates.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/repositories/source_clock_repository.dart';
 import 'package:submersion/features/dive_log/data/services/source_timeline_shift.dart';
@@ -30,6 +31,7 @@ import 'package:submersion/features/trips/data/repositories/trip_date_stretch.da
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_role_repair_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
@@ -44,6 +46,7 @@ import 'package:submersion/features/equipment/domain/entities/gear_provenance.da
 import 'package:uuid/uuid.dart';
 
 part 'quality_repair_executor_copied_series.dart';
+part 'quality_repair_executor_starter_cylinder.dart';
 
 const _uuid = Uuid();
 

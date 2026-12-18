@@ -7,10 +7,12 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/services/bailout_rmv_phases.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_scrub_readout.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -93,5 +95,40 @@ void main() {
     final table = planScheduleMinutes(outcome).runtime;
 
     expect(find.textContaining('TTS ${table - 30}′'), findsOneWidget);
+  });
+
+  testWidgets('on the bailout chart it names the RMV phase and its rate '
+      '(#5646)', (tester) async {
+    late ProviderContainer container;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...plannerResultsInline(),
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) {
+            container = ProviderScope.containerOf(context);
+            return PlanScrubReadout(
+              runtimeSeconds: 1800,
+              depthMeters: 40,
+              units: const UnitFormatter(AppSettings()),
+              palette: PlanChartPalette.of(Theme.of(context)),
+              rmvBand: const CanvasRmvBand(
+                startSeconds: 1700,
+                endSeconds: 1900,
+                kind: BailoutRmvPhaseKind.stressed,
+                amv: 30,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    loadPlan(container, _plan);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Stressed 30'), findsOneWidget);
   });
 }

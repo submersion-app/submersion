@@ -66,6 +66,7 @@ void main() {
         'source_conflict',
         'transmitter_role',
         'transmitter_gear_serial_mismatch',
+        'starter_cylinder',
       ];
       for (final id in ids) {
         final title = detectorTitle(l10n, id);
@@ -348,6 +349,16 @@ void main() {
         expect(d, isNot(contains('L/min')));
       },
     );
+  });
+
+  group('starter_cylinder (#5798)', () {
+    test('names the cylinder by its number on the dive page', () {
+      final d = detailFor('starter_cylinder', {
+        'tankId': 't1',
+        'tankPosition': 0,
+      });
+      expect(d, startsWith('Cylinder 1 is the default cylinder'));
+    });
   });
 
   group('impossible_gas_mix (#4714)', () {

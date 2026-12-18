@@ -20,7 +20,7 @@ light or dark mode, the navigation layout, and service reminders.
 | **Units** | Units, gas consumption, date and time formats |
 | **Decompression** | Gradient factors, oxygen limits, data sources, narcosis, ascent-rate thresholds |
 | **Appearance** | Theme, language, maps, navigation, Home screen and section layouts |
-| **Notifications** | Service reminders; see [Equipment](equipment.md#service-reminders) |
+| **Notifications** | Service reminders, firmware update checks and, on iPhone and Android, haptic feedback; see [Equipment](equipment.md#service-reminders) |
 | **Manage** | Dive types, presets, catalogs and other reusable lists |
 | **Data** | Backup, sync, storage, import preferences and data tools |
 | **Safety** | The post-dive review, flying after diving and equipment condition; see [Safety](safety.md) |
@@ -192,6 +192,14 @@ Service reminders for your gear, on iOS and Android: whether they are on, how
 many days before service is due, the time of day, and how long before a trip to
 warn about gear that falls due. See
 [Equipment](equipment.md#service-reminders).
+
+### Haptics
+
+**Haptic feedback** turns off the short vibrations Submersion gives on a
+phone: at the top and bottom of a list, per slider step, on pull to refresh
+and reordering, and when a download, import, backup or sync you started
+finishes or fails. It is on by default, shows only on iPhone and Android, and
+stays on this device. Your phone's own vibration settings still apply.
 
 ## Manage
 

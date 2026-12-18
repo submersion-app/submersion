@@ -420,6 +420,10 @@ class DiverSettings extends Table {
   TextColumn get siteListGroupBy => text().nullable()();
   TextColumn get certificationListGroupBy => text().nullable()();
 
+  /// v451: the Buddies list's grouping (none, group, tag; issue #5814).
+  /// Null reads as none.
+  TextColumn get buddyListGroupBy => text().nullable()();
+
   /// v323: the gear arrangement as JSON, moved here from the app-wide
   /// `equipment_arrangement` settings key. Null falls back to that key.
   TextColumn get equipmentArrangement => text().nullable()();
@@ -546,7 +550,7 @@ class DiverSettings extends Table {
   // v420: this diver's own order of dive types, a JSON list of ids (issue
   // #5418). Null means alphabetical by the name shown on screen.
   TextColumn get diveTypeOrder => text().nullable()();
-  // v448: this diver's own order of dive roles, a JSON list of ids (issue
+  // v452: this diver's own order of dive roles, a JSON list of ids (issue
   // #5581). Null means the default order: built-ins, then custom roles.
   TextColumn get diveRoleOrder => text().nullable()();
   // v163: whether synthesized ("(est.)") tank pressure lines are drawn on the

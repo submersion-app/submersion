@@ -108,7 +108,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v420 backstop: diver_settings.dive_type_order (issue #5418).
     await _assertDiveTypeOrderColumn();
 
-    // v448 backstop: diver_settings.dive_role_order (issue #5581).
+    // v452 backstop: diver_settings.dive_role_order (issue #5581).
     await _assertDiveRoleOrderColumn();
 
     // v424 backstop: the fresh and brackish visibility scale columns on

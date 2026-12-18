@@ -27526,6 +27526,24 @@ abstract class AppLocalizations {
   /// **'Owned For'**
   String get equipment_detail_ownedForLabel;
 
+  /// Label of the date a retired item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Retired on'**
+  String get equipment_ownershipEnd_retiredOnLabel;
+
+  /// Label of the date a sold item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on'**
+  String get equipment_ownershipEnd_soldOnLabel;
+
+  /// Label of the date a lost item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Lost on'**
+  String get equipment_ownershipEnd_lostOnLabel;
+
   /// No description provided for @equipment_detail_parentWithStatus.
   ///
   /// In en, this message translates to:
@@ -38217,6 +38235,36 @@ abstract class AppLocalizations {
   /// **'TTS {minutes}′'**
   String plannerCanvas_scrub_tts(String minutes);
 
+  /// Bailout chart scrub readout: the problem-solving hold at the failure depth
+  ///
+  /// In en, this message translates to:
+  /// **'Problem solving'**
+  String get plannerCanvas_rmvPhase_problemSolving;
+
+  /// Bailout chart scrub readout: the hypercapnia breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Hypercapnia'**
+  String get plannerCanvas_rmvPhase_hypercapnia;
+
+  /// Bailout chart scrub readout: the stressed breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Stressed'**
+  String get plannerCanvas_rmvPhase_stressed;
+
+  /// Bailout chart scrub readout: the deco breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Deco'**
+  String get plannerCanvas_rmvPhase_deco;
+
+  /// Bailout chart scrub readout: breathing-rate phase and its rate
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} {rate}'**
+  String plannerCanvas_scrub_rmv(String phase, String rate);
+
   /// No description provided for @plannerCanvas_scrub_readout.
   ///
   /// In en, this message translates to:
@@ -45885,7 +45933,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_conflict_field_mediaSpecies_createdSighting.
   ///
   /// In en, this message translates to:
-  /// **'Sighting logged by the app'**
+  /// **'Sighting logged for this tag'**
   String get settings_conflict_field_mediaSpecies_createdSighting;
 
   /// No description provided for @settings_conflict_field_mediaSpecies_createdSpecies.
@@ -58980,7 +59028,7 @@ abstract class AppLocalizations {
   /// No description provided for @tags_manage_scopeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Choose at least one: dives, sites, equipment, media, documents, or dive centers'**
+  /// **'Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies'**
   String get tags_manage_scopeRequired;
 
   /// No description provided for @tags_manage_existingTagNote.
@@ -67526,6 +67574,30 @@ abstract class AppLocalizations {
   /// **'Show long breaks in diving as a narrow hatched band'**
   String get settings_appearance_trendGaps_subtitle;
 
+  /// No description provided for @settings_notifications_hapticFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get settings_notifications_hapticFeedback;
+
+  /// No description provided for @settings_notifications_hapticFeedback_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short vibrations confirm actions and mark the end of a list'**
+  String get settings_notifications_hapticFeedback_subtitle;
+
+  /// No description provided for @settings_notifications_header_haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get settings_notifications_header_haptics;
+
+  /// No description provided for @settings_section_notifications_subtitle_haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Service reminders & haptics'**
+  String get settings_section_notifications_subtitle_haptics;
+
   /// No description provided for @settings_appearance_countryFlags_title.
   ///
   /// In en, this message translates to:
@@ -71235,6 +71307,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installed'**
   String get attrLabel_installed_date;
+
+  /// No description provided for @attrLabel_ownership_end_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership ended'**
+  String get attrLabel_ownership_end_date;
 
   /// No description provided for @attrLabel_rechargeable.
   ///
@@ -76050,6 +76128,12 @@ abstract class AppLocalizations {
     String gas,
   );
 
+  /// A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.'**
+  String dataQuality_msg_starterCylinder(int tankNumber);
+
   /// No description provided for @dataQuality_msg_switchMod.
   ///
   /// In en, this message translates to:
@@ -76411,6 +76495,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Correct to {gas}'**
   String dataQuality_repairLabel_rescaleGasMix(String gas);
+
+  /// Button that removes an untouched default cylinder no computer recorded from the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cylinder'**
+  String get dataQuality_repairLabel_removeStarterCylinder;
 
   /// No description provided for @dataQuality_repairLabel_recompute.
   ///
@@ -94323,6 +94413,42 @@ abstract class AppLocalizations {
   /// **'Tagged on {tagged} of {total}'**
   String speciesReview_resultSplit(int tagged, int total);
 
+  /// The third answer beside Yes and No on Species to review: the app named the wrong species, and the diver names the right one (issue #5854).
+  ///
+  /// In en, this message translates to:
+  /// **'Another species'**
+  String get speciesReview_another;
+
+  /// Tooltip on the Another species button: name is the species the app suggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not {name}: name the right species'**
+  String speciesReview_anotherTooltip(String name);
+
+  /// Title of the sheet where the diver names the species a photo really shows, from the app's possible matches or a search (issue #5854).
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get speciesReview_anotherTitle;
+
+  /// Button on the Another species sheet that opens a search of every species.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all species'**
+  String get speciesReview_searchAllSpecies;
+
+  /// A photo or row answered with another species: tagged as the species the diver named.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged as {name}'**
+  String speciesReview_resultNamedAs(String name);
+
+  /// A row where some photos were answered with another species, of how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Another species on {count} of {total}'**
+  String speciesReview_resultAnother(int count, int total);
+
   /// No description provided for @speciesReview_yesToAll.
   ///
   /// In en, this message translates to:
@@ -98737,11 +98863,71 @@ abstract class AppLocalizations {
   /// **'Transmitter serial mismatch'**
   String get dataQuality_detector_transmitter_gear_serial_mismatch;
 
+  /// No description provided for @dataQuality_detector_starter_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused default cylinder'**
+  String get dataQuality_detector_starter_cylinder;
+
   /// No description provided for @dataQuality_msg_transmitterGearSerialMismatch.
   ///
   /// In en, this message translates to:
   /// **'Transmitter {serial} is linked to a gear item recorded with a different serial'**
   String dataQuality_msg_transmitterGearSerialMismatch(String serial);
+
+  /// No description provided for @dataQuality_detector_teric_serial_order.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed Teric serial'**
+  String get dataQuality_detector_teric_serial_order;
+
+  /// A Teric serial finding: the stored serials and the serials printed on the transmitters, as dataQuality_msg_tericSerialPair pieces joined by the locale's list separator (issue #5782).
+  ///
+  /// In en, this message translates to:
+  /// **'The Teric stored transmitter serials with their digit pairs reversed: {pairs}'**
+  String dataQuality_msg_tericSerialOrder(String pairs);
+
+  /// One stored serial and the serial it really is, in a Teric serial finding.
+  ///
+  /// In en, this message translates to:
+  /// **'{stored} is {corrected}'**
+  String dataQuality_msg_tericSerialPair(String stored, String corrected);
+
+  /// Joins the dataQuality_msg_tericSerialPair pieces of one Teric serial finding, space included where the language puts one.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get dataQuality_msg_tericSerialListSeparator;
+
+  /// Repair button: corrects the reversed Teric serials on every flagged dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct Teric serials'**
+  String get dataQuality_repairLabel_correctTericSerials;
+
+  /// Summary after correcting Teric serials: how many dives changed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Serials corrected on 1 dive} other{Serials corrected on {count} dives}}'**
+  String dataQuality_tericSerials_done(int count);
+
+  /// Added to the Teric serial summary: dives where two cylinders turned out to be one and were merged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}'**
+  String dataQuality_tericSerials_merged(int count);
+
+  /// Added to the Teric serial summary: dives whose duplicate cylinders could not be merged, left to their duplicate cylinder finding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate cylinders could not be merged on 1 dive} other{Duplicate cylinders could not be merged on {count} dives}}'**
+  String dataQuality_tericSerials_mergeFailed(int count);
+
+  /// Added to the Teric serial summary: registry entries left for the diver, because another set-up entry already has the corrected serial or another download still reads a transmitter labelled with the reversed one.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter entries to review: {count}'**
+  String dataQuality_tericSerials_conflicts(int count);
 
   /// No description provided for @dataQuality_repairLabel_useAsBailout.
   ///
@@ -114092,6 +114278,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
+
+  /// Buddies list grouping option: no grouping
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get buddies_list_groupBy_none;
+
+  /// Buddies list grouping option: by buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy group'**
+  String get buddies_list_groupBy_group;
+
+  /// Buddies list grouping option: by tag
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get buddies_list_groupBy_tag;
+
+  /// Sync conflict field: how the Buddies list is grouped
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies: grouping'**
+  String get settings_conflict_field_buddyListGroupBy;
+
+  /// Sync conflict field: whether a tag is offered on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Offered on buddies'**
+  String get settings_conflict_field_appliesToBuddies;
+
+  /// Sync conflict field: the buddy group a membership belongs to
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy group'**
+  String get settings_conflict_field_groupId;
+
+  /// Tag scope name: buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get tags_manage_scope_buddies;
+
+  /// Tag editor checkbox: offer the tag on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Use for buddies'**
+  String get tags_manage_useForBuddies;
+
+  /// Number of buddies a tag is on
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 buddies} =1{{count} buddy} other{{count} buddies}}'**
+  String tags_manage_buddyCount(int count);
+
+  /// Warning when turning off a tag's buddy scope
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This tag is on {count} buddy. Turning off \"Use for buddies\" removes it from that buddy.} other{This tag is on {count} buddies. Turning off \"Use for buddies\" removes it from those buddies.}}'**
+  String tags_manage_narrowDialog_buddies(int count);
+
+  /// Confirm deleting a tag used on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'\"{tagName}\" will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}}. This cannot be undone.'**
+  String tags_manage_deleteMessage_buddies(String tagName, int count);
+
+  /// Confirm deleting several tags used on buddies
+  ///
+  /// In en, this message translates to:
+  /// **'These tags will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}} total. This cannot be undone.'**
+  String tags_manage_bulkDeleteMessage_buddies(int count);
+
+  /// Merge dialog: buddies affected
+  ///
+  /// In en, this message translates to:
+  /// **'This will affect {count, plural, =1{{count} buddy} other{{count} buddies}} total.'**
+  String tags_manage_mergeAffected_buddies(int count);
+
+  /// Buddies sort sheet: heading of the grouping choice
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get buddies_list_groupBy;
+
+  /// Buddies list grouped by buddy group: section of buddies in no group
+  ///
+  /// In en, this message translates to:
+  /// **'No group'**
+  String get buddies_group_noGroup;
+
+  /// Buddies list grouped by tag: section of buddies with no tag
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get buddies_group_noTags;
+
+  /// Action that opens the page for managing buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Manage groups'**
+  String get buddies_groups_manage;
+
+  /// Hint above the Buddies list grouped by buddy group when the diver has no groups
+  ///
+  /// In en, this message translates to:
+  /// **'Make groups for the shops, clubs and crews you dive with.'**
+  String get buddies_group_emptyHintGroups;
+
+  /// Hint above the Buddies list grouped by tag when no buddy has a tag
+  ///
+  /// In en, this message translates to:
+  /// **'Tag your buddies to group them here.'**
+  String get buddies_group_emptyHintTags;
+
+  /// Title of the page listing buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy groups'**
+  String get buddies_groups_title;
+
+  /// Title when creating a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get buddies_groups_new;
+
+  /// Title when editing a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get buddies_groups_edit;
+
+  /// Buddy group name field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get buddies_groups_name;
+
+  /// Error when a buddy group has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get buddies_groups_nameRequired;
+
+  /// Warning under the name when another buddy group has the same name; saving is still allowed
+  ///
+  /// In en, this message translates to:
+  /// **'Another group has this name'**
+  String get buddies_groups_duplicateName;
+
+  /// Shown when a buddy group links no dive center
+  ///
+  /// In en, this message translates to:
+  /// **'No dive center'**
+  String get buddies_groups_noCenter;
+
+  /// Explains what linking a buddy group to a dive center does
+  ///
+  /// In en, this message translates to:
+  /// **'On dives at this center, the buddy picker lists this group first.'**
+  String get buddies_groups_centerHelp;
+
+  /// Tooltip: unlink the dive center from a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dive center'**
+  String get buddies_groups_clearCenter;
+
+  /// Buddy group notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get buddies_groups_notes;
+
+  /// Heading of a buddy group's member list
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get buddies_groups_members;
+
+  /// Action that picks buddies to add to a group
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get buddies_groups_addMembers;
+
+  /// Search field hint when picking group members
+  ///
+  /// In en, this message translates to:
+  /// **'Search buddies'**
+  String get buddies_groups_searchBuddies;
+
+  /// Delete a buddy group: tooltip and dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get buddies_groups_delete;
+
+  /// Confirm deleting a buddy group
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? The buddies stay; only the group goes.'**
+  String buddies_groups_deleteConfirm(String name);
+
+  /// Empty state title on the buddy groups page
+  ///
+  /// In en, this message translates to:
+  /// **'Group your buddies'**
+  String get buddies_groups_empty;
+
+  /// Tooltip on a member chip: take the buddy out of the group
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String buddies_groups_removeMember(String name);
+
+  /// Buddy page section: the buddy groups the buddy is in
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get buddies_section_groups;
+
+  /// Buddy page sitting: add the buddy to a group
+  ///
+  /// In en, this message translates to:
+  /// **'Add to group'**
+  String get buddies_groups_addToGroup;
+
+  /// Menu item: make a new buddy group and put the buddy in it
+  ///
+  /// In en, this message translates to:
+  /// **'New group…'**
+  String get buddies_groups_newEllipsis;
+
+  /// Tooltip on a group chip in the buddy sitting: take the buddy out of the group
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {name}'**
+  String buddies_groups_removeFrom(String name);
+
+  /// Tooltip on a buddy's tag chip: show the buddies with this tag
+  ///
+  /// In en, this message translates to:
+  /// **'Show buddies tagged {tag}'**
+  String buddies_detail_showBuddiesWith(String tag);
+
+  /// Buddy picker: heading of everyone below the dive centre's groups
+  ///
+  /// In en, this message translates to:
+  /// **'All buddies'**
+  String get buddies_picker_allBuddies;
+
+  /// Dive center page section: the buddies in the groups linked to this center
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get diveCenters_detail_people;
+
+  /// Query field: a buddy's groups
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get query_buddies_groups;
+
+  /// Query field: a buddy's tags
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get query_buddies_tags;
+
+  /// Query field: a buddy group's name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get query_buddyGroups_name;
+
+  /// Query field: a buddy group's notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get query_buddyGroups_notes;
+
+  /// Query field: how many buddies a group holds
+  ///
+  /// In en, this message translates to:
+  /// **'Member count'**
+  String get query_buddyGroups_memberCount;
+
+  /// Query field: the buddies in a group
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get query_buddyGroups_members;
+
+  /// Query subject name: buddy groups
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy groups'**
+  String get query_entity_buddyGroups;
+
+  /// Shown when a buddy group page is opened for a group that was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'This group no longer exists'**
+  String get buddies_groups_notFound;
+
+  /// Shown when saving or deleting a buddy group fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the group'**
+  String get buddies_groups_saveFailed;
+
+  /// Shown when a buddy group could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the group'**
+  String get buddies_groups_loadFailed;
+
+  /// Shown when deleting a buddy group fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the group'**
+  String get buddies_groups_deleteFailed;
 }
 
 class _AppLocalizationsDelegate

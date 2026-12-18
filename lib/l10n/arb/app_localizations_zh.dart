@@ -16544,6 +16544,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_ownedForLabel => '拥有为';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => '停用日期';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => '出售日期';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => '丢失日期';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name（$status）';
   }
@@ -23239,6 +23248,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => '解决问题';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => '高碳酸血症';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => '应激';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => '减压';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -27638,7 +27664,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_mediaSpecies_unconfirmed => '标记尚未确认';
 
   @override
-  String get settings_conflict_field_mediaSpecies_createdSighting => '由应用记录的目击';
+  String get settings_conflict_field_mediaSpecies_createdSighting =>
+      '为此标记记录的目击';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies => '由应用添加的物种';
@@ -35330,7 +35357,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tags_manage_narrowDialog_title => '从现有项目中移除此标签？';
 
   @override
-  String get tags_manage_scopeRequired => '请至少选择一项：潜水、潜水点、装备、媒体、文档或潜水中心';
+  String get tags_manage_scopeRequired => '请至少选择一项：潜水、潜水点、装备、媒体、文档、潜水中心或潜伴';
 
   @override
   String get tags_manage_existingTagNote => '此标签已存在。保存后将为其添加所勾选的用途。';
@@ -40754,6 +40781,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_trendGaps_subtitle => '将长时间未潜水的时段显示为窄的斜线带';
 
   @override
+  String get settings_notifications_hapticFeedback => '触觉反馈';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      '短暂振动确认操作并提示列表已到尽头';
+
+  @override
+  String get settings_notifications_header_haptics => '触觉';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics => '维护提醒与触觉反馈';
+
+  @override
   String get settings_appearance_countryFlags_title => '国家/地区旗帜';
 
   @override
@@ -43048,6 +43088,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => '安装日期';
+
+  @override
+  String get attrLabel_ownership_end_date => '不再拥有日期';
 
   @override
   String get attrLabel_rechargeable => '可充电';
@@ -45976,6 +46019,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return '气瓶 $tankNumber 是新潜水开始时自带的默认气瓶，从未编辑过，本次潜水的任何潜水电脑都没有记录它的气体。它仍会计入耗气量和统计数据。';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return '在 $depth 的气体切换超出了该气体的 MOD $mod';
   }
@@ -46277,6 +46325,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String dataQuality_repairLabel_rescaleGasMix(String gas) {
     return '更正为 $gas';
   }
+
+  @override
+  String get dataQuality_repairLabel_removeStarterCylinder => '移除气瓶';
 
   @override
   String get dataQuality_repairLabel_recompute => '根据剖面重新计算';
@@ -56818,6 +56869,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get speciesReview_another => '其他物种';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return '不是 $name：指定正确的物种';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => '这是什么？';
+
+  @override
+  String get speciesReview_searchAllSpecies => '搜索所有物种';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return '已标记为 $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return '$total 张中的 $count 张是其他物种';
+  }
+
+  @override
   String get speciesReview_yesToAll => '全部是';
 
   @override
@@ -59471,8 +59546,68 @@ class AppLocalizationsZh extends AppLocalizations {
       '发射器序列号不匹配';
 
   @override
+  String get dataQuality_detector_starter_cylinder => '未使用的默认气瓶';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return '发射器 $serial 关联的装备项目记录的序列号不同';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order => 'Teric 序列号颠倒';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Teric 保存的发射器序列号两位数字顺序颠倒：$pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored 应为 $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '、';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials => '更正 Teric 序列号';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已在 $count 次潜水中更正序列号',
+      one: '已在 1 次潜水中更正序列号',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已在 $count 次潜水中合并重复气瓶',
+      one: '已在 1 次潜水中合并重复气瓶',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 次潜水的重复气瓶未能合并',
+      one: '有 1 次潜水的重复气瓶未能合并',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return '需要检查的发射器条目：$count';
   }
 
   @override
@@ -68886,4 +69021,215 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => '下次有帮助的做法';
+
+  @override
+  String get buddies_list_groupBy_none => '无';
+
+  @override
+  String get buddies_list_groupBy_group => '潜伴群组';
+
+  @override
+  String get buddies_list_groupBy_tag => '标签';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => '潜伴：分组';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => '可用于潜伴';
+
+  @override
+  String get settings_conflict_field_groupId => '潜伴群组';
+
+  @override
+  String get tags_manage_scope_buddies => '潜伴';
+
+  @override
+  String get tags_manage_useForBuddies => '用于潜伴';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位潜伴',
+      one: '$count 位潜伴',
+      zero: '0 位潜伴',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此标签用于 $count 位潜伴。关闭“用于潜伴”会将其从这些潜伴移除。',
+      one: '此标签用于 $count 位潜伴。关闭“用于潜伴”会将其从该潜伴移除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位潜伴',
+      one: '$count 位潜伴',
+    );
+    return '“$tagName”将从$_temp0移除。此操作无法撤销。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位潜伴',
+      one: '$count 位潜伴',
+    );
+    return '这些标签将从共$_temp0移除。此操作无法撤销。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位潜伴',
+      one: '$count 位潜伴',
+    );
+    return '这将影响共$_temp0。';
+  }
+
+  @override
+  String get buddies_list_groupBy => '分组方式';
+
+  @override
+  String get buddies_group_noGroup => '无群组';
+
+  @override
+  String get buddies_group_noTags => '无标签';
+
+  @override
+  String get buddies_groups_manage => '管理群组';
+
+  @override
+  String get buddies_group_emptyHintGroups => '为与你一起潜水的潜店、俱乐部和团队创建群组。';
+
+  @override
+  String get buddies_group_emptyHintTags => '为潜伴添加标签，即可在此分组。';
+
+  @override
+  String get buddies_groups_title => '潜伴群组';
+
+  @override
+  String get buddies_groups_new => '新建群组';
+
+  @override
+  String get buddies_groups_edit => '编辑群组';
+
+  @override
+  String get buddies_groups_name => '名称';
+
+  @override
+  String get buddies_groups_nameRequired => '请输入名称';
+
+  @override
+  String get buddies_groups_duplicateName => '已有同名群组';
+
+  @override
+  String get buddies_groups_noCenter => '无潜水中心';
+
+  @override
+  String get buddies_groups_centerHelp => '在此潜水中心的潜水中，潜伴选择器会先列出此群组。';
+
+  @override
+  String get buddies_groups_clearCenter => '清除潜水中心';
+
+  @override
+  String get buddies_groups_notes => '备注';
+
+  @override
+  String get buddies_groups_members => '成员';
+
+  @override
+  String get buddies_groups_addMembers => '添加成员';
+
+  @override
+  String get buddies_groups_searchBuddies => '搜索潜伴';
+
+  @override
+  String get buddies_groups_delete => '删除群组';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return '删除“$name”？潜伴会保留，只删除此群组。';
+  }
+
+  @override
+  String get buddies_groups_empty => '为潜伴分组';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '移除$name';
+  }
+
+  @override
+  String get buddies_section_groups => '群组';
+
+  @override
+  String get buddies_groups_addToGroup => '添加到群组';
+
+  @override
+  String get buddies_groups_newEllipsis => '新建群组…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return '从$name中移除';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return '显示带有标签“$tag”的潜伴';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => '全部潜伴';
+
+  @override
+  String get diveCenters_detail_people => '人员';
+
+  @override
+  String get query_buddies_groups => '群组';
+
+  @override
+  String get query_buddies_tags => '标签';
+
+  @override
+  String get query_buddyGroups_name => '名称';
+
+  @override
+  String get query_buddyGroups_notes => '备注';
+
+  @override
+  String get query_buddyGroups_memberCount => '成员数';
+
+  @override
+  String get query_buddyGroups_members => '成员';
+
+  @override
+  String get query_entity_buddyGroups => '潜伴群组';
+
+  @override
+  String get buddies_groups_notFound => '此群组已不存在';
+
+  @override
+  String get buddies_groups_saveFailed => '无法保存群组';
+
+  @override
+  String get buddies_groups_loadFailed => '无法加载群组';
+
+  @override
+  String get buddies_groups_deleteFailed => '无法删除群组';
 }

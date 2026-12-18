@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
 import 'package:submersion/features/settings/presentation/widgets/nav_shortcut_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
 import 'package:submersion/shared/widgets/nav/nav_order_provider.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
@@ -164,6 +165,9 @@ class _NavOrderEditorState extends ConsumerState<NavOrderEditor> {
     final listIsDefault = listEquals(_local, kDefaultNavOrder);
 
     return ReorderableListView.builder(
+      onReorderStart: AppHaptics.of(context).reorderLifted,
+      onReorderEnd: AppHaptics.of(context).reorderDropped,
+
       scrollController: _scrollController,
       buildDefaultDragHandles: false,
       header: Column(

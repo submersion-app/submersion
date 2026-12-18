@@ -7,6 +7,7 @@ import 'package:submersion/features/connections/presentation/providers/connectio
 import 'package:submersion/features/connections/presentation/providers/connections_view_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 String layoutLabel(AppLocalizations l10n, ConnectionsLayout layout) =>
     switch (layout) {
@@ -120,7 +121,12 @@ class _DisplaySectionState extends ConsumerState<DisplaySection> {
                 max: ConnectionsDisplay.maxSpacing,
                 divisions: 14,
                 value: _dragSpacing ?? display.spacing,
-                onChanged: (v) => setState(() => _dragSpacing = v),
+                onChanged: AppHaptics.of(context).slider(
+                  (v) => setState(() => _dragSpacing = v),
+                  min: ConnectionsDisplay.minSpacing,
+                  max: ConnectionsDisplay.maxSpacing,
+                  stepped: true,
+                ),
                 onChangeEnd: (v) {
                   setState(() => _dragSpacing = null);
                   notifier.update((d) => d.copyWith(spacing: v));

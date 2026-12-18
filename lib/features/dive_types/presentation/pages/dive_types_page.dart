@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_types/presentation/widgets/dive_type_ti
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/built_in_show_column.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
 
@@ -73,6 +74,9 @@ class DiveTypesPage extends ConsumerWidget {
               SliverPadding(
                 padding: EdgeInsets.only(bottom: kFabListPadding.bottom),
                 sliver: SliverReorderableList(
+                  onReorderStart: AppHaptics.of(context).reorderLifted,
+                  onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                   itemCount: ordered.length,
                   // The first drag writes the whole list as displayed, so
                   // every type, hidden built-ins included, keeps its place.

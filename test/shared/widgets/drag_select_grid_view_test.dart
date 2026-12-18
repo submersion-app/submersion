@@ -2,7 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/drag_select_grid_view.dart';
+
+import '../../support/haptics_recorder.dart';
 
 void main() {
   Widget buildTestGrid({
@@ -520,6 +523,66 @@ void main() {
 
       expect(reported, isEmpty);
       expect(selection, {0, 1, 2});
+    });
+  });
+
+  group('haptics (issue #5715)', () {
+    Offset centerOf(WidgetTester tester, int item) =>
+        tester.getCenter(find.byKey(ValueKey('item_$item')));
+
+    Widget scoped(Widget app, {required bool enabled}) =>
+        HapticsScope(enabled: enabled, child: app);
+
+    testWidgets('a range drag confirms its anchor and ticks as it grows', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      await tester.pumpWidget(
+        scoped(buildTestGrid(startInSelectionMode: true), enabled: true),
+      );
+
+      final finger = await tester.startGesture(centerOf(tester, 0));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+      await finger.moveTo(centerOf(tester, 1));
+      await tester.pump();
+      await finger.moveTo(centerOf(tester, 2));
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      expect(recorded, [Haptic.medium, Haptic.selection, Haptic.selection]);
+    });
+
+    testWidgets('a press sweep ticks on each new item', (tester) async {
+      final recorded = recordHaptics();
+      await tester.pumpWidget(
+        scoped(buildTestGrid(onItemPressHover: (_) {}), enabled: true),
+      );
+
+      final finger = await tester.startGesture(centerOf(tester, 1));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+      await finger.moveTo(centerOf(tester, 2));
+      await tester.pump();
+      await finger.up();
+      await tester.pump();
+
+      expect(recorded, [Haptic.selection, Haptic.selection]);
+    });
+
+    testWidgets('the setting turned off keeps the grid silent', (tester) async {
+      final recorded = recordHaptics();
+      await tester.pumpWidget(
+        scoped(buildTestGrid(startInSelectionMode: true), enabled: false),
+      );
+
+      final finger = await tester.startGesture(centerOf(tester, 0));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+      await finger.moveTo(centerOf(tester, 2));
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      expect(recorded, isEmpty);
     });
   });
 }

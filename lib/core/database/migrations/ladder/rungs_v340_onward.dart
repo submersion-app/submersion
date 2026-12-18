@@ -760,12 +760,21 @@ extension RungsFromV340 on AppDatabase {
     if (from < 447) await _assertBuddyNameSuffixColumn();
     if (from < 447) await reportProgress();
 
-    // v448 (issue #5581): diver_settings.dive_role_order, each diver's own
+    // v451 (issue #5814): buddy groups, their members, buddy tags,
+    // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
+    // tables and nullable or defaulted columns, re-asserted in beforeOpen.
+    // The floor does not move. Numbered 451: main holds 447 (#5795), and
+    // open #5738, #5846 and #5850 claim 448 to 450.
+    if (from < 451) await _assertBuddyGroupSchema();
+    if (from < 451) await reportProgress();
+
+    // v452 (issue #5581): diver_settings.dive_role_order, each diver's own
     // order of dive roles. Nullable column, no backfill; re-asserted in
-    // beforeOpen. The floor does not move. Renumbered from 437, which main
-    // took (#5144) while this was open: a database past 437 never runs a
-    // rung below it. Numbered 448: main holds 447 (#5795).
-    if (from < 448) await _assertDiveRoleOrderColumn();
-    if (from < 448) await reportProgress();
+    // beforeOpen. The floor does not move. Renumbered from 437 and then 448
+    // as main moved past them while this was open: a database past a rung
+    // never runs it. Numbered 452: main holds 451 (#5814), and open #5738,
+    // #5846 and #5850 claim 448 to 450.
+    if (from < 452) await _assertDiveRoleOrderColumn();
+    if (from < 452) await reportProgress();
   }
 }

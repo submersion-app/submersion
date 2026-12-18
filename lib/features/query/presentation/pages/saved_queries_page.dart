@@ -12,6 +12,7 @@ import 'package:submersion/features/query/presentation/providers/saved_query_pro
 import 'package:submersion/features/query/presentation/saved_query_problem_text.dart';
 import 'package:submersion/features/query/presentation/widgets/save_query_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
 
 final _log = LoggerService.forClass(SavedQueriesPage);
@@ -125,6 +126,9 @@ class _SavedQueryListState extends ConsumerState<_SavedQueryList> {
   Widget build(BuildContext context) {
     final prefs = ref.watch(queryUnitPrefsProvider);
     return ReorderableListView.builder(
+      onReorderStart: AppHaptics.of(context).reorderLifted,
+      onReorderEnd: AppHaptics.of(context).reorderDropped,
+
       padding: kFabListPadding,
       buildDefaultDragHandles: false,
       itemCount: _loads.length,
