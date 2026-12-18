@@ -29176,7 +29176,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Az alkalmazás rögzítette az észlelést';
+      'A címkéhez rögzített észlelés';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -60276,6 +60276,30 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String speciesReview_resultSplit(int tagged, int total) {
     return 'Megjelölve $tagged / $total fotón';
+  }
+
+  @override
+  String get speciesReview_another => 'Másik faj';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Nem $name: add meg a helyes fajt';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Mi ez?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Keresés az összes faj között';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Megjelölve: $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Másik faj $count / $total fotón';
   }
 
   @override

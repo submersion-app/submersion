@@ -29142,7 +29142,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Waarneming vastgelegd door de app';
+      'Waarneming vastgelegd voor deze tag';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -60251,6 +60251,30 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String speciesReview_resultSplit(int tagged, int total) {
     return 'Getagd op $tagged van de $total foto\'s';
+  }
+
+  @override
+  String get speciesReview_another => 'Andere soort';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Niet $name: geef de juiste soort op';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'Wat is het?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Alle soorten doorzoeken';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Getagd als $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Andere soort op $count van de $total foto\'s';
   }
 
   @override

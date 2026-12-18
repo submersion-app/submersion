@@ -29743,7 +29743,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'مشاهدة سجّلها التطبيق';
+      'مشاهدة سُجّلت لهذا الوسم';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
@@ -61588,6 +61588,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String speciesReview_resultSplit(int tagged, int total) {
     return 'موسوم في $tagged من $total';
+  }
+
+  @override
+  String get speciesReview_another => 'نوع آخر';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'ليس $name: سمِّ النوع الصحيح';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'ما هذا؟';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'البحث في كل الأنواع';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'موسوم كـ $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'نوع آخر في $count من $total';
   }
 
   @override

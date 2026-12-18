@@ -242,9 +242,10 @@ class MediaSpecies extends Table {
   /// before v378 is.
   IntColumn get unconfirmed => integer().nullable()();
 
-  /// v378: 1 when the app's tag created its dive's sighting (sightings
-  /// logged straight away), so rejecting the tag may remove it too. Cleared
-  /// on confirm.
+  /// v378: 1 when the tag created its dive's sighting, so removing the tag
+  /// may remove it too. Since issue #5845 a hand tag records it as well,
+  /// and confirming keeps it: a sighting that exists only because of a
+  /// photo goes when the photo's last tag does.
   IntColumn get createdSighting => integer().nullable()();
 
   /// v378: 1 when the app created the tag's species for it (a candidate the

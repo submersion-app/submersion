@@ -28073,7 +28073,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'アプリが記録した観察記録';
+      'このタグで記録された観察記録';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies => 'アプリが追加した種';
@@ -58099,6 +58099,30 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String speciesReview_resultSplit(int tagged, int total) {
     return '$total枚中$tagged枚にタグ付け';
+  }
+
+  @override
+  String get speciesReview_another => '別の種';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return '$nameではない：正しい種を指定';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'これは何ですか？';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'すべての種を検索';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return '$nameとしてタグ付け';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return '$total枚中$count枚が別の種';
   }
 
   @override

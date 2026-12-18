@@ -56,9 +56,14 @@ class SpeciesReviewStrip extends StatelessWidget {
     required this.name,
     required this.edits,
     required this.onOpen,
+    this.nameOf,
   });
 
   final ReviewRow row;
+
+  /// A species the diver named instead (issue #5854), as shown; its stored
+  /// name when null.
+  final String Function(NamedSpecies named)? nameOf;
 
   /// The species as the row names it, read out with each crop.
   final String name;
@@ -86,6 +91,7 @@ class SpeciesReviewStrip extends StatelessWidget {
                 i,
                 items.length,
                 edits.decisionFor(row.key, items[i].media.id),
+                edits.namedFor(row.key, items[i].media.id),
               ),
               decision: edits.decisionFor(row.key, items[i].media.id),
               onTap: () => onOpen(i),
@@ -111,11 +117,18 @@ class SpeciesReviewStrip extends StatelessWidget {
     int index,
     int total,
     ReviewDecision? decision,
+    NamedSpecies? named,
   ) {
     final l10n = context.l10n;
     final place = l10n.speciesReview_photoOf(name, index + 1, total);
     if (decision == null) return place;
-    final answer = decision.keeps
+    final answer = named != null
+        ? l10n.speciesReview_resultNamedAs(
+            nameOf?.call(named) ??
+                named.species?.commonName ??
+                named.candidate!.commonName,
+          )
+        : decision.keeps
         ? l10n.speciesReview_resultTagged
         : l10n.speciesReview_resultNotTagged;
     return l10n.speciesReview_photoAnswered(place, answer);
@@ -169,7 +182,7 @@ class _Crop extends StatelessWidget {
                 bottom: Spacing.s2,
                 child: _Badge(
                   key: ValueKey('species_review_badge_${item.media.id}'),
-                  keeps: decided.keeps,
+                  decision: decided,
                 ),
               ),
             // An InkWell over the picture, not a bare tap under it: on a
@@ -189,25 +202,27 @@ class _Crop extends StatelessWidget {
   }
 }
 
-/// A check for a photo the species is kept on, a cross for one it is not.
+/// A check for a photo the species is kept on, a cross for one it is not,
+/// a swap for one tagged as another species (issue #5854).
 class _Badge extends StatelessWidget {
-  const _Badge({super.key, required this.keeps});
+  const _Badge({super.key, required this.decision});
 
-  final bool keeps;
+  final ReviewDecision decision;
 
   @override
   Widget build(BuildContext context) {
     final status = StatusColors.of(context);
+    final (icon, color) = switch (decision) {
+      ReviewDecision.another => (Icons.change_circle, status.ok.accent),
+      _ when decision.keeps => (Icons.check_circle, status.ok.accent),
+      _ => (Icons.cancel, status.alert.accent),
+    };
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        keeps ? Icons.check_circle : Icons.cancel,
-        size: kReviewBadge,
-        color: keeps ? status.ok.accent : status.alert.accent,
-      ),
+      child: Icon(icon, size: kReviewBadge, color: color),
     );
   }
 }
