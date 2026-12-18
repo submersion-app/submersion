@@ -304,6 +304,49 @@ void main() {
       expect(inputs.tanks.last.startPressure, isNull);
     });
 
+    test('a switch landing on a twin carries the twin\'s name and mix', () {
+      final backA = tank(
+        'backA',
+        computerId: 'a',
+      ).copyWith(name: 'Tank 1', transmitterSerial: '5');
+      final backB = tank('backB', computerId: 'b').copyWith(
+        name: 'Back gas',
+        transmitterSerial: '5',
+        gasMix: const GasMix(o2: 32),
+      );
+
+      final inputs = computerConsumptionInputs(
+        tanks: [backA, stage, backB],
+        computerId: 'b',
+        gasSwitches: [switchTo('stage', 600, 'a'), switchTo('backA', 900, 'a')],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      final landed = inputs.gasSwitches.last;
+      expect(landed.gasSwitch.tankId, 'backB');
+      expect(landed.tankName, 'Back gas');
+      expect(landed.o2Fraction, closeTo(0.32, 1e-9));
+    });
+
+    test('one cylinder in view is the twin of one row per recording', () {
+      // Independent doubles on the other computer, neither merged: one is
+      // the view's cylinder again, the other a second cylinder.
+      final a1 = tank('a1', computerId: 'a');
+      final a2 = tank('a2', computerId: 'a');
+      final b1 = tank('b1', computerId: 'b');
+
+      final inputs = computerConsumptionInputs(
+        tanks: [a1, a2, b1],
+        computerId: 'b',
+        gasSwitches: const [],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      expect(inputs.tanks.map((t) => t.id), ['a2', 'b1']);
+    });
+
     test('one computer\'s two cylinders on one gas stay two', () {
       // Independent doubles on the other computer: one shared with the
       // view by consolidation, the other only its own.

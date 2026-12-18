@@ -55,20 +55,28 @@ ComputerConsumptionInputs computerConsumptionInputs({
 }) {
   final notSeen = cylindersOnlyOthersLogged(tanks, computerId);
   // A copy's twin: a cylinder in view, else an earlier row only others
-  // logged, of a recording that is not the copy's own.
+  // logged, of a recording that is not the copy's own. Each cylinder is the
+  // twin of one row per recording at most: two rows of one computer that
+  // both match are two cylinders, such as independent doubles.
   final twinOf = <String, String>{};
   final kept = <DiveTank>[];
+  final claimedBy = <String, Set<String>>{};
   for (final t in tanks.where((t) => !notSeen.contains(t.id))) {
     kept.add(t);
   }
   for (final t in tanks.where((t) => notSeen.contains(t.id))) {
+    final recording = t.computerId!;
     final twin = kept.firstWhereOrNull(
-      (c) => !_recordersOf(t).any(c.isUsedBy) && _sameCylinder(t, c),
+      (c) =>
+          !(claimedBy[c.id]?.contains(recording) ?? false) &&
+          !_recordersOf(t).any(c.isUsedBy) &&
+          _sameCylinder(t, c),
     );
     if (twin == null) {
       kept.add(t);
     } else {
       twinOf[t.id] = twin.id;
+      (claimedBy[twin.id] ??= {}).add(recording);
     }
   }
   // In the dive's order.
@@ -78,17 +86,19 @@ ComputerConsumptionInputs computerConsumptionInputs({
   final othersOnly = notSeen.difference(twinOf.keys.toSet());
   String landing(GasSwitchWithTank sw) =>
       twinOf[sw.gasSwitch.tankId] ?? sw.gasSwitch.tankId;
+  final keptById = {for (final t in kept) t.id: t};
+  // A switch onto a copy lands on its twin, under the twin's name and mix.
   GasSwitchWithTank retargeted(GasSwitchWithTank sw) {
     final tankId = landing(sw);
-    return tankId == sw.gasSwitch.tankId
-        ? sw
-        : GasSwitchWithTank(
-            gasSwitch: sw.gasSwitch.copyWith(tankId: tankId),
-            tankName: sw.tankName,
-            gasMix: sw.gasMix,
-            o2Fraction: sw.o2Fraction,
-            heFraction: sw.heFraction,
-          );
+    if (tankId == sw.gasSwitch.tankId) return sw;
+    final twin = keptById[tankId]!;
+    return GasSwitchWithTank(
+      gasSwitch: sw.gasSwitch.copyWith(tankId: tankId),
+      tankName: twin.name ?? '',
+      gasMix: twin.gasMix.name,
+      o2Fraction: twin.gasMix.o2 / 100,
+      heFraction: twin.gasMix.he / 100,
+    );
   }
 
   // Each other computer's switches onto the cylinders only it saw (its own
