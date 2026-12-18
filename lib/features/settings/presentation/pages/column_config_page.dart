@@ -23,6 +23,7 @@ import 'package:submersion/features/trips/domain/constants/trip_field.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/constants/entity_field.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
@@ -458,6 +459,9 @@ class _TableColumnConfigSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: ReorderableListView.builder(
+                  onReorderStart: AppHaptics.of(context).reorderLifted,
+                  onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                   buildDefaultDragHandles: false,
                   itemCount: config.columns.length,
                   onReorderItem: notifier.reorderColumn,
@@ -894,6 +898,9 @@ class _EntityTableConfigSection<F extends EntityField> extends ConsumerWidget {
             children: [
               Expanded(
                 child: ReorderableListView.builder(
+                  onReorderStart: AppHaptics.of(context).reorderLifted,
+                  onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                   buildDefaultDragHandles: false,
                   itemCount: config.columns.length,
                   onReorderItem: notifier.reorderColumn,

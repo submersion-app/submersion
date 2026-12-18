@@ -690,6 +690,13 @@ extension RungsFromV340 on AppDatabase {
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
 
+    // v438 (issue #5601): certifications.is_archived, a card the diver keeps
+    // as a record that no longer warns or counts. Defaulted off, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 438: main
+    // holds 437 and 439 and left 438 for this change.
+    if (from < 438) await _assertCertificationArchiveColumn();
+    if (from < 438) await reportProgress();
+
     // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
     // dive was spent in, which the Warmest dive record ranks by (issue
     // #5579), and profile_min_temp_c, the profile's coldest reading, which
@@ -760,11 +767,20 @@ extension RungsFromV340 on AppDatabase {
     if (from < 447) await _assertBuddyNameSuffixColumn();
     if (from < 447) await reportProgress();
 
+    // v451 (issue #5814): buddy groups, their members, buddy tags,
+    // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
+    // tables and nullable or defaulted columns, re-asserted in beforeOpen.
+    // The floor does not move. Numbered 451: main holds 447 (#5795), and
+    // open #5738, #5846 and #5850 claim 448 to 450.
+    if (from < 451) await _assertBuddyGroupSchema();
+    if (from < 451) await reportProgress();
+
     // v452 (issue #5851): service_records.service_time_minutes, the
     // wall-clock time of day a service was done, which hours and dives
     // clocks count usage from. Additive and nullable, no backfill;
     // re-asserted in beforeOpen. The floor does not move. Numbered 452:
-    // open work (#5639, #5738, #5846, #5850, #5836) claims 448 to 451.
+    // main holds 451 (#5814); open work (#5738, #5846, #5850) claims 448
+    // to 450.
     if (from < 452) await _assertServiceTimeColumn();
     if (from < 452) await reportProgress();
   }

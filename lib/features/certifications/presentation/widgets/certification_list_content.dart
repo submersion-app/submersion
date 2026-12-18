@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -29,6 +30,8 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/providers/certification_grouping_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_grouping.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_sort_sheet.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_view_switch_selector.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
@@ -506,12 +509,20 @@ class _CertificationListContentState
         final config = ref.watch(certificationTableConfigProvider);
         final notifier = ref.read(certificationTableConfigProvider.notifier);
         final units = ref.watch(unitFormatterProvider);
+        final superseding = ref.watch(certificationSupersessionProvider);
+        final l10n = context.l10n;
 
         return EntityTableView<Certification, CertificationField>(
           entities: certifications,
           idExtractor: (c) => c.id,
           adapter: CertificationFieldAdapter.withCatalog(
             context.certificationCatalog,
+            // An archived or superseded card's status column says so rather
+            // than "Expired" (issue #5601).
+            inactiveStatus: (c) => certificationActivityLabel(
+              l10n,
+              certificationActivity(c, superseding),
+            ),
           ),
           config: config,
           units: units,
@@ -697,6 +708,12 @@ class _CertificationListContentState
         context.l10n.certifications_list_section_expiringSoon,
         Colors.orange,
       ),
+      // Archived and superseded cards (issue #5601): no status colour, they
+      // no longer warn.
+      certificationInactiveGroupKey => (
+        context.l10n.certifications_list_section_inactive,
+        null,
+      ),
       _ => (context.l10n.certifications_list_section_valid, Colors.green),
     };
     return _buildSectionHeader(context, title, color);
@@ -714,6 +731,7 @@ class _CertificationListContentState
       certifications,
       l10n: context.l10n,
       catalog: context.certificationCatalog,
+      superseding: ref.watch(certificationSupersessionProvider),
     );
 
     // Display order, which is the order the keyboard cursor walks.
@@ -734,9 +752,9 @@ class _CertificationListContentState
     );
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         await ref.read(certificationListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final c in ordered) c.id],
         currentKey: widget.selectedId ?? highlightedId,
@@ -936,8 +954,12 @@ class CertificationListTile extends ConsumerWidget {
     ref.watch(certificationCatalogSyncProvider);
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
+    final activity = watchCertificationActivity(ref, certification);
+    final inactiveLabel = certificationActivityLabel(context.l10n, activity);
 
-    final statusLabel = certification.isExpired
+    final statusLabel = inactiveLabel != null
+        ? ', $inactiveLabel'
+        : certification.isExpired
         ? ', Expired'
         : certification.expiresWithin(90)
         ? ', Expiring in ${certification.daysUntilExpiry} days'
@@ -984,7 +1006,7 @@ class CertificationListTile extends ConsumerWidget {
             ),
           ),
           subtitle: _buildSubtitle(context, units),
-          trailing: _buildTrailing(context),
+          trailing: _buildTrailing(context, activity),
         ),
       ),
     );
@@ -1018,8 +1040,13 @@ class CertificationListTile extends ConsumerWidget {
   }
 
   /// The expiry badge, if any. The chevron is not in this slot: it follows
-  /// the badge at the card edge, as in every list (#4639).
-  Widget? _buildTrailing(BuildContext context) {
+  /// the badge at the card edge, as in every list (#4639). An archived or
+  /// superseded card shows its neutral state instead, never an expiry
+  /// (issue #5601).
+  Widget? _buildTrailing(BuildContext context, CertificationActivity activity) {
+    if (activity != CertificationActivity.active) {
+      return CertificationInactiveBadge(activity: activity);
+    }
     if (certification.isExpired) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

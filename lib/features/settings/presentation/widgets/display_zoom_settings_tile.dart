@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/display_zoom.dart';
 import 'package:submersion/features/settings/presentation/providers/display_zoom_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// App-wide display zoom control.
 ///
@@ -195,7 +196,12 @@ class _ZoomSlider extends StatelessWidget {
             label: label,
             // Rescale live on every notch, but only write to storage once the
             // drag ends.
-            onChanged: notifier.previewZoom,
+            onChanged: AppHaptics.of(context).slider(
+              notifier.previewZoom,
+              min: DisplayZoom.min,
+              max: DisplayZoom.max,
+              stepped: true,
+            ),
             onChangeEnd: notifier.setZoom,
           ),
         ),

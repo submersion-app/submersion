@@ -65,6 +65,7 @@ String attributeLabel(AppLocalizations l10n, String key) => switch (key) {
   'battery_type' => l10n.attrLabel_battery_type,
   'cell_slot' => l10n.attrLabel_cell_slot,
   'installed_date' => l10n.attrLabel_installed_date,
+  'ownership_end_date' => l10n.attrLabel_ownership_end_date,
   'rechargeable' => l10n.attrLabel_rechargeable,
   'battery_capacity_wh' => l10n.attrLabel_battery_capacity_wh,
   'motor_type' => l10n.attrLabel_motor_type,

@@ -116,7 +116,14 @@ worstCaseCeilingTrace({
 
   // The problem-solving hold at the failure depth comes first (#5628).
   final holdSeconds = points[worstIndex].holdSeconds;
-  if (holdSeconds > 0) sampleLeg(depth, depth, holdSeconds);
+  if (holdSeconds > 0) {
+    sampleLeg(
+      depth,
+      depth,
+      holdSeconds,
+      breathing: bailoutBreathing(points[worstIndex].holdGasOn(bailoutPlan)),
+    );
+  }
 
   for (final stop in points[worstIndex].schedule.stops) {
     final legSeconds = policy.ascentSeconds(
@@ -239,7 +246,7 @@ List<PlanBreathingStretch> ocTravelStretches(
   // gas eligible there: the switch onto the bailout happens where the loop
   // fails, not where the ascent starts.
   if (point.holdSeconds > 0) {
-    final gas = bailoutPlan.gasForDepth(depth);
+    final gas = point.holdGasOn(bailoutPlan);
     stretches.add((
       startSeconds: time,
       startDepthMeters: depth,

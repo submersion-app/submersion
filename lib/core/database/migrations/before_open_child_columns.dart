@@ -50,6 +50,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v324: buddy card swap columns (issue #3728).
     await _assertBuddyCardColumns();
 
+    // v438: certifications.is_archived (issue #5601). Every certification
+    // read selects the whole row, for the same reason as the tank columns.
+    await _assertCertificationArchiveColumn();
+
     // v404: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 

@@ -19,6 +19,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_car
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_header_editor.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_location_sitting.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_clone_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_tag_providers.dart';
@@ -297,7 +298,7 @@ Future<void> applyNewGearItemPrefill(
   if (request.type case final type?) session.set(gearTypeField, type);
   // A catalogue model's type; its names wait for the diver's review.
   if (record != null) session.set(gearTypeField, record.type);
-  if (request.status case final status?) session.set(gearStatusField, status);
+  if (request.status case final status?) setGearStatus(session, status);
   if (request.serial case final serial?) session.set(gearSerialField, serial);
   if (request.parentId case final parent?) {
     session.set(gearParentField, parent);

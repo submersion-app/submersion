@@ -40,6 +40,7 @@ import 'package:submersion/features/nav_track/presentation/widgets/nav_track_sca
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_scale_handle_layer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 

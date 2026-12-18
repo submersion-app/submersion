@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/providers/surface_interval_providers.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/widgets/si_slider_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Gas mix controls (mix name, O2 slider, He slider) for one dive.
 ///
@@ -94,13 +95,18 @@ class GasMixInput extends ConsumerWidget {
               min: 21,
               max: 100,
               divisions: 79,
-              onChanged: (value) {
-                ref.read(o2Provider.notifier).state = value;
-                // Ensure O2 + He doesn't exceed 100%
-                if (value + he > 100) {
-                  ref.read(heProvider.notifier).state = 100 - value;
-                }
-              },
+              onChanged: AppHaptics.of(context).slider(
+                (value) {
+                  ref.read(o2Provider.notifier).state = value;
+                  // Ensure O2 + He doesn't exceed 100%
+                  if (value + he > 100) {
+                    ref.read(heProvider.notifier).state = 100 - value;
+                  }
+                },
+                min: 21,
+                max: 100,
+                stepped: true,
+              ),
             ),
           ),
           minLabel: '21%',
@@ -120,13 +126,18 @@ class GasMixInput extends ConsumerWidget {
               min: 0,
               max: 79,
               divisions: 79,
-              onChanged: (value) {
-                ref.read(heProvider.notifier).state = value;
-                // Ensure O2 + He doesn't exceed 100%
-                if (o2 + value > 100) {
-                  ref.read(o2Provider.notifier).state = 100 - value;
-                }
-              },
+              onChanged: AppHaptics.of(context).slider(
+                (value) {
+                  ref.read(heProvider.notifier).state = value;
+                  // Ensure O2 + He doesn't exceed 100%
+                  if (o2 + value > 100) {
+                    ref.read(o2Provider.notifier).state = 100 - value;
+                  }
+                },
+                min: 0,
+                max: 79,
+                stepped: true,
+              ),
             ),
           ),
           minLabel: '0%',

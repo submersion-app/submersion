@@ -52,11 +52,38 @@ class QualityPrefilters {
       '(SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
       "AND LTRIM(TRIM(t.transmitter_serial), '0') <> '')",
     );
+    // A serial on a dive with a stored Shearwater Teric download (#5782):
+    // only that download's raw bytes can show the serial is reversed, so
+    // the scan decompresses no other computer's.
+    final withTericSerials = await ids(
+      'SELECT d.id AS id FROM dives d WHERE EXISTS '
+      '(SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
+      "AND LTRIM(TRIM(t.transmitter_serial), '0') <> '') "
+      'AND EXISTS (SELECT 1 FROM dive_data_sources s WHERE s.dive_id = d.id '
+      'AND s.raw_data IS NOT NULL '
+      "AND search_fold(COALESCE(s.computer_model, '') || ' ' || "
+      "COALESCE(s.descriptor_product, '')) LIKE '%teric%')",
+    );
     // A cylinder whose mix no gas can have, as GasMix.isPossible reads it
     // (#4714), by the launch repair's own query so the two cannot drift.
     final impossibleMixes = await TankGasMixRepository(
       database: _db,
     ).divesWithImpossibleMixes();
+    // A cylinder with the new-dive form's starter shape (issue #5798): air,
+    // 50 bar at the end, no computer, index or transmitter, beside one a
+    // computer may have read. The detector checks the rest against the
+    // diver's own defaults.
+    final withStarterShape = await ids(
+      'SELECT d.id AS id FROM dives d WHERE EXISTS '
+      '(SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
+      'AND t.computer_id IS NULL '
+      'AND t.source_tank_index IS NULL AND t.transmitter_serial IS NULL '
+      'AND t.o2_percent = 21 AND t.he_percent = 0 AND t.end_pressure = 50) '
+      'AND EXISTS (SELECT 1 FROM dive_tanks c WHERE c.dive_id = d.id '
+      'AND (c.computer_id IS NOT NULL OR c.source_tank_index IS NOT NULL '
+      'OR c.transmitter_serial IS NOT NULL '
+      'OR c.shared_computer_ids IS NOT NULL))',
+    );
     final multiSource = await ids(
       'SELECT d.id AS id FROM dives d WHERE '
       '(SELECT COUNT(*) FROM dive_data_sources s WHERE s.dive_id = d.id) >= 2',
@@ -119,6 +146,8 @@ class QualityPrefilters {
       'shared_gear_overlap': sharedGear,
       'transmitter_role': withPressures,
       'transmitter_gear_serial_mismatch': withTransmitterSerials,
+      'teric_serial_order': withTericSerials,
+      'starter_cylinder': withStarterShape,
     };
   }
 }

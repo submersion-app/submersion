@@ -39,6 +39,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'course_id': 'Link to training course (bidirectional, v1.5)',
     'expiry_date': 'For certs that expire',
     'instructor_id': 'Structured instructor link',
+    'is_archived': 'set when the diver keeps the card as a record that no longer warns or counts',
     'level': 'For more specific level info',
     'name': 'e.g., "Open Water Diver"',
     'photo_back': 'Back of cert card (BLOB)',
@@ -350,6 +351,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'accent_nav_icons': 'Color accents (optional per-surface icon tinting',
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
+    'buddy_list_group_by': 'the Buddies list\'s grouping (none, group, tag',
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',
     'card_photo_overlay_light': 'Opacity (0..1) of the white overlay over a dive card\'s photo on the light theme',
@@ -722,7 +724,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'media_species': {
     'bbox_x': 'Reserved for future spatial annotation (nullable for now)',
-    'created_sighting': '1 when the app\'s tag created its dive\'s sighting (sightings logged straight away), so rejecting the tag may remove it too',
+    'created_sighting': '1 when the tag created its dive\'s sighting, so removing the tag may remove it too',
     'created_species': '1 when the app created the tag\'s species for it (a candidate the catalogue lacks), so rejecting the tag may remove it too',
     'unconfirmed': '1 while the app applied the tag and the diver has not confirmed it',
   },
@@ -831,6 +833,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'taxonomy_class': 'e.g. Actinopterygii',
   },
   'tags': {
+    'applies_to_buddies': 'Whether the tag is offered on buddies',
     'applies_to_centers': 'Whether the tag is offered on dive centres',
     'applies_to_dives': 'Whether the tag is offered on dives',
     'applies_to_documents': 'Whether the tag is offered on documents',

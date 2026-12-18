@@ -10,6 +10,7 @@ import 'package:submersion/features/media/presentation/pages/media_viewer_page.d
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_another.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_photo.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
@@ -20,6 +21,10 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 
 /// The largest a desktop preview dialog grows; a smaller window clamps it.
 const Size kReviewPreviewDialogSize = Size(960, 720);
+
+/// The most of the screen's width Open in viewer's label may take in the
+/// bar; past it the action is an icon, leaving the title its room.
+const double kReviewViewerActionShare = 0.4;
 
 /// How long stepping to the next or previous photo takes.
 const Duration kReviewPreviewStep = Duration(milliseconds: 200);
@@ -230,10 +235,10 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
               ],
             ),
             actions: [
-              AppBarTextAction(
-                key: const ValueKey('species_review_preview_open_viewer'),
-                label: l10n.speciesReview_openInViewer,
-                onPressed: () => _openViewer(items, item),
+              _viewerAction(
+                context,
+                l10n.speciesReview_openInViewer,
+                () => _openViewer(items, item),
               ),
             ],
           ),
@@ -313,19 +318,26 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
     );
   }
 
-  /// Yes and No for the photo, or its answer and Undo once it has one.
+  /// Yes, No and Another species for the photo, or its answer and Undo
+  /// once it has one.
   Widget _answer(SpeciesReviewEdits edits, ReviewRow row, ReviewItem item) {
     final l10n = context.l10n;
     final decision = edits.decisionFor(row.key, item.media.id);
     if (decision != null) {
+      final named = edits.namedFor(row.key, item.media.id);
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Flexible(
             child: Text(
-              decision.keeps
+              named != null
+                  ? l10n.speciesReview_resultNamedAs(
+                      namedSpeciesName(l10n, named, packNamesNow(ref)),
+                    )
+                  : decision.keeps
                   ? l10n.speciesReview_resultTagged
                   : l10n.speciesReview_resultNotTagged,
+              key: const ValueKey('species_review_preview_answer'),
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
@@ -337,6 +349,7 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
         ],
       );
     }
+    final name = reviewRowName(l10n, row, packNamesNow(ref));
     return Row(
       children: [
         Expanded(
@@ -350,9 +363,7 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
         const SizedBox(width: Spacing.s8),
         Expanded(
           child: Tooltip(
-            message: l10n.speciesReview_notSpecies(
-              reviewRowName(l10n, row, packNamesNow(ref)),
-            ),
+            message: l10n.speciesReview_notSpecies(name),
             child: OutlinedButton(
               key: const ValueKey('species_review_preview_no'),
               onPressed: () =>
@@ -361,7 +372,69 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
             ),
           ),
         ),
+        const SizedBox(width: Spacing.s8),
+        Expanded(
+          child: Tooltip(
+            message: l10n.speciesReview_anotherTooltip(name),
+            child: OutlinedButton(
+              key: const ValueKey('species_review_preview_another'),
+              onPressed: () => _nameItem(row, item),
+              // A long translation wraps rather than squeezing Yes and No.
+              child: Text(
+                l10n.speciesReview_another,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  /// The photo's Another species (issue #5854): what the diver names is
+  /// held for it until the page's Save.
+  Future<void> _nameItem(ReviewRow row, ReviewItem item) async {
+    final named = await pickAnotherSpecies(
+      context,
+      ref,
+      row: row,
+      items: [item],
+    );
+    if (named == null || !mounted) return;
+    widget.edits.value = widget.edits.value.nameItem(row, item, named);
+  }
+
+  /// Open in viewer: its label while it fits in [kReviewViewerActionShare]
+  /// of the screen, else an icon that reads the label as its tooltip. A
+  /// long translation ("Ouvrir dans la visionneuse") overflowed the bar of
+  /// a small phone (issue #5854).
+  Widget _viewerAction(
+    BuildContext context,
+    String label,
+    VoidCallback onPressed,
+  ) {
+    const key = ValueKey('species_review_preview_open_viewer');
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final fits =
+        painter.width + 2 * Spacing.s12 <=
+        MediaQuery.sizeOf(context).width * kReviewViewerActionShare;
+    painter.dispose();
+    if (fits) {
+      return AppBarTextAction(key: key, label: label, onPressed: onPressed);
+    }
+    return IconButton(
+      key: key,
+      tooltip: label,
+      icon: const Icon(Icons.open_in_new),
+      onPressed: onPressed,
     );
   }
 

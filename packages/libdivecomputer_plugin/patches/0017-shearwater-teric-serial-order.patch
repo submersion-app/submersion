@@ -1,0 +1,22 @@
+diff --git a/src/shearwater_predator_parser.c b/src/shearwater_predator_parser.c
+index b1af1d3..91fc852 100644
+--- a/src/shearwater_predator_parser.c
++++ b/src/shearwater_predator_parser.c
+@@ -734,7 +734,16 @@ shearwater_predator_parser_cache (shearwater_predator_parser_t *parser)
+ 	}
+ 
+ 	// Fix the Teric tank serial number.
+-	if (parser->model == TERIC) {
++	//
++	// Submersion patch (Teric serial order): upstream reverses the digit
++	// pairs of every Teric serial. Teric logs of log version 16 and newer
++	// store the serial in the order printed on the transmitter, the same as
++	// every other Shearwater: a transmitter labelled 180777 holds the bytes
++	// 18 07 77, and the reversal made it 770718, so a Teric and a Perdix
++	// paired to one transmitter named it differently. Older Teric logs keep
++	// the reversal they were given on evidence. See
++	// packages/libdivecomputer_plugin/patches/0017-shearwater-teric-serial-order.patch.
++	if (parser->model == TERIC && logversion < 16) {
+ 		for (unsigned int i = 0; i < NTANKS; ++i) {
+ 			tank[i].serial =
+ 				((tank[i].serial / 10000) % 100) +

@@ -201,6 +201,18 @@ class RescaleGasMixRepair extends QualityRepairAction {
   final GasMix mix;
 }
 
+/// Removes the new-dive form's untouched starter cylinder that none of the
+/// dive's computers recorded (issue #5798). The executor removes it only
+/// while it still is one, so a cylinder edited since the scan stays.
+class RemoveStarterCylinderRepair extends QualityRepairAction {
+  const RemoveStarterCylinderRepair({
+    required this.diveId,
+    required this.tankId,
+  });
+  final String diveId;
+  final String tankId;
+}
+
 class SwapTankRecordPressuresRepair extends QualityRepairAction {
   const SwapTankRecordPressuresRepair({
     required this.diveId,
@@ -292,6 +304,15 @@ class CompareSourcesRepair extends QualityRepairAction {
 class GoToDiveRepair extends QualityRepairAction {
   const GoToDiveRepair(this.diveId);
   final String diveId;
+}
+
+/// Correct the transmitter serials a Shearwater Teric stored reversed, on
+/// every one of the active diver's flagged dives, re-key the registry
+/// entries and merge the cylinders that then share a serial (issue #5782).
+/// One fix for all of them: the cause is one parser bug, not anything about
+/// one dive, and the registry it re-keys is per diver.
+class CorrectTericSerialsRepair extends QualityRepairAction {
+  const CorrectTericSerialsRepair();
 }
 
 /// Open the Equipment page of the transmitter [serial] names, to set up the
@@ -588,6 +609,14 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
         GoToDiveRepair(diveId),
       ];
 
+    case 'starter_cylinder':
+      final tankId = p['tankId'] as String?;
+      return [
+        if (tankId != null)
+          RemoveStarterCylinderRepair(diveId: diveId, tankId: tankId),
+        GoToDiveRepair(diveId),
+      ];
+
     case 'unknown_transmitter':
       final serial = p['serial'] as String?;
       return [
@@ -664,6 +693,9 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
         ];
       }
       return [GoToDiveRepair(diveId)];
+
+    case 'teric_serial_order':
+      return [const CorrectTericSerialsRepair(), GoToDiveRepair(diveId)];
 
     case 'source_conflict':
       final sourceId = p['sourceId'] as String?;

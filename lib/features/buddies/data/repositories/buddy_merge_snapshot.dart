@@ -1,4 +1,5 @@
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
 import 'package:submersion/features/media/data/repositories/media_people_buddy_merge.dart';
@@ -70,6 +71,7 @@ class BuddyMergeSnapshot {
     this.mediaPeople = const MediaPeopleMergeSnapshot(),
     this.placeOriginalBuddyIds = const {},
     this.sellerOriginals = const {},
+    this.affiliations = const BuddyAffiliationMergeSnapshot(),
   });
 
   /// Document id -> the buddy it was filed under before the merge
@@ -85,6 +87,10 @@ class BuddyMergeSnapshot {
   /// Gear item id -> the buddy that sold it and its seller name before the
   /// merge (issue #5140).
   final Map<String, SellerLinkSnapshot> sellerOriginals;
+
+  /// The duplicates' group memberships and tag links moved to the survivor
+  /// (issue #5814).
+  final BuddyAffiliationMergeSnapshot affiliations;
 }
 
 /// Result from a buddy merge operation.

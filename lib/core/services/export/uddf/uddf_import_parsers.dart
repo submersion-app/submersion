@@ -768,6 +768,10 @@ class UddfImportParsers {
     tag['appliesToCenters'] = _parseBool(
       getElementText(tagElement, 'appliestocenters'),
     );
+    // Buddy scope (issue #5814), the same way.
+    tag['appliesToBuddies'] = _parseBool(
+      getElementText(tagElement, 'appliestobuddies'),
+    );
 
     return tag;
   }

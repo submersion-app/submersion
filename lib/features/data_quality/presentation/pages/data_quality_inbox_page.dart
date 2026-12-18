@@ -463,6 +463,14 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             findingId: f.id,
           ),
         );
+      case RemoveStarterCylinderRepair(:final diveId, :final tankId):
+        await withUndo(
+          () => executor.removeStarterCylinder(
+            diveId: diveId,
+            tankId: tankId,
+            findingId: f.id,
+          ),
+        );
       case SwapTankRecordPressuresRepair(
         :final diveId,
         :final tankId,
@@ -590,6 +598,8 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             ).toString(),
           );
         }
+      case CorrectTericSerialsRepair():
+        await runCorrectTericSerials(context, ref);
       case GoToDiveRepair(:final diveId):
         if (context.mounted) context.push('/dives/$diveId');
     }

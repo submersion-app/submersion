@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -235,6 +237,118 @@ void main() {
       );
       expect(worst.rmvPhases!.decoAmv, 15);
       expect(worst.rmvPhases!.stressedAmv, _stressed);
+    });
+  });
+
+  group('the hold gas stays within the working ppO2 (#5628)', () {
+    // A CCR plan held at 21 m, carrying air and EAN50 as bailout. EAN50 is
+    // allowed there at the deco limit (about 1.55 bar), but not at the
+    // working limit the stressed diver solving a problem is held to.
+    domain.DivePlan shallowPlan() => domain.DivePlan(
+      id: 'plan-shallow',
+      name: 'Shallow hold',
+      mode: domain.PlanMode.ccr,
+      gfLow: 50,
+      gfHigh: 80,
+      sacStressed: _stressed,
+      sacDeco: _stressed,
+      problemSolvingMinutes: 2,
+      hypercapniaExplicitlyOff: true,
+      tanks: const [
+        DiveTank(
+          id: 'dil',
+          volume: 3,
+          startPressure: 200,
+          gasMix: GasMix(o2: 21),
+          role: TankRole.diluent,
+        ),
+        DiveTank(
+          id: 'air',
+          volume: 11.1,
+          startPressure: 207,
+          gasMix: GasMix(o2: 21),
+          role: TankRole.bailout,
+        ),
+        DiveTank(
+          id: 'ean50',
+          volume: 7,
+          startPressure: 200,
+          gasMix: GasMix(o2: 50),
+          role: TankRole.bailout,
+        ),
+      ],
+      segments: [
+        PlanSegment.travel(
+          id: 'down',
+          fromDepth: 0,
+          targetDepth: 21,
+          tankId: 'dil',
+          gasMix: const GasMix(o2: 21),
+          order: 0,
+          ratePerMinute: 18,
+        ),
+        PlanSegment.hold(
+          id: 'bottom',
+          depth: 21,
+          durationMinutes: 60,
+          tankId: 'dil',
+          gasMix: const GasMix(o2: 21),
+          order: 1,
+        ),
+      ],
+      createdAt: DateTime(2026, 12, 18),
+      updatedAt: DateTime(2026, 12, 18),
+    );
+
+    test('holds on air where EAN50 would pass the working limit', () {
+      final outcome = _solve(shallowPlan());
+      final worst = outcome.worstCase;
+      expect(worst.depthMeters, 21);
+      final hold = outcome.worstCaseRows[outcome.ccrRows.length];
+      expect(hold.kind, PlanScheduleRowKind.level);
+      expect(hold.tankId, 'air');
+      expect(outcome.ocTravel.first.tankId, 'air');
+      // The ascent itself still takes EAN50 from the failure depth.
+      expect(outcome.ocTravel[1].tankId, 'ean50');
+    });
+
+    test('bailoutHoldGas picks the richest gas within the limit', () {
+      const environment = DiveEnvironment.standard;
+      final gases = OptimalOcAscentGas(
+        maxPpO2: 1.6,
+        gases: const [
+          AvailableGas(fN2: 0.79, fHe: 0, maxPpO2Mod: 56),
+          AvailableGas(fN2: 0.5, fHe: 0, maxPpO2Mod: 22),
+        ],
+      );
+      final at21 = bailoutHoldGas(
+        gases,
+        21,
+        maxPpO2: 1.4,
+        environment: environment,
+      );
+      expect(at21.fO2, closeTo(0.21, 1e-9));
+      final at15 = bailoutHoldGas(
+        gases,
+        15,
+        maxPpO2: 1.4,
+        environment: environment,
+      );
+      expect(at15.fO2, closeTo(0.5, 1e-9));
+    });
+
+    test('falls back to the ascent gas where nothing is within the limit', () {
+      final gases = OptimalOcAscentGas(
+        maxPpO2: 1.6,
+        gases: const [AvailableGas(fN2: 0.5, fHe: 0, maxPpO2Mod: 22)],
+      );
+      final gas = bailoutHoldGas(
+        gases,
+        21,
+        maxPpO2: 1.4,
+        environment: DiveEnvironment.standard,
+      );
+      expect(gas.fO2, closeTo(0.5, 1e-9));
     });
   });
 }
