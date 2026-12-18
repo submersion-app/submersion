@@ -1,6 +1,5 @@
 import 'package:submersion_vision/onnx_runtime.dart';
 
-import 'package:submersion/features/species_id/data/engines/onnx/pipeline/detector_reading.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/onnx_pipeline.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/pixels.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -59,14 +58,23 @@ class OnnxWorkerCore {
   OnnxPipeline? _pipeline;
   int _deviceIndex = 0;
 
+  /// Where the classifier sits in [_opened]: after the detectors, before
+  /// any people model.
+  int _classifierIndex = 0;
+
   /// The device the models are open on, or null when none are.
   OrtDevice? get device => _pipeline == null ? null : _devices[_deviceIndex];
 
   /// Where the open models run, as their sessions describe it (the hardware
   /// engine and devices, DirectML or the processor), for the debug log;
   /// null when none are open.
-  String? get deviceDescription =>
-      _pipeline == null || _opened.isEmpty ? null : _opened.last.device;
+  String? get deviceDescription => _pipeline == null || _opened.isEmpty
+      ? null
+      : _opened[_classifierIndex].device;
+
+  /// Why the people detector does not run on the open models (issue
+  /// #5887), once it could not be opened or has failed.
+  String? get peopleFailure => _pipeline?.peopleFailure;
 
   /// Opens [models]; a no-op when the same models are open.
   void load(VisionModels models) {
@@ -90,8 +98,8 @@ class OnnxWorkerCore {
   PipelineResult analyze(RgbaImage image) =>
       _withFallback((pipeline) => pipeline.analyze(image));
 
-  List<PipelineBox> detect(RgbaImage frame) =>
-      _withFallback((pipeline) => pipeline.detectFrame(frame).boxes);
+  FrameBoxes detect(RgbaImage frame) =>
+      _withFallback((pipeline) => pipeline.detectFrame(frame));
 
   VisionMomentCrop? cropAndEmbed(RgbaImage frame, IdentificationBox box) =>
       _withFallback((pipeline) => pipeline.cropAndEmbed(frame, box));
@@ -121,14 +129,32 @@ class OnnxWorkerCore {
       }
       rethrow;
     }
+    // A people model that will not open (issue #5887) leaves the animal
+    // models running here: it is off until the models load again, and never
+    // moves them to another device.
+    LoadedModel? people;
+    String? peopleFailure;
+    final peopleDetector = models.peopleDetector;
+    if (peopleDetector != null) {
+      try {
+        people = _open(peopleDetector.detector.path, device);
+        opened.add(people);
+      } on Object catch (e) {
+        peopleFailure = e is OrtException ? e.message : '$e';
+      }
+    }
+    final count = models.detectors.length;
     _opened = opened;
     _models = models;
     _deviceIndex = index;
+    _classifierIndex = count;
     _proven = false;
     _pipeline = OnnxPipeline(
       models: models,
-      detectors: opened.sublist(0, opened.length - 1),
-      classifier: opened.last,
+      detectors: opened.sublist(0, count),
+      classifier: opened[count],
+      people: people,
+      peopleFailure: peopleFailure,
     );
   }
 
