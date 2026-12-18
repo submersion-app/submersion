@@ -796,6 +796,68 @@ void main() {
     expect([for (final f in open) f.diveId], ['d1']);
   });
 
+  test('a scoped run leaves the entry for the dives it did not reach, then '
+      'the last run moves it, with no entry to review either time', () async {
+    await insertEntry(
+      'entry-old',
+      serial: wrong,
+      label: 'Swift GPS - Eric',
+      configured: true,
+    );
+
+    final first = await service.repairAll(diverId: 'me', diveIds: {'d2'});
+
+    expect(first.conflicts, 0);
+    expect(first.rekeyedEntries, 0);
+    expect((await entries()).single.transmitterSerial, wrong);
+
+    final last = await service.repairAll(diverId: 'me');
+
+    expect(last.conflicts, 0);
+    expect(last.rekeyedEntries, 1);
+    expect((await entries()).single.transmitterSerial, right);
+  });
+
+  test('a scoped run still sees an inverse pair on a dive outside its scope, '
+      'and leaves both entries alone', () async {
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('t2'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('123456')),
+    );
+    await findings.resolveAll([
+      for (final f in await findings.getFindings()) f.id,
+    ]);
+    await seed([
+      finding('d1', {'t1': right}),
+      finding('d2', {}, serials: {right: wrong}),
+    ]);
+    await insertItem('item-a', serial: wrong);
+    await insertEntry(
+      'entry-a',
+      serial: wrong,
+      label: 'Transmitter $wrong',
+      configured: false,
+      itemId: 'item-a',
+    );
+    final entryB = autoTransmitterRowId('me', right);
+    await insertItem('item-b', serial: right);
+    await insertEntry(
+      entryB,
+      serial: right,
+      label: 'Transmitter $right',
+      configured: false,
+      itemId: 'item-b',
+    );
+
+    final result = await service.repairAll(diverId: 'me', diveIds: {'d1'});
+
+    expect(await serialsOf('d1'), {'p1': right});
+    expect(
+      {for (final e in await entries()) e.id: e.transmitterSerial},
+      {'entry-a': wrong, entryB: right},
+    );
+    expect(result.rekeyedEntries, 0);
+  });
+
   test('a registry that cannot be read once the cylinders are corrected '
       'leaves its entries to review and keeps the Undo', () async {
     await insertEntry(

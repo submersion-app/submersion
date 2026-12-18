@@ -202,15 +202,22 @@ class TericSerialRepairService {
           }
         }
       }
-      final pairs = f.params['serials'];
-      if (pairs is Map) {
-        final serials = serialsByDiver[diverOf[f.diveId]] ??= {};
-        for (final MapEntry(:key, :value) in pairs.entries) {
-          final from = normalizeTransmitterSerial(key as String?);
-          final to = normalizeTransmitterSerial(value as String?);
-          if (from != null && to != null) serials[from] = to;
-        }
+      if (f.params['serials'] is Map) {
+        (serialsByDiver[diverOf[f.diveId]] ??= {}).addAll(_pairsOf(f));
       }
+    }
+    // The diver's findings this run leaves to a later one, outside the
+    // inbox's dive scope. Their dives still carry the reversed serials, so
+    // an entry on one waits for them, and their pairs still say which
+    // serials undo each other.
+    final inRun = {for (final f in open) f.id};
+    final waiting = <String?, Map<String, String>>{};
+    for (final f in found) {
+      if (inRun.contains(f.id) || !diverOf.containsKey(f.diveId)) continue;
+      final owner = diverOf[f.diveId];
+      if (diverId != null && owner != diverId) continue;
+      final pairs = _pairsOf(f);
+      if (pairs.isNotEmpty) (waiting[owner] ??= {}).addAll(pairs);
     }
 
     // A pair whose two numbers both have an entry the diver set up is theirs
@@ -271,6 +278,7 @@ class TericSerialRepairService {
           final (:done, :clashes, plans: moved) = await _rekeyRegistry(
             owner,
             serials,
+            waiting: waiting[owner] ?? const {},
           );
           rekeyed += done;
           conflicts += clashes;
@@ -374,6 +382,18 @@ class TericSerialRepairService {
     return true;
   }
 
+  /// The reversed -> corrected serials [f] names, normalised.
+  static Map<String, String> _pairsOf(QualityFinding f) {
+    final pairs = f.params['serials'];
+    if (pairs is! Map) return const {};
+    // A pair whose either side is no serial is left out.
+    return {
+      for (final MapEntry(:key, :value) in pairs.entries)
+        ?normalizeTransmitterSerial(key as String?):
+            ?normalizeTransmitterSerial(value as String?),
+    };
+  }
+
   /// Each of [diveIds]' diver, read in chunks so a large library stays
   /// under SQLite's bound-variable limit.
   Future<Map<String, String?>> _diversOf(Iterable<String> diveIds) async {
@@ -395,10 +415,16 @@ class TericSerialRepairService {
   /// cylinders followed a moved entry. Never throws: the cylinders are
   /// corrected already, so an entry it cannot read or move is left for the
   /// diver, as a clash is, and the run keeps its Undo.
+  ///
+  /// [waiting] holds the pairs of the diver's findings outside this run: an
+  /// entry on one of their reversed serials waits for that run, which the
+  /// diver has yet to make, and their pairs count when telling which
+  /// serials undo each other.
   Future<({int done, int clashes, Set<String> plans})> _rekeyRegistry(
     String? diverId,
-    Map<String, String> serials,
-  ) async {
+    Map<String, String> serials, {
+    Map<String, String> waiting = const {},
+  }) async {
     var done = 0;
     var clashes = 0;
     final plans = <String>{};
@@ -425,7 +451,7 @@ class TericSerialRepairService {
     // other, so both serials' entries stay for the diver.
     final ambiguous = {
       for (final MapEntry(key: from, value: to) in serials.entries)
-        if (serials.containsKey(to)) ...{from, to},
+        if (serials.containsKey(to) || waiting.containsKey(to)) ...{from, to},
     };
     for (final first in initial) {
       // Only an entry on a reversed serial moves. A move writes a corrected
@@ -445,6 +471,9 @@ class TericSerialRepairService {
         final from = normalizeTransmitterSerial(entry.transmitterSerial);
         final to = from == null ? null : serials[from];
         if (from == null || to == null) continue;
+        // A dive outside this run still carries [from]: the entry waits for
+        // that dive's own repair, rather than leave it naming no entry.
+        if (waiting.containsKey(from)) continue;
         // Another download reads a transmitter labelled [from]: the entry
         // may be that one rather than the Teric's reversed [to], and the
         // raw bytes cannot say which. Left for the diver, as is an entry
