@@ -106,6 +106,7 @@ void main() {
           'diveListViewMode',
           'courseListViewMode',
           'groupTripsInDiveList',
+          'diveRoleOrder',
         ]),
       );
       expect(g.columns.keys, isNot(contains('depthUnit')));
@@ -140,6 +141,27 @@ void main() {
     final row = await read();
     expect(row['depth_unit'], 'feet');
     expect(row['dive_list_sort'], 'maxDepth:ascending');
+  });
+
+  test('a dive role reorder stamps only the arrangement clock and keeps '
+      'peer settings (issue #5581)', () async {
+    final peer = await local();
+    final before = (await db.select(db.diverSettings).getSingle()).hlc;
+    final current = (await repository.getSettingsForDiver('d1'))!;
+    await repository.updateSettingsForDiver(
+      'd1',
+      current.copyWith(diveRoleOrder: const ['instructor', 'buddy']),
+      previous: current,
+    );
+    final stamped = await db.select(db.diverSettings).getSingle();
+    expect(stamped.hlc, before);
+    expect(stamped.listArrangementHlc, isNotNull);
+
+    await apply({...peer, 'depthUnit': 'feet', 'hlc': await laterClock()});
+
+    final row = await db.select(db.diverSettings).getSingle();
+    expect(row.depthUnit, 'feet');
+    expect(row.diveRoleOrder, '["instructor","buddy"]');
   });
 
   test('a sort here never puts back a stale settings value', () async {
