@@ -840,6 +840,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(counterdiffusionShowAll: value);
 
   @override
+  Future<void> setHapticFeedbackEnabled(bool value) async =>
+      state = state.copyWith(hapticFeedbackEnabled: value);
+
+  @override
   Future<void> setDefaultShowGtr(bool value) async =>
       state = state.copyWith(defaultShowGtr: value);
 

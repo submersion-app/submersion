@@ -146,7 +146,7 @@ class SettingsKeys {
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';
 
   /// How sure the app must be before it names a fish, a naming level's id
-  /// (issue #4721). Per-diver (synced) since v449 (issue #5844): this pref is
+  /// (issue #4721). Per-diver (synced) since v452 (issue #5844): this pref is
   /// the store while no diver exists, and the value a diver row that has
   /// never held one adopts.
   static const String marineLifeNamingLevel = 'species_id_naming_level';
@@ -238,6 +238,8 @@ class SettingsKeys {
   // Whether the isobaric counterdiffusion overlay shows every range or only
   // the flagged ones (device-local viewing preference, issue #4530).
   static const String counterdiffusionShowAll = 'counterdiffusion_show_all';
+  // Whether the app gives haptic feedback (device-local, issue #5715).
+  static const String hapticFeedbackEnabled = 'haptic_feedback_enabled';
 
   // Perdix-style media overlay preferences (device-local, stored directly in
   // SharedPreferences rather than per-diver in the DB).
@@ -1038,7 +1040,7 @@ class AppSettings implements UnitFormatterSettings {
 
   /// How readily marine life identification suggests a species: a
   /// `NamingLevel` id, or null while the diver has never chosen one, which
-  /// reads as the default level. Per-diver (synced) since v449 (issue
+  /// reads as the default level. Per-diver (synced) since v452 (issue
   /// #5844): as a per-device pref it let two synced devices name, and count
   /// to review, different species.
   final String? marineLifeNamingLevel;
@@ -1057,6 +1059,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Whether the isobaric counterdiffusion overlay draws every range rather
   /// than only the flagged ones. Device-local (issue #4530).
   final bool counterdiffusionShowAll;
+
+  /// Whether the app gives haptic feedback on iOS and Android. Device-local:
+  /// it is about the phone in hand, not the diver (issue #5715).
+  final bool hapticFeedbackEnabled;
 
   /// Perdix-style media overlay: shown over photos/videos when enabled.
   /// Device-local, not per-diver.
@@ -1311,6 +1317,7 @@ class AppSettings implements UnitFormatterSettings {
     this.marineLifeNamingLevel,
     this.o2CellUnit = O2CellUnit.ppO2,
     this.counterdiffusionShowAll = false,
+    this.hapticFeedbackEnabled = true,
     this.perdixOverlayEnabled = false,
     this.perdixOverlayX,
     this.perdixOverlayY,
@@ -1590,6 +1597,7 @@ class AppSettings implements UnitFormatterSettings {
     String? marineLifeNamingLevel,
     O2CellUnit? o2CellUnit,
     bool? counterdiffusionShowAll,
+    bool? hapticFeedbackEnabled,
     bool? perdixOverlayEnabled,
     double? perdixOverlayX,
     double? perdixOverlayY,
@@ -1924,6 +1932,8 @@ class AppSettings implements UnitFormatterSettings {
       o2CellUnit: o2CellUnit ?? this.o2CellUnit,
       counterdiffusionShowAll:
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
+      hapticFeedbackEnabled:
+          hapticFeedbackEnabled ?? this.hapticFeedbackEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled ?? this.perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX ?? this.perdixOverlayX,
       perdixOverlayY: perdixOverlayY ?? this.perdixOverlayY,
@@ -2231,6 +2241,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     homeQuickActionsPlaced: state.homeQuickActionsPlaced,
     o2CellUnit: state.o2CellUnit,
     counterdiffusionShowAll: state.counterdiffusionShowAll,
+    hapticFeedbackEnabled: state.hapticFeedbackEnabled,
     perdixOverlayEnabled: state.perdixOverlayEnabled,
     perdixOverlayX: state.perdixOverlayX,
     perdixOverlayY: state.perdixOverlayY,
@@ -2313,7 +2324,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     // The Time only zoom choice (v389, issue #5069) follows the same rule.
     final zoomTimeOnlyPref = prefs.getBool(SettingsKeys.profileZoomTimeOnly);
-    // The marine life naming level (v449, issue #5844) too.
+    // The marine life naming level (v452, issue #5844) too.
     final namingLevelPref = prefs.getString(SettingsKeys.marineLifeNamingLevel);
     final o2CellUnit = O2CellUnit.values.firstWhere(
       (u) => u.name == prefs.getString(SettingsKeys.o2CellUnit),
@@ -2321,6 +2332,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     final counterdiffusionShowAll =
         prefs.getBool(SettingsKeys.counterdiffusionShowAll) ?? false;
+    final hapticFeedbackEnabled =
+        prefs.getBool(SettingsKeys.hapticFeedbackEnabled) ?? true;
     final perdixOverlayEnabled =
         prefs.getBool(SettingsKeys.perdixOverlayEnabled) ?? false;
     final perdixOverlayX = prefs.getDouble(SettingsKeys.perdixOverlayX);
@@ -2349,6 +2362,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         marineLifeNamingLevel: namingLevelPref,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
+        hapticFeedbackEnabled: hapticFeedbackEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2375,6 +2389,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         homeQuickActionsPlaced: homeQuickActionsPlaced,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
+        hapticFeedbackEnabled: hapticFeedbackEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2476,6 +2491,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       homeQuickActionsPlaced: homeQuickActionsPlaced,
       o2CellUnit: o2CellUnit,
       counterdiffusionShowAll: counterdiffusionShowAll,
+      hapticFeedbackEnabled: hapticFeedbackEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX,
       perdixOverlayY: perdixOverlayY,
@@ -2567,6 +2583,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         await prefs.setBool(
           SettingsKeys.homeQuickActionsPlaced,
           state.homeQuickActionsPlaced,
+        );
+        await prefs.setBool(
+          SettingsKeys.hapticFeedbackEnabled,
+          state.hapticFeedbackEnabled,
         );
         final hiddenTiles = state.hiddenHomeKeyNumbers;
         if (hiddenTiles != null) {
@@ -3996,6 +4016,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setCounterdiffusionShowAll(bool value) =>
       _update((s) => s.copyWith(counterdiffusionShowAll: value));
+
+  /// Turns the app's haptic feedback on or off on this device.
+  Future<void> setHapticFeedbackEnabled(bool value) =>
+      _update((s) => s.copyWith(hapticFeedbackEnabled: value));
 
   Future<void> setPerdixOverlayEnabled(bool value) =>
       _update((s) => s.copyWith(perdixOverlayEnabled: value));

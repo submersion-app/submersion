@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/features/media/presentation/helpers/viewer_audio.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The video controls' sound: a mute button, and beside it a volume slider
 /// while a mouse rests on the control, keyboard focus is inside it, or the
@@ -141,7 +142,9 @@ class _VideoVolumeControlState extends State<VideoVolumeControl> {
                             child: Slider(
                               key: VideoVolumeControl.sliderKey,
                               value: volume,
-                              onChanged: widget.audio.setLevel,
+                              onChanged: AppHaptics.of(
+                                context,
+                              ).slider(widget.audio.setLevel),
                               onChangeStart: (_) => _setInUse(dragging: true),
                               onChangeEnd: (_) => _setInUse(dragging: false),
                               // The slider's own name for screen readers;

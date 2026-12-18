@@ -10538,6 +10538,12 @@
   "equipment_detail_notFoundTitle": "Equipment Not Found",
   "equipment_detail_notesTitle": "Notes",
   "equipment_detail_ownedForLabel": "Owned For",
+  "equipment_ownershipEnd_retiredOnLabel": "Retired on",
+  "@equipment_ownershipEnd_retiredOnLabel": {"description": "Label of the date a retired item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
+  "equipment_ownershipEnd_soldOnLabel": "Sold on",
+  "@equipment_ownershipEnd_soldOnLabel": {"description": "Label of the date a sold item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
+  "equipment_ownershipEnd_lostOnLabel": "Lost on",
+  "@equipment_ownershipEnd_lostOnLabel": {"description": "Label of the date a lost item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -15736,6 +15742,16 @@
       }
     }
   },
+  "plannerCanvas_rmvPhase_problemSolving": "Problem solving",
+  "@plannerCanvas_rmvPhase_problemSolving": {"description": "Bailout chart scrub readout: the problem-solving hold at the failure depth"},
+  "plannerCanvas_rmvPhase_hypercapnia": "Hypercapnia",
+  "@plannerCanvas_rmvPhase_hypercapnia": {"description": "Bailout chart scrub readout: the hypercapnia breathing-rate phase"},
+  "plannerCanvas_rmvPhase_stressed": "Stressed",
+  "@plannerCanvas_rmvPhase_stressed": {"description": "Bailout chart scrub readout: the stressed breathing-rate phase"},
+  "plannerCanvas_rmvPhase_deco": "Deco",
+  "@plannerCanvas_rmvPhase_deco": {"description": "Bailout chart scrub readout: the deco breathing-rate phase"},
+  "plannerCanvas_scrub_rmv": "{phase} {rate}",
+  "@plannerCanvas_scrub_rmv": {"description": "Bailout chart scrub readout: breathing-rate phase and its rate", "placeholders": {"phase": {"type": "String"}, "rate": {"type": "String"}}},
   "plannerCanvas_scrub_readout": "RT {minutes}′ · {depth}",
   "@plannerCanvas_scrub_readout": {
     "placeholders": {
@@ -17786,7 +17802,7 @@
   "settings_conflict_field_maxSpeed": "Top speed",
   "settings_conflict_field_measuredAt": "Measured",
   "settings_conflict_field_mediaSpecies_unconfirmed": "Tag not yet confirmed",
-  "settings_conflict_field_mediaSpecies_createdSighting": "Sighting logged by the app",
+  "settings_conflict_field_mediaSpecies_createdSighting": "Sighting logged for this tag",
   "settings_conflict_field_mediaSpecies_createdSpecies": "Species added by the app",
   "settings_conflict_field_mediaIdentificationRuns_packVersion": "Model pack version",
   "settings_conflict_field_mediaIdentificationRuns_detectorId": "Detector",
@@ -21997,7 +22013,7 @@
     }
   },
   "tags_manage_narrowDialog_title": "Remove tag from existing items?",
-  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, documents, or dive centers",
+  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies",
   "tags_manage_existingTagNote": "This tag already exists. Saving adds the ticked uses to it.",
   "tags_manage_scope_dives": "Dives",
   "tags_manage_scope_equipment": "Equipment",
@@ -26172,6 +26188,10 @@
   "settings_appearance_showProfilePanel_subtitle": "Display dive profile chart above the table by default",
   "settings_appearance_trendGaps": "Collapse gaps in trend charts",
   "settings_appearance_trendGaps_subtitle": "Show long breaks in diving as a narrow hatched band",
+  "settings_notifications_hapticFeedback": "Haptic feedback",
+  "settings_notifications_hapticFeedback_subtitle": "Short vibrations confirm actions and mark the end of a list",
+  "settings_notifications_header_haptics": "Haptics",
+  "settings_section_notifications_subtitle_haptics": "Service reminders & haptics",
   "settings_appearance_countryFlags_title": "Country flags",
   "settings_appearance_countryFlags_subtitle_sites": "Show a small flag beside each site's location",
   "settings_appearance_countryFlags_subtitle_dives": "Show a small flag beside each dive's site location",
@@ -27981,6 +28001,7 @@
   "attrLabel_burn_time_h": "Burn time",
   "attrLabel_cell_slot": "Cell slot",
   "attrLabel_installed_date": "Installed",
+  "attrLabel_ownership_end_date": "Ownership ended",
   "attrLabel_rechargeable": "Rechargeable",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",
@@ -29981,6 +30002,15 @@
       }
     }
   },
+  "dataQuality_msg_starterCylinder": "Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive's computers recorded its gas. It still counts toward gas use and statistics.",
+  "@dataQuality_msg_starterCylinder": {
+    "description": "A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.",
+    "placeholders": {
+      "tankNumber": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_msg_switchMod": "Gas switch at {depth} is beyond that gas's MOD of {mod}",
   "@dataQuality_msg_switchMod": {
     "placeholders": {
@@ -30360,6 +30390,10 @@
         "type": "String"
       }
     }
+  },
+  "dataQuality_repairLabel_removeStarterCylinder": "Remove cylinder",
+  "@dataQuality_repairLabel_removeStarterCylinder": {
+    "description": "Button that removes an untouched default cylinder no computer recorded from the dive."
   },
   "dataQuality_repairLabel_recompute": "Recalculate from profile",
   "dataQuality_repairLabel_swapPressures": "Swap start/end pressure",
@@ -36234,6 +36268,18 @@
   "speciesReview_resultNotTagged": "Not tagged",
   "speciesReview_resultSplit": "Tagged on {tagged} of {total}",
   "@speciesReview_resultSplit": {"description": "A species whose photos got different answers: tagged on some.", "placeholders": {"tagged": {"type": "int"}, "total": {"type": "int"}}},
+  "speciesReview_another": "Another species",
+  "@speciesReview_another": {"description": "The third answer beside Yes and No on Species to review: the app named the wrong species, and the diver names the right one (issue #5854)."},
+  "speciesReview_anotherTooltip": "Not {name}: name the right species",
+  "@speciesReview_anotherTooltip": {"description": "Tooltip on the Another species button: name is the species the app suggested.", "placeholders": {"name": {"type": "String"}}},
+  "speciesReview_anotherTitle": "What is it?",
+  "@speciesReview_anotherTitle": {"description": "Title of the sheet where the diver names the species a photo really shows, from the app's possible matches or a search (issue #5854)."},
+  "speciesReview_searchAllSpecies": "Search all species",
+  "@speciesReview_searchAllSpecies": {"description": "Button on the Another species sheet that opens a search of every species."},
+  "speciesReview_resultNamedAs": "Tagged as {name}",
+  "@speciesReview_resultNamedAs": {"description": "A photo or row answered with another species: tagged as the species the diver named.", "placeholders": {"name": {"type": "String"}}},
+  "speciesReview_resultAnother": "Another species on {count} of {total}",
+  "@speciesReview_resultAnother": {"description": "A row where some photos were answered with another species, of how many.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "speciesReview_yesToAll": "Yes to all",
   "speciesReview_yesToAllDives": "Yes to all dives",
   "speciesReview_noToAll": "No to all",
@@ -37884,10 +37930,63 @@
     }
   },
   "dataQuality_detector_transmitter_gear_serial_mismatch": "Transmitter serial mismatch",
+  "dataQuality_detector_starter_cylinder": "Unused default cylinder",
   "dataQuality_msg_transmitterGearSerialMismatch": "Transmitter {serial} is linked to a gear item recorded with a different serial",
   "@dataQuality_msg_transmitterGearSerialMismatch": {
     "placeholders": {
       "serial": { "type": "String" }
+    }
+  },
+  "dataQuality_detector_teric_serial_order": "Reversed Teric serial",
+  "dataQuality_msg_tericSerialOrder": "The Teric stored transmitter serials with their digit pairs reversed: {pairs}",
+  "@dataQuality_msg_tericSerialOrder": {
+    "description": "A Teric serial finding: the stored serials and the serials printed on the transmitters, as dataQuality_msg_tericSerialPair pieces joined by the locale's list separator (issue #5782).",
+    "placeholders": {
+      "pairs": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialPair": "{stored} is {corrected}",
+  "@dataQuality_msg_tericSerialPair": {
+    "description": "One stored serial and the serial it really is, in a Teric serial finding.",
+    "placeholders": {
+      "stored": { "type": "String" },
+      "corrected": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialListSeparator": ", ",
+  "@dataQuality_msg_tericSerialListSeparator": {
+    "description": "Joins the dataQuality_msg_tericSerialPair pieces of one Teric serial finding, space included where the language puts one."
+  },
+  "dataQuality_repairLabel_correctTericSerials": "Correct Teric serials",
+  "@dataQuality_repairLabel_correctTericSerials": {
+    "description": "Repair button: corrects the reversed Teric serials on every flagged dive."
+  },
+  "dataQuality_tericSerials_done": "{count, plural, =1{Serials corrected on 1 dive} other{Serials corrected on {count} dives}}",
+  "@dataQuality_tericSerials_done": {
+    "description": "Summary after correcting Teric serials: how many dives changed.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_merged": "{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}",
+  "@dataQuality_tericSerials_merged": {
+    "description": "Added to the Teric serial summary: dives where two cylinders turned out to be one and were merged.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{Duplicate cylinders could not be merged on 1 dive} other{Duplicate cylinders could not be merged on {count} dives}}",
+  "@dataQuality_tericSerials_mergeFailed": {
+    "description": "Added to the Teric serial summary: dives whose duplicate cylinders could not be merged, left to their duplicate cylinder finding.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_conflicts": "Transmitter entries to review: {count}",
+  "@dataQuality_tericSerials_conflicts": {
+    "description": "Added to the Teric serial summary: registry entries left for the diver, because another set-up entry already has the corrected serial or another download still reads a transmitter labelled with the reversed one.",
+    "placeholders": {
+      "count": { "type": "int" }
     }
   },
   "dataQuality_repairLabel_useAsBailout": "Use as bailout",
@@ -42235,5 +42334,113 @@
   "diveIncidents_contributingFactors": "What contributed",
   "@diveIncidents_contributingFactors": {"description": "Dive page Near-misses section: label above the factors that contributed to the near-miss"},
   "diveIncidents_lessonsLearned": "What would help next time",
-  "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"}
+  "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"},
+  "buddies_list_groupBy_none": "None",
+  "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
+  "buddies_list_groupBy_group": "Buddy group",
+  "@buddies_list_groupBy_group": {"description": "Buddies list grouping option: by buddy group"},
+  "buddies_list_groupBy_tag": "Tag",
+  "@buddies_list_groupBy_tag": {"description": "Buddies list grouping option: by tag"},
+  "settings_conflict_field_buddyListGroupBy": "Buddies: grouping",
+  "@settings_conflict_field_buddyListGroupBy": {"description": "Sync conflict field: how the Buddies list is grouped"},
+  "settings_conflict_field_appliesToBuddies": "Offered on buddies",
+  "@settings_conflict_field_appliesToBuddies": {"description": "Sync conflict field: whether a tag is offered on buddies"},
+  "settings_conflict_field_groupId": "Buddy group",
+  "@settings_conflict_field_groupId": {"description": "Sync conflict field: the buddy group a membership belongs to"},
+  "tags_manage_scope_buddies": "Buddies",
+  "@tags_manage_scope_buddies": {"description": "Tag scope name: buddies"},
+  "tags_manage_useForBuddies": "Use for buddies",
+  "@tags_manage_useForBuddies": {"description": "Tag editor checkbox: offer the tag on buddies"},
+  "tags_manage_buddyCount": "{count, plural, =0{0 buddies} =1{{count} buddy} other{{count} buddies}}",
+  "@tags_manage_buddyCount": {"description": "Number of buddies a tag is on", "placeholders": {"count": {"type": "int"}}},
+  "tags_manage_narrowDialog_buddies": "{count, plural, =1{This tag is on {count} buddy. Turning off \"Use for buddies\" removes it from that buddy.} other{This tag is on {count} buddies. Turning off \"Use for buddies\" removes it from those buddies.}}",
+  "@tags_manage_narrowDialog_buddies": {"description": "Warning when turning off a tag's buddy scope", "placeholders": {"count": {"type": "int"}}},
+  "tags_manage_deleteMessage_buddies": "\"{tagName}\" will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}}. This cannot be undone.",
+  "@tags_manage_deleteMessage_buddies": {"description": "Confirm deleting a tag used on buddies", "placeholders": {"tagName": {"type": "String"}, "count": {"type": "int"}}},
+  "tags_manage_bulkDeleteMessage_buddies": "These tags will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}} total. This cannot be undone.",
+  "@tags_manage_bulkDeleteMessage_buddies": {"description": "Confirm deleting several tags used on buddies", "placeholders": {"count": {"type": "int"}}},
+  "tags_manage_mergeAffected_buddies": "This will affect {count, plural, =1{{count} buddy} other{{count} buddies}} total.",
+  "@tags_manage_mergeAffected_buddies": {"description": "Merge dialog: buddies affected", "placeholders": {"count": {"type": "int"}}},
+  "buddies_list_groupBy": "Group by",
+  "@buddies_list_groupBy": {"description": "Buddies sort sheet: heading of the grouping choice"},
+  "buddies_group_noGroup": "No group",
+  "@buddies_group_noGroup": {"description": "Buddies list grouped by buddy group: section of buddies in no group"},
+  "buddies_group_noTags": "No tags",
+  "@buddies_group_noTags": {"description": "Buddies list grouped by tag: section of buddies with no tag"},
+  "buddies_groups_manage": "Manage groups",
+  "@buddies_groups_manage": {"description": "Action that opens the page for managing buddy groups"},
+  "buddies_group_emptyHintGroups": "Make groups for the shops, clubs and crews you dive with.",
+  "@buddies_group_emptyHintGroups": {"description": "Hint above the Buddies list grouped by buddy group when the diver has no groups"},
+  "buddies_group_emptyHintTags": "Tag your buddies to group them here.",
+  "@buddies_group_emptyHintTags": {"description": "Hint above the Buddies list grouped by tag when no buddy has a tag"},
+  "buddies_groups_title": "Buddy groups",
+  "@buddies_groups_title": {"description": "Title of the page listing buddy groups"},
+  "buddies_groups_new": "New group",
+  "@buddies_groups_new": {"description": "Title when creating a buddy group"},
+  "buddies_groups_edit": "Edit group",
+  "@buddies_groups_edit": {"description": "Title when editing a buddy group"},
+  "buddies_groups_name": "Name",
+  "@buddies_groups_name": {"description": "Buddy group name field"},
+  "buddies_groups_nameRequired": "Enter a name",
+  "@buddies_groups_nameRequired": {"description": "Error when a buddy group has no name"},
+  "buddies_groups_duplicateName": "Another group has this name",
+  "@buddies_groups_duplicateName": {"description": "Warning under the name when another buddy group has the same name; saving is still allowed"},
+  "buddies_groups_noCenter": "No dive center",
+  "@buddies_groups_noCenter": {"description": "Shown when a buddy group links no dive center"},
+  "buddies_groups_centerHelp": "On dives at this center, the buddy picker lists this group first.",
+  "@buddies_groups_centerHelp": {"description": "Explains what linking a buddy group to a dive center does"},
+  "buddies_groups_clearCenter": "Clear dive center",
+  "@buddies_groups_clearCenter": {"description": "Tooltip: unlink the dive center from a buddy group"},
+  "buddies_groups_notes": "Notes",
+  "@buddies_groups_notes": {"description": "Buddy group notes field"},
+  "buddies_groups_members": "Members",
+  "@buddies_groups_members": {"description": "Heading of a buddy group's member list"},
+  "buddies_groups_addMembers": "Add members",
+  "@buddies_groups_addMembers": {"description": "Action that picks buddies to add to a group"},
+  "buddies_groups_searchBuddies": "Search buddies",
+  "@buddies_groups_searchBuddies": {"description": "Search field hint when picking group members"},
+  "buddies_groups_delete": "Delete group",
+  "@buddies_groups_delete": {"description": "Delete a buddy group: tooltip and dialog title"},
+  "buddies_groups_deleteConfirm": "Delete \"{name}\"? The buddies stay; only the group goes.",
+  "@buddies_groups_deleteConfirm": {"description": "Confirm deleting a buddy group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_groups_empty": "Group your buddies",
+  "@buddies_groups_empty": {"description": "Empty state title on the buddy groups page"},
+  "buddies_groups_removeMember": "Remove {name}",
+  "@buddies_groups_removeMember": {"description": "Tooltip on a member chip: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_section_groups": "Groups",
+  "@buddies_section_groups": {"description": "Buddy page section: the buddy groups the buddy is in"},
+  "buddies_groups_addToGroup": "Add to group",
+  "@buddies_groups_addToGroup": {"description": "Buddy page sitting: add the buddy to a group"},
+  "buddies_groups_newEllipsis": "New group…",
+  "@buddies_groups_newEllipsis": {"description": "Menu item: make a new buddy group and put the buddy in it"},
+  "buddies_groups_removeFrom": "Remove from {name}",
+  "@buddies_groups_removeFrom": {"description": "Tooltip on a group chip in the buddy sitting: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_detail_showBuddiesWith": "Show buddies tagged {tag}",
+  "@buddies_detail_showBuddiesWith": {"description": "Tooltip on a buddy's tag chip: show the buddies with this tag", "placeholders": {"tag": {"type": "String"}}},
+  "buddies_picker_allBuddies": "All buddies",
+  "@buddies_picker_allBuddies": {"description": "Buddy picker: heading of everyone below the dive centre's groups"},
+  "diveCenters_detail_people": "People",
+  "@diveCenters_detail_people": {"description": "Dive center page section: the buddies in the groups linked to this center"},
+  "query_buddies_groups": "Groups",
+  "@query_buddies_groups": {"description": "Query field: a buddy's groups"},
+  "query_buddies_tags": "Tags",
+  "@query_buddies_tags": {"description": "Query field: a buddy's tags"},
+  "query_buddyGroups_name": "Name",
+  "@query_buddyGroups_name": {"description": "Query field: a buddy group's name"},
+  "query_buddyGroups_notes": "Notes",
+  "@query_buddyGroups_notes": {"description": "Query field: a buddy group's notes"},
+  "query_buddyGroups_memberCount": "Member count",
+  "@query_buddyGroups_memberCount": {"description": "Query field: how many buddies a group holds"},
+  "query_buddyGroups_members": "Members",
+  "@query_buddyGroups_members": {"description": "Query field: the buddies in a group"},
+  "query_entity_buddyGroups": "Buddy groups",
+  "@query_entity_buddyGroups": {"description": "Query subject name: buddy groups"},
+  "buddies_groups_notFound": "This group no longer exists",
+  "@buddies_groups_notFound": {"description": "Shown when a buddy group page is opened for a group that was deleted"},
+  "buddies_groups_saveFailed": "Couldn't save the group",
+  "@buddies_groups_saveFailed": {"description": "Shown when saving or deleting a buddy group fails"},
+  "buddies_groups_loadFailed": "Couldn't load the group",
+  "@buddies_groups_loadFailed": {"description": "Shown when a buddy group could not be read"},
+  "buddies_groups_deleteFailed": "Couldn't delete the group",
+  "@buddies_groups_deleteFailed": {"description": "Shown when deleting a buddy group fails"}
 }

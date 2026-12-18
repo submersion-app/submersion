@@ -52,6 +52,7 @@ void main() {
     final shared = {
       ...EquipmentAttributeCatalog.universal,
       ...EquipmentAttributeCatalog.purchase,
+      ...EquipmentAttributeCatalog.ownership,
       ...EquipmentAttributeCatalog.appearance,
     }.map((d) => d.key).toSet();
 

@@ -760,12 +760,20 @@ extension RungsFromV340 on AppDatabase {
     if (from < 447) await _assertBuddyNameSuffixColumn();
     if (from < 447) await reportProgress();
 
-    // v449 (issue #5844): diver_settings.marine_life_naming_level, the
-    // marine life naming level that was a per-device preference. Nullable,
-    // no backfill (each device adopts its own pref on load), re-asserted in
-    // beforeOpen. The floor does not move. Numbered 449: main holds 447
-    // (#5795) and open work (#5836) claims 448.
-    if (from < 449) await _assertMarineLifeNamingLevelColumn();
-    if (from < 449) await reportProgress();
+    // v451 (issue #5814): buddy groups, their members, buddy tags,
+    // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
+    // tables and nullable or defaulted columns, re-asserted in beforeOpen.
+    // The floor does not move. Numbered 451: main holds 447 (#5795), and
+    // open #5738, #5846 and #5850 claim 448 to 450.
+    if (from < 451) await _assertBuddyGroupSchema();
+    if (from < 451) await reportProgress();
+
+    // v452 (issue #5844): diver_settings.marine_life_naming_level and its own
+    // sync clock, the marine life naming level that was a per-device
+    // preference. Nullable, no backfill (each device adopts its own pref on
+    // load), re-asserted in beforeOpen. The floor does not move. Numbered 452:
+    // main holds 451 (#5814).
+    if (from < 452) await _assertMarineLifeNamingLevelColumn();
+    if (from < 452) await reportProgress();
   }
 }

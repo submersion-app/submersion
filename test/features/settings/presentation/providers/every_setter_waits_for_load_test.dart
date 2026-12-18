@@ -291,6 +291,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setMarineLifeNamingLevel('surer'),
     n.setO2CellUnit(O2CellUnit.values.last),
     n.setCounterdiffusionShowAll(!d.counterdiffusionShowAll),
+    n.setHapticFeedbackEnabled(!d.hapticFeedbackEnabled),
     n.setPerdixOverlayEnabled(!d.perdixOverlayEnabled),
     n.setPerdixOverlayPosition(0.25, 0.75),
     n.setShowDetailsPaneForSection('dives', !d.showDetailsPaneDives),

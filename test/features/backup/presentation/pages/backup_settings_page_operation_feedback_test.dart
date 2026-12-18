@@ -27,6 +27,7 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_file_picker_platform.dart';
+import '../../../../support/haptics_recorder.dart';
 
 void main() {
   late Directory tempDir;
@@ -53,21 +54,23 @@ void main() {
     if (tempDir.existsSync()) await tempDir.delete(recursive: true);
   });
 
-  Widget buildApp() => ProviderScope(
-    overrides: [
-      localeProvider.overrideWithValue('en'),
-      sharedPreferencesProvider.overrideWithValue(prefs),
-      backupServiceProvider.overrideWithValue(service),
-      cloudStorageProviderProvider.overrideWithValue(null),
-      quarantinedDatabasesProvider.overrideWith((ref) async => const []),
-      backupHistoryProvider.overrideWith((ref) async => const []),
-    ],
-    child: const MaterialApp(
-      // English labels are asserted, so the locale is pinned.
-      locale: Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: BackupSettingsPage(),
+  Widget buildApp() => withHaptics(
+    ProviderScope(
+      overrides: [
+        localeProvider.overrideWithValue('en'),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        backupServiceProvider.overrideWithValue(service),
+        cloudStorageProviderProvider.overrideWithValue(null),
+        quarantinedDatabasesProvider.overrideWith((ref) async => const []),
+        backupHistoryProvider.overrideWith((ref) async => const []),
+      ],
+      child: const MaterialApp(
+        // English labels are asserted, so the locale is pinned.
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BackupSettingsPage(),
+      ),
     ),
   );
 
@@ -83,15 +86,17 @@ void main() {
   /// The page in [container], or a blank screen when [showPage] is false,
   /// as when the diver has left it.
   Widget buildIn(ProviderContainer container, {bool showPage = true}) =>
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: showPage
-              ? const BackupSettingsPage()
-              : const Scaffold(body: SizedBox()),
+      withHaptics(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: showPage
+                ? const BackupSettingsPage()
+                : const Scaffold(body: SizedBox()),
+          ),
         ),
       );
 
@@ -178,6 +183,7 @@ void main() {
 
   testWidgets('a finished backup is reported in a snack bar', (tester) async {
     usePhoneView(tester);
+    final haptics = recordHaptics();
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
@@ -191,12 +197,15 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Watched to the end, so it closes with the success taps (#5715).
+    expect(haptics, [Haptic.light, Haptic.light]);
   });
 
   testWidgets('a failed backup stays up in a snack bar the diver closes', (
     tester,
   ) async {
     usePhoneView(tester);
+    final haptics = recordHaptics();
     service.backupFailure = StateError('disk full');
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -214,6 +223,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(haptics, [Haptic.heavy]);
   });
 
   testWidgets('Save a backup file spins on its row, then reports in a snack '
@@ -257,6 +267,7 @@ void main() {
   testWidgets('a backup that ended while the page was closed is reported '
       'when it opens, once', (tester) async {
     usePhoneView(tester);
+    final haptics = recordHaptics();
     final container = ProviderContainer(overrides: overrides());
     await tester.pumpWidget(buildIn(container, showPage: false));
     service.backupFailure = StateError('disk full');
@@ -265,6 +276,8 @@ void main() {
     await tester.pumpWidget(buildIn(container));
     await tester.pumpAndSettle();
     expect(snackBarText('Backup failed'), findsOneWidget);
+    // Not watched while it ran, so no haptic when it is told (#5715).
+    expect(haptics, isEmpty);
     closeSnackBar(tester);
     await tester.pumpAndSettle();
 

@@ -97,6 +97,8 @@ import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_mode_ribbon.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/haptics/scroll_edge_haptics.dart';
 
 const Locale _defaultFallbackLocale = Locale('en');
 const Set<String> _invalidSystemLocaleLanguageCodes = {'c', 'posix'};
@@ -1041,7 +1043,19 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         );
         // Here rather than through MaterialApp.scaffoldMessengerKey, which
         // would give the key MaterialApp's plain messenger instead of this one.
-        return AppScaffoldMessenger(key: _scaffoldMessengerKey, child: app);
+        // The haptics scope sits above it, so snack bars and dialogs reach the
+        // setting, and the edge bump hears every list in the app (#5715).
+        return Consumer(
+          builder: (context, ref, child) => HapticsScope(
+            enabled: ref.watch(
+              settingsProvider.select((s) => s.hapticFeedbackEnabled),
+            ),
+            child: child!,
+          ),
+          child: ScrollEdgeHaptics(
+            child: AppScaffoldMessenger(key: _scaffoldMessengerKey, child: app),
+          ),
+        );
       },
     );
   }

@@ -449,6 +449,11 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: certificationListGroupByLabeler,
   ),
+  'buddyListGroupBy': ConflictField(
+    (l) => l.settings_conflict_field_buddyListGroupBy,
+    FieldKind.enumValue,
+    enumLabel: buddyListGroupByLabeler,
+  ),
   'equipmentArrangement': ConflictField(
     (l) => l.settings_conflict_field_equipmentArrangement,
     FieldKind.opaque,

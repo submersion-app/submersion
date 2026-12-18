@@ -1,5 +1,6 @@
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// Why a consolidation was rejected outright.
@@ -106,7 +107,7 @@ class DiveConsolidationBuilder {
 
   /// How far apart, in percent, two cylinders' O2 and He may be and still
   /// be the same gas: the tolerance the fold pairs cylinders by.
-  static const double gasTolerancePct = 0.5;
+  static const double gasTolerancePct = cylinderGasTolerancePct;
   static const double _pressureToleranceBar = 5.0;
 
   /// How far a strong profile fit may sit from the entry-time offset before
@@ -370,11 +371,9 @@ class DiveConsolidationBuilder {
     if (primary.role.isBreathingGas != secondary.role.isBreathingGas) {
       return false;
     }
-    final o2Close =
-        (primary.gasMix.o2 - secondary.gasMix.o2).abs() <= gasTolerancePct;
-    final heClose =
-        (primary.gasMix.he - secondary.gasMix.he).abs() <= gasTolerancePct;
-    if (!o2Close || !heClose) return false;
+    // Within the tolerance, or oxygen logged as 99% by one side and entered
+    // as 100% on the other (issue #5798).
+    if (!sameCylinderGas(primary.gasMix, secondary.gasMix)) return false;
     if (!comparePressures) return true;
     // Pressures rarely agree across computers (different logging cadence,
     // missing air-integration, etc.), so gas mix alone identifies the same

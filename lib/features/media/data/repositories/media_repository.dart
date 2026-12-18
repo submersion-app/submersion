@@ -15,12 +15,15 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_awaiting_owner.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
+import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/repair/media_repair_service.dart';
+import 'package:submersion/features/media/data/services/species_tag_removal.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -37,6 +40,12 @@ class MediaRepository {
   final _people = MediaPeopleRepository();
   final _gear = MediaGearRepository();
   final _owners = MediaOwnerLinkRepository();
+  // Species tags go through the untag rule before their photo is deleted,
+  // so the sighting a tag logged goes too (issue #5845).
+  final _speciesTags = SpeciesTagRemoval(
+    tags: MediaSpeciesRepository(),
+    species: SpeciesRepository(),
+  );
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(MediaRepository);
 
@@ -616,6 +625,7 @@ class MediaRepository {
     try {
       _log.info('Deleting media: $id');
       await _db.transaction(() async {
+        await _speciesTags.removeTagsOf([id]);
         await _dropEnrichmentRows([id]);
         await _tagLinks.deleteLinksFor([id]);
         await _people.deleteForMedia([id]);
@@ -686,6 +696,9 @@ class MediaRepository {
           }
           if (targets.isEmpty) return const <String>[];
         }
+        // Species tags first, by the untag rule: the cascade would drop
+        // them and leave the sightings they logged (issue #5845).
+        await _speciesTags.removeTagsOf(targets);
         // Before the parents: the enrichment rows would otherwise vanish on
         // the FK cascade, which removes them without logging anything. See
         // [_dropEnrichmentRows] for why the tombstone matters.

@@ -254,6 +254,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(counterdiffusionShowAll: value);
 
   @override
+  Future<void> setHapticFeedbackEnabled(bool value) async =>
+      state = state.copyWith(hapticFeedbackEnabled: value);
+
+  @override
   Future<void> setDefaultShowGtr(bool value) async =>
       state = state.copyWith(defaultShowGtr: value);
 
@@ -2497,6 +2501,17 @@ void main() {
       expect(find.text('10 days before a trip'), findsOneWidget);
       // The persisted value appears in the dropdown's options.
       expect(find.byType(DropdownButton<int>), findsOneWidget);
+    });
+
+    testWidgets('ends with the Haptics group (issue #5715)', (tester) async {
+      await tester.pumpWidget(buildNotificationsWidget(getOverrides()));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Haptic feedback'), 200);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Haptics'), findsOneWidget);
+      expect(find.text('Haptic feedback'), findsOneWidget);
     });
   });
 
