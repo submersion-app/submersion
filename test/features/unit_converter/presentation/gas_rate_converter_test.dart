@@ -196,4 +196,23 @@ void main() {
       );
     });
   });
+
+  testWidgets('tapping Custom again keeps the custom cylinder', (tester) async {
+    await _pump(tester);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_field('L'), '7');
+    await tester.pump();
+    await tester.enterText(_field('bar'), '232');
+    await tester.pump();
+    await tester.enterText(_field('L/min'), '20');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+    await tester.pumpAndSettle();
+
+    expect(_text(tester, 'L'), '7');
+    expect(_text(tester, 'bar'), '232');
+    expect(_text(tester, 'bar/min'), '2.86');
+  });
 }

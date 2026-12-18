@@ -142,6 +142,9 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   }
 
   void _onCustom() {
+    // A chip calls back on every tap, the selected one included: a second tap
+    // on Custom must keep what the diver typed there.
+    if (_custom) return;
     // A custom cylinder starts from the one chosen, so it is never blank.
     _custom = true;
     _errors.clear();
