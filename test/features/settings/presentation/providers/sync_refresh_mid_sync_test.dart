@@ -139,6 +139,10 @@ void main() {
   late SharedPreferences prefs;
 
   setUp(() async {
+    // Every sync and rebuild here queues on the process-wide coordinator. A
+    // turn another file left running (CI bundles files in one isolate, issue
+    // #2500) would hold them all, so each test starts from an empty queue.
+    SyncCoordinator.reset();
     await setUpTestDatabase();
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
@@ -146,6 +150,7 @@ void main() {
 
   tearDown(() {
     DatabaseService.instance.resetForTesting();
+    SyncCoordinator.reset();
   });
 
   Future<ProviderContainer> makeContainer(
