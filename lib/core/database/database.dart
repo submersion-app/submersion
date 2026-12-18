@@ -2099,6 +2099,11 @@ class AppDatabase extends _$AppDatabase {
     // older peer omits, so the floor does not move. Numbered 437: main
     // holds 436 and open work (#5536) claims 435.
     437,
+    // v438: certifications.is_archived, a card kept as a record that no
+    // longer warns or counts (issue #5601). Defaulted off, no backfill; the
+    // floor does not move. Numbered 438: main holds 437 and 439
+    // and left 438 for this change.
+    438,
     // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
     // dive was spent in, which the Warmest dive record ranks by (issue
     // #5579), and profile_min_temp_c, which the Coldest dive record falls

@@ -4750,6 +4750,45 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inativas';
+
+  @override
+  String get certifications_status_superseded => 'Substituída';
+
+  @override
+  String get certifications_status_archived => 'Arquivada';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Guardada como registro. Já não avisa nem conta.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Substituída pelo cartão emitido em $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Substituída por um cartão mais recente.';
+
+  @override
+  String get certifications_detail_action_archive => 'Arquivar';
+
+  @override
+  String get certifications_detail_action_restore => 'Restaurar';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certificação arquivada';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certificação restaurada';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inativas';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'Mais opções';
 
   @override

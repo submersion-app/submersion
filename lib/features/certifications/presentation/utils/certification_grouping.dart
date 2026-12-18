@@ -2,6 +2,7 @@ import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// How the certification list and wallet are grouped (#3359). App-wide,
@@ -16,6 +17,9 @@ enum CertificationGroupBy { status, agency, none }
 const String certificationExpiredGroupKey = 'expired';
 const String certificationExpiringSoonGroupKey = 'expiringSoon';
 const String certificationValidGroupKey = 'valid';
+
+/// Archived and superseded certifications (issue #5601), placed last.
+const String certificationInactiveGroupKey = 'inactive';
 
 /// Key of the group holding [agencyId]'s professional ratings when
 /// grouping by agency (issue #730). The agency's own group keeps the bare
@@ -40,6 +44,8 @@ class CertificationGroup {
 
 /// The groups [groupBy] asks for, over [sortedCertifications] (expected
 /// already sorted -- certifications keep that order inside each group).
+/// [superseding], from [supersedingCertifications], sends superseded cards
+/// to the inactive status group, with the archived ones.
 ///
 /// Returns an empty list for [CertificationGroupBy.none]: callers render
 /// [sortedCertifications] flat, with no section headers, rather than call
@@ -49,9 +55,13 @@ List<CertificationGroup> groupCertificationsFor(
   List<Certification> sortedCertifications, {
   required AppLocalizations l10n,
   CertificationCatalog? catalog,
+  Map<String, Certification> superseding = const {},
 }) => switch (groupBy) {
   CertificationGroupBy.none => const [],
-  CertificationGroupBy.status => _groupByStatus(sortedCertifications),
+  CertificationGroupBy.status => _groupByStatus(
+    sortedCertifications,
+    superseding,
+  ),
   CertificationGroupBy.agency => _groupByAgency(
     sortedCertifications,
     catalog ?? CertificationCatalog.builtInOnly,
@@ -60,15 +70,24 @@ List<CertificationGroup> groupCertificationsFor(
 };
 
 /// Fixed Expired / Expiring Soon / Valid order, matching the certification
-/// list's historical (pre-#3359) behavior. A status with no certifications
-/// in it contributes no group (issue's "empty groups are hidden").
-List<CertificationGroup> _groupByStatus(List<Certification> certifications) {
+/// list's historical (pre-#3359) behavior, then Inactive (issue #5601): an
+/// archived or superseded card never lands in Expired. A status with no
+/// certifications in it contributes no group (issue's "empty groups are
+/// hidden").
+List<CertificationGroup> _groupByStatus(
+  List<Certification> certifications,
+  Map<String, Certification> superseding,
+) {
   final expired = <Certification>[];
   final expiringSoon = <Certification>[];
   final valid = <Certification>[];
+  final inactive = <Certification>[];
 
   for (final cert in certifications) {
-    if (cert.isExpired) {
+    if (certificationActivity(cert, superseding) !=
+        CertificationActivity.active) {
+      inactive.add(cert);
+    } else if (cert.isExpired) {
       expired.add(cert);
     } else if (cert.expiresWithin(90)) {
       expiringSoon.add(cert);
@@ -95,6 +114,12 @@ List<CertificationGroup> _groupByStatus(List<Certification> certifications) {
         key: certificationValidGroupKey,
         label: '',
         certifications: valid,
+      ),
+    if (inactive.isNotEmpty)
+      CertificationGroup(
+        key: certificationInactiveGroupKey,
+        label: '',
+        certifications: inactive,
       ),
   ];
 }
@@ -164,6 +189,7 @@ List<Certification> flattenCertificationGroups(
   List<Certification> sortedCertifications, {
   required AppLocalizations l10n,
   CertificationCatalog? catalog,
+  Map<String, Certification> superseding = const {},
 }) {
   if (groupBy == CertificationGroupBy.none) return sortedCertifications;
   return [
@@ -172,6 +198,7 @@ List<Certification> flattenCertificationGroups(
       sortedCertifications,
       l10n: l10n,
       catalog: catalog,
+      superseding: superseding,
     ))
       ...group.certifications,
   ];

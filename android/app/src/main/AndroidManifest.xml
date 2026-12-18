@@ -206,6 +206,16 @@
                 <!-- Buddy cards (issue #3728): the card is in the fragment. -->
                 <data android:scheme="https" android:host="submersion.app" android:path="/b"/>
             </intent-filter>
+            <!-- A dive computer download cable plugged in (issue #5689):
+                 Android offers to open the app on its import screen, and
+                 accepting grants USB permission for the cable. The list is
+                 the cables the libdivecomputer plugin can open. -->
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/dive_cable_filter"/>
         </activity>
         <!-- Buddy card swap (issue #3728): while the swap screen is open the
              phone presents the diver's card as an NFC tag (Type 4 NDEF). -->

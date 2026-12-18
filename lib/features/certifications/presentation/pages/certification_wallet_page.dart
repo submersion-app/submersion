@@ -139,6 +139,7 @@ class CertificationWalletPage extends ConsumerWidget {
             ),
             l10n: context.l10n,
             catalog: context.certificationCatalog,
+            superseding: ref.watch(certificationSupersessionProvider),
           );
 
           return CertificationEcardGrid(
