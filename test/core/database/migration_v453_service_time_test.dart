@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v452: service_records.service_time_minutes, a service's optional
+/// Schema v453: service_records.service_time_minutes, a service's optional
 /// wall-clock time of day (issue #5851). Additive and nullable, so the sync
 /// floor holds.
 void main() {
@@ -38,13 +38,13 @@ void main() {
               .getSingle())
           .data;
 
-  test('v452 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(452));
-    expect(AppDatabase.migrationVersions, contains(452));
+  test('v453 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(453));
+    expect(AppDatabase.migrationVersions, contains(453));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(452));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(453));
   });
 
   test(

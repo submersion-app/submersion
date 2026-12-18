@@ -32,7 +32,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // record read selects the whole row, for the same reason.
     await _assertFirmwareRecordColumn();
 
-    // v452: service_records.service_time_minutes (issue #5851). Every
+    // v453: service_records.service_time_minutes (issue #5851). Every
     // service record read selects the whole row.
     await _assertServiceTimeColumn();
 

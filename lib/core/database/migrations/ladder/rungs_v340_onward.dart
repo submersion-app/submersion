@@ -775,13 +775,21 @@ extension RungsFromV340 on AppDatabase {
     if (from < 451) await _assertBuddyGroupSchema();
     if (from < 451) await reportProgress();
 
-    // v452 (issue #5851): service_records.service_time_minutes, the
+    // v452 (issue #5581): diver_settings.dive_role_order, each diver's own
+    // order of dive roles. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 437 and then 448
+    // as main moved past them while this was open: a database past a rung
+    // never runs it. Numbered 452: main holds 451 (#5814), and open #5738,
+    // #5846 and #5850 claim 448 to 450.
+    if (from < 452) await _assertDiveRoleOrderColumn();
+    if (from < 452) await reportProgress();
+
+    // v453 (issue #5851): service_records.service_time_minutes, the
     // wall-clock time of day a service was done, which hours and dives
     // clocks count usage from. Additive and nullable, no backfill;
-    // re-asserted in beforeOpen. The floor does not move. Numbered 452:
-    // main holds 451 (#5814); open work (#5738, #5846, #5850) claims 448
-    // to 450.
-    if (from < 452) await _assertServiceTimeColumn();
-    if (from < 452) await reportProgress();
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 452 when main took it (#5581): a database past a rung never runs it.
+    if (from < 453) await _assertServiceTimeColumn();
+    if (from < 453) await reportProgress();
   }
 }

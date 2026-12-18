@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 452;
+  static const int currentSchemaVersion = 453;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2147,11 +2147,18 @@ class AppDatabase extends _$AppDatabase {
     // main holds 447 (#5795), and open #5738, #5846 and #5850 claim 448 to
     // 450.
     451,
-    // v452: service_records.service_time_minutes, a service's optional
-    // wall-clock time of day (issue #5851). Additive and nullable, no
-    // backfill; the floor does not move. Numbered 452: main holds 451
-    // (#5814) and open work claims 448 to 450.
+    // v452: diver_settings.dive_role_order, each diver's own order of dive
+    // roles (issue #5581). Additive nullable column, no backfill; the floor
+    // does not move. Renumbered from 437 and then 448 as main moved past
+    // them while this was open: a database past a rung never runs it.
+    // Numbered 452: main holds 451 (#5814), and open #5738, #5846 and
+    // #5850 claim 448 to 450.
     452,
+    // v453: service_records.service_time_minutes, a service's optional
+    // wall-clock time of day (issue #5851). Additive and nullable, no
+    // backfill; the floor does not move. Renumbered from 452 when main took
+    // it (#5581): a database past a rung never runs it.
+    453,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

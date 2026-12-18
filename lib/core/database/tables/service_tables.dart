@@ -133,7 +133,7 @@ class ServiceRecords extends Table {
   /// every other kind of record.
   TextColumn get firmwareVersion => text().nullable()();
 
-  /// v452: the wall-clock time of day the service was done, in minutes after
+  /// v453: the wall-clock time of day the service was done, in minutes after
   /// midnight (issue #5851); null when no time was given. Hours and dives
   /// clocks count usage from it, else from the start of the service date.
   IntColumn get serviceTimeMinutes => integer().nullable()();
