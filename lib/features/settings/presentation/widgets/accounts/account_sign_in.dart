@@ -27,6 +27,7 @@ import 'package:submersion/features/settings/presentation/widgets/cloud_provider
 import 'package:submersion/features/settings/presentation/widgets/dropbox_connect_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/google_web_client_id_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 final _log = LoggerService.forClass(OwnServerForm);
@@ -55,7 +56,7 @@ Future<bool> canSignInOnThisBuild(
 /// [expectedAccountId] (its `account_id`) decides instead where the new
 /// sign-in has one, since several Dropbox accounts can share an email; it
 /// defaults to the id [group] has on record, and a refusal no caller handles
-/// is shown in a snack bar.
+/// is shown in a dialog.
 Future<bool> signInToGroup(
   BuildContext context,
   WidgetRef ref,
@@ -87,25 +88,22 @@ Future<bool> signInToGroup(
       // account page, the chooser, Set up Photos): another workspace behind
       // the same email must not take over this account's connection. A
       // caller with no handler for the refusal has it shown here.
-      final messenger = ScaffoldMessenger.maybeOf(context);
-      final l10n = context.l10n;
+      String? refused;
       ok = await _signInDropbox(
         context,
         group.rows.first.id,
         expectedAccount: expectedAccount,
         expectedAccountId: expectedAccountId ?? group.providerAccountId,
-        onDifferentAccount:
-            onDifferentAccount ??
-            (account) => messenger?.showSnackBar(
-              SnackBar(
-                content: Text(
-                  l10n.settings_accounts_differentAccount_otherAccountBody(
-                    account,
-                  ),
-                ),
-              ),
-            ),
+        onDifferentAccount: onDifferentAccount ?? (a) => refused = a,
       );
+      final other = refused;
+      if (other != null && context.mounted) {
+        await _showRefusedAccount(
+          context,
+          expected: expectedAccount ?? group.identifier,
+          signedIn: other,
+        );
+      }
       if (ok) {
         await _recordIdentity(container, group.rows.first, AccountKind.dropbox);
       }
@@ -153,6 +151,53 @@ Future<bool> signInToGroup(
     await _refreshSyncAfterSignIn(container, group);
   }
   return ok;
+}
+
+/// The sentence that tells the diver the account they signed in to,
+/// [signedIn], is not the one Submersion uses, [expected]. An account told
+/// apart by its id can share the expected one's address, or be on record by
+/// id alone: naming both would then read as the same account, or as an empty
+/// name. A refused workspace account arrives as "address (Team)"
+/// (DropboxAuthManager's mismatch label), so its address is compared on its
+/// own: the team alone tells the two apart, and the sentence names it once.
+String differentAccountBody(
+  AppLocalizations l10n, {
+  required String? expected,
+  required String signedIn,
+}) {
+  final wanted = (expected ?? '').trim().toLowerCase();
+  final got = signedIn.trim().toLowerCase();
+  final indistinct =
+      wanted.isEmpty || got == wanted || got.startsWith('$wanted (');
+  return indistinct
+      ? l10n.settings_accounts_differentAccount_otherAccountBody(signedIn)
+      : l10n.settings_accounts_differentAccount_body(expected!, signedIn);
+}
+
+/// Tells the diver a sign-in was refused as another account, for a caller
+/// with no handling of its own. A dialog, once the connect dialog has
+/// closed: a snack bar would sit under a sheet the sign-in started from.
+Future<void> _showRefusedAccount(
+  BuildContext context, {
+  required String? expected,
+  required String signedIn,
+}) {
+  final l10n = context.l10n;
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.settings_accounts_differentAccount_title),
+      content: Text(
+        differentAccountBody(l10n, expected: expected, signedIn: signedIn),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The stored reason a backup copy failed no longer holds once its account
@@ -240,7 +285,30 @@ Future<ConnectedAccount?> addAccountRow(
         await _recordIdentity(container, row, AccountKind.googledrive);
       }
     case AccountKindOffer.dropbox:
-      final kept = await _connectDropbox(context);
+      // Dropbox has one row (its id is fixed), so adding it again signs in
+      // to the account that row already is: another account, even behind
+      // the same email, must not take over its connection or its id.
+      final existing = await accounts.getById(
+        accountIdFor(
+          kind: AccountKind.dropbox,
+          naturalKey: naturalKeyForKind(AccountKind.dropbox)!,
+        ),
+      );
+      if (!context.mounted) return null;
+      String? refused;
+      final kept = await _connectDropbox(
+        context,
+        expectedAccountId: existing?.providerAccountId,
+        onDifferentAccount: (a) => refused = a,
+      );
+      final other = refused;
+      if (other != null && context.mounted) {
+        await _showRefusedAccount(
+          context,
+          expected: existing?.accountIdentifier,
+          signedIn: other,
+        );
+      }
       if (kept) {
         row = await ensure(
           AccountKind.dropbox,

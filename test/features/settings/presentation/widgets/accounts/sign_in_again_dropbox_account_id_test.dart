@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
+import 'package:submersion/core/services/accounts/account_identity.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_sign_in.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/sign_in_again.dart';
 
@@ -163,7 +165,9 @@ void main() {
   // The account page's Sign in again, the account chooser and Set up Photos
   // call signInToGroup with no expectations: the account's own id still
   // decides, so another workspace behind the same email cannot take over its
-  // connection, and the refusal is shown rather than dropped.
+  // connection, and the refusal is shown rather than dropped: in a dialog,
+  // which a sheet the sign-in started from cannot cover as it does a snack
+  // bar.
   testWidgets('a sign-in with no expectations still checks the account id', (
     tester,
   ) async {
@@ -185,7 +189,8 @@ void main() {
     final done = signInToGroup(host.$1, host.$2, group);
     await connect(tester);
 
-    expect(await done, isFalse);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text("That's a different account"), findsOneWidget);
     expect(
       find.text(
         'diver@example.com (Reef Divers Ltd) is a different account from '
@@ -193,6 +198,12 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(await done, isFalse);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('a caller that handles the refusal is not shown it twice', (
@@ -220,7 +231,100 @@ void main() {
 
     expect(await done, isFalse);
     expect(handed, 'diver@example.com');
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  // "Add an account" reuses the one Dropbox row (its id is fixed), so adding
+  // Dropbox again is a sign-in to that account and is checked the same way.
+  group('Add an account > Dropbox', () {
+    final rowId = accountIdFor(
+      kind: AccountKind.dropbox,
+      naturalKey: naturalKeyForKind(AccountKind.dropbox)!,
+    );
+
+    Future<ConnectedAccountsRepository> existingRow(String? accountId) async {
+      final accounts = ConnectedAccountsRepository();
+      await accounts.create(
+        kind: AccountKind.dropbox,
+        label: 'Dropbox',
+        id: rowId,
+        accountIdentifier: 'diver@example.com',
+      );
+      if (accountId != null) {
+        await accounts.setProviderAccountId(rowId, accountId);
+      }
+      return accounts;
+    }
+
+    testWidgets('another account behind the same email is refused', (
+      tester,
+    ) async {
+      final accounts = await existingRow('dbid:personal');
+      final host = await h.pumpHost(
+        tester,
+        dropbox: fakeDropbox(
+          email: 'diver@example.com',
+          accountId: 'dbid:work',
+          teamName: 'Reef Divers Ltd',
+        ),
+      );
+
+      final added = addAccountRow(host.$1, host.$2, AccountKindOffer.dropbox);
+      await connect(tester);
+
+      expect(
+        find.text(
+          'diver@example.com (Reef Divers Ltd) is a different account from '
+          'the one Submersion uses, even if its email address is the same.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(await added, isNull);
+      expect(
+        (await accounts.getById(rowId))!.providerAccountId,
+        'dbid:personal',
+      );
+    });
+
+    testWidgets('the same account is added again', (tester) async {
+      final accounts = await existingRow('dbid:personal');
+      final host = await h.pumpHost(
+        tester,
+        dropbox: fakeDropbox(
+          email: 'diver@example.com',
+          accountId: 'dbid:personal',
+        ),
+      );
+
+      final added = addAccountRow(host.$1, host.$2, AccountKindOffer.dropbox);
+      await connect(tester);
+
+      expect((await added)?.id, rowId);
+      expect(find.text("That's a different account"), findsNothing);
+      expect(
+        (await accounts.getById(rowId))!.providerAccountId,
+        'dbid:personal',
+      );
+    });
+
+    testWidgets('a first Dropbox account takes any account', (tester) async {
+      final host = await h.pumpHost(
+        tester,
+        dropbox: fakeDropbox(accountId: 'dbid:work'),
+      );
+
+      final added = addAccountRow(host.$1, host.$2, AccountKindOffer.dropbox);
+      await connect(tester);
+
+      expect((await added)?.id, rowId);
+      expect(
+        (await ConnectedAccountsRepository().getById(rowId))!.providerAccountId,
+        'dbid:work',
+      );
+    });
   });
 
   testWidgets('a sign-in records the account id on its row', (tester) async {

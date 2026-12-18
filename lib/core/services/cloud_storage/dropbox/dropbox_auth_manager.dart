@@ -204,7 +204,18 @@ class DropboxAuthManager {
     if (auth == null) return null;
     final stored = auth.accountId;
     if (stored != null) return stored;
-    final accountId = (await _fetchAccount(await getAccessToken())).accountId;
+    // With a token for this very connection, not the cached one: a manager
+    // outlives a sign-in that replaces its connection, and a token cached (or
+    // a refresh started) before it still belongs to the old account, whose
+    // id would then be kept for the new one.
+    final tokens = await _requestToken({
+      'grant_type': 'refresh_token',
+      'refresh_token': auth.refreshToken,
+      'client_id': appKey,
+    });
+    final accountId = (await _fetchAccount(
+      tokens['access_token']! as String,
+    )).accountId;
     if (accountId == null) return null;
     // Re-read: a sign-in may have replaced the connection meanwhile, and its
     // own id must not be overwritten with this older answer.

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
@@ -153,6 +154,44 @@ void main() {
 
     final canonical = await accounts.getById(syncCanonicalId());
     expect(canonical!.providerAccountId, 'dbid:personal');
+  });
+
+  // The deduplicator runs at launch, before the first pull: a fresh clock on
+  // a canonical row a peer already published would let its stale copy undo
+  // the peer's newer edit. Every device collapses the same rows, so the id
+  // is carried locally, without a clock.
+  test('carries the id without stamping a row a peer published', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await syncS3.save(syncConfig);
+    final a = await accounts.create(kind: AccountKind.s3, label: 'x');
+    await accounts.setProviderAccountId(a.id, 'dbid:personal');
+    await SyncRepository().setSyncAccount(
+      accountId: a.id,
+      providerType: CloudProviderType.s3,
+    );
+    await accounts.ensureById(
+      id: syncCanonicalId(),
+      kind: AccountKind.s3,
+      label: 'x',
+    );
+    Future<String?> hlc() async =>
+        (await db
+                .customSelect(
+                  'SELECT hlc FROM connected_accounts WHERE id = ?',
+                  variables: [Variable.withString(syncCanonicalId())],
+                )
+                .getSingle())
+            .read<String?>('hlc');
+    final before = await hlc();
+
+    await (await dedup(prefs)).run();
+
+    expect(
+      (await accounts.getById(syncCanonicalId()))!.providerAccountId,
+      'dbid:personal',
+    );
+    expect(await hlc(), before);
   });
 
   test('is a no-op on a second run', () async {

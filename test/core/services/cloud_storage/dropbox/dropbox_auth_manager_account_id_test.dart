@@ -371,6 +371,37 @@ void main() {
       expect(kept.accountId, 'dbid:new');
     });
 
+    // A manager outlives a sign-in that replaces its connection, and its
+    // cached access token still belongs to the old account: the id must be
+    // read with a token from the connection on record, or the old account's
+    // id lands on the new connection.
+    test('reads the id with a token from the stored connection, not an '
+        'older cached one', () async {
+      final mock = MockClient((request) async {
+        if (request.url.path == '/oauth2/token') {
+          final refresh = request.bodyFields['refresh_token'];
+          return json({
+            'access_token': refresh == 'rt-work' ? 'at-work' : 'at-personal',
+            'expires_in': 14400,
+          });
+        }
+        if (request.url.path == '/2/users/get_current_account') {
+          final work = request.headers['Authorization'] == 'Bearer at-work';
+          return json(account(accountId: work ? 'dbid:work' : 'dbid:personal'));
+        }
+        return http.Response('unexpected', 500);
+      });
+      await store.save(DropboxAuthData(refreshToken: 'rt-personal'));
+      final auth = manager(mock);
+      expect(await auth.getAccessToken(), 'at-personal');
+
+      // Signed in again elsewhere, to the work account; its id unread.
+      await store.save(DropboxAuthData(refreshToken: 'rt-work'));
+
+      expect(await auth.currentAccountId(), 'dbid:work');
+      expect((await store.load())!.accountId, 'dbid:work');
+    });
+
     test('a refused token propagates and keeps the connection', () async {
       await store.save(DropboxAuthData(refreshToken: 'rt'));
       final m = manager(
