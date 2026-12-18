@@ -435,6 +435,20 @@ void main() {
       });
     }
 
+    // Tags from before the claim: a confirmed tag beside an app tag that
+    // still holds the species mark.
+    test('removing a confirmed tag claims the species for the diver', () async {
+      await service.confirmTag(mediaId: 'p2', speciesId: own);
+      final p1 = (await tags.findTag('p1', own))!;
+      await tags.handOverCreatedMarks(p1.id, species: true);
+
+      await service.untagPhoto(mediaId: 'p2', speciesId: own);
+      expect((await tags.findTag('p1', own))!.createdSpecies, isFalse);
+      await service.untagPhoto(mediaId: 'p1', speciesId: own);
+
+      expect(await species.getSpeciesById(own), isNotNull);
+    });
+
     test('removing the creating tag hands its marks on', () async {
       await service.rejectTag(mediaId: 'p1', speciesId: own);
 

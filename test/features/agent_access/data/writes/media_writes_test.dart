@@ -285,6 +285,28 @@ void main() {
         expect(await db.select(db.sightings).get(), isEmpty);
       });
 
+      test(
+        'untagging one and deleting the other lists it on the untag',
+        () async {
+          final plan = await h.preview([
+            {
+              ...updateOp('media', 'm1', {}),
+              'relations': {
+                'species_ids': {
+                  'remove': [fish],
+                },
+              },
+            },
+            deleteOp('media', 'm2'),
+          ]);
+          expect(plan.items.first.reach.records, {'sightings': 1});
+          expect(plan.items.last.reach.records, isEmpty);
+          await h.apply(plan);
+
+          expect(await db.select(db.sightings).get(), isEmpty);
+        },
+      );
+
       test('deleting one lists nothing and keeps it', () async {
         final plan = await h.preview([deleteOp('media', 'm1')]);
         expect(plan.items.single.reach.records, isEmpty);

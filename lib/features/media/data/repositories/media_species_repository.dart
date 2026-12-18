@@ -132,7 +132,7 @@ class MediaSpeciesRepository {
       recordId: tagId,
       localUpdatedAt: now,
     );
-    if (!unconfirmed) await _claimSpecies(speciesId);
+    if (!unconfirmed) await claimSpecies(speciesId);
     SyncEventBus.notifyLocalChange();
 
     return MediaSpeciesTag(
@@ -187,15 +187,16 @@ class MediaSpeciesRepository {
       recordId: existing.id,
       localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
     );
-    await _claimSpecies(speciesId);
+    await claimSpecies(speciesId);
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Makes [speciesId] the diver's once they confirm or tag it by hand: no
-  /// tag of it keeps the "created its species" mark, so removing the app's
-  /// tags later, in any order, never takes a species the diver accepted
-  /// (PR #5848 review). Each cleared tag is restamped so peers follow.
-  Future<void> _claimSpecies(String speciesId) async {
+  /// Makes [speciesId] the diver's once they confirm or tag it by hand, or
+  /// remove a tag they confirmed: no tag of it keeps the "created its
+  /// species" mark, so removing the app's tags later, in any order, never
+  /// takes a species the diver accepted (issue #5845). Each cleared tag is
+  /// restamped so peers follow.
+  Future<void> claimSpecies(String speciesId) async {
     final marked =
         await (_db.select(_db.mediaSpecies)..where(
               (t) => t.speciesId.equals(speciesId) & t.createdSpecies.equals(1),
@@ -214,10 +215,10 @@ class MediaSpeciesRepository {
 
   /// Points the tag linking [mediaId] and [speciesId] at [sightingId], or at
   /// no sighting when null, for media moved onto another dive (issue #5122).
-  /// The tag's "created the sighting" mark goes with the old link: it
-  /// created that sighting, not the one the tag points at now, unless
-  /// [createdSighting] says [sightingId] was logged now for this tag (issue
-  /// #5845). No tag, or a tag already pointing there, is left alone.
+  /// The tag's "created the sighting" mark stays with the old sighting: it
+  /// passes to another tag still linking it, if any. The tag keeps a mark
+  /// only when [createdSighting] says [sightingId] was logged now for it
+  /// (issue #5845). No tag, or a tag already pointing there, is left alone.
   Future<void> setTagSighting({
     required String mediaId,
     required String speciesId,
@@ -226,6 +227,18 @@ class MediaSpeciesRepository {
   }) async {
     final existing = await _findTag(mediaId, speciesId);
     if (existing == null || existing.sightingId == sightingId) return;
+    // The old sighting keeps a tag to take it: the mark passes to another
+    // tag still linking it, as a removal hands it on (issue #5845).
+    final left = existing.sightingId;
+    if (existing.createdSighting == 1 && left != null) {
+      final others = [
+        for (final t in await tagsForSighting(left))
+          if (t.id != existing.id) t,
+      ];
+      if (others.isNotEmpty) {
+        await handOverCreatedMarks(others.first.id, sighting: true);
+      }
+    }
     await (_db.update(
       _db.mediaSpecies,
     )..where((t) => t.id.equals(existing.id))).write(

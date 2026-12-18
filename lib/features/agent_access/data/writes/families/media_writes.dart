@@ -242,11 +242,15 @@ class MediaWrites extends WritableEntry {
       sightings = added.where((s) => !logged.contains(s)).length;
     }
     // Untagging takes the sighting a tag logged (issue #5845). Tags the
-    // set's earlier changes remove (an untag, the photo's delete) are gone
-    // by then, so the last of them lists what they take together.
+    // set's earlier untags remove are gone by then, and so are the tags of
+    // every photo the set deletes, before or after: a delete never lists
+    // what an untag shares, so the last untag lists what they take together.
     final removed = update.relations['species_ids']?.remove ?? const {};
     final soFar = update.soFar;
-    final deletedBefore = soFar.deleted[name] ?? const <String>{};
+    final deletedBefore = {
+      ...?soFar.deleted[name],
+      ...?update.deletedInSet[name],
+    };
     return SideEffects(
       parts: parts,
       created: {if (sightings > 0) 'sightings': sightings},

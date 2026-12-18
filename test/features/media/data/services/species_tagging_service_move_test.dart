@@ -72,6 +72,19 @@ void main() {
     expect(await species.getSightingsForDive('d2'), isEmpty);
   });
 
+  test('a photo left behind takes over the mark of the sighting the moved '
+      'photo logged', () async {
+    await insertTestMedia(id: 'p2', diveId: 'd1');
+    await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_a');
+    await service.tagPhoto(mediaId: 'p2', speciesId: 'sp_a');
+
+    await service.moveMediaToDive(['p1'], 'd2');
+    expect((await tags.findTag('p2', 'sp_a'))!.createdSighting, isTrue);
+
+    await service.untagPhoto(mediaId: 'p2', speciesId: 'sp_a');
+    expect(await species.getSightingsForDive('d1'), isEmpty);
+  });
+
   test('a sighting already on the new dive is not marked', () async {
     await species.addSighting(diveId: 'd2', speciesId: 'sp_a');
     await service.tagPhoto(mediaId: 'p1', speciesId: 'sp_a');
