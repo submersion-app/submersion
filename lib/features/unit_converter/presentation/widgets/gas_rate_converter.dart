@@ -1,0 +1,302 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/constants/tank_presets.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/number_input.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
+import 'package:submersion/features/unit_converter/domain/gas_rates.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_picker.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+
+/// Decimals each rate field is written with: cuft/min and bar/min sit near 1,
+/// so they keep two.
+const Map<GasRateField, int> _decimals = {
+  GasRateField.rmvLiters: 1,
+  GasRateField.rmvCuft: 2,
+  GasRateField.sacBar: 2,
+  GasRateField.sacPsi: 1,
+};
+
+/// RMV (volume per minute) and SAC (pressure per minute) in both systems,
+/// joined through the cylinder the rate was measured on (see [litersPerBar]).
+///
+/// The rate typed last is held exactly and stays put when the cylinder
+/// changes; the other three are derived from it.
+class GasRateConverter extends ConsumerStatefulWidget {
+  const GasRateConverter({super.key});
+
+  @override
+  ConsumerState<GasRateConverter> createState() => _GasRateConverterState();
+}
+
+class _GasRateConverterState extends ConsumerState<GasRateConverter> {
+  final _rates = {
+    for (final f in GasRateField.values) f: TextEditingController(),
+  };
+  final _customWater = TextEditingController();
+  final _customBar = TextEditingController();
+  final _customPsi = TextEditingController();
+  final _errors = <TextEditingController, String?>{};
+
+  GasRateField _last = GasRateField.rmvLiters;
+  double? _lastValue;
+
+  late TankPreset _preset;
+  bool _custom = false;
+  double? _waterLiters;
+  double? _workingBar;
+
+  @override
+  void initState() {
+    super.initState();
+    _preset = defaultCylinder(ref.read(settingsProvider).volumeUnit);
+  }
+
+  @override
+  void dispose() {
+    for (final c in [..._rates.values, _customWater, _customBar, _customPsi]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Litres per bar of the chosen cylinder, or null while a custom one is
+  /// incomplete.
+  double? get _litersPerBar {
+    if (!_custom) {
+      return litersPerBar(_preset.volumeLiters, _preset.workingPressureBar);
+    }
+    final water = _waterLiters;
+    final bar = _workingBar;
+    if (water == null || bar == null || water <= 0 || bar <= 0) return null;
+    return litersPerBar(water, bar);
+  }
+
+  /// Rewrites every rate field but the one typed last.
+  void _recompute() {
+    final value = _lastValue;
+    final lpb = _litersPerBar;
+    // The volume pair converts without a cylinder; only crossing to the
+    // pressure pair needs one.
+    final rates = value == null
+        ? null
+        : gasRatesFrom(_last, value, litersPerBar: lpb ?? double.nan);
+    for (final MapEntry(key: field, value: controller) in _rates.entries) {
+      if (field == _last) continue;
+      final v = rates?.valueOf(field);
+      controller.text = v == null || !v.isFinite
+          ? ''
+          : formatRoundedForInput(v, _decimals[field]!);
+    }
+    setState(() {});
+  }
+
+  /// The value of [text] typed in [controller]: null when blank, nothing at
+  /// all (and an error shown) when it cannot be read.
+  ({double? value})? _read(TextEditingController controller, String text) {
+    final error = converterInputError(context, text, allowNegative: false);
+    _errors
+      ..clear()
+      ..[controller] = error;
+    if (error != null) {
+      setState(() {});
+      return null;
+    }
+    final read = readNumber(text, allowNegative: false);
+    return (value: read is NumberValue ? read.value : null);
+  }
+
+  void _onRate(GasRateField field, String text) {
+    final read = _read(_rates[field]!, text);
+    if (read == null) return;
+    _last = field;
+    _lastValue = read.value;
+    _recompute();
+  }
+
+  void _onPreset(TankPreset preset) {
+    _preset = preset;
+    _custom = false;
+    _recompute();
+  }
+
+  void _onCustom() {
+    // A custom cylinder starts from the one chosen, so it is never blank.
+    _custom = true;
+    _waterLiters = _preset.volumeLiters;
+    _workingBar = _preset.workingPressureBar;
+    _customWater.text = formatRoundedForInput(_preset.volumeLiters, 1);
+    _writeWorkingPressure(except: null);
+    _recompute();
+  }
+
+  void _writeWorkingPressure({required TextEditingController? except}) {
+    final bar = _workingBar;
+    if (except != _customBar) {
+      _customBar.text = bar == null ? '' : formatRoundedForInput(bar, 1);
+    }
+    if (except != _customPsi) {
+      _customPsi.text = bar == null
+          ? ''
+          : formatRoundedForInput(
+              PressureUnit.bar.convert(bar, PressureUnit.psi),
+              0,
+            );
+    }
+  }
+
+  void _onCustomWater(String text) {
+    final read = _read(_customWater, text);
+    if (read == null) return;
+    _waterLiters = read.value;
+    _recompute();
+  }
+
+  void _onCustomBar(String text) {
+    final read = _read(_customBar, text);
+    if (read == null) return;
+    _workingBar = read.value;
+    _writeWorkingPressure(except: _customBar);
+    _recompute();
+  }
+
+  void _onCustomPsi(String text) {
+    final read = _read(_customPsi, text);
+    if (read == null) return;
+    final psi = read.value;
+    _workingBar = psi == null
+        ? null
+        : PressureUnit.psi.convert(psi, PressureUnit.bar);
+    _writeWorkingPressure(except: _customPsi);
+    _recompute();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final theme = Theme.of(context);
+    final litresYours = settings.volumeUnit == VolumeUnit.liters;
+    final barYours = settings.pressureUnit == PressureUnit.bar;
+
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.s8),
+      child: Text(text, style: theme.textTheme.titleSmall),
+    );
+
+    Widget rate(GasRateField field, String unit, String unitName, bool yours) =>
+        Expanded(
+          child: ConverterNumberField(
+            controller: _rates[field]!,
+            unitLabel: unit,
+            semanticLabel: l10n.unitConverter_fieldSemantics(
+              l10n.unitConverter_category_sacRmv,
+              unitName,
+            ),
+            isYourUnit: yours,
+            errorText: _errors[_rates[field]],
+            onChanged: (text) => _onRate(field, text),
+          ),
+        );
+
+    Widget pair(Widget a, Widget b) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Spacing.s12,
+      children: [a, b],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        heading(l10n.unitConverter_rates_rmvHeading),
+        pair(
+          rate(
+            GasRateField.rmvLiters,
+            '${VolumeUnit.liters.symbol}/min',
+            l10n.unitConverter_unit_litersPerMinute,
+            litresYours,
+          ),
+          rate(
+            GasRateField.rmvCuft,
+            '${VolumeUnit.cubicFeet.symbol}/min',
+            l10n.unitConverter_unit_cuftPerMinute,
+            !litresYours,
+          ),
+        ),
+        const SizedBox(height: Spacing.s24),
+        heading(l10n.unitConverter_rates_measuredOn),
+        CylinderPicker(
+          selected: _custom ? null : _preset,
+          choices: cylinderChoices(settings.volumeUnit),
+          onPreset: _onPreset,
+          onCustom: _onCustom,
+          customSelected: _custom,
+        ),
+        if (_custom) ...[
+          const SizedBox(height: Spacing.s16),
+          ConverterNumberField(
+            controller: _customWater,
+            unitLabel: VolumeUnit.liters.symbol,
+            semanticLabel: l10n.unitConverter_fieldSemantics(
+              l10n.unitConverter_cylinder_waterVolume,
+              l10n.settings_units_volume_liters,
+            ),
+            isYourUnit: false,
+            errorText: _errors[_customWater],
+            onChanged: _onCustomWater,
+          ),
+          const SizedBox(height: Spacing.s12),
+          pair(
+            Expanded(
+              child: ConverterNumberField(
+                controller: _customBar,
+                unitLabel: PressureUnit.bar.symbol,
+                semanticLabel: l10n.unitConverter_fieldSemantics(
+                  l10n.unitConverter_cylinder_workingPressure,
+                  l10n.settings_units_pressure_bar,
+                ),
+                isYourUnit: false,
+                errorText: _errors[_customBar],
+                onChanged: _onCustomBar,
+              ),
+            ),
+            Expanded(
+              child: ConverterNumberField(
+                controller: _customPsi,
+                unitLabel: PressureUnit.psi.symbol,
+                semanticLabel: l10n.unitConverter_fieldSemantics(
+                  l10n.unitConverter_cylinder_workingPressure,
+                  l10n.settings_units_pressure_psi,
+                ),
+                isYourUnit: false,
+                errorText: _errors[_customPsi],
+                onChanged: _onCustomPsi,
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: Spacing.s24),
+        heading(l10n.unitConverter_rates_sacHeading),
+        pair(
+          rate(
+            GasRateField.sacBar,
+            '${PressureUnit.bar.symbol}/min',
+            l10n.unitConverter_unit_barPerMinute,
+            barYours,
+          ),
+          rate(
+            GasRateField.sacPsi,
+            '${PressureUnit.psi.symbol}/min',
+            l10n.unitConverter_unit_psiPerMinute,
+            !barYours,
+          ),
+        ),
+      ],
+    );
+  }
+}

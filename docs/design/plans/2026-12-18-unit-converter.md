@@ -197,7 +197,7 @@ expect(s.sacBarPerMin, closeTo(1.5, 1e-9));
 - Strings (en): "RMV (volume per minute)", "SAC (pressure per minute)", "On cylinder".
 - Custom shows water volume (L) and working pressure (bar/psi) fields; their cylinder feeds `litersPerBar`.
 
-- [ ] **Step 1: Write the failing tests**: on AL80, `25` psi/min gives `1.72` bar/min, `18.3` L/min, `0.65` cuft/min; switching to Steel 12 after that keeps `25` psi/min and recomputes L/min to `20.7`; Custom with 7 L at 232 bar and `20` L/min gives `2.86` bar/min; clearing the typed field clears the other three.
+- [ ] **Step 1: Write the failing tests**: on AL80, `25` psi/min gives `1.72` bar/min, `18.3` L/min, `0.64` cuft/min; switching to Steel 12 after that keeps `25` psi/min and recomputes L/min to `20.7`; Custom with 7 L at 232 bar and `20` L/min gives `2.86` bar/min; clearing the typed field clears the other three.
 - [ ] **Step 2: Run** the test. Expected: FAIL.
 - [ ] **Step 3: Implement** with its own cylinder state (not shared with Task 5) and a `lastTyped` `GasRateField`.
 - [ ] **Step 4: Run** the test. Expected: PASS.

@@ -7,6 +7,7 @@ import 'package:submersion/features/unit_converter/domain/converter_category.dar
 import 'package:submersion/features/unit_converter/presentation/providers/unit_converter_providers.dart';
 import 'package:submersion/features/unit_converter/presentation/unit_converter_labels.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_converter.dart';
+import 'package:submersion/features/unit_converter/presentation/widgets/gas_rate_converter.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/unit_pair_converter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -49,7 +50,7 @@ class UnitConverterPage extends ConsumerWidget {
           key: ValueKey(category),
           child: switch (category) {
             ConverterCategory.cylinder => const CylinderConverter(),
-            ConverterCategory.sacRmv => const SizedBox.shrink(),
+            ConverterCategory.sacRmv => const GasRateConverter(),
             _ => UnitPairConverter(category: category),
           },
         ),
