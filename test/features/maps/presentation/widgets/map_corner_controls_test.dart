@@ -16,6 +16,8 @@ void main() {
     WidgetTester tester, {
     MapController? controller,
     ValueChanged<LatLng>? onLocated,
+    Widget? layersButton,
+    VoidCallback? onFitAll,
   }) async {
     await tester.pumpWidget(
       testApp(
@@ -39,6 +41,8 @@ void main() {
               child: MapCornerControls(
                 controller: controller,
                 onLocated: onLocated,
+                layersButton: layersButton,
+                onFitAll: onFitAll,
               ),
             ),
           ],
@@ -47,6 +51,36 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('a layers button of the caller\'s own replaces the menu', (
+    tester,
+  ) async {
+    await pumpControls(
+      tester,
+      layersButton: const MapRoundControl(
+        child: Icon(Icons.tune, key: ValueKey('own_layers')),
+      ),
+    );
+
+    expect(find.byKey(const ValueKey('own_layers')), findsOneWidget);
+    expect(find.byType(MapLayersButton), findsNothing);
+  });
+
+  testWidgets('a fit-all callback adds a button that calls it', (tester) async {
+    var fits = 0;
+    await pumpControls(tester, onFitAll: () => fits++);
+
+    expect(find.byType(MapLayersButton), findsOneWidget);
+    await tester.tap(find.byTooltip('Fit All Sites'));
+    await tester.pump();
+    expect(fits, 1);
+  });
+
+  testWidgets('no fit-all callback, no fit-all button', (tester) async {
+    await pumpControls(tester);
+
+    expect(find.byTooltip('Fit All Sites'), findsNothing);
+  });
 
   testWidgets('without a controller shows only the map style button', (
     tester,
