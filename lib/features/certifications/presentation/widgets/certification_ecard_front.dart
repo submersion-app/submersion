@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:intl/intl.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -352,7 +353,13 @@ class CertificationEcardFront extends StatelessWidget {
     // Neutral, like the list's badge: an inactive card no longer warns. A
     // literal for the same reason as the others: it sits on the gradient.
     final inactive = certificationActivityLabel(context.l10n, activity);
-    if (inactive != null) return _badge(inactive, _inactiveBadgeColor);
+    if (inactive != null) {
+      return _badge(
+        inactive,
+        _inactiveBadgeColor,
+        icon: certificationActivityIcon(activity),
+      );
+    }
 
     if (certification.isExpired) {
       return _badge(
@@ -371,22 +378,34 @@ class CertificationEcardFront extends StatelessWidget {
     return null;
   }
 
-  Widget _badge(String label, Color color) {
+  /// A status badge; [icon], when given, leads the word, as the inactive
+  /// badge's does in the list (issue #5601).
+  Widget _badge(String label, Color color, {IconData? icon}) {
+    final text = Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 10,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 0.5,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 0.5,
-        ),
-      ),
+      child: icon == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 12, color: Colors.white),
+                const SizedBox(width: Spacing.s4),
+                Flexible(child: text),
+              ],
+            ),
     );
   }
 }
