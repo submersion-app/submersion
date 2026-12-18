@@ -249,11 +249,16 @@ void main() {
     expect(row['severity'], 'overdue');
     expect(row['due_date'], isNot(soonest));
     expect(row['soonest_due_date'], soonest);
+    // A clock starts on its anchor's calendar day and comes due 30
+    // calendar days on, whatever DST does between (issue #5851).
+    final anchorAt = DateTime.fromMillisecondsSinceEpoch(anchor);
     expect(
       soonest,
-      DateTime.fromMillisecondsSinceEpoch(
-        anchor,
-      ).add(const Duration(days: 30)).millisecondsSinceEpoch,
+      DateTime(
+        anchorAt.year,
+        anchorAt.month,
+        anchorAt.day + 30,
+      ).millisecondsSinceEpoch,
     );
   });
 
@@ -276,8 +281,11 @@ void main() {
     expect((await cacheRow('soon'))['soonest_due_date'], before['due_date']);
   });
 
-  /// A regulator whose one date clock (30 days) falls due [dueIn] from now.
-  Future<void> dueIn(String id, Duration dueIn) async {
+  /// A regulator whose one date clock (30 days) falls due at the start of
+  /// the day [days] after today: a clock starts on its anchor's calendar day
+  /// (issue #5851), so it is due at a midnight, between [days] - 1 and
+  /// [days] whole days from now.
+  Future<void> dueIn(String id, int days) async {
     final ms = now.millisecondsSinceEpoch;
     await db
         .into(db.equipment)
@@ -300,10 +308,11 @@ void main() {
             serviceKindId: 'computer-battery',
             intervalDays: const Value(30),
             anchorDate: Value(
-              now
-                  .add(dueIn)
-                  .subtract(const Duration(days: 30))
-                  .millisecondsSinceEpoch,
+              DateTime(
+                now.year,
+                now.month,
+                now.day + days - 30,
+              ).millisecondsSinceEpoch,
             ),
             createdAt: ms,
             updatedAt: ms,
@@ -314,9 +323,10 @@ void main() {
   test(
     'serviceDueInDays counts whole days to the soonest dated clock',
     () async {
-      await dueIn('hours', const Duration(hours: 2));
-      await dueIn('d14', const Duration(days: 14, hours: 6));
-      await dueIn('d15', const Duration(days: 15, hours: 12));
+      // Due at today's midnight, 14 and 15 whole days out.
+      await dueIn('hours', 0);
+      await dueIn('d14', 15);
+      await dueIn('d15', 16);
       final ms = now.millisecondsSinceEpoch;
       await db
           .into(db.equipment)
@@ -346,7 +356,7 @@ void main() {
   );
 
   test('serviceDueInDays agrees with daysUntilDue', () async {
-    await dueIn('d14', const Duration(days: 14, hours: 6));
+    await dueIn('d14', 15);
     container.invalidate(activeEquipmentClocksProvider);
     await container.read(equipmentServiceStatusCacheProvider.future);
     final clocks = await container.read(activeEquipmentClocksProvider.future);

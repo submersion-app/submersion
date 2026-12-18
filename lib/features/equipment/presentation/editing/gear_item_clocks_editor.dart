@@ -72,6 +72,8 @@ class _GearItemClocksEditorState extends ConsumerState<GearItemClocksEditor> {
           ref,
           equipmentId: _session.stored.id,
           serviceKindId: schedule.serviceKindId,
+          // The clock as the sitting holds it, edits and all (#5851).
+          heldClock: schedule,
           onHold: (record) => holdServiceRecord(_session, record),
         );
       case 'edit':

@@ -2154,10 +2154,16 @@ class AppDatabase extends _$AppDatabase {
     // Numbered 452: main holds 451 (#5814), and open #5738, #5846 and
     // #5850 claim 448 to 450.
     452,
+    // v453: service_records.service_time_minutes, a service's optional
+    // wall-clock time of day (issue #5851). Additive and nullable, no
+    // backfill; the floor does not move. Renumbered from 452 when main took
+    // it (#5581): a database past a rung never runs it.
+    453,
     // v454: certifications.credential_card_numbers (issue #5734). A nullable
     // column an older peer omits, so the floor does not move. Renumbered
     // from 444, 447, 448 and 452: main passed them while this was open, and
-    // a database at 452 never runs a rung below it. #5738 claims 453.
+    // a database at 452 never runs a rung below it. Main holds 453
+    // (#5851) and #5738 claims 455.
     454,
   ];
 

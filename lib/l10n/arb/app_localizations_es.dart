@@ -18934,6 +18934,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Seleccionar fecha de servicio';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Borrar hora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Las inmersiones desde esta hora cuentan para el nuevo intervalo. Sin hora, cuentan todas las inmersiones de ese día.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Hora';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Sin definir';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Seleccionar hora de servicio';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Tipo de servicio';
 
   @override
@@ -30025,6 +30042,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Fecha de mantenimiento';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Hora de mantenimiento';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

@@ -18681,6 +18681,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick service date';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Clear time';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Dives from this time on count against the new interval. With no time, every dive that day counts.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Time';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Not set';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Pick service time';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Service type';
 
   @override
@@ -29536,6 +29553,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Service date';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Service time';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>

@@ -784,6 +784,14 @@ extension RungsFromV340 on AppDatabase {
     if (from < 452) await _assertDiveRoleOrderColumn();
     if (from < 452) await reportProgress();
 
+    // v453 (issue #5851): service_records.service_time_minutes, the
+    // wall-clock time of day a service was done, which hours and dives
+    // clocks count usage from. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 452 when main took it (#5581): a database past a rung never runs it.
+    if (from < 453) await _assertServiceTimeColumn();
+    if (from < 453) await reportProgress();
+
     // v454 (issue #5734): certifications.credential_card_numbers, the card
     // numbers of a card's extra credentials keyed by agency id. A nullable
     // column, no backfill; re-asserted in beforeOpen. An older peer omits

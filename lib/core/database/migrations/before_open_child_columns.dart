@@ -32,6 +32,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // record read selects the whole row, for the same reason.
     await _assertFirmwareRecordColumn();
 
+    // v453: service_records.service_time_minutes (issue #5851). Every
+    // service record read selects the whole row.
+    await _assertServiceTimeColumn();
+
     // v270: the weight name columns (issue #956), defaulted to ''.
     await _assertWeightLabelColumns();
 
