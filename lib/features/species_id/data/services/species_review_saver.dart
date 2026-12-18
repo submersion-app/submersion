@@ -104,7 +104,14 @@ class SpeciesReviewSaver {
         ? null
         : await _tagging.findTag(mediaId, speciesId);
     final appTag = current != null && current.unconfirmed;
-    if (decision.keeps) {
+    // Another species names its species now, as the sheet's Add does. One
+    // that comes out as the row's own species (a match under a synonym's
+    // key) is its Yes: rejecting the tag first could take the species the
+    // app made for it, before the same species is tagged again.
+    final rightId = decision == ReviewDecision.another && named != null
+        ? named.species?.id ?? (await _acceptor.resolve(named.candidate!)).id
+        : null;
+    if (decision.keeps || (rightId != null && rightId == speciesId)) {
       if (appTag) {
         await _tagging.confirmTag(mediaId: mediaId, speciesId: speciesId!);
       } else if (current == null && suggestion != null) {
@@ -117,8 +124,8 @@ class SpeciesReviewSaver {
       // A tag the diver confirmed meanwhile is theirs already.
       return;
     }
-    if (decision == ReviewDecision.another && named != null) {
-      await _another(mediaId, speciesId, suggestion, named, appTag: appTag);
+    if (rightId != null) {
+      await _another(mediaId, speciesId, suggestion, rightId, appTag: appTag);
       return;
     }
     // Only the app's tag goes: one confirmed elsewhere since is the
@@ -132,7 +139,7 @@ class SpeciesReviewSaver {
     }
   }
 
-  /// The item is [named], not the row's species [wrongId] (issue #5854).
+  /// The item is [rightId], not the row's species [wrongId] (issue #5854).
   /// The app's tag of that species goes, its animals and the suggestion's
   /// are claimed for the species named rather than dismissed, so the
   /// reconcile after Save labels them with it, and the species named is
@@ -142,11 +149,9 @@ class SpeciesReviewSaver {
     String mediaId,
     String? wrongId,
     SpeciesSuggestion? suggestion,
-    NamedSpecies named, {
+    String rightId, {
     required bool appTag,
   }) async {
-    final rightId =
-        named.species?.id ?? (await _acceptor.resolve(named.candidate!)).id;
     if (appTag) {
       await _reclaim(mediaId, wrongId!, rightId);
       await _tagging.rejectTag(mediaId: mediaId, speciesId: wrongId);

@@ -42,19 +42,33 @@ class NamedSpecies extends Equatable {
   final PackCandidate? candidate;
 
   /// Whether this is [row]'s own species: by catalogue id (its species',
-  /// its tags' or its candidate's), or by the GBIF keys its suggestions
-  /// carry.
+  /// its tags' or its candidate's), by the GBIF keys its suggestions carry,
+  /// or by scientific name, ignoring case and surrounding space, as Save
+  /// finds a species for a match: a synonym's key is still the species.
   bool namesSpeciesOf(ReviewRow row) {
     final rowIds = {
       ?row.speciesId,
       ?row.candidate?.catalogId,
       for (final i in row.items) ?i.tag?.speciesId,
     };
+    final rowNames = {
+      ?_sciKey(row.species?.scientificName),
+      ?_sciKey(row.candidate?.scientificName),
+    };
     final picked = species;
-    if (picked != null) return rowIds.contains(picked.id);
+    if (picked != null) {
+      return rowIds.contains(picked.id) ||
+          rowNames.contains(_sciKey(picked.scientificName));
+    }
     final match = candidate!;
     return row.gbifKeys.contains(match.gbifKey) ||
-        (match.catalogId != null && rowIds.contains(match.catalogId));
+        (match.catalogId != null && rowIds.contains(match.catalogId)) ||
+        rowNames.contains(_sciKey(match.scientificName));
+  }
+
+  static String? _sciKey(String? name) {
+    final key = name?.trim().toLowerCase();
+    return key == null || key.isEmpty ? null : key;
   }
 
   @override

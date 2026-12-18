@@ -195,6 +195,55 @@ void main() {
       );
     });
 
+    test('a match or pick of the row\'s species by scientific name is a '
+        'Yes, whatever its key', () {
+      final known = ReviewRow(
+        key: 's:sp_wrasse',
+        species: const Species(
+          id: 'sp_wrasse',
+          commonName: 'Creole Wrasse',
+          scientificName: 'Clepticus parrae',
+          category: SpeciesCategory.fish,
+        ),
+        items: [suggested],
+      );
+      const synonym = NamedSpecies.candidate(
+        PackCandidate(
+          gbifKey: 999,
+          scientificName: ' clepticus PARRAE',
+          commonName: 'Creole Wrasse',
+          category: SpeciesCategory.fish,
+        ),
+      );
+      expect(
+        SpeciesReviewEdits.none
+            .nameItem(known, suggested, synonym)
+            .decisionFor(known.key, 'b'),
+        ReviewDecision.add,
+      );
+      // A suggestions-only row, and a species picked from the search that
+      // carries the candidate's scientific name.
+      final suggestedRow = ReviewRow(
+        key: 'g:2393681',
+        candidate: suggestion.top.candidate,
+        items: [suggested],
+      );
+      const picked = NamedSpecies.species(
+        Species(
+          id: 'own-queen',
+          commonName: 'Queen Parrotfish',
+          scientificName: 'Scarus vetula',
+          category: SpeciesCategory.fish,
+        ),
+      );
+      expect(
+        SpeciesReviewEdits.none
+            .nameItem(suggestedRow, suggested, picked)
+            .decisionFor(suggestedRow.key, 'b'),
+        ReviewDecision.add,
+      );
+    });
+
     test('two holds naming the same species are equal; a different one '
         'is not', () {
       expect(

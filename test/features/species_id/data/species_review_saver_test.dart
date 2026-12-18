@@ -15,6 +15,7 @@ import 'package:submersion/features/species_id/data/repositories/species_review_
 import 'package:submersion/features/species_id/data/services/species_review_saver.dart';
 import 'package:submersion/features/species_id/data/services/suggestion_acceptor.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
@@ -252,6 +253,55 @@ void main() {
           )
           .get();
       expect(ops, hasLength(1));
+    });
+
+    test('a match that resolves to the row\'s own species, an app-made '
+        'one, is its Yes: the species and its tag stay', () async {
+      final own = await species.createSpecies(
+        commonName: 'Creole Wrasse',
+        scientificName: 'Clepticus parrae',
+        category: SpeciesCategory.fish,
+      );
+      await tagging.applyAppTag(
+        mediaId: 'p1',
+        speciesId: own.id,
+        timing: SightingTiming.straightAway,
+        createdSpecies: true,
+      );
+      final groups = await load();
+      // As a row whose species is not loaded reads it: only its tag's id,
+      // so the page cannot tell the match is the same species.
+      final row = groups.single.tagged
+          .firstWhere((r) => r.speciesId == own.id)
+          .copyWith(species: () => null);
+      final appItem = row.items.single;
+      final edits = SpeciesReviewEdits.none.nameItem(
+        row,
+        appItem,
+        const NamedSpecies.candidate(
+          PackCandidate(
+            gbifKey: 999,
+            scientificName: 'Clepticus parrae',
+            commonName: 'Creole Wrasse',
+            category: SpeciesCategory.fish,
+          ),
+        ),
+      );
+      expect(edits.decisionFor(row.key, 'p1'), ReviewDecision.another);
+      final saving = [
+        groups.single.copyWith(
+          tagged: [
+            for (final r in groups.single.tagged)
+              r.speciesId == own.id ? row : r,
+          ],
+        ),
+      ];
+
+      await saver().save(edits, saving);
+
+      expect(await species.getSpeciesById(own.id), isNotNull);
+      expect((await tags.findTag('p1', own.id))!.unconfirmed, isFalse);
+      expect(reclaimed, isEmpty);
     });
 
     test('a possible match outside the catalogue is added to it and '
