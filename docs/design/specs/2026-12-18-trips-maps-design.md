@@ -226,8 +226,10 @@ false`), which has no tabs and nothing stored.
 - Each row icon of the summary card takes a feature accent, through
   `resolveFeatureAccent` on the list surface: Checklist takes `planning`,
   Gear takes `equipment`, Itinerary takes `trips` and Plan takes `settings`.
-  Each falls back to the primary colour when the diver has list accents off.
-  The rows and their text do not change.
+  These colours show for every diver, whether or not they have list accents
+  on (the maintainer's call after seeing that setting is off by default);
+  they come from the theme's palette, so they follow light, dark and each
+  preset. The rows and their text do not change.
 
 ## Data and structure
 
