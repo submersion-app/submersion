@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Every new choice follows the Insights filter (`insightsFilterProvider`) and the diver (`currentDiverIdProvider`), like step 1's providers: tick on `watchInsightsChanges`, `retainFor` five minutes, `awaitInsightsFilterCaches`.
+- Every new choice follows the Insights filter (`insightsFilterProvider`) and the diver (`currentDiverIdProvider`), like step 1's providers: tick on `watchInsightsChanges`, `retainFor` five minutes, `awaitInsightsFilterCaches`. `watchInsightsChanges` does not watch the tables step 2 adds, so each new read also ticks on what it reads: money on `DiveSpendingRepository.watchChanges()` (trip costs, fills, dives, trips), and the tag, tide, custom field and course reads (categories and pickers) on `watchSiteMapMeasureChanges()` (Task 6).
 - Each query stays one row per site, or per site and key.
 - Amounts never add across currencies; a null currency is the diver's default (`defaultCurrencyProvider`).
 - Money reads the view filter only (`_viewFilterOnly`), never `DiveStatsScope`; planned and draft dives land nothing. Everything else reads `_diveFilter` (the statistics scope), as step 1 does.
@@ -155,9 +155,10 @@
 - Test: `test/features/insights/data/repositories/insights_repository_map_categories_test.dart`
 
 **Interfaces:**
+- Produces `Stream<void> watchSiteMapMeasureChanges()` in `insights_repository_map_measures.dart`: table updates on `dive_tags`, `tags`, `tide_records`, `dive_custom_fields` and `courses`, debounced like `watchInsightsChanges`. `siteMapCategoryCountsProvider` also ticks on it.
 - Produces keys: tide = `tide_records.tide_state` (no record: `kSiteMapNoValueKey`); tag = tag **name** per `dive_tags` row, a dive with none once under no value (the dive type pattern: typed UNION ALL untyped); custom field = `TRIM(field_value)` of the row with `field_key = customFieldKey`, blank or missing is no value, and a null `customFieldKey` makes every dive no value; course = course **name** via `dives.course_id`, none is no value. Keyed by name so same-named tags and courses read as one.
 
-- [ ] **Step 1: Write the failing tests:** one per category with a site holding a dive of each shape, asserting the per-site key map (for tag: a dive with two tags counts under both).
+- [ ] **Step 1: Write the failing tests:** one per category with a site holding a dive of each shape, asserting the per-site key map (for tag: a dive with two tags counts under both); `the measure change stream fires on a tag, tide, custom field or course change`.
 - [ ] **Step 2: Run** the file. Expected: FAIL on the missing enum cases' SQL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** the file. Expected: PASS.
@@ -169,6 +170,7 @@
 - Modify: `lib/features/insights/presentation/providers/insights_map_providers.dart` (choice state only)
 - Create: `lib/features/insights/presentation/providers/site_map_measure_providers.dart`
 - Modify: `lib/features/insights/presentation/map/layers/site_map_paint.dart`, `layers/sites_layer.dart` (watch `siteMapSitesProvider` instead of `siteMapAggregatesProvider`)
+- Modify: `lib/features/insights/presentation/pages/insights_map_page.dart` (the selected site, which the page hands to `SiteMapCard`, is looked up in `siteMapSitesProvider`, so the card shows the enriched values; framing and fit-all keep reading `siteMapAggregatesProvider`)
 - Test: Create `test/features/insights/presentation/providers/site_map_measure_providers_test.dart`
 
 **Interfaces:**
@@ -188,6 +190,7 @@
   - `currency defaults to the largest when the default has none`.
   - `a vanished choice falls back to the first present` (gear choice `x` not in items `[a, b]` gives `a`).
   - `money size and spent per dive read one currency`.
+  - `money and categories refresh when their own tables change` (a `trip_costs` insert re-reads money; a `dive_tags` insert re-reads tag counts).
 - [ ] **Step 2: Run** the file. Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** the file plus `sites_layer_test.dart` and `insights_map_providers_test.dart`. Expected: PASS.
@@ -226,7 +229,7 @@
 
 **Interfaces:**
 - Consumes: Tasks 1, 2, 7, 8.
-- [ ] **Step 1: Write the failing tests:** `year change colours two-sided` (sites at -5, 0, +5 get diverging 0, 2, 4), `the legend lists the two-sided rows`, `the legend notes the ignored date range`, `money legend names the currency`, `the card shows species seen`.
+- [ ] **Step 1: Write the failing tests:** `year change colours two-sided` (sites at -5, 0, +5 get diverging 0, 2, 4), `the legend lists the two-sided rows`, `the legend notes the ignored date range`, `money legend names the currency`, `the card shows species seen` (pumped through `InsightsMapPage` with a site selected, not the card alone).
 - [ ] **Step 2: Run** both files. Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** both files. Expected: PASS.
