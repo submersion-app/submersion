@@ -87,6 +87,7 @@ Future<bool> _signIn(
       ref,
       group,
       expectedAccount: group.identifier,
+      expectedAccountId: group.providerAccountId,
       onDifferentAccount: (account) => differentAccount = account,
     );
     final other = differentAccount;

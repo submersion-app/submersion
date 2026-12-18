@@ -1,0 +1,261 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_manager.dart';
+import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_store.dart';
+
+import '../../../../support/fake_keychain_storage.dart';
+
+/// A Dropbox account is told apart by its `account_id`, never its email:
+/// one address can now hold several Dropbox accounts (personal and work
+/// workspaces), and an address can change while the account stays.
+void main() {
+  late InMemoryKeychain keychain;
+  late DropboxAuthStore store;
+
+  setUp(() {
+    keychain = InMemoryKeychain();
+    store = DropboxAuthStore(storage: keychain);
+  });
+
+  DropboxAuthManager manager(MockClient mock) => DropboxAuthManager(
+    appKey: 'test-key',
+    store: store,
+    httpClient: mock,
+    now: () => DateTime.utc(2026, 7, 2, 12),
+    verifierGenerator: () => 'a' * 43,
+  );
+
+  http.Response json(Object body) => http.Response(
+    jsonEncode(body),
+    200,
+    headers: {'content-type': 'application/json'},
+  );
+
+  http.Response tokenResponse() => json({
+    'access_token': 'at-1',
+    'refresh_token': 'rt-1',
+    'expires_in': 14400,
+  });
+
+  Map<String, Object?> account({
+    String accountId = 'dbid:personal',
+    String email = 'diver@example.com',
+    String? teamName,
+  }) => {
+    'account_id': accountId,
+    'email': email,
+    'name': {'display_name': 'Diver'},
+    if (teamName != null) 'team': {'id': 'dbtid:1', 'name': teamName},
+  };
+
+  MockClient connects(Map<String, Object?> who, {List<String>? revoked}) =>
+      MockClient((request) async {
+        if (request.url.path == '/oauth2/token') return tokenResponse();
+        if (request.url.path == '/2/auth/token/revoke') {
+          revoked?.add(request.headers['Authorization'] ?? '');
+          return http.Response('null', 200);
+        }
+        if (request.url.path == '/2/users/get_current_account') {
+          return json(who);
+        }
+        return http.Response('unexpected', 500);
+      });
+
+  group('DropboxAuthData', () {
+    test('keeps the account id through the keychain', () async {
+      await store.save(
+        DropboxAuthData(
+          refreshToken: 'rt',
+          email: 'diver@example.com',
+          accountId: 'dbid:personal',
+        ),
+      );
+
+      expect((await store.load())!.accountId, 'dbid:personal');
+    });
+
+    test('a blob saved before the account id loads without one', () async {
+      await keychain.write(
+        key: DropboxAuthStore.storageKey,
+        value: jsonEncode({'refreshToken': 'rt', 'email': 'diver@example.com'}),
+      );
+
+      final loaded = (await store.load())!;
+      expect(loaded.refreshToken, 'rt');
+      expect(loaded.accountId, isNull);
+    });
+  });
+
+  group('completeAuthorization', () {
+    test('stores the account id it signed in to', () async {
+      final m = manager(connects(account()));
+      m.beginAuthorization();
+
+      final auth = await m.completeAuthorization('the-code');
+
+      expect(auth.accountId, 'dbid:personal');
+      expect((await store.load())!.accountId, 'dbid:personal');
+    });
+
+    test('the same account id connects although the email changed', () async {
+      final m = manager(connects(account(email: 'new-address@example.com')));
+      m.beginAuthorization();
+
+      final auth = await m.completeAuthorization(
+        'the-code',
+        expectedAccount: 'diver@example.com',
+        expectedAccountId: 'dbid:personal',
+      );
+
+      expect(auth.accountId, 'dbid:personal');
+    });
+
+    test('another account under the same email is refused, named by its '
+        'team', () async {
+      final revoked = <String>[];
+      await store.save(DropboxAuthData(refreshToken: 'rt-existing'));
+      final m = manager(
+        connects(
+          account(accountId: 'dbid:work', teamName: 'Reef Divers Ltd'),
+          revoked: revoked,
+        ),
+      );
+      m.beginAuthorization();
+
+      await expectLater(
+        m.completeAuthorization(
+          'the-code',
+          expectedAccount: 'diver@example.com',
+          expectedAccountId: 'dbid:personal',
+        ),
+        throwsA(
+          isA<CloudAccountMismatchException>().having(
+            (e) => e.signedInAs,
+            'signedInAs',
+            'diver@example.com (Reef Divers Ltd)',
+          ),
+        ),
+      );
+      expect((await store.load())!.refreshToken, 'rt-existing');
+      expect(revoked, ['Bearer at-1']);
+    });
+
+    test('another account with no team is named by its email', () async {
+      final m = manager(connects(account(accountId: 'dbid:other')));
+      m.beginAuthorization();
+
+      await expectLater(
+        m.completeAuthorization(
+          'the-code',
+          expectedAccount: 'diver@example.com',
+          expectedAccountId: 'dbid:personal',
+        ),
+        throwsA(
+          isA<CloudAccountMismatchException>().having(
+            (e) => e.signedInAs,
+            'signedInAs',
+            'diver@example.com',
+          ),
+        ),
+      );
+    });
+
+    test('with no expected id, the email still decides', () async {
+      final m = manager(connects(account(email: 'someone-else@example.com')));
+      m.beginAuthorization();
+
+      await expectLater(
+        m.completeAuthorization(
+          'the-code',
+          expectedAccount: 'diver@example.com',
+        ),
+        throwsA(isA<CloudAccountMismatchException>()),
+      );
+    });
+
+    test('an answer with no account id falls back to the email', () async {
+      final m = manager(
+        connects({
+          'email': 'diver@example.com',
+          'name': {'display_name': 'Diver'},
+        }),
+      );
+      m.beginAuthorization();
+
+      final auth = await m.completeAuthorization(
+        'the-code',
+        expectedAccount: 'DIVER@example.com',
+        expectedAccountId: 'dbid:personal',
+      );
+
+      expect(auth.accountId, isNull);
+    });
+  });
+
+  group('currentAccountId', () {
+    test('is null when Dropbox is not connected', () async {
+      final m = manager(MockClient((_) async => http.Response('', 500)));
+
+      expect(await m.currentAccountId(), isNull);
+    });
+
+    test('answers from the stored connection without a request', () async {
+      await store.save(
+        DropboxAuthData(refreshToken: 'rt', accountId: 'dbid:personal'),
+      );
+      final m = manager(MockClient((_) async => fail('no request expected')));
+
+      expect(await m.currentAccountId(), 'dbid:personal');
+    });
+
+    test('asks Dropbox once for a connection saved before the id, and '
+        'keeps the answer', () async {
+      await store.save(
+        DropboxAuthData(
+          refreshToken: 'rt',
+          email: 'diver@example.com',
+          displayName: 'Diver',
+        ),
+      );
+      var accountCalls = 0;
+      final m = manager(
+        MockClient((request) async {
+          if (request.url.path == '/oauth2/token') return tokenResponse();
+          if (request.url.path == '/2/users/get_current_account') {
+            accountCalls++;
+            expect(request.headers['Authorization'], 'Bearer at-1');
+            return json(account());
+          }
+          return http.Response('unexpected', 500);
+        }),
+      );
+
+      expect(await m.currentAccountId(), 'dbid:personal');
+      expect(await m.currentAccountId(), 'dbid:personal');
+
+      expect(accountCalls, 1);
+      final kept = (await store.load())!;
+      expect(kept.accountId, 'dbid:personal');
+      expect(kept.refreshToken, 'rt');
+      expect(kept.email, 'diver@example.com');
+      expect(kept.displayName, 'Diver');
+    });
+
+    test('a refused token propagates and keeps the connection', () async {
+      await store.save(DropboxAuthData(refreshToken: 'rt'));
+      final m = manager(
+        MockClient((_) async => http.Response('{"error":"invalid"}', 400)),
+      );
+
+      await expectLater(
+        m.currentAccountId(),
+        throwsA(isA<CloudStorageException>()),
+      );
+      expect((await store.load())!.refreshToken, 'rt');
+    });
+  });
+}

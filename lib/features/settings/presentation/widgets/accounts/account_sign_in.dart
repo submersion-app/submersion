@@ -51,13 +51,16 @@ Future<bool> canSignInOnThisBuild(
 ///
 /// With [expectedAccount], a Google or Dropbox sign-in to another account is
 /// refused before anything of it is kept: false, with the account it was
-/// handed to [onDifferentAccount] (issue #3811).
+/// handed to [onDifferentAccount] (issue #3811). For Dropbox,
+/// [expectedAccountId] (its `account_id`) decides instead where the new
+/// sign-in has one, since several Dropbox accounts can share an email.
 Future<bool> signInToGroup(
   BuildContext context,
   WidgetRef ref,
   AccountGroup group, {
   WebDavCheck? webdavCheck,
   String? expectedAccount,
+  String? expectedAccountId,
   ValueChanged<String>? onDifferentAccount,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
@@ -82,6 +85,7 @@ Future<bool> signInToGroup(
         context,
         group.rows.first.id,
         expectedAccount: expectedAccount,
+        expectedAccountId: expectedAccountId,
         onDifferentAccount: onDifferentAccount,
       );
       if (ok) {
@@ -272,7 +276,8 @@ Future<ConnectedAccount?> addAccountRow(
 
 /// Records which account the diver signed in to (the Google address, the
 /// Dropbox account), shown under the account's name as the provider tiles
-/// showed it, so two Google accounts can be told apart. Best effort.
+/// showed it, so two Google accounts can be told apart, and for Dropbox the
+/// account's own id, which the next sign-in is checked against. Best effort.
 ///
 /// Takes the container, as the Dropbox helpers do: the widget that started a
 /// sign-in can be gone by the time it finishes, and with it its WidgetRef.
@@ -281,6 +286,9 @@ Future<void> _recordIdentity(
   ConnectedAccount row,
   AccountKind kind,
 ) async {
+  if (kind == AccountKind.dropbox) {
+    await _recordDropboxAccountId(container, row);
+  }
   try {
     final provider = kind == AccountKind.googledrive
         ? container.read(
@@ -297,6 +305,30 @@ Future<void> _recordIdentity(
   } catch (e, stack) {
     _log.warning(
       'Could not read the signed-in account',
+      error: e,
+      stackTrace: stack,
+    );
+  }
+}
+
+/// Records the `account_id` of the Dropbox account just signed in to on
+/// [row]. Best effort, as [_recordIdentity] is: the sign-in has succeeded.
+Future<void> _recordDropboxAccountId(
+  ProviderContainer container,
+  ConnectedAccount row,
+) async {
+  try {
+    final auth = await container
+        .read(dropboxStorageProviderInstanceProvider)
+        .loadAuth();
+    final accountId = auth?.accountId;
+    if (accountId == null) return;
+    await container
+        .read(connectedAccountsRepositoryProvider)
+        .setProviderAccountId(row.id, accountId);
+  } catch (e, stack) {
+    _log.warning(
+      'Could not record the Dropbox account id',
       error: e,
       stackTrace: stack,
     );
@@ -372,6 +404,7 @@ Future<bool> _signInGoogle(
 Future<bool> _connectDropbox(
   BuildContext context, {
   String? expectedAccount,
+  String? expectedAccountId,
   ValueChanged<String>? onDifferentAccount,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
@@ -380,6 +413,7 @@ Future<bool> _connectDropbox(
     builder: (_) => DropboxConnectDialog(
       provider: container.read(dropboxStorageProviderInstanceProvider),
       expectedAccount: expectedAccount,
+      expectedAccountId: expectedAccountId,
       onDifferentAccount: onDifferentAccount,
     ),
   );
@@ -391,12 +425,14 @@ Future<bool> _signInDropbox(
   BuildContext context,
   String accountId, {
   String? expectedAccount,
+  String? expectedAccountId,
   ValueChanged<String>? onDifferentAccount,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final connected = await _connectDropbox(
     context,
     expectedAccount: expectedAccount,
+    expectedAccountId: expectedAccountId,
     onDifferentAccount: onDifferentAccount,
   );
   if (!connected) return false;

@@ -217,6 +217,13 @@ class AccountDeduplicator {
         (await _accounts.getById(canonicalId))?.nickname == null) {
       await _accounts.setNickname(canonicalId, nickname);
     }
+    // So does the account it signed in to, which a sign-in is checked
+    // against, unless the canonical row already has its own.
+    final providerAccountId = row.providerAccountId;
+    if (providerAccountId != null &&
+        (await _accounts.getById(canonicalId))?.providerAccountId == null) {
+      await _accounts.setProviderAccountId(canonicalId, providerAccountId);
+    }
     if (_established.contains(row.id)) {
       await _established.add(canonicalId);
     }

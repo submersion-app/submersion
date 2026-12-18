@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 447;
+  static const int currentSchemaVersion = 450;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2130,6 +2130,11 @@ class AppDatabase extends _$AppDatabase {
     // name to tell same-named buddies apart (issue #5795). Additive and
     // nullable, no backfill; the floor does not move.
     447,
+    // v450: connected_accounts.provider_account_id, the provider's own id
+    // for the account a row signed in to (a Dropbox account_id). Additive
+    // and nullable, so the floor does not move. Numbered 450: open work
+    // claims 448 (#5836, #5738) and 449 (#5846).
+    450,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

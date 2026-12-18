@@ -247,6 +247,30 @@ class ConnectedAccountsRepository {
     await _markPending(id, now);
   }
 
+  /// Records the provider's own id for the account the row signed in to (a
+  /// Dropbox `account_id`) and marks the row pending so every device can
+  /// check a sign-in against it. A new account replaces it; an unchanged or
+  /// blank id writes nothing, since a blank one is no answer and must not
+  /// clear the account the row was made for.
+  Future<void> setProviderAccountId(String id, String accountId) async {
+    final value = accountId.trim();
+    if (value.isEmpty) return;
+    final row = await (_db.select(
+      _db.connectedAccounts,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null || row.providerAccountId == value) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await (_db.update(
+      _db.connectedAccounts,
+    )..where((t) => t.id.equals(id))).write(
+      ConnectedAccountsCompanion(
+        providerAccountId: Value(value),
+        updatedAt: Value(now),
+      ),
+    );
+    await _markPending(id, now);
+  }
+
   /// [setNickname] for every row of one account, in one transaction: one
   /// table update for the readers to rebuild on, not one per row.
   Future<void> setNicknameForRows(Iterable<String> ids, String? nickname) =>
@@ -301,6 +325,7 @@ class ConnectedAccountsRepository {
       ),
       location: AccountLocation.tryParse(row.location),
       nickname: row.nickname,
+      providerAccountId: row.providerAccountId,
     );
   }
 }
