@@ -35,7 +35,7 @@ sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,Camarão-limpador-d
 sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,Serpente-marinha-de-bandas,Serpente-marinha-de-faixas,differs
 sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,Peixe-cardeal-de-Banggai,Cardeal-de-Banggai,differs
 sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,Peixe-bandeira-do-mar-Vermelho,Peixe-bandeira-do-Mar-Vermelho,same
-sp_bar_jack,Carangoides ruber,Bar Jack,Xaréu-de-barra,Guaricema,differs
+sp_bar_jack,Carangoides ruber,Bar Jack,Xaréu-de-barra,Xaréu-de-dorso-neon,differs
 sp_barbel,Barbus barbus,Barbel,Barbo,Barbo,same
 sp_barramundi,Lates calcarifer,Barramundi,Barramunda,Barramundi-comum,differs
 sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,Garoupa-barramundi,,no_source
@@ -203,7 +203,7 @@ sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,Atum-dentudo,Atum-mesofótico
 sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,Dórido-de-Batávia,,no_source
 sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,Limão-do-mar,Limão-do-mar-comum,differs
 sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,Pseudocromis-orquídea,Pseudodonzela-do-Mar-Vermelho,differs
-sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Pseudocromis-real,,no_source
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Pseudocromis-real,Pseudodonzela-bicolor,differs
 sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,Moreia-dragão,Moréia-dragão-do-Pacífico,differs
 sp_dugong,Dugong dugon,Dugong,Dugongo,Dugongo,same
 sp_dulse,Palmaria palmata,Dulse,Dulse,Botelho-comprido,differs
@@ -512,7 +512,7 @@ sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Peixe-ca
 sp_rock_bass,Ambloplites rupestris,Rock Bass,Achigã-da-rocha,Achigã-da-rocha,same
 sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Peixe-anjo-tricolor,Tricolor,differs
 sp_rope_sponge,Amphimedon compressa,Rope Sponge,Esponja-corda,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,Uge-redonda,Raia-de-recife-redonda,differs
+sp_round_stingray,Urobatis halleri,Round Stingray,Uge-redonda,,no_source
 sp_royal_gramma,Gramma loreto,Royal Gramma,Gramma-real,Peixe-royal-gramma,differs
 sp_rudd,Scardinius erythrophthalmus,Rudd,Olho-vermelho,Olho-vermelho,same
 sp_ruffe,Gymnocephalus cernua,Ruffe,Perca-porco-espinho,Perca-porco-espinho,same
@@ -520,7 +520,7 @@ sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,Caboz-de-vela,Tubícula-dr
 sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,Cascudo-pintado-amazônico,Cascudo-pintado-amazônico,same
 sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,Luciano-de-vela,Caranha-vela-ornata,differs
 sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,Crocodilo-de-água-salgada,Crocodilo-de-água-salgada,same
-sp_sand_anemone,Heteractis malu,Sand Anemone,Anémona-da-areia,Anêmona-dos-recifes-havaiana,differs
+sp_sand_anemone,Heteractis malu,Sand Anemone,Anémona-da-areia,,no_source
 sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,Bolacha-do-mar,,no_source
 sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,Tubarão-de-areia,Tubarão-touro,differs
 sp_sargassum,Sargassum natans,Sargassum,Sargaço,Sargaço-frondoso,differs

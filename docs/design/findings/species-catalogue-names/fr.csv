@@ -35,7 +35,7 @@ sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,Crevette nettoyeuse
 sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,Tricot rayé,Tricot rayé jaune,differs
 sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,Apogon des Banggai,Apogon de Banggai,differs
 sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,Poisson-cocher de la mer Rouge,Poisson-cocher de mer Rouge,differs
-sp_bar_jack,Carangoides ruber,Bar Jack,Carangue à barre,Carangue comade,differs
+sp_bar_jack,Carangoides ruber,Bar Jack,Carangue à barre,Carangue franche,differs
 sp_barbel,Barbus barbus,Barbel,Barbeau commun,Barbeau commun,same
 sp_barramundi,Lates calcarifer,Barramundi,Brochet de mer,Brochet de mer,same
 sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,Mérou barramundi,Mérou bossu,differs
@@ -124,7 +124,7 @@ sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,Nudibranche 
 sp_chain_pickerel,Esox niger,Chain Pickerel,brochet maillé,Brochet maillé,same
 sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,Nautile,Nautile flammé,differs
 sp_channel_catfish,Ictalurus punctatus,Channel Catfish,Barbue de rivière,Barbue de rivière,same
-sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,Crabe araignée des Caraïbes,Araignée de mer (L'),differs
+sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,Crabe araignée des Caraïbes,Araignée de mer verruqueuse,differs
 sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,Escargot-pomme,Escargot-pomme,same
 sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,Labre damier,Labre-échiquier,differs
 sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,Salamandre géante de Chine,Salamandre géante de Chine,same
@@ -249,7 +249,7 @@ sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,Poisson-pap
 sp_french_angelfish,Pomacanthus paru,French Angelfish,Poisson-ange français,Poisson-ange français,same
 sp_french_grunt,Haemulon flavolineatum,French Grunt,Grondeur français,Gorette jaune,differs
 sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,Scalaire,Poisson ange,differs
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Crocodile de Johnston,Crocodile de Johnston,same
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Crocodile de Johnston,,no_source
 sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,Malachigan,Malachigan,same
 sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,Méduse d’eau douce,Méduse d’eau douce,same
 sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,Mulette perlière,Mulette perlière,same
@@ -310,7 +310,7 @@ sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,Saratoga du nord,,no_source
 sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,Anémone tapis de Haddon,Anémone de Haddon,differs
 sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,Antennaire poilu,Antennaire strié,differs
 sp_halimeda,Halimeda tuna,Halimeda,Halimeda,Monnaie de Poséidon,differs
-sp_hammer_coral,Euphyllia ancora,Hammer Coral,Corail marteau,,no_source
+sp_hammer_coral,Euphyllia ancora,Hammer Coral,Corail marteau,Corail à croissants,differs
 sp_harbor_seal,Phoca vitulina,Harbor Seal,Phoque commun,Phoque veau-marin,differs
 sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,Crevette arlequin,Crevette arlequin,same
 sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,Gaterin arlequin,Gaterin harlequin,differs
@@ -504,7 +504,7 @@ sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,Poisson-ange duc,Poisso
 sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,Poisson-chirurgien bleu,Chirurgien-palette,differs
 sp_remora,Echeneis naucrates,Remora,Rémora,Rémora rayé,differs
 sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,Murène ruban,Murène ruban,same
-sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,Syngnathe annelé,Flûte rayé,differs
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,Syngnathe annelé,Syngnathe zébré,differs
 sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,Risbecia de Tryon,Risbécie de Tryon,differs
 sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,Dauphin de Risso,Dauphin de Risso,same
 sp_roach,Rutilus rutilus,Roach,Gardon commun,Gardon commun,same
@@ -512,7 +512,7 @@ sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Poisson-
 sp_rock_bass,Ambloplites rupestris,Rock Bass,Crapet de roche,Crapet de roche,same
 sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Poisson-ange demi-deuil,Poisson-ange des Caraïbes,differs
 sp_rope_sponge,Amphimedon compressa,Rope Sponge,Éponge corde,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,Raie ronde,Raie ronde de Haller,differs
+sp_round_stingray,Urobatis halleri,Round Stingray,Raie ronde,,no_source
 sp_royal_gramma,Gramma loreto,Royal Gramma,Gramma royal,Gramma royal,same
 sp_rudd,Scardinius erythrophthalmus,Rudd,Rotengle,Rotengle,same
 sp_ruffe,Gymnocephalus cernua,Ruffe,Grémille,Grémille,same

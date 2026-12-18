@@ -71,16 +71,37 @@ class ClassifyTest(unittest.TestCase):
 
 class MatchTest(unittest.TestCase):
     def test_exact_accepted(self):
-        got = chk.match_gbif({"matchType": "EXACT", "rank": "SPECIES", "status": "ACCEPTED", "usageKey": 7})
+        got = chk.match_gbif(
+            {"matchType": "EXACT", "rank": "SPECIES", "status": "ACCEPTED", "usageKey": 7, "canonicalName": "A b"}
+        )
         self.assertEqual(got["key"], 7)
+        self.assertEqual(got["name"], "A b")
         self.assertFalse(got["synonym"])
 
     def test_synonym_uses_accepted_key(self):
         got = chk.match_gbif(
-            {"matchType": "EXACT", "rank": "SPECIES", "status": "SYNONYM", "usageKey": 7, "acceptedUsageKey": 9}
+            {
+                "matchType": "EXACT", "rank": "SPECIES", "status": "SYNONYM", "usageKey": 7,
+                "acceptedUsageKey": 9, "canonicalName": "Old b", "species": "New b",
+            }
         )
         self.assertEqual(got["key"], 9)
+        self.assertEqual(got["name"], "New b")
         self.assertTrue(got["synonym"])
+
+    def test_doubtful_is_read_like_accepted(self):
+        got = chk.match_gbif(
+            {"matchType": "EXACT", "rank": "SPECIES", "status": "DOUBTFUL", "usageKey": 4, "canonicalName": "D e"}
+        )
+        self.assertEqual(got["key"], 4)
+        self.assertFalse(got["synonym"])
+
+    def test_describe_unmatched_keeps_real_answer(self):
+        got = chk.describe_unmatched(
+            {"matchType": "FUZZY", "rank": "SPECIES", "status": "ACCEPTED", "species": "Carcharhinus perezii"}
+        )
+        self.assertEqual(got, {"matchType": "FUZZY", "status": "ACCEPTED", "suggested": "Carcharhinus perezii"})
+        self.assertEqual(chk.describe_unmatched({"matchType": "NONE"})["matchType"], "NONE")
 
     def test_rejects_fuzzy_genus_and_garbage(self):
         self.assertIsNone(chk.match_gbif({"matchType": "FUZZY", "rank": "SPECIES", "status": "ACCEPTED", "usageKey": 1}))
@@ -113,16 +134,55 @@ class PickNameTest(unittest.TestCase):
         self.assertEqual(chk.pick_name([v("krake, pulpo")], None), "Krake")
 
 
+class ChineseTest(unittest.TestCase):
+    def test_is_traditional(self):
+        self.assertTrue(chk.is_traditional("章魚"))
+        self.assertFalse(chk.is_traditional("章鱼"))
+        self.assertFalse(chk.is_traditional("海龟"))
+
+    def test_traditional_gbif_names_are_dropped_for_zh(self):
+        gbif = [v("章魚", lang="zho", source="a"), v("章魚", lang="zho", source="b"), v("章鱼", lang="zho")]
+        got = chk.names_for(OCTOPUS, gbif, [])
+        self.assertEqual(got["zh"], "章鱼")
+
+    def test_zh_falls_back_to_inat_when_gbif_is_all_traditional(self):
+        gbif = [v("章魚", lang="zho")]
+        inat = [{"locale": "zh-CN", "name": "普通章鱼", "position": 0}]
+        self.assertEqual(chk.names_for(OCTOPUS, gbif, inat)["zh"], "普通章鱼")
+
+
 class RunCheckTest(unittest.TestCase):
+    def test_synonym_queries_inat_with_accepted_name(self):
+        arbs = {"de": {"species_common_octopus_name": "x"}}
+        match = {
+            "matchType": "EXACT", "rank": "SPECIES", "status": "SYNONYM", "usageKey": 5,
+            "acceptedUsageKey": 6, "species": "Octopus nova",
+        }
+        asked = []
+        with mock.patch.object(chk, "fetch_gbif_match", return_value=match), mock.patch.object(
+            chk, "fetch_gbif_vernacular", return_value=[]
+        ), mock.patch.object(chk, "fetch_inat_names", side_effect=lambda n, w: asked.append(n) or []):
+            _, synonyms, _ = chk.run_check([OCTOPUS], arbs, "unused")
+        self.assertEqual(asked, ["Octopus nova"])
+        self.assertEqual(synonyms, {"sp_common_octopus": "Octopus nova"})
+
+    def test_unmatched_is_recorded(self):
+        arbs = {"de": {}}
+        with mock.patch.object(chk, "fetch_gbif_match", return_value={"matchType": "FUZZY", "status": "ACCEPTED"}):
+            rows, _, unmatched = chk.run_check([OCTOPUS], arbs, "unused")
+        self.assertEqual(rows["de"][0]["status"], "no_gbif_match")
+        self.assertEqual(unmatched["sp_common_octopus"]["matchType"], "FUZZY")
+
     def test_run_with_stubbed_fetches(self):
         arbs = {"de": {"species_common_octopus_name": "Gewöhnlicher Krake"}}
-        match = {"matchType": "EXACT", "rank": "SPECIES", "status": "ACCEPTED", "usageKey": 5}
+        match = {"matchType": "EXACT", "rank": "SPECIES", "status": "ACCEPTED", "usageKey": 5, "canonicalName": "Octopus vulgaris"}
         with mock.patch.object(chk, "fetch_gbif_match", return_value=match), mock.patch.object(
             chk, "fetch_gbif_vernacular", return_value=[v("Gemeiner Krake")]
         ), mock.patch.object(chk, "fetch_inat_names", return_value=[]):
-            rows, synonyms = chk.run_check([OCTOPUS], arbs, "unused")
+            rows, synonyms, unmatched = chk.run_check([OCTOPUS], arbs, "unused")
         self.assertEqual(rows["de"][0]["status"], "differs")
         self.assertEqual(synonyms, {})
+        self.assertEqual(unmatched, {})
 
 
 if __name__ == "__main__":

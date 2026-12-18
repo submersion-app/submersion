@@ -21,7 +21,7 @@ sp_arctic_char,Salvelinus alpinus,Arctic Char,Wandersaibling,Wandersaibling,same
 sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,Pfeilkrabbe,Karibische Spinnenkrabbe,differs
 sp_asian_arowana,Scleropages formosus,Asian Arowana,Asiatischer Gabelbart,Asiatischer Gabelbart,same
 sp_atlantic_salmon,Salmo salar,Atlantic Salmon,Atlantischer Lachs,Atlantischer Lachs,same
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Atlantischer Zitterrochen,Schwarzer Zitterrochen,differs
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Atlantischer Zitterrochen,Atlantischer Zitterrochen,same
 sp_australian_bass,Macquaria novemaculeata,Australian Bass,Australischer Barsch,,no_source
 sp_axolotl,Ambystoma mexicanum,Axolotl,Axolotl,,no_source
 sp_ayu,Plecoglossus altivelis,Ayu,Ayu,,no_source
@@ -203,7 +203,7 @@ sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,Hundszahn-Thunfisch,Einfarben
 sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,Batavische Doridenschnecke,,no_source
 sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,Meereszitrone,,no_source
 sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,Orchideen-Zwergbarsch,König Salomonfisch,differs
-sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Königs-Zwergbarsch,,no_source
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Königs-Zwergbarsch,Nymphen-Zwergbarsch,differs
 sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,Drachenmuräne,Drachenmuräne,same
 sp_dugong,Dugong dugon,Dugong,Dugong,Gabelschwanzseekuh,differs
 sp_dulse,Palmaria palmata,Dulse,Lappentang,Roter Lappentang,differs
@@ -512,7 +512,7 @@ sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Robuster
 sp_rock_bass,Ambloplites rupestris,Rock Bass,Steinbarsch,Steinbarsch,same
 sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Dreifarben-Kaiserfisch,Dreifarben-Kaiserfisch,same
 sp_rope_sponge,Amphimedon compressa,Rope Sponge,Seilschwamm,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,Rundstechrochen,Kalifornischer Rundstechrochen,differs
+sp_round_stingray,Urobatis halleri,Round Stingray,Rundstechrochen,,no_source
 sp_royal_gramma,Gramma loreto,Royal Gramma,Königs-Feenbarsch,Königs-Feenbarsch,same
 sp_rudd,Scardinius erythrophthalmus,Rudd,Rotfeder,Rotfeder,same
 sp_ruffe,Gymnocephalus cernua,Ruffe,Kaulbarsch,Kaulbarsch,same
@@ -520,7 +520,7 @@ sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,Segelflossen-Schleimfisch,
 sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,Segelflossen-Harnischwels,,no_source
 sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,Segelflossen-Schnapper,Segelflossen-Schnapper,same
 sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,Leistenkrokodil,Leistenkrokodil,same
-sp_sand_anemone,Heteractis malu,Sand Anemone,Sandanemone,Hawaii Anemone,differs
+sp_sand_anemone,Heteractis malu,Sand Anemone,Sandanemone,,no_source
 sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,Sanddollar,,no_source
 sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,Sandtigerhai,Sandtigerhai,same
 sp_sargassum,Sargassum natans,Sargassum,Beerentang,,no_source

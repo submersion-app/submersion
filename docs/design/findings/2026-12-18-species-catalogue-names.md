@@ -10,29 +10,30 @@ The check is repeatable: `scripts/datasets/species_names/check_catalogue_names.p
 
 ## Method
 
-1. Each species is looked up by scientific name with GBIF `/species/match?name=...&strict=true&rank=SPECIES`. Only an EXACT match at species rank counts. For a synonym the vernacular names of the accepted species are read (24 species, see below). Anything else is `no_gbif_match`.
-2. All GBIF vernacular names of the species are fetched, and iNaturalist's names through `/v1/taxa?q=<scientific name>&rank=species&all_names=true` (exact name match, about one request a second).
+1. Each species is looked up by scientific name with GBIF `/species/match?name=...&strict=true&rank=SPECIES`. Only an EXACT match at species rank counts, with status ACCEPTED or DOUBTFUL (the matched species is read) or SYNONYM (the accepted species is read; 24 species, listed below). Anything else is `no_gbif_match`; fuzzy matches are not taken.
+2. All GBIF vernacular names of the species are fetched, and iNaturalist's names through `/v1/taxa?q=<scientific name>&rank=species&all_names=true` (exact name match, about one request a second). For a synonym iNaturalist is asked for the accepted name, since it files the taxon under that.
 3. Names equal to the English or the scientific name are dropped before choosing, per language.
 4. One name per language: iNaturalist's preferred name when GBIF lists it too; otherwise the name the most GBIF datasets list, ties to WoRMS, then Catalogue of Life, then alphabetical; otherwise iNaturalist's alone. Of a comma list only the first name counts, with its first letter upper-cased.
-5. Status per species and language: `same` (source equals the current name, case ignored), `differs` (source has a name and it differs), `no_source` (source has none; the current name stays), `no_gbif_match` (no species match, nothing was looked up).
+5. Chinese: the app's Chinese is Simplified, but many GBIF datasets are Traditional. GBIF names with Traditional-only characters are dropped before the pick (a heuristic: a character Big5 encodes and GB2312 does not). iNaturalist's `zh-CN` is Simplified already.
+6. Status per species and language: `same` (source equals the current name, case ignored), `differs` (source has a name and it differs), `no_source` (source has none; the current name stays), `no_gbif_match` (no species match, nothing was looked up).
 
-Languages: ar, de, es, fr, he, hu, it, ja, nl, pt, zh. iNaturalist's `zh-CN` is used for Chinese because the app's Chinese is Simplified.
+Languages: ar, de, es, fr, he, hu, it, ja, nl, pt, zh.
 
 ## Results
 
 | Locale | same | differs | no_source | no_gbif_match |
 | --- | ---: | ---: | ---: | ---: |
-| ar | 66 | 159 | 449 | 10 |
-| de | 303 | 233 | 138 | 10 |
-| es | 224 | 288 | 162 | 10 |
-| fr | 261 | 316 | 97 | 10 |
+| ar | 65 | 159 | 450 | 10 |
+| de | 304 | 231 | 139 | 10 |
+| es | 223 | 288 | 163 | 10 |
+| fr | 260 | 316 | 98 | 10 |
 | he | 50 | 148 | 476 | 10 |
-| hu | 136 | 73 | 465 | 10 |
-| it | 213 | 240 | 221 | 10 |
-| ja | 318 | 166 | 190 | 10 |
-| nl | 219 | 149 | 306 | 10 |
-| pt | 221 | 297 | 156 | 10 |
-| zh | 158 | 411 | 105 | 10 |
+| hu | 135 | 73 | 466 | 10 |
+| it | 212 | 238 | 224 | 10 |
+| ja | 318 | 164 | 192 | 10 |
+| nl | 218 | 148 | 308 | 10 |
+| pt | 221 | 296 | 157 | 10 |
+| zh | 254 | 298 | 122 | 10 |
 
 The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientificName, englishName, currentName, sourceName, status).
 
@@ -40,55 +41,61 @@ The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientif
 
 - A `differs` row is a lead, not a correction. GBIF vernacular names can be regional, outdated, a name for a whole genus or group, or simply wrong; the current name may be the better one.
 - A source name can differ only in wording or spelling (for example a regional variant or a different word order) while meaning the same animal.
+- `same` does not mean the most common name. *Octopus vulgaris* shows that the source can agree with a translation that looks literal ("Gewöhnlicher Krake").
 - `no_source` is the largest group for several languages: the catalogue's translation is then the only name available and stays unverified.
 - Scientific names that GBIF treats as synonyms were read through the accepted species. Names of a different taxonomic concept may then be suggested.
+- The Traditional/Simplified filter for Chinese is a heuristic. A Traditional name made only of characters both scripts share passes it.
 - Species whose scientific name has no exact species match are not checked at all.
 
 ## Species with no exact GBIF species match (10)
 
-| id | scientific name |
-| --- | --- |
-| sp_canadian_waterweed | Elodea canadensis |
-| sp_candy_crab | Hoplophrys oatesi |
-| sp_caribbean_reef_shark | Carcharhinus perezi |
-| sp_clown_nudibranch | Ceratosoma amoena |
-| sp_flame_angelfish | Centropyge loricula |
-| sp_largemouth_bass | Micropterus nigricans |
-| sp_red_eared_slider | Trachemys scripta elegans |
-| sp_red_knob_starfish | Protoreaster linckii |
-| sp_spider_crab | Cyclocoeloma tuberculata |
-| sp_zebra_shark | Stegostoma tigrinum |
+Eight of them have a fuzzy match, a different spelling of the same name (for example a gender ending or a doubled letter). They are not taken automatically; the catalogue's spelling may need correcting instead.
+
+| id | scientific name | GBIF matchType | status | GBIF suggests |
+| --- | --- | --- | --- | --- |
+| sp_canadian_waterweed | Elodea canadensis | HIGHERRANK | ACCEPTED | Tracheophyta |
+| sp_candy_crab | Hoplophrys oatesi | FUZZY | ACCEPTED | Hoplophrys oatesii |
+| sp_caribbean_reef_shark | Carcharhinus perezi | FUZZY | ACCEPTED | Carcharhinus perezii |
+| sp_clown_nudibranch | Ceratosoma amoena | FUZZY | ACCEPTED | Ceratosoma amoenum |
+| sp_flame_angelfish | Centropyge loricula | FUZZY | ACCEPTED | Centropyge loriculus |
+| sp_largemouth_bass | Micropterus nigricans | NONE | - | - |
+| sp_red_eared_slider | Trachemys scripta elegans | NONE | - | - |
+| sp_red_knob_starfish | Protoreaster linckii | FUZZY | ACCEPTED | Protoreaster lincki |
+| sp_spider_crab | Cyclocoeloma tuberculata | FUZZY | ACCEPTED | Cyclocoeloma tuberculatum |
+| sp_zebra_shark | Stegostoma tigrinum | FUZZY | SYNONYM | Stegostoma fasciatum |
 
 ## Synonym matches (24)
 
-| id | scientific name | name GBIF matched |
-| --- | --- | --- |
-| sp_atlantic_torpedo_ray | Torpedo nobiliana | Torpedo nobiliana Bonaparte, 1835 |
-| sp_bar_jack | Carangoides ruber | Carangoides ruber (Bloch, 1793) |
-| sp_blue_pseudoceros_flatworm | Pseudoceros bifurcus | Pseudoceros bifurcus Prudhoe, 1989 |
-| sp_broadclub_cuttlefish | Sepia latimanus | Sepia latimanus Quoy & Gaimard, 1832 |
-| sp_cabbage_coral | Turbinaria peltata | Turbinaria peltata (Esper, 1790) |
-| sp_channel_clinging_crab | Mithrax spinosissimus | Mithrax spinosissimus (Lamarck, 1818) |
-| sp_dottyback_royal | Pseudochromis paccagnellae | Pseudochromis paccagnellae Axelrod, 1973 |
-| sp_feather_star | Oxycomanthus bennetti | Oxycomanthus bennetti (Müller, 1841) |
-| sp_flabellina_exoptata | Flabellina exoptata | Flabellina exoptata Gosliner & Willan, 1991 |
-| sp_flamboyant_cuttlefish | Metasepia pfefferi | Metasepia pfefferi (Hoyle, 1885) |
-| sp_freshwater_crocodile | Crocodylus johnstoni | Crocodylus johnstoni Krefft, 1873 |
-| sp_frogspawn_coral | Euphyllia divisa | Euphyllia divisa Veron & Pichon, 1980 |
-| sp_giant_cuttlefish | Sepia apama | Sepia apama Gray, 1849 |
-| sp_hammer_coral | Euphyllia ancora | Euphyllia ancora Veron & Pichon, 1980 |
-| sp_long_tentacle_anemone | Macrodactyla doreensis | Macrodactyla doreensis (Quoy & Gaimard, 1833) |
-| sp_magnificent_sea_anemone | Heteractis magnifica | Heteractis magnifica (Quoy & Gaimard, 1833) |
-| sp_mantis_shrimp_lysiosquilla | Lysiosquillina maculata | Lysiosquillina maculata (Fabricius, 1793) |
-| sp_pharaoh_cuttlefish | Sepia pharaonis | Sepia pharaonis Ehrenberg, 1831 |
-| sp_ringed_pipefish | Doryrhamphus dactyliophorus | Doryrhamphus dactyliophorus (Bleeker, 1853) |
-| sp_risbecia_tryoni | Risbecia tryoni | Risbecia tryoni (Garrett, 1873) |
-| sp_round_stingray | Urobatis halleri | Urobatis halleri (Cooper, 1863) |
-| sp_sand_anemone | Heteractis malu | Heteractis malu (Haddon & Shackleton, 1893) |
-| sp_sea_plume | Pseudopterogorgia americana | Pseudopterogorgia americana (Gmelin, 1791) |
-| sp_thorny_oyster | Spondylus varians | Spondylus varians |
+The names of the accepted species are read.
 
-## German: all 233 rows with a different source name
+| id | catalogue scientific name | accepted species |
+| --- | --- | --- |
+| sp_atlantic_torpedo_ray | Torpedo nobiliana | Tetronarce nobiliana |
+| sp_bar_jack | Carangoides ruber | Caranx ruber |
+| sp_blue_pseudoceros_flatworm | Pseudoceros bifurcus | Pseudoceros liparus |
+| sp_broadclub_cuttlefish | Sepia latimanus | Ascarosepion latimanus |
+| sp_cabbage_coral | Turbinaria peltata | Duncanopsammia peltata |
+| sp_channel_clinging_crab | Mithrax spinosissimus | Maguimithrax spinosissimus |
+| sp_dottyback_royal | Pseudochromis paccagnellae | Pictichromis paccagnellae |
+| sp_feather_star | Oxycomanthus bennetti | Anneissia bennetti |
+| sp_flabellina_exoptata | Flabellina exoptata | Coryphellina exoptata |
+| sp_flamboyant_cuttlefish | Metasepia pfefferi | Ascarosepion pfefferi |
+| sp_freshwater_crocodile | Crocodylus johnstoni | Crocodylus johnsoni |
+| sp_frogspawn_coral | Euphyllia divisa | Fimbriaphyllia divisa |
+| sp_giant_cuttlefish | Sepia apama | Ascarosepion apama |
+| sp_hammer_coral | Euphyllia ancora | Fimbriaphyllia ancora |
+| sp_long_tentacle_anemone | Macrodactyla doreensis | Condylactis doreensis |
+| sp_magnificent_sea_anemone | Heteractis magnifica | Radianthus magnifica |
+| sp_mantis_shrimp_lysiosquilla | Lysiosquillina maculata | Lysiosquilla maculata |
+| sp_pharaoh_cuttlefish | Sepia pharaonis | Acanthosepion pharaonis |
+| sp_ringed_pipefish | Doryrhamphus dactyliophorus | Dunckerocampus dactyliophorus |
+| sp_risbecia_tryoni | Risbecia tryoni | Hypselodoris tryoni |
+| sp_round_stingray | Urobatis halleri | Urolophus halleri |
+| sp_sand_anemone | Heteractis malu | Radianthus malu |
+| sp_sea_plume | Pseudopterogorgia americana | Antillogorgia americana |
+| sp_thorny_oyster | Spondylus varians | Spondylus varius |
+
+## German: all 231 rows with a different source name
 
 | id | scientific name | current | suggested |
 | --- | --- | --- | --- |
@@ -97,7 +104,6 @@ The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientif
 | sp_arapaima | Arapaima gigas | Pirarucu | Piracurù |
 | sp_arc_eye_hawkfish | Paracirrhites arcatus | Bogenaugen-Büschelbarsch | Monokel-Korallenwächter |
 | sp_arrow_crab | Stenorhynchus seticornis | Pfeilkrabbe | Karibische Spinnenkrabbe |
-| sp_atlantic_torpedo_ray | Torpedo nobiliana | Atlantischer Zitterrochen | Schwarzer Zitterrochen |
 | sp_banded_butterflyfish | Chaetodon striatus | Gebänderter Falterfisch | Gestreifter Falterfisch |
 | sp_banded_sea_krait | Laticauda colubrina | Gebänderter Plattschwanz | Nattern-Plattschwanz |
 | sp_bar_jack | Carangoides ruber | Blaustreifen-Stachelmakrele | Seitenstreifen-Stachelmakrele |
@@ -162,6 +168,7 @@ The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientif
 | sp_doctorfish | Acanthurus chirurgus | Karibischer Doktorfisch | Streifen-Doktorfisch |
 | sp_dogtooth_tuna | Gymnosarda unicolor | Hundszahn-Thunfisch | Einfarben-Thun |
 | sp_dottyback_orchid | Pseudochromis fridmani | Orchideen-Zwergbarsch | König Salomonfisch |
+| sp_dottyback_royal | Pseudochromis paccagnellae | Königs-Zwergbarsch | Nymphen-Zwergbarsch |
 | sp_dugong | Dugong dugon | Dugong | Gabelschwanzseekuh |
 | sp_dulse | Palmaria palmata | Lappentang | Roter Lappentang |
 | sp_eelgrass | Zostera marina | Gemeines Seegras | Gewöhnliches Seegras |
@@ -258,8 +265,6 @@ The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientif
 | sp_ribbon_eel | Rhinomuraena quaesita | Bandmuräne | Nasenmuräne |
 | sp_ringed_pipefish | Doryrhamphus dactyliophorus | Ringel-Seenadel | Gebänderte Seenadel |
 | sp_robust_ghost_pipefish | Solenostomus cyanopterus | Robuster Geisterpfeifenfisch | Seegrasgeisterfisch |
-| sp_round_stingray | Urobatis halleri | Rundstechrochen | Kalifornischer Rundstechrochen |
-| sp_sand_anemone | Heteractis malu | Sandanemone | Hawaii Anemone |
 | sp_sauger | Sander canadensis | Kanadischer Zander | Kanadische Zander |
 | sp_scroll_coral | Turbinaria reniformis | Schriftrollenkoralle | Gelbe Salatkoralle |
 | sp_sea_hare | Aplysia dactylomela | Gefleckter Seehase | Geringelter Seehase |

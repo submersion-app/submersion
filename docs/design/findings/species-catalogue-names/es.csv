@@ -21,7 +21,7 @@ sp_arctic_char,Salvelinus alpinus,Arctic Char,Trucha alpina,Trucha alpina,same
 sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,Cangrejo flecha,Cangrejo flecha amarilla,differs
 sp_asian_arowana,Scleropages formosus,Asian Arowana,Pez lengüihueso malayo,Pez lengüihueso malayo,same
 sp_atlantic_salmon,Salmo salar,Atlantic Salmon,Salmón del Atlántico,Salmón del Atlantico,differs
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Torpedo atlántico,Tembladera oscura,differs
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Torpedo atlántico,Torpedo del Atlántico,differs
 sp_australian_bass,Macquaria novemaculeata,Australian Bass,Lubina australiana,,no_source
 sp_axolotl,Ambystoma mexicanum,Axolotl,Ajolote de Xochimilco,Ajolote de Xochimilco,same
 sp_ayu,Plecoglossus altivelis,Ayu,Ayu,,no_source
@@ -203,7 +203,7 @@ sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,Atún dientes de perro,Atún 
 sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,Dórido de Batavia,,no_source
 sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,Limón de mar,Limón Marino,differs
 sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,Pseudocromis orquídea,Perca enana del mar rojo,differs
-sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Pseudocromis real,,no_source
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,Pseudocromis real,Perca enana bicolor,differs
 sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,Morena dragón,Morena Dragón,same
 sp_dugong,Dugong dugon,Dugong,Dugongo,Dugon,differs
 sp_dulse,Palmaria palmata,Dulse,Dulse,,no_source
@@ -249,7 +249,7 @@ sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,Pez maripos
 sp_french_angelfish,Pomacanthus paru,French Angelfish,Pez ángel francés,Gallineta negra,differs
 sp_french_grunt,Haemulon flavolineatum,French Grunt,Ronco condenado,Ronco condenado,same
 sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,Pez ángel,Pez angel,differs
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Cocodrilo australiano de agua dulce,Cocodrilo australiano de agua dulce,same
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Cocodrilo australiano de agua dulce,,no_source
 sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,roncador de agua dulce,Roncador de agua dulce,same
 sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,Medusa de agua dulce,,no_source
 sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,Náyade perlífera,Náyade perlífera,same
@@ -512,7 +512,7 @@ sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Pez aguj
 sp_rock_bass,Ambloplites rupestris,Rock Bass,Perca de roca,Perca de roca,same
 sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Isabelita medioluto,Chabelita tricolor,differs
 sp_rope_sponge,Amphimedon compressa,Rope Sponge,Esponja cuerda,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,Raya redonda,Raya redonda común,differs
+sp_round_stingray,Urobatis halleri,Round Stingray,Raya redonda,,no_source
 sp_royal_gramma,Gramma loreto,Royal Gramma,Gramma real,Loreto,differs
 sp_rudd,Scardinius erythrophthalmus,Rudd,Gardí,Gardí,same
 sp_ruffe,Gymnocephalus cernua,Ruffe,Acerina,Acerina,same

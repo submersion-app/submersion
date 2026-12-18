@@ -21,7 +21,7 @@ sp_arctic_char,Salvelinus alpinus,Arctic Char,Salmerino alpino,Salmerino alpino,
 sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,Granchio freccia,,no_source
 sp_asian_arowana,Scleropages formosus,Asian Arowana,Arowana asiatico,Arowana asiatico,same
 sp_atlantic_salmon,Salmo salar,Atlantic Salmon,Salmone atlantico,Salmone atlantico,same
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Torpedine atlantica,Razza elettrica della Nuova Zelanda,differs
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Torpedine atlantica,Torpedine neozelandese,differs
 sp_australian_bass,Macquaria novemaculeata,Australian Bass,Persico australiano,,no_source
 sp_axolotl,Ambystoma mexicanum,Axolotl,Axolotl,,no_source
 sp_ayu,Plecoglossus altivelis,Ayu,Ayu,,no_source
@@ -249,7 +249,7 @@ sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,Pesce farfa
 sp_french_angelfish,Pomacanthus paru,French Angelfish,Pesce angelo francese,Pesce angelo dei Caraibi,differs
 sp_french_grunt,Haemulon flavolineatum,French Grunt,Grugnitore francese,,no_source
 sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,Pesce angelo d'acqua dolce,,no_source
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Coccodrillo d'acqua dolce australiano,Coccodrillo d'acqua dolce australiano,same
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Coccodrillo d'acqua dolce australiano,,no_source
 sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,Tamburo d'acqua dolce,,no_source
 sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,Idromedusa d'acqua dolce,Idromedusa d'acqua dolce,same
 sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,Cozza perlifera d'acqua dolce,,no_source
@@ -504,7 +504,7 @@ sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,Pesce angelo regale,Pes
 sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,Pesce chirurgo blu,Pesce chirurgo tavolozza,differs
 sp_remora,Echeneis naucrates,Remora,Remora,Remora degli squali,differs
 sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,Murena nastro,Murena a nastro,differs
-sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,Pesce ago anellato,Pesce ago a bande,differs
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,Pesce ago anellato,Pesce ago ad anelli,differs
 sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,Risbecia di Tryon,Ipselodoride di Tryon,differs
 sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,Grampo,Grampo,same
 sp_roach,Rutilus rutilus,Roach,Rutilo,Rutilo,same
@@ -512,7 +512,7 @@ sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Pesce ag
 sp_rock_bass,Ambloplites rupestris,Rock Bass,Persico di roccia,,no_source
 sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Pesce angelo tricolore,Pesce angelo tricolore,same
 sp_rope_sponge,Amphimedon compressa,Rope Sponge,Spugna corda,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,Trigone rotondo,Trigone di Haller,differs
+sp_round_stingray,Urobatis halleri,Round Stingray,Trigone rotondo,,no_source
 sp_royal_gramma,Gramma loreto,Royal Gramma,Gramma reale,Gramma reale,same
 sp_rudd,Scardinius erythrophthalmus,Rudd,Scardola Europea,Scardola,differs
 sp_ruffe,Gymnocephalus cernua,Ruffe,Acerina,Acerina,same
@@ -520,7 +520,7 @@ sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,Bavosa velifera,,no_source
 sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,Pleco velifero,,no_source
 sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,Lutiano velifero,,no_source
 sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,Coccodrillo marino,Coccodrillo marino,same
-sp_sand_anemone,Heteractis malu,Sand Anemone,Anemone di sabbia,Anemone malu,differs
+sp_sand_anemone,Heteractis malu,Sand Anemone,Anemone di sabbia,,no_source
 sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,Dollaro di sabbia,,no_source
 sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,Squalo toro,Squalo toro,same
 sp_sargassum,Sargassum natans,Sargassum,Sargasso,,no_source
@@ -617,7 +617,7 @@ sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,Wobbegong fr
 sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,Squalo nutrice fulvo,Squalo nutrice fulvo,same
 sp_tench,Tinca tinca,Tench,Tinca,Tinca,same
 sp_thornback_ray,Raja clavata,Thornback Ray,Razza chiodata,Razza chiodata,same
-sp_thorny_oyster,Spondylus varians,Thorny Oyster,Ostrica spinosa,Ostrica spinosa varia,differs
+sp_thorny_oyster,Spondylus varians,Thorny Oyster,Ostrica spinosa,Spondilo vario,differs
 sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,Cavalluccio spinoso,Cavalluccio spinoso,same
 sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,Pesce farfalla filamentoso,Pesce farfalla filamentoso,same
 sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,Spinarello,Spinarello,same

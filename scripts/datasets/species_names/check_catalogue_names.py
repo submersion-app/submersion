@@ -18,6 +18,11 @@ Per species and locale the check reports one status:
 - differs: the source has a name and it differs from the current one
 - no_source: the source has no name; the current name stays
 - no_gbif_match: the scientific name has no exact GBIF species match
+  (fuzzy matches are not taken)
+
+Chinese: the app's is Simplified, so GBIF names with Traditional-only
+characters are dropped (`is_traditional`, a Big5/GB2312 heuristic) before
+the pick; iNaturalist's zh-CN is Simplified already.
 
 Nothing is written to the ARB files; the report is for a human to review.
 GBIF vernacular names can be regional or plain wrong, so a suggestion is a
@@ -136,6 +141,30 @@ def _inat_preferred(inat_names, locales, same=frozenset()):
     return None
 
 
+def is_traditional(name):
+    """True when `name` has a character only Traditional Chinese uses.
+
+    The stdlib has no Traditional-to-Simplified table, so this uses the two
+    legacy encodings: Big5 covers Traditional characters and GB2312
+    Simplified ones, hence a character Big5 encodes and GB2312 does not is
+    Traditional-only. Characters both share (and Simplified-only ones, which
+    Big5 lacks) never trigger it. A heuristic: a Traditional name made only
+    of shared characters passes.
+    """
+    for char in name:
+        try:
+            char.encode("gb2312")
+            continue
+        except UnicodeEncodeError:
+            pass
+        try:
+            char.encode("big5")
+        except UnicodeEncodeError:
+            continue
+        return True
+    return False
+
+
 def names_for(candidate, gbif_results, inat_names, locales=None):
     """`candidate`'s names by app locale, without English, and without a
     name that is only its English or scientific name again."""
@@ -154,6 +183,9 @@ def names_for(candidate, gbif_results, inat_names, locales=None):
             for r in gbif_results
             if r.get("language") in gbif_codes
             and normalise(r.get("vernacularName")).casefold() not in same
+            # The app's Chinese is Simplified; many GBIF datasets are
+            # Traditional, so those names are left out.
+            and not (locale == "zh" and is_traditional(r.get("vernacularName") or ""))
         ]
         name = pick_name(listed, _inat_preferred(inat_names, inat_locales, same))
         if name:
@@ -202,26 +234,39 @@ def check_species(species, gbif_match, gbif_results, inat_names, current_by_loca
 
 
 def match_gbif(response):
-    """The GBIF species key to read names from, from a `/species/match`
-    response, or None. Only an exact match at species rank counts; a
-    synonym reads the names of its accepted species."""
+    """Which GBIF species to read names from, from a `/species/match`
+    response, or None. Only an exact match at species rank counts; ACCEPTED
+    and DOUBTFUL read the matched species, a synonym its accepted species.
+    `name` is the species whose names are read (the accepted name for a
+    synonym), used to query iNaturalist."""
     if not isinstance(response, dict):
         return None
     if response.get("matchType") != "EXACT" or response.get("rank") != "SPECIES":
         return None
     status = response.get("status")
-    if status == "ACCEPTED":
+    if status in ("ACCEPTED", "DOUBTFUL"):
         key = response.get("usageKey")
+        name = response.get("canonicalName") or response.get("species") or ""
     elif status == "SYNONYM":
         key = response.get("acceptedUsageKey")
+        name = response.get("species") or ""
     else:
         return None
-    if not isinstance(key, int):
+    if not isinstance(key, int) or not name:
         return None
+    return {"key": key, "synonym": status == "SYNONYM", "name": name}
+
+
+def describe_unmatched(response):
+    """What GBIF answered for a species that ended up unmatched: the
+    matchType, the status, and the species it suggests (a fuzzy match is
+    not taken: it is a different spelling, to be judged by a person)."""
+    if not isinstance(response, dict):
+        return {"matchType": "", "status": "", "suggested": ""}
     return {
-        "key": key,
-        "synonym": status == "SYNONYM",
-        "matched": response.get("scientificName") or "",
+        "matchType": response.get("matchType") or "",
+        "status": response.get("status") or "",
+        "suggested": response.get("species") or response.get("scientificName") or "",
     }
 
 
@@ -326,19 +371,24 @@ def load_arb(locale, arb_dir=_ARB_DIR):
 
 def run_check(species_list, arbs, work):
     """Rows by locale for every species, fetching through the `fetch_*`
-    functions. Also returns the synonym notes by species id."""
+    functions. Also returns the accepted names of species matched as
+    synonyms, and GBIF's answer for the unmatched ones, both by species id."""
     rows = {locale: [] for locale in arbs}
     synonyms = {}
+    unmatched = {}
     for i, species in enumerate(species_list, 1):
         sci = species.get("scientificName") or ""
-        match = match_gbif(fetch_gbif_match(sci, work)) if sci else None
+        response = fetch_gbif_match(sci, work) if sci else None
+        match = match_gbif(response)
         if match is None:
             gbif, inat = [], []
+            unmatched[species["id"]] = describe_unmatched(response)
         else:
             if match["synonym"]:
-                synonyms[species["id"]] = match["matched"]
+                synonyms[species["id"]] = match["name"]
             gbif = fetch_gbif_vernacular(match["key"], work)
-            inat = fetch_inat_names(sci, work)
+            # iNaturalist files a synonym under its accepted name.
+            inat = fetch_inat_names(match["name"], work)
         current = {
             locale: arb.get(arb_key(species["id"]), "") for locale, arb in arbs.items()
         }
@@ -348,7 +398,7 @@ def run_check(species_list, arbs, work):
             print(f"species: {i} of {len(species_list)}", flush=True)
     for locale in rows:
         rows[locale].sort(key=lambda r: r["id"])
-    return rows, synonyms
+    return rows, synonyms, unmatched
 
 
 def write_csv(path, rows):
@@ -381,7 +431,7 @@ def main(argv=None):
     if args.limit > 0:
         species_list = species_list[: args.limit]
     arbs = {locale: load_arb(locale) for locale in available_locales()}
-    rows, synonyms = run_check(species_list, arbs, args.work)
+    rows, synonyms, unmatched = run_check(species_list, arbs, args.work)
 
     os.makedirs(args.out, exist_ok=True)
     print("locale  same differs no_source no_gbif_match")
@@ -390,8 +440,12 @@ def main(argv=None):
         c = counts(locale_rows)
         print(f"{locale:6} {c['same']:5} {c['differs']:7} {c['no_source']:9} {c['no_gbif_match']:13}")
     print(f"synonym matches: {len(synonyms)}")
-    with open(os.path.join(args.work, "synonyms.json"), "w", encoding="utf-8") as fh:
-        json.dump(synonyms, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    os.makedirs(args.work, exist_ok=True)
+    with open(os.path.join(args.work, "matches.json"), "w", encoding="utf-8") as fh:
+        json.dump(
+            {"synonyms": synonyms, "unmatched": unmatched},
+            fh, ensure_ascii=False, indent=1, sort_keys=True,
+        )
     return 0
 
 

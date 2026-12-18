@@ -21,7 +21,7 @@ sp_arctic_char,Salvelinus alpinus,Arctic Char,Trekzalm,Trekzalm,same
 sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,Pijlkrab,,no_source
 sp_asian_arowana,Scleropages formosus,Asian Arowana,Aziatische arowana,,no_source
 sp_atlantic_salmon,Salmo salar,Atlantic Salmon,Atlantische zalm,Atlantische zalm,same
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Atlantische sidderrog,Zwarte marlijn,differs
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,Atlantische sidderrog,Nieuw-zeelandse sidderrog,differs
 sp_australian_bass,Macquaria novemaculeata,Australian Bass,Australische baars,,no_source
 sp_axolotl,Ambystoma mexicanum,Axolotl,Axolotl,,no_source
 sp_ayu,Plecoglossus altivelis,Ayu,Ayu,,no_source
@@ -249,7 +249,7 @@ sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,Vierogenvli
 sp_french_angelfish,Pomacanthus paru,French Angelfish,Franse engelvis,Franse keizersvis,differs
 sp_french_grunt,Haemulon flavolineatum,French Grunt,Franse grommer,Roodbekje,differs
 sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,Gewone maanvis,Gewone maanvis,same
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Australische Krokodil,Australische Krokodil,same
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,Australische Krokodil,,no_source
 sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,Zoetwatertrommelvis,,no_source
 sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,Zoetwaterkwal,Zoetwaterkwal,same
 sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,Beekparelmossel,Beekparelmossel,same
@@ -512,7 +512,7 @@ sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,Robuuste
 sp_rock_bass,Ambloplites rupestris,Rock Bass,Steenbaars,Steenbaars,same
 sp_rock_beauty,Holacanthus tricolor,Rock Beauty,Rotsengelvis,,no_source
 sp_rope_sponge,Amphimedon compressa,Rope Sponge,Touwspons,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,Ronde pijlstaartrog,Ronde doornrog,differs
+sp_round_stingray,Urobatis halleri,Round Stingray,Ronde pijlstaartrog,,no_source
 sp_royal_gramma,Gramma loreto,Royal Gramma,Koninklijke gramma,,no_source
 sp_rudd,Scardinius erythrophthalmus,Rudd,Ruisvoorn,Ruisvoorn,same
 sp_ruffe,Gymnocephalus cernua,Ruffe,Pos,Pos,same

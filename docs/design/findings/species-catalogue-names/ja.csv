@@ -512,7 +512,7 @@ sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,カミ�
 sp_rock_bass,Ambloplites rupestris,Rock Bass,ロックバス,,no_source
 sp_rock_beauty,Holacanthus tricolor,Rock Beauty,ロックビューティー,ヌリワケヤッコ,differs
 sp_rope_sponge,Amphimedon compressa,Rope Sponge,ロープスポンジ,,no_source
-sp_round_stingray,Urobatis halleri,Round Stingray,ラウンドスティングレイ,カリフォルニアヒラタエイ,differs
+sp_round_stingray,Urobatis halleri,Round Stingray,ラウンドスティングレイ,,no_source
 sp_royal_gramma,Gramma loreto,Royal Gramma,ロイヤルグラマ,ロイヤルグラマ,same
 sp_rudd,Scardinius erythrophthalmus,Rudd,ラッド,ラッド,same
 sp_ruffe,Gymnocephalus cernua,Ruffe,ラッフ,,no_source
@@ -520,7 +520,7 @@ sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,セイルフィンブレ�
 sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,セイルフィンプレコ,アマゾンセイルフィンキャットフィッシュ,differs
 sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,セイルフィンスナッパー,イレズミフエダイ,differs
 sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,イリエワニ,イリエワニ,same
-sp_sand_anemone,Heteractis malu,Sand Anemone,サンドイソギンチャク,チクビイソギンチャク,differs
+sp_sand_anemone,Heteractis malu,Sand Anemone,サンドイソギンチャク,,no_source
 sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,サンドダラー,,no_source
 sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,シロワニ,シロワニ,same
 sp_sargassum,Sargassum natans,Sargassum,ホンダワラ,,no_source

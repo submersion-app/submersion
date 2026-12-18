@@ -249,7 +249,7 @@ sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,سمكة ا
 sp_french_angelfish,Pomacanthus paru,French Angelfish,سمكة الملاك الفرنسية,,no_source
 sp_french_grunt,Haemulon flavolineatum,French Grunt,سمكة الهدير الفرنسية,,no_source
 sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,سمكة الملاك النهرية,,no_source
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,تمساح أسترالي,تمساح أسترالي,same
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,تمساح أسترالي,,no_source
 sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,الطبال النهري,,no_source
 sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,قنديل البحر المياه العذبة الشائع,قنديل البحر المياه العذبة الشائع,same
 sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,بلح المياه العذبة اللؤلؤي,,no_source
