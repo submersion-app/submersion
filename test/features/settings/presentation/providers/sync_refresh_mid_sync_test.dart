@@ -8,6 +8,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart'
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
+import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/media/presentation/providers/gallery_origin_backfill_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -101,6 +102,18 @@ class _GatedSyncRepository extends SyncRepository {
       await gate.future;
     }
     return value;
+  }
+}
+
+/// [_GatedSyncRepository] whose conflict query fails once [failing] is set,
+/// so a newer refresh can fail while an older one is still held.
+class _GatedFlakySyncRepository extends _GatedSyncRepository {
+  bool failing = false;
+
+  @override
+  Future<int> getConflictCount() {
+    if (failing) return Future.error(StateError('database busy'));
+    return super.getConflictCount();
   }
 }
 
@@ -446,6 +459,51 @@ void main() {
       expect(await rebuild, isTrue);
     },
   );
+
+  test('an older refresh does not land over a newer one\'s error', () async {
+    // A newer refresh that fails publishes its load error; an older one
+    // still reading must not then replace that error with idle.
+    final service = _HeldSyncService();
+    final repository = _GatedFlakySyncRepository();
+    final container = await makeContainer(service, repository: repository);
+    final notifier = container.read(syncStateProvider.notifier);
+    addTearDown(() {
+      if (!repository.gate.isCompleted) repository.gate.complete();
+    });
+
+    repository.armed = true;
+    final older = notifier.refreshState();
+    await repository.reached.future;
+
+    repository.failing = true;
+    await notifier.refreshState();
+    expect(container.read(syncStateProvider).status, SyncStatus.error);
+
+    repository.failing = false;
+    repository.gate.complete();
+    await older;
+
+    expect(container.read(syncStateProvider).status, SyncStatus.error);
+  });
+
+  test('a rebuild runs as a sync coordinator turn', () async {
+    // The turn, and with it every browser tab's sync lock, keeps a sync in
+    // another tab from publishing into the backend being cleared.
+    final service = _HeldSyncService();
+    final container = await makeContainer(service);
+    final notifier = container.read(syncStateProvider.notifier);
+    expect(SyncCoordinator.busy, isFalse);
+
+    final rebuild = notifier.rebuildBackendFromThisDevice();
+    await service.rebuildStarted.future;
+    expect(SyncCoordinator.busy, isTrue);
+
+    service.rebuildFinish.complete(
+      const SyncResult(status: SyncResultStatus.error, message: 'No marker'),
+    );
+    expect(await rebuild, isTrue);
+    expect(SyncCoordinator.busy, isFalse);
+  });
 
   test('a slow refresh landing after the sync settle is dropped', () async {
     // The refresh read its values mid-sync; the sync's own settle has since

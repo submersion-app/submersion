@@ -1246,6 +1246,9 @@ class SyncNotifier extends StateNotifier<SyncState> {
         );
         return;
       }
+      // Published too: an older refresh landing later must not replace this
+      // newer error with its idle reading.
+      _publishedRefresh = generation;
       state = state.copyWith(
         status: SyncStatus.error,
         message: _l10n.settings_cloudSync_message_loadStateFailed(e),
@@ -2206,15 +2209,21 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // queues instead of publishing into a backend being cleared, or acting on
     // that intent and replacing the library again. From the release to the
     // publish below nothing is awaited, so no other sync can start first.
+    // The flag covers this notifier only: the coordinator turn and every
+    // tab's sync lock keep another browser tab's sync out too. The publish
+    // takes them itself after the turn ends (Web Locks are not reentrant).
     _setInFlight(true);
     final SyncResult result;
     try {
-      result = await _syncService.rebuildBackendFromThisDevice(
-        onProgress: onProgress,
-      );
-      if (result.status == SyncResultStatus.success) {
-        await _ref.read(libraryEpochStoreProvider).clearPendingReplace();
-      }
+      result = await SyncCoordinator.joinAcrossTabs(() async {
+        final cleared = await _syncService.rebuildBackendFromThisDevice(
+          onProgress: onProgress,
+        );
+        if (cleared.status == SyncResultStatus.success) {
+          await _ref.read(libraryEpochStoreProvider).clearPendingReplace();
+        }
+        return cleared;
+      });
     } finally {
       _setInFlight(false);
     }
