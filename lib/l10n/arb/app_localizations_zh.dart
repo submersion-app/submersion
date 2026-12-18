@@ -23234,6 +23234,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => '解决问题';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => '高碳酸血症';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => '应激';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => '减压';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }

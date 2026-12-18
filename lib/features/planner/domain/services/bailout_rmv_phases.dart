@@ -204,3 +204,78 @@ double bailoutAscentLiters(
   }
   return liters;
 }
+
+/// Which breathing rate, or the problem-solving hold, a stretch of the
+/// bailout belongs to (issue #5646).
+enum BailoutRmvPhaseKind { problemSolving, hypercapnia, stressed, deco }
+
+/// One stretch of the bailout at one rate, in seconds since the loop failed.
+class BailoutRmvSpan {
+  final BailoutRmvPhaseKind kind;
+  final int startSeconds;
+  final int endSeconds;
+
+  /// The RMV charged over this stretch, surface liters per minute.
+  final double amv;
+
+  const BailoutRmvSpan({
+    required this.kind,
+    required this.startSeconds,
+    required this.endSeconds,
+    required this.amv,
+  });
+}
+
+/// The bailout from loop failure to the surface ([ttsSeconds]) cut where
+/// [phases] changes rate or the problem-solving hold ([holdSeconds]) ends,
+/// in order (issue #5646). The hold is its own kind even where it shares
+/// the hypercapnia rate, and splits where that rate ends inside it.
+List<BailoutRmvSpan> bailoutRmvSpans({
+  required BailoutRmvPhases phases,
+  required int holdSeconds,
+  required int ttsSeconds,
+}) {
+  if (ttsSeconds <= 0) return const [];
+  final until = phases.stressedUntilSeconds;
+  final cuts = <int>{
+    0,
+    ttsSeconds,
+    for (final boundary in [holdSeconds, phases.hypercapniaSeconds, ?until])
+      if (boundary > 0 && boundary < ttsSeconds) boundary,
+  }.toList()..sort();
+
+  BailoutRmvPhaseKind kindAt(int seconds) {
+    if (seconds < holdSeconds) return BailoutRmvPhaseKind.problemSolving;
+    if (seconds < phases.hypercapniaSeconds) {
+      return BailoutRmvPhaseKind.hypercapnia;
+    }
+    if (until == null || seconds < until) return BailoutRmvPhaseKind.stressed;
+    return BailoutRmvPhaseKind.deco;
+  }
+
+  final spans = <BailoutRmvSpan>[];
+  for (var i = 0; i < cuts.length - 1; i++) {
+    final start = cuts[i];
+    final kind = kindAt(start);
+    final amv = phases.rateAt(start.toDouble());
+    final last = spans.lastOrNull;
+    if (last != null && last.kind == kind && last.amv == amv) {
+      spans[spans.length - 1] = BailoutRmvSpan(
+        kind: kind,
+        startSeconds: last.startSeconds,
+        endSeconds: cuts[i + 1],
+        amv: amv,
+      );
+    } else {
+      spans.add(
+        BailoutRmvSpan(
+          kind: kind,
+          startSeconds: start,
+          endSeconds: cuts[i + 1],
+          amv: amv,
+        ),
+      );
+    }
+  }
+  return spans;
+}
