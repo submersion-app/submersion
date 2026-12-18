@@ -255,3 +255,62 @@ volume) and tiny ones (0.4 cuft/min RMV).
 - Decimal places per field where the existing helpers do not already decide.
 - Whether the working pressure input in Cylinder sits above or between the two
   sides.
+
+## Addendum: tile-grid redesign (approved 2026-12-18)
+
+The first build read as plain Material form fields, and its scrolling chip
+row hid most categories past the edge of a phone. The maintainer judged it
+boring and hard to read, and chose a tile grid with large value cards over a
+category hub list or a dropdown picker. Conversion rules, input handling and
+error behaviour stay exactly as above; only the look and the category picker
+change.
+
+### Category grid
+
+- A 3x3 grid of tiles replaces the chip row: an icon above the full category
+  name, all nine visible at once. The selected tile takes the accent tint.
+- The grid sits inside the 560 px reading width at every size, so desktop
+  shows the same 3x3 grid as a phone.
+
+### Value cards
+
+- Each unit is a card holding a large editable number, with its unit as a
+  small label above it. The card in the diver's unit is tinted and labelled
+  "your unit" (the existing marker, moved into the card).
+- Both cards of a pair stay editable, as before, so the swap arrow goes.
+- Errors show under the card that holds the unreadable text, as before.
+
+### Common values (plain pairs only)
+
+A row of chips under the pair; tapping one fills that value into the card of
+the diver's unit and converts it. Values, diver unit first:
+
+| Category | Metric | Imperial |
+| --- | --- | --- |
+| Depth | 5, 18, 30, 40 m | 15, 60, 100, 130 ft |
+| Pressure | 50, 200, 232, 300 bar | 725, 3000, 3442, 4351 psi |
+| Temperature | 4, 10, 20, 28 C | 39, 50, 68, 82 F |
+| Weight | 2, 4, 6, 8 kg | 4, 10, 14, 20 lbs |
+| Gas volume | 1000, 2000, 2400, 3000 L | 40, 63, 80, 100 cuft |
+| Altitude | 300, 700, 1000, 2000 m | 1000, 2300, 3000, 6000 ft |
+| Distance | 1, 5, 10, 50 km | 1, 3, 5, 25 mi |
+
+### Cylinder
+
+Preset chips on top; water volume and rated capacity as the large pair of
+cards, with the Matches / Read as caption under them; working pressure as a
+smaller pair of cards below.
+
+### SAC / RMV
+
+RMV and SAC as large pairs. The cylinder chips fold into one
+"Measured on AL80" row with a Change action that opens a sheet listing the
+presets and Custom. Choosing Custom shows the custom fields inline, as before.
+
+### Testing
+
+Existing behaviour tests keep passing against the new widgets (finders may
+change). New tests: every category tile is visible without scrolling at phone
+width, tapping a tile selects it, a common-value chip fills the diver's card
+and converts, the cylinder sheet picks a preset, and the layout holds at 2x
+text in German at phone width.
