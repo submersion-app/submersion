@@ -608,9 +608,23 @@ void main() {
         final tag = (await species.findTag('new', 'sp_tang'))!;
         expect(tag.unconfirmed, isFalse);
         expect(tag.sightingId, isNotNull);
+        // Issue #5845: the sighting logged for the tag goes with it.
+        expect(tag.createdSighting, isTrue);
         expect(await speciesOnDive('d2'), ['sp_tang']);
       },
     );
+
+    test('marks nothing when the twin\'s dive has the sighting', () async {
+      await insertTestSighting(id: 's2', diveId: 'd2', speciesId: 'sp_tang');
+      final p = await pair();
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+
+      await merger.merge([p]);
+
+      final tag = (await species.findTag('new', 'sp_tang'))!;
+      expect(tag.sightingId, 's2');
+      expect(tag.createdSighting, isFalse);
+    });
 
     test('confirms the twin\'s app tag with a sighting of its dive', () async {
       final p = await pair();
@@ -626,6 +640,7 @@ void main() {
       final tag = (await species.findTag('new', 'sp_tang'))!;
       expect(tag.unconfirmed, isFalse);
       expect(tag.sightingId, isNotNull);
+      expect(tag.createdSighting, isTrue);
       expect(await speciesOnDive('d2'), ['sp_tang']);
     });
 

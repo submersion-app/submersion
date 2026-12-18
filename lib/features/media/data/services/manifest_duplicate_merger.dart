@@ -294,22 +294,29 @@ class ManifestDuplicateMerger {
     final carried = sameDive ? tag.sightingId : null;
     // A tag the diver confirmed links its dive's sighting, as one tagged by
     // hand does: the twin's own, the missing row's on the same dive, or the
-    // one the twin's dive has or logs now.
-    Future<String?> confirmedLink() async {
+    // one the twin's dive has or logs now. [logged] says the merge logged
+    // it for this tag (issue #5845): only a sighting logged here carries
+    // the merge's id, so finding that id back means it was.
+    Future<({String? id, bool logged})> confirmedLink() async {
       final link = had?.sightingId ?? carried;
       final diveId = twin.diveId;
-      if (link != null || diveId == null) return link;
-      return _sightingFor(diveId, tag.speciesId);
+      if (link != null || diveId == null) return (id: link, logged: false);
+      final id = await _sightingFor(diveId, tag.speciesId);
+      return (id: id, logged: id == mergedSightingId(diveId, tag.speciesId));
     }
 
     if (had == null) {
+      final link = tag.unconfirmed
+          ? (id: carried, logged: false)
+          : await confirmedLink();
       await _species.addTag(
         id: mergedSpeciesTagId(twin.id, tag.speciesId),
         mediaId: twin.id,
         speciesId: tag.speciesId,
-        sightingId: tag.unconfirmed ? carried : await confirmedLink(),
+        sightingId: link.id,
         unconfirmed: tag.unconfirmed,
-        createdSighting: carried != null && tag.createdSighting,
+        createdSighting:
+            link.logged || (carried != null && tag.createdSighting),
         createdSpecies: tag.createdSpecies,
       );
       return;
@@ -324,8 +331,9 @@ class ManifestDuplicateMerger {
       await _species.confirmTag(
         mediaId: twin.id,
         speciesId: tag.speciesId,
-        sightingId: link,
-        createdSighting: carriesMark && link == carried,
+        sightingId: link?.id,
+        createdSighting:
+            (link?.logged ?? false) || (carriesMark && link?.id == carried),
       );
       return;
     }
