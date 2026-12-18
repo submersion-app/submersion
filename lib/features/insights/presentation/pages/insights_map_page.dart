@@ -49,6 +49,9 @@ const double _legendShare = 0.4;
 const double _clusterPadding = 120;
 const double _fitAllPadding = 50;
 
+/// The closest a tapped cluster's framing zooms, as on the app's other maps.
+const double _clusterMaxZoom = 14;
+
 /// The world view the map opens on when nothing is on it.
 const LatLng _worldCenter = LatLng(20, 0);
 const double _worldZoom = 2;
@@ -96,6 +99,9 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   /// The map's size at its last layout, null before the first.
   Size? _mapSize;
 
+  /// Keeps the map's subtree, and so its camera, across layout changes.
+  final GlobalKey _mapKey = GlobalKey();
+
   /// [side] on every edge, plus the bottom panel's height, but never more
   /// than a quarter of the room on either axis: on a short map (a landscape
   /// phone with the panel open) a fixed margin would leave the framed sites
@@ -108,6 +114,21 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final across = math.min(side, size.width / 4);
     final down = math.min(side, math.max(0.0, size.height - _bottomInset) / 4);
     return EdgeInsets.fromLTRB(across, down, across, down + _bottomInset);
+  }
+
+  /// Frames a tapped cluster's sites, but only to zoom in. A cluster that
+  /// still holds past the zoom a fit stops at would otherwise zoom the map
+  /// out; left alone, the cluster plugin spreads its sites where they are.
+  void _zoomToCluster(LatLngBounds bounds) {
+    final padding = _padded(_clusterPadding);
+    final camera = _mapController.camera;
+    final target = CameraFit.bounds(
+      bounds: bounds,
+      padding: padding,
+      maxZoom: _clusterMaxZoom,
+    ).fit(camera);
+    if (target.zoom <= camera.zoom) return;
+    _camera.animateToBounds(bounds, padding: padding, maxZoom: _clusterMaxZoom);
   }
 
   void _fitAll(List<LatLng> points) =>
@@ -237,13 +258,18 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final layers = enabledLayersInDrawOrder(
       ref.watch(enabledInsightsMapLayersProvider),
     );
-    final offMap = ref.watch(offMapDiveIdsProvider).value ?? const <String>[];
+    final offMapAsync = ref.watch(offMapDiveIdsProvider);
+    final offMap = offMapAsync.value ?? const <String>[];
     final selectedId = ref.watch(selectedMapSiteIdProvider);
     final selected = sites.where((s) => s.siteId == selectedId).firstOrNull;
     final points = _points(sites);
-    // With a filter on, an empty map means the filter matched nothing, not
-    // that sites lack coordinates.
-    final filtered = ref.watch(insightsFilterProvider).hasActiveFilters;
+    // With a filter on, an empty map means the filter matched nothing,
+    // unless the dives it matched are all off the map: then, as without a
+    // filter, their sites lack coordinates. Decided once the off-map count
+    // has loaded, so the message does not change under the diver.
+    final nothingMatched =
+        ref.watch(insightsFilterProvider).hasActiveFilters && offMap.isEmpty;
+    final emptyStateReady = offMapAsync.hasValue || offMapAsync.hasError;
     _bottomInset = bottomInset;
     if (_options == null) {
       // Opened before the data, or while it reloads for a filter changed
@@ -252,17 +278,18 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
       _options = _mapOptions(points);
     }
 
+    // Keyed so the map moves, rather than being rebuilt, when the page
+    // switches between the docked and the bottom panel layouts: a rebuilt
+    // FlutterMap applies its opening fit again and loses the diver's view.
     return LayoutBuilder(
+      key: _mapKey,
       builder: (context, constraints) {
         // Recorded for framing, which runs later from taps and data.
         _mapSize = constraints.biggest;
         return Stack(
           children: [
             InsightsMapFrame(
-              zoomToBounds: (bounds) => _camera.animateToBounds(
-                bounds,
-                padding: _padded(_clusterPadding),
-              ),
+              zoomToBounds: _zoomToCluster,
               child: TrackpadZoomMap(
                 controller: _mapController,
                 child: FlutterMap(
@@ -376,7 +403,10 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                   ),
                 ),
               ),
-            if (sitesAsync.hasValue && !sitesAsync.isLoading && sites.isEmpty)
+            if (sitesAsync.hasValue &&
+                !sitesAsync.isLoading &&
+                sites.isEmpty &&
+                emptyStateReady)
               Center(
                 child: Card(
                   margin: const EdgeInsets.all(Spacing.s32),
@@ -392,7 +422,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                         ),
                         const SizedBox(height: Spacing.s16),
                         Text(
-                          filtered
+                          nothingMatched
                               ? l10n.diveLog_emptyFiltered_title
                               : l10n.insights_map_empty_title,
                           style: Theme.of(context).textTheme.titleMedium,
@@ -400,7 +430,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                         ),
                         const SizedBox(height: Spacing.s8),
                         Text(
-                          filtered
+                          nothingMatched
                               ? l10n.diveLog_emptyFiltered_subtitle
                               : l10n.insights_map_empty_body,
                           style: Theme.of(context).textTheme.bodyMedium,
