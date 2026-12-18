@@ -187,8 +187,15 @@ class SpeciesTaggingService {
   /// tags, by table: see [SpeciesTagRemoval.reach].
   Future<Map<String, int>> untagReach(
     String mediaId,
-    Iterable<String> speciesIds,
-  ) => _removal.reach(mediaId, speciesIds);
+    Iterable<String> speciesIds, {
+    bool Function(MediaSpeciesTag tag)? leavesToo,
+    bool Function(List<MediaSpeciesTag> holders)? countsHere,
+  }) => _removal.reach(
+    mediaId,
+    speciesIds,
+    leavesToo: leavesToo ?? (_) => false,
+    countsHere: countsHere ?? (_) => true,
+  );
 
   /// Moves [mediaIds] onto [diveId] (`MediaRepository.reassignMediaToDive`)
   /// and takes their species tags along (issue #5122), as one History entry

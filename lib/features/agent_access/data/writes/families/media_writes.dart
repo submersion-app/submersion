@@ -241,14 +241,27 @@ class MediaWrites extends WritableEntry {
       };
       sightings = added.where((s) => !logged.contains(s)).length;
     }
-    // Untagging takes the sighting a tag logged (issue #5845).
+    // Untagging takes the sighting a tag logged (issue #5845). Tags the
+    // set's earlier changes remove (an untag, the photo's delete) are gone
+    // by then, so the last of them lists what they take together.
     final removed = update.relations['species_ids']?.remove ?? const {};
+    final soFar = update.soFar;
+    final deletedBefore = soFar.deleted[name] ?? const <String>{};
     return SideEffects(
       parts: parts,
       created: {if (sightings > 0) 'sightings': sightings},
       records: removed.isEmpty
           ? const {}
-          : await _tagging.untagReach(id, removed),
+          : await _tagging.untagReach(
+              id,
+              removed,
+              leavesToo: (t) =>
+                  deletedBefore.contains(t.mediaId) ||
+                  (soFar.unlinked[('species', t.speciesId)]?[name]?.contains(
+                        t.mediaId,
+                      ) ??
+                      false),
+            ),
     );
   }
 
@@ -263,13 +276,23 @@ class MediaWrites extends WritableEntry {
       id,
     );
     // Deleting the photo takes the sightings its tags logged (issue #5845).
+    // Photos the set deletes with it go too: what they take together is
+    // listed once, on the last of them by id.
     final tagged = [
       for (final tag in await _speciesTags.getTagsForMedia(id)) tag.speciesId,
     ];
+    final going = {id, ...?alongside[name]};
     return DeleteReach(
       records: {
         if (cloud > 0) 'cloud_copies': cloud,
-        if (tagged.isNotEmpty) ...await _tagging.untagReach(id, tagged),
+        if (tagged.isNotEmpty)
+          ...await _tagging.untagReach(
+            id,
+            tagged,
+            leavesToo: (t) => going.contains(t.mediaId),
+            countsHere: (holders) =>
+                holders.every((t) => t.mediaId.compareTo(id) <= 0),
+          ),
       },
       parts: await countOwned(const {
         'media_people': 'media_id',

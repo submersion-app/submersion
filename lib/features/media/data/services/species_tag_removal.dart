@@ -62,75 +62,110 @@ class SpeciesTagRemoval {
   /// besides the tags, by table (`sightings`, `species`), by the same
   /// guards as [removeTag]: for a preview that must name every deletion
   /// before it happens. Writes nothing.
+  ///
+  /// A change set can remove several tags of one sighting or species, and
+  /// it goes only once all of them have. [leavesToo] says which other tags
+  /// the set removes as well, and [countsHere] which of their removals
+  /// lists what they take together, so a set lists each record once: by
+  /// default nothing else leaves and this removal lists it.
   Future<Map<String, int>> reach(
     String mediaId,
-    Iterable<String> speciesIds,
-  ) async {
+    Iterable<String> speciesIds, {
+    bool Function(MediaSpeciesTag tag) leavesToo = _nothingElse,
+    bool Function(List<MediaSpeciesTag> holders) countsHere = _always,
+  }) async {
+    final ours = speciesIds.toSet();
+    bool leaves(MediaSpeciesTag t) =>
+        (t.mediaId == mediaId && ours.contains(t.speciesId)) || leavesToo(t);
     final tags = [
-      for (final speciesId in speciesIds.toSet())
-        ?await _tags.findTag(mediaId, speciesId),
+      for (final speciesId in ours) ?await _tags.findTag(mediaId, speciesId),
     ];
-    final goingSightings = <String>{};
+
+    // Whether the sighting goes once every tag the set removes is gone.
+    final goes = <String, bool>{};
+    Future<bool> sightingGoes(String sightingId) async {
+      final known = goes[sightingId];
+      if (known != null) return known;
+      final holders = await _tags.tagsForSighting(sightingId);
+      final sighting = await _species.getSightingById(sightingId);
+      return goes[sightingId] =
+          sighting != null &&
+          holders.every(leaves) &&
+          holders.any((t) => t.createdSighting) &&
+          mayRemoveCreatedSighting(
+            sighting: sighting,
+            otherTagsPointingAtIt: 0,
+          );
+    }
+
+    final listed = <String>{};
     for (final tag in tags) {
       final sightingId = tag.sightingId;
-      if (!tag.createdSighting || sightingId == null) continue;
-      final sighting = await _species.getSightingById(sightingId);
-      if (sighting == null) continue;
-      final others = (await _tags.tagsForSighting(
-        sightingId,
-      )).where((t) => t.mediaId != mediaId).length;
-      if (mayRemoveCreatedSighting(
-        sighting: sighting,
-        otherTagsPointingAtIt: others,
-      )) {
-        goingSightings.add(sightingId);
+      if (sightingId == null || listed.contains(sightingId)) continue;
+      if (await sightingGoes(sightingId) &&
+          countsHere(await _tags.tagsForSighting(sightingId))) {
+        listed.add(sightingId);
       }
     }
+
     var species = 0;
-    final appSpecies = [
-      for (final tag in tags)
-        if (tag.unconfirmed && tag.createdSpecies) tag,
-    ];
-    if (appSpecies.isNotEmpty) {
-      final sightingCounts = await _species.sightingCountsBySpecies();
-      for (final tag in appSpecies) {
-        if (await _speciesGoes(tag, goingSightings, sightingCounts)) {
-          species += 1;
-        }
+    Map<String, int>? sightingCounts;
+    for (final tag in tags) {
+      if (!tag.unconfirmed) continue;
+      final holders = await _tags.tagsOfSpecies(tag.speciesId);
+      final marked = [
+        for (final t in holders)
+          if (t.unconfirmed && t.createdSpecies) t,
+      ];
+      // Several tags pass the mark on only among the app's own tags.
+      if (marked.isEmpty ||
+          !holders.every(leaves) ||
+          (holders.length > 1 && !holders.every((t) => t.unconfirmed)) ||
+          !countsHere(holders)) {
+        continue;
+      }
+      sightingCounts ??= await _species.sightingCountsBySpecies();
+      if (await _speciesGoes(
+        marked.first,
+        holders,
+        sightingGoes,
+        sightingCounts,
+      )) {
+        species += 1;
       }
     }
     return {
-      if (goingSightings.isNotEmpty) 'sightings': goingSightings.length,
+      if (listed.isNotEmpty) 'sightings': listed.length,
       if (species > 0) 'species': species,
     };
   }
 
-  /// Whether [_removeCreatedSpecies] would delete [tag]'s species once
-  /// [goingSightings] are gone: unused by any other tag or sighting, on no
-  /// site, and unedited since the tag.
+  static bool _nothingElse(MediaSpeciesTag _) => false;
+
+  static bool _always(List<MediaSpeciesTag> _) => true;
+
+  /// Whether the species [marked] created goes once [holders], every tag of
+  /// it, are gone: no sighting of it is left, it is on no site, and it is
+  /// unedited since the tag.
   Future<bool> _speciesGoes(
-    MediaSpeciesTag tag,
-    Set<String> goingSightings,
+    MediaSpeciesTag marked,
+    List<MediaSpeciesTag> holders,
+    Future<bool> Function(String sightingId) sightingGoes,
     Map<String, int> sightingCounts,
   ) async {
-    final species = await _species.getSpeciesById(tag.speciesId);
+    final species = await _species.getSpeciesById(marked.speciesId);
     if (species == null) return false;
-    final otherTags = (await _tags.tagsOfSpecies(
-      species.id,
-    )).where((t) => t.id != tag.id).length;
-    final goingOfSpecies =
-        tag.sightingId != null && goingSightings.contains(tag.sightingId)
-        ? 1
-        : 0;
-    final otherSightings = (sightingCounts[species.id] ?? 0) - goingOfSpecies;
+    final going = <String>{
+      for (final t in holders)
+        if (t.sightingId case final id? when await sightingGoes(id)) id,
+    };
+    final otherSightings = (sightingCounts[species.id] ?? 0) - going.length;
     final inUse =
-        otherTags > 0 ||
-        otherSightings > 0 ||
-        await _species.isSpeciesOnAnySite(species.id);
+        otherSightings > 0 || await _species.isSpeciesOnAnySite(species.id);
     return mayRemoveCreatedSpecies(
       species: species,
       speciesHlc: await _species.hlcOf(species.id),
-      tagHlc: tag.hlc,
+      tagHlc: marked.hlc,
       inUseElsewhere: inUse,
     );
   }

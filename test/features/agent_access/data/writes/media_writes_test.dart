@@ -236,6 +236,64 @@ void main() {
       expect(await db.select(db.sightings).get(), isEmpty);
     });
 
+    group('with a second photo of the same sighting', () {
+      setUp(() async {
+        await photo('m2');
+        await h.run([
+          {
+            ...updateOp('media', 'm2', {}),
+            'relations': {
+              'species_ids': {
+                'add': [fish],
+              },
+            },
+          },
+        ]);
+      });
+
+      test('deleting both lists it once, on the last by id', () async {
+        final plan = await h.preview([
+          deleteOp('media', 'm2'),
+          deleteOp('media', 'm1'),
+        ]);
+        final byId = {
+          for (final item in plan.items) item.id: item.reach.records,
+        };
+        expect(byId, {
+          'm1': isEmpty,
+          'm2': {'sightings': 1},
+        });
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), isEmpty);
+      });
+
+      test('untagging both lists it once, on the last of them', () async {
+        Map<String, Object?> untag(String id) => {
+          ...updateOp('media', id, {}),
+          'relations': {
+            'species_ids': {
+              'remove': [fish],
+            },
+          },
+        };
+        final plan = await h.preview([untag('m1'), untag('m2')]);
+        expect(plan.items.first.reach.records, isEmpty);
+        expect(plan.items.last.reach.records, {'sightings': 1});
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), isEmpty);
+      });
+
+      test('deleting one lists nothing and keeps it', () async {
+        final plan = await h.preview([deleteOp('media', 'm1')]);
+        expect(plan.items.single.reach.records, isEmpty);
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), hasLength(1));
+      });
+    });
+
     test(
       'a sighting the diver changed is neither listed nor deleted',
       () async {
