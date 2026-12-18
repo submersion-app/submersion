@@ -363,6 +363,70 @@ void main() {
   });
 
   group('SiteMapCard', () {
+    Future<void> pumpCard(
+      WidgetTester tester, {
+      required SiteMapAggregate site,
+      required SiteMapColorBy color,
+      Map<SiteMapCategory, Map<String, Map<String, int>>> counts = const {},
+    }) async {
+      const settings = AppSettings();
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            ...await getBaseOverrides(
+              settingsNotifier: MockSettingsNotifier(settings),
+            ),
+            ...overrides(sites: [site], color: color, counts: counts),
+          ],
+          child: Scaffold(body: SiteMapCard(site: site)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('a category lists the site\'s most common values with their '
+        'dives', (tester) async {
+      await pumpCard(
+        tester,
+        site: _site('a', 0, 0, dives: 7),
+        color: const SiteMapColorCategory(SiteMapCategory.gas),
+        counts: {
+          SiteMapCategory.gas: {
+            'a': {'nitrox': 4, 'air': 2, 'trimix': 1, kSiteMapNoValueKey: 0},
+          },
+        },
+      );
+      expect(find.text('Gas'), findsNothing);
+      expect(find.text('Nitrox'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text('Air'), findsOneWidget);
+      expect(find.text('Trimix'), findsOneWidget);
+    });
+
+    testWidgets('a measure the site never recorded reads No data', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        site: _site('a', 0, 0, dives: 3),
+        color: const SiteMapColorMeasure(SiteMapMeasure.waterTemperature),
+      );
+      expect(find.text('Water temp'), findsOneWidget);
+      expect(find.text('No data'), findsOneWidget);
+    });
+
+    testWidgets('one color shows only the dives, with no time when none was '
+        'measured', (tester) async {
+      await pumpCard(
+        tester,
+        site: _site('a', 0, 0, dives: 3),
+        color: const SiteMapColorNone(),
+      );
+      expect(find.text('3 dives'), findsOneWidget);
+    });
+
     testWidgets('names the site, its dives and its value, and opens exactly '
         'its dives', (tester) async {
       const settings = AppSettings();
