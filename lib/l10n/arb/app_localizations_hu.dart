@@ -22850,6 +22850,297 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nav_courses => 'Tanfolyamok';
 
   @override
+  String get nav_signals => 'Jelek';
+
+  @override
+  String get training_signals_briefingNote =>
+      'A jelek ügynökségenként és régiónként eltérnek. Egyeztesd őket a búvártársaddal az eligazításon.';
+
+  @override
+  String get training_signals_credit =>
+      'Illusztrációk: Peter Southwood, Thomei08 és mások, CC BY-SA 3.0, Wikimedia Commons.';
+
+  @override
+  String get training_signals_group_basics => 'Alapok';
+
+  @override
+  String get training_signals_group_air => 'Levegő';
+
+  @override
+  String get training_signals_group_buddy => 'Társ és irány';
+
+  @override
+  String get training_signals_group_problems => 'Problémák';
+
+  @override
+  String get training_signals_group_surface => 'A felszínen';
+
+  @override
+  String get training_signals_group_light => 'Lámpajelek';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how =>
+      'A hüvelyk- és mutatóujjal formálj kört, a többi ujjad legyen nyújtva.';
+
+  @override
+  String get training_signals_ok_means =>
+      'Minden rendben? Vagy válaszként: minden rendben.';
+
+  @override
+  String get training_signals_problem_name => 'Probléma';
+
+  @override
+  String get training_signals_problem_how =>
+      'Lefelé fordított tenyerű, széttárt ujjú lapos kezedet billegtesd oldalra.';
+
+  @override
+  String get training_signals_problem_means =>
+      'Valami nincs rendben. Ha tudsz, mutass a problémára.';
+
+  @override
+  String get training_signals_up_name => 'Fel';
+
+  @override
+  String get training_signals_up_how =>
+      'Ökölbe szorított kéz, felfelé mutató hüvelykujjal.';
+
+  @override
+  String get training_signals_up_means =>
+      'Feljövünk, vagy befejezzük a merülést.';
+
+  @override
+  String get training_signals_down_name => 'Le';
+
+  @override
+  String get training_signals_down_how =>
+      'Ökölbe szorított kéz, lefelé mutató hüvelykujjal.';
+
+  @override
+  String get training_signals_down_means => 'Lemegyünk.';
+
+  @override
+  String get training_signals_stop_name => 'Állj';
+
+  @override
+  String get training_signals_stop_how =>
+      'Tartsd fel a lapos kezed, zárt ujjakkal, tenyérrel a társad felé.';
+
+  @override
+  String get training_signals_stop_means =>
+      'Állj meg, vagy maradj ott, ahol vagy.';
+
+  @override
+  String get training_signals_slowDown_name => 'Lassíts';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'Lefelé fordított tenyerű lapos kezedet mozgasd lassan fel és le.';
+
+  @override
+  String get training_signals_slowDown_means => 'Lassíts, nyugodtan, lazíts.';
+
+  @override
+  String get training_signals_levelOff_name => 'Mélység tartása';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'Lefelé fordított tenyerű, széttárt ujjú lapos kezedet mozgasd lassan oldalra.';
+
+  @override
+  String get training_signals_levelOff_means => 'Maradj ezen a mélységen.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'Kevés levegő';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'Tartsd ökölbe szorított kezed a mellkasodhoz.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'Kevés a gázom, vagy a tartalékon vagyok.';
+
+  @override
+  String get training_signals_outOfAir_name => 'Nincs levegő';
+
+  @override
+  String get training_signals_outOfAir_how =>
+      'Húzd végig lapos kezedet a torkod előtt.';
+
+  @override
+  String get training_signals_outOfAir_means =>
+      'Elfogyott a levegőm. Vészhelyzet.';
+
+  @override
+  String get training_signals_shareAir_name => 'Levegőmegosztás';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'Összezárt ujjakkal és hüvelykujjal mutass a szádra, és mozgasd a kezed előre-hátra.';
+
+  @override
+  String get training_signals_shareAir_means => 'Adj levegőt most.';
+
+  @override
+  String get training_signals_checkGas_name => 'Gáz ellenőrzése';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'Tartsd az egyik kezed laposan, tenyérrel felfelé, és fektesd rá a másik kezed két ujját.';
+
+  @override
+  String get training_signals_checkGas_means => 'Mennyi gázod maradt?';
+
+  @override
+  String get training_signals_stayTogether_name => 'Maradjunk együtt';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'Tartsd a két mutatóujjadat egymás mellett, összeérve.';
+
+  @override
+  String get training_signals_stayTogether_means => 'Maradj a társad mellett.';
+
+  @override
+  String get training_signals_followMe_name => 'Kövess';
+
+  @override
+  String get training_signals_followMe_how =>
+      'Mutatóujjaddal mutasd az irányt.';
+
+  @override
+  String get training_signals_followMe_means => 'Kövess ebbe az irányba.';
+
+  @override
+  String get training_signals_look_name => 'Nézd';
+
+  @override
+  String get training_signals_look_how =>
+      'Két ujjal mutass a szemedre, majd arra, amit látni kell.';
+
+  @override
+  String get training_signals_look_means => 'Nézd meg azt.';
+
+  @override
+  String get training_signals_turnAround_name => 'Fordulj meg';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'Emeld fel a mutatóujjad, és körözz vele.';
+
+  @override
+  String get training_signals_turnAround_means =>
+      'Fordulj meg, vagy indulj vissza.';
+
+  @override
+  String get training_signals_earProblem_name => 'Fülprobléma';
+
+  @override
+  String get training_signals_earProblem_how => 'Mutass a füledre.';
+
+  @override
+  String get training_signals_earProblem_means =>
+      'Ezen a fülemen nem tudok kiegyenlíteni.';
+
+  @override
+  String get training_signals_cramp_name => 'Görcs';
+
+  @override
+  String get training_signals_cramp_how =>
+      'Szorítsd ökölbe és nyisd ki a kezed, majd mutass a görcsre.';
+
+  @override
+  String get training_signals_cramp_means => 'Görcsöm van.';
+
+  @override
+  String get training_signals_cold_name => 'Fázom';
+
+  @override
+  String get training_signals_cold_how =>
+      'Tedd keresztbe a karod, és dörzsöld a felkarodat.';
+
+  @override
+  String get training_signals_cold_means => 'Fázom.';
+
+  @override
+  String get training_signals_dizzy_name => 'Szédülés';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'Körözz a mutatóujjaddal a fejed mellett.';
+
+  @override
+  String get training_signals_dizzy_means => 'Szédülök.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK, kéz a fejen';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'Egyik kezeddel érintsd meg a fejed tetejét, könyököd oldalra.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'Jól vagyok. Messzebbről látszik, mint a kézjel.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK, két karral';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'Fogd össze a két kezed a fejed fölött egy nagy körben.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'Jól vagyok. Messziről is látszik, például a hajóról.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'Segítség';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'Integess egyik vagy mindkét karoddal széles ívben.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'Vészhelyzet. Azonnal gyertek értem.';
+
+  @override
+  String get training_signals_lightOk_name => 'OK lámpával';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'A fénycsóvával rajzolj lassan kört a fenékre.';
+
+  @override
+  String get training_signals_lightOk_means =>
+      'Minden rendben? Vagy válaszként: minden rendben.';
+
+  @override
+  String get training_signals_lightAttention_name => 'Figyelem';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'Mozgasd a fénycsóvát lassan oldalra.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'Nézz rám, vagy nézz ide.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'Vészhelyzet';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'Gyorsan mozgasd a fénycsóvát oldalra, amíg a társad oda nem néz, aztán fordítsd el a szemétől.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'Azonnal segítség kell.';
+
+  @override
   String get nav_diveCenters => 'Merülőcentrumok';
 
   @override

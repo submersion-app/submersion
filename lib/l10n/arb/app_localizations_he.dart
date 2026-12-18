@@ -22448,6 +22448,286 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nav_courses => 'קורסים';
 
   @override
+  String get nav_signals => 'סימנים';
+
+  @override
+  String get training_signals_briefingNote =>
+      'הסימנים משתנים בין ארגונים ואזורים. תאמו אותם עם השותף שלכם בתדריך.';
+
+  @override
+  String get training_signals_credit =>
+      'איורים: Peter Southwood, Thomei08 ואחרים, CC BY-SA 3.0, דרך Wikimedia Commons.';
+
+  @override
+  String get training_signals_group_basics => 'בסיסיים';
+
+  @override
+  String get training_signals_group_air => 'אוויר';
+
+  @override
+  String get training_signals_group_buddy => 'שותף וכיוון';
+
+  @override
+  String get training_signals_group_problems => 'בעיות';
+
+  @override
+  String get training_signals_group_surface => 'על פני המים';
+
+  @override
+  String get training_signals_group_light => 'סימני פנס';
+
+  @override
+  String get training_signals_ok_name => 'בסדר';
+
+  @override
+  String get training_signals_ok_how =>
+      'חברו אגודל ואצבע לטבעת, ושאר האצבעות ישרות.';
+
+  @override
+  String get training_signals_ok_means => 'אתה בסדר? או כתשובה: אני בסדר.';
+
+  @override
+  String get training_signals_problem_name => 'בעיה';
+
+  @override
+  String get training_signals_problem_how =>
+      'כף יד שטוחה כלפי מטה, אצבעות פרושות, ומטים אותה מצד לצד.';
+
+  @override
+  String get training_signals_problem_means =>
+      'משהו לא בסדר. הצביעו על הבעיה אם אפשר.';
+
+  @override
+  String get training_signals_up_name => 'עלייה';
+
+  @override
+  String get training_signals_up_how => 'אגרוף עם אגודל מכוון למעלה.';
+
+  @override
+  String get training_signals_up_means => 'עולים, או מסיימים את הצלילה.';
+
+  @override
+  String get training_signals_down_name => 'ירידה';
+
+  @override
+  String get training_signals_down_how => 'אגרוף עם אגודל מכוון למטה.';
+
+  @override
+  String get training_signals_down_means => 'יורדים.';
+
+  @override
+  String get training_signals_stop_name => 'עצור';
+
+  @override
+  String get training_signals_stop_how =>
+      'הרימו כף יד שטוחה, אצבעות צמודות, כשהכף פונה לשותף.';
+
+  @override
+  String get training_signals_stop_means => 'עצרו, או הישארו במקום.';
+
+  @override
+  String get training_signals_slowDown_name => 'לאט';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'הזיזו כף יד שטוחה כלפי מטה לאט למעלה ולמטה.';
+
+  @override
+  String get training_signals_slowDown_means => 'האטו, בנחת, הירגעו.';
+
+  @override
+  String get training_signals_levelOff_name => 'שמור עומק';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'הזיזו כף יד שטוחה כלפי מטה, אצבעות פרושות, לאט מצד לצד.';
+
+  @override
+  String get training_signals_levelOff_means => 'הישארו בעומק הזה.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'מעט אוויר';
+
+  @override
+  String get training_signals_lowOnAir_how => 'הצמידו אגרוף קפוץ לחזה.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'נשאר לי מעט גז, או שאני על הרזרבה.';
+
+  @override
+  String get training_signals_outOfAir_name => 'נגמר האוויר';
+
+  @override
+  String get training_signals_outOfAir_how => 'העבירו כף יד שטוחה לרוחב הגרון.';
+
+  @override
+  String get training_signals_outOfAir_means => 'נגמר לי האוויר. מצב חירום.';
+
+  @override
+  String get training_signals_shareAir_name => 'שיתוף אוויר';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'הצביעו על הפה כשהאצבעות והאגודל צמודים, והזיזו את היד הלוך ושוב.';
+
+  @override
+  String get training_signals_shareAir_means => 'תן לי אוויר עכשיו.';
+
+  @override
+  String get training_signals_checkGas_name => 'בדוק את הגז';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'החזיקו כף יד שטוחה כלפי מעלה והניחו עליה שתי אצבעות של היד השנייה.';
+
+  @override
+  String get training_signals_checkGas_means => 'כמה גז נשאר לך?';
+
+  @override
+  String get training_signals_stayTogether_name => 'הישארו יחד';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'החזיקו את שתי האצבעות המורות זו לצד זו, נוגעות.';
+
+  @override
+  String get training_signals_stayTogether_means => 'הישארו עם השותף.';
+
+  @override
+  String get training_signals_followMe_name => 'עקוב אחריי';
+
+  @override
+  String get training_signals_followMe_how => 'הצביעו על הכיוון באצבע המורה.';
+
+  @override
+  String get training_signals_followMe_means => 'עקבו אחריי בכיוון הזה.';
+
+  @override
+  String get training_signals_look_name => 'הסתכל';
+
+  @override
+  String get training_signals_look_how =>
+      'הצביעו בשתי אצבעות על העיניים, ואז על מה שצריך לראות.';
+
+  @override
+  String get training_signals_look_means => 'תסתכל על זה.';
+
+  @override
+  String get training_signals_turnAround_name => 'הסתובב';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'הרימו את האצבע המורה וסובבו אותה במעגל.';
+
+  @override
+  String get training_signals_turnAround_means => 'הסתובבו, או חזרו.';
+
+  @override
+  String get training_signals_earProblem_name => 'בעיה באוזן';
+
+  @override
+  String get training_signals_earProblem_how => 'הצביעו על האוזן.';
+
+  @override
+  String get training_signals_earProblem_means =>
+      'אני לא מצליח להשוות לחץ באוזן הזאת.';
+
+  @override
+  String get training_signals_cramp_name => 'התכווצות';
+
+  @override
+  String get training_signals_cramp_how =>
+      'קפצו ופתחו את האגרוף, ואז הצביעו על ההתכווצות.';
+
+  @override
+  String get training_signals_cramp_means => 'יש לי התכווצות.';
+
+  @override
+  String get training_signals_cold_name => 'קר';
+
+  @override
+  String get training_signals_cold_how =>
+      'שלבו ידיים ושפשפו את הזרועות העליונות.';
+
+  @override
+  String get training_signals_cold_means => 'קר לי.';
+
+  @override
+  String get training_signals_dizzy_name => 'סחרחורת';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'סובבו את האצבע המורה במעגל ליד הראש.';
+
+  @override
+  String get training_signals_dizzy_means => 'יש לי סחרחורת.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'בסדר, יד על הראש';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'געו בקודקוד הראש ביד אחת, כשהמרפק פונה הצידה.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'אני בסדר. נראה ממרחק גדול יותר מסימן היד.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'בסדר, שתי ידיים';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'חברו את שתי הידיים מעל הראש לטבעת גדולה.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'אני בסדר. נראה מרחוק, למשל מהסירה.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'עזרה';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'נופפו ביד אחת או בשתיהן בקשת רחבה.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'מצב חירום. בואו לאסוף אותי עכשיו.';
+
+  @override
+  String get training_signals_lightOk_name => 'בסדר עם פנס';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'ציירו באלומה עיגול איטי על הקרקעית.';
+
+  @override
+  String get training_signals_lightOk_means => 'אתה בסדר? או כתשובה: אני בסדר.';
+
+  @override
+  String get training_signals_lightAttention_name => 'תשומת לב';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'הזיזו את האלומה לאט מצד לצד.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'הסתכל עליי, או הסתכל לכאן.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'חירום';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'הזיזו את האלומה במהירות מצד לצד עד שהשותף מסתכל, ואז הסיטו אותה מעיניו.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'אני צריך עזרה עכשיו.';
+
+  @override
   String get nav_diveCenters => 'מועדוני צלילה';
 
   @override

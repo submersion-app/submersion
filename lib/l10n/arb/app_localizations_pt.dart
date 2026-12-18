@@ -22948,6 +22948,294 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nav_courses => 'Cursos';
 
   @override
+  String get nav_signals => 'Sinais';
+
+  @override
+  String get training_signals_briefingNote =>
+      'Os sinais variam entre certificadoras e regiões. Combine-os com sua dupla no briefing.';
+
+  @override
+  String get training_signals_credit =>
+      'Ilustrações: Peter Southwood, Thomei08 e outros, CC BY-SA 3.0, via Wikimedia Commons.';
+
+  @override
+  String get training_signals_group_basics => 'Básicos';
+
+  @override
+  String get training_signals_group_air => 'Ar';
+
+  @override
+  String get training_signals_group_buddy => 'Dupla e direção';
+
+  @override
+  String get training_signals_group_problems => 'Problemas';
+
+  @override
+  String get training_signals_group_surface => 'Na superfície';
+
+  @override
+  String get training_signals_group_light => 'Sinais com lanterna';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how =>
+      'Junte o polegar e o indicador formando um anel, com os outros dedos esticados.';
+
+  @override
+  String get training_signals_ok_means =>
+      'Tudo bem? Ou, como resposta: tudo bem.';
+
+  @override
+  String get training_signals_problem_name => 'Problema';
+
+  @override
+  String get training_signals_problem_how =>
+      'Mão aberta com a palma para baixo e os dedos afastados, balançando de um lado para o outro.';
+
+  @override
+  String get training_signals_problem_means =>
+      'Algo está errado. Aponte para o problema, se puder.';
+
+  @override
+  String get training_signals_up_name => 'Subir';
+
+  @override
+  String get training_signals_up_how =>
+      'Punho fechado com o polegar para cima.';
+
+  @override
+  String get training_signals_up_means => 'Subir ou encerrar o mergulho.';
+
+  @override
+  String get training_signals_down_name => 'Descer';
+
+  @override
+  String get training_signals_down_how =>
+      'Punho fechado com o polegar para baixo.';
+
+  @override
+  String get training_signals_down_means => 'Descer.';
+
+  @override
+  String get training_signals_stop_name => 'Pare';
+
+  @override
+  String get training_signals_stop_how =>
+      'Levante a mão aberta, dedos juntos, com a palma voltada para a dupla.';
+
+  @override
+  String get training_signals_stop_means => 'Pare, ou fique onde está.';
+
+  @override
+  String get training_signals_slowDown_name => 'Devagar';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'Mova a mão aberta, com a palma para baixo, devagar para cima e para baixo.';
+
+  @override
+  String get training_signals_slowDown_means =>
+      'Mais devagar, com calma, relaxe.';
+
+  @override
+  String get training_signals_levelOff_name => 'Manter profundidade';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'Mova a mão aberta, com a palma para baixo e os dedos afastados, devagar de um lado para o outro.';
+
+  @override
+  String get training_signals_levelOff_means => 'Fique nesta profundidade.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'Pouco ar';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'Encoste o punho fechado no peito.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'Estou com pouco gás, ou na reserva.';
+
+  @override
+  String get training_signals_outOfAir_name => 'Sem ar';
+
+  @override
+  String get training_signals_outOfAir_how =>
+      'Passe a mão aberta na frente da garganta.';
+
+  @override
+  String get training_signals_outOfAir_means => 'Estou sem ar. Emergência.';
+
+  @override
+  String get training_signals_shareAir_name => 'Compartilhar ar';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'Aponte para a boca com os dedos e o polegar juntos, movendo a mão para a frente e para trás.';
+
+  @override
+  String get training_signals_shareAir_means => 'Me dê ar agora.';
+
+  @override
+  String get training_signals_checkGas_name => 'Verifique seu gás';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'Segure uma mão aberta com a palma para cima e apoie nela dois dedos da outra mão.';
+
+  @override
+  String get training_signals_checkGas_means => 'Quanto gás você ainda tem?';
+
+  @override
+  String get training_signals_stayTogether_name => 'Fiquem juntos';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'Junte os dois indicadores lado a lado, encostados.';
+
+  @override
+  String get training_signals_stayTogether_means => 'Fique com sua dupla.';
+
+  @override
+  String get training_signals_followMe_name => 'Siga-me';
+
+  @override
+  String get training_signals_followMe_how =>
+      'Aponte a direção com o indicador.';
+
+  @override
+  String get training_signals_followMe_means => 'Siga-me nesta direção.';
+
+  @override
+  String get training_signals_look_name => 'Olhe';
+
+  @override
+  String get training_signals_look_how =>
+      'Aponte dois dedos para os olhos e depois para o que deve ser visto.';
+
+  @override
+  String get training_signals_look_means => 'Olhe aquilo.';
+
+  @override
+  String get training_signals_turnAround_name => 'Dar a volta';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'Levante o indicador e gire-o em círculo.';
+
+  @override
+  String get training_signals_turnAround_means => 'Dê a volta, ou retorne.';
+
+  @override
+  String get training_signals_earProblem_name => 'Problema no ouvido';
+
+  @override
+  String get training_signals_earProblem_how => 'Aponte para o ouvido.';
+
+  @override
+  String get training_signals_earProblem_means =>
+      'Não consigo equalizar este ouvido.';
+
+  @override
+  String get training_signals_cramp_name => 'Cãibra';
+
+  @override
+  String get training_signals_cramp_how =>
+      'Feche e abra o punho e depois aponte para a cãibra.';
+
+  @override
+  String get training_signals_cramp_means => 'Estou com cãibra.';
+
+  @override
+  String get training_signals_cold_name => 'Frio';
+
+  @override
+  String get training_signals_cold_how =>
+      'Cruze os braços e esfregue a parte de cima deles.';
+
+  @override
+  String get training_signals_cold_means => 'Estou com frio.';
+
+  @override
+  String get training_signals_dizzy_name => 'Tontura';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'Gire o indicador ao lado da cabeça.';
+
+  @override
+  String get training_signals_dizzy_means => 'Estou tonto.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK, mão na cabeça';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'Toque o alto da cabeça com uma mão, cotovelo para o lado.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'Estou bem. Visto de mais longe que o sinal com a mão.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK, os dois braços';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'Junte as duas mãos acima da cabeça formando um grande anel.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'Estou bem. Visto de longe, por exemplo do barco.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'Socorro';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'Acene com um ou os dois braços em um arco amplo.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'Emergência. Venham me buscar agora.';
+
+  @override
+  String get training_signals_lightOk_name => 'OK com a lanterna';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'Desenhe um círculo lento com o feixe no fundo.';
+
+  @override
+  String get training_signals_lightOk_means =>
+      'Tudo bem? Ou, como resposta: tudo bem.';
+
+  @override
+  String get training_signals_lightAttention_name => 'Atenção';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'Mova o feixe devagar de um lado para o outro.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'Olhe para mim, ou olhe aqui.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'Emergência';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'Mova o feixe rápido de um lado para o outro até a dupla olhar, depois afaste-o dos olhos dela.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'Preciso de ajuda agora.';
+
+  @override
   String get nav_diveCenters => 'Operadoras de Mergulho';
 
   @override

@@ -21772,6 +21772,260 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_courses => '课程';
 
   @override
+  String get nav_signals => '手势';
+
+  @override
+  String get training_signals_briefingNote => '手势因培训机构和地区而异。请在潜水简报时与潜伴确认。';
+
+  @override
+  String get training_signals_credit =>
+      '插图：Peter Southwood、Thomei08 等，CC BY-SA 3.0，来自 Wikimedia Commons。';
+
+  @override
+  String get training_signals_group_basics => '基础';
+
+  @override
+  String get training_signals_group_air => '气体';
+
+  @override
+  String get training_signals_group_buddy => '潜伴与方向';
+
+  @override
+  String get training_signals_group_problems => '问题';
+
+  @override
+  String get training_signals_group_surface => '水面';
+
+  @override
+  String get training_signals_group_light => '灯光信号';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how => '拇指和食指围成一个圆圈，其余手指伸直。';
+
+  @override
+  String get training_signals_ok_means => '你还好吗？或作为回答：我很好。';
+
+  @override
+  String get training_signals_problem_name => '有问题';
+
+  @override
+  String get training_signals_problem_how => '手掌朝下五指张开，左右摇摆。';
+
+  @override
+  String get training_signals_problem_means => '出了问题。如果可以，请指向问题所在。';
+
+  @override
+  String get training_signals_up_name => '上升';
+
+  @override
+  String get training_signals_up_how => '握拳，拇指朝上。';
+
+  @override
+  String get training_signals_up_means => '上升，或结束潜水。';
+
+  @override
+  String get training_signals_down_name => '下潜';
+
+  @override
+  String get training_signals_down_how => '握拳，拇指朝下。';
+
+  @override
+  String get training_signals_down_means => '下潜。';
+
+  @override
+  String get training_signals_stop_name => '停止';
+
+  @override
+  String get training_signals_stop_how => '手掌立起，五指并拢，掌心朝向潜伴。';
+
+  @override
+  String get training_signals_stop_means => '停下，或原地等待。';
+
+  @override
+  String get training_signals_slowDown_name => '放慢';
+
+  @override
+  String get training_signals_slowDown_how => '手掌朝下，缓慢地上下移动。';
+
+  @override
+  String get training_signals_slowDown_means => '放慢速度，别着急，放松。';
+
+  @override
+  String get training_signals_levelOff_name => '保持深度';
+
+  @override
+  String get training_signals_levelOff_how => '手掌朝下五指张开，缓慢地左右移动。';
+
+  @override
+  String get training_signals_levelOff_means => '保持在这个深度。';
+
+  @override
+  String get training_signals_lowOnAir_name => '气量低';
+
+  @override
+  String get training_signals_lowOnAir_how => '握拳贴在胸前。';
+
+  @override
+  String get training_signals_lowOnAir_means => '我的气量低，或已用到备用气。';
+
+  @override
+  String get training_signals_outOfAir_name => '没气了';
+
+  @override
+  String get training_signals_outOfAir_how => '手掌放平在喉咙前横划。';
+
+  @override
+  String get training_signals_outOfAir_means => '我没气了。紧急情况。';
+
+  @override
+  String get training_signals_shareAir_name => '共享气源';
+
+  @override
+  String get training_signals_shareAir_how => '手指与拇指并拢指向嘴巴，前后移动手。';
+
+  @override
+  String get training_signals_shareAir_means => '现在把气给我。';
+
+  @override
+  String get training_signals_checkGas_name => '检查气量';
+
+  @override
+  String get training_signals_checkGas_how => '一只手掌心向上摊平，另一只手的两根手指放在上面。';
+
+  @override
+  String get training_signals_checkGas_means => '你还剩多少气？';
+
+  @override
+  String get training_signals_stayTogether_name => '保持在一起';
+
+  @override
+  String get training_signals_stayTogether_how => '两根食指并排贴在一起。';
+
+  @override
+  String get training_signals_stayTogether_means => '和潜伴待在一起。';
+
+  @override
+  String get training_signals_followMe_name => '跟我来';
+
+  @override
+  String get training_signals_followMe_how => '用食指指出方向。';
+
+  @override
+  String get training_signals_followMe_means => '朝这个方向跟我来。';
+
+  @override
+  String get training_signals_look_name => '看';
+
+  @override
+  String get training_signals_look_how => '两根手指指向自己的眼睛，再指向要看的东西。';
+
+  @override
+  String get training_signals_look_means => '看那个。';
+
+  @override
+  String get training_signals_turnAround_name => '掉头';
+
+  @override
+  String get training_signals_turnAround_how => '竖起食指画圈。';
+
+  @override
+  String get training_signals_turnAround_means => '掉头，或往回游。';
+
+  @override
+  String get training_signals_earProblem_name => '耳朵问题';
+
+  @override
+  String get training_signals_earProblem_how => '指向自己的耳朵。';
+
+  @override
+  String get training_signals_earProblem_means => '这只耳朵无法平衡压力。';
+
+  @override
+  String get training_signals_cramp_name => '抽筋';
+
+  @override
+  String get training_signals_cramp_how => '反复握拳又张开，然后指向抽筋的部位。';
+
+  @override
+  String get training_signals_cramp_means => '我抽筋了。';
+
+  @override
+  String get training_signals_cold_name => '冷';
+
+  @override
+  String get training_signals_cold_how => '双臂交叉，搓揉上臂。';
+
+  @override
+  String get training_signals_cold_means => '我冷。';
+
+  @override
+  String get training_signals_dizzy_name => '头晕';
+
+  @override
+  String get training_signals_dizzy_how => '在头旁边用食指画圈。';
+
+  @override
+  String get training_signals_dizzy_means => '我头晕。';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK，手放头顶';
+
+  @override
+  String get training_signals_surfaceOkHead_how => '一只手放在头顶，手肘向外张开。';
+
+  @override
+  String get training_signals_surfaceOkHead_means => '我很好。比手势在更远处也能看到。';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK，双臂';
+
+  @override
+  String get training_signals_surfaceOkArms_how => '双手在头顶合拢成一个大圆圈。';
+
+  @override
+  String get training_signals_surfaceOkArms_means => '我很好。从远处也能看到，例如从船上。';
+
+  @override
+  String get training_signals_surfaceDistress_name => '求救';
+
+  @override
+  String get training_signals_surfaceDistress_how => '单臂或双臂大幅度挥动。';
+
+  @override
+  String get training_signals_surfaceDistress_means => '紧急情况。立即来接我。';
+
+  @override
+  String get training_signals_lightOk_name => '灯光 OK';
+
+  @override
+  String get training_signals_lightOk_how => '用光束在水底缓慢画圈。';
+
+  @override
+  String get training_signals_lightOk_means => '你还好吗？或作为回答：我很好。';
+
+  @override
+  String get training_signals_lightAttention_name => '注意';
+
+  @override
+  String get training_signals_lightAttention_how => '缓慢地左右移动光束。';
+
+  @override
+  String get training_signals_lightAttention_means => '看我，或看这里。';
+
+  @override
+  String get training_signals_lightEmergency_name => '紧急';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      '快速左右晃动光束直到潜伴看过来，然后避开对方的眼睛。';
+
+  @override
+  String get training_signals_lightEmergency_means => '我现在需要帮助。';
+
+  @override
   String get nav_diveCenters => '潜水中心';
 
   @override
