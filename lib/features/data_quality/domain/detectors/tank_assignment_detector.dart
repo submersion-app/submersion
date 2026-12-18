@@ -22,8 +22,10 @@ class TankAssignmentDetector extends QualityDetector {
   // v5: the idle check starts on the back gas by role (#5607), and a curve
   // shared by one computer's cylinders of different gases or roles is a
   // copied series (#5608).
+  // v6: a series copied onto a cylinder with a transmitter of its own is
+  // reported too (#5810).
   @override
-  int get version => 5;
+  int get version => 6;
   @override
   QualityCategory get category => QualityCategory.tank;
 
@@ -37,22 +39,29 @@ class TankAssignmentDetector extends QualityDetector {
     // Two tanks that carry the same transmitter serial are the same
     // cylinder by definition (the usual cause: two computers paired to one
     // transmitter, consolidated before serials were stored). Two tanks with
-    // different serials are two cylinders however alike their curves, so
-    // the series heuristic is skipped for them. Without serials on both
-    // sides, matching pressure series are the evidence.
+    // different serials are two cylinders however alike their curves: they
+    // are reported only when one holds a reading copied from the other
+    // ([_copiedAcrossTransmitters]). Without serials on both sides,
+    // matching pressure series are the evidence.
     final tanksById = {for (final t in ctx.tanks) t.id: t};
     final tankIds = tanksById.keys.toList()..sort();
     for (var i = 0; i < tankIds.length; i++) {
       for (var j = i + 1; j < tankIds.length; j++) {
-        final serialA = _serial(tanksById[tankIds[i]]!);
-        final serialB = _serial(tanksById[tankIds[j]]!);
+        final tankA = tanksById[tankIds[i]]!;
+        final tankB = tanksById[tankIds[j]]!;
+        final serialA = _serial(tankA);
+        final serialB = _serial(tankB);
         final sameTransmitter = serialA != null && serialA == serialB;
-        if (serialA != null && serialB != null && !sameTransmitter) continue;
+        final seriesA = ctx.pressuresByTankId[tankIds[i]] ?? const [];
+        final seriesB = ctx.pressuresByTankId[tankIds[j]] ?? const [];
+        if (serialA != null &&
+            serialB != null &&
+            !sameTransmitter &&
+            !_copiedAcrossTransmitters(tankA, tankB, seriesA, seriesB)) {
+          continue;
+        }
 
-        final agreement = _seriesAgreement(
-          ctx.pressuresByTankId[tankIds[i]] ?? const [],
-          ctx.pressuresByTankId[tankIds[j]] ?? const [],
-        );
+        final agreement = _seriesAgreement(seriesA, seriesB);
         final twinSeries =
             agreement != null &&
             agreement.samples >= QualityThresholds.twinSeriesMinSamples &&
@@ -63,8 +72,6 @@ class TankAssignmentDetector extends QualityDetector {
         // on both is one transmitter's series copied onto the other, not a
         // cylinder listed twice (issue #5608). The one whose recorded start
         // and end match the series is the one it belongs to.
-        final tankA = tanksById[tankIds[i]]!;
-        final tankB = tanksById[tankIds[j]]!;
         final copiedSeries = holdsCopiedSeries(
           computerIdA: tankA.computerId,
           computerIdB: tankB.computerId,
@@ -77,17 +84,29 @@ class TankAssignmentDetector extends QualityDetector {
           roleFromNameA: tankA.roleSource == TankRoleSource.transmitterName,
           roleFromNameB: tankB.roleSource == TankRoleSource.transmitterName,
         );
-        final seriesA = ctx.pressuresByTankId[tankIds[i]] ?? const [];
-        final seriesB = ctx.pressuresByTankId[tankIds[j]] ?? const [];
         final keepTankId = copiedSeries
             ? _ownerByRecord(tankA, tankB, seriesA)
             : null;
         // The repair deletes a cylinder's series only where it repeats the
-        // other's over nearly all of it ([isCopyOf]): a short shared stretch
-        // followed by readings of its own is not one, so its removal is not
-        // offered, and no button does nothing.
-        final removableA = copiedSeries && isCopyOf(seriesA, seriesB);
-        final removableB = copiedSeries && isCopyOf(seriesB, seriesA);
+        // other's over nearly all of it ([isRemovableCopy]): a short shared
+        // stretch followed by readings of its own is not one, so its removal
+        // is not offered, and no button does nothing.
+        final removableA =
+            copiedSeries &&
+            isRemovableCopy(
+              seriesA,
+              seriesB,
+              serial: tankA.transmitterSerial,
+              otherSerial: tankB.transmitterSerial,
+            );
+        final removableB =
+            copiedSeries &&
+            isRemovableCopy(
+              seriesB,
+              seriesA,
+              serial: tankB.transmitterSerial,
+              otherSerial: tankA.transmitterSerial,
+            );
 
         out.add(
           make(
@@ -269,6 +288,11 @@ class TankAssignmentDetector extends QualityDetector {
       ctx.dive.diveMode == DiveMode.ccr &&
       tank.roleSource == TankRoleSource.transmitterName;
 
+  /// Whether [series] drops by at least
+  /// [QualityThresholds.wrongTankMinTotalDropBar]: a breathed cylinder's.
+  static bool _fallsEnough(List<QualityPressureSample> series) =>
+      _totalDrop(series) >= QualityThresholds.wrongTankMinTotalDropBar;
+
   /// Sum of every pressure drop between consecutive samples.
   static double _totalDrop(List<QualityPressureSample> series) {
     var total = 0.0;
@@ -284,11 +308,13 @@ class TankAssignmentDetector extends QualityDetector {
 
   /// Whether a near-identical series on two tanks of one dive is a series
   /// copied onto a second cylinder, not one cylinder listed twice (issue
-  /// #5608): the tanks share no transmitter, belong to one computer, and
-  /// differ in gas or in role. Two computers paired to one transmitter each
-  /// log the cylinder on the gas and role they were set to, so tanks of
-  /// different computers stay one cylinder listed twice whatever they say;
-  /// one computer's two tanks that differ in gas or role are two cylinders.
+  /// #5608): the tanks share no transmitter, belong to one computer or carry
+  /// two different transmitters (issue #5810), and differ in gas or in role.
+  /// Two computers paired to one transmitter each log the cylinder on the
+  /// gas and role they were set to, so tanks of different computers with no
+  /// serials to tell them apart stay one cylinder listed twice whatever they
+  /// say; one computer's two tanks, or two transmitters' tanks, that differ
+  /// in gas or role are two cylinders.
   /// The detector raises the finding by it and the repair checks it again
   /// before it deletes, so a tank edited since the scan is left alone.
   ///
@@ -309,15 +335,55 @@ class TankAssignmentDetector extends QualityDetector {
     bool roleFromNameB = false,
   }) {
     final a = normalizeTransmitterSerial(serialA);
-    final sameTransmitter =
-        a != null && a == normalizeTransmitterSerial(serialB);
+    final b = normalizeTransmitterSerial(serialB);
+    final sameTransmitter = a != null && a == b;
+    final twoTransmitters = a != null && b != null && !sameTransmitter;
     TankRole family(TankRole role) =>
         role == TankRole.twinSet ? TankRole.backGas : role;
     final differentRole =
         !roleFromNameA && !roleFromNameB && family(roleA) != family(roleB);
     return !sameTransmitter &&
-        computerIdA == computerIdB &&
+        (computerIdA == computerIdB || twoTransmitters) &&
         (_differentGas(mixA, mixB) || differentRole);
+  }
+
+  /// Whether tanks [a] and [b], on two different transmitters, hold one
+  /// reading copied onto the other (issue #5810: a second computer read the
+  /// first side's transmitter of a sidemount pair, and its series sits on
+  /// the other side). Two transmitters can read alike for real, both posts
+  /// of a manifolded twin set or a diver balancing tightly, so the
+  /// cylinders must differ in gas or role ([holdsCopiedSeries]) and one
+  /// series must repeat the other to within
+  /// [QualityThresholds.copiedAcrossTransmittersMeanDiffBar] over nearly
+  /// all of it, and both must fall by at least
+  /// [QualityThresholds.wrongTankMinTotalDropBar].
+  static bool _copiedAcrossTransmitters(
+    DiveTank a,
+    DiveTank b,
+    List<QualityPressureSample> seriesA,
+    List<QualityPressureSample> seriesB,
+  ) {
+    if (!holdsCopiedSeries(
+      computerIdA: a.computerId,
+      computerIdB: b.computerId,
+      serialA: a.transmitterSerial,
+      serialB: b.transmitterSerial,
+      mixA: a.gasMix,
+      mixB: b.gasMix,
+      roleA: a.role,
+      roleB: b.role,
+      roleFromNameA: a.roleSource == TankRoleSource.transmitterName,
+      roleFromNameB: b.roleSource == TankRoleSource.transmitterName,
+    )) {
+      return false;
+    }
+    // Two bottles carried full and never breathed read flat at their fill
+    // pressure, alike on two transmitters; only a falling curve is evidence
+    // of a copy.
+    if (!_fallsEnough(seriesA) || !_fallsEnough(seriesB)) return false;
+    const exact = QualityThresholds.copiedAcrossTransmittersMeanDiffBar;
+    return _repeats(seriesA, seriesB, maxMeanDiffBar: exact) ||
+        _repeats(seriesB, seriesA, maxMeanDiffBar: exact);
   }
 
   /// Mixes more than half a percentage point apart in oxygen or helium: two
@@ -377,13 +443,49 @@ class TankAssignmentDetector extends QualityDetector {
   static bool isCopyOf(
     List<QualityPressureSample> series,
     List<QualityPressureSample> other,
-  ) {
+  ) => _repeats(
+    series,
+    other,
+    maxMeanDiffBar: QualityThresholds.twinSeriesMeanDiffBar,
+  );
+
+  /// Whether the copied-series repair may delete [series] as a copy of
+  /// [other]: [isCopyOf], held to the closer agreement the finding needs
+  /// when the two cylinders carry different transmitters ([serial] and
+  /// [otherSerial], issue #5810), so the repair never deletes what the
+  /// finding would not have reported.
+  static bool isRemovableCopy(
+    List<QualityPressureSample> series,
+    List<QualityPressureSample> other, {
+    required String? serial,
+    required String? otherSerial,
+  }) {
+    final a = normalizeTransmitterSerial(serial);
+    final b = normalizeTransmitterSerial(otherSerial);
+    if (a == null || b == null || a == b) return isCopyOf(series, other);
+    // The finding's own test for two transmitters, falling curves included
+    // ([_copiedAcrossTransmitters]).
+    return _fallsEnough(series) &&
+        _fallsEnough(other) &&
+        _repeats(
+          series,
+          other,
+          maxMeanDiffBar: QualityThresholds.copiedAcrossTransmittersMeanDiffBar,
+        );
+  }
+
+  /// [isCopyOf] with the curves at most [maxMeanDiffBar] apart on average.
+  static bool _repeats(
+    List<QualityPressureSample> series,
+    List<QualityPressureSample> other, {
+    required double maxMeanDiffBar,
+  }) {
     final agreement = _seriesAgreement(series, other);
     if (agreement == null) return false;
     return agreement.samples >= QualityThresholds.twinSeriesMinSamples &&
         agreement.samples >=
             series.length * QualityThresholds.copiedSeriesMinShare &&
-        agreement.meanDiffBar < QualityThresholds.twinSeriesMeanDiffBar;
+        agreement.meanDiffBar < maxMeanDiffBar;
   }
 
   /// Mean absolute pressure difference between two series at their nearest
