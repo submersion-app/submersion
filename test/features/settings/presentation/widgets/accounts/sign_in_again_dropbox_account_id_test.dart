@@ -160,6 +160,69 @@ void main() {
     expect(find.text("That's a different account"), findsNothing);
   });
 
+  // The account page's Sign in again, the account chooser and Set up Photos
+  // call signInToGroup with no expectations: the account's own id still
+  // decides, so another workspace behind the same email cannot take over its
+  // connection, and the refusal is shown rather than dropped.
+  testWidgets('a sign-in with no expectations still checks the account id', (
+    tester,
+  ) async {
+    final group = accountGroup(
+      kind: AccountKind.dropbox,
+      identifier: 'diver@example.com',
+      providerAccountId: 'dbid:personal',
+    );
+    final host = await h.pumpHost(
+      tester,
+      group: group,
+      dropbox: fakeDropbox(
+        email: 'diver@example.com',
+        accountId: 'dbid:work',
+        teamName: 'Reef Divers Ltd',
+      ),
+    );
+
+    final done = signInToGroup(host.$1, host.$2, group);
+    await connect(tester);
+
+    expect(await done, isFalse);
+    expect(
+      find.text(
+        'diver@example.com (Reef Divers Ltd) is a different account from '
+        'the one Submersion uses, even if its email address is the same.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a caller that handles the refusal is not shown it twice', (
+    tester,
+  ) async {
+    final group = accountGroup(
+      kind: AccountKind.dropbox,
+      identifier: 'diver@example.com',
+      providerAccountId: 'dbid:personal',
+    );
+    final host = await h.pumpHost(
+      tester,
+      group: group,
+      dropbox: fakeDropbox(email: 'diver@example.com', accountId: 'dbid:work'),
+    );
+
+    String? handed;
+    final done = signInToGroup(
+      host.$1,
+      host.$2,
+      group,
+      onDifferentAccount: (account) => handed = account,
+    );
+    await connect(tester);
+
+    expect(await done, isFalse);
+    expect(handed, 'diver@example.com');
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('a sign-in records the account id on its row', (tester) async {
     final accounts = ConnectedAccountsRepository();
     await accounts.create(

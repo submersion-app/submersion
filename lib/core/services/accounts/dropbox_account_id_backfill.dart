@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -24,15 +26,24 @@ class DropboxAccountIdBackfill {
     ConnectedAccountsRepository? accounts,
     DropboxAccountAdapter? adapter,
     SyncRepository? syncRepository,
+    Duration? lookupTimeout,
   }) : _accounts = accounts ?? ConnectedAccountsRepository(),
        _adapter = adapter ?? DropboxAccountAdapter(),
-       _syncRepository = syncRepository;
+       _syncRepository = syncRepository,
+       _lookupTimeout = lookupTimeout ?? defaultLookupTimeout;
+
+  /// How long one row's lookup may take. The after-sync pass runs while the
+  /// sync lock is held, and the token and account requests have no deadline
+  /// of their own, so a Dropbox that never answers would otherwise block
+  /// every later sync.
+  static const defaultLookupTimeout = Duration(seconds: 20);
 
   static final _log = LoggerService.forClass(DropboxAccountIdBackfill);
 
   final ConnectedAccountsRepository _accounts;
   final DropboxAccountAdapter _adapter;
   final SyncRepository? _syncRepository;
+  final Duration _lookupTimeout;
 
   /// [run] for a device with no sync backend selected, at launch: nothing
   /// else would run it there, and with no peers there is no newer edit for
@@ -62,7 +73,12 @@ class DropboxAccountIdBackfill {
         }
         try {
           final manager = _adapter.authManagerFor(row);
-          final accountId = await manager.currentAccountId();
+          // A lookup past the deadline is left for the next run. Its late
+          // answer only reaches the connection's own store, never the
+          // roster, so it cannot land in the middle of a later pull.
+          final accountId = await manager.currentAccountId().timeout(
+            _lookupTimeout,
+          );
           if (accountId == null) continue;
           // Only where still unset: a sign-in or a sync may have recorded an
           // id while this one was being asked for.

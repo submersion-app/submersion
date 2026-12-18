@@ -53,7 +53,9 @@ Future<bool> canSignInOnThisBuild(
 /// refused before anything of it is kept: false, with the account it was
 /// handed to [onDifferentAccount] (issue #3811). For Dropbox,
 /// [expectedAccountId] (its `account_id`) decides instead where the new
-/// sign-in has one, since several Dropbox accounts can share an email.
+/// sign-in has one, since several Dropbox accounts can share an email; it
+/// defaults to the id [group] has on record, and a refusal no caller handles
+/// is shown in a snack bar.
 Future<bool> signInToGroup(
   BuildContext context,
   WidgetRef ref,
@@ -81,12 +83,28 @@ Future<bool> signInToGroup(
         );
       }
     case AccountKind.dropbox:
+      // The account's own id decides even for a caller that names none (the
+      // account page, the chooser, Set up Photos): another workspace behind
+      // the same email must not take over this account's connection. A
+      // caller with no handler for the refusal has it shown here.
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      final l10n = context.l10n;
       ok = await _signInDropbox(
         context,
         group.rows.first.id,
         expectedAccount: expectedAccount,
-        expectedAccountId: expectedAccountId,
-        onDifferentAccount: onDifferentAccount,
+        expectedAccountId: expectedAccountId ?? group.providerAccountId,
+        onDifferentAccount:
+            onDifferentAccount ??
+            (account) => messenger?.showSnackBar(
+              SnackBar(
+                content: Text(
+                  l10n.settings_accounts_differentAccount_otherAccountBody(
+                    account,
+                  ),
+                ),
+              ),
+            ),
       );
       if (ok) {
         await _recordIdentity(container, group.rows.first, AccountKind.dropbox);

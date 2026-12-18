@@ -1898,7 +1898,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // Dropbox rows signed in before v455 get their account id here, once
         // per run, after the pull: a roster write before it would stamp a
         // fresh clock on a stale row and undo a peer's edit to it. Swallows
-        // its own errors.
+        // its own errors, and each lookup has a deadline, so a Dropbox that
+        // never answers cannot hold the sync lock.
         if (!_dropboxAccountIdsRecorded) {
           _dropboxAccountIdsRecorded = true;
           await _ref.read(dropboxAccountIdBackfillProvider).run();

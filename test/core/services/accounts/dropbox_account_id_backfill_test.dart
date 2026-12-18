@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -44,28 +45,30 @@ void main() {
     headers: {'content-type': 'application/json'},
   );
 
-  DropboxAccountIdBackfill backfill() => DropboxAccountIdBackfill(
-    accounts: accounts,
-    adapter: DropboxAccountAdapter(
-      authStoreFactory: (key) =>
-          DropboxAuthStore(storage: keychain, storageKey: key),
-      httpClient: MockClient((request) async {
-        if (refuse) return json({'error': 'invalid_grant'}, 400);
-        if (request.url.path == '/oauth2/token') {
-          return json({'access_token': 'at', 'expires_in': 14400});
-        }
-        if (request.url.path == '/2/users/get_current_account') {
-          accountCalls++;
-          await duringLookup?.call();
-          return json({
-            'account_id': 'dbid:personal',
-            'email': 'diver@example.com',
-          });
-        }
-        return http.Response('unexpected', 500);
-      }),
-    ),
-  );
+  DropboxAccountIdBackfill backfill({Duration? lookupTimeout}) =>
+      DropboxAccountIdBackfill(
+        accounts: accounts,
+        lookupTimeout: lookupTimeout,
+        adapter: DropboxAccountAdapter(
+          authStoreFactory: (key) =>
+              DropboxAuthStore(storage: keychain, storageKey: key),
+          httpClient: MockClient((request) async {
+            if (refuse) return json({'error': 'invalid_grant'}, 400);
+            if (request.url.path == '/oauth2/token') {
+              return json({'access_token': 'at', 'expires_in': 14400});
+            }
+            if (request.url.path == '/2/users/get_current_account') {
+              accountCalls++;
+              await duringLookup?.call();
+              return json({
+                'account_id': 'dbid:personal',
+                'email': 'diver@example.com',
+              });
+            }
+            return http.Response('unexpected', 500);
+          }),
+        ),
+      );
 
   Future<String> signedInRow({
     String? storedId,
@@ -128,6 +131,25 @@ void main() {
 
     expect((await accounts.getById(id))!.providerAccountId, 'dbid:signed-in');
   });
+
+  // The after-sync pass holds the sync lock, so a Dropbox that never answers
+  // must not hold it: the lookup gives up, and its late answer writes nothing
+  // to the roster, where it could land in the middle of a later pull.
+  test(
+    'a lookup Dropbox never answers ends the pass and writes nothing',
+    () async {
+      final id = await signedInRow();
+      final answer = Completer<void>();
+      duringLookup = () => answer.future;
+
+      await backfill(lookupTimeout: const Duration(milliseconds: 50)).run();
+      expect((await accounts.getById(id))!.providerAccountId, isNull);
+
+      answer.complete();
+      await pumpEventQueue();
+      expect((await accounts.getById(id))!.providerAccountId, isNull);
+    },
+  );
 
   test('takes a stored id without asking Dropbox', () async {
     final id = await signedInRow(storedId: 'dbid:stored');
