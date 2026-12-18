@@ -44793,6 +44793,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unitConverter_unit_psiPerMinute => 'PSI每分钟';
 
   @override
+  String get unitConverter_commonValues => '常用值';
+
+  @override
   String get settings_section_safety_title => '安全';
 
   @override

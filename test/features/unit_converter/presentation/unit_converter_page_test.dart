@@ -362,4 +362,52 @@ void main() {
       expect(find.byIcon(Icons.swap_vert), findsNothing);
     });
   });
+
+  group('common values', () {
+    const barDiver = AppSettings(
+      hasAcceptedPlanningDisclaimer: true,
+      pressureUnit: PressureUnit.bar,
+    );
+
+    testWidgets("a common value fills the diver's card and converts", (
+      tester,
+    ) async {
+      await _pump(tester, await _overrides(settings: barDiver));
+
+      await tester.tap(find.widgetWithText(ActionChip, '232 bar'));
+      await tester.pump();
+
+      expect(_text(tester, 'bar'), '232');
+      expect(_text(tester, 'psi'), '3365');
+    });
+
+    testWidgets('a common value replaces unreadable text and its error', (
+      tester,
+    ) async {
+      await _pump(tester, await _overrides(settings: barDiver));
+      await tester.enterText(_field('bar'), 'abc');
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(ActionChip, '200 bar'));
+      await tester.pump();
+
+      expect(find.text('Enter a number'), findsNothing);
+      expect(_text(tester, 'psi'), '2901');
+    });
+
+    testWidgets('an imperial diver sees psi values', (tester) async {
+      await _pump(
+        tester,
+        await _overrides(
+          settings: const AppSettings(
+            hasAcceptedPlanningDisclaimer: true,
+            pressureUnit: PressureUnit.psi,
+          ),
+        ),
+      );
+
+      expect(find.widgetWithText(ActionChip, '3000 psi'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, '200 bar'), findsNothing);
+    });
+  });
 }

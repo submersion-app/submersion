@@ -47366,6 +47366,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unitConverter_unit_psiPerMinute => 'PSI percenként';
 
   @override
+  String get unitConverter_commonValues => 'Gyakori értékek';
+
+  @override
   String get settings_section_safety_title => 'Biztonság';
 
   @override

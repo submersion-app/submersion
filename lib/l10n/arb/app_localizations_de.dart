@@ -47544,6 +47544,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unitConverter_unit_psiPerMinute => 'PSI pro Minute';
 
   @override
+  String get unitConverter_commonValues => 'Häufige Werte';
+
+  @override
   String get settings_section_safety_title => 'Sicherheit';
 
   @override

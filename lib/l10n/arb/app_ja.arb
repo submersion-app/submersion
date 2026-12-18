@@ -14083,6 +14083,7 @@
   "unitConverter_unit_cuftPerMinute": "立方フィート毎分",
   "unitConverter_unit_barPerMinute": "バール毎分",
   "unitConverter_unit_psiPerMinute": "PSI毎分",
+  "unitConverter_commonValues": "よく使う値",
   "settings_section_safety_title": "安全",
   "settings_section_safety_subtitle": "レビュールール、減圧、器材",
   "settings_section_equipmentCondition_title": "器材の状態",

@@ -13944,6 +13944,7 @@
   "unitConverter_unit_cuftPerMinute": "Kubikfuß pro Minute",
   "unitConverter_unit_barPerMinute": "Bar pro Minute",
   "unitConverter_unit_psiPerMinute": "PSI pro Minute",
+  "unitConverter_commonValues": "Häufige Werte",
   "settings_section_safety_title": "Sicherheit",
   "settings_section_safety_subtitle": "Überprüfungsregeln, Dekompression & Ausrüstung",
   "settings_section_equipmentCondition_title": "Ausrüstungszustand",

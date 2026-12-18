@@ -74447,6 +74447,12 @@ abstract class AppLocalizations {
   /// **'PSI per minute'**
   String get unitConverter_unit_psiPerMinute;
 
+  /// No description provided for @unitConverter_commonValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Common values'**
+  String get unitConverter_commonValues;
+
   /// No description provided for @settings_section_safety_title.
   ///
   /// In en, this message translates to:

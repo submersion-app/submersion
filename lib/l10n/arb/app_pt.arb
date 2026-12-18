@@ -13761,6 +13761,7 @@
   "unitConverter_unit_cuftPerMinute": "Pés cúbicos por minuto",
   "unitConverter_unit_barPerMinute": "Bar por minuto",
   "unitConverter_unit_psiPerMinute": "PSI por minuto",
+  "unitConverter_commonValues": "Valores comuns",
   "settings_section_safety_title": "Segurança",
   "settings_section_safety_subtitle": "Regras de revisão, descompressão e equipamento",
   "settings_section_equipmentCondition_title": "Estado do equipamento",

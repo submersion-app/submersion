@@ -47339,6 +47339,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get unitConverter_unit_psiPerMinute => 'PSI per minuut';
 
   @override
+  String get unitConverter_commonValues => 'Veelgebruikte waarden';
+
+  @override
   String get settings_section_safety_title => 'Veiligheid';
 
   @override

@@ -13761,6 +13761,7 @@
   "unitConverter_unit_cuftPerMinute": "רגל מעוקבת לדקה",
   "unitConverter_unit_barPerMinute": "בר לדקה",
   "unitConverter_unit_psiPerMinute": "PSI לדקה",
+  "unitConverter_commonValues": "ערכים נפוצים",
   "settings_section_safety_title": "בטיחות",
   "settings_section_safety_subtitle": "כללי סקירה, דקומפרסיה וציוד",
   "settings_section_equipmentCondition_title": "מצב הציוד",

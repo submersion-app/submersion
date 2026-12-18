@@ -45591,6 +45591,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unitConverter_unit_psiPerMinute => 'PSI毎分';
 
   @override
+  String get unitConverter_commonValues => 'よく使う値';
+
+  @override
   String get settings_section_safety_title => '安全';
 
   @override

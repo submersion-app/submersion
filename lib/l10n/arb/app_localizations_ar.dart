@@ -48300,6 +48300,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitConverter_unit_psiPerMinute => 'PSI في الدقيقة';
 
   @override
+  String get unitConverter_commonValues => 'قيم شائعة';
+
+  @override
   String get settings_section_safety_title => 'السلامة';
 
   @override

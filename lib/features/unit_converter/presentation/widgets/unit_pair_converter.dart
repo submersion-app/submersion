@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/unit_converter/domain/common_values.dart';
 import 'package:submersion/features/unit_converter/domain/converter_category.dart';
 import 'package:submersion/features/unit_converter/domain/unit_pair.dart';
 import 'package:submersion/features/unit_converter/presentation/unit_converter_labels.dart';
@@ -122,7 +123,47 @@ class _UnitPairConverterState extends ConsumerState<UnitPairConverter> {
           allowNegative: pair.allowNegative,
           onChanged: _onImperial,
         ),
+        const SizedBox(height: Spacing.s24),
+        Text(
+          context.l10n.unitConverter_commonValues,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: Spacing.s8),
+        Wrap(
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
+          children: [
+            for (final value in commonValuesFor(
+              widget.category,
+              metric: metricYours,
+            ))
+              ActionChip(
+                label: Text(
+                  '${formatRoundedForInput(value, metricYours ? pair.metricDecimals : pair.imperialDecimals)} '
+                  '${metricYours ? pair.metricSymbol : pair.imperialSymbol}',
+                ),
+                onPressed: () => _fillYourUnit(value, metricYours: metricYours),
+              ),
+          ],
+        ),
       ],
     );
+  }
+
+  /// Writes a common [value] into the diver's own card and converts it, as
+  /// if typed there; it replaces whatever text and error the card held.
+  void _fillYourUnit(double value, {required bool metricYours}) {
+    final pair = _pair;
+    final text = formatRoundedForInput(
+      value,
+      metricYours ? pair.metricDecimals : pair.imperialDecimals,
+    );
+    if (metricYours) {
+      _metric.text = text;
+      _onMetric(text);
+    } else {
+      _imperial.text = text;
+      _onImperial(text);
+    }
   }
 }
