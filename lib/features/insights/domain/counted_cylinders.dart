@@ -84,9 +84,11 @@ Set<String> countedCylinderIds(
         final slot = _slotOf(tank, rebreather: rebreather);
         final copy = others.any(
           (c) =>
-              !_toldApart(c, tank) &&
-              (_sameGas(c, tank) ||
-                  (slot != null && _slotOf(c, rebreather: rebreather) == slot)),
+              _oneTransmitter(c, tank) ||
+              (!_toldApart(c, tank) &&
+                  (_sameGas(c, tank) ||
+                      (slot != null &&
+                          _slotOf(c, rebreather: rebreather) == slot))),
         );
         return copy ? counted : [...counted, tank];
       })
@@ -94,13 +96,21 @@ Set<String> countedCylinderIds(
       .toSet();
 }
 
+/// Whether [a] and [b] carry one transmitter: one cylinder, whatever gas or
+/// role each computer gave it, since the serial is its identity.
+bool _oneTransmitter(DiveTank a, DiveTank b) {
+  final serialA = normalizeTransmitterSerial(a.transmitterSerial);
+  return serialA != null &&
+      serialA == normalizeTransmitterSerial(b.transmitterSerial);
+}
+
 /// Whether [a] and [b] are two cylinders whatever their gases say: they
-/// carry two different transmitters, or are the left and right side of a
-/// sidemount pair.
+/// carry two different transmitters, or, when a serial is missing, are the
+/// left and right side of a sidemount pair.
 bool _toldApart(DiveTank a, DiveTank b) {
   final serialA = normalizeTransmitterSerial(a.transmitterSerial);
   final serialB = normalizeTransmitterSerial(b.transmitterSerial);
-  if (serialA != null && serialB != null && serialA != serialB) return true;
+  if (serialA != null && serialB != null) return serialA != serialB;
   return sidemountRoles.contains(a.role) &&
       sidemountRoles.contains(b.role) &&
       a.role != b.role;

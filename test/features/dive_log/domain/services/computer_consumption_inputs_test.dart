@@ -147,6 +147,30 @@ void main() {
     expect(inputs.tankPressures, isEmpty);
   });
 
+  test('one transmitter is one cylinder, whatever gas or role each computer '
+      'gave it', () {
+    final right = tank(
+      'right',
+      computerId: 'a',
+      role: TankRole.sidemountRight,
+    ).copyWith(transmitterSerial: '277194');
+    final copy = tank(
+      'copy',
+      computerId: 'b',
+      role: TankRole.sidemountLeft,
+    ).copyWith(transmitterSerial: '277194', gasMix: const GasMix(o2: 32));
+
+    final inputs = computerConsumptionInputs(
+      tanks: [right, copy],
+      computerId: 'a',
+      gasSwitches: const [],
+      ownPressures: const {},
+      divePressures: const {},
+    );
+
+    expect(inputs.tanks.map((t) => t.id), ['right']);
+  });
+
   test('two transmitters are two cylinders, whatever else they share', () {
     final right = tank(
       'right',

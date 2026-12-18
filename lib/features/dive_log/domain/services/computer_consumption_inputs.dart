@@ -35,8 +35,8 @@ Set<String> cylindersOnlyOthersLogged(
 ///   keeps its logged pressures and its series from [divePressures], and
 ///   every switch of the computers that logged it counts, since they alone
 ///   say when it was breathed, the switch back off it included. One that
-///   copies a cylinder in view (the same gas and role, and no two
-///   transmitters to tell them apart: a row consolidation left unmerged)
+///   copies a cylinder in view (one transmitter, or without serials the
+///   same gas and role: a row consolidation left unmerged)
 ///   is that cylinder again, so it is left out rather than counted twice.
 ///
 /// [gasSwitches] are every computer's switches on the dive.
@@ -95,11 +95,13 @@ ComputerConsumptionInputs computerConsumptionInputs({
 }
 
 /// Whether [a] and [b], logged by different computers, are one cylinder:
-/// the same gas and role, and not two different transmitters.
+/// one transmitter, whatever gas or role each computer gave it, since the
+/// serial is the cylinder's identity; without a serial on both, the same
+/// gas and role.
 bool _sameCylinder(DiveTank a, DiveTank b) {
   final serialA = normalizeTransmitterSerial(a.transmitterSerial);
   final serialB = normalizeTransmitterSerial(b.transmitterSerial);
-  if (serialA != null && serialB != null && serialA != serialB) return false;
+  if (serialA != null && serialB != null) return serialA == serialB;
   return a.role == b.role &&
       (a.gasMix.o2 - b.gasMix.o2).abs() <= sameGasTolerancePct &&
       (a.gasMix.he - b.gasMix.he).abs() <= sameGasTolerancePct;

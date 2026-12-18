@@ -132,6 +132,26 @@ void main() {
         ]),
         {'a', 'b'},
       );
+      // One transmitter is one cylinder, whatever side each computer said.
+      expect(
+        _counted([
+          _tank(
+            'r',
+            role: TankRole.sidemountRight,
+            o2: 33,
+            computerId: 'primary',
+            transmitterSerial: '1',
+          ),
+          _tank(
+            'l',
+            role: TankRole.sidemountLeft,
+            o2: 32,
+            computerId: 'other',
+            transmitterSerial: '1',
+          ),
+        ]),
+        {'r'},
+      );
       // One transmitter paired to both computers is one cylinder.
       expect(
         _counted([

@@ -1609,25 +1609,29 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     // mean. A computer's own analysis reads the cylinders as its segment
     // card does ([computerConsumptionInputs]): its own series' drop on a
     // cylinder it logged, and every cylinder only another computer logged
-    // too, so the curve is the diver's whole consumption (issue #5810).
+    // too, so the curve is the diver's whole consumption (issue #5810). Its
+    // readings may all be another computer's: a computer that logged its
+    // cylinder by hand still draws the curve its partner's transmitter
+    // shapes.
     List<double>? consumptionPressures;
-    if (pressures != null &&
-        scopedTankPressures != null &&
-        dive.diveMode == DiveMode.oc) {
-      final consumption = computerId == null
-          ? null
-          : computerConsumptionInputs(
-              tanks: dive.tanks,
-              computerId: computerId,
-              gasSwitches: await repository.getGasSwitchesForDive(diveId),
-              ownPressures: scopedTankPressures,
-              divePressures:
-                  cylindersOnlyOthersLogged(dive.tanks, computerId).isEmpty
-                  ? const {}
-                  : await ref
-                        .watch(tankPressureRepositoryProvider)
-                        .getTankPressuresForDive(diveId),
-            );
+    final consumption = computerId == null || dive.diveMode != DiveMode.oc
+        ? null
+        : computerConsumptionInputs(
+            tanks: dive.tanks,
+            computerId: computerId,
+            gasSwitches: await repository.getGasSwitchesForDive(diveId),
+            ownPressures: scopedTankPressures ?? const {},
+            divePressures:
+                cylindersOnlyOthersLogged(dive.tanks, computerId).isEmpty
+                ? const {}
+                : await ref
+                      .watch(tankPressureRepositoryProvider)
+                      .getTankPressuresForDive(diveId),
+          );
+    final shapedByReadings = consumption == null
+        ? pressures != null && scopedTankPressures != null
+        : consumption.tankPressures.isNotEmpty;
+    if (shapedByReadings && dive.diveMode == DiveMode.oc) {
       final drawdowns = DiveGasDrawdowns.of(
         profile: profile,
         tanks: consumption?.tanks ?? tanks,

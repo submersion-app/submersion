@@ -288,6 +288,11 @@ class TankAssignmentDetector extends QualityDetector {
       ctx.dive.diveMode == DiveMode.ccr &&
       tank.roleSource == TankRoleSource.transmitterName;
 
+  /// Whether [series] drops by at least
+  /// [QualityThresholds.wrongTankMinTotalDropBar]: a breathed cylinder's.
+  static bool _fallsEnough(List<QualityPressureSample> series) =>
+      _totalDrop(series) >= QualityThresholds.wrongTankMinTotalDropBar;
+
   /// Sum of every pressure drop between consecutive samples.
   static double _totalDrop(List<QualityPressureSample> series) {
     var total = 0.0;
@@ -375,10 +380,7 @@ class TankAssignmentDetector extends QualityDetector {
     // Two bottles carried full and never breathed read flat at their fill
     // pressure, alike on two transmitters; only a falling curve is evidence
     // of a copy.
-    if (_totalDrop(seriesA) < QualityThresholds.wrongTankMinTotalDropBar ||
-        _totalDrop(seriesB) < QualityThresholds.wrongTankMinTotalDropBar) {
-      return false;
-    }
+    if (!_fallsEnough(seriesA) || !_fallsEnough(seriesB)) return false;
     const exact = QualityThresholds.copiedAcrossTransmittersMeanDiffBar;
     return _repeats(seriesA, seriesB, maxMeanDiffBar: exact) ||
         _repeats(seriesB, seriesA, maxMeanDiffBar: exact);
@@ -460,13 +462,16 @@ class TankAssignmentDetector extends QualityDetector {
   }) {
     final a = normalizeTransmitterSerial(serial);
     final b = normalizeTransmitterSerial(otherSerial);
-    return _repeats(
-      series,
-      other,
-      maxMeanDiffBar: a != null && b != null && a != b
-          ? QualityThresholds.copiedAcrossTransmittersMeanDiffBar
-          : QualityThresholds.twinSeriesMeanDiffBar,
-    );
+    if (a == null || b == null || a == b) return isCopyOf(series, other);
+    // The finding's own test for two transmitters, falling curves included
+    // ([_copiedAcrossTransmitters]).
+    return _fallsEnough(series) &&
+        _fallsEnough(other) &&
+        _repeats(
+          series,
+          other,
+          maxMeanDiffBar: QualityThresholds.copiedAcrossTransmittersMeanDiffBar,
+        );
   }
 
   /// [isCopyOf] with the curves at most [maxMeanDiffBar] apart on average.

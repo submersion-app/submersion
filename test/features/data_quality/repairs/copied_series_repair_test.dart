@@ -417,4 +417,52 @@ void main() {
     expect(result.changed, isFalse);
     expect(await tankRepo.getPressuresForTank('d1', 'left'), hasLength(12));
   });
+
+  test('removeCopiedPressureSeries keeps two transmitters\' flat readings, '
+      'which the finding would not report (#5810)', () async {
+    final tankRepo = TankPressureRepository();
+    for (final id in ['perdix', 'teric']) {
+      await DiveComputerRepository().createComputer(
+        DiveComputer.create(id: id, name: id),
+      );
+    }
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 12, 14),
+        tanks: const [
+          domain.DiveTank(
+            id: 'ean50',
+            gasMix: domain.GasMix(o2: 50),
+            role: TankRole.deco,
+            computerId: 'perdix',
+            transmitterSerial: '101',
+          ),
+          domain.DiveTank(
+            id: 'oxygen',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.deco,
+            computerId: 'teric',
+            transmitterSerial: '102',
+          ),
+        ],
+      ),
+    );
+    // Both bottles carried full and never breathed.
+    final flat = [
+      for (var i = 0; i < 12; i++) (timestamp: i * 10, pressure: 200.0),
+    ];
+    await tankRepo.insertTankPressures('d1', {'ean50': flat, 'oxygen': flat});
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'oxygen',
+      copyOfTankId: 'ean50',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isFalse);
+    expect(await tankRepo.getPressuresForTank('d1', 'oxygen'), hasLength(12));
+  });
 }

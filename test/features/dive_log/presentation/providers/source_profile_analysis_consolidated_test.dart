@@ -502,5 +502,20 @@ void main() {
       sum(folded.sacCurve!) / sum(alone.sacCurve!),
       closeTo(241 / 131, 0.1),
     );
+
+    // The computer whose side was logged by hand has no series of its own,
+    // and still draws the curve its partner's transmitter shapes.
+    final teric = sources.singleWhere((s) => s.computerId == 'teric');
+    final handLogged = (await after.read(
+      sourceProfileAnalysisProvider((
+        diveId: targetId,
+        sourceId: teric.id,
+      )).future,
+    ))!;
+    expect(handLogged.sacCurve, isNotNull);
+    expect(
+      sum(handLogged.sacCurve!) / sum(alone.sacCurve!),
+      closeTo(241 / 131, 0.1),
+    );
   });
 }
