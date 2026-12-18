@@ -175,4 +175,48 @@ void main() {
       expect(field.width, lessThanOrEqualTo(kUnitConverterMaxBodyWidth));
     });
   });
+
+  group('tile grid range', () {
+    testWidgets('German tile names wrap rather than clip at 2x on a phone', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(
+        tester,
+        ConverterCategory.pressure,
+        size: const Size(360, 780),
+        locale: const Locale('de'),
+      );
+
+      expect(tester.takeException(), isNull);
+      final tiles = find.byType(ConverterCategoryTile);
+      for (final tile in tiles.evaluate()) {
+        final tileRect = tester.getRect(find.byWidget(tile.widget));
+        final name = find.descendant(
+          of: find.byWidget(tile.widget),
+          matching: find.byType(Text),
+        );
+        final paragraph = name.evaluate().single.renderObject!;
+        expect((paragraph as RenderParagraph).didExceedMaxLines, isFalse);
+        final nameRect = tester.getRect(name);
+        expect(tileRect.contains(nameRect.topLeft), isTrue);
+        expect(tileRect.contains(nameRect.bottomRight), isTrue);
+      }
+    });
+
+    testWidgets('desktop keeps the grid inside the reading width', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        ConverterCategory.pressure,
+        size: const Size(1600, 1000),
+        embedded: true,
+      );
+
+      final grid = tester.getSize(find.byType(ConverterCategoryGrid));
+      expect(grid.width, lessThanOrEqualTo(kUnitConverterMaxBodyWidth));
+    });
+  });
 }
