@@ -165,4 +165,76 @@ void main() {
 
     expect(find.text('Must be greater than 0'), findsOneWidget);
   });
+
+  group('Copilot review', () {
+    Future<MockSettingsNotifier> pumpLitres(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final settings = MockSettingsNotifier(
+        const AppSettings(hasAcceptedPlanningDisclaimer: true),
+      );
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: await getBaseOverrides(settingsNotifier: settings),
+          child: const SingleChildScrollView(child: CylinderConverter()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return settings;
+    }
+
+    testWidgets('settings that load late still pick the diver cylinder', (
+      tester,
+    ) async {
+      final settings = await pumpLitres(tester);
+      expect(_text(tester, 'L'), '12');
+
+      await settings.setVolumeUnit(VolumeUnit.cubicFeet);
+      await tester.pumpAndSettle();
+
+      expect(_text(tester, 'L'), '11.1');
+      expect(find.text('Matches AL80'), findsOneWidget);
+    });
+
+    testWidgets('once the diver has typed, late settings change nothing', (
+      tester,
+    ) async {
+      final settings = await pumpLitres(tester);
+      await tester.enterText(_field('L'), '9');
+      await tester.pump();
+
+      await settings.setVolumeUnit(VolumeUnit.cubicFeet);
+      await tester.pumpAndSettle();
+
+      expect(_text(tester, 'L'), '9');
+    });
+
+    testWidgets('an error stays while another field is edited', (tester) async {
+      await _pump(tester);
+
+      await tester.enterText(_field('L'), '-3');
+      await tester.pump();
+      await tester.enterText(_field('cuft'), 'x');
+      await tester.pump();
+
+      expect(find.text('Enter zero or more'), findsOneWidget);
+      expect(find.text('Enter a number'), findsOneWidget);
+    });
+
+    testWidgets('a rewritten field shows the value in use, without error', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.enterText(_field('L'), '-3');
+      await tester.pump();
+      await tester.enterText(_field('bar'), '200');
+      await tester.pump();
+
+      expect(_text(tester, 'L'), '11.1');
+      expect(find.text('Enter zero or more'), findsNothing);
+    });
+  });
 }

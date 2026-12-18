@@ -215,4 +215,67 @@ void main() {
     expect(_text(tester, 'bar'), '232');
     expect(_text(tester, 'bar/min'), '2.86');
   });
+
+  group('Copilot review', () {
+    Future<MockSettingsNotifier> pumpLitres(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final settings = MockSettingsNotifier(
+        const AppSettings(hasAcceptedPlanningDisclaimer: true),
+      );
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: await getBaseOverrides(settingsNotifier: settings),
+          child: const SingleChildScrollView(child: GasRateConverter()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return settings;
+    }
+
+    testWidgets('settings that load late still pick the diver cylinder', (
+      tester,
+    ) async {
+      final settings = await pumpLitres(tester);
+
+      await settings.setVolumeUnit(VolumeUnit.cubicFeet);
+      await tester.pumpAndSettle();
+
+      final chip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'AL80'),
+      );
+      expect(chip.selected, isTrue);
+    });
+
+    testWidgets('an invalid custom volume keeps its error', (tester) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('L'), 'abc');
+      await tester.pump();
+      await tester.enterText(_field('bar'), '232');
+      await tester.pump();
+
+      expect(find.text('Enter a number'), findsOneWidget);
+    });
+
+    testWidgets('an invalid custom volume does not bridge the pairs', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('L'), 'abc');
+      await tester.pump();
+      await tester.enterText(_field('L/min'), '20');
+      await tester.pump();
+
+      expect(_text(tester, 'cuft/min'), '0.71');
+      expect(_text(tester, 'bar/min'), '');
+    });
+  });
 }

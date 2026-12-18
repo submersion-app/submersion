@@ -35,7 +35,11 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
   final _cuft = TextEditingController();
   final _bar = TextEditingController();
   final _psi = TextEditingController();
-  final _errors = <TextEditingController, String?>{};
+  var _errors = const <TextEditingController, String>{};
+
+  /// Whether the diver has typed or picked anything. Until then the default
+  /// cylinder follows the unit settings, which may load after this opens.
+  bool _touched = false;
 
   double? _waterLiters;
   double? _ratedCuft;
@@ -60,7 +64,7 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
     _waterLiters = preset.volumeLiters;
     _workingBar = preset.workingPressureBar;
     _last = _Side.water;
-    _errors.clear();
+    _errors = const {};
     _recompute(except: null);
   }
 
@@ -90,7 +94,13 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
     for (final MapEntry(key: controller, value: v) in values.entries) {
       if (controller != except) controller.text = v;
     }
-    setState(() {});
+    // A rewritten field now shows the value in use, so its error is gone.
+    setState(
+      () => _errors = {
+        for (final e in _errors.entries)
+          if (e.key == except) e.key: e.value,
+      },
+    );
   }
 
   /// Reads [text] typed in [field]; returns the value, null for blank, or
@@ -100,8 +110,13 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
     String text, {
     bool positive = false,
   }) {
+    _touched = true;
+    final others = {
+      for (final e in _errors.entries)
+        if (e.key != field) e.key: e.value,
+    };
     if (isPendingNumber(text)) {
-      setState(_errors.clear);
+      setState(() => _errors = others);
       return null;
     }
     final error = converterInputError(
@@ -110,13 +125,11 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
       allowNegative: false,
       positive: positive,
     );
-    _errors
-      ..clear()
-      ..[field] = error;
     if (error != null) {
-      setState(() {});
+      setState(() => _errors = {...others, field: error});
       return null;
     }
+    _errors = others;
     final read = readNumber(text, allowNegative: false);
     return (value: read is NumberValue ? read.value : null);
   }
@@ -183,6 +196,14 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final settings = ref.watch(unitFormatterProvider).settings;
+    ref.listen(unitFormatterProvider.select((f) => f.settings.volumeUnit), (
+      previous,
+      next,
+    ) {
+      if (!_touched && previous != next) {
+        _applyPreset(defaultCylinder(next));
+      }
+    });
     final theme = Theme.of(context);
     final readAs = _readAs();
     final matched = readAs == null ? _matched() : null;
@@ -209,7 +230,10 @@ class _CylinderConverterState extends ConsumerState<CylinderConverter> {
         CylinderPicker(
           selected: readAs ?? matched,
           choices: cylinderChoices(settings.volumeUnit),
-          onPreset: _applyPreset,
+          onPreset: (preset) {
+            _touched = true;
+            _applyPreset(preset);
+          },
         ),
         if (caption != null)
           Padding(

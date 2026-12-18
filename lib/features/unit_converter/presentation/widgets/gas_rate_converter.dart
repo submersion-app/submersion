@@ -43,7 +43,11 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   final _customWater = TextEditingController();
   final _customBar = TextEditingController();
   final _customPsi = TextEditingController();
-  final _errors = <TextEditingController, String?>{};
+  var _errors = const <TextEditingController, String>{};
+
+  /// Whether the diver has typed or picked anything. Until then the default
+  /// cylinder follows the unit settings, which may load after this opens.
+  bool _touched = false;
 
   GasRateField _last = GasRateField.rmvLiters;
   double? _lastValue;
@@ -73,6 +77,11 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     if (!_custom) {
       return litersPerBar(_preset.volumeLiters, _preset.workingPressureBar);
     }
+    // An unreadable custom field is not the value in use, so it bridges
+    // nothing until corrected.
+    if ([_customWater, _customBar, _customPsi].any(_errors.containsKey)) {
+      return null;
+    }
     final water = _waterLiters;
     final bar = _workingBar;
     if (water == null || bar == null || water <= 0 || bar <= 0) return null;
@@ -95,7 +104,14 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
           ? ''
           : formatRoundedForInput(v, _decimals[field]!);
     }
-    setState(() {});
+    // A rewritten rate shows the value in use, so its error is gone.
+    final typed = _rates[_last];
+    setState(
+      () => _errors = {
+        for (final e in _errors.entries)
+          if (e.key == typed || !_rates.containsValue(e.key)) e.key: e.value,
+      },
+    );
   }
 
   /// The value of [text] typed in [controller]: null when blank, nothing at
@@ -105,8 +121,13 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     String text, {
     bool positive = false,
   }) {
+    _touched = true;
+    final others = {
+      for (final e in _errors.entries)
+        if (e.key != controller) e.key: e.value,
+    };
     if (isPendingNumber(text)) {
-      setState(_errors.clear);
+      setState(() => _errors = others);
       return null;
     }
     final error = converterInputError(
@@ -115,13 +136,11 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
       allowNegative: false,
       positive: positive,
     );
-    _errors
-      ..clear()
-      ..[controller] = error;
     if (error != null) {
-      setState(() {});
+      setState(() => _errors = {...others, controller: error});
       return null;
     }
+    _errors = others;
     final read = readNumber(text, allowNegative: false);
     return (value: read is NumberValue ? read.value : null);
   }
@@ -135,9 +154,10 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   }
 
   void _onPreset(TankPreset preset) {
+    _touched = true;
     _preset = preset;
     _custom = false;
-    _errors.clear();
+    _errors = const {};
     _recompute();
   }
 
@@ -145,9 +165,10 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     // A chip calls back on every tap, the selected one included: a second tap
     // on Custom must keep what the diver typed there.
     if (_custom) return;
+    _touched = true;
     // A custom cylinder starts from the one chosen, so it is never blank.
     _custom = true;
-    _errors.clear();
+    _errors = const {};
     _waterLiters = _preset.volumeLiters;
     _workingBar = _preset.workingPressureBar;
     _customWater.text = formatRoundedForInput(_preset.volumeLiters, 1);
@@ -200,6 +221,15 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final settings = ref.watch(unitFormatterProvider).settings;
+    ref.listen(unitFormatterProvider.select((f) => f.settings.volumeUnit), (
+      previous,
+      next,
+    ) {
+      if (!_touched && previous != next) {
+        _preset = defaultCylinder(next);
+        _recompute();
+      }
+    });
     final theme = Theme.of(context);
     final litresYours = settings.volumeUnit == VolumeUnit.liters;
     final barYours = settings.pressureUnit == PressureUnit.bar;

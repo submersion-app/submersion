@@ -25,10 +25,19 @@ class UnitConverterCategoryNotifier extends Notifier<ConverterCategory> {
       ) ??
       ConverterCategory.pressure;
 
-  Future<void> select(ConverterCategory category) async {
+  /// Writes in tap order. A store that rewrites its whole file (Windows,
+  /// Linux) could otherwise let an earlier write land last and reopen the
+  /// converter on a category the diver had already left.
+  Future<void> _writes = Future<void>.value();
+
+  Future<void> select(ConverterCategory category) {
     state = category;
-    await ref
-        .read(sharedPreferencesProvider)
-        .setString(kUnitConverterCategoryPrefKey, category.id);
+    final prefs = ref.read(sharedPreferencesProvider);
+    final write = _writes.then(
+      (_) => prefs.setString(kUnitConverterCategoryPrefKey, category.id),
+    );
+    // A failed write must not stall the ones queued behind it.
+    _writes = write.then<void>((_) {}).catchError((Object _) {});
+    return write.then<void>((_) {});
   }
 }
