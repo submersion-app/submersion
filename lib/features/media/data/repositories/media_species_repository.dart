@@ -297,6 +297,8 @@ class MediaSpeciesRepository {
         : null;
     final now = DateTime.now().millisecondsSinceEpoch;
     if (other != null) {
+      final adoptsSighting =
+          !relink && other.sightingId == null && row.sightingId != null;
       final notes = [
         for (final n in [other.notes, row.notes])
           if (n != null && n.trim().isNotEmpty) n,
@@ -312,9 +314,18 @@ class MediaSpeciesRepository {
           sightingId: relink
               ? Value(sightingId ?? other.sightingId)
               : Value(other.sightingId ?? row.sightingId),
-          createdSighting: createdSighting == null
+          // The survivor that takes the absorbed tag's sighting takes the
+          // mark that the tag created it too, or removing the tag later
+          // would orphan a sighting the app made.
+          createdSighting: createdSighting == null && !adoptsSighting
               ? const Value.absent()
-              : Value(_flag(createdSighting || other.createdSighting == 1)),
+              : Value(
+                  _flag(
+                    (createdSighting ?? false) ||
+                        other.createdSighting == 1 ||
+                        (adoptsSighting && row.createdSighting == 1),
+                  ),
+                ),
         ),
       );
       await (_db.delete(
@@ -390,6 +401,11 @@ class MediaSpeciesRepository {
     }
     SyncEventBus.notifyLocalChange();
   }
+
+  /// Runs [body] as one transaction, so a multi-step species change either
+  /// happens whole or not at all. Joins the transaction already open, if any.
+  Future<T> inTransaction<T>(Future<T> Function() body) =>
+      _db.transaction(body);
 
   /// The tag row [id], or null.
   Future<MediaSpeciesTag?> findTagById(String id) async {

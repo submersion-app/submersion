@@ -290,4 +290,24 @@ void main() {
       },
     );
   });
+
+  test('a swap leaves every confirmed tag on a dive photo with a sighting of '
+      'its species', () async {
+    // The photo's tag of A links the dive's sighting; its tag of B has none
+    // (tagged before the dive logged it). After the swap the tag that now
+    // names B would have no sighting.
+    final sa = await species.addSighting(diveId: 'd1', speciesId: 'a');
+    await tags.addTag(mediaId: 'p1', speciesId: 'a', sightingId: sa.id);
+    await tags.addTag(mediaId: 'p1', speciesId: 'b');
+
+    await service.changeTagSpeciesAll(
+      mediaId: 'p1',
+      renames: {'a': 'b', 'b': 'a'},
+    );
+
+    final sightings = await species.getSightingsForDive('d1');
+    final sb = sightings.firstWhere((s) => s.speciesId == 'b');
+    expect((await tags.findTag('p1', 'a'))!.sightingId, sa.id);
+    expect((await tags.findTag('p1', 'b'))!.sightingId, sb.id);
+  });
 }

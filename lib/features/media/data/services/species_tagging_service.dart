@@ -177,7 +177,17 @@ class SpeciesTaggingService {
   Future<void> changeTagSpeciesAll({
     required String mediaId,
     required Map<String, String> renames,
-  }) async {
+  }) => inTransaction(() => _changeTagSpeciesAll(mediaId, renames));
+
+  /// Runs [body] as one transaction (or inside the one already open), for a
+  /// caller whose several species writes must happen whole or not at all.
+  Future<T> inTransaction<T>(Future<T> Function() body) =>
+      _tags.inTransaction(body);
+
+  Future<void> _changeTagSpeciesAll(
+    String mediaId,
+    Map<String, String> renames,
+  ) async {
     final pending = {...renames}..removeWhere((from, to) => from == to);
     while (pending.isNotEmpty) {
       // A change whose target no pending change is leaving.
@@ -210,8 +220,42 @@ class SpeciesTaggingService {
         final tag = await _tags.findTag(mediaId, species);
         if (tag != null) ids.add(tag.id);
       }
-      if (ids.length == ring.length) await _tags.rotateTagSpecies(ids);
+      if (ids.length == ring.length) {
+        await _tags.rotateTagSpecies(ids);
+        await _relinkRotated(mediaId, ids);
+      }
       ring.forEach(pending.remove);
+    }
+  }
+
+  /// After a ring of tags exchanged species, a tag that now has no sighting
+  /// gets the one [changeTagSpecies] gives it: on a dive photo the dive's
+  /// sighting of its species, found or, for a confirmed tag, logged now; an
+  /// unconfirmed app tag only finds one.
+  Future<void> _relinkRotated(String mediaId, List<String> tagIds) async {
+    final item = await _media.getMediaById(mediaId);
+    final diveId = item == null ? null : await _sightingDive(item);
+    if (diveId == null) return;
+    for (final id in tagIds) {
+      final tag = await _tags.findTagById(id);
+      if (tag == null || tag.sightingId != null) continue;
+      final String? sightingId;
+      var logged = false;
+      if (tag.unconfirmed) {
+        sightingId = await _existingSightingId(diveId, tag.speciesId);
+      } else {
+        final found = await _findOrLogSighting(diveId, tag.speciesId);
+        sightingId = found.id;
+        logged = found.logged;
+      }
+      if (sightingId == null) continue;
+      await _tags.changeTagSpecies(
+        tagId: tag.id,
+        speciesId: tag.speciesId,
+        relink: true,
+        sightingId: sightingId,
+        createdSighting: logged,
+      );
     }
   }
 

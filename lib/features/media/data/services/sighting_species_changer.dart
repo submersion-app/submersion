@@ -78,8 +78,12 @@ class SightingSpeciesChanger {
   /// become one, and each photo's tags of one species become one. A row
   /// that already had the species survives a merge; among rows that all
   /// changed, the first. Returns, per sighting, the id that holds its
-  /// animals afterwards; a sighting that is not stored is absent.
-  Future<Map<String, String>> changeAll(
+  /// animals afterwards; a sighting that is not stored is absent. All of it
+  /// is one transaction.
+  Future<Map<String, String>> changeAll(Map<String, String> finalSpecies) =>
+      _tags.inTransaction(() => _changeAll(finalSpecies));
+
+  Future<Map<String, String>> _changeAll(
     Map<String, String> finalSpecies,
   ) async {
     final rows = <Sighting>[];

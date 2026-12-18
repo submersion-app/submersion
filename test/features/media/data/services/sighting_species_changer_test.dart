@@ -5,6 +5,7 @@ import 'package:submersion/features/marine_life/data/repositories/species_reposi
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/data/services/sighting_species_changer.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -274,4 +275,44 @@ void main() {
       expect(mergeSightings(make(), make()).seenAtSeconds, isNull);
     });
   });
+
+  test('a failure half way leaves nothing changed', () async {
+    final s = await species.addSighting(diveId: 'd1', speciesId: 'a');
+    await tags.addTag(mediaId: 'p1', speciesId: 'a', sightingId: s.id);
+    await tags.addTag(mediaId: 'p2', speciesId: 'a', sightingId: s.id);
+    final failing = SightingSpeciesChanger(tags: _FailingSecondTag());
+
+    await expectLater(failing.change(s.id, 'b'), throwsStateError);
+
+    expect((await species.getSightingById(s.id))!.speciesId, 'a');
+    expect(
+      {for (final t in await tags.tagsForSighting(s.id)) t.speciesId},
+      {'a'},
+    );
+  });
+}
+
+/// Fails on the second tag it is asked to change.
+class _FailingSecondTag extends MediaSpeciesRepository {
+  int _calls = 0;
+
+  @override
+  Future<MediaSpeciesTag?> changeTagSpecies({
+    required String tagId,
+    required String speciesId,
+    bool relink = false,
+    String? sightingId,
+    bool? createdSighting,
+    bool mergeExisting = true,
+  }) async {
+    if (++_calls == 2) throw StateError('second tag fails');
+    return super.changeTagSpecies(
+      tagId: tagId,
+      speciesId: speciesId,
+      relink: relink,
+      sightingId: sightingId,
+      createdSighting: createdSighting,
+      mergeExisting: mergeExisting,
+    );
+  }
 }

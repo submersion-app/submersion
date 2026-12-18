@@ -33,6 +33,7 @@ now be changed in place.
 | Tag keeps which state? | Notes, box and confirmed state stay. The "created its species" mark is cleared. | Count a hand-picked species as a confirmation. | The request says the tag keeps its confirmed state. The new species was not made for the tag, so removing the tag must not delete it. |
 | Tag change on a dive photo: the sighting | When the tag is the only one on a sighting it created, and the diver has not edited it (`mayRemoveCreatedSighting`), the sighting changes species (merging if needed). Otherwise the tag links the dive's sighting of the new species: found, or created for a confirmed tag; only found for an unconfirmed app tag. | Always move the sighting; always create a new one. | Moving a sighting that other photos or the diver rely on would change their data; leaving a sighting that only the tag explains would strand it. |
 | Created-sighting marks after a merge | The re-pointed tags lose the mark. | Keep the marks. | The surviving sighting was not created for them; keeping the mark would let removing a tag delete a sighting the diver logged. |
+| Merge with a row not stored yet | The editor combines the two rows at once (same amount, notes and time rules), so the sitting holds one row. A stored edited row survives with the other folded in; if only the other is stored, it survives. When both are stored, Save merges them in the store with their photo tags. | Merge only at Save. | Rows added in the sitting or in bulk edit never reach the store merge, which would leave two sightings of one species. |
 | Photo already has the new species | The two tags become one: the existing tag's row survives, notes joined, confirmed if either was; the other row is deleted and tombstoned. | Refuse the change. | A photo carries one tag per species. |
 
 ## Sync
@@ -65,7 +66,9 @@ with, never against what is stored half way:
 - **Photo tags** (`SpeciesTaggingService.changeTagSpeciesAll`): a change whose
   target another change is leaving waits for it, so a chain keeps every tag.
   A ring of tags (a swap) hands the species round on the same rows
-  (`rotateTagSpecies`), so two tags stay two. Tags the sitting removed are
+  (`rotateTagSpecies`), so two tags stay two; a tag left without a sighting
+  then gets the dive's sighting of its species as a single change does
+  (found, or logged for a confirmed tag). Tags the sitting removed are
   untagged first, even when another tag is changed to their species, so that
   change renames in place and the removal clean-up runs. A target the photo
   keeps (not removed, not itself changed) is merged into.
@@ -75,6 +78,9 @@ with, never against what is stored half way:
 - **Created species:** when the tag that made a species for the app is
   changed away from it, the species goes if nothing else uses it, by the same
   guards as a removal; another unconfirmed tag of it takes the mark otherwise.
+- **Transactions:** `changeAll`, `changeTagSpeciesAll` and the photo editor's
+  tag write each run as one transaction, so a failure leaves nothing half
+  changed.
 - **Confirmation:** whether a change merges is decided from the sightings the
   sitting holds, not the stored ones; only the photo count is read from the
   store.
@@ -84,4 +90,6 @@ with, never against what is stored half way:
 - The species the app created for a tag that is changed away from it goes
   only when it is unedited and unused, as for a removal.
 - Bulk edit's sighting rows are not stored yet, so a species change there only
-  edits the list.
+  edits the list; two rows of one species are combined in it at once.
+- The editor reads the store once before the question; if the store cannot be
+  read, the edited row counts as not stored.

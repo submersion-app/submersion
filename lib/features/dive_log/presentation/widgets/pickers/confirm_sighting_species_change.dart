@@ -7,6 +7,29 @@ import 'package:submersion/features/marine_life/presentation/species_display.dar
 import 'package:submersion/features/media/data/services/sighting_species_changer.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+/// What changing [before] to [speciesId] would touch in the store, or null
+/// when [before] is not stored, already is of that species, or the store
+/// cannot be read.
+Future<SightingSpeciesChangePreview?> loadSpeciesChangePreview(
+  Sighting before,
+  String speciesId, [
+  SightingSpeciesChanger? changer,
+]) async {
+  try {
+    return await (changer ?? SightingSpeciesChanger()).preview(
+      before.id,
+      speciesId,
+    );
+  } catch (e, stack) {
+    LoggerService.forClass(SightingSpeciesChanger).warning(
+      'Could not preview the species change',
+      error: e,
+      stackTrace: stack,
+    );
+    return null;
+  }
+}
+
 /// Asks before a stored sighting [before] becomes the species of [after]
 /// (issue #5884), when that does more than rename it: the dive already has
 /// the new species, so the two sightings merge, or photo tags linked to the
@@ -19,27 +42,24 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// photo count is read from the store.
 ///
 /// Returns whether to go on. A sighting not stored yet, or a store that
-/// cannot be read, has nothing to merge or retag and goes on unasked.
+/// cannot be read, has nothing to retag and goes on unasked, unless the
+/// sitting holds a twin of the new species: the caller then combines the two
+/// rows right away (see `applyEditedSighting`), which the question names.
+///
+/// [stored] is what [loadSpeciesChangePreview] found, when the caller has
+/// loaded it already; otherwise it is loaded here.
 Future<bool> confirmSightingSpeciesChange(
   BuildContext context,
   Sighting before,
   Sighting after, {
   required List<Sighting> siblings,
   SightingSpeciesChanger? changer,
+  SightingSpeciesChangePreview? stored,
+  bool storedLoaded = false,
 }) async {
-  SightingSpeciesChangePreview? preview;
-  try {
-    preview = await (changer ?? SightingSpeciesChanger()).preview(
-      before.id,
-      after.speciesId,
-    );
-  } catch (e, stack) {
-    LoggerService.forClass(SightingSpeciesChanger).warning(
-      'Could not preview the species change',
-      error: e,
-      stackTrace: stack,
-    );
-  }
+  final preview = storedLoaded
+      ? stored
+      : await loadSpeciesChangePreview(before, after.speciesId, changer);
   final merges = siblings.any(
     (s) => s.id != before.id && s.speciesId == after.speciesId,
   );

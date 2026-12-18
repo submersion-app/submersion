@@ -220,7 +220,15 @@ class PhotoEditSaveService {
     }
   }
 
+  /// The tag edits as one transaction: a failure part way leaves the
+  /// photo's tags and sightings as they were.
   Future<void> _writeSpecies(
+    String id,
+    PhotoRecord before,
+    PhotoRecord after,
+  ) => _tagging.inTransaction(() => _writeSpeciesSteps(id, before, after));
+
+  Future<void> _writeSpeciesSteps(
     String id,
     PhotoRecord before,
     PhotoRecord after,

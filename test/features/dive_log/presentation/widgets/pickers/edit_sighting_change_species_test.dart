@@ -260,4 +260,83 @@ void main() {
     expect(changes.single.single.id, 's1');
     expect(changes.single.single.speciesId, 'turtle');
   });
+
+  testWidgets('a list refreshed while the question is open is not overwritten, '
+      'and an unsaved twin is combined into one row', (tester) async {
+    final turtleRow = _ray.copyWith(
+      id: 's2',
+      speciesId: 'turtle',
+      speciesName: 'Green Turtle',
+      count: 3,
+    );
+    final changes = <List<Sighting>>[];
+    late void Function(List<Sighting>) setList;
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, setState) {
+            setList = (list) => setState(() => _rows = list);
+            return SightingsEditor(
+              diveId: 'd1',
+              sightings: _rows,
+              onChanged: changes.add,
+            );
+          },
+        ),
+      ),
+    );
+    _rows = [_ray, turtleRow];
+    setList(_rows);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eagle Ray'));
+    await tester.pumpAndSettle();
+    await _pickTurtle(tester);
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+    // The question names the merge; a refresh drops the edited row meanwhile.
+    expect(find.textContaining('already has Green Turtle'), findsOneWidget);
+    setList([turtleRow]);
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey('sighting_species_change_confirm')),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(changes.single, [turtleRow]);
+  });
+
+  testWidgets('unsaved rows of one species are combined at Save', (
+    tester,
+  ) async {
+    final turtleRow = _ray.copyWith(
+      id: 's2',
+      speciesId: 'turtle',
+      speciesName: 'Green Turtle',
+      count: 3,
+    );
+    final changes = <List<Sighting>>[];
+    await tester.pumpWidget(
+      _app(
+        SightingsEditor(
+          diveId: 'd1',
+          sightings: [_ray, turtleRow],
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Eagle Ray'));
+    await tester.pumpAndSettle();
+    await _pickTurtle(tester);
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('sighting_species_change_confirm')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(changes.single.map((s) => s.id), ['s2']);
+    expect(changes.single.single.count, 5);
+  });
 }
+
+List<Sighting> _rows = const [];

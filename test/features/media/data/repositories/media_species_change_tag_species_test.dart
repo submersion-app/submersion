@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -97,5 +98,31 @@ void main() {
 
   test('an unknown tag is a no-op', () async {
     expect(await tags.changeTagSpecies(tagId: 'x', speciesId: 'b'), isNull);
+  });
+
+  test('a merge that adopts the absorbed tag\'s sighting carries its '
+      'created-sighting mark', () async {
+    await insertTestSpecies(id: 'c', name: 'Cod');
+    await insertTestMedia(id: 'p2', diveId: 'd1');
+    final sighting = await SpeciesRepository().addSighting(
+      diveId: 'd1',
+      speciesId: 'a',
+    );
+    final survivor = await tags.addTag(mediaId: 'p2', speciesId: 'b');
+    final absorbed = await tags.addTag(
+      mediaId: 'p2',
+      speciesId: 'a',
+      sightingId: sighting.id,
+      createdSighting: true,
+    );
+
+    final kept = await tags.changeTagSpecies(
+      tagId: absorbed.id,
+      speciesId: 'b',
+    );
+
+    expect(kept!.id, survivor.id);
+    expect(kept.sightingId, sighting.id);
+    expect(kept.createdSighting, isTrue);
   });
 }
