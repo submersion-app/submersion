@@ -13417,7 +13417,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_editSighting_changePhotosNote.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 photo tag is} other{{count} photo tags are}} changed to {to} as well.'**
+  /// **'{count, plural, =1{{count} photo tag is} other{{count} photo tags are}} changed to {to} as well.'**
   String diveLog_editSighting_changePhotosNote(int count, String to);
 
   /// No description provided for @diveLog_editSighting_changeAction.

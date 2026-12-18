@@ -8318,7 +8318,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '写真タグ$count件',
-      one: '写真タグ1件',
+      one: '写真タグ$count件',
     );
     return '$_temp0も$toに変更されます。';
   }

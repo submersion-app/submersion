@@ -3081,7 +3081,7 @@
   "diveLog_editSighting_changeTitle": "تغيير النوع؟",
   "diveLog_editSighting_changeBody": "تغيير {from} إلى {to}؟",
   "diveLog_editSighting_changeMergeNote": "هذه الغوصة تحتوي بالفعل على {to}. عند الحفظ يتم دمج المشاهدتين: تُجمع الأعداد وتُضمّ الملاحظات ويُحتفظ بالوقت الأبكر.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{سيتغير وسم صورة واحد} other{ستتغير {count} وسوم صور}} إلى {to} أيضًا.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{سيتغير وسم صورة واحد} two{سيتغير وسما صورتين} few{ستتغير {count} وسوم صور} many{سيتغير {count} وسم صورة} other{ستتغير {count} وسوم صور}} إلى {to} أيضًا.",
   "diveLog_editSighting_changeAction": "تغيير",
   "diveLog_edit_add": "إضافة",
   "diveLog_edit_addCustomField": "إضافة حقل",

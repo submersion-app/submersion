@@ -2679,7 +2679,7 @@
   "diveLog_editSighting_changeTitle": "種を変更しますか？",
   "diveLog_editSighting_changeBody": "{from}を{to}に変更しますか？",
   "diveLog_editSighting_changeMergeNote": "このダイブにはすでに{to}があります。保存すると2つの目撃記録が統合されます。数は合算され、メモは結合され、早い方の時刻が残ります。",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{写真タグ1件} other{写真タグ{count}件}}も{to}に変更されます。",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{写真タグ{count}件} other{写真タグ{count}件}}も{to}に変更されます。",
   "diveLog_editSighting_changeAction": "変更",
   "diveLog_edit_add": "追加",
   "diveLog_edit_addCustomField": "フィールドを追加",

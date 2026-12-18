@@ -3081,7 +3081,7 @@
   "diveLog_editSighting_changeTitle": "Soort wijzigen?",
   "diveLog_editSighting_changeBody": "{from} wijzigen in {to}?",
   "diveLog_editSighting_changeMergeNote": "Deze duik heeft al {to}. Bij het opslaan worden de twee waarnemingen samengevoegd: aantallen worden opgeteld, notities samengevoegd en de vroegere tijd blijft behouden.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{1 fototag wordt} other{{count} fototags worden}} ook gewijzigd in {to}.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{{count} fototag wordt} other{{count} fototags worden}} ook gewijzigd in {to}.",
   "diveLog_editSighting_changeAction": "Wijzigen",
   "diveLog_edit_add": "Toevoegen",
   "diveLog_edit_addCustomField": "Veld toevoegen",

@@ -8198,7 +8198,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个照片标签',
-      one: '1 个照片标签',
+      one: '$count 个照片标签',
     );
     return '$_temp0也将更改为$to。';
   }

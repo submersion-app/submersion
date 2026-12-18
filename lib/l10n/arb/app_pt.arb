@@ -3081,7 +3081,7 @@
   "diveLog_editSighting_changeTitle": "Alterar a espécie?",
   "diveLog_editSighting_changeBody": "Alterar {from} para {to}?",
   "diveLog_editSighting_changeMergeNote": "Este mergulho já tem {to}. Ao guardar, os dois avistamentos são unidos: as contagens são somadas, as notas juntas e mantém-se a hora mais antiga.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{1 etiqueta de foto também muda} other{{count} etiquetas de foto também mudam}} para {to}.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{{count} etiqueta de foto também muda} other{{count} etiquetas de foto também mudam}} para {to}.",
   "diveLog_editSighting_changeAction": "Alterar",
   "diveLog_edit_add": "Adicionar",
   "diveLog_edit_addCustomField": "Adicionar campo",

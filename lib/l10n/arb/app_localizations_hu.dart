@@ -8628,7 +8628,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fotócímke is',
-      one: '1 fotócímke is',
+      one: '$count fotócímke is',
     );
     return '$_temp0 módosul erre: $to.';
   }

@@ -8649,7 +8649,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count tag foto passano',
-      one: '1 tag foto passa',
+      one: '$count tag foto passa',
     );
     return '$_temp0 anch\'essi a $to.';
   }

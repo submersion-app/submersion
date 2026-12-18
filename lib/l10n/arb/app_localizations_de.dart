@@ -8643,7 +8643,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Fotomarkierungen werden',
-      one: '1 Fotomarkierung wird',
+      one: '$count Fotomarkierung wird',
     );
     return '$_temp0 ebenfalls auf $to geändert.';
   }

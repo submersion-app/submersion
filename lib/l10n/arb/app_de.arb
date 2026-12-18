@@ -3107,7 +3107,7 @@
   "diveLog_editSighting_changeTitle": "Art ändern?",
   "diveLog_editSighting_changeBody": "{from} in {to} ändern?",
   "diveLog_editSighting_changeMergeNote": "Dieser Tauchgang hat bereits {to}. Beim Speichern werden die beiden Sichtungen zusammengeführt: Anzahlen werden addiert, Notizen verbunden und die frühere Zeit bleibt.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{1 Fotomarkierung wird} other{{count} Fotomarkierungen werden}} ebenfalls auf {to} geändert.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{{count} Fotomarkierung wird} other{{count} Fotomarkierungen werden}} ebenfalls auf {to} geändert.",
   "diveLog_editSighting_changeAction": "Ändern",
   "diveLog_edit_add": "Hinzufügen",
   "diveLog_edit_addCustomField": "Feld hinzufügen",

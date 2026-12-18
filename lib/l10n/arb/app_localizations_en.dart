@@ -8519,7 +8519,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count photo tags are',
-      one: '1 photo tag is',
+      one: '$count photo tag is',
     );
     return '$_temp0 changed to $to as well.';
   }

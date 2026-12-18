@@ -8664,7 +8664,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count étiquettes de photo passent',
-      one: '1 étiquette de photo passe',
+      one: '$count étiquette de photo passe',
     );
     return '$_temp0 aussi à $to.';
   }

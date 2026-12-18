@@ -8647,7 +8647,7 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count etiquetas de foto también cambian',
-      one: '1 etiqueta de foto también cambia',
+      one: '$count etiqueta de foto también cambia',
     );
     return '$_temp0 a $to.';
   }

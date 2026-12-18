@@ -8600,7 +8600,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fototags worden',
-      one: '1 fototag wordt',
+      one: '$count fototag wordt',
     );
     return '$_temp0 ook gewijzigd in $to.';
   }

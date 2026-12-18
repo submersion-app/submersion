@@ -3081,7 +3081,7 @@
   "diveLog_editSighting_changeTitle": "¿Cambiar la especie?",
   "diveLog_editSighting_changeBody": "¿Cambiar {from} por {to}?",
   "diveLog_editSighting_changeMergeNote": "Esta inmersión ya tiene {to}. Al guardar, los dos avistamientos se fusionan: se suman los recuentos, se unen las notas y se conserva la hora más temprana.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{1 etiqueta de foto también cambia} other{{count} etiquetas de foto también cambian}} a {to}.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{{count} etiqueta de foto también cambia} other{{count} etiquetas de foto también cambian}} a {to}.",
   "diveLog_editSighting_changeAction": "Cambiar",
   "diveLog_edit_add": "Agregar",
   "diveLog_edit_addCustomField": "Añadir campo",

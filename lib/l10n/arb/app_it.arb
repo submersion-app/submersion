@@ -2799,7 +2799,7 @@
   "diveLog_editSighting_changeTitle": "Cambiare la specie?",
   "diveLog_editSighting_changeBody": "Cambiare {from} in {to}?",
   "diveLog_editSighting_changeMergeNote": "Questa immersione ha già {to}. Al salvataggio i due avvistamenti vengono uniti: i conteggi si sommano, le note si uniscono e viene mantenuta l'ora più antica.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{1 tag foto passa} other{{count} tag foto passano}} anch'essi a {to}.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{{count} tag foto passa} other{{count} tag foto passano}} anch'essi a {to}.",
   "diveLog_editSighting_changeAction": "Cambia",
   "diveLog_edit_add": "Aggiungi",
   "diveLog_edit_addCustomField": "Aggiungi campo",

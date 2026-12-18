@@ -2799,7 +2799,7 @@
   "diveLog_editSighting_changeTitle": "Módosítod a fajt?",
   "diveLog_editSighting_changeBody": "{from} módosítása erre: {to}?",
   "diveLog_editSighting_changeMergeNote": "Ennél a merülésnél már szerepel: {to}. Mentéskor a két észlelés összevonásra kerül: a darabszámok összeadódnak, a jegyzetek egyesülnek, a korábbi időpont marad.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{1 fotócímke is} other{{count} fotócímke is}} módosul erre: {to}.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{{count} fotócímke is} other{{count} fotócímke is}} módosul erre: {to}.",
   "diveLog_editSighting_changeAction": "Módosítás",
   "diveLog_edit_add": "Hozzáadás",
   "diveLog_edit_addCustomField": "Mező hozzáadása",

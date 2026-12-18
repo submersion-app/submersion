@@ -8809,6 +8809,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ستتغير $count وسوم صور',
+      many: 'سيتغير $count وسم صورة',
+      few: 'ستتغير $count وسوم صور',
+      two: 'سيتغير وسما صورتين',
       one: 'سيتغير وسم صورة واحد',
     );
     return '$_temp0 إلى $to أيضًا.';

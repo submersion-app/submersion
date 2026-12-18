@@ -2799,7 +2799,7 @@
   "diveLog_editSighting_changeTitle": "Changer d'espèce ?",
   "diveLog_editSighting_changeBody": "Remplacer {from} par {to} ?",
   "diveLog_editSighting_changeMergeNote": "Cette plongée a déjà {to}. À l'enregistrement, les deux observations sont fusionnées : les nombres sont additionnés, les notes réunies et l'heure la plus tôt est conservée.",
-  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{1 étiquette de photo passe} other{{count} étiquettes de photo passent}} aussi à {to}.",
+  "diveLog_editSighting_changePhotosNote": "{count, plural, =1{{count} étiquette de photo passe} other{{count} étiquettes de photo passent}} aussi à {to}.",
   "diveLog_editSighting_changeAction": "Changer",
   "diveLog_edit_add": "Ajouter",
   "diveLog_edit_addCustomField": "Ajouter un champ",
