@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -58,6 +59,7 @@ Future<List<Trip>> _pump(
   String? selected,
   VoidCallback? onExpand,
   bool interactive = false,
+  Size box = const Size(900, 400),
 }) async {
   final taps = <Trip>[];
   final overrides = await getBaseOverrides();
@@ -72,16 +74,20 @@ Future<List<Trip>> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SizedBox(
-            height: 400,
-            child: TripsWorldMap(
-              trips: trips ?? [_past, _upcoming, _noPoints],
-              points: points ?? _points,
-              today: _today,
-              onTripTap: taps.add,
-              selectedTripId: selected,
-              onExpand: onExpand,
-              interactive: interactive,
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: box.width,
+              height: box.height,
+              child: TripsWorldMap(
+                trips: trips ?? [_past, _upcoming, _noPoints],
+                points: points ?? _points,
+                today: _today,
+                onTripTap: taps.add,
+                selectedTripId: selected,
+                onExpand: onExpand,
+                interactive: interactive,
+              ),
             ),
           ),
         ),
@@ -292,5 +298,159 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(TripsWorldMapPage), findsNothing);
     expect(taps, [_past]);
+  });
+
+  // A diver who has dived around the world (issue #5886 review): every pin
+  // must be on the locked list map, which cannot be panned to find one.
+  testWidgets('a locked phone-sized map frames trips all round the world', (
+    tester,
+  ) async {
+    final places = {
+      'hawaii': (20.8, -156.3),
+      'caribbean': (18.0, -66.0),
+      'redsea': (27.2, 33.8),
+      'indonesia': (-0.5, 130.6),
+      'fiji': (-17.7, 178.0),
+      'norway': (69.6, 18.9),
+      'newzealand': (-35.1, 174.3),
+    };
+    final trips = [
+      for (final (i, id) in places.keys.indexed)
+        _trip(id, start: DateTime(2020 + i, 1, 1)),
+    ];
+    await _pump(
+      tester,
+      trips: trips,
+      points: {
+        for (final MapEntry(key: id, value: (lat, lon)) in places.entries)
+          id: _at(id, lat, lon),
+      },
+      box: const Size(328, 180),
+    );
+
+    // Every trip is on the map: as a pin of its own, or counted in a badge,
+    // inside the frame. A pin on the very edge may also peek in from the next
+    // copy of the world; one copy inside is what counts.
+    final mapBox = tester.getRect(find.byType(TripsWorldMap));
+    final shown = <String>{};
+    for (final id in places.keys) {
+      final pin = find.byKey(Key('trips-world-map-pin-$id'));
+      final group = find.byKey(Key('trips-world-map-group-$id'));
+      for (final finder in [pin, group]) {
+        for (final element in finder.evaluate()) {
+          final box = element.renderObject! as RenderBox;
+          final centre = box.localToGlobal(box.size.center(Offset.zero));
+          if (!mapBox.contains(centre)) continue;
+          if (identical(finder, pin)) {
+            shown.add(id);
+          } else {
+            final count = int.parse(
+              tester
+                  .widget<Text>(
+                    find
+                        .descendant(
+                          of: find.byWidget(element.widget),
+                          matching: find.byType(Text),
+                        )
+                        .first,
+                  )
+                  .data!,
+            );
+            shown.add('$id+$count');
+          }
+        }
+      }
+    }
+    final counted = shown.fold<int>(
+      0,
+      (sum, s) => sum + (s.contains('+') ? int.parse(s.split('+').last) : 1),
+    );
+    expect(counted, places.length, reason: '$shown');
+  });
+
+  testWidgets('a filter that changes the listed trips frames the new ones', (
+    tester,
+  ) async {
+    final bonaire = _trip('bonaire', start: DateTime(2026, 3, 25));
+    final raja = _trip('raja', start: DateTime(2026, 1, 3));
+    final trips = ValueNotifier<List<Trip>>([bonaire]);
+    addTearDown(trips.dispose);
+    final overrides = await getBaseOverrides();
+    tester.view.physicalSize = const Size(900, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides.cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SizedBox(
+              height: 300,
+              child: ValueListenableBuilder<List<Trip>>(
+                valueListenable: trips,
+                builder: (_, listed, _) => TripsWorldMap(
+                  trips: listed,
+                  points: _points,
+                  today: _today,
+                  onTripTap: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    final before = MapCamera.of(
+      tester.element(find.byType(MarkerLayer)),
+    ).center;
+
+    trips.value = [raja];
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final after = MapCamera.of(tester.element(find.byType(MarkerLayer))).center;
+    expect(after.longitude, closeTo(130.6, 1));
+    expect(after, isNot(before));
+    final mapBox = tester.getRect(find.byType(TripsWorldMap));
+    expect(mapBox.contains(tester.getCenter(_pin('raja'))), isTrue);
+  });
+
+  // A portrait phone's full screen map is taller than the whole world at the
+  // zoom that shows trips on three oceans; it must still frame every one.
+  testWidgets('the full screen map on a portrait phone shows every trip', (
+    tester,
+  ) async {
+    final overrides = await getBaseOverrides();
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final points = {..._points, 'redsea': _at('redsea', 27.2, 33.8)};
+    final redSea = _trip('redsea', start: DateTime(2026, 10, 2));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides.cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TripsWorldMapPage(
+            trips: [_past, _upcoming, redSea],
+            points: points,
+            today: _today,
+            onTripTap: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    final screen = Offset.zero & const Size(430, 900);
+    for (final id in ['bonaire', 'raja', 'redsea']) {
+      expect(screen.contains(tester.getCenter(_pin(id))), isTrue, reason: id);
+    }
   });
 }

@@ -314,4 +314,97 @@ void main() {
       expect(find.byIcon(Icons.sailing), findsOneWidget);
     });
   });
+
+  // Review finding (issue #5886): any trip, dive, site, wish or itinerary
+  // write reloads every trip's places; a card whose own places did not change
+  // keeps its map as it is.
+  testWidgets('a reload with the same places leaves the card map alone', (
+    tester,
+  ) async {
+    const point = TripMapPoint(
+      tripId: 'trip-1',
+      latitude: 27.2,
+      longitude: 33.8,
+      kind: TripMapPointKind.diveSite,
+      label: 'Ras Mohammed',
+      siteId: 's1',
+    );
+    final reloads = StateProvider<int>((ref) => 0);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          coverCardPhotoProvider.overrideWith((ref, key) => null),
+          mediaByIdProvider.overrideWith((ref, id) async => null),
+          tripMapPointsProvider.overrideWith((ref) async {
+            ref.watch(reloads);
+            // A new list each time, as every reload from the database is.
+            return {
+              'trip-1': [point],
+            };
+          }),
+        ],
+        child: TripListTile(tripWithStats: _trip, onTap: () {}),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    final before = tester.widget(find.byType(TripCardMap));
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(TripListTile)),
+    ).read(reloads.notifier).state++;
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(identical(tester.widget(find.byType(TripCardMap)), before), isTrue);
+  });
+
+  // An undated trip is pinned as one still to come on the world map; its
+  // card's dots match (issue #5886 review).
+  testWidgets("an undated trip's card map uses the upcoming colour", (
+    tester,
+  ) async {
+    final undated = TripWithStats(
+      trip: Trip(
+        id: 'trip-1',
+        name: 'Galapagos, someday',
+        tripType: TripType.liveaboard,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+      diveCount: 0,
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          coverCardPhotoProvider.overrideWith((ref, key) => null),
+          mediaByIdProvider.overrideWith((ref, id) async => null),
+          tripMapPointsProvider.overrideWith(
+            (ref) async => {
+              'trip-1': const [
+                TripMapPoint(
+                  tripId: 'trip-1',
+                  latitude: 1.67,
+                  longitude: -92.0,
+                  kind: TripMapPointKind.wishedSite,
+                  label: 'Darwin Arch',
+                  siteId: 's1',
+                ),
+              ],
+            },
+          ),
+        ],
+        child: TripListTile(tripWithStats: undated, onTap: () {}),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(
+      tester.widget<TripCardMap>(find.byType(TripCardMap)).upcoming,
+      isTrue,
+    );
+  });
 }

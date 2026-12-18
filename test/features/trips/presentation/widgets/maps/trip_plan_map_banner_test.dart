@@ -287,4 +287,68 @@ void main() {
     expect(find.byType(FlutterMap), findsNothing);
     expect(find.text('Add sites'), findsNothing);
   });
+
+  testWidgets('the banner frames its places again when they change', (
+    tester,
+  ) async {
+    final overrides = await getBaseOverrides();
+    final places = StateProvider<List<TripMapPoint>>(
+      (ref) => [_wish('Blue Magic', -0.48, 130.62)],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          tripMapPointsProvider.overrideWith(
+            (ref) async => {'raja': ref.watch(places)},
+          ),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListView(children: [TripPlanMapBanner(trip: _trip)]),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(TripPlanMapBanner)),
+    ).read(places.notifier).state = [
+      _wish('Cozumel', 20.3, -87.0),
+    ];
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final camera = MapCamera.of(tester.element(find.byType(MarkerLayer).first));
+    expect(camera.center.longitude, closeTo(-87.0, 1));
+  });
+
+  testWidgets('on the full screen map a badge is named by its count', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      points: [
+        _wish('Pier North', 12.1, -68.2),
+        _wish('Pier South', 12.10001, -68.20001),
+      ],
+    );
+    await tester.tap(find.byKey(TripPlanMapBanner.bannerKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.byKey(const Key('trip-plan-map-group-0'))),
+      matchesSemantics(
+        label: '2 places here',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    semantics.dispose();
+  });
 }

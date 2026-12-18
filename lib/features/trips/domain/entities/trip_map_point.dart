@@ -55,3 +55,15 @@ class TripMapPoint extends Equatable {
     date,
   ];
 }
+
+/// One trip's places compared by value: every reload reads them into new
+/// lists, and a card that watches its own trip's places rebuilds only when
+/// they really change (issue #5886).
+class TripMapPlaces extends Equatable {
+  const TripMapPlaces(this.points);
+
+  final List<TripMapPoint> points;
+
+  @override
+  List<Object?> get props => [points];
+}

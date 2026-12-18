@@ -21,8 +21,9 @@ class TripMapPointQueries {
   /// ([diverId]'s own, planned ones included, drafts left out), a wished
   /// site, or an itinerary day with a position on a trip that has dates.
   /// A larger trip counts its side trips' places, as its dive figures do.
-  /// Only trips [diverId] can see are read, and a side trip hidden from
-  /// them adds nothing to its larger trip.
+  /// Only trips [diverId] can see are read. A side trip hidden from them
+  /// adds none of its wishes or stops to its larger trip; their own dives
+  /// on it still count, as the larger trip's Dives tab lists them.
   Future<Map<String, List<TripMapPoint>>> getTripMapPoints({
     String? diverId,
   }) async {

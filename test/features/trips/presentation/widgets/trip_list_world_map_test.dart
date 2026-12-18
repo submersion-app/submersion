@@ -255,6 +255,22 @@ void main() {
       expect(find.text('Trip t50'), findsOneWidget);
     });
   });
+
+  testWidgets('while selecting, a pin on the full screen map opens the trip', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_now), () async {
+      await _pump(tester);
+      await enterSelectionViaMenu(tester);
+
+      await tester.tap(find.byKey(const Key('trips-world-map-expand')));
+      await tester.pumpAndSettle();
+      await tester.tap(_pin('bonaire').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('detail bonaire'), findsOneWidget);
+    });
+  });
 }
 
 /// A latitude per trip id, so a dozen trips spread out rather than share one

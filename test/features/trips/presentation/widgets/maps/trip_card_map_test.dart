@@ -91,4 +91,38 @@ void main() {
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
     expect(map.options.interactionOptions.flags, InteractiveFlag.none);
   });
+
+  // Review finding (issue #5886): a card that stays on screen while its trip
+  // gains a place far away frames the new set.
+  testWidgets('a card map frames its places again when they change', (
+    tester,
+  ) async {
+    final places = ValueNotifier([_site('bonaire', 12.1, -68.2)]);
+    addTearDown(places.dispose);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides.cast(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: ValueListenableBuilder<List<TripMapPoint>>(
+                valueListenable: places,
+                builder: (_, points, _) =>
+                    TripCardMap(points: points, upcoming: false),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    places.value = [_site('fiji', -17.7, 178.0)];
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final camera = MapCamera.of(tester.element(find.byType(MarkerLayer)));
+    expect(camera.center.longitude, closeTo(178.0, 1));
+  });
 }

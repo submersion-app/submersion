@@ -1,7 +1,9 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
@@ -79,6 +81,19 @@ class _TripPlanMapState extends ConsumerState<TripPlanMap> {
   final MapController _controller = MapController();
 
   @override
+  void didUpdateWidget(TripPlanMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The initial fit runs once; a site wished for or a stop added while the
+    // map is on screen brings places that must be framed again.
+    if (!const ListEquality<TripMapPoint>().equals(
+      oldWidget.points,
+      widget.points,
+    )) {
+      _controller.fitCamera(_fit(ref.read(mapTileMaxZoomProvider)));
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -133,7 +148,7 @@ class _TripPlanMapState extends ConsumerState<TripPlanMap> {
                   key: interactive
                       ? Key('trip-plan-map-group-${group.first}')
                       : null,
-                  label: pins[group.first].label,
+                  label: context.l10n.trips_planMap_placeGroup(group.length),
                   onTap: interactive
                       ? () => widget.onGroupTap?.call(group)
                       : null,

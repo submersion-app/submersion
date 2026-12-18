@@ -47,6 +47,9 @@ class TripCardMap extends StatelessWidget {
           child: IgnorePointer(
             child: ExcludeSemantics(
               child: FlutterMap(
+                // flutter_map applies its initial fit once: new places make
+                // a new map, framed on them.
+                key: ValueKey(Object.hashAll(latLngs)),
                 options: MapOptions(
                   initialCameraFit: WorldCameraFit(
                     points: latLngs,

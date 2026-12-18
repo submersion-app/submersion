@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/router/section_navigation.dart';
@@ -918,6 +919,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                           trips: trips,
                           today: today,
                           onTripTap: _handleRowTap,
+                          onOpenTrip: _handleItemTap,
                           selectedTripId:
                               widget.selectedId ??
                               ref.watch(highlightedTripIdProvider),
@@ -1270,15 +1272,27 @@ class TripListTile extends ConsumerWidget {
                   // A small map of the trip's places (issue #5886), where
                   // there are any and no cover photo fills the card. In
                   // selection mode the checkbox leads and the icon stays.
+                  // Compared by value: every write reloads every trip's
+                  // places, and this card's map stays as it is unless its
+                  // own changed.
                   final places = isSelectionMode || cover != null
                       ? null
-                      : ref.watch(
-                          tripMapPointsProvider.select(
-                            (all) => all.value?[trip.id],
-                          ),
-                        );
+                      : ref
+                            .watch(
+                              tripMapPointsProvider.select(
+                                (all) => TripMapPlaces(
+                                  all.value?[trip.id] ?? const [],
+                                ),
+                              ),
+                            )
+                            .points;
                   if (places != null && places.isNotEmpty) {
-                    return TripCardMap(points: places, upcoming: isUpcoming);
+                    // An undated trip is still to come, as the world map
+                    // pins it.
+                    return TripCardMap(
+                      points: places,
+                      upcoming: isUpcoming || !trip.hasDates,
+                    );
                   }
                   final accent = resolveFeatureAccent(
                     context,

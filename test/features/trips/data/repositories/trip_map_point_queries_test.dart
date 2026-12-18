@@ -210,7 +210,11 @@ void main() {
     expect((await queries.getTripMapPoints(diverId: 'c'))['shared'], isNotNull);
   });
 
-  test('a hidden side trip adds nothing to its larger trip', () async {
+  // A side trip hidden from the profile adds its wishes and stops to nothing;
+  // the profile's own dives there still count, as the larger trip's Dives
+  // tab lists them.
+  test("a hidden side trip adds only the profile's own dives to its larger "
+      'trip', () async {
     // A profile hides another diver's shared trip, never its own.
     await seedDivers(db, ['b', 'c']);
     await trip('P', owner: 'b');
@@ -220,9 +224,12 @@ void main() {
     );
     await wish('w1', 'C', 'a');
     await stop('s1', 'C', date: DateTime(2027, 3, 3));
+    await dive('own', 'C', 'b', diver: 'b');
     await ProfileHidesRepository().hide(SharedItemKind.trip, 'C', 'b');
 
-    expect((await queries.getTripMapPoints(diverId: 'b'))['P'], isNull);
+    expect(shape((await queries.getTripMapPoints(diverId: 'b'))['P']), [
+      (TripMapPointKind.diveSite, 'Site b'),
+    ]);
   });
 
   test('a trip with no points has no entry', () async {

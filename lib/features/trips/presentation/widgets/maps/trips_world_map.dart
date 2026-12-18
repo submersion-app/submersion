@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -13,7 +15,6 @@ import 'package:submersion/features/maps/presentation/widgets/map_interaction_op
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_camera_fit.dart';
-import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
 import 'package:submersion/features/trips/domain/services/trip_map_geometry.dart';
@@ -60,8 +61,19 @@ class TripsWorldMap extends ConsumerStatefulWidget {
   /// A diver with one trip sees a region, not a street.
   static const double maxFitZoom = 6;
 
-  /// Zoomed out further, the world shrinks to a strip.
+  /// Zoomed out further, the world shrinks to a strip: the full screen map
+  /// stops here.
   static const double minZoom = 1;
+
+  /// The width of the whole world at zoom 0, in pixels.
+  static const double worldWidthAtZoomZero = 256;
+
+  /// The furthest a map [width] across may zoom out: to one whole world
+  /// across it, so a diver who has dived on every ocean sees every pin on a
+  /// locked map without the world repeating in the frame.
+  static double minZoomToFill(double width) => width <= worldWidthAtZoomZero
+      ? 0
+      : math.log(width / worldWidthAtZoomZero) / math.ln2;
 
   /// Pins nearer than this many pixels share a badge, as the day map's do: a
   /// dot inside a 48 pixel hit box, so nearer than this a tap aimed at one
@@ -155,6 +167,14 @@ class _TripsWorldMapState extends ConsumerState<TripsWorldMap> {
     ];
   }
 
+  /// The map's size, read as it lays out: its zoom floor.
+  Size _size = const Size.square(TripsWorldMap.worldWidthAtZoomZero);
+
+  double get _minZoom {
+    final fill = TripsWorldMap.minZoomToFill(_size.width);
+    return widget.interactive ? math.max(TripsWorldMap.minZoom, fill) : fill;
+  }
+
   Widget _withTrackpad(double maxZoom, Widget map) => widget.interactive
       ? TrackpadZoomMap(
           controller: _controller,
@@ -176,32 +196,45 @@ class _TripsWorldMapState extends ConsumerState<TripsWorldMap> {
       label: l10n.trips_worldMap_semantics,
       child: Stack(
         children: [
-          _withTrackpad(
-            maxZoom,
-            LockedMapInteraction(
-              builder: (locked) => FlutterMap(
-                mapController: _controller,
-                options: MapOptions(
-                  initialCameraFit: _pins.isEmpty ? null : _fit(maxZoom),
-                  minZoom: TripsWorldMap.minZoom,
-                  maxZoom: maxZoom,
-                  cameraConstraint: worldMapCameraConstraint,
-                  interactionOptions: widget.interactive
-                      ? northUpMapInteraction()
-                      : locked,
-                ),
-                children: [
-                  SubmersionMapLayers(overlays: overlays),
-                  // Its own builder, so a pan or zoom regroups the pins
-                  // without rebuilding the tiles.
-                  Builder(
-                    builder: (context) =>
-                        MarkerLayer(markers: _markers(MapCamera.of(context))),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
+                _size = constraints.biggest;
+              }
+              return _withTrackpad(
+                maxZoom,
+                LockedMapInteraction(
+                  builder: (locked) => FlutterMap(
+                    mapController: _controller,
+                    options: MapOptions(
+                      initialCameraFit: _pins.isEmpty ? null : _fit(maxZoom),
+                      minZoom: _minZoom,
+                      maxZoom: maxZoom,
+                      // No stop at the poles, unlike the app's other world
+                      // maps: a tall phone page zoomed out to show every trip
+                      // is taller than the world, and a pole stop would then
+                      // refuse the fit outright, leaving no trip on screen. A
+                      // band of background above and below costs less.
+                      cameraConstraint: const CameraConstraint.unconstrained(),
+                      interactionOptions: widget.interactive
+                          ? northUpMapInteraction()
+                          : locked,
+                    ),
+                    children: [
+                      SubmersionMapLayers(overlays: overlays),
+                      // Its own builder, so a pan or zoom regroups the pins
+                      // without rebuilding the tiles.
+                      Builder(
+                        builder: (context) => MarkerLayer(
+                          markers: _markers(MapCamera.of(context)),
+                        ),
+                      ),
+                      MapAttribution(overlays: overlays),
+                    ],
                   ),
-                  MapAttribution(overlays: overlays),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
           if (widget.interactive || widget.onExpand != null)
             PositionedDirectional(

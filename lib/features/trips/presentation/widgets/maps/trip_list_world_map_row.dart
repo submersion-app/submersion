@@ -16,6 +16,7 @@ class TripListWorldMapRow extends ConsumerWidget {
     required this.trips,
     required this.today,
     required this.onTripTap,
+    this.onOpenTrip,
     this.selectedTripId,
   });
 
@@ -27,6 +28,10 @@ class TripListWorldMapRow extends ConsumerWidget {
 
   /// What a tap on the trip's row does: open it, or tick it while selecting.
   final ValueChanged<Trip> onTripTap;
+
+  /// What a pin on the full screen map does: open the trip, even while the
+  /// list is selecting. Defaults to [onTripTap].
+  final ValueChanged<Trip>? onOpenTrip;
   final String? selectedTripId;
 
   /// The map's height at phone width: the first trips stay on the first
@@ -70,7 +75,7 @@ class TripListWorldMapRow extends ConsumerWidget {
                 points: points,
                 today: today,
                 selectedTripId: selectedTripId,
-                onTripTap: onTripTap,
+                onTripTap: onOpenTrip ?? onTripTap,
               ),
             ),
           ),
