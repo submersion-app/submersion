@@ -123,6 +123,11 @@ abstract final class QualityThresholds {
   /// cylinder's own that shares only its first minutes at full pressure is
   /// no copy.
   static const double copiedSeriesMinShare = 0.9;
+
+  /// How closely, on average, a cylinder's series must repeat another's to
+  /// be a reading copied across two transmitters (issue #5810). Two sensors
+  /// read a shared gas a bar or so apart; a copy repeats the very readings.
+  static const double copiedAcrossTransmittersMeanDiffBar = 0.5;
   // Two computers rarely sample on the same second, so twin series are
   // compared at their nearest samples within this gap rather than at
   // identical timestamps.

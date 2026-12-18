@@ -3583,6 +3583,7 @@
   "diveLog_cylinders_gasUsed": "Felhasznált gáz {amount}",
   "diveLog_cylinders_partialSeries": "A jeladó adatai {total} percből csak {covered} percet fednek le, ezért a felhasznált gáz és a fogyasztás a kezdő- és végnyomásból számol",
   "diveLog_cylinders_loopUse": "Hurokfogyasztás {rate}",
+  "diveLog_cylinders_rmvShare": "RMV {share} / {total}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "A Hydrotank nyomása nem méri az elhasznált gázt",

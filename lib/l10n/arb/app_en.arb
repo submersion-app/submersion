@@ -6710,6 +6710,7 @@
   "diveLog_cylinders_gasUsed": "Gas used {amount}",
   "diveLog_cylinders_partialSeries": "Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures",
   "diveLog_cylinders_loopUse": "Loop use {rate}",
+  "diveLog_cylinders_rmvShare": "RMV {share} of {total}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "Hydrotank pressure does not measure gas used",
@@ -7599,6 +7600,17 @@
     "description": "Label under an Avelo Hydrotank's figure (issue #4664): the estimated volume of water in the tank at the end of the dive, or at the profile cursor, e.g. \"Water ~0.4 L (est.)\". The estimate assumes the tank started with no water.",
     "placeholders": {
       "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveLog_cylinders_rmvShare": {
+    "description": "Cylinders card detail item for a cylinder breathed in turns with another over one shared time, as a sidemount pair is (issue #5810): its RMV is its share of the diver's RMV over that time, shown against that total, e.g. \"RMV 8.1 of 14.8 L/min\". share is the number alone; total carries the unit.",
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "total": {
         "type": "String"
       }
     }

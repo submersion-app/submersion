@@ -11134,6 +11134,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $total中的$share';
+  }
+
+  @override
   String diveLog_cylinders_mod(String depth) {
     return '最大作业深度 $depth';
   }

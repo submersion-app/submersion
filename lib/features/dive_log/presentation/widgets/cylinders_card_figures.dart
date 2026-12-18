@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -42,6 +44,44 @@ List<CylinderSac> watchCylinderSacs(
             : tankPressures,
       );
 }
+
+/// A cylinder's consumption items on the Cylinders card, one per lane the
+/// diver [display]s. RMV needs this cylinder's own volume; without one the
+/// RMV item is omitted here (the summary row carries the volume hint, not
+/// every cylinder). Only called when [CylinderSac.hasValidSac] is true.
+/// [sharedRmv] is the diver's RMV over the time this cylinder shared with
+/// another (issue #5810).
+List<String> cylinderConsumptionItems(
+  AppLocalizations l10n,
+  UnitFormatter units,
+  GasConsumptionDisplay display,
+  CylinderSac cylinder, {
+  required double? sharedRmv,
+}) {
+  final rmv = cylinder.rmv;
+  return [
+    if (display.showsSac)
+      '${l10n.gasConsumption_sac} ${units.formatSac(cylinder.sacRate!)}',
+    if (display.showsRmv && rmv != null)
+      cylinderRmvItem(l10n, units, rmv, sharedTotal: sharedRmv),
+  ];
+}
+
+/// A cylinder's RMV item on the Cylinders card: its own [rmv], or, for one
+/// breathed in turns with another over one shared time (a sidemount pair),
+/// its share against the diver's RMV over that time, [sharedTotal] (see
+/// `sharedWindowRmv`, issue #5810): "RMV 8.1 of 14.8 L/min".
+String cylinderRmvItem(
+  AppLocalizations l10n,
+  UnitFormatter units,
+  double rmv, {
+  required double? sharedTotal,
+}) => sharedTotal == null
+    ? '${l10n.gasConsumption_rmv} ${units.formatRmv(rmv)}'
+    : l10n.diveLog_cylinders_rmvShare(
+        formatFixedForDisplay(units.convertRmv(rmv), units.rmvDecimals),
+        units.formatRmv(sharedTotal),
+      );
 
 /// A CCR cylinder's loop use as the Cylinders card shows it: litres per
 /// minute when its size is known, else the pressure it lost per minute

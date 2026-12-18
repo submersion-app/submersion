@@ -216,13 +216,14 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
                 guard let message = message else { return }
                 let msg = String(cString: message)
                 // Map dc_loglevel_t to NativeLogger severity.
-                // DC_LOGLEVEL_NONE=0, ERROR=1, WARNING=2, INFO=3, DEBUG=4, ALL=5
+                // DC_LOGLEVEL_NONE=0, ERROR=1, WARNING=2, INFO=3, DEBUG=4, ALL=5,
+                // and the wrapper's own summary lines (issue #5820) at INFO.
                 switch level {
                 case 1:
                     NativeLogger.e("libdc", category: "LDC", msg)
                 case 2:
                     NativeLogger.w("libdc", category: "LDC", msg)
-                case 3:
+                case 3, LIBDC_LOGLEVEL_SUMMARY:
                     NativeLogger.i("libdc", category: "LDC", msg)
                 default:
                     NativeLogger.d("libdc", category: "LDC", msg)

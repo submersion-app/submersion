@@ -28,6 +28,28 @@ constexpr UINT kRunPendingTasksMessage = WM_APP;
 
 namespace libdivecomputer_plugin {
 
+// The libdc_set_log_callback target. Runs on whichever thread logs, mostly
+// the download thread; NativeLogger posts each line to the platform thread.
+// libdc_log_level_exported keeps it to a few lines per download.
+static void ForwardLibdcLog(int level, const char* message, void*) {
+    if (message == nullptr || !libdc_log_level_exported(level)) return;
+    // An exception must not unwind into libdivecomputer's C frames.
+    try {
+        switch (level) {
+            case 1:
+                NativeLogger::Error("LDC", message);
+                break;
+            case 2:
+                NativeLogger::Warn("LDC", message);
+                break;
+            default:
+                NativeLogger::Info("LDC", message);
+                break;
+        }
+    } catch (...) {
+    }
+}
+
 DiveComputerHostApiImpl::DiveComputerHostApiImpl(
     flutter::BinaryMessenger* messenger)
     : flutter_api_(
@@ -55,6 +77,12 @@ DiveComputerHostApiImpl::DiveComputerHostApiImpl(
         flutter_api_.get(), [this](std::function<void()> task) {
             PostToPlatformThread(std::move(task));
         });
+    // libdivecomputer's errors and warnings and the wrapper's
+    // once-per-download summary lines (where a download resumed, the
+    // cutoff that ended it; issue #5820) reach the debug log the way they
+    // do on the other platforms. The per-packet INFO dumps stay out:
+    // each line queues a platform-thread task.
+    libdc_set_log_callback(ForwardLibdcLog, nullptr);
     garmin_mtp_ = std::make_unique<garmin_mtp::GarminMtpHostApiImpl>(
         [this](std::function<void()> task) {
             PostToPlatformThread(std::move(task));
@@ -94,6 +122,7 @@ DiveComputerHostApiImpl::~DiveComputerHostApiImpl() {
     }
     // After the download thread is joined, so nothing can be mid-log, and
     // before flutter_api_ is destroyed with this object.
+    libdc_set_log_callback(nullptr, nullptr);
     NativeLogger::SetFlutterApi(nullptr);
 }
 
