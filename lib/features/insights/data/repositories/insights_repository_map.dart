@@ -176,6 +176,71 @@ extension InsightsRepositoryMap on InsightsRepository {
     }
   }
 
+  /// Pairs of sites dived one after the other under [filter], oldest first.
+  ///
+  /// Dives are taken in date order among those on the map, so a dive with no
+  /// site, or at a site the map cannot draw, is skipped and its neighbours
+  /// are joined. Repeat dives at one site make no hop, and a pair travelled
+  /// both ways is one pair with [SiteJourneyPair.siteAId] the smaller id.
+  Future<List<SiteJourneyPair>> getSiteJourneyPairs({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final df = _diveFilter(filter, alias: 'd');
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final rows = await _db
+          .customSelect(
+            '''
+        WITH placed AS (
+          SELECT d.site_id AS site_id, d.dive_date_time AS t,
+            LAG(d.site_id) OVER (ORDER BY d.dive_date_time, d.id) AS prev
+          FROM dives d JOIN dive_sites s ON s.id = d.site_id
+          WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}
+        ), hops AS (
+          SELECT MIN(site_id, prev) AS a, MAX(site_id, prev) AS b, t
+          FROM placed WHERE prev IS NOT NULL AND prev <> site_id
+        )
+        SELECT hops.a AS a, hops.b AS b, COUNT(*) AS trips, MAX(hops.t) AS t,
+          sa.latitude AS lat_a, sa.longitude AS lon_a,
+          sb.latitude AS lat_b, sb.longitude AS lon_b
+        FROM hops
+        JOIN dive_sites sa ON sa.id = hops.a
+        JOIN dive_sites sb ON sb.id = hops.b
+        GROUP BY hops.a, hops.b
+        ORDER BY t, hops.a, hops.b
+        ''',
+            variables: [
+              for (final p in [?diverId, ...df.params]) Variable(p),
+            ],
+          )
+          .get();
+      return [
+        for (final r in rows)
+          SiteJourneyPair(
+            siteAId: r.read<String>('a'),
+            siteBId: r.read<String>('b'),
+            latitudeA: r.read<double>('lat_a'),
+            longitudeA: r.read<double>('lon_a'),
+            latitudeB: r.read<double>('lat_b'),
+            longitudeB: r.read<double>('lon_b'),
+            trips: r.read<int>('trips'),
+            lastTravelled: DateTime.fromMillisecondsSinceEpoch(
+              r.read<int>('t'),
+              isUtc: true,
+            ),
+          ),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get site journey pairs',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// A SUM over an integer column (rating) is an int and over a real one a
   /// double, so the raw value is read as a num.
   SumCount _sumCount(QueryRow r, String sum, String count) =>
