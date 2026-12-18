@@ -226,12 +226,40 @@ class PhotoEditSaveService {
     PhotoRecord after,
   ) async {
     final had = {for (final chip in before.species) chip.speciesId: chip};
-    final has = {for (final chip in after.species) chip.speciesId: chip};
+    // A tag the sitting changed to another species is rewritten in place
+    // (issue #5884): one edit on the same row, not a removal and a new tag.
+    final renamed = {
+      for (final chip in after.species)
+        if (chip.changedFrom case final from? when had.containsKey(from))
+          from: chip,
+    };
+    final targets = {for (final chip in renamed.values) chip.speciesId};
+    final has = {
+      for (final chip in after.species)
+        if (chip.changedFrom == null || !renamed.containsKey(chip.changedFrom))
+          chip.speciesId: chip,
+    };
     for (final speciesId in had.keys.toSet().difference(has.keys.toSet())) {
+      // Nor is the tag a change merges into.
+      if (renamed.containsKey(speciesId) || targets.contains(speciesId)) {
+        continue;
+      }
       // A removed tag takes what was created for it: the sighting it logged
       // (issue #5845), and a species the app created for an unconfirmed
       // tag (issue #4727).
       await _tagging.untagPhoto(mediaId: id, speciesId: speciesId);
+    }
+    for (final MapEntry(key: from, value: chip) in renamed.entries) {
+      final target = chip.speciesId;
+      final wasUnconfirmed = had[from]?.unconfirmed ?? false;
+      await _tagging.changeTagSpecies(
+        mediaId: id,
+        fromSpeciesId: from,
+        toSpeciesId: target,
+      );
+      if (!chip.unconfirmed && wasUnconfirmed) {
+        await _tagging.confirmTag(mediaId: id, speciesId: target);
+      }
     }
     for (final MapEntry(key: speciesId, value: chip) in has.entries) {
       if (!chip.unconfirmed && (had[speciesId]?.unconfirmed ?? false)) {

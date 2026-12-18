@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_at.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/mini_profile_picker.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/pick_one_species.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/sighting_abundance_picker.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -53,6 +54,10 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
   late SightingAmount _amount;
   late TextEditingController _notesController;
   late int? _seenAt = widget.sighting.seenAtSeconds;
+
+  /// The species the sighting is saved with: the stored one until the diver
+  /// picks another (issue #5884).
+  late Sighting _named = widget.sighting;
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -87,13 +92,30 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  localizedSpeciesName(
-                    context.l10n,
-                    widget.sighting.speciesId,
-                    widget.sighting.speciesName,
+                Expanded(
+                  child: Tooltip(
+                    message: context.l10n.diveLog_editSighting_changeSpecies,
+                    child: InkWell(
+                      key: const ValueKey('sighting_species_change'),
+                      onTap: _pickSpecies,
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              localizedSpeciesName(
+                                context.l10n,
+                                _named.speciesId,
+                                _named.speciesName,
+                              ),
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.swap_horiz),
+                        ],
+                      ),
+                    ),
                   ),
-                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 IconButton(
                   icon: Icon(
@@ -112,8 +134,8 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
                           context.l10n.diveLog_editSighting_removeConfirm(
                             localizedSpeciesName(
                               context.l10n,
-                              widget.sighting.speciesId,
-                              widget.sighting.speciesName,
+                              _named.speciesId,
+                              _named.speciesName,
                             ),
                           ),
                         ),
@@ -167,7 +189,7 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
               onPressed: () {
                 if (!(_formKey.currentState?.validate() ?? true)) return;
                 widget.onSave(
-                  widget.sighting.copyWith(
+                  _named.copyWith(
                     abundance: _amount.abundance,
                     count: _amount.count,
                     notes: _notesController.text,
@@ -182,6 +204,18 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickSpecies() async {
+    final species = await pickOneSpecies(context);
+    if (species == null || !mounted) return;
+    setState(() {
+      _named = _named.copyWith(
+        speciesId: species.id,
+        speciesName: species.commonName,
+        speciesCategory: species.category,
+      );
+    });
   }
 
   /// "Seen at": a time box with a clear button, the depth then, and the

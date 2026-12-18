@@ -8297,6 +8297,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_editSighting_save => '変更を保存';
 
   @override
+  String get diveLog_editSighting_changeSpecies => '種を変更';
+
+  @override
+  String get diveLog_editSighting_changeTitle => '種を変更しますか？';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '$fromを$toに変更しますか？';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'このダイブにはすでに$toがあります。保存すると2つの目撃記録が統合されます。数は合算され、メモは結合され、早い方の時刻が残ります。';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真タグ$count件',
+      one: '写真タグ1件',
+    );
+    return '$_temp0も$toに変更されます。';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => '変更';
+
+  @override
   String get diveLog_edit_add => '追加';
 
   @override
@@ -57657,6 +57687,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'その他の種…';
+
+  @override
+  String get media_species_changeSpecies => '種を変更';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return '$nameの種を変更';
+  }
 
   @override
   String get media_species_noDiveHint =>

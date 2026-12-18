@@ -13390,6 +13390,42 @@ abstract class AppLocalizations {
   /// **'Save Changes'**
   String get diveLog_editSighting_save;
 
+  /// No description provided for @diveLog_editSighting_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get diveLog_editSighting_changeSpecies;
+
+  /// No description provided for @diveLog_editSighting_changeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species?'**
+  String get diveLog_editSighting_changeTitle;
+
+  /// No description provided for @diveLog_editSighting_changeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {from} to {to}?'**
+  String diveLog_editSighting_changeBody(String from, String to);
+
+  /// No description provided for @diveLog_editSighting_changeMergeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive already has {to}. When you save, the two sightings are merged: counts are added, notes are joined and the earlier time is kept.'**
+  String diveLog_editSighting_changeMergeNote(String to);
+
+  /// No description provided for @diveLog_editSighting_changePhotosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo tag is} other{{count} photo tags are}} changed to {to} as well.'**
+  String diveLog_editSighting_changePhotosNote(int count, String to);
+
+  /// No description provided for @diveLog_editSighting_changeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get diveLog_editSighting_changeAction;
+
   /// No description provided for @diveLog_edit_add.
   ///
   /// In en, this message translates to:
@@ -93819,6 +93855,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other species...'**
   String get media_species_otherSpecies;
+
+  /// No description provided for @media_species_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get media_species_changeSpecies;
+
+  /// No description provided for @media_species_changeSpeciesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species of {name}'**
+  String media_species_changeSpeciesOf(String name);
 
   /// No description provided for @media_species_noDiveHint.
   ///

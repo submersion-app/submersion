@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/confirm_sighting_species_change.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/edit_sighting_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/species_picker_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/site_species_suggestion_chips.dart';
@@ -243,7 +244,19 @@ class SightingsEditor extends StatelessWidget {
       builder: (sheetContext) => EditSightingSheet(
         sighting: sightings[index],
         time: time,
-        onSave: (updated) {
+        onSave: (updated) async {
+          final before = sightings[index];
+          // A new species may merge two sightings or move photo tags with
+          // it: ask first (issue #5884). Cancel stays in the sheet.
+          if (updated.speciesId != before.speciesId &&
+              !await confirmSightingSpeciesChange(
+                sheetContext,
+                before,
+                updated,
+              )) {
+            return;
+          }
+          if (!sheetContext.mounted) return;
           onChanged([...sightings]..[index] = updated);
           Navigator.of(sheetContext).pop();
         },

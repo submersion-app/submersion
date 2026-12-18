@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/media/data/services/sighting_species_changer.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 
@@ -11,7 +12,9 @@ import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 /// Written at Save, after the dive, as the old dive form's save wrote them: a
 /// loaded sighting missing now is deleted, a loaded one changed is updated, and
 /// one the sitting added (an id that was not loaded) is added under an id of
-/// the database's own. A sighting stored meanwhile that the sitting never
+/// the database's own. A loaded one given another species is changed through
+/// [SightingSpeciesChanger], which merges it into the dive's sighting of that
+/// species if there is one. A sighting stored meanwhile that the sitting never
 /// loaded is not touched. The order carries no meaning.
 final diveSightingsList = SittingList<Dive, Sighting>(
   key: 'sightings',
@@ -45,6 +48,18 @@ final diveSightingsList = SittingList<Dive, Sighting>(
         );
       } else if (before != sighting) {
         await repository.updateSighting(sighting);
+      }
+    }
+    // A species changed on a stored sighting is written last (issue #5884),
+    // once every other sighting holds its edits: a new species the dive
+    // already has merges the two, and the merge must read the edited rows.
+    // The change also moves the photo tags linked to the sighting.
+    final changer = SightingSpeciesChanger(species: repository);
+    for (final sighting in current) {
+      final before = loadedById[sighting.id];
+      if (before == null || !onDive.contains(sighting.id)) continue;
+      if (before.speciesId != sighting.speciesId) {
+        await changer.change(sighting.id, sighting.speciesId);
       }
     }
     // Whether it changed anything is not asked of a dive's rows.

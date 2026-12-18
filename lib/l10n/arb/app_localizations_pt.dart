@@ -8629,6 +8629,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_editSighting_save => 'Salvar Alterações';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Alterar espécie';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Alterar a espécie?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'Alterar $from para $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Este mergulho já tem $to. Ao guardar, os dois avistamentos são unidos: as contagens são somadas, as notas juntas e mantém-se a hora mais antiga.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etiquetas de foto também mudam',
+      one: '1 etiqueta de foto também muda',
+    );
+    return '$_temp0 para $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Alterar';
+
+  @override
   String get diveLog_edit_add => 'Adicionar';
 
   @override
@@ -60146,6 +60176,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'Outras espécies...';
+
+  @override
+  String get media_species_changeSpecies => 'Alterar espécie';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Alterar a espécie de $name';
+  }
 
   @override
   String get media_species_noDiveHint =>
