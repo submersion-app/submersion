@@ -3570,6 +3570,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get buddies_field_nameHint => '输入潜伴姓名';
 
   @override
+  String get buddies_field_nameSuffix => '后缀';
+
+  @override
+  String get buddies_field_nameSuffix_hint => '区分同名的潜伴';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '将“$suffix”移到后缀';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => '不计入潜伴排行';
 
   @override
@@ -4812,6 +4823,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_chooseFromGallery => '从相册选择';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => '从文件选择';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9394,6 +9408,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => '选择照片';
 
   @override
+  String get ocrImport_scanPage_pickFile => '选择文件';
+
+  @override
   String get ocrImport_scanPage_takePhoto => '拍摄照片';
 
   @override
@@ -10483,6 +10500,26 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '缺失 $count 个';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return '缺失的潜水 #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return '缺失的潜水 #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 处空缺',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -16508,6 +16545,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_ownedForLabel => '拥有为';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => '停用日期';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => '出售日期';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => '丢失日期';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name（$status）';
   }
@@ -19764,6 +19810,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_useAsCover => '设为封面';
+
+  @override
+  String get marineLife_speciesDetail_changeCover => '更换封面';
+
+  @override
+  String get marineLife_coverSheet_title => '选择封面';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => '从你的照片或文件中选择';
+
+  @override
+  String get marineLife_coverSheet_automatic => '由应用选择';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover => '请选择照片：视频不能作为封面';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '第 $index 张，共 $count 张';
+  }
 
   @override
   String get marineLife_speciesDetail_removeCover => '移除封面';
@@ -23183,6 +23249,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => '解决问题';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => '高碳酸血症';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => '应激';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => '减压';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -25472,6 +25555,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sharedLibrary_backups_importRefused => '该文件不是此资料库的备份。';
+
+  @override
+  String get sharedLibrary_backups_tooLarge => '该备份过大，无法打开，或无法读取其大小。';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge => '此资料库过大，无法备份。';
 
   @override
   String get sharedLibrary_backups_ownersOnly => '只有所有者可以管理备份。';
@@ -27937,6 +28026,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => '社交账号';
+
+  @override
+  String get settings_conflict_field_nameSuffix => '名称后缀';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds => '本日志之前的潜水时间';
@@ -32473,7 +32565,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_category_gas_title => '空气消耗';
 
   @override
-  String get insights_category_geographic_subtitle => '国家与地区';
+  String get insights_category_geographic_subtitle => '国家、地区与水域';
 
   @override
   String get insights_category_geographic_title => '地理';
@@ -33630,6 +33722,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => '每次旅行的潜水次数';
+
+  @override
+  String get insights_geographic_waters_empty => '没有在设有水域的潜点的潜水';
+
+  @override
+  String get insights_geographic_waters_error => '无法加载水域数据';
+
+  @override
+  String get insights_geographic_waters_subtitle => '按水域统计潜水';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count 个水域。最多：$topName，$topCount 次潜水';
+  }
+
+  @override
+  String get insights_geographic_waters_title => '水域';
 
   @override
   String get insights_listContent_selectedSuffix => ', 已选择';
@@ -40635,6 +40748,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_trendGaps_subtitle => '将长时间未潜水的时段显示为窄的斜线带';
 
   @override
+  String get settings_notifications_hapticFeedback => '触觉反馈';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      '短暂振动确认操作并提示列表已到尽头';
+
+  @override
+  String get settings_notifications_header_haptics => '触觉';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics => '维护提醒与触觉反馈';
+
+  @override
   String get settings_appearance_countryFlags_title => '国家/地区旗帜';
 
   @override
@@ -42929,6 +43055,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => '安装日期';
+
+  @override
+  String get attrLabel_ownership_end_date => '不再拥有日期';
 
   @override
   String get attrLabel_rechargeable => '可充电';
@@ -45857,6 +45986,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return '气瓶 $tankNumber 是新潜水开始时自带的默认气瓶，从未编辑过，本次潜水的任何潜水电脑都没有记录它的气体。它仍会计入耗气量和统计数据。';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return '在 $depth 的气体切换超出了该气体的 MOD $mod';
   }
@@ -45934,6 +46068,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_msg_twinTanks => '两个气瓶的压力序列几乎完全相同';
 
   @override
+  String get dataQuality_msg_copiedSeries => '同一条压力序列被复制到两个气体不同的气瓶上';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles => '同一条压力序列被复制到两个用途不同的气瓶上';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return '各来源对最大深度存在分歧：$primary 对 $source';
   }
@@ -45949,6 +46089,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return '各来源对水温存在分歧：$primary 对 $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value（主要）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value（主要，同一时段）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value（$source）';
   }
 
   @override
@@ -46139,6 +46294,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_repairLabel_removeStarterCylinder => '移除气瓶';
+
+  @override
   String get dataQuality_repairLabel_recompute => '根据剖面重新计算';
 
   @override
@@ -46155,6 +46313,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '将序列移到另一个气瓶';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return '从 $gas 气瓶移除副本';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
@@ -46264,6 +46427,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => '移除冗余的文件来源';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '移除 $count 个冗余的文件来源？',
+      one: '移除 1 个冗余的文件来源？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      '每个来源只是重复同一次潜水中同一台电脑已下载的记录，没有自己的曲线、气瓶或事件。仅它知道的序列号会转移到已下载的来源。撤销可恢复全部内容。';
+
+  @override
+  String get dataQuality_redundantSources_confirm => '移除';
+
+  @override
+  String get dataQuality_redundantSources_none => '这里没有可以安全移除的文件来源';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除 $count 个文件来源',
+      one: '已移除 1 个文件来源',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return '忽略全部显示项（$count）';
   }
@@ -46312,6 +46510,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => '设为主要来源';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return '潜水时间将变为 $duration。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return '最大深度将变为 $depth。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return '水温将变为 $temperature。';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => '比较剖面';
@@ -58723,6 +58936,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profilePhoto_source_library => '从图库中选择';
 
   @override
+  String get profilePhoto_source_files => '从文件中选择';
+
+  @override
   String get profilePhoto_source_file => '选择文件';
 
   @override
@@ -59273,8 +59489,68 @@ class AppLocalizationsZh extends AppLocalizations {
       '发射器序列号不匹配';
 
   @override
+  String get dataQuality_detector_starter_cylinder => '未使用的默认气瓶';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return '发射器 $serial 关联的装备项目记录的序列号不同';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order => 'Teric 序列号颠倒';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Teric 保存的发射器序列号两位数字顺序颠倒：$pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored 应为 $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '、';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials => '更正 Teric 序列号';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已在 $count 次潜水中更正序列号',
+      one: '已在 1 次潜水中更正序列号',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已在 $count 次潜水中合并重复气瓶',
+      one: '已在 1 次潜水中合并重复气瓶',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 次潜水的重复气瓶未能合并',
+      one: '有 1 次潜水的重复气瓶未能合并',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return '需要检查的发射器条目：$count';
   }
 
   @override
@@ -60856,6 +61132,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => '名称';
+
+  @override
+  String get query_sites_bodyOfWater => '水域';
 
   @override
   String get query_sites_city => '城市';

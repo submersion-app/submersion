@@ -24,7 +24,7 @@ TextStyle? _axisStyle(BuildContext context) {
 
 /// Labels the first, middle and last compartment rows of a heat map that
 /// paints [compartmentCount] equal rows, fast at the top. Fills its parent's
-/// height, so it stays on its rows when the strip stretches.
+/// height, which the card makes the strip's, so it stays on the strip's rows.
 class TissueHeatMapCompartmentAxis extends StatelessWidget {
   const TissueHeatMapCompartmentAxis({
     super.key,
@@ -47,8 +47,9 @@ class TissueHeatMapCompartmentAxis extends StatelessWidget {
     final rows = {0, (compartmentCount + 1) ~/ 2 - 1, compartmentCount - 1}
       ..removeWhere((row) => row < 0);
     final ordered = rows.toList()..sort();
-    // Three labels share a strip as short as 72 px, so their text grows only
-    // so far with the diver's text size before they would overlap.
+    // Three labels share a strip of a few pixels per row
+    // (TissueHeatMapStrip.rowHeight), so their text grows only so far with
+    // the diver's text size before they would overlap.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: ExcludeSemantics(
@@ -78,7 +79,7 @@ class TissueHeatMapCompartmentAxis extends StatelessWidget {
 }
 
 /// Centres each label on its row and right-aligns it beside the strip. A
-/// label is taller than a 72 px strip's rows, so each is kept inside the
+/// label is taller than the strip's rows, so each is kept inside the
 /// axis: the first and last sit flush with the strip's edges rather than
 /// standing past them into the legend above or the time axis below.
 class _RowLabelsDelegate extends FlowDelegate {

@@ -3874,6 +3874,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get buddies_field_nameHint => 'أدخل اسم الرفيق';
 
   @override
+  String get buddies_field_nameSuffix => 'لاحقة';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'يميّز بين الرفاق الذين يحملون الاسم نفسه';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'نقل \"$suffix\" إلى اللاحقة';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'استبعاد من تصنيفات الرفاق';
 
   @override
@@ -5228,6 +5240,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_chooseFromGallery => 'اختيار من المعرض';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'اختيار من الملفات';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -10069,6 +10084,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'اختيار صورة';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'اختيار ملف';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'التقاط صورة';
 
   @override
@@ -11239,6 +11257,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count مفقودة';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'غوصة مفقودة #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'غوصات مفقودة #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فجوة أخرى',
+      many: '$count فجوة أخرى',
+      few: '$count فجوات أخرى',
+      two: 'فجوتان أخريان',
+      one: 'فجوة أخرى واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -17621,6 +17663,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'مدة الملكية';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'تاريخ الإيقاف';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'تاريخ البيع';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'تاريخ الفقدان';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -21149,6 +21200,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_useAsCover => 'استخدام كغلاف';
+
+  @override
+  String get marineLife_speciesDetail_changeCover => 'تغيير الغلاف';
+
+  @override
+  String get marineLife_coverSheet_title => 'اختيار غلاف';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'من صورك أو ملفاتك';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'دع التطبيق يختار';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'اختر صورة: لا يمكن أن يكون الفيديو غلافًا';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'الصورة $index من $count';
+  }
 
   @override
   String get marineLife_speciesDetail_removeCover => 'إزالة الغلاف';
@@ -24896,6 +24968,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'حل المشكلة';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'فرط ثاني أكسيد الكربون';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'إجهاد';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'تخفيف الضغط';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -27377,6 +27466,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'هذا الملف ليس نسخة احتياطية من هذه المكتبة.';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'هذه النسخة الاحتياطية أكبر من أن تُفتح، أو تعذّرت قراءة حجمها.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'هذه المكتبة أكبر من أن يُنشأ لها نسخة احتياطية.';
 
   @override
   String get sharedLibrary_backups_ownersOnly =>
@@ -30050,6 +30147,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_conflict_field_socialHandle =>
       'اسم المستخدم على مواقع التواصل';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'لاحقة الاسم';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -34900,7 +35000,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_category_gas_title => 'استهلاك الهواء';
 
   @override
-  String get insights_category_geographic_subtitle => 'الدول والمناطق';
+  String get insights_category_geographic_subtitle =>
+      'الدول والمناطق والمسطحات المائية';
 
   @override
   String get insights_category_geographic_title => 'جغرافي';
@@ -36176,6 +36277,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'الغوصات لكل رحلة';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'لا توجد غطسات في موقع له مسطح مائي';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'فشل تحميل بيانات المسطحات المائية';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'الغطسات حسب المسطح المائي';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count مسطحات مائية. الأعلى: $topName بـ $topCount غطسات';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'المسطحات المائية';
 
   @override
   String get insights_listContent_selectedSuffix => '، محدد';
@@ -43862,6 +43986,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض فترات الانقطاع الطويلة عن الغوص كشريط مخطط ضيق';
 
   @override
+  String get settings_notifications_hapticFeedback => 'الاهتزاز اللمسي';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'اهتزازات قصيرة تؤكد الإجراءات وتشير إلى نهاية القائمة';
+
+  @override
+  String get settings_notifications_header_haptics => 'الاهتزاز';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'تذكيرات الصيانة والاهتزاز';
+
+  @override
   String get settings_appearance_countryFlags_title => 'أعلام الدول';
 
   @override
@@ -46373,6 +46511,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'تاريخ التركيب';
+
+  @override
+  String get attrLabel_ownership_end_date => 'تاريخ انتهاء الملكية';
 
   @override
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
@@ -49479,6 +49620,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'الأسطوانة $tankNumber هي الأسطوانة الافتراضية التي تبدأ بها كل غطسة جديدة، ولم تُعدَّل قط، ولم يسجّل أي حاسوب في هذه الغطسة غازها. ومع ذلك فهي تُحتسب في استهلاك الغاز وفي الإحصاءات.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'تبديل الغاز عند $depth يتجاوز الحد الأقصى للعمق (MOD) لذلك الغاز البالغ $mod';
   }
@@ -49566,6 +49712,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'تحمل أسطوانتان سلسلة ضغط شبه متطابقة';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'سلسلة ضغط واحدة منسوخة على أسطوانتين بغازين مختلفين';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'سلسلة ضغط واحدة منسوخة على أسطوانتين بدورين مختلفين';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'تختلف المصادر حول العمق الأقصى: $primary مقابل $source';
   }
@@ -49582,6 +49736,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'تختلف المصادر حول درجة حرارة الماء: $primary مقابل $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (أساسي)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (أساسي، المقطع نفسه)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -49795,6 +49964,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'إزالة الأسطوانة';
+
+  @override
   String get dataQuality_repairLabel_recompute => 'إعادة الحساب من المخطط';
 
   @override
@@ -49814,6 +49986,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_reassignSeries =>
       'نقل السلسلة إلى أسطوانة أخرى';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'إزالة النسخة من أسطوانة $gas';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
@@ -49941,6 +50118,51 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'إزالة مصادر الملفات الزائدة';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إزالة $count مصدر ملف زائد؟',
+      many: 'إزالة $count مصدر ملف زائد؟',
+      few: 'إزالة $count مصادر ملفات زائدة؟',
+      two: 'إزالة مصدري ملف زائدين؟',
+      one: 'إزالة مصدر ملف زائد واحد؟',
+      zero: 'إزالة $count مصدر ملف زائد؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'كل مصدر منها يكرر فقط تسجيلاً منزّلاً من الحاسوب نفسه في الغطسة نفسها ولا يملك ملفاً تعريفياً أو أسطوانة أو أحداثاً خاصة به. ينتقل الرقم التسلسلي الذي لا يعرفه سواه إلى المصدر المنزّل. التراجع يعيد كل شيء.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'إزالة';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'لا يوجد هنا مصدر ملف يمكن إزالته بأمان';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إزالة $count مصدر ملف',
+      many: 'تمت إزالة $count مصدر ملف',
+      few: 'تمت إزالة $count مصادر ملفات',
+      two: 'تمت إزالة مصدري ملف',
+      one: 'تمت إزالة مصدر ملف واحد',
+      zero: 'تمت إزالة $count مصدر ملف',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'تجاهل كل المعروض ($count)';
   }
@@ -49998,6 +50220,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'جعله أساسيًا';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'يصبح زمن الغطسة $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'يصبح أقصى عمق $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'تصبح حرارة الماء $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'مقارنة المخططات';
@@ -63588,6 +63825,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePhoto_source_library => 'الاختيار من المكتبة';
 
   @override
+  String get profilePhoto_source_files => 'الاختيار من الملفات';
+
+  @override
   String get profilePhoto_source_file => 'اختيار ملف';
 
   @override
@@ -64199,8 +64439,83 @@ class AppLocalizationsAr extends AppLocalizations {
       'عدم تطابق الرقم التسلسلي لجهاز الإرسال';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'أسطوانة افتراضية غير مستخدمة';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'جهاز الإرسال $serial مرتبط بعنصر معدات مسجَّل برقم تسلسلي مختلف';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'رقم تسلسلي معكوس من Teric';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'خزّن Teric الأرقام التسلسلية لأجهزة الإرسال بأزواج أرقام معكوسة: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored هو $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '، ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'تصحيح الأرقام التسلسلية لـ Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      many: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+      few: 'صُحّحت الأرقام التسلسلية في $count غطسات',
+      two: 'صُحّحت الأرقام التسلسلية في غطستين',
+      one: 'صُحّحت الأرقام التسلسلية في غطسة واحدة',
+      zero: 'صُحّحت الأرقام التسلسلية في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      many: 'دُمجت الأسطوانات المكررة في $count غطسة',
+      few: 'دُمجت الأسطوانات المكررة في $count غطسات',
+      two: 'دُمجت الأسطوانات المكررة في غطستين',
+      one: 'دُمجت الأسطوانات المكررة في غطسة واحدة',
+      zero: 'دُمجت الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      many: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+      few: 'تعذّر دمج الأسطوانات المكررة في $count غطسات',
+      two: 'تعذّر دمج الأسطوانات المكررة في غطستين',
+      one: 'تعذّر دمج الأسطوانات المكررة في غطسة واحدة',
+      zero: 'تعذّر دمج الأسطوانات المكررة في $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'إدخالات أجهزة الإرسال التي تحتاج إلى مراجعة: $count';
   }
 
   @override
@@ -65866,6 +66181,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'الاسم';
+
+  @override
+  String get query_sites_bodyOfWater => 'المسطح المائي';
 
   @override
   String get query_sites_city => 'المدينة';

@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Settings for which cards a gear item's page shows, and in what order
 /// (issue #4975).
@@ -65,6 +66,9 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: ReorderableListView.builder(
+              onReorderStart: AppHaptics.of(context).reorderLifted,
+              onReorderEnd: AppHaptics.of(context).reorderDropped,
+
               buildDefaultDragHandles: false,
               itemCount: sections.length,
               onReorderItem: (oldIndex, newIndex) => ref

@@ -3761,6 +3761,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get buddies_field_nameHint => 'Voer buddy naam in';
 
   @override
+  String get buddies_field_nameSuffix => 'Toevoeging';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Onderscheidt buddy\'s met dezelfde naam';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '\"$suffix\" naar toevoeging verplaatsen';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Uitsluiten van buddyranglijsten';
 
@@ -5088,6 +5100,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_chooseFromGallery => 'Kies uit galerij';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'Kies uit bestanden';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9853,6 +9868,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Foto kiezen';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Bestand kiezen';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Foto maken';
 
   @override
@@ -10992,6 +11010,27 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count ontbrekend';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Ontbrekende duik #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Ontbrekende duiken #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nog $count gaten',
+      one: 'nog $count gat',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -17234,6 +17273,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'In bezit sinds';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Afgedankt op';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Verkocht op';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Verloren op';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -20683,6 +20731,27 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_useAsCover => 'Als omslag gebruiken';
+
+  @override
+  String get marineLife_speciesDetail_changeCover => 'Omslag wijzigen';
+
+  @override
+  String get marineLife_coverSheet_title => 'Kies een omslag';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'Uit je foto\'s of bestanden';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Laat de app kiezen';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Kies een foto: een video kan geen omslag zijn';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Afbeelding $index van $count';
+  }
 
   @override
   String get marineLife_speciesDetail_removeCover => 'Omslag verwijderen';
@@ -24292,6 +24361,23 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Probleem oplossen';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hypercapnie';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stress';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -26744,6 +26830,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'Dat bestand is geen back-up van deze bibliotheek.';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Die back-up is te groot om te openen, of de grootte kon niet worden gelezen.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Deze bibliotheek is te groot voor een back-up.';
 
   @override
   String get sharedLibrary_backups_ownersOnly =>
@@ -29464,6 +29558,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'Socialemedianaam';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Naamtoevoeging';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -34305,7 +34402,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_category_gas_title => 'Luchtverbruik';
 
   @override
-  String get insights_category_geographic_subtitle => 'Landen & regio\'s';
+  String get insights_category_geographic_subtitle =>
+      'Landen, regio\'s & wateren';
 
   @override
   String get insights_category_geographic_title => 'Geografisch';
@@ -35531,6 +35629,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Duiken per reis';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Geen duiken op een stek met een waterlichaam';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Gegevens over wateren konden niet worden geladen';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Duiken per waterlichaam';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count wateren. Top: $topName met $topCount duiken';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Wateren';
 
   @override
   String get insights_listContent_selectedSuffix => ', geselecteerd';
@@ -42963,6 +43084,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Lange duikpauzes tonen als een smalle gearceerde band';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptische feedback';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Korte trillingen bevestigen acties en markeren het einde van een lijst';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptiek';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Onderhoudsherinneringen en haptiek';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Landvlaggen';
 
   @override
@@ -45415,6 +45550,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Geplaatst op';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Bezit beëindigd op';
 
   @override
   String get attrLabel_rechargeable => 'Oplaadbaar';
@@ -48450,6 +48588,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Fles $tankNumber is de standaardfles waarmee een nieuwe duik begint, nooit bewerkt, en geen enkele computer van deze duik heeft het gas ervan geregistreerd. Toch telt de fles mee in het gasverbruik en de statistieken.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gaswisseling op $depth ligt voorbij de MOD van dat gas van $mod';
   }
@@ -48531,6 +48674,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Twee flessen hebben een vrijwel identieke drukreeks';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Eén drukreeks is gekopieerd naar twee flessen met verschillend gas';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Eén drukreeks is gekopieerd naar twee flessen met verschillende rollen';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Bronnen zijn het oneens over de maximale diepte: $primary versus $source';
   }
@@ -48547,6 +48698,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'Bronnen zijn het oneens over de watertemperatuur: $primary versus $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (primair)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (primair, zelfde stuk)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -48742,6 +48908,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Fles verwijderen';
+
+  @override
   String get dataQuality_repairLabel_recompute =>
       'Opnieuw berekenen op basis van profiel';
 
@@ -48762,6 +48932,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_reassignSeries =>
       'Reeks naar een andere fles verplaatsen';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Kopie verwijderen van de $gas-fles';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
@@ -48876,6 +49051,43 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Overbodige bestandsbronnen verwijderen';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overbodige bestandsbronnen verwijderen?',
+      one: '1 overbodige bestandsbron verwijderen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Elke bron herhaalt alleen een gedownloade registratie van dezelfde computer bij dezelfde duik en heeft geen eigen profiel, fles of gebeurtenis. Een serienummer dat alleen zij kent, gaat over naar de gedownloade bron. Ongedaan maken zet alles terug.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Verwijderen';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Geen bestandsbron hier kan veilig worden verwijderd';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestandsbronnen verwijderd',
+      one: '1 bestandsbron verwijderd',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Alles wat getoond wordt negeren ($count)';
   }
@@ -48925,6 +49137,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Als primair instellen';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'De duiktijd wordt $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'De maximale diepte wordt $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'De watertemperatuur wordt $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Profielen vergelijken';
@@ -62251,6 +62478,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get profilePhoto_source_library => 'Kies uit bibliotheek';
 
   @override
+  String get profilePhoto_source_files => 'Kies uit bestanden';
+
+  @override
   String get profilePhoto_source_file => 'Kies bestand';
 
   @override
@@ -62838,8 +63068,72 @@ class AppLocalizationsNl extends AppLocalizations {
       'Afwijkend zenderserienummer';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Ongebruikte standaardfles';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Zender $serial is gekoppeld aan een uitrustingsitem dat met een ander serienummer is vastgelegd';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Omgekeerd Teric-serienummer';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'De Teric heeft serienummers van zenders opgeslagen met omgekeerde cijferparen: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored is $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric-serienummers corrigeren';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serienummers gecorrigeerd bij $count duiken',
+      one: 'Serienummers gecorrigeerd bij 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dubbele flessen samengevoegd bij $count duiken',
+      one: 'Dubbele flessen samengevoegd bij 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dubbele flessen konden bij $count duiken niet worden samengevoegd',
+      one: 'Dubbele flessen konden bij 1 duik niet worden samengevoegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Zendervermeldingen om te controleren: $count';
   }
 
   @override
@@ -64474,6 +64768,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Naam';
+
+  @override
+  String get query_sites_bodyOfWater => 'Waterlichaam';
 
   @override
   String get query_sites_city => 'Stad';

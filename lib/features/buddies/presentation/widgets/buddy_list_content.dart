@@ -10,6 +10,7 @@ import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -465,9 +466,8 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
       Uint8List? photo;
       if (rawPhoto != null) {
         // No declaredName: the address book gives no filename and a contact
-        // photo is not guaranteed to be JPEG. decodeNamedImage picks the
-        // decoder purely by extension with no fallback, so claiming '.jpg'
-        // over PNG bytes would report a valid photo as undecodable.
+        // photo is not guaranteed to be JPEG. Null makes the codec probe the
+        // actual bytes rather than try a made-up extension first.
         final encoded = await encodeStoredImage(
           ImageEncodeRequest.fromBytes(
             bytes: rawPhoto,
@@ -960,9 +960,9 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     List<BuddyWithDiveCount> buddies,
   ) {
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.invalidate(allBuddiesWithDiveCountProvider);
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final b in buddies) b.buddy.id],
         currentKey: widget.selectedId ?? ref.watch(highlightedBuddyIdProvider),

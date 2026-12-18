@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
+import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_source_sheet.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
@@ -38,18 +40,25 @@ class ProfilePhotoResult {
 ///
 /// [sheetTitle] replaces the source sheet's "Profile Photo" heading.
 ///
+/// [cropMask] is the outline the crop dialog draws: the shape the caller
+/// shows the image in afterwards.
+///
 /// [pickImageOverride] is a test seam replacing the platform image picker,
 /// which has no Dart-side entry point a fake can be injected through. Mirrors
-/// [OcrScanPage.pickImageOverride].
+/// [OcrScanPage.pickImageOverride]. [pickFileOverride] does the same for the
+/// file browser a phone offers as Choose from Files.
 Future<ProfilePhotoResult?> pickProfilePhoto({
   required BuildContext context,
   required bool hasPhoto,
   required bool allowContacts,
   Future<Uint8List?> Function(BuildContext context)? contactPhotoLoader,
   String? sheetTitle,
+  ProfilePhotoCropMask cropMask = ProfilePhotoCropMask.circle,
   @visibleForTesting
   Future<({Uint8List bytes, String name})?> Function(ImageSource source)?
   pickImageOverride,
+  @visibleForTesting
+  Future<({Uint8List bytes, String name})?> Function()? pickFileOverride,
 }) async {
   // Offering Contacts without a loader would show a menu item that silently
   // does nothing when tapped, which reads as a broken flow. The two are
@@ -73,10 +82,8 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
     // Unreachable without a loader, since the option is gated above.
     raw = await contactPhotoLoader!(context);
     // No declaredName: the address book gives no filename and a contact photo
-    // is not guaranteed to be JPEG. decodeNamedImage picks the decoder purely
-    // by extension with no fallback, so claiming '.jpg' over PNG bytes would
-    // hand them to the JPEG decoder and report a valid photo as undecodable.
-    // Null makes the codec probe the actual bytes.
+    // is not guaranteed to be JPEG. Null makes the codec probe the actual
+    // bytes rather than try a made-up extension first.
     declaredName = null;
     if (raw == null) return null;
   } else {
@@ -85,7 +92,20 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
         : ImageSource.gallery;
     final ({Uint8List bytes, String name})? picked;
     try {
-      if (pickImageOverride != null) {
+      if (source == ProfilePhotoSource.files) {
+        if (pickFileOverride != null) {
+          picked = await pickFileOverride();
+        } else {
+          if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) {
+            return null;
+          }
+          // The crop dialog previews through the engine, which reads no
+          // TIFF on Android.
+          picked = await pickImageFile(
+            extensions: kPlatformImageFileExtensions,
+          );
+        }
+      } else if (pickImageOverride != null) {
         picked = await pickImageOverride(imageSource);
       } else {
         if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) {
@@ -99,10 +119,15 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
             ? null
             : (bytes: await file.readAsBytes(), name: file.name);
       }
-    } on PlatformException catch (e, stackTrace) {
+    } catch (e, stackTrace) {
       // A denied camera permission lands here (image_picker's
       // camera_access_denied, on iOS and on Android once the app declares
       // the CAMERA permission), as does a library file that cannot be read.
+      // A file from the browser can also fail to read as a
+      // FileSystemException or a copy-out error, which is reported the same.
+      if (e is! PlatformException && source != ProfilePhotoSource.files) {
+        rethrow;
+      }
       _log.error(
         'Could not pick a profile photo',
         error: e,
@@ -134,6 +159,7 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
     context: context,
     sourceBytes: raw,
     declaredName: declaredName,
+    mask: cropMask,
   );
   if (encoded == null) return null;
   return ProfilePhotoResult(bytes: encoded);

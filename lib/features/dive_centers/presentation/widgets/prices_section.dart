@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/widgets/price_edit_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
@@ -167,6 +168,9 @@ class PricesSection extends ConsumerWidget {
             )
           else if (editing case final session?)
             ReorderableListView(
+              onReorderStart: AppHaptics.of(context).reorderLifted,
+              onReorderEnd: AppHaptics.of(context).reorderDropped,
+
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               buildDefaultDragHandles: true,

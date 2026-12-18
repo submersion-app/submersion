@@ -90,38 +90,56 @@ class TankFigure extends StatelessWidget {
     );
   }
 
+  /// The width a figure with these labels takes when each fits on one line
+  /// (issue #5805): the cylinder, the gap, and the widest label, the cursor's
+  /// [nowLabelReserve] included. The Cylinders card gives every row the
+  /// widest of these, so the details start at one x on every row. Measured
+  /// with [context]'s theme, text size and locale, as the figure is drawn.
+  static double widthFor(
+    BuildContext context, {
+    required double? volumeLiters,
+    required String startLabel,
+    required String endLabel,
+    String? usedLabel,
+    String? nowLabelReserve,
+  }) {
+    final styles = _labelStyles(context);
+    final widest =
+        [
+          (startLabel, styles.base),
+          (endLabel, styles.base),
+          if (usedLabel != null) (usedLabel, styles.used),
+          if (nowLabelReserve != null) (nowLabelReserve, styles.now),
+        ].fold(0.0, (widest, label) {
+          final size = _measure(label.$1, label.$2, double.infinity, context);
+          return math.max(widest, size.width.ceilToDouble());
+        });
+    return _bodyWidth(tankFigureHeight(volumeLiters)) + _labelGap + widest;
+  }
+
+  /// The cylinder's width at [bodyHeight]: wider as it is drawn taller.
+  static double _bodyWidth(double bodyHeight) =>
+      _minBodyWidth +
+      (bodyHeight - tankFigureMinHeight) /
+          (tankFigureMaxHeight - tankFigureMinHeight) *
+          (_maxBodyWidth - _minBodyWidth);
+
   /// Within [maxWidth] a label too wide for the space beside the cylinder
   /// wraps onto another line rather than crowding what sits beside the
   /// figure; the figure grows taller to make room.
   Widget _layout(BuildContext context, double maxWidth) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final textScaler = MediaQuery.textScalerOf(context);
+    final colors = Theme.of(context).colorScheme;
     final direction = Directionality.of(context);
-    // Measured and drawn in the same style, so a label breaks and stands as
-    // tall as the space it was given.
-    final base = DefaultTextStyle.of(context).style
-        .merge(theme.textTheme.bodySmall)
-        .copyWith(color: colors.onSurfaceVariant);
-    final usedStyle = base.copyWith(
-      color: colors.onSurface,
-      fontWeight: FontWeight.w700,
-    );
-    final nowStyle = base.copyWith(
-      color: colors.primary,
-      fontWeight: FontWeight.w700,
-    );
+    final styles = _labelStyles(context);
+    final base = styles.base;
+    final nowStyle = styles.now;
 
     final bodyHeight = tankFigureHeight(volumeLiters);
-    final bodyWidth =
-        _minBodyWidth +
-        (bodyHeight - tankFigureMinHeight) /
-            (tankFigureMaxHeight - tankFigureMinHeight) *
-            (_maxBodyWidth - _minBodyWidth);
+    final bodyWidth = _bodyWidth(bodyHeight);
 
     final texts = [
       (startLabel, base),
-      if (usedLabel != null) (usedLabel!, usedStyle),
+      if (usedLabel != null) (usedLabel!, styles.used),
       (endLabel, base),
     ];
     final labelX = bodyWidth + _labelGap;
@@ -130,18 +148,10 @@ class TankFigure extends StatelessWidget {
         : double.infinity;
     final sizes = [
       for (final (text, style) in texts)
-        _measure(text, style, textScaler, direction, labelMaxWidth, context),
+        _measure(text, style, labelMaxWidth, context),
     ];
-    Size? measureNow(String? text) => text == null
-        ? null
-        : _measure(
-            text,
-            nowStyle,
-            textScaler,
-            direction,
-            labelMaxWidth,
-            context,
-          );
+    Size? measureNow(String? text) =>
+        text == null ? null : _measure(text, nowStyle, labelMaxWidth, context);
     final nowSize = measureNow(nowLabel);
     final reserveSize = measureNow(nowLabelReserve);
     // The room the cursor's label takes: the larger of it and its reserve,
@@ -290,8 +300,6 @@ class TankFigure extends StatelessWidget {
   static Size _measure(
     String text,
     TextStyle style,
-    TextScaler scaler,
-    TextDirection direction,
     double maxWidth,
     BuildContext context,
   ) {
@@ -300,8 +308,8 @@ class TankFigure extends StatelessWidget {
     final defaults = DefaultTextStyle.of(context);
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
-      textDirection: direction,
-      textScaler: scaler,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
       locale: Localizations.maybeLocaleOf(context),
       textHeightBehavior: defaults.textHeightBehavior,
       textWidthBasis: defaults.textWidthBasis,
@@ -313,6 +321,32 @@ class TankFigure extends StatelessWidget {
 }
 
 typedef _Leader = ({double level, double centre, bool fromBracket});
+
+/// The figure's label styles: the plain start and end labels, the bold used
+/// label, and the cursor's label in the primary colour. Measured and drawn
+/// in the same style, so a label breaks and stands as tall as the space it
+/// was given.
+typedef _LabelStyles = ({TextStyle base, TextStyle used, TextStyle now});
+
+_LabelStyles _labelStyles(BuildContext context) {
+  final theme = Theme.of(context);
+  final colors = theme.colorScheme;
+  final base = DefaultTextStyle.of(context).style
+      .merge(theme.textTheme.bodySmall)
+      .copyWith(color: colors.onSurfaceVariant);
+  return (
+    base: base,
+    used: base.copyWith(color: colors.onSurface, fontWeight: FontWeight.w700),
+    // Tabular digits, so the label at any pressure up to the peak is no
+    // wider than its reserve at the peak: the figure, and the card's shared
+    // column, keep their width while the cursor moves (issue #5805).
+    now: base.copyWith(
+      color: colors.primary,
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
+}
 
 /// One label beside the figure: what it says, how it is drawn, its measured
 /// size, the level it points at, whether it has a level at all, and whether

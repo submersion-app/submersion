@@ -1711,7 +1711,11 @@ class MediaRepository {
       // then throw for that photo on every read.
       final query = _db.select(_db.mediaEnrichment)
         ..where((t) => t.mediaId.equals(mediaId))
-        ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+        ..orderBy([
+          (t) => OrderingTerm.desc(t.createdAt),
+          // A tie goes the way the media reads break it.
+          (t) => OrderingTerm.desc(t.id),
+        ])
         ..limit(1);
 
       final row = await query.getSingleOrNull();
@@ -1730,7 +1734,9 @@ class MediaRepository {
   Future<void> saveEnrichment(domain.MediaEnrichment enrichment) async {
     try {
       _log.info('Saving enrichment for media: ${enrichment.mediaId}');
-      await _writeEnrichmentRow(enrichment);
+      // One transaction, so its look-up and insert cannot interleave with
+      // another save of the same photo, which left two rows (issue #5787).
+      await _db.transaction(() => _writeEnrichmentRow(enrichment));
       SyncEventBus.notifyLocalChange();
       _log.info('Saved enrichment for media: ${enrichment.mediaId}');
     } catch (e, stackTrace) {
@@ -1786,16 +1792,32 @@ class MediaRepository {
     final now = DateTime.now();
     final id = enrichment.id.isEmpty ? _uuid.v4() : enrichment.id;
 
-    // Check if enrichment already exists for this media
-    final existing = await (_db.select(
-      _db.mediaEnrichment,
-    )..where((t) => t.mediaId.equals(enrichment.mediaId))).getSingleOrNull();
+    // The row reads show for this dive. Else a row of a dive the photo has
+    // left, re-pointed here; a row of another dive it is still on stays
+    // that dive's (issue #5787). media_id is not unique: a photo synced
+    // from two devices may have two rows for one dive.
+    final rows =
+        await (_db.select(_db.mediaEnrichment)
+              ..where((t) => t.mediaId.equals(enrichment.mediaId))
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.createdAt),
+                (t) => OrderingTerm.desc(t.id),
+              ]))
+            .get();
+    final linkedDives = rows.isEmpty
+        ? const <String>{}
+        : (await MediaOwnerLinkRepository().ownersOf(
+            enrichment.mediaId,
+          )).idsOf(MediaOwnerKind.dive).toSet();
+    final existing =
+        rows.where((r) => r.diveId == enrichment.diveId).firstOrNull ??
+        rows.where((r) => !linkedDives.contains(r.diveId)).firstOrNull;
 
     if (existing != null) {
       // Update existing enrichment
       await (_db.update(
         _db.mediaEnrichment,
-      )..where((t) => t.mediaId.equals(enrichment.mediaId))).write(
+      )..where((t) => t.id.equals(existing.id))).write(
         MediaEnrichmentCompanion(
           // The dive is part of the value, not just a back-pointer: an
           // enrichment is the join product of this media and ONE dive's
@@ -1977,6 +1999,33 @@ class MediaRepository {
       );
       rethrow;
     }
+  }
+
+  /// The oldest live row kept with no place (`retain_in_library`, no owner)
+  /// that is the same picture as [platformAssetId] or [localPath], or null
+  /// (issue #5771). With neither identity there is nothing to match.
+  Future<String?> findUnplacedMatch({
+    String? platformAssetId,
+    String? localPath,
+  }) async {
+    final identities = <(String, String)>[
+      if (platformAssetId?.trim() case final v? when v.isNotEmpty)
+        ('platform_asset_id', v),
+      if (localPath?.trim() case final v? when v.isNotEmpty) ('local_path', v),
+    ];
+    if (identities.isEmpty) return null;
+    final same = identities.map((i) => '${i.$1} = ?').join(' OR ');
+    final row = await _db
+        .customSelect(
+          'SELECT id FROM media '
+          'WHERE ($same) '
+          'AND retain_in_library = 1 '
+          'AND NOT ${MediaOwnerLinkRepository.hasAnyOwnerSql()} '
+          'ORDER BY created_at, id LIMIT 1',
+          variables: [for (final i in identities) Variable.withString(i.$2)],
+        )
+        .getSingleOrNull();
+    return row?.read<String>('id');
   }
 
   /// Get GPS coordinates from media attached to a dive.
@@ -2312,6 +2361,24 @@ class MediaRepository {
       CustomExpression<bool>(
         'EXISTS (SELECT 1 FROM media_owner_links ol '
         'WHERE ol.media_id = "${m.aliasedName}".id)',
+      );
+
+  /// Whether the row is the cover a diver chose for a species (issue
+  /// #5771). A cover may be kept with no place, and is still uploaded so it
+  /// reaches the diver's other devices; a cleared cover names no media.
+  ///
+  /// A live cover only, as the gallery shows one: the photo still carries
+  /// the species' tag. A cover whose tag was removed stands for nothing and
+  /// is not uploaded.
+  ///
+  /// Not correlated: species_covers has no index on media_id, and SQLite
+  /// builds this set once rather than scanning the covers per media row.
+  static Expression<bool> isSpeciesCover($MediaTable m) =>
+      CustomExpression<bool>(
+        '"${m.aliasedName}".id IN (SELECT sc.media_id FROM species_covers sc '
+        'JOIN media_species ms ON ms.media_id = sc.media_id '
+        'AND ms.species_id = sc.species_id '
+        'WHERE sc.media_id IS NOT NULL)',
       );
 
   /// Splits the media of dying owners of [kind] (orphan-prevention spec
@@ -3274,8 +3341,9 @@ class MediaRepository {
 
   /// Backfill candidates (design spec section 9): device-resident photos
   /// not yet confirmed in the media store, newest first so recent dives
-  /// gain protection soonest. Scoped to rows linked to a dive or site so
-  /// orphaned rows are never uploaded (orphan-prevention spec section 4.1).
+  /// gain protection soonest. Scoped to rows linked to a dive or site, or
+  /// chosen as a species cover, so orphaned rows are never uploaded
+  /// (orphan-prevention spec section 4.1).
   ///
   /// With [storeId], stamps made in another store do not count as copied.
   /// Unless [takesOver] (this device's store is the one the library
@@ -3297,6 +3365,28 @@ class MediaRepository {
     return rows.map((r) => r.read(id)!).toList();
   }
 
+  /// Whether [mediaId] is one a backfill would upload now: eligible, in
+  /// reach and not copied to [storeId] yet, by the same rule and with the
+  /// same [storeId] and [takesOver] as [getBackfillCandidateIds] (issue
+  /// #5771). For a caller that just made a row eligible and queues it
+  /// itself rather than waiting for the next backfill.
+  Future<bool> isUploadCandidate(
+    String mediaId, {
+    String? storeId,
+    bool takesOver = true,
+  }) async {
+    final id = _db.media.id;
+    final query = _db.selectOnly(_db.media)
+      ..addColumns([id])
+      ..where(
+        _db.media.id.equals(mediaId) &
+            _uploadEligible(await _syncRepository.getDeviceId()) &
+            _inReach(storeId, takesOver: takesOver) &
+            _uploadDone(storeId).not(),
+      );
+    return (await query.getSingleOrNull()) != null;
+  }
+
   /// How many of the rows the media store would ever hold are copied there
   /// (issue #3482): the same rule as [getBackfillCandidateIds], so what is
   /// left to copy is exactly what a backfill would upload.
@@ -3316,13 +3406,14 @@ class MediaRepository {
     return (copied: row.read(copied) ?? 0, total: row.read(total) ?? 0);
   }
 
-  /// How many logbook photos and videos only [storeId] holds (issue #3482):
-  /// cloud-backed rows whose stamps were made there or name no store. A
-  /// device that moves its copies to another store can no longer open them.
+  /// How many logbook photos and videos, and species covers, only [storeId]
+  /// holds (issues #3482, #5771): cloud-backed rows whose stamps were made
+  /// there or name no store. A device that moves its copies to another store
+  /// can no longer open them.
   Future<int> countHeldOnlyInStore(String storeId) async {
     final held = countAll(
       filter:
-          isLinkedToLogbook(_db.media) &
+          _keptInCloudCopies &
           _db.media.sourceType.equals('mediaStore') &
           (_db.media.remoteStoreId.isNull() |
               _db.media.remoteStoreId.equals(storeId)),
@@ -3333,15 +3424,27 @@ class MediaRepository {
     return row.read(held) ?? 0;
   }
 
+  /// The rows cloud copies are for, whoever uploads them: on a record of
+  /// the logbook, or a photo that is the live cover of a species (issue
+  /// #5771). A cover kept with no place is uploaded only as a photo: a
+  /// species is never worth a whole video's upload. Shared by
+  /// [_uploadEligible] and [countHeldOnlyInStore], so what is uploaded is
+  /// what a store switch warns about.
+  Expression<bool> get _keptInCloudCopies =>
+      isLinkedToLogbook(_db.media) |
+      (isSpeciesCover(_db.media) & _db.media.fileType.equals('photo'));
+
   /// Rows the media store holds a copy of once uploaded: linked to the
-  /// logbook, and this device's own (or from before origin tracking).
+  /// logbook or a photo that is the cover of a species (the one row kept
+  /// with no place that is uploaded, issue #5771), and this device's own
+  /// (or from before origin tracking).
   ///
   /// A row another device imported is that device's to upload: this one
   /// cannot read its path, so enqueueing it only manufactures a "source
   /// unavailable" failure. Rows from before origin tracking carry no id and
   /// keep today's verdict.
   Expression<bool> _uploadEligible(String thisDevice) =>
-      isLinkedToLogbook(_db.media) &
+      _keptInCloudCopies &
       (_db.media.originDeviceId.isNull() |
           _db.media.originDeviceId.equals(thisDevice)) &
       // Photos from any uploadable source.

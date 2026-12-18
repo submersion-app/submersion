@@ -5813,6 +5813,24 @@ abstract class AppLocalizations {
   /// **'Enter buddy name'**
   String get buddies_field_nameHint;
 
+  /// No description provided for @buddies_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix'**
+  String get buddies_field_nameSuffix;
+
+  /// No description provided for @buddies_field_nameSuffix_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells buddies with the same name apart'**
+  String get buddies_field_nameSuffix_hint;
+
+  /// Offer in the buddy editor to move a bracketed hint at the end of the name into the name suffix field.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{suffix}\" to suffix'**
+  String buddies_edit_moveToSuffix(String suffix);
+
   /// No description provided for @buddies_field_excludedFromRankings.
   ///
   /// In en, this message translates to:
@@ -7799,6 +7817,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Gallery'**
   String get certifications_edit_photo_chooseFromGallery;
+
+  /// No description provided for @certifications_edit_photo_chooseFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get certifications_edit_photo_chooseFromFiles;
 
   /// No description provided for @certifications_edit_photo_removeTooltip.
   ///
@@ -15524,6 +15548,12 @@ abstract class AppLocalizations {
   /// **'Choose Photo'**
   String get ocrImport_scanPage_pickPhoto;
 
+  /// No description provided for @ocrImport_scanPage_pickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get ocrImport_scanPage_pickFile;
+
   /// No description provided for @ocrImport_scanPage_takePhoto.
   ///
   /// In en, this message translates to:
@@ -17329,6 +17359,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} missing'**
   String diveLog_numbering_missingCount(Object count);
+
+  /// No description provided for @diveLog_numbering_missingDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dive #{number}'**
+  String diveLog_numbering_missingDive(Object number);
+
+  /// No description provided for @diveLog_numbering_missingDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dives #{start}-{end}'**
+  String diveLog_numbering_missingDives(Object start, Object end);
+
+  /// No description provided for @diveLog_numbering_moreGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more gap} other{{count} more gaps}}'**
+  String diveLog_numbering_moreGaps(int count);
 
   /// No description provided for @diveLog_numbering_renumberAll.
   ///
@@ -27484,6 +27532,24 @@ abstract class AppLocalizations {
   /// **'Owned For'**
   String get equipment_detail_ownedForLabel;
 
+  /// Label of the date a retired item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Retired on'**
+  String get equipment_ownershipEnd_retiredOnLabel;
+
+  /// Label of the date a sold item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on'**
+  String get equipment_ownershipEnd_soldOnLabel;
+
+  /// Label of the date a lost item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Lost on'**
+  String get equipment_ownershipEnd_lostOnLabel;
+
   /// No description provided for @equipment_detail_parentWithStatus.
   ///
   /// In en, this message translates to:
@@ -32791,6 +32857,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use as cover'**
   String get marineLife_speciesDetail_useAsCover;
+
+  /// No description provided for @marineLife_speciesDetail_changeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get marineLife_speciesDetail_changeCover;
+
+  /// No description provided for @marineLife_coverSheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover'**
+  String get marineLife_coverSheet_title;
+
+  /// No description provided for @marineLife_coverSheet_fromOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'From your photos or files'**
+  String get marineLife_coverSheet_fromOutside;
+
+  /// No description provided for @marineLife_coverSheet_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the app choose'**
+  String get marineLife_coverSheet_automatic;
+
+  /// No description provided for @marineLife_coverSheet_videoNotCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a photo: a video can\'t be a cover'**
+  String get marineLife_coverSheet_videoNotCover;
+
+  /// No description provided for @marineLife_coverSheet_tileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture {index} of {count}'**
+  String marineLife_coverSheet_tileLabel(int index, int count);
 
   /// No description provided for @marineLife_speciesDetail_removeCover.
   ///
@@ -38139,6 +38241,36 @@ abstract class AppLocalizations {
   /// **'TTS {minutes}′'**
   String plannerCanvas_scrub_tts(String minutes);
 
+  /// Bailout chart scrub readout: the problem-solving hold at the failure depth
+  ///
+  /// In en, this message translates to:
+  /// **'Problem solving'**
+  String get plannerCanvas_rmvPhase_problemSolving;
+
+  /// Bailout chart scrub readout: the hypercapnia breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Hypercapnia'**
+  String get plannerCanvas_rmvPhase_hypercapnia;
+
+  /// Bailout chart scrub readout: the stressed breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Stressed'**
+  String get plannerCanvas_rmvPhase_stressed;
+
+  /// Bailout chart scrub readout: the deco breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Deco'**
+  String get plannerCanvas_rmvPhase_deco;
+
+  /// Bailout chart scrub readout: breathing-rate phase and its rate
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} {rate}'**
+  String plannerCanvas_scrub_rmv(String phase, String rate);
+
   /// No description provided for @plannerCanvas_scrub_readout.
   ///
   /// In en, this message translates to:
@@ -42100,6 +42232,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That file is not a backup of this library.'**
   String get sharedLibrary_backups_importRefused;
+
+  /// No description provided for @sharedLibrary_backups_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That backup is too large to open, or its size could not be read.'**
+  String get sharedLibrary_backups_tooLarge;
+
+  /// No description provided for @sharedLibrary_backups_libraryTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This library is too large to back up.'**
+  String get sharedLibrary_backups_libraryTooLarge;
 
   /// No description provided for @sharedLibrary_backups_ownersOnly.
   ///
@@ -46475,6 +46619,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Social handle'**
   String get settings_conflict_field_socialHandle;
+
+  /// No description provided for @settings_conflict_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Name suffix'**
+  String get settings_conflict_field_nameSuffix;
 
   /// No description provided for @settings_conflict_field_priorDiveTimeSeconds.
   ///
@@ -54520,7 +54670,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_category_geographic_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Countries & regions'**
+  /// **'Countries, regions & waters'**
   String get insights_category_geographic_subtitle;
 
   /// No description provided for @insights_category_geographic_title.
@@ -56394,6 +56544,40 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dives Per Trip'**
   String get insights_geographic_trips_title;
+
+  /// No description provided for @insights_geographic_waters_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives at a site with a body of water'**
+  String get insights_geographic_waters_empty;
+
+  /// No description provided for @insights_geographic_waters_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load body of water data'**
+  String get insights_geographic_waters_error;
+
+  /// No description provided for @insights_geographic_waters_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives by body of water'**
+  String get insights_geographic_waters_subtitle;
+
+  /// No description provided for @insights_geographic_waters_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bodies of water. Top: {topName} with {topCount} dives'**
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  );
+
+  /// No description provided for @insights_geographic_waters_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodies of Water'**
+  String get insights_geographic_waters_title;
 
   /// No description provided for @insights_listContent_selectedSuffix.
   ///
@@ -67360,6 +67544,30 @@ abstract class AppLocalizations {
   /// **'Show long breaks in diving as a narrow hatched band'**
   String get settings_appearance_trendGaps_subtitle;
 
+  /// No description provided for @settings_notifications_hapticFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get settings_notifications_hapticFeedback;
+
+  /// No description provided for @settings_notifications_hapticFeedback_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short vibrations confirm actions and mark the end of a list'**
+  String get settings_notifications_hapticFeedback_subtitle;
+
+  /// No description provided for @settings_notifications_header_haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get settings_notifications_header_haptics;
+
+  /// No description provided for @settings_section_notifications_subtitle_haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Service reminders & haptics'**
+  String get settings_section_notifications_subtitle_haptics;
+
   /// No description provided for @settings_appearance_countryFlags_title.
   ///
   /// In en, this message translates to:
@@ -71069,6 +71277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installed'**
   String get attrLabel_installed_date;
+
+  /// No description provided for @attrLabel_ownership_end_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership ended'**
+  String get attrLabel_ownership_end_date;
 
   /// No description provided for @attrLabel_rechargeable.
   ///
@@ -75884,6 +76098,12 @@ abstract class AppLocalizations {
     String gas,
   );
 
+  /// A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.'**
+  String dataQuality_msg_starterCylinder(int tankNumber);
+
   /// No description provided for @dataQuality_msg_switchMod.
   ///
   /// In en, this message translates to:
@@ -75973,6 +76193,18 @@ abstract class AppLocalizations {
   /// **'Two cylinders carry a near-identical pressure series'**
   String get dataQuality_msg_twinTanks;
 
+  /// No description provided for @dataQuality_msg_copiedSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders with different gases'**
+  String get dataQuality_msg_copiedSeries;
+
+  /// Wrong cylinder finding: one cylinder's pressure series was copied onto another cylinder of the same gas but a different role, such as back gas and deco.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders of different roles'**
+  String get dataQuality_msg_copiedSeriesRoles;
+
   /// No description provided for @dataQuality_msg_sourceDepth.
   ///
   /// In en, this message translates to:
@@ -75996,6 +76228,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources disagree on water temperature: {primary} vs. {source}'**
   String dataQuality_msg_sourceTemp(String primary, String source);
+
+  /// A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary)'**
+  String dataQuality_msg_sourceValuePrimary(String value);
+
+  /// The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary, same stretch)'**
+  String dataQuality_msg_sourceValuePrimaryWindow(String value);
+
+  /// A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ({source})'**
+  String dataQuality_msg_sourceValueNamed(String value, String source);
 
   /// No description provided for @dataQuality_repairLabel_shiftTime.
   ///
@@ -76216,6 +76466,12 @@ abstract class AppLocalizations {
   /// **'Correct to {gas}'**
   String dataQuality_repairLabel_rescaleGasMix(String gas);
 
+  /// Button that removes an untouched default cylinder no computer recorded from the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cylinder'**
+  String get dataQuality_repairLabel_removeStarterCylinder;
+
   /// No description provided for @dataQuality_repairLabel_recompute.
   ///
   /// In en, this message translates to:
@@ -76251,6 +76507,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move series to another cylinder'**
   String get dataQuality_repairLabel_reassignSeries;
+
+  /// Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2, or by its role, such as Deco, when both cylinders hold one gas.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the copy from the {gas} cylinder'**
+  String dataQuality_repairLabel_removeCopiedSeries(String gas);
 
   /// Repair button that writes the suggested gas switches to the dive.
   ///
@@ -76372,6 +76634,42 @@ abstract class AppLocalizations {
   /// **'{count} failed'**
   String dataQuality_bulk_failed(int count);
 
+  /// Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove redundant file sources'**
+  String get dataQuality_redundantSources_button;
+
+  /// Title of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}'**
+  String dataQuality_redundantSources_title(int count);
+
+  /// Body of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.'**
+  String get dataQuality_redundantSources_body;
+
+  /// Confirm button of the dialog that removes redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get dataQuality_redundantSources_confirm;
+
+  /// Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely.
+  ///
+  /// In en, this message translates to:
+  /// **'No file source here can be removed safely'**
+  String get dataQuality_redundantSources_none;
+
+  /// Snackbar after redundant file sources were removed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}'**
+  String dataQuality_redundantSources_done(int count);
+
   /// Inbox menu item that dismisses every finding the current filter shows.
   ///
   /// In en, this message translates to:
@@ -76425,6 +76723,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make primary'**
   String get dataQuality_setPrimary_confirm;
+
+  /// Line in the Make primary dialog saying what the dive time becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive time becomes {duration}.'**
+  String dataQuality_setPrimary_effectDuration(String duration);
+
+  /// Line in the Make primary dialog saying what the max depth becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The max depth becomes {depth}.'**
+  String dataQuality_setPrimary_effectDepth(String depth);
+
+  /// Line in the Make primary dialog saying what the water temperature becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The water temperature becomes {temperature}.'**
+  String dataQuality_setPrimary_effectTemp(String temperature);
 
   /// No description provided for @dataQuality_repairLabel_compare.
   ///
@@ -97660,6 +97976,12 @@ abstract class AppLocalizations {
   /// **'Choose from Library'**
   String get profilePhoto_source_library;
 
+  /// No description provided for @profilePhoto_source_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get profilePhoto_source_files;
+
   /// No description provided for @profilePhoto_source_file.
   ///
   /// In en, this message translates to:
@@ -98475,11 +98797,71 @@ abstract class AppLocalizations {
   /// **'Transmitter serial mismatch'**
   String get dataQuality_detector_transmitter_gear_serial_mismatch;
 
+  /// No description provided for @dataQuality_detector_starter_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused default cylinder'**
+  String get dataQuality_detector_starter_cylinder;
+
   /// No description provided for @dataQuality_msg_transmitterGearSerialMismatch.
   ///
   /// In en, this message translates to:
   /// **'Transmitter {serial} is linked to a gear item recorded with a different serial'**
   String dataQuality_msg_transmitterGearSerialMismatch(String serial);
+
+  /// No description provided for @dataQuality_detector_teric_serial_order.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed Teric serial'**
+  String get dataQuality_detector_teric_serial_order;
+
+  /// A Teric serial finding: the stored serials and the serials printed on the transmitters, as dataQuality_msg_tericSerialPair pieces joined by the locale's list separator (issue #5782).
+  ///
+  /// In en, this message translates to:
+  /// **'The Teric stored transmitter serials with their digit pairs reversed: {pairs}'**
+  String dataQuality_msg_tericSerialOrder(String pairs);
+
+  /// One stored serial and the serial it really is, in a Teric serial finding.
+  ///
+  /// In en, this message translates to:
+  /// **'{stored} is {corrected}'**
+  String dataQuality_msg_tericSerialPair(String stored, String corrected);
+
+  /// Joins the dataQuality_msg_tericSerialPair pieces of one Teric serial finding, space included where the language puts one.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get dataQuality_msg_tericSerialListSeparator;
+
+  /// Repair button: corrects the reversed Teric serials on every flagged dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct Teric serials'**
+  String get dataQuality_repairLabel_correctTericSerials;
+
+  /// Summary after correcting Teric serials: how many dives changed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Serials corrected on 1 dive} other{Serials corrected on {count} dives}}'**
+  String dataQuality_tericSerials_done(int count);
+
+  /// Added to the Teric serial summary: dives where two cylinders turned out to be one and were merged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}'**
+  String dataQuality_tericSerials_merged(int count);
+
+  /// Added to the Teric serial summary: dives whose duplicate cylinders could not be merged, left to their duplicate cylinder finding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Duplicate cylinders could not be merged on 1 dive} other{Duplicate cylinders could not be merged on {count} dives}}'**
+  String dataQuality_tericSerials_mergeFailed(int count);
+
+  /// Added to the Teric serial summary: registry entries left for the diver, because another set-up entry already has the corrected serial or another download still reads a transmitter labelled with the reversed one.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter entries to review: {count}'**
+  String dataQuality_tericSerials_conflicts(int count);
 
   /// No description provided for @dataQuality_repairLabel_useAsBailout.
   ///
@@ -101261,6 +101643,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get query_siteTypes_name;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Body of water'**
+  String get query_sites_bodyOfWater;
 
   /// Field label in the query builder
   ///

@@ -306,11 +306,16 @@ abstract class DiveComputerHostApi {
 
   void stopDiscovery();
 
+  /// [cutoffSeconds], when set, ends a newest-first download once its dives
+  /// reach it (two in a row starting on or before it): the dive's wall-clock
+  /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  /// backends ignore it.
   @async
   void startDownload(
     DiscoveredDevice device,
     String? fingerprint,
     bool syncClock,
+    int? cutoffSeconds,
   );
 
   void cancelDownload();

@@ -2143,6 +2143,18 @@
   "buddies_field_linkedProfile": "Linked profile",
   "buddies_field_linkedProfileNone": "Not linked",
   "buddies_field_nameHint": "Enter buddy name",
+  "buddies_field_nameSuffix": "Suffix",
+  "buddies_field_nameSuffix_hint": "Tells buddies with the same name apart",
+  "buddies_edit_moveToSuffix": "Move \"{suffix}\" to suffix",
+  "@buddies_edit_moveToSuffix": {
+    "description": "Offer in the buddy editor to move a bracketed hint at the end of the name into the name suffix field.",
+    "placeholders": {
+      "suffix": {
+        "type": "String",
+        "example": "Egypt"
+      }
+    }
+  },
   "buddies_field_excludedFromRankings": "Leave out of buddy rankings",
   "buddies_field_excludedFromRankingsHint": "Dives together still count as buddy dives.",
   "buddies_field_nameRequired": "Name *",
@@ -3067,6 +3079,7 @@
   "certifications_edit_photo_addSemanticLabel": "Add {label} photo. Tap to select",
   "certifications_edit_photo_attachedSemanticLabel": "{label} photo attached. Tap to change",
   "certifications_edit_photo_chooseFromGallery": "Choose from Gallery",
+  "certifications_edit_photo_chooseFromFiles": "Choose from Files",
   "certifications_edit_photo_removeTooltip": "Remove {label} photo",
   "certifications_edit_photo_takePhoto": "Take Photo",
   "certifications_edit_validation_certificationOrTitleRequired": "Choose a certification or enter a title",
@@ -5834,6 +5847,7 @@
   "diveLog_listPage_bottomSheet_scanPaperLog": "Scan Paper Log",
   "ocrImport_scanPage_processing": "Reading page...",
   "ocrImport_scanPage_pickPhoto": "Choose Photo",
+  "ocrImport_scanPage_pickFile": "Choose File",
   "ocrImport_scanPage_takePhoto": "Take Photo",
   "ocrImport_scanPage_nothingRead": "Couldn't read much from this page - fields left blank",
   "ocrImport_scanPage_engineMissing": "Text recognition is not available. Install Tesseract to scan paper logs (for example: sudo apt install tesseract-ocr).",
@@ -6495,6 +6509,9 @@
   "diveLog_numbering_gapsDetected": "Gaps Detected",
   "diveLog_numbering_issuesDetected": "Issues detected",
   "diveLog_numbering_missingCount": "{count} missing",
+  "diveLog_numbering_missingDive": "Missing dive #{number}",
+  "diveLog_numbering_missingDives": "Missing dives #{start}-{end}",
+  "diveLog_numbering_moreGaps": "{count, plural, =1{{count} more gap} other{{count} more gaps}}",
   "diveLog_numbering_renumberAll": "Renumber all dives",
   "diveLog_numbering_renumberAllDesc": "Assign sequential numbers based on dive date/time",
   "diveLog_numbering_renumberDialog_cancel": "Cancel",
@@ -7294,6 +7311,30 @@
     "placeholders": {
       "count": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDive": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDives": {
+    "placeholders": {
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_moreGaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -10502,6 +10543,12 @@
   "equipment_detail_notFoundTitle": "Equipment Not Found",
   "equipment_detail_notesTitle": "Notes",
   "equipment_detail_ownedForLabel": "Owned For",
+  "equipment_ownershipEnd_retiredOnLabel": "Retired on",
+  "@equipment_ownershipEnd_retiredOnLabel": {"description": "Label of the date a retired item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
+  "equipment_ownershipEnd_soldOnLabel": "Sold on",
+  "@equipment_ownershipEnd_soldOnLabel": {"description": "Label of the date a sold item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
+  "equipment_ownershipEnd_lostOnLabel": "Lost on",
+  "@equipment_ownershipEnd_lostOnLabel": {"description": "Label of the date a lost item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -12633,6 +12680,22 @@
   "marineLife_speciesDetail_byMonth": "Dives by month",
   "marineLife_speciesDetail_timelineTitle": "Timeline",
   "marineLife_speciesDetail_useAsCover": "Use as cover",
+  "marineLife_speciesDetail_changeCover": "Change cover",
+  "marineLife_coverSheet_title": "Choose a cover",
+  "marineLife_coverSheet_fromOutside": "From your photos or files",
+  "marineLife_coverSheet_automatic": "Let the app choose",
+  "marineLife_coverSheet_videoNotCover": "Pick a photo: a video can't be a cover",
+  "marineLife_coverSheet_tileLabel": "Picture {index} of {count}",
+  "@marineLife_coverSheet_tileLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "marineLife_speciesDetail_removeCover": "Remove cover",
   "marineLife_speciesDetail_cover": "Cover",
   "marineLife_speciesDetail_findPhotos": "Find photos",
@@ -15684,6 +15747,16 @@
       }
     }
   },
+  "plannerCanvas_rmvPhase_problemSolving": "Problem solving",
+  "@plannerCanvas_rmvPhase_problemSolving": {"description": "Bailout chart scrub readout: the problem-solving hold at the failure depth"},
+  "plannerCanvas_rmvPhase_hypercapnia": "Hypercapnia",
+  "@plannerCanvas_rmvPhase_hypercapnia": {"description": "Bailout chart scrub readout: the hypercapnia breathing-rate phase"},
+  "plannerCanvas_rmvPhase_stressed": "Stressed",
+  "@plannerCanvas_rmvPhase_stressed": {"description": "Bailout chart scrub readout: the stressed breathing-rate phase"},
+  "plannerCanvas_rmvPhase_deco": "Deco",
+  "@plannerCanvas_rmvPhase_deco": {"description": "Bailout chart scrub readout: the deco breathing-rate phase"},
+  "plannerCanvas_scrub_rmv": "{phase} {rate}",
+  "@plannerCanvas_scrub_rmv": {"description": "Bailout chart scrub readout: breathing-rate phase and its rate", "placeholders": {"phase": {"type": "String"}, "rate": {"type": "String"}}},
   "plannerCanvas_scrub_readout": "RT {minutes}′ · {depth}",
   "@plannerCanvas_scrub_readout": {
     "placeholders": {
@@ -16945,6 +17018,8 @@
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
+  "sharedLibrary_backups_tooLarge": "That backup is too large to open, or its size could not be read.",
+  "sharedLibrary_backups_libraryTooLarge": "This library is too large to back up.",
   "sharedLibrary_backups_ownersOnly": "Only owners manage backups.",
   "sharedLibrary_backups_done": "Backup made",
   "sharedLibrary_library_myKey": "Your key {fingerprint}",
@@ -17842,6 +17917,7 @@
   "settings_conflict_field_cardLastDive": "Last dive (from their card)",
   "settings_conflict_field_cardReceivedAt": "Card received",
   "settings_conflict_field_socialHandle": "Social handle",
+  "settings_conflict_field_nameSuffix": "Name suffix",
   "settings_conflict_field_priorDiveTimeSeconds": "Dive time before this log",
   "settings_conflict_field_problemSolvingMinutes": "Problem-solving time",
   "settings_conflict_field_provider": "Provider",
@@ -20176,7 +20252,7 @@
   "insights_category_equipment_title": "Equipment",
   "insights_category_gas_subtitle": "Gas consumption & gas mixes",
   "insights_category_gas_title": "Air Consumption",
-  "insights_category_geographic_subtitle": "Countries & regions",
+  "insights_category_geographic_subtitle": "Countries, regions & waters",
   "insights_category_geographic_title": "Geographic",
   "insights_category_marineLife_subtitle": "Species sightings",
   "insights_category_marineLife_title": "Species",
@@ -20695,6 +20771,11 @@
   "insights_geographic_trips_subtitle": "Most productive trips",
   "insights_geographic_trips_summary": "{count} trips. Top: {topName} with {topCount} dives",
   "insights_geographic_trips_title": "Dives Per Trip",
+  "insights_geographic_waters_empty": "No dives at a site with a body of water",
+  "insights_geographic_waters_error": "Failed to load body of water data",
+  "insights_geographic_waters_subtitle": "Dives by body of water",
+  "insights_geographic_waters_summary": "{count} bodies of water. Top: {topName} with {topCount} dives",
+  "insights_geographic_waters_title": "Bodies of Water",
   "insights_listContent_selectedSuffix": ", selected",
   "insights_marineLife_appBar_title": "Species",
   "insights_marineLife_bestSites_empty": "No site data",
@@ -21133,6 +21214,19 @@
     }
   },
   "@insights_geographic_trips_summary": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "topName": {
+        "type": "Object"
+      },
+      "topCount": {
+        "type": "Object"
+      }
+    }
+  },
+  "@insights_geographic_waters_summary": {
     "placeholders": {
       "count": {
         "type": "Object"
@@ -26095,6 +26189,10 @@
   "settings_appearance_showProfilePanel_subtitle": "Display dive profile chart above the table by default",
   "settings_appearance_trendGaps": "Collapse gaps in trend charts",
   "settings_appearance_trendGaps_subtitle": "Show long breaks in diving as a narrow hatched band",
+  "settings_notifications_hapticFeedback": "Haptic feedback",
+  "settings_notifications_hapticFeedback_subtitle": "Short vibrations confirm actions and mark the end of a list",
+  "settings_notifications_header_haptics": "Haptics",
+  "settings_section_notifications_subtitle_haptics": "Service reminders & haptics",
   "settings_appearance_countryFlags_title": "Country flags",
   "settings_appearance_countryFlags_subtitle_sites": "Show a small flag beside each site's location",
   "settings_appearance_countryFlags_subtitle_dives": "Show a small flag beside each dive's site location",
@@ -27904,6 +28002,7 @@
   "attrLabel_burn_time_h": "Burn time",
   "attrLabel_cell_slot": "Cell slot",
   "attrLabel_installed_date": "Installed",
+  "attrLabel_ownership_end_date": "Ownership ended",
   "attrLabel_rechargeable": "Rechargeable",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",
@@ -29904,6 +30003,15 @@
       }
     }
   },
+  "dataQuality_msg_starterCylinder": "Cylinder {tankNumber} is the default cylinder a new dive starts with, never edited, and none of this dive's computers recorded its gas. It still counts toward gas use and statistics.",
+  "@dataQuality_msg_starterCylinder": {
+    "description": "A cylinder the new-dive form added that the diver never edited, on a dive whose computers recorded none of its gas (issue #5798); {tankNumber} is its number on the dive page.",
+    "placeholders": {
+      "tankNumber": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_msg_switchMod": "Gas switch at {depth} is beyond that gas's MOD of {mod}",
   "@dataQuality_msg_switchMod": {
     "placeholders": {
@@ -30024,6 +30132,11 @@
     }
   },
   "dataQuality_msg_twinTanks": "Two cylinders carry a near-identical pressure series",
+  "dataQuality_msg_copiedSeries": "One pressure series is copied onto two cylinders with different gases",
+  "dataQuality_msg_copiedSeriesRoles": "One pressure series is copied onto two cylinders of different roles",
+  "@dataQuality_msg_copiedSeriesRoles": {
+    "description": "Wrong cylinder finding: one cylinder's pressure series was copied onto another cylinder of the same gas but a different role, such as back gas and deco."
+  },
   "dataQuality_msg_sourceDepth": "Sources disagree on max depth: {primary} vs {source}",
   "@dataQuality_msg_sourceDepth": {
     "placeholders": {
@@ -30051,6 +30164,36 @@
   "@dataQuality_msg_sourceTemp": {
     "placeholders": {
       "primary": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValuePrimary": "{value} (primary)",
+  "@dataQuality_msg_sourceValuePrimary": {
+    "description": "A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (primary, same stretch)",
+  "@dataQuality_msg_sourceValuePrimaryWindow": {
+    "description": "The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValueNamed": "{value} ({source})",
+  "@dataQuality_msg_sourceValueNamed": {
+    "description": "A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.",
+    "placeholders": {
+      "value": {
         "type": "String"
       },
       "source": {
@@ -30249,12 +30392,25 @@
       }
     }
   },
+  "dataQuality_repairLabel_removeStarterCylinder": "Remove cylinder",
+  "@dataQuality_repairLabel_removeStarterCylinder": {
+    "description": "Button that removes an untouched default cylinder no computer recorded from the dive."
+  },
   "dataQuality_repairLabel_recompute": "Recalculate from profile",
   "dataQuality_repairLabel_swapPressures": "Swap start/end pressure",
   "dataQuality_repairLabel_setFromSeries": "Use sensor values",
   "dataQuality_repairLabel_swapSeries": "Swap cylinder series",
   "dataQuality_repairLabel_uncrossSeries": "Move each series to its cylinder",
   "dataQuality_repairLabel_reassignSeries": "Move series to another cylinder",
+  "dataQuality_repairLabel_removeCopiedSeries": "Remove the copy from the {gas} cylinder",
+  "@dataQuality_repairLabel_removeCopiedSeries": {
+    "description": "Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2, or by its role, such as Deco, when both cylinders hold one gas.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Add gas switch} other{Add {count} gas switches}}",
   "@dataQuality_repairLabel_addGasSwitches": {
     "description": "Repair button that writes the suggested gas switches to the dive.",
@@ -30387,6 +30543,40 @@
       }
     }
   },
+  "dataQuality_redundantSources_button": "Remove redundant file sources",
+  "@dataQuality_redundantSources_button": {
+    "description": "Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording."
+  },
+  "dataQuality_redundantSources_title": "{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}",
+  "@dataQuality_redundantSources_title": {
+    "description": "Title of the dialog confirming the removal of redundant file sources.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_redundantSources_body": "Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.",
+  "@dataQuality_redundantSources_body": {
+    "description": "Body of the dialog confirming the removal of redundant file sources."
+  },
+  "dataQuality_redundantSources_confirm": "Remove",
+  "@dataQuality_redundantSources_confirm": {
+    "description": "Confirm button of the dialog that removes redundant file sources."
+  },
+  "dataQuality_redundantSources_none": "No file source here can be removed safely",
+  "@dataQuality_redundantSources_none": {
+    "description": "Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely."
+  },
+  "dataQuality_redundantSources_done": "{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}",
+  "@dataQuality_redundantSources_done": {
+    "description": "Snackbar after redundant file sources were removed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_action_dismissAllShown": "Dismiss all shown ({count})",
   "@dataQuality_action_dismissAllShown": {
     "description": "Inbox menu item that dismisses every finding the current filter shows.",
@@ -30440,6 +30630,33 @@
   },
   "dataQuality_setPrimary_bodyUnnamed": "The dive's depth, duration and profile will come from this source. You can change this again under the dive's data sources.",
   "dataQuality_setPrimary_confirm": "Make primary",
+  "dataQuality_setPrimary_effectDuration": "The dive time becomes {duration}.",
+  "@dataQuality_setPrimary_effectDuration": {
+    "description": "Line in the Make primary dialog saying what the dive time becomes.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectDepth": "The max depth becomes {depth}.",
+  "@dataQuality_setPrimary_effectDepth": {
+    "description": "Line in the Make primary dialog saying what the max depth becomes.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectTemp": "The water temperature becomes {temperature}.",
+  "@dataQuality_setPrimary_effectTemp": {
+    "description": "Line in the Make primary dialog saying what the water temperature becomes.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_compare": "Compare profiles",
   "dataQuality_settings_title": "Data quality",
   "dataQuality_settings_subtitle": "Choose which checks run when scanning",
@@ -37314,6 +37531,7 @@
   "common_camera_unavailable": "The camera could not be opened. Please allow camera access in Settings.",
   "common_photo_pickFailed": "The photo could not be opened. Try another one.",
   "profilePhoto_source_library": "Choose from Library",
+  "profilePhoto_source_files": "Choose from Files",
   "profilePhoto_source_file": "Choose File",
   "profilePhoto_source_contacts": "Choose from Contacts",
   "profilePhoto_action_remove": "Remove Photo",
@@ -37701,10 +37919,63 @@
     }
   },
   "dataQuality_detector_transmitter_gear_serial_mismatch": "Transmitter serial mismatch",
+  "dataQuality_detector_starter_cylinder": "Unused default cylinder",
   "dataQuality_msg_transmitterGearSerialMismatch": "Transmitter {serial} is linked to a gear item recorded with a different serial",
   "@dataQuality_msg_transmitterGearSerialMismatch": {
     "placeholders": {
       "serial": { "type": "String" }
+    }
+  },
+  "dataQuality_detector_teric_serial_order": "Reversed Teric serial",
+  "dataQuality_msg_tericSerialOrder": "The Teric stored transmitter serials with their digit pairs reversed: {pairs}",
+  "@dataQuality_msg_tericSerialOrder": {
+    "description": "A Teric serial finding: the stored serials and the serials printed on the transmitters, as dataQuality_msg_tericSerialPair pieces joined by the locale's list separator (issue #5782).",
+    "placeholders": {
+      "pairs": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialPair": "{stored} is {corrected}",
+  "@dataQuality_msg_tericSerialPair": {
+    "description": "One stored serial and the serial it really is, in a Teric serial finding.",
+    "placeholders": {
+      "stored": { "type": "String" },
+      "corrected": { "type": "String" }
+    }
+  },
+  "dataQuality_msg_tericSerialListSeparator": ", ",
+  "@dataQuality_msg_tericSerialListSeparator": {
+    "description": "Joins the dataQuality_msg_tericSerialPair pieces of one Teric serial finding, space included where the language puts one."
+  },
+  "dataQuality_repairLabel_correctTericSerials": "Correct Teric serials",
+  "@dataQuality_repairLabel_correctTericSerials": {
+    "description": "Repair button: corrects the reversed Teric serials on every flagged dive."
+  },
+  "dataQuality_tericSerials_done": "{count, plural, =1{Serials corrected on 1 dive} other{Serials corrected on {count} dives}}",
+  "@dataQuality_tericSerials_done": {
+    "description": "Summary after correcting Teric serials: how many dives changed.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_merged": "{count, plural, =1{Duplicate cylinders merged on 1 dive} other{Duplicate cylinders merged on {count} dives}}",
+  "@dataQuality_tericSerials_merged": {
+    "description": "Added to the Teric serial summary: dives where two cylinders turned out to be one and were merged.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_mergeFailed": "{count, plural, =1{Duplicate cylinders could not be merged on 1 dive} other{Duplicate cylinders could not be merged on {count} dives}}",
+  "@dataQuality_tericSerials_mergeFailed": {
+    "description": "Added to the Teric serial summary: dives whose duplicate cylinders could not be merged, left to their duplicate cylinder finding.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataQuality_tericSerials_conflicts": "Transmitter entries to review: {count}",
+  "@dataQuality_tericSerials_conflicts": {
+    "description": "Added to the Teric serial summary: registry entries left for the diver, because another set-up entry already has the corrected serial or another download still reads a transmitter labelled with the reversed one.",
+    "placeholders": {
+      "count": { "type": "int" }
     }
   },
   "dataQuality_repairLabel_useAsBailout": "Use as bailout",
@@ -38746,6 +39017,8 @@
   "@query_sightings_species": {"description": "Field label in the query builder"},
   "query_siteTypes_name": "Name",
   "@query_siteTypes_name": {"description": "Field label in the query builder"},
+  "query_sites_bodyOfWater": "Body of water",
+  "@query_sites_bodyOfWater": {"description": "Field label in the query builder"},
   "query_sites_city": "City",
   "@query_sites_city": {"description": "Field label in the query builder"},
   "query_sites_coordinates": "Coordinates",

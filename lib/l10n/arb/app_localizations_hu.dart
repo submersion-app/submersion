@@ -3772,6 +3772,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get buddies_field_nameHint => 'Add meg a búvártárs nevét';
 
   @override
+  String get buddies_field_nameSuffix => 'Kiegészítés';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Megkülönbözteti az azonos nevű társakat';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '„$suffix” áthelyezése a kiegészítésbe';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Kihagyás a merülőtárs-rangsorokból';
 
@@ -5095,6 +5107,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get certifications_edit_photo_chooseFromGallery =>
       'Válasszon a galériából';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles =>
+      'Válasszon a fájlok közül';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9889,6 +9905,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Fotó kiválasztása';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Fájl kiválasztása';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Fotó készítése';
 
   @override
@@ -11035,6 +11054,26 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count hiányzik';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Hiányzó merülés: #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Hiányzó merülések: #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count hézag',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -17287,6 +17326,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'Birtoklási idő';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Kivonva';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Eladva';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Elveszett';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -20736,6 +20784,28 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_useAsCover => 'Beállítás borítóként';
+
+  @override
+  String get marineLife_speciesDetail_changeCover => 'Borító módosítása';
+
+  @override
+  String get marineLife_coverSheet_title => 'Borító kiválasztása';
+
+  @override
+  String get marineLife_coverSheet_fromOutside =>
+      'A fotóidból vagy fájljaidból';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Az alkalmazás válasszon';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Válassz fotót: videó nem lehet borító';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '$count kép közül a(z) $index.';
+  }
 
   @override
   String get marineLife_speciesDetail_removeCover => 'Borító eltávolítása';
@@ -24330,6 +24400,23 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Problémamegoldás';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hiperkapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stressz';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Dekó';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -26790,6 +26877,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'Ez a fájl nem ennek a könyvtárnak a mentése.';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Ez a mentés túl nagy a megnyitáshoz, vagy a mérete nem olvasható.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Ez a könyvtár túl nagy a mentéshez.';
 
   @override
   String get sharedLibrary_backups_ownersOnly =>
@@ -29493,6 +29588,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'Közösségimédia-név';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Névkiegészítés';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -34346,7 +34444,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_category_gas_title => 'Levegőfelhasználás';
 
   @override
-  String get insights_category_geographic_subtitle => 'Országok és régiók';
+  String get insights_category_geographic_subtitle =>
+      'Országok, régiók és víztestek';
 
   @override
   String get insights_category_geographic_title => 'Földrajzi';
@@ -35573,6 +35672,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Merülések utazásonként';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Nincs merülés víztesttel rendelkező helyen';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'A víztestadatok betöltése sikertelen';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Merülések víztest szerint';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count víztest. Első: $topName, $topCount merüléssel';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Víztestek';
 
   @override
   String get insights_listContent_selectedSuffix => ', kiválasztva';
@@ -43007,6 +43129,20 @@ class AppLocalizationsHu extends AppLocalizations {
       'A hosszú merülési szüneteket keskeny, sraffozott sávként mutatja';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptikus visszajelzés';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Rövid rezgések megerősítik a műveleteket és jelzik a lista végét';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptika';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Szerviz emlékeztetők és haptika';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Országzászlók';
 
   @override
@@ -45437,6 +45573,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'Beszerelve';
+
+  @override
+  String get attrLabel_ownership_end_date => 'Birtoklás vége';
 
   @override
   String get attrLabel_rechargeable => 'Újratölthető';
@@ -48480,6 +48619,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'A(z) $tankNumber. palack az az alapértelmezett palack, amellyel minden új merülés indul. Soha nem szerkesztették, és a merülés egyik komputere sem rögzítette a gázát. Ennek ellenére beleszámít a gázfogyasztásba és a statisztikákba.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'A gázcsere $depth mélységben meghaladja az adott gáz $mod MOD-értékét';
   }
@@ -48561,6 +48705,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Két palack majdnem azonos nyomássorozatot mutat';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Egy nyomássorozat két, eltérő gázú palackra van másolva';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Egy nyomássor két különböző szerepű palackra van másolva';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'A források nem egyeznek a maximális mélységben: $primary vs. $source';
   }
@@ -48577,6 +48729,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'A források nem egyeznek a vízhőmérsékletben: $primary vs. $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (elsődleges)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (elsődleges, ugyanazon a szakaszon)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -48772,6 +48939,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_repairLabel_removeStarterCylinder =>
+      'Palack eltávolítása';
+
+  @override
   String get dataQuality_repairLabel_recompute => 'Újraszámítás a profilból';
 
   @override
@@ -48793,6 +48964,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_reassignSeries =>
       'Sorozat áthelyezése másik palackra';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Másolat eltávolítása a(z) $gas palackról';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
@@ -48906,6 +49082,43 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Felesleges fájlforrások eltávolítása';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eltávolít $count felesleges fájlforrást?',
+      one: 'Eltávolít 1 felesleges fájlforrást?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Mindegyik csak ugyanannak a komputernek egy letöltött felvételét ismétli ugyanannál a merülésnél, és nincs saját profilja, palackja vagy eseménye. A csak általa ismert sorozatszám átkerül a letöltött forrásra. A Visszavonás mindent visszaállít.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Eltávolítás';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Itt egyetlen fájlforrás sem távolítható el biztonságosan';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fájlforrás eltávolítva',
+      one: '1 fájlforrás eltávolítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Az összes látható elvetése ($count)';
   }
@@ -48955,6 +49168,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Beállítás elsődlegesként';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'A merülési idő $duration lesz.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'A maximális mélység $depth lesz.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'A víz hőmérséklete $temperature lesz.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Profilok összehasonlítása';
@@ -62281,6 +62509,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get profilePhoto_source_library => 'Választás a könyvtárból';
 
   @override
+  String get profilePhoto_source_files => 'Választás a fájlokból';
+
+  @override
   String get profilePhoto_source_file => 'Fájl választása';
 
   @override
@@ -62868,8 +63099,71 @@ class AppLocalizationsHu extends AppLocalizations {
       'Jeladó sorozatszám-eltérés';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'Nem használt alapértelmezett palack';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'A(z) $serial jeladó egy olyan felszerelési elemhez van kapcsolva, amely eltérő sorozatszámmal van rögzítve';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'Fordított Teric sorozatszám';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'A Teric fordított számjegypárokkal tárolta a jeladók sorozatszámát: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored valójában $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Teric sorozatszámok javítása';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sorozatszámok javítva $count merülésen',
+      one: 'Sorozatszámok javítva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ismétlődő palackok összevonva $count merülésen',
+      one: 'Ismétlődő palackok összevonva 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az ismétlődő palackokat nem sikerült összevonni $count merülésen',
+      one: 'Az ismétlődő palackokat nem sikerült összevonni 1 merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Ellenőrizendő jeladóbejegyzések: $count';
   }
 
   @override
@@ -64511,6 +64805,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Név';
+
+  @override
+  String get query_sites_bodyOfWater => 'Víztest';
 
   @override
   String get query_sites_city => 'Város';

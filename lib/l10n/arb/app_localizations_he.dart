@@ -3711,6 +3711,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get buddies_field_nameHint => 'הזן שם חבר צוללים';
 
   @override
+  String get buddies_field_nameSuffix => 'תוספת';
+
+  @override
+  String get buddies_field_nameSuffix_hint => 'מבדיל בין שותפים עם אותו שם';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'העברת \"$suffix\" לתוספת';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'לא לכלול בדירוג השותפים';
 
   @override
@@ -5002,6 +5013,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_chooseFromGallery => 'בחר מהגלריה';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'בחר מהקבצים';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9693,6 +9707,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'בחירת תמונה';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'בחירת קובץ';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'צילום תמונה';
 
   @override
@@ -10816,6 +10833,27 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count חסרים';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'צלילה חסרה #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'צלילות חסרות #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עוד $count פערים',
+      one: 'עוד פער אחד',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -16980,6 +17018,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'בבעלות';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'תאריך הוצאה משימוש';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'תאריך מכירה';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'תאריך אובדן';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -20357,6 +20404,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_useAsCover => 'הגדרה כתמונת שער';
+
+  @override
+  String get marineLife_speciesDetail_changeCover => 'החלפת תמונת השער';
+
+  @override
+  String get marineLife_coverSheet_title => 'בחירת תמונת שער';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'מהתמונות או מהקבצים שלך';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'לתת לאפליקציה לבחור';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'יש לבחור תמונה: סרטון לא יכול להיות תמונת שער';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'תמונה $index מתוך $count';
+  }
 
   @override
   String get marineLife_speciesDetail_removeCover => 'הסרת תמונת שער';
@@ -23901,6 +23969,23 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'פתרון בעיה';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'היפרקפניה';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'לחץ';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'דקו';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -26312,6 +26397,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'הקובץ הזה אינו גיבוי של הספרייה הזו.';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'הגיבוי הזה גדול מכדי לפתוח אותו, או שלא ניתן היה לקרוא את גודלו.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'הספרייה הזו גדולה מכדי לגבות אותה.';
 
   @override
   String get sharedLibrary_backups_ownersOnly => 'רק בעלים מנהלים גיבויים.';
@@ -28921,6 +29014,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'שם משתמש ברשתות חברתיות';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'תוספת לשם';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -33664,7 +33760,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_category_gas_title => 'צריכת אוויר';
 
   @override
-  String get insights_category_geographic_subtitle => 'מדינות ואזורים';
+  String get insights_category_geographic_subtitle =>
+      'מדינות, אזורים וגופי מים';
 
   @override
   String get insights_category_geographic_title => 'גיאוגרפיה';
@@ -34876,6 +34973,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'צלילות לפי טיול';
+
+  @override
+  String get insights_geographic_waters_empty => 'אין צלילות באתר עם גוף מים';
+
+  @override
+  String get insights_geographic_waters_error => 'טעינת נתוני גופי המים נכשלה';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'צלילות לפי גוף מים';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count גופי מים. המוביל: $topName עם $topCount צלילות';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'גופי מים';
 
   @override
   String get insights_listContent_selectedSuffix => ', נבחר';
@@ -42203,6 +42321,20 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצגת הפסקות ארוכות בצלילה כרצועה מקווקוות צרה';
 
   @override
+  String get settings_notifications_hapticFeedback => 'משוב רטט';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'רטטים קצרים מאשרים פעולות ומסמנים את סוף הרשימה';
+
+  @override
+  String get settings_notifications_header_haptics => 'רטט';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'תזכורות תחזוקה ורטט';
+
+  @override
   String get settings_appearance_countryFlags_title => 'דגלי מדינות';
 
   @override
@@ -44592,6 +44724,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'תאריך התקנה';
+
+  @override
+  String get attrLabel_ownership_end_date => 'תאריך סיום הבעלות';
 
   @override
   String get attrLabel_rechargeable => 'נטענת';
@@ -47598,6 +47733,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'בלון $tankNumber הוא בלון ברירת המחדל שבו מתחילה כל צלילה חדשה, הוא מעולם לא נערך, ואף מחשב בצלילה זו לא תיעד את הגז שלו. ובכל זאת הוא נספר בצריכת הגז ובסטטיסטיקה.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'החלפת הגז בעומק $depth חורגת מה-MOD של אותו גז שהוא $mod';
   }
@@ -47678,6 +47818,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dataQuality_msg_twinTanks => 'שני בלונים נושאים סדרת לחץ כמעט זהה';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'סדרת לחץ אחת הועתקה לשני בלונים עם גזים שונים';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'סדרת לחץ אחת הועתקה לשני מכלים בתפקידים שונים';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'המקורות חלוקים לגבי העומק המרבי: $primary מול $source';
   }
@@ -47694,6 +47842,21 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'המקורות חלוקים לגבי טמפרטורת המים: $primary מול $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (ראשי)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (ראשי, אותו קטע)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -47886,6 +48049,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'הסרת בלון';
+
+  @override
   String get dataQuality_repairLabel_recompute => 'חישוב מחדש מהפרופיל';
 
   @override
@@ -47902,6 +48068,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_reassignSeries => 'העברת הסדרה לבלון אחר';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'הסרת העותק מבלון ה-$gas';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
@@ -48012,6 +48183,42 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => 'הסרת מקורות קובץ מיותרים';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'להסיר $count מקורות קובץ מיותרים?',
+      one: 'להסיר מקור קובץ מיותר אחד?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'כל אחד מהם רק חוזר על הקלטה שהורדה מאותו מחשב באותה צלילה, ואין לו פרופיל, בלון או אירועים משלו. מספר סידורי שרק הוא מכיר עובר למקור שהורד. ביטול משחזר הכול.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'הסרה';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'אין כאן מקור קובץ שניתן להסיר בבטחה';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מקורות קובץ הוסרו',
+      one: 'מקור קובץ אחד הוסר',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'התעלמות מכל המוצג ($count)';
   }
@@ -48061,6 +48268,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'הגדרה כראשי';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'זמן הצלילה יהיה $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'העומק המרבי יהיה $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'טמפרטורת המים תהיה $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'השוואת פרופילים';
@@ -61310,6 +61532,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get profilePhoto_source_library => 'בחירה מהספרייה';
 
   @override
+  String get profilePhoto_source_files => 'בחירה מהקבצים';
+
+  @override
   String get profilePhoto_source_file => 'בחירת קובץ';
 
   @override
@@ -61886,8 +62111,71 @@ class AppLocalizationsHe extends AppLocalizations {
       'אי-התאמה במספר הסידורי של המשדר';
 
   @override
+  String get dataQuality_detector_starter_cylinder =>
+      'בלון ברירת מחדל שלא נוצל';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'המשדר $serial משויך לפריט ציוד הרשום עם מספר סידורי שונה';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order =>
+      'מספר סידורי הפוך של Teric';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'ה-Teric שמר את המספרים הסידוריים של המשדרים עם זוגות ספרות הפוכים: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored הוא $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'תיקון המספרים הסידוריים של Teric';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'המספרים הסידוריים תוקנו ב-$count צלילות',
+      one: 'המספרים הסידוריים תוקנו בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'בלונים כפולים אוחדו ב-$count צלילות',
+      one: 'בלונים כפולים אוחדו בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לא ניתן היה לאחד בלונים כפולים ב-$count צלילות',
+      one: 'לא ניתן היה לאחד בלונים כפולים בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'רשומות משדר לבדיקה: $count';
   }
 
   @override
@@ -63513,6 +63801,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'שם';
+
+  @override
+  String get query_sites_bodyOfWater => 'גוף מים';
 
   @override
   String get query_sites_city => 'עיר';

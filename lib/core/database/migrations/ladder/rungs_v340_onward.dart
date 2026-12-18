@@ -754,12 +754,18 @@ extension RungsFromV340 on AppDatabase {
     if (from < 446) await _assertPlanOverheadColumn();
     if (from < 446) await reportProgress();
 
-    // v448 (issue #5735): more_agencies_refresher loses 'vdst', which now
+    // v447 (issue #5795): buddies.name_suffix, an optional label shown after
+    // a buddy's name. Additive and nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 447) await _assertBuddyNameSuffixColumn();
+    if (from < 447) await reportProgress();
+
+    // v449 (issue #5735): more_agencies_refresher loses 'vdst', which now
     // has its own vdst_refresher, so an upgraded database matches a fresh
     // one. A built-in rule's scope only, rewritten alike by every device;
-    // the floor does not move. Numbered 448: main holds 446
-    // and #5737 claims 447.
-    if (from < 448) await _removeVdstFromMoreAgenciesRefresher();
-    if (from < 448) await reportProgress();
+    // the floor does not move. Numbered 449: main holds 447
+    // and #5737 claims 448.
+    if (from < 449) await _removeVdstFromMoreAgenciesRefresher();
+    if (from < 449) await reportProgress();
   }
 }

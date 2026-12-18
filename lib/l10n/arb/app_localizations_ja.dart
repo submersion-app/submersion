@@ -3634,6 +3634,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get buddies_field_nameHint => 'バディの名前を入力';
 
   @override
+  String get buddies_field_nameSuffix => '補足';
+
+  @override
+  String get buddies_field_nameSuffix_hint => '同じ名前のバディを見分けます';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '「$suffix」を補足に移動';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'バディランキングから除外';
 
   @override
@@ -4903,6 +4914,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_chooseFromGallery => 'ギャラリーから選択';
+
+  @override
+  String get certifications_edit_photo_chooseFromFiles => 'ファイルから選択';
 
   @override
   String certifications_edit_photo_removeTooltip(Object label) {
@@ -9527,6 +9541,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => '写真を選択';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'ファイルを選択';
+
+  @override
   String get ocrImport_scanPage_takePhoto => '写真を撮影';
 
   @override
@@ -10635,6 +10652,26 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count件欠落';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return '欠番のダイブ #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return '欠番のダイブ #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほか$count件の欠番',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -16715,6 +16752,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_ownedForLabel => '所有期間';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => '引退日';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => '売却日';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => '紛失日';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name（$status）';
   }
@@ -20037,6 +20083,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_useAsCover => '表紙に使う';
+
+  @override
+  String get marineLife_speciesDetail_changeCover => '表紙を変更';
+
+  @override
+  String get marineLife_coverSheet_title => '表紙を選ぶ';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => '写真またはファイルから';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'アプリに任せる';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover => '写真を選んでください。動画は表紙にできません';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '$count 枚中 $index 枚目';
+  }
 
   @override
   String get marineLife_speciesDetail_removeCover => '表紙を外す';
@@ -23515,6 +23581,23 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => '問題解決';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => '高炭酸ガス血症';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'ストレス';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => '減圧';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }
@@ -25852,6 +25935,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'このファイルはこのライブラリのバックアップではありません。';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'このバックアップは大きすぎて開けないか、サイズを読み取れませんでした。';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'このライブラリは大きすぎてバックアップできません。';
 
   @override
   String get sharedLibrary_backups_ownersOnly => 'バックアップを管理できるのはオーナーのみです。';
@@ -28365,6 +28456,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'SNSのハンドル';
+
+  @override
+  String get settings_conflict_field_nameSuffix => '名前の補足';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds => 'このログ以前の潜水時間';
@@ -32987,7 +33081,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_category_gas_title => '空気消費';
 
   @override
-  String get insights_category_geographic_subtitle => '国と地域';
+  String get insights_category_geographic_subtitle => '国・地域・水域';
 
   @override
   String get insights_category_geographic_title => '地域';
@@ -34164,6 +34258,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'トリップ別のダイブ数';
+
+  @override
+  String get insights_geographic_waters_empty => '水域が設定されたサイトでのダイブはありません';
+
+  @override
+  String get insights_geographic_waters_error => '水域データを読み込めませんでした';
+
+  @override
+  String get insights_geographic_waters_subtitle => '水域別のダイブ';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$countか所の水域。最多: $topName（$topCountダイブ）';
+  }
+
+  @override
+  String get insights_geographic_waters_title => '水域';
 
   @override
   String get insights_listContent_selectedSuffix => '、選択済み';
@@ -41353,6 +41468,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_trendGaps_subtitle => 'ダイビングの長いブランクを細い斜線の帯で表示';
 
   @override
+  String get settings_notifications_hapticFeedback => '触覚フィードバック';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      '短い振動で操作を確認し、リストの端を知らせます';
+
+  @override
+  String get settings_notifications_header_haptics => '触覚';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'メンテナンスのリマインダーと触覚';
+
+  @override
   String get settings_appearance_countryFlags_title => '国旗';
 
   @override
@@ -43709,6 +43838,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => '取り付け日';
+
+  @override
+  String get attrLabel_ownership_end_date => '所有終了日';
 
   @override
   String get attrLabel_rechargeable => '充電式';
@@ -46663,6 +46795,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'タンク$tankNumberは新しいダイブに最初から入っているデフォルトのタンクで、一度も編集されておらず、このダイブのどのダイブコンピューターもそのガスを記録していません。それでもガス消費量と統計に含まれています。';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return '$depthでのガススイッチは、そのガスのMOD $modを超えています';
   }
@@ -46741,6 +46878,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_msg_twinTanks => '2本のタンクの圧力系列がほぼ同じです';
 
   @override
+  String get dataQuality_msg_copiedSeries => '1つの圧力系列が、ガスの異なる2本のタンクにコピーされています';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      '1つの圧力系列が、役割の異なる2本のタンクにコピーされています';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'ソース間で最大水深が一致しません：$primaryと$source';
   }
@@ -46756,6 +46900,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'ソース間で水温が一致しません：$primaryと$source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value（プライマリ）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value（プライマリ、同じ区間）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value（$source）';
   }
 
   @override
@@ -46947,6 +47106,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'タンクを削除';
+
+  @override
   String get dataQuality_repairLabel_recompute => 'プロファイルから再計算';
 
   @override
@@ -46963,6 +47125,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '系列を別のタンクに移動';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return '$gasタンクからコピーを削除';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
@@ -47073,6 +47240,41 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => '重複したファイルソースを削除';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '重複したファイルソースを$count件削除しますか？',
+      one: '重複したファイルソースを1件削除しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'いずれも同じダイブで同じコンピューターからダウンロードした記録を繰り返しているだけで、独自のプロファイル、タンク、イベントを持ちません。そのソースだけが持つシリアル番号はダウンロードしたソースに移されます。元に戻すとすべて復元されます。';
+
+  @override
+  String get dataQuality_redundantSources_confirm => '削除';
+
+  @override
+  String get dataQuality_redundantSources_none => '安全に削除できるファイルソースはありません';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ファイルソースを$count件削除しました',
+      one: 'ファイルソースを1件削除しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return '表示中をすべて非表示（$count）';
   }
@@ -47121,6 +47323,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'プライマリーにする';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return '潜水時間は$durationになります。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return '最大深度は$depthになります。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return '水温は$temperatureになります。';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'プロファイルを比較';
@@ -60008,6 +60225,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profilePhoto_source_library => 'ライブラリから選択';
 
   @override
+  String get profilePhoto_source_files => 'ファイルから選択';
+
+  @override
   String get profilePhoto_source_file => 'ファイルを選択';
 
   @override
@@ -60572,8 +60792,68 @@ class AppLocalizationsJa extends AppLocalizations {
       'トランスミッターのシリアル番号の不一致';
 
   @override
+  String get dataQuality_detector_starter_cylinder => '未使用のデフォルトタンク';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'トランスミッター$serialは、別のシリアル番号で記録された器材に関連付けられています';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order => 'Tericのシリアル番号の反転';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'Tericがトランスミッターのシリアル番号を2桁ずつ逆順で保存しました: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored は $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => '、';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials => 'Tericのシリアル番号を修正';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブでシリアル番号を修正しました',
+      one: '1本のダイブでシリアル番号を修正しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで重複したタンクを統合しました',
+      one: '1本のダイブで重複したタンクを統合しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで重複したタンクを統合できませんでした',
+      one: '1本のダイブで重複したタンクを統合できませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return '確認が必要なトランスミッター項目: $count';
   }
 
   @override
@@ -62176,6 +62456,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => '名前';
+
+  @override
+  String get query_sites_bodyOfWater => '水域';
 
   @override
   String get query_sites_city => '市区町村';

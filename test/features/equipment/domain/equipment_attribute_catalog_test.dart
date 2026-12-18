@@ -63,6 +63,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
       ]),
     );
     // The drysuit layers (#1537) are rated by warmth, not by millimetres:
@@ -231,6 +232,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
         'color',
         'figure_position',
         'firmware_version',
@@ -354,6 +356,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
         'color',
         'figure_position',
       ]);
@@ -385,6 +388,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
         'color',
         'figure_position',
       ]);
@@ -407,6 +411,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
         'color',
         'figure_position',
       ]);
@@ -430,6 +435,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
         'color',
         'figure_position',
       ]);
@@ -467,6 +473,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
         'color',
         'figure_position',
       ]);
@@ -556,6 +563,7 @@ void main() {
         'sku',
         'retailer',
         'product_url',
+        'ownership_end_date',
         'color',
         'figure_position',
         'firmware_version',

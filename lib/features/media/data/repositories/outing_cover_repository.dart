@@ -81,7 +81,7 @@ class OutingCoverRepository {
             '''
         SELECT m.*, ${enrichmentSelectColumns(_db)}
         FROM media m
-        LEFT JOIN media_enrichment e ON e.media_id = m.id
+        LEFT JOIN media_enrichment e ON ${enrichmentJoinSql(m: 'm')}
         WHERE m.id IN ($placeholders)
         ''',
             variables: [for (final id in ids) Variable<String>(id)],

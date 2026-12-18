@@ -717,7 +717,11 @@ protocol DiveComputerHostApi {
   func getDeviceDescriptors(completion: @escaping (Result<[DeviceDescriptor], Error>) -> Void)
   func startDiscovery(transport: TransportType, completion: @escaping (Result<Void, Error>) -> Void)
   func stopDiscovery() throws
-  func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, completion: @escaping (Result<Void, Error>) -> Void)
+  /// [cutoffSeconds], when set, ends a newest-first download once its dives
+  /// reach it (two in a row starting on or before it): the dive's wall-clock
+  /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  /// backends ignore it.
+  func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, cutoffSeconds: Int64?, completion: @escaping (Result<Void, Error>) -> Void)
   func cancelDownload() throws
   func submitPinCode(pinCode: String) throws
   func getLibdivecomputerVersion() throws -> String
@@ -775,6 +779,10 @@ class DiveComputerHostApiSetup {
     } else {
       stopDiscoveryChannel.setMessageHandler(nil)
     }
+    /// [cutoffSeconds], when set, ends a newest-first download once its dives
+    /// reach it (two in a row starting on or before it): the dive's wall-clock
+    /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+    /// backends ignore it.
     let startDownloadChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.libdivecomputer_plugin.DiveComputerHostApi.startDownload\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       startDownloadChannel.setMessageHandler { message, reply in
@@ -782,7 +790,8 @@ class DiveComputerHostApiSetup {
         let deviceArg = args[0] as! DiscoveredDevice
         let fingerprintArg: String? = nilOrValue(args[1])
         let syncClockArg = args[2] as! Bool
-        api.startDownload(device: deviceArg, fingerprint: fingerprintArg, syncClock: syncClockArg) { result in
+        let cutoffSecondsArg: Int64? = nilOrValue(args[3])
+        api.startDownload(device: deviceArg, fingerprint: fingerprintArg, syncClock: syncClockArg, cutoffSeconds: cutoffSecondsArg) { result in
           switch result {
           case .success:
             reply(wrapResult(nil))

@@ -418,6 +418,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the first-dive panel ends under its buttons (issue #5818)', (
+    tester,
+  ) async {
+    await pumpHome(tester, dives: 0);
+    final card = tester.getRect(
+      find.descendant(
+        of: find.byType(FirstDivePanel),
+        matching: find.byType(Card),
+      ),
+    );
+    final button = tester.getRect(
+      find.descendant(
+        of: find.byType(FirstDivePanel),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    expect(card.bottom - button.bottom, lessThanOrEqualTo(16));
+  });
+
   testWidgets('no dives and every panel hidden still offers a first dive', (
     tester,
   ) async {

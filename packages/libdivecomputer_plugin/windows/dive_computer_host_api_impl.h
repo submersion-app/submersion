@@ -49,6 +49,7 @@ class DiveComputerHostApiImpl : public DiveComputerHostApi,
       const DiscoveredDevice& device,
       const std::string* fingerprint,
       bool sync_clock,
+      const int64_t* cutoff_seconds,
       std::function<void(std::optional<FlutterError> reply)> result) override;
 
   std::optional<FlutterError> CancelDownload() override;
@@ -67,7 +68,8 @@ class DiveComputerHostApiImpl : public DiveComputerHostApi,
  private:
   void PerformDownload(const DiscoveredDevice& device,
                        const std::optional<std::string>& fingerprint = std::nullopt,
-                       bool sync_clock = false);
+                       bool sync_clock = false,
+                       std::optional<int64_t> cutoff_seconds = std::nullopt);
 
   // The outcome of ConnectBluetooth: which stream to download through, or
   // the DiveComputerError to report when neither connected.

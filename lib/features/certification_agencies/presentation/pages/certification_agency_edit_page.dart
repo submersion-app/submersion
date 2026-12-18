@@ -20,6 +20,7 @@ import 'package:submersion/features/certification_agencies/presentation/widgets/
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
 
 /// One agency's certifications (issue #690). Built-in rungs are read-only;
@@ -439,6 +440,9 @@ class _LevelSection extends ConsumerWidget {
           ListTile(enabled: false, title: Text(l.localizedName(l10n))),
         if (reorderable && own.length > 1)
           ReorderableListView(
+            onReorderStart: AppHaptics.of(context).reorderLifted,
+            onReorderEnd: AppHaptics.of(context).reorderDropped,
+
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             buildDefaultDragHandles: false,
