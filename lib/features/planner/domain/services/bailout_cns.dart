@@ -28,7 +28,7 @@ double bailoutAscentCns(
   var depth = point.depthMeters;
   var phase = AscentPhase.toFirstStop;
   // The problem-solving hold at the failure depth (#5628).
-  charge(depth, bailoutPlan.gasForDepth(depth).fO2, point.holdSeconds);
+  charge(depth, point.holdGasOn(bailoutPlan).fO2, point.holdSeconds);
   void travel(double toDepth, AscentPhase legPhase) {
     final seconds = policy.ascentSeconds(
       fromDepth: depth,
