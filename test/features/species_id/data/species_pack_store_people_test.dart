@@ -308,6 +308,29 @@ void main() {
       );
     });
 
+    for (final (name, listed) in [
+      ('is not the one listed', 'b' * 64),
+      ('will not unpack', null),
+    ]) {
+      test('a model folder is not used while a leftover zip that $name '
+          'remains', () async {
+        final zip = listed == null ? _brokenZip : _peopleZip;
+        final manifest = _manifest('2026.12.1', people: zip, listed: listed);
+        final pack = await installedByAnOlderApp(manifest, zip);
+        // A folder the zip has not verified: left by a repair cut short.
+        final stale = Directory(p.join(pack.directory, 'detector-people'))
+          ..createSync();
+        File(p.join(stale.path, 'half.bin')).writeAsBytesSync(Uint8List(4));
+
+        final first = await store.installed();
+        final second = await store.installed();
+
+        expect(first!.peopleDetectorPath, isNull);
+        expect(second!.peopleDetectorPath, isNull);
+        expect(second.detectorPaths, hasLength(1));
+      });
+    }
+
     test('a block this build cannot read is logged once per store', () async {
       final manifest = SpeciesPackManifest.parse(
         manifestV2Json((m) {

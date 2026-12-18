@@ -310,7 +310,8 @@ two of its own: `classIndex`, the class kept among the model's class scores
   `<file>.<engine>.zip` in the pack folder, `SpeciesPackStore.installed`
   unpacks such a leftover zip, once per store, after checking its size and
   SHA-256 against the manifest. A zip that does not match or will not
-  unpack is logged and left; the pack is still returned.
+  unpack is logged and left, and the pack is returned without a people
+  model while it remains: a model folder beside it is not trusted.
 - **Outside the detector set.** Its id is not part of `detectorSetId`, so
   adding or changing it scans nothing again for animals. The `maxBoxes`
   limit a diver sets for animals does not apply to it.

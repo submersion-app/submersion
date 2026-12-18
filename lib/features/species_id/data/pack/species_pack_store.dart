@@ -153,7 +153,17 @@ class SpeciesPackStore {
       dir.path,
       () => _repairPeople(zip, pack.manifest.fileNamed(name, engine)!, dir),
     );
-    return await _read(dir) ?? pack;
+    final read = await _read(dir) ?? pack;
+    // A repair that did not verify leaves the zip, and with it a folder no
+    // zip has vouched for: no people model, rather than a stale or partial
+    // one.
+    if (!await zip.exists()) return read;
+    return InstalledPack(
+      manifest: read.manifest,
+      directory: read.directory,
+      detectorPaths: read.detectorPaths,
+      classifierPath: read.classifierPath,
+    );
   }
 
   /// Unpacks [zip] into the people model's folder when it is the file
