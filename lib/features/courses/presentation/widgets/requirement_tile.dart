@@ -15,9 +15,10 @@ import 'package:submersion/features/courses/presentation/editing/course_requirem
 /// dive requirements offer suggestion chips (one tap credits the dive) and
 /// a picker that reaches every other dive.
 ///
-/// What a tap does is [actions]'s, held in a course page's sitting (issue
-/// #4527, phase 3). With none (the page is locked, or the card is closed) it
-/// offers no action and shows the tick as it is.
+/// What an edit does (tick, credit, unlink, the menu) is [actions]'s, held
+/// in a course page's sitting (issue #4527, phase 3). With none (the page is
+/// locked, or the card is closed) it offers no edit and shows the tick as it
+/// is. A credited dive opens its dive page either way (issue #5765).
 class RequirementTile extends StatelessWidget {
   const RequirementTile({
     super.key,
@@ -29,7 +30,7 @@ class RequirementTile extends StatelessWidget {
   final CourseRequirementProgress progress;
   final List<RequirementDiveSummary> suggestions;
 
-  /// Null where the tile offers no action.
+  /// Null where the tile offers no edit; a credited dive still opens.
   final RequirementActions? actions;
 
   @override
@@ -168,7 +169,7 @@ class _DiveRequirementTile extends ConsumerWidget {
   final CourseRequirementProgress progress;
   final List<RequirementDiveSummary> suggestions;
 
-  /// Null where the tile offers no action.
+  /// Null where the tile offers no edit; a credited dive still opens.
   final RequirementActions? actions;
 
   String _diveLabel(RequirementDiveSummary dive, UnitFormatter units) {
