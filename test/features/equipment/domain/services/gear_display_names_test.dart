@@ -185,6 +185,33 @@ void main() {
       expect(names, {'a': 'HP100 #1', 'b': 'HP100 #3', 'c': 'HP100 #2'});
     });
 
+    test('tells apart an item named like another item\'s Identifier label', () {
+      final names = gearDisplayNames([
+        _item('a', 'HP100', identifier: 'P1'),
+        _item('b', 'HP100 · P1', serial: '9'),
+      ]);
+      expect(names, {'a': 'HP100 · P1', 'b': 'HP100 · P1 · 9'});
+    });
+
+    test('numbers an item named like an Identifier label when it has no '
+        'mark of its own', () {
+      final names = gearDisplayNames([
+        _item('b', 'hp100 · p1'),
+        _item('a', 'HP100', identifier: 'P1'),
+      ]);
+      expect(names, {'a': 'HP100 · P1', 'b': 'hp100 · p1 #1'});
+    });
+
+    test('never gives two unique names the same Identifier label', () {
+      final names = gearDisplayNames([
+        _item('a', 'A', identifier: 'B · C', createdAt: DateTime(2026, 1)),
+        _item('b', 'A · B', identifier: 'C', createdAt: DateTime(2026, 2)),
+      ]);
+      expect(names['a'], 'A · B · C');
+      expect(names['b'], isNot('A · B · C'));
+      expect(names.values.toSet(), hasLength(2));
+    });
+
     test('trims a unique name as it trims a shared one', () {
       expect(gearDisplayNames([_item('a', ' HP100 ')]), {'a': 'HP100'});
     });

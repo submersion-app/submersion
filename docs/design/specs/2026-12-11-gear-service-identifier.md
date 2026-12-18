@@ -51,8 +51,16 @@ lists active gear with or without a schedule), not only the items shown,
 so a name is disambiguated even when only one of the namesakes is due.
 
 `gearDisplayNamesProvider` exposes the map to widgets (trip gear sheet,
-equipment summary). The Home data functions, which already hold the
-clocks, call the helper directly.
+equipment summary). It reads `activeEquipmentProvider`, the same items
+without the clock evaluation, since the trip page otherwise evaluates only
+the packed gear (PR review). The Home data functions, which already hold
+the clocks, call the helper directly.
+
+A unique name with an Identifier claims its label before any other label
+is given out. An item whose plain name reads the same as such a label
+(`HP100 · P1` beside an `HP100` marked P1) is told apart as a namesake
+would be (`HP100 · P1 · 9`, else `HP100 · P1 #1`), so no two items share a
+label (PR review).
 
 ### Service type
 

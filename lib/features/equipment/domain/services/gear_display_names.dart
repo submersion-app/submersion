@@ -15,7 +15,9 @@ const String gearNameSeparator = ' · ';
 /// numbered in creation order (`HP100 #1`, `HP100 #2`), skipping a number
 /// another item already goes by. A number is a label, not a property of the
 /// item: retiring an older namesake renumbers the ones after it, which is
-/// why a serial or make, when there is one, comes first.
+/// why a serial or make, when there is one, comes first. No two items get
+/// the same label: an item whose plain name reads like another item's label
+/// is told apart as a namesake would be.
 ///
 /// Pass every active item, not only those on screen: one due cylinder
 /// among five named alike still needs telling apart.
@@ -27,15 +29,37 @@ Map<String, String> gearDisplayNames(Iterable<EquipmentItem> items) {
   // Every name in use, so a number never repeats another item's name.
   final taken = groups.keys.toSet();
   final names = <String, String>{};
+  // A unique name with an Identifier claims its label first, so no other
+  // label can take it: the diver wrote that mark on the item.
+  final claimed = <String>{};
   for (final group in groups.values) {
-    if (group.length == 1) {
-      final item = group.single;
-      final mark = _identifier(item);
-      names[item.id] = mark == null
-          ? item.name.trim()
-          : '${item.name.trim()}$gearNameSeparator$mark';
+    if (group.length != 1) continue;
+    final item = group.single;
+    final mark = _identifier(item);
+    if (mark == null) continue;
+    final label = '${item.name.trim()}$gearNameSeparator$mark';
+    if (claimed.add(_key(label))) names[item.id] = label;
+  }
+  taken.addAll(claimed);
+  // Told apart like namesakes: every shared name, and a unique name that
+  // reads the same as a label claimed above (an item named `HP100 · P1`
+  // beside an `HP100` marked P1), so every label stays one item's.
+  final toResolve = <List<EquipmentItem>>[];
+  for (final group in groups.values) {
+    if (group.length > 1) {
+      toResolve.add(group);
       continue;
     }
+    final item = group.single;
+    if (names.containsKey(item.id)) continue;
+    final name = item.name.trim();
+    if (_identifier(item) == null && !claimed.contains(_key(name))) {
+      names[item.id] = name;
+    } else {
+      toResolve.add(group);
+    }
+  }
+  for (final group in toResolve) {
     final ordered = [...group]..sort(_byCreation);
     // Counted across all three fields together: an Identifier `P1` on one
     // namesake and a serial `P1` on another would otherwise both read as

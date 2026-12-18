@@ -984,11 +984,15 @@ final activeEquipmentClocksProvider = FutureProvider<List<EquipmentClocks>>((
 /// The name each active item goes by in a service alert, by item id: the
 /// plain name, with an identifier added where active items share a name
 /// (issue #5622). See [gearDisplayNames].
+///
+/// Built from the active items alone, not [activeEquipmentClocksProvider]:
+/// the same items, without evaluating every clock just to name them (the
+/// trip sheet watches this where only the packed gear is evaluated).
 final gearDisplayNamesProvider = FutureProvider<Map<String, String>>((
   ref,
 ) async {
-  final clocks = await ref.watch(activeEquipmentClocksProvider.future);
-  return gearDisplayNames(clocks.map((e) => e.item));
+  final items = await ref.watch(activeEquipmentProvider.future);
+  return gearDisplayNames(items);
 });
 
 /// Every clock on active gear that is due soon or overdue, overdue first.
