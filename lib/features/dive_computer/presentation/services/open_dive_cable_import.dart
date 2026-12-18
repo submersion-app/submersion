@@ -95,13 +95,13 @@ String? diveCableDestination({
   required DiveComputer? known,
 }) {
   if (isDiveComputerTransferLocation(current)) return null;
+  if (current.path.startsWith('/transfer/')) return null;
   if (known != null) {
     return isDiveComputerPage(current, known)
         ? null
         : diveComputerLocation(known);
   }
   if (computers.any((c) => isDiveComputerPage(current, c))) return null;
-  if (current.path.startsWith('/transfer/')) return null;
   return diveCableImportFallbackLocation;
 }
 

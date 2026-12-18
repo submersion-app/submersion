@@ -102,6 +102,7 @@ void main() {
 
     test('an import wizard under Transfer stays', () {
       expect(from('/transfer/import-wizard'), isNull);
+      expect(from('/transfer/import-wizard', known: a), isNull);
     });
 
     test('anywhere else opens the Dive Computers section', () {

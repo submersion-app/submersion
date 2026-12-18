@@ -23,6 +23,10 @@ class DiveCableAttachDispatcher {
   bool _ready = false;
   AttachedDiveCable? _pending;
 
+  /// Attaches already taken: the handler can push a cable and also hand it
+  /// over as the pending one when it arrives during that read.
+  final _seenAttachIds = <int>{};
+
   void start() {
     _subscription ??= _source.attached.listen(
       _onAttached,
@@ -45,6 +49,8 @@ class DiveCableAttachDispatcher {
   }
 
   void _onAttached(AttachedDiveCable cable) {
+    final attachId = cable.attachId;
+    if (attachId != null && !_seenAttachIds.add(attachId)) return;
     if (_ready) {
       _openContained(cable);
     } else {

@@ -70,6 +70,18 @@ void main() {
       expect(source.released, [_suunto]);
     });
 
+    test('the same attach delivered twice opens once', () async {
+      const pushed = AttachedDiveCable(
+        vendorId: 0x0403,
+        productId: 0xF680,
+        attachId: 2,
+      );
+      dispatcher.setReady(true);
+      await plugIn(pushed);
+      await plugIn(pushed);
+      expect(opened, [pushed]);
+    });
+
     test('only the latest of several early cables opens', () async {
       const other = AttachedDiveCable(vendorId: 0x10C4, productId: 0xEA60);
       await plugIn(_suunto);
