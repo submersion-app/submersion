@@ -161,35 +161,91 @@ void main() {
     );
   });
 
-  testWidgets('the up/down arrows reorder the fill roles, not drag', (
+  testWidgets('dragging a row by its handle reorders and saves the fill '
+      'order (#5880)', (tester) async {
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
+    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
+
+    // Oxygen's handle, dragged past the helium row's middle.
+    final handle = find.byKey(const Key('blender-gas-drag-o2'));
+    final below = tester.getCenter(
+      find.byKey(const Key('blender-gas-price-he')),
+    );
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(
+        Offset(0, (below.dy - tester.getCenter(handle).dy + 40) / 10),
+      );
+      await tester.pump();
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    const moved = [BlenderGasRole.he, BlenderGasRole.o2, BlenderGasRole.topup];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+  });
+
+  testWidgets('the up/down arrows are gone (#5880)', (tester) async {
+    await _pump(tester);
+
+    expect(find.byIcon(Icons.arrow_upward), findsNothing);
+    expect(find.byIcon(Icons.arrow_downward), findsNothing);
+    expect(find.byIcon(Icons.drag_handle), findsNWidgets(3));
+  });
+
+  testWidgets('dragging a row elsewhere than its handle does not reorder', (
     tester,
   ) async {
+    final ref = await _pump(tester);
+
+    await tester.drag(find.text('O₂'), const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
+  });
+
+  testWidgets('a screen reader moves a row with the handle\'s actions '
+      '(#5880)', (tester) async {
     final repo = FakeAppSettingsRepository();
     final ref = await _pump(
       tester,
       overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
     );
 
-    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
-    // The default order is oxygen first, so its up arrow is disabled.
-    final o2Up = tester.widget<IconButton>(
-      find.byKey(const Key('blender-gas-move-up-o2')),
-    );
-    expect(o2Up.onPressed, isNull);
+    /// The screen reader actions on the handle of [role], by label.
+    Map<String, VoidCallback> actionsOf(String role) => {
+      for (final entry
+          in tester
+              .widget<Semantics>(find.byKey(Key('blender-gas-drag-$role')))
+              .properties
+              .customSemanticsActions!
+              .entries)
+        entry.key.label!: entry.value,
+    };
 
-    await tester.tap(find.byKey(const Key('blender-gas-move-down-o2')));
+    // The first row has no "up", the last no "down".
+    expect(actionsOf('o2').keys, ['Move O₂ down']);
+    expect(actionsOf('topup').keys, ['Move Topup up']);
+
+    actionsOf('o2')['Move O₂ down']!();
     await tester.pumpAndSettle();
-
     expect(ref.read(blenderFillOrderProvider), [
       BlenderGasRole.he,
       BlenderGasRole.o2,
       BlenderGasRole.topup,
     ]);
-    expect(repo.blenderPreferences?.fillOrder, [
-      BlenderGasRole.he,
-      BlenderGasRole.o2,
-      BlenderGasRole.topup,
-    ]);
+
+    actionsOf('topup')['Move Topup up']!();
+    await tester.pumpAndSettle();
+    const moved = [BlenderGasRole.he, BlenderGasRole.topup, BlenderGasRole.o2];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
   });
 
   testWidgets('a role keeps its own price after being reordered', (
