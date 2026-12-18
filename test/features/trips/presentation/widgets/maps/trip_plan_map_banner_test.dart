@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -255,5 +257,34 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('while the places load it shows neither map nor invitation', (
+    tester,
+  ) async {
+    final overrides = await getBaseOverrides();
+    final never = Completer<Map<String, List<TripMapPoint>>>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          tripMapPointsProvider.overrideWith((ref) => never.future),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListView(
+              children: [TripPlanMapBanner(trip: _trip, onAddSites: () {})],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(FlutterMap), findsNothing);
+    expect(find.text('Add sites'), findsNothing);
   });
 }

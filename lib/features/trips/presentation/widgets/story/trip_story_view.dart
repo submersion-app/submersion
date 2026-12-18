@@ -56,6 +56,7 @@ class TripStoryView extends ConsumerStatefulWidget {
     this.selection,
     this.onScanForDives,
     this.onEditDayNote,
+    this.tripPageBuilder,
   });
 
   final TripStory story;
@@ -71,6 +72,11 @@ class TripStoryView extends ConsumerStatefulWidget {
 
   /// Opens the trip editor at a day's note (#4625); null hides the action.
   final ValueChanged<TripNoteDay>? onEditDayNote;
+
+  /// Builds the page the Trip tile shows in place of [TripStoryTripPage]: a
+  /// trip not started yet shows its planned trip page there, under the same
+  /// day strip (issue #5886). Null shows the story's Trip page.
+  final WidgetBuilder? tripPageBuilder;
 
   @override
   ConsumerState<TripStoryView> createState() => _TripStoryViewState();
@@ -245,13 +251,14 @@ class _TripStoryViewState extends ConsumerState<TripStoryView> {
                 ),
                 Expanded(
                   child: day == null
-                      ? TripStoryTripPage(
-                          story: _story,
-                          stats: widget.stats,
-                          onSelectDay: _select,
-                          onScanForDives: widget.onScanForDives,
-                          notesKey: _notesKey,
-                        )
+                      ? widget.tripPageBuilder?.call(context) ??
+                            TripStoryTripPage(
+                              story: _story,
+                              stats: widget.stats,
+                              onSelectDay: _select,
+                              onScanForDives: widget.onScanForDives,
+                              notesKey: _notesKey,
+                            )
                       : TripStoryDayPage(
                           // Keyed by date: a new day starts at its top.
                           key: ValueKey(day.date),

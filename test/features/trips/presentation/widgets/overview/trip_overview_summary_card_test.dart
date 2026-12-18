@@ -1,3 +1,5 @@
+import 'package:submersion/core/theme/feature_accent_colors.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -118,6 +120,8 @@ Future<({List<TripDetailTab> opened, List<String> pushed})> _pump(
   List<DueClock>? alerts,
   List<ItineraryDay>? days,
   bool loading = false,
+  ThemeData? theme,
+  bool? listAccents,
 }) async {
   final opened = <TripDetailTab>[];
   final pushed = <String>[];
@@ -146,6 +150,8 @@ Future<({List<TripDetailTab> opened, List<String> pushed})> _pump(
     ProviderScope(
       overrides: [
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        if (listAccents != null)
+          accentListIconsProvider.overrideWith((ref) => listAccents),
         tripChecklistAllItemsProvider('t1').overrideWith(
           (ref) => loading ? never : Future.value(checklist ?? []),
         ),
@@ -161,6 +167,7 @@ Future<({List<TripDetailTab> opened, List<String> pushed})> _pump(
         ).overrideWith((ref) async => days ?? const []),
       ],
       child: MaterialApp.router(
+        theme: theme,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -336,5 +343,43 @@ void main() {
       TripDetailTab.gear,
       TripDetailTab.itinerary,
     ]);
+  });
+
+  group('row icons (issue #5886)', () {
+    final theme = AppThemeRegistry.resolveTheme(
+      AppThemeRegistry.presets.first,
+      Brightness.light,
+    );
+    Color? iconColor(WidgetTester tester, IconData icon) =>
+        tester.widget<Icon>(find.byIcon(icon)).color;
+
+    testWidgets('row icons take their feature accents', (tester) async {
+      await _pump(tester, theme: theme, listAccents: true);
+      final accents = theme.extension<FeatureAccentColors>()!;
+
+      expect(iconColor(tester, Icons.checklist), accents.of('planning'));
+      expect(
+        iconColor(tester, Icons.luggage_outlined),
+        accents.of('equipment'),
+      );
+      expect(iconColor(tester, Icons.event_note), accents.of('trips'));
+      expect(iconColor(tester, Icons.tune), accents.of('settings'));
+    });
+
+    testWidgets('with list accents off every row icon is primary', (
+      tester,
+    ) async {
+      await _pump(tester, theme: theme, listAccents: false);
+      final primary = theme.colorScheme.primary;
+
+      for (final icon in [
+        Icons.checklist,
+        Icons.luggage_outlined,
+        Icons.event_note,
+        Icons.tune,
+      ]) {
+        expect(iconColor(tester, icon), primary);
+      }
+    });
   });
 }

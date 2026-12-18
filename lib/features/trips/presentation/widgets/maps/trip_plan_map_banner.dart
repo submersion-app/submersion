@@ -38,7 +38,11 @@ class TripPlanMapBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final points = ref.watch(tripMapPointsProvider).value?[trip.id] ?? const [];
+    final places = ref.watch(tripMapPointsProvider);
+    // Nothing while the places load or cannot be read: the invitation is for
+    // a trip known to have none, not a flash before the map arrives.
+    if (!places.hasValue) return const SizedBox.shrink();
+    final points = places.value?[trip.id] ?? const [];
     if (points.isEmpty) {
       final onAddSites = this.onAddSites;
       return onAddSites == null
