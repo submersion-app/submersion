@@ -67,7 +67,7 @@ void main() {
         )
         .dx;
     expect(left('Walhai'), lessThan(left('Weißer Hai')));
-    expect(left('Ammenhai'), lessThan(left('Großer Hammerhai')));
+    expect(left('Atlantischer Ammenhai'), lessThan(left('Großer Hammerhai')));
   });
 
   testWidgets('the card has no pencil of its own for the expected species', (

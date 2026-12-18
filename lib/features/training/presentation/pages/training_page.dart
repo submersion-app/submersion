@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_list_page.dart';
 import 'package:submersion/features/courses/presentation/pages/course_list_page.dart';
+import 'package:submersion/features/training/presentation/pages/reference_page.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
 import 'package:submersion/shared/widgets/section_tabs/section_tabs_host.dart';
 
-/// The Training screen: Certifications and Courses as two tabs of a
-/// [SectionTabsHost] (#3437).
+/// The Training screen: Certifications and Courses (#3437) and Reference
+/// (#5864) as tabs of a [SectionTabsHost].
 class TrainingPage extends StatelessWidget {
   const TrainingPage({super.key, required this.tab, this.tabBodyBuilder});
 
@@ -22,6 +23,7 @@ class TrainingPage extends StatelessWidget {
   static List<String> labels(BuildContext context) => [
     context.l10n.nav_certifications,
     context.l10n.nav_courses,
+    context.l10n.nav_reference,
   ];
 
   static Widget _list(
@@ -34,6 +36,7 @@ class TrainingPage extends StatelessWidget {
       headerTitle: headerTitle,
     ),
     TrainingTab.courses => CourseListPage(headerTitle: headerTitle),
+    TrainingTab.reference => ReferencePage(headerTitle: headerTitle),
   };
 
   @override

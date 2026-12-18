@@ -4,7 +4,6 @@ import 'package:submersion_vision/onnx_runtime.dart';
 
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_vision_engine.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_worker.dart';
-import 'package:submersion/features/species_id/data/engines/onnx/pipeline/detector_reading.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/onnx_pipeline.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/pixels.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -71,7 +70,7 @@ class _NotedWorker implements OnnxWorkerHandle {
   Future<PipelineResult> analyze(RgbaImage image) => _worker.analyze(image);
 
   @override
-  Future<List<PipelineBox>> detect(RgbaImage frame) => _worker.detect(frame);
+  Future<FrameBoxes> detect(RgbaImage frame) => _worker.detect(frame);
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(

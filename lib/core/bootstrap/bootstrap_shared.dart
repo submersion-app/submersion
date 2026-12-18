@@ -20,6 +20,7 @@ import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/network_cache_config.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_attribution.dart';
+import 'package:submersion/features/training/presentation/signal_illustration_attribution.dart';
 
 /// The proxy snapshot holder for the life of the process, made by the native
 /// bootstrap before the first request. Null where the bootstrap did not run
@@ -34,8 +35,9 @@ ProxyController? processProxyController;
 /// CC BY bathymetry sources behind the seascape, and the OpenStreetMap
 /// data (ODbL) behind the built-in dive sites, ONNX Runtime (MIT) with its
 /// notices where the marine life engine ships it, and the logo's font
-/// (SIL OFL) the app name is set in, and the trademark notice for the
-/// certification agency logos.
+/// (SIL OFL) the app name is set in, the trademark notice for the
+/// certification agency logos, and the CC BY-SA credits for the dive hand
+/// signal illustrations.
 void registerBundledLicenses() {
   SeaAreaService.registerLicense();
   BathymetryAttribution.registerLicense();
@@ -44,6 +46,7 @@ void registerBundledLicenses() {
   OnnxRuntimeAttribution.registerLicense();
   BrandTypography.registerLicense();
   AgencyLogoAttribution.registerLicense();
+  SignalIllustrationAttribution.registerLicense();
 }
 
 /// Applies the preferences that must be in force before the first frame.
