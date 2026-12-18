@@ -192,6 +192,140 @@ void main() {
     expect(inputs.tanks.map((t) => t.id), ['right', 'other']);
   });
 
+  group('another computer\'s switches (xhigh review)', () {
+    final back = tank('back', sharedComputerIds: const ['b'], computerId: 'a');
+    final deco = tank(
+      'deco',
+      sharedComputerIds: const ['b'],
+      computerId: 'a',
+      role: TankRole.deco,
+    ).copyWith(gasMix: const GasMix(o2: 50));
+    final stage = tank(
+      'stage',
+      computerId: 'a',
+      role: TankRole.stage,
+    ).copyWith(gasMix: const GasMix(o2: 32));
+
+    test('only its stint on a cylinder the view never saw counts, not its '
+        'switches to cylinders the view logged itself', () {
+      final inputs = computerConsumptionInputs(
+        tanks: [back, deco, stage],
+        computerId: 'b',
+        gasSwitches: [
+          switchTo('stage', 600, 'a'),
+          switchTo('back', 900, 'a'),
+          switchTo('deco', 1200, 'b'),
+          switchTo('deco', 1210, 'a'),
+          switchTo('back', 1500, 'b'),
+          switchTo('back', 1510, 'a'),
+        ],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      expect(inputs.gasSwitches.map((s) => s.gasSwitch.id), [
+        'stage-600-a',
+        'back-900-a',
+        'deco-1200-b',
+        'back-1500-b',
+      ]);
+    });
+
+    test(
+      'a switch back onto an unmerged copy lands on the cylinder in view',
+      () {
+        final backA = tank('backA', computerId: 'a');
+        final backB = tank('backB', computerId: 'b');
+
+        final inputs = computerConsumptionInputs(
+          tanks: [backA, stage, backB],
+          computerId: 'b',
+          gasSwitches: [
+            switchTo('stage', 600, 'a'),
+            switchTo('backA', 900, 'a'),
+          ],
+          ownPressures: const {},
+          divePressures: const {},
+        );
+
+        expect(inputs.tanks.map((t) => t.id), ['stage', 'backB']);
+        expect(
+          [
+            for (final s in inputs.gasSwitches)
+              (s.gasSwitch.timestamp, s.gasSwitch.tankId),
+          ],
+          [(600, 'stage'), (900, 'backB')],
+        );
+      },
+    );
+
+    test('two computers\' copies of one cylinder the view never saw count '
+        'once', () {
+      final stageC = tank(
+        'stageC',
+        computerId: 'c',
+        role: TankRole.stage,
+      ).copyWith(gasMix: const GasMix(o2: 50));
+      final stageD = tank(
+        'stageD',
+        computerId: 'd',
+        role: TankRole.stage,
+      ).copyWith(gasMix: const GasMix(o2: 50));
+
+      final inputs = computerConsumptionInputs(
+        tanks: [
+          tank('own', computerId: 'a'),
+          stageC,
+          stageD,
+        ],
+        computerId: 'a',
+        gasSwitches: [switchTo('stageD', 600, 'd')],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      expect(inputs.tanks.map((t) => t.id), ['own', 'stageC']);
+      expect(
+        [for (final s in inputs.gasSwitches) s.gasSwitch.tankId],
+        ['stageC'],
+      );
+    });
+
+    test('the cylinders keep the dive\'s order, a cleared one included', () {
+      final inputs = computerConsumptionInputs(
+        tanks: [stage, back, deco],
+        computerId: 'b',
+        gasSwitches: const [],
+        ownPressures: {'deco': series('deco', 200)},
+        divePressures: const {},
+      );
+
+      expect(inputs.tanks.map((t) => t.id), ['stage', 'back', 'deco']);
+      expect(inputs.tanks.last.startPressure, isNull);
+    });
+
+    test('one computer\'s two cylinders on one gas stay two', () {
+      // Independent doubles on the other computer: one shared with the
+      // view by consolidation, the other only its own.
+      final left = tank(
+        'left',
+        sharedComputerIds: const ['b'],
+        computerId: 'a',
+      );
+      final right = tank('right', computerId: 'a');
+
+      final inputs = computerConsumptionInputs(
+        tanks: [left, right],
+        computerId: 'b',
+        gasSwitches: const [],
+        ownPressures: const {},
+        divePressures: const {},
+      );
+
+      expect(inputs.tanks.map((t) => t.id), ['left', 'right']);
+    });
+  });
+
   test('cylindersOnlyOthersLogged names the ones the computer never saw', () {
     expect(
       cylindersOnlyOthersLogged([
