@@ -194,7 +194,11 @@ void main() {
           .toList();
       expect(rows, hasLength(1));
       expect(rows.single.id, isNot(first.id));
-      expect(rows.single.createdAt, now.millisecondsSinceEpoch);
+      // A clock's anchor is the record's calendar day (issue #5851).
+      expect(
+        rows.single.createdAt,
+        DateTime(now.year, now.month, now.day).millisecondsSinceEpoch,
+      );
     },
   );
 
