@@ -20,15 +20,31 @@ typedef ProviderReader = T Function<T>(ProviderListenable<T> provider);
 /// planner (the deco calculator, the dive lab, replanning a dive) must not
 /// call this.
 ///
-/// Unsaved means anything in the series has changed since it was saved or
-/// opened ([planSeriesDirtyProvider]), the same test the Save button and the
-/// leave prompt use, so an edited dive of a series keeps the whole series.
-///
 /// Returns whether a new plan was started.
 bool startNewPlanUnlessUnsaved(ProviderReader read) {
-  if (read(planSeriesDirtyProvider)) return false;
+  if (holdsUnsavedPlan(read)) return false;
   read(divePlanNotifierProvider.notifier).newPlan();
   return true;
+}
+
+/// Whether the planner holds work that exists nowhere else, which a fresh
+/// start must not throw away (issue #5872):
+///
+/// - anything in the series changed since it was saved or opened
+///   ([planSeriesDirtyProvider]), the same test the Save button and the
+///   leave prompt use, so an edited dive of a series keeps the whole series;
+/// - or a plan with segments that was never saved, as a plan or as a series.
+///   A hand-off (the dive lab, a replan of a logged dive, What if) loads its
+///   plan clean, yet it is stored nowhere until the diver saves it.
+///
+/// A blank plan holds nothing to lose.
+bool holdsUnsavedPlan(ProviderReader read) {
+  if (read(planSeriesDirtyProvider)) return true;
+  if (read(divePlanNotifierProvider).segments.isEmpty) return false;
+  final saved =
+      read(divePlanNotifierProvider.notifier).isPersisted ||
+      read(planSeriesNotifierProvider).id != null;
+  return !saved;
 }
 
 /// Pushes the planner as a fresh start: on a blank plan unless the one it

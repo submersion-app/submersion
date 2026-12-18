@@ -15,6 +15,7 @@ a blank plan. On phones, where the OS keeps the app alive for days, tapping
 | Saved plan, unchanged since | a new, blank plan |
 | Blank, untouched plan | a new, blank plan |
 | Plan or series with unsaved changes | that plan, unchanged |
+| Plan handed over and never saved (dive lab, replan, What if) | that plan, unchanged |
 
 Fresh-start entry points: the Planning hub's **Dive Planner** row (tap and
 Enter), the **Dive Planner** nav shortcut, the dashboard's **Dive Planner**
@@ -24,7 +25,10 @@ quick action, and the "no saved plans yet" row of the saved plans list.
 
 - `startNewPlanUnlessUnsaved(read)` in
   `lib/features/planner/presentation/start_new_plan.dart` holds the rule:
-  unless `planSeriesDirtyProvider` is true, call `DivePlanNotifier.newPlan()`.
+  unless `holdsUnsavedPlan` is true, call `DivePlanNotifier.newPlan()`.
+  `holdsUnsavedPlan` is true when `planSeriesDirtyProvider` is, or when the
+  editor holds segments that are saved neither as a plan
+  (`DivePlanNotifier.isPersisted`) nor as a series (the series id).
 - `openNewDivePlan(context)` applies it and pushes the planner. Used by the hub
   row, the quick action and the empty-list row.
 - The nav shortcut's page is built by its alias route, not pushed by a tap, so
@@ -41,28 +45,36 @@ quick action, and the "no saved plans yet" row of the saved plans list.
    edited second dive of a series while the first is selected. The Save
    button and the leave prompt already use the series flag, so the three
    agree.
-2. **Where the rule runs.** At the fresh-start entry points, not in
+2. **Hand-offs count as unsaved too** (found in review). The dive lab, a
+   replan of a logged dive and What if load their plan with
+   `isDirty: false`, yet it is stored nowhere. A plan with segments that is
+   neither persisted nor part of a saved series therefore stays. Rejected:
+   marking hand-off plans dirty, which would also light the Save button and
+   trigger the leave prompt on a plan the diver has not touched.
+3. **Where the rule runs.** At the fresh-start entry points, not in
    `PlanCanvasPage` for every route without a plan id. Rejected: resetting on
    every `/planning/dive-planner` build, because the deco calculator, the dive
    lab, replanning a logged dive and the series flows load a plan first and
    then open that same route.
-3. **Nav shortcut.** Same rule as the hub row, as agreed in the issue. Its page
+4. **Nav shortcut.** Same rule as the hub row, as agreed in the issue. Its page
    is recreated whenever the diver comes back to it from another section, so
    returning to an unchanged saved plan through the shortcut also starts
-   blank. Accepted: the plan is saved and one tap away in the recent plans.
-4. **Dashboard quick action and the empty-list row.** Included. Both carry the
+   blank. Accepted: the plan is saved and one tap away in the recent plans,
+   and returning to the Planning tab lands on the hub, where the row does the
+   same. Raised in review; kept, since it is the behaviour asked for.
+5. **Dashboard quick action and the empty-list row.** Included. Both carry the
    **Dive Planner** label or mean "start planning", so they behave like the hub
    row. Rejected: leaving them on the old behaviour, which would give the same
    label two meanings.
-5. **No prompt.** Unsaved work simply stays open; no dialog asks to discard
+6. **No prompt.** Unsaved work simply stays open; no dialog asks to discard
    it. Rejected: a save/discard prompt, which the issue lists as out of scope
    and which **Reset Plan** already covers.
-6. **Restart.** Remembering the last plan across restarts stays out of scope.
+7. **Restart.** Remembering the last plan across restarts stays out of scope.
 
 ## Tests
 
-- `test/features/planner/start_new_plan_test.dart`: the rule, and the page with
-  `startFresh` for a saved and an unsaved plan.
+- `test/features/planner/start_new_plan_test.dart`: the rule for a saved, an
+  edited, a handed-over and a blank plan, and the page with `startFresh`.
 - `test/features/planning/presentation/widgets/planning_list_content_new_plan_test.dart`:
   the hub row for both cases.
 - `test/core/router/nav_shortcut_pages_test.dart`: the shortcut builds the

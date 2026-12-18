@@ -131,7 +131,7 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
           'open a saved plan',
         );
       });
-    } else if (widget.startFresh && !ref.read(planSeriesDirtyProvider)) {
+    } else if (widget.startFresh && !holdsUnsavedPlan(ref.read)) {
       // Blank until the new plan is in, rather than showing the held one
       // for a frame. Deferred for the same reason as the load above.
       _opening = true;
