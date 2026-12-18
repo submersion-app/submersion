@@ -1,0 +1,110 @@
+import 'dart:math' as math;
+
+/// The key a category query emits for a dive with no value. It never wins a
+/// site's color while any dive there has a value.
+const String kSiteMapNoValueKey = '';
+
+/// The smallest a single site's bubble gets, in logical pixels.
+const double kSiteBubbleMinRadius = 6;
+
+/// The largest a single site's bubble gets.
+const double kSiteBubbleMaxRadius = 28;
+
+/// The largest a merged bubble gets: sites merged together may pass the
+/// single-site maximum, up to this cap.
+const double kMergedBubbleMaxRadius = 36;
+
+/// Ascending boundaries between up to [classes] quantile classes.
+///
+/// Classes hold roughly equal numbers of sites, so colors stay spread
+/// whether a log has a handful of sites or thousands. Fewer distinct values
+/// give fewer classes; one distinct value, or none, gives no boundary.
+/// Non-finite values are ignored.
+List<double> quantileBreaks(Iterable<double> values, {int classes = 5}) {
+  final sorted = [
+    for (final v in values)
+      if (v.isFinite) v,
+  ]..sort();
+  if (sorted.isEmpty || classes < 2) return const [];
+  final smallest = sorted.first;
+  final breaks = <double>[];
+  for (var i = 1; i < classes; i++) {
+    final index = math.min(
+      (i * sorted.length / classes).ceil(),
+      sorted.length - 1,
+    );
+    final value = sorted[index];
+    if (value == smallest) continue;
+    if (breaks.isNotEmpty && breaks.last == value) continue;
+    breaks.add(value);
+  }
+  return breaks;
+}
+
+/// The class [value] falls in: the number of [breaks] it is at or above.
+int quantileClass(double value, List<double> breaks) {
+  var c = 0;
+  for (final b in breaks) {
+    if (value >= b) c++;
+  }
+  return c;
+}
+
+/// A bubble radius whose area is proportional to [value] out of [maxValue].
+///
+/// A missing or non-positive maximum, or a non-finite value, gives [min], so
+/// a log where nothing was recorded draws every bubble small rather than
+/// failing. Values above [maxValue] grow up to [cap].
+double bubbleRadius(
+  double value,
+  double maxValue, {
+  double min = kSiteBubbleMinRadius,
+  double max = kSiteBubbleMaxRadius,
+  double cap = kMergedBubbleMaxRadius,
+}) {
+  if (!value.isFinite || !maxValue.isFinite || maxValue <= 0 || value <= 0) {
+    return min;
+  }
+  final r = min + (max - min) * math.sqrt(value / maxValue);
+  return r.clamp(min, cap);
+}
+
+/// The recorded key with the most dives; a tie goes to the smaller key.
+/// Null when no dive has a value.
+String? dominantKey(Map<String, int> counts) {
+  String? best;
+  var bestCount = 0;
+  for (final MapEntry(:key, :value) in counts.entries) {
+    if (key == kSiteMapNoValueKey || value <= 0) continue;
+    if (value > bestCount ||
+        (value == bestCount && best != null && key.compareTo(best) < 0)) {
+      best = key;
+      bestCount = value;
+    }
+  }
+  return best;
+}
+
+/// Adds per-key dive counts, for a bubble that merges several sites.
+Map<String, int> combineKeyCounts(Iterable<Map<String, int>> parts) {
+  final total = <String, int>{};
+  for (final part in parts) {
+    for (final MapEntry(:key, :value) in part.entries) {
+      total[key] = (total[key] ?? 0) + value;
+    }
+  }
+  return total;
+}
+
+/// The recorded keys ordered by total dives across [perSite], most first,
+/// ties by key, at most [limit] of them. These are the keys that get a color
+/// of their own; the rest share "Other".
+List<String> rankedKeys(Iterable<Map<String, int>> perSite, {int limit = 7}) {
+  final total = combineKeyCounts(perSite)..remove(kSiteMapNoValueKey);
+  final keys = total.keys.toList()
+    ..sort((a, b) {
+      final byCount = total[b]!.compareTo(total[a]!);
+      return byCount != 0 ? byCount : a.compareTo(b);
+    });
+  return keys.take(limit).toList();
+}
