@@ -373,26 +373,29 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
             ),
             const SizedBox(height: 16),
 
-            // Preset and role.
+            // Preset and role. A surface supply hose has no preset, size
+            // or transmitter (issue #5753): only the role and the gas.
             Row(
               children: [
-                Expanded(
-                  child: TankPresetDropdown(
-                    presetName: _presetName,
-                    // A saved cylinder is not dive gear: the diver's own
-                    // cylinders are not offered here.
-                    cylinders: const [],
-                    onPresetChanged: (preset) {
-                      if (preset != null) {
-                        _applyPreset(preset);
-                      } else {
-                        setState(() => _presetName = null);
-                      }
-                    },
-                    onCylinderChosen: (_) {},
+                if (item.tankRole.isCylinder) ...[
+                  Expanded(
+                    child: TankPresetDropdown(
+                      presetName: _presetName,
+                      // A saved cylinder is not dive gear: the diver's own
+                      // cylinders are not offered here.
+                      cylinders: const [],
+                      onPresetChanged: (preset) {
+                        if (preset != null) {
+                          _applyPreset(preset);
+                        } else {
+                          setState(() => _presetName = null);
+                        }
+                      },
+                      onCylinderChosen: (_) {},
+                    ),
                   ),
-                ),
-                const SizedBox(width: 16),
+                  const SizedBox(width: 16),
+                ],
                 Expanded(
                   child: DropdownButtonFormField<TankRole>(
                     initialValue: item.tankRole,
@@ -419,48 +422,50 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
             ),
             const SizedBox(height: 16),
 
-            // Size.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: NumberField(
-                    controller: _volume,
-                    decoration: InputDecoration(
-                      labelText: l10n.diveLog_tank_label_volume,
-                      suffixText: _units.volumeSymbol,
-                      isDense: true,
+            if (item.tankRole.isCylinder) ...[
+              // Size.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: NumberField(
+                      controller: _volume,
+                      decoration: InputDecoration(
+                        labelText: l10n.diveLog_tank_label_volume,
+                        suffixText: _units.volumeSymbol,
+                        isDense: true,
+                      ),
+                      onChanged: _onVolume,
                     ),
-                    onChanged: _onVolume,
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: NumberField(
-                    controller: _workingPressure,
-                    decoration: InputDecoration(
-                      labelText: l10n.diveLog_tank_label_workingPressure,
-                      suffixText: _units.pressureSymbol,
-                      isDense: true,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: NumberField(
+                      controller: _workingPressure,
+                      decoration: InputDecoration(
+                        labelText: l10n.diveLog_tank_label_workingPressure,
+                        suffixText: _units.pressureSymbol,
+                        isDense: true,
+                      ),
+                      onChanged: _onWorkingPressure,
                     ),
-                    onChanged: _onWorkingPressure,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Transmitter.
-            CylinderConfigTransmitterField(
-              transmitterEquipmentId: item.transmitterEquipmentId,
-              taken: widget.takenTransmitters,
-              onChanged: (id) => _emit(
-                id == null
-                    ? item.copyWith(clearTransmitterEquipmentId: true)
-                    : item.copyWith(transmitterEquipmentId: id),
+                ],
               ),
-            ),
-            const SizedBox(height: Spacing.s16),
+              const SizedBox(height: 16),
+
+              // Transmitter.
+              CylinderConfigTransmitterField(
+                transmitterEquipmentId: item.transmitterEquipmentId,
+                taken: widget.takenTransmitters,
+                onChanged: (id) => _emit(
+                  id == null
+                      ? item.copyWith(clearTransmitterEquipmentId: true)
+                      : item.copyWith(transmitterEquipmentId: id),
+                ),
+              ),
+              const SizedBox(height: Spacing.s16),
+            ],
 
             // Gas.
             Text(

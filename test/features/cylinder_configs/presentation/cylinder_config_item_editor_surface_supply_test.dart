@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
+import 'package:submersion/features/cylinder_configs/presentation/widgets/cylinder_config_item_editor.dart';
+import 'package:submersion/features/cylinder_configs/presentation/widgets/cylinder_config_transmitter_field.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_preset_dropdown.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
+import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
+
+import '../../../helpers/test_app.dart';
+
+/// A configuration's Surface Supply item asks only for what a hose has
+/// (issue #5753): no preset, size or transmitter.
+void main() {
+  final now = DateTime.utc(2026, 12, 19);
+  const metric = UnitFormatter(
+    AppSettings(volumeUnit: VolumeUnit.liters, pressureUnit: PressureUnit.bar),
+  );
+
+  Widget host(TankRole role) => testApp(
+    locale: const Locale('en'),
+    overrides: [
+      tankPresetsProvider.overrideWith(
+        (ref) async => const <TankPresetEntity>[],
+      ),
+      activeEquipmentProvider.overrideWith((ref) async => const []),
+      leftKitEquipmentProvider.overrideWith((ref) async => const []),
+    ],
+    child: SingleChildScrollView(
+      child: CylinderConfigItemEditor(
+        item: CylinderConfigItem(
+          id: 'i1',
+          configId: 'c1',
+          tankRole: role,
+          createdAt: now,
+          updatedAt: now,
+        ),
+        number: 1,
+        units: metric,
+        onChanged: (_) {},
+        onRemove: () {},
+      ),
+    ),
+  );
+
+  Finder field(String label) => find.widgetWithText(TextField, label);
+
+  testWidgets('a hose item hides preset, size and transmitter', (tester) async {
+    await tester.pumpWidget(host(TankRole.surfaceSupply));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TankPresetDropdown), findsNothing);
+    expect(field('Volume'), findsNothing);
+    expect(field('Working Pressure'), findsNothing);
+    expect(find.byType(CylinderConfigTransmitterField), findsNothing);
+    expect(find.byType(DropdownButtonFormField<TankRole>), findsOneWidget);
+    expect(field('O2'), findsOneWidget);
+  });
+
+  testWidgets('a cylinder item keeps them', (tester) async {
+    await tester.pumpWidget(host(TankRole.pony));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TankPresetDropdown), findsOneWidget);
+    expect(field('Volume'), findsOneWidget);
+    expect(find.byType(CylinderConfigTransmitterField), findsOneWidget);
+  });
+}
