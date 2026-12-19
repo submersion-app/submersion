@@ -172,7 +172,7 @@ You can link a species sighting directly to a photo by tagging it in the image. 
 
 #### Changing the species of a tag
 
-Open the **Species** sheet in the photo viewer and find **Change species**: every tag on the photo is listed with a swap button. Pick the right species and tap **Save** in the viewer. The tag keeps its notes and whether you have confirmed it; only its species changes. If the photo already carries the new species, the two tags become one.
+Open the **Species** sheet in the photo viewer and find **Change species**: every tag on the photo is listed with a swap button. Pick the right species and tap **Save** in the viewer. The tag keeps its notes and whether you have confirmed it; only its species changes. If the photo already carries the new species, the two tags become one. You can also tap the name label on an animal in the photo and choose **Change species** there; it works the same way and needs the photo unlocked. On a name the app only suggests, **Other species** tags the species you pick.
 
 On a dive photo the sighting follows. When the tag was the only photo of the old species on that dive and it had logged the sighting itself (and you have not edited that sighting), the sighting changes species too, or merges into the dive's own sighting of the new species. Otherwise the old sighting stays and the tag links the dive's sighting of the new species, which is added if the dive has none.
 

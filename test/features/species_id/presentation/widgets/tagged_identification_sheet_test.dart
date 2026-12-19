@@ -2,7 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/species_picker_sheet.dart';
+import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/tagged_identification_sheet.dart';
@@ -16,6 +24,8 @@ import '../species_id_fakes.dart';
 
 /// The sheet a tagged animal's pill opens (issue #5165).
 void main() {
+  changeSpeciesTests();
+
   testWidgets('Species page closes the sheet and opens the page over what '
       'opened it', (tester) async {
     final item = testMediaItem(id: 'm1');
@@ -108,5 +118,90 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tagged on this video'), findsOneWidget);
     expect(find.text('Tagged on this photo'), findsNothing);
+  });
+}
+
+/// Change species on a tagged animal's sheet (issue #5884).
+void changeSpeciesTests() {
+  const whale = SpeciesTagChip(
+    speciesId: 'sp_whale_shark',
+    storedName: 'Whale Shark',
+    category: SpeciesCategory.shark,
+    isBuiltIn: true,
+  );
+  const turtle = Species(
+    id: 'turtle',
+    commonName: 'Green Turtle',
+    category: SpeciesCategory.turtle,
+  );
+
+  Future<EditSession<PhotoRecord>> pump(
+    WidgetTester tester, {
+    required List<SpeciesTagChip> tags,
+    String? speciesId = 'sp_whale_shark',
+  }) async {
+    final item = testMediaItem(id: 'p1', diveId: 'd1');
+    final session = EditSession<PhotoRecord>(
+      PhotoRecord(item: item, species: tags, people: const []),
+    );
+    addTearDown(() {
+      if (!session.isDisposed) session.dispose();
+    });
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await getBaseOverrides(),
+          identificationCropProvider.overrideWith((ref, key) async => null),
+          mediaTagChipsProvider('p1').overrideWith((ref) async => const []),
+          allSpeciesProvider.overrideWith((ref) async => [turtle]),
+          speciesByCategoryProvider.overrideWith((ref, c) async => const []),
+          speciesSearchProvider.overrideWith((ref, q) async => const []),
+        ],
+        child: TaggedIdentificationSheet(
+          item: item,
+          found: ruleId('a'),
+          name: 'Whale Shark',
+          speciesId: speciesId,
+          sitting: session,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return session;
+  }
+
+  testWidgets('Change species picks a species and holds the change in the '
+      'sitting', (tester) async {
+    final session = await pump(tester, tags: const [whale]);
+    final button = find.byKey(const ValueKey('tagged_label_change_species'));
+    expect(button, findsOneWidget);
+    expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    tester
+        .widget<SpeciesPickerSheet>(find.byType(SpeciesPickerSheet))
+        .onSpeciesSelected(turtle, (
+          abundance: SightingAbundance.seen,
+          count: 1,
+        ), '');
+    await tester.pumpAndSettle();
+
+    final edits = session.valueOf(photoSpeciesField);
+    expect(edits.changed.keys, ['sp_whale_shark']);
+    expect(edits.changed['sp_whale_shark']!.speciesId, 'turtle');
+    expect(session.working.species.single.speciesId, 'turtle');
+    expect(find.byType(TaggedIdentificationSheet), findsNothing);
+  });
+
+  testWidgets('no Change species when the animal has no tag on the photo', (
+    tester,
+  ) async {
+    await pump(tester, tags: const []);
+    expect(
+      find.byKey(const ValueKey('tagged_label_change_species')),
+      findsNothing,
+    );
   });
 }
