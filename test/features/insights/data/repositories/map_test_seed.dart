@@ -135,4 +135,32 @@ class MapTestSeed {
           ),
         );
   }
+
+  /// A species named [name].
+  Future<String> species(String name) async {
+    final id = _id('species');
+    await db
+        .into(db.species)
+        .insert(
+          SpeciesCompanion(
+            id: Value(id),
+            commonName: Value(name),
+            category: const Value('fish'),
+          ),
+        );
+    return id;
+  }
+
+  /// A sighting of [speciesId] on [diveId].
+  Future<void> sighting(String diveId, String speciesId) async {
+    await db
+        .into(db.sightings)
+        .insert(
+          SightingsCompanion(
+            id: Value(_id('sighting')),
+            diveId: Value(diveId),
+            speciesId: Value(speciesId),
+          ),
+        );
+  }
 }

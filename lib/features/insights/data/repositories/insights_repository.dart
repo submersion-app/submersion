@@ -87,6 +87,7 @@ part 'insights_repository_focus.dart';
 part 'insights_repository_focus_series.dart';
 part 'insights_repository_home.dart';
 part 'insights_repository_map.dart';
+part 'insights_repository_map_measures.dart';
 part 'insights_repository_others_roles.dart';
 part 'insights_repository_outings.dart';
 part 'insights_repository_role_consumption.dart';

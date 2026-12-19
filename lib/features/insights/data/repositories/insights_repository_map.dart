@@ -34,7 +34,8 @@ extension InsightsRepositoryMap on InsightsRepository {
           MAX(d.max_depth) AS deepest,
           SUM(d.avg_depth) AS avg_depth_sum, COUNT(d.avg_depth) AS avg_depth_n,
           SUM(d.water_temp) AS temp_sum, COUNT(d.water_temp) AS temp_n,
-          SUM(NULLIF(d.rating, 0)) AS rating_sum, COUNT(NULLIF(d.rating, 0)) AS rating_n
+          SUM(NULLIF(d.rating, 0)) AS rating_sum, COUNT(NULLIF(d.rating, 0)) AS rating_n,
+          MIN(d.dive_date_time) AS first_dive, MAX(d.dive_date_time) AS last_dive
         FROM dives d
         JOIN dive_sites s ON s.id = d.site_id
         WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}
@@ -59,6 +60,8 @@ extension InsightsRepositoryMap on InsightsRepository {
               averageDepth: _sumCount(r, 'avg_depth_sum', 'avg_depth_n'),
               waterTemperature: _sumCount(r, 'temp_sum', 'temp_n'),
               rating: _sumCount(r, 'rating_sum', 'rating_n'),
+              firstDive: _utc(r.read<int>('first_dive')),
+              lastDive: _utc(r.read<int>('last_dive')),
             ),
           ),
       ];
@@ -246,6 +249,9 @@ extension InsightsRepositoryMap on InsightsRepository {
       rethrow;
     }
   }
+
+  /// A dive time read back from the table, as the journey query reads it.
+  DateTime _utc(int ms) => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
 
   /// A SUM over an integer column (rating) is an int and over a real one a
   /// double, so the raw value is read as a num.
