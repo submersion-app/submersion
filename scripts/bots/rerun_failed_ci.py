@@ -56,13 +56,17 @@ class RerunPlan(NamedTuple):
     rerun: list
     capped: list
     in_progress: list
+    awaiting_approval: list
 
 
 def is_command(body):
-    """Return whether the comment's first line, trimmed, is the command."""
+    """Return whether the comment's first line, trimmed, is the command.
+
+    Case is ignored, as the workflow's startsWith filter ignores it.
+    """
     if not body:
         return False
-    return body.splitlines()[0].strip() == COMMAND
+    return body.splitlines()[0].strip().lower() == COMMAND
 
 
 def is_allowed(commenter, pr_author, role_name):
@@ -79,58 +83,72 @@ def latest_per_workflow(runs):
     as on pull_request, so a same-repo PR's head commit carries both, and a
     green push run must not hide a failed pull_request run.
     """
-    latest = {}
-    for run in runs:
-        key = (run["workflow_id"], run.get("event"))
-        current = latest.get(key)
-        if current is None or run["id"] > current["id"]:
-            latest[key] = run
+    by_id = sorted(runs, key=lambda run: run["id"])
+    # Later (higher id) runs overwrite earlier ones with the same key.
+    latest = {(run["workflow_id"], run.get("event")): run for run in by_id}
     return sorted(latest.values(), key=lambda run: run["id"])
 
 
 def plan_reruns(runs):
-    """Sort the head commit's runs into re-run, capped and not finished.
+    """Sort the head commit's runs into re-run, capped, not finished and
+    awaiting approval.
 
     Anything not yet completed (queued, waiting on an approval, running) is
-    left alone: there is nothing to re-run until it ends.
+    left alone: there is nothing to re-run until it ends. A fork PR's run that
+    a maintainer has not approved yet completes as action_required; it never
+    ran, so it is listed apart rather than read as "nothing failed".
     """
-    rerun, capped, in_progress = [], [], []
-    for run in latest_per_workflow(runs):
-        if run["status"] != "completed":
-            in_progress.append(run)
-        elif run["conclusion"] not in RERUN_CONCLUSIONS:
-            continue
-        elif run["run_attempt"] >= MAX_ATTEMPT:
-            capped.append(run)
-        else:
-            rerun.append(run)
-    return RerunPlan(rerun, capped, in_progress)
+    latest = latest_per_workflow(runs)
+    completed = [run for run in latest if run["status"] == "completed"]
+    failed = [run for run in completed if run["conclusion"] in RERUN_CONCLUSIONS]
+    return RerunPlan(
+        rerun=[run for run in failed if run["run_attempt"] < MAX_ATTEMPT],
+        capped=[run for run in failed if run["run_attempt"] >= MAX_ATTEMPT],
+        in_progress=[run for run in latest if run["status"] != "completed"],
+        awaiting_approval=[
+            run for run in completed if run["conclusion"] == "action_required"
+        ],
+    )
 
 
 def _link(run):
     return f"[{run['name']}]({run['html_url']})"
 
 
+def _section(heading, items, footer=None):
+    """Return a heading, one bullet per item and an optional footer, or
+    nothing when there are no items."""
+    if not items:
+        return []
+    return [heading, *(f"- {item}" for item in items), *([footer] if footer else [])]
+
+
 def format_reply(plan, failures):
     """Return the reply comment for a plan and the re-runs GitHub refused."""
     started = [run for run in plan.rerun if run["id"] not in failures]
     refused = [run for run in plan.rerun if run["id"] in failures]
-    lines = []
-    if started:
-        lines.append("Re-running the failed jobs in:")
-        lines.extend(f"- {_link(run)}" for run in started)
-    if refused:
-        lines.append("Could not re-run:")
-        lines.extend(f"- {_link(run)}: {failures[run['id']]}" for run in refused)
-    if plan.capped:
-        lines.append(f"Not re-run, reached the limit of {MAX_RERUNS} re-runs on this commit:")
-        lines.extend(f"- {_link(run)}" for run in plan.capped)
-        lines.append("Push a fix, or ask a maintainer to look at it.")
-    if plan.in_progress:
-        lines.append("Not touched, not finished yet:")
-        lines.extend(f"- {_link(run)}" for run in plan.in_progress)
+    lines = [
+        *_section("Re-running the failed jobs in:", [_link(run) for run in started]),
+        *_section(
+            "Could not re-run:",
+            [f"{_link(run)}: {failures[run['id']]}" for run in refused],
+        ),
+        *_section(
+            f"Not re-run, reached the limit of {MAX_RERUNS} re-runs on this commit:",
+            [_link(run) for run in plan.capped],
+            "Push a fix, or ask a maintainer to look at it.",
+        ),
+        *_section(
+            "Not touched, not finished yet:",
+            [_link(run) for run in plan.in_progress],
+        ),
+        *_section(
+            "Not run yet, waiting for a maintainer to approve the workflows:",
+            [_link(run) for run in plan.awaiting_approval],
+        ),
+    ]
     if not lines:
-        lines.append("Nothing to re-run: no workflow run on the head commit has failed.")
+        return "Nothing to re-run: no workflow run on the head commit has failed."
     return "\n".join(lines)
 
 
@@ -229,12 +247,27 @@ def _answer(gh, env, reaction, body):
         _warn(f"Could not react to comment {comment}: {_error_message(exc)}")
 
 
+def _rerun(gh, repo, run):
+    """Ask GitHub to re-run one run's failed jobs; return its error or None."""
+    try:
+        gh(["api", "-X", "POST", f"repos/{repo}/actions/runs/{run['id']}/rerun-failed-jobs"])
+    except subprocess.CalledProcessError as exc:
+        return _error_message(exc)
+    return None
+
+
 def main(env, gh=gh_cli):
-    """Handle one PR comment. Inputs: REPO, PR_NUMBER, COMMENT_ID,
-    COMMENT_BODY and COMMENTER."""
-    if not is_command(env.get("COMMENT_BODY")):
-        return 0
+    """Handle one PR comment. Inputs: REPO, PR_NUMBER, COMMENT_ID and
+    COMMENTER.
+
+    The comment body is read through the API by id rather than passed in an
+    env var: Linux caps one env string at 128 KiB, which a long comment of
+    multibyte characters can pass, and the step would fail before this runs.
+    """
     repo, commenter = env["REPO"], env["COMMENTER"]
+    comment = json.loads(gh(["api", f"repos/{repo}/issues/comments/{env['COMMENT_ID']}"]))
+    if not is_command(comment.get("body")):
+        return 0
     pr = json.loads(gh(["api", f"repos/{repo}/pulls/{env['PR_NUMBER']}"]))
     author = pr["user"]["login"]
     role = None if commenter.lower() == author.lower() else _role(gh, repo, commenter)
@@ -246,17 +279,14 @@ def main(env, gh=gh_cli):
         return 0
 
     plan = plan_reruns(_head_runs(gh, repo, pr["head"]["sha"]))
-    failures = {}
-    broken = False
-    for run in plan.rerun:
-        try:
-            gh(["api", "-X", "POST", f"repos/{repo}/actions/runs/{run['id']}/rerun-failed-jobs"])
-        except subprocess.CalledProcessError as exc:
-            message = _error_message(exc)
-            failures[run["id"]] = message
-            if not is_refusal(message):
-                broken = True
-                print(f"::error::Re-running run {run['id']} failed: {message}")
+    outcomes = [(run["id"], _rerun(gh, repo, run)) for run in plan.rerun]
+    failures = {run_id: error for run_id, error in outcomes if error is not None}
+    unexpected = {
+        run_id: error for run_id, error in failures.items() if not is_refusal(error)
+    }
+    for run_id, error in unexpected.items():
+        print(f"::error::Re-running run {run_id} failed: {error}")
+    broken = bool(unexpected)
     started = len(plan.rerun) - len(failures)
     _answer(gh, env, "rocket" if started else "confused", format_reply(plan, failures))
     # The reply still lists every run; a failure that was not GitHub refusing

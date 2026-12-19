@@ -51,8 +51,9 @@ without granting anyone extra rights on the repository.
 ### Workflow: `.github/workflows/rerun-failed.yml`
 
 - Trigger: `issue_comment` with `types: [created]`. The job runs only when
-  `github.event.issue.pull_request` is set and the comment's first line,
-  trimmed, is exactly `/rerun-failed` (the script re-checks this).
+  `github.event.issue.pull_request` is set and the comment starts with
+  `/rerun-failed` (`startsWith` ignores case); the script re-checks that the
+  trimmed first line is the command, also ignoring case.
 - `issue_comment` always runs the workflow file and script as they are on
   main, so a PR cannot edit the gate that judges it. Consequence: the feature
   can only be exercised live once this PR has merged.
@@ -66,8 +67,10 @@ without granting anyone extra rights on the repository.
   quick comments do not race on the same runs.
 - Steps: sparse checkout of `scripts/` from main with `persist-credentials:
   false` (no `ref:`), then `python3 scripts/bots/rerun_failed_ci.py` with the
-  repo, PR number, comment id, comment body and commenter login in env vars,
-  and the job token as `GH_TOKEN`.
+  repo, PR number, comment id and commenter login in env vars, and the job
+  token as `GH_TOKEN`. The comment body is not passed: Linux caps one env
+  string at 128 KiB, which a long comment of multibyte characters can pass,
+  so the script reads the body through the API by comment id.
 
 ### Script: `scripts/bots/rerun_failed_ci.py`
 
@@ -75,8 +78,8 @@ Standard library plus the `gh` CLI (on every GitHub-hosted runner), like the
 other scripts in `scripts/bots/`. Every API call goes through a `gh` callable
 that `main` takes as a parameter, which the tests replace with a fake.
 
-1. **Command check.** Exit quietly unless the comment's first line, trimmed,
-   is `/rerun-failed`.
+1. **Command check.** Fetch the comment by id. Exit quietly unless its first
+   line, trimmed and ignoring case, is `/rerun-failed`.
 2. **Who.** Fetch the PR. Allowed if the commenter is the PR's author, or if
    `GET /repos/{o}/{r}/collaborators/{user}/permission` gives a `role_name`
    of `triage`, `write`, `maintain` or `admin`. The comment's
@@ -87,10 +90,13 @@ that `main` takes as a parameter, which the tests replace with a fake.
 4. **Which runs.** List workflow runs for the PR's current head SHA
    (`GET /actions/runs?head_sha=<sha>`, paginated). Keep only the latest run
    of each workflow and trigger (some workflows run on push to any branch as
-   well as on pull_request), so a run cancelled because a newer one superseded it is
-   never chosen. Of those, re-run the ones whose `status` is `completed` and
-   whose `conclusion` is `failure`, `timed_out` or `cancelled`. Runs still in
-   progress are listed in the reply as not touched.
+   well as on pull_request), so a run cancelled because a newer one
+   superseded it is never chosen. Of those, re-run the ones whose `status` is
+   `completed` and whose `conclusion` is `failure`, `timed_out` or
+   `cancelled`. Runs not finished yet are listed in the reply as not touched,
+   and runs that completed as `action_required` (a fork PR's workflows a
+   maintainer has not approved) are listed as waiting for approval, so the
+   reply never says nothing failed when CI never ran.
 5. **Cap.** A run whose `run_attempt` is already 4 (the first run plus three
    re-runs) is skipped and listed in the reply as having reached the limit.
    The count lives in GitHub, so nothing is stored, and re-runs done from the

@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import unittest
 
@@ -48,6 +49,7 @@ class IsCommandTest(unittest.TestCase):
         self.assertTrue(bot.is_command("/rerun-failed"))
         self.assertTrue(bot.is_command("  /rerun-failed  \nthanks"))
         self.assertTrue(bot.is_command("/rerun-failed\r\n"))
+        self.assertTrue(bot.is_command("/Rerun-Failed"))
         self.assertFalse(bot.is_command("/rerun-failed please"))
         self.assertFalse(bot.is_command("hi\n/rerun-failed"))
         self.assertFalse(bot.is_command(""))
@@ -94,6 +96,14 @@ class PlanRerunsTest(unittest.TestCase):
         self.assertEqual([r["id"] for r in plan.capped], [8])
         self.assertEqual([r["id"] for r in plan.in_progress], [7])
 
+    def test_awaiting_approval_is_its_own_bucket(self):
+        plan = bot.plan_reruns([run_(1, 1, "action_required", name="CI/CD")])
+        self.assertEqual(plan.rerun, [])
+        self.assertEqual([r["id"] for r in plan.awaiting_approval], [1])
+        reply = bot.format_reply(plan, {})
+        self.assertIn("waiting for a maintainer to approve", reply)
+        self.assertNotIn("Nothing to re-run", reply)
+
     def test_attempt_below_cap_is_rerun(self):
         plan = bot.plan_reruns([run_(1, 1, "failure", attempt=3)])
         self.assertEqual([r["id"] for r in plan.rerun], [1])
@@ -116,6 +126,7 @@ class FormatReplyTest(unittest.TestCase):
             rerun=[run_(1, 1, "failure", name="CI/CD"), run_(2, 2, "failure", name="CodeQL")],
             capped=[run_(3, 3, "failure", attempt=4, name="iOS Runner Tests")],
             in_progress=[run_(4, 4, None, status="in_progress", name="macOS Runner Tests")],
+            awaiting_approval=[],
         )
         reply = bot.format_reply(plan, {2: "HTTP 403: This workflow run cannot be rerun"})
         self.assertIn(f"[CI/CD](https://github.com/{REPO}/actions/runs/1)", reply)
@@ -137,7 +148,7 @@ class FormatReplyTest(unittest.TestCase):
         self.assertNotIn("running", reply.replace("re-run", ""))
 
     def test_format_reply_nothing_failed(self):
-        reply = bot.format_reply(bot.RerunPlan([], [], []), {})
+        reply = bot.format_reply(bot.RerunPlan([], [], [], []), {})
         self.assertIn("Nothing to re-run", reply)
 
 
@@ -145,6 +156,7 @@ PR = "42"
 COMMENT = "9001"
 SHA = "abc123"
 PR_PATH = ("api", f"repos/{REPO}/pulls/{PR}")
+COMMENT_PATH = ("api", f"repos/{REPO}/issues/comments/{COMMENT}")
 RUNS_PATH = (
     "api", "--paginate", "--slurp",
     f"repos/{REPO}/actions/runs?head_sha={SHA}&per_page=100",
@@ -165,6 +177,10 @@ REPLY_PATH = ("api", "-X", "POST", f"repos/{REPO}/issues/{PR}/comments")
 
 def pr_json(author="author", state="open"):
     return json.dumps({"user": {"login": author}, "state": state, "head": {"sha": SHA}})
+
+
+def comment_json(body="/rerun-failed"):
+    return json.dumps({"body": body})
 
 
 def runs_pages(*pages):
@@ -206,29 +222,37 @@ class FakeGh:
         return field[len("body="):]
 
 
-def env(commenter="author", body="/rerun-failed"):
+def env(commenter="author"):
     return {
         "REPO": REPO,
         "PR_NUMBER": PR,
         "COMMENT_ID": COMMENT,
-        "COMMENT_BODY": body,
         "COMMENTER": commenter,
     }
 
 
 class MainTest(unittest.TestCase):
-    def _gh(self, runs=None, author="author", state="open", **extra):
+    def _gh(self, runs=None, author="author", state="open", body="/rerun-failed", **extra):
         responses = {
+            COMMENT_PATH: comment_json(body),
             PR_PATH: pr_json(author, state),
             RUNS_PATH: runs_pages(runs or []),
         }
         responses.update(extra.get("responses", {}))
         return FakeGh(responses)
 
-    def test_non_command_makes_no_calls(self):
-        gh = self._gh()
-        self.assertEqual(bot.main(env(body="/rerun-failed please"), gh=gh), 0)
-        self.assertEqual(gh.calls, [])
+    def test_non_command_reads_only_the_comment(self):
+        # The body is fetched by id rather than passed in an env var, which
+        # Linux caps at 128 KiB per string.
+        gh = self._gh(body="/rerun-failed please")
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(gh.calls, [COMMENT_PATH])
+
+    def test_command_is_case_insensitive(self):
+        # The workflow's startsWith filter ignores case, so the script must too.
+        gh = self._gh(runs=[run_(7, 1, "failure")], body="/Rerun-Failed")
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(len(gh.called(rerun_path(7))), 1)
 
     def test_author_reruns_failed_run(self):
         gh = self._gh(runs=[run_(7, 1, "failure", name="CI/CD"), run_(8, 2, "success")])
@@ -359,6 +383,7 @@ class MainTest(unittest.TestCase):
 
     def test_runs_pagination_flattened(self):
         gh = FakeGh({
+            COMMENT_PATH: comment_json(),
             PR_PATH: pr_json(),
             RUNS_PATH: runs_pages([run_(7, 1, "failure")], [run_(8, 2, "timed_out")]),
         })
@@ -367,7 +392,7 @@ class MainTest(unittest.TestCase):
         self.assertEqual(len(gh.called(rerun_path(8))), 1)
 
     def test_unexpected_api_error_raises(self):
-        gh = FakeGh({PR_PATH: error("HTTP 502: Bad Gateway")})
+        gh = FakeGh({COMMENT_PATH: comment_json(), PR_PATH: error("HTTP 502: Bad Gateway")})
         with self.assertRaises(subprocess.CalledProcessError):
             bot.main(env(), gh=gh)
 
@@ -400,10 +425,44 @@ class WorkflowTest(unittest.TestCase):
         )
         self.assertEqual(self.text.count("permissions:"), 1)
 
+    def _run_values(self):
+        """Return the text of every run: value, block scalars included, and
+        nothing else from the step, so key order inside a step is free."""
+        lines = self.text.splitlines()
+        values = []
+        for index, line in enumerate(lines):
+            match = re.match(r"^(\s*)(?:- )?run:\s?(.*)$", line)
+            if not match:
+                continue
+            indent = len(match.group(1))
+            body = [match.group(2)]
+            for following in lines[index + 1:]:
+                if following.strip() and len(following) - len(following.lstrip()) <= indent:
+                    break
+                body.append(following)
+            values.append("\n".join(body))
+        return values
+
     def test_untrusted_fields_only_in_env(self):
-        for block in self.text.split("run:")[1:]:
-            step = block.split("\n      - ", 1)[0]
-            self.assertNotIn("github.event", step)
+        values = self._run_values()
+        self.assertTrue(values)
+        for value in values:
+            self.assertNotIn("github.event", value)
+
+    def test_run_value_check_ignores_key_order(self):
+        # An env: block after run: in the same step must not count as shell text.
+        self.text = (
+            "      - name: x\n"
+            "        run: python3 x.py\n"
+            "        env:\n"
+            "          BODY: ${{ github.event.comment.body }}\n"
+        )
+        self.assertEqual(self._run_values(), ["python3 x.py"])
+
+    def test_comment_body_not_passed_to_the_job(self):
+        # The script reads the body by comment id; an env var holding it can
+        # exceed Linux's 128 KiB per-string limit and fail the step.
+        self.assertNotIn("COMMENT_BODY", self.text)
 
     def test_runs_on_pr_comments_only(self):
         self.assertIn("issue_comment:", self.text)

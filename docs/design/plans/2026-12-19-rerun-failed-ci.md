@@ -10,11 +10,13 @@
 
 **Spec:** `docs/design/specs/2026-12-19-rerun-failed-ci-design.md`
 
+> **Superseded in places by review:** this plan records how the feature was first built. Review rounds on PR #5949 later changed the permissions (adding `contents: read` and `issues: write`), the call order (the reply before a best-effort reaction), error handling (HTTP statuses tell a refused run from a broken bot, and only a 404 means no collaborator role), and inputs (the comment body is fetched by id, and the command ignores case). Where this plan and the spec or code differ, the spec and code are right.
+
 ## Global Constraints
 
 - The workflow never checks out PR code: `actions/checkout` with no `ref:`, `sparse-checkout: scripts`, `persist-credentials: false`.
-- Untrusted fields (comment body, logins) reach the script only through `env:`, never `${{ }}` inside `run:`.
-- Workflow permissions: `actions: write`, `pull-requests: write`; nothing else unless the reply 403s.
+- Untrusted fields (logins) reach the script only through `env:`, never `${{ }}` inside `run:`; the comment body is fetched by id instead.
+- Workflow permissions: `actions: write`, `contents: read`, `issues: write`, `pull-requests: write`.
 - Allowed roles: `triage`, `write`, `maintain`, `admin`, or the PR's author.
 - Re-run conclusions: `failure`, `timed_out`, `cancelled`. Cap: skip a run whose `run_attempt` is already `4`.
 - No em-dashes anywhere; no AI tool named in any file.

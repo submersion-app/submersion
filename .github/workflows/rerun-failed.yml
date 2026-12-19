@@ -12,8 +12,9 @@ name: Re-run failed CI
 # issue_comment always runs this file and the script as they exist on main,
 # so a pull request cannot edit the gate that judges it. That makes the
 # write token safe here only because this job never checks out or executes
-# PR code: the checkout below is main's scripts/ folder, and every PR field
-# reaches the script through env vars as data. Keep it that way. One
+# PR code: the checkout below is main's scripts/ folder, every PR field
+# reaches the script through env vars as data, and the comment's text is not
+# passed at all (the script reads it by comment id). Keep it that way. One
 # consequence: the PR that adds this file cannot exercise it before merging.
 
 on:
@@ -40,7 +41,8 @@ jobs:
   rerun-failed:
     name: Re-run failed CI
     # A cheap first filter so ordinary comments start no runner; the script
-    # re-checks the exact rule (the trimmed first line is the command).
+    # re-checks the exact rule (the trimmed first line is the command). Like
+    # startsWith, which ignores case, the script's check ignores case too.
     if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/rerun-failed')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -55,12 +57,13 @@ jobs:
 
       - name: Re-run the failed jobs and reply
         # Untrusted fields reach the script only through env vars, never
-        # through expression interpolation inside the shell text.
+        # through expression interpolation inside the shell text. The comment
+        # body is not passed: Linux caps one env string at 128 KiB, so the
+        # script fetches it by id.
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.issue.number }}
           COMMENT_ID: ${{ github.event.comment.id }}
-          COMMENT_BODY: ${{ github.event.comment.body }}
           COMMENTER: ${{ github.event.comment.user.login }}
         run: python3 scripts/bots/rerun_failed_ci.py
