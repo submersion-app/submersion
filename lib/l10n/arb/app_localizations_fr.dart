@@ -65133,10 +65133,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navTrack_console_planStart => 'Départ';
 
   @override
-  String get navTrack_map_showPlan => 'Afficher le parcours prévu';
+  String get navTrack_map_showPlan => 'Afficher le plan de navigation';
 
   @override
-  String get navTrack_map_hidePlan => 'Masquer le parcours prévu';
+  String get navTrack_map_hidePlan => 'Masquer le plan de navigation';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Aucune plongée liée';

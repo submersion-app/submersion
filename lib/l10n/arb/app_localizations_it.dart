@@ -65019,10 +65019,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navTrack_console_planStart => 'Partenza';
 
   @override
-  String get navTrack_map_showPlan => 'Mostra il percorso pianificato';
+  String get navTrack_map_showPlan => 'Mostra la rotta pianificata';
 
   @override
-  String get navTrack_map_hidePlan => 'Nascondi il percorso pianificato';
+  String get navTrack_map_hidePlan => 'Nascondi la rotta pianificata';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Nessuna immersione collegata';

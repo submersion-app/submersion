@@ -65041,7 +65041,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String navTrack_console_waypoint(String number) {
-    return 'Punto de ruta $number';
+    return 'Punto de paso $number';
   }
 
   @override
@@ -65057,10 +65057,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navTrack_console_planStart => 'Inicio';
 
   @override
-  String get navTrack_map_showPlan => 'Mostrar el recorrido previsto';
+  String get navTrack_map_showPlan => 'Mostrar el rumbo previsto';
 
   @override
-  String get navTrack_map_hidePlan => 'Ocultar el recorrido previsto';
+  String get navTrack_map_hidePlan => 'Ocultar el rumbo previsto';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Ninguna inmersión vinculada';

@@ -64989,10 +64989,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navTrack_console_planStart => 'Início';
 
   @override
-  String get navTrack_map_showPlan => 'Mostrar o percurso planejado';
+  String get navTrack_map_showPlan => 'Mostrar o rumo planejado';
 
   @override
-  String get navTrack_map_hidePlan => 'Ocultar o percurso planejado';
+  String get navTrack_map_hidePlan => 'Ocultar o rumo planejado';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Nenhum mergulho vinculado';

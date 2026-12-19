@@ -64644,10 +64644,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get navTrack_console_planStart => 'Indulás';
 
   @override
-  String get navTrack_map_showPlan => 'Tervezett útvonal megjelenítése';
+  String get navTrack_map_showPlan => 'Terv megjelenítése a térképen';
 
   @override
-  String get navTrack_map_hidePlan => 'Tervezett útvonal elrejtése';
+  String get navTrack_map_hidePlan => 'Terv elrejtése a térképen';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Nincs társított merülés';
