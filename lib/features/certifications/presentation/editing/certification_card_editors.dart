@@ -112,7 +112,12 @@ class _CertificationDetailsCardEditorState
   /// number, or hands it to an extra row of the old agency.
   void _setAgency(int i, String agency) {
     final rows = _rows;
-    final numbers = _session.valueOf(certificationCredentialCardNumbersField);
+    // Only the numbers of listed rows move: one a removed row left behind
+    // must not replace the moving row's own.
+    final numbers = listedCredentialCardNumbers(
+      _session.valueOf(certificationCredentialCardNumbersField),
+      rows,
+    );
     if (i == 0) {
       final moved = movePrimaryCardNumber(
         rows,
@@ -139,19 +144,31 @@ class _CertificationDetailsCardEditorState
   }
 
   /// Removes row [i]. Removing the primary row promotes the next, whose
-  /// number becomes the card's own number.
+  /// number becomes the card's own number. Removing the last extra row of
+  /// an agency removes that agency's number, so a later move cannot pick it
+  /// up again.
   void _removeRow(int i) {
     final rows = _rows;
+    final remaining = removeCredential(rows, i);
+    final numbers = listedCredentialCardNumbers(
+      _session.valueOf(certificationCredentialCardNumbersField),
+      rows,
+    );
     if (i == 0 && rows.length > 1) {
       final promoted = promoteCredentialCardNumber(
         rows,
         _session.valueOf(certificationCardNumberField),
-        _session.valueOf(certificationCredentialCardNumbersField),
+        numbers,
       );
       _session.set(certificationCardNumberField, promoted.cardNumber);
       _session.set(certificationCredentialCardNumbersField, promoted.numbers);
+    } else {
+      _session.set(
+        certificationCredentialCardNumbersField,
+        listedCredentialCardNumbers(numbers, remaining),
+      );
     }
-    _setRows(removeCredential(rows, i));
+    _setRows(remaining);
   }
 
   @override

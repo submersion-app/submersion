@@ -145,6 +145,27 @@ Map<String, String> setCredentialCardNumber(
   };
 }
 
+/// [numbers] with only the agencies an extra row of [rows] lists, the
+/// primary agency left out (its number is [Certification.cardNumber]). A
+/// number left behind by a removed row, or kept by an older build for an
+/// agency the card no longer lists, is not one the editor can show or move,
+/// so it must not take the place of a listed row's number.
+Map<String, String> listedCredentialCardNumbers(
+  Map<String, String> numbers,
+  List<CertificationCredential> rows,
+) {
+  if (rows.isEmpty) return const {};
+  final primary = rows.first.agency;
+  final listed = {
+    for (final row in rows.skip(1))
+      if (row.agency != primary) row.agency,
+  };
+  return {
+    for (final e in numbers.entries)
+      if (listed.contains(e.key)) e.key: e.value,
+  };
+}
+
 /// Whether row [index] of [rows] has its own card number field: an extra
 /// credential whose agency is not the primary one and not on an earlier
 /// extra row. Numbers are kept by agency, so rows that share one agency

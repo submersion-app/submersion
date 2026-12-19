@@ -538,6 +538,42 @@ void main() {
       expect(session.working.credentialCardNumbers, isEmpty);
       expect(textOf(tester, 'cert-edit-card-number'), 'GER-1');
     });
+
+    testWidgets('a removed row number does not replace a moved row number', (
+      tester,
+    ) async {
+      final session = EditSession(
+        dual().copyWith(
+          additionalCredentials: const [
+            CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+            CertificationCredential(agency: 'ssi'),
+          ],
+          credentialCardNumbers: const {'cmas': 'GER-1', 'ssi': 'SSI-9'},
+        ),
+      );
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CertificationDetailsCardEditor(session: session),
+      );
+
+      await tester.tap(
+        find.byTooltip(l.certifications_edit_removeRecognition).at(2),
+      );
+      await tester.pumpAndSettle();
+      expect(session.working.credentialCardNumbers, {'cmas': 'GER-1'});
+
+      tester
+          .widget<CertificationAgencyDropdown>(
+            find.byKey(const ValueKey('cert-edit-agency-1')),
+          )
+          .onChanged('ssi');
+      await tester.pumpAndSettle();
+
+      expect(session.working.credentialCardNumbers, {'ssi': 'GER-1'});
+      expect(numberText(tester, 1, 'ssi'), 'GER-1');
+      expect(session.working.cardNumber, '123');
+    });
   });
 
   testWidgets('Instructor sets only Instructor', (tester) async {

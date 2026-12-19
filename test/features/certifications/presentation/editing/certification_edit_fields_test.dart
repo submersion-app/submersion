@@ -293,5 +293,16 @@ void main() {
       expect(promoted.cardNumber, 'PADI-1');
       expect(promoted.numbers, {'cmas': '1'});
     });
+
+    test('only listed extra agencies keep a number the editor moves', () {
+      expect(
+        listedCredentialCardNumbers(
+          const {'cmas': 'GER-1', 'ssi': 'SSI-9', 'padi': 'P'},
+          [padiOw, cmas],
+        ),
+        {'cmas': 'GER-1'},
+      );
+      expect(listedCredentialCardNumbers(const {'cmas': '1'}, const []), {});
+    });
   });
 }
