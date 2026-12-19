@@ -3957,6 +3957,36 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     return _update((s) => s.copyWith(diveDetailSections: copy));
   }
 
+  /// Saves [sections] as the diver's own arrangement of the dive detail
+  /// cards, after a drag (issue #5940). The order-customised flag is set in
+  /// the same save, and only when the order changed: a card dropped where it
+  /// was leaves the page following the default.
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) {
+    final copy = List<DiveDetailSectionConfig>.unmodifiable(sections);
+    return _update((s) {
+      final moved = !_sameSectionOrder(s.diveDetailSections, copy);
+      return s.copyWith(
+        diveDetailSections: copy,
+        diveDetailOrderCustomised: moved ? true : null,
+      );
+    });
+  }
+
+  static bool _sameSectionOrder(
+    List<DiveDetailSectionConfig> a,
+    List<DiveDetailSectionConfig> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id) return false;
+    }
+    return true;
+  }
+
+  /// Puts back the default order and visibility, and hands the order back
+  /// to the default, so a later default change reaches this diver again.
   Future<void> resetDiveDetailSections() =>
       _update((s) => s.copyWith(clearDiveDetailSections: true));
 
