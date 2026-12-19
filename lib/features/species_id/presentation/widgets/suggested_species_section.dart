@@ -57,6 +57,30 @@ List<SpeciesSuggestion> suggestionsShown(
   ];
 }
 
+/// [stored] with the animals accepted as a species the open [sitting] holds
+/// as changed to another (issue #5884) accepted as the new one, as Save
+/// would leave them: the label's pill names the new species at once.
+List<MediaIdentification> decisionsRenamedAsHeld(
+  WidgetRef ref,
+  String mediaId,
+  EditSession<PhotoRecord>? sitting,
+  List<MediaIdentification> stored,
+) {
+  final renames = {
+    for (final chip in speciesChipsShown(ref, mediaId, sitting))
+      ?chip.changedFrom: chip.speciesId,
+  };
+  if (renames.isEmpty) return stored;
+  return [
+    for (final i in stored)
+      if (i.decision == IdentificationDecision.accepted &&
+          renames[i.decidedSpeciesId] != null)
+        i.copyWith(decidedSpeciesId: renames[i.decidedSpeciesId])
+      else
+        i,
+  ];
+}
+
 /// The species tagged on [mediaId] as the viewer shows them: held in
 /// [sitting] when there is one, else stored, each with its scientific
 /// name, as the rules compare them with candidates.

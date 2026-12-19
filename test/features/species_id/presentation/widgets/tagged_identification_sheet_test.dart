@@ -8,6 +8,7 @@ import 'package:submersion/features/marine_life/domain/entities/sighting_abundan
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
@@ -135,10 +136,17 @@ void changeSpeciesTests() {
     category: SpeciesCategory.turtle,
   );
 
+  const manta = Species(
+    id: 'manta',
+    commonName: 'Manta',
+    category: SpeciesCategory.ray,
+  );
+
   Future<EditSession<PhotoRecord>> pump(
     WidgetTester tester, {
     required List<SpeciesTagChip> tags,
     String? speciesId = 'sp_whale_shark',
+    Species? heldChange,
   }) async {
     final item = testMediaItem(id: 'p1', diveId: 'd1');
     final session = EditSession<PhotoRecord>(
@@ -147,6 +155,7 @@ void changeSpeciesTests() {
     addTearDown(() {
       if (!session.isDisposed) session.dispose();
     });
+    if (heldChange != null) holdSpeciesChanged(session, tags.first, heldChange);
     await tester.pumpWidget(
       testApp(
         locale: const Locale('en'),
@@ -154,7 +163,7 @@ void changeSpeciesTests() {
           ...await getBaseOverrides(),
           identificationCropProvider.overrideWith((ref, key) async => null),
           mediaTagChipsProvider('p1').overrideWith((ref) async => const []),
-          allSpeciesProvider.overrideWith((ref) async => [turtle]),
+          allSpeciesProvider.overrideWith((ref) async => [turtle, manta]),
           speciesByCategoryProvider.overrideWith((ref, c) async => const []),
           speciesSearchProvider.overrideWith((ref, q) async => const []),
         ],
@@ -193,6 +202,29 @@ void changeSpeciesTests() {
     expect(edits.changed['sp_whale_shark']!.speciesId, 'turtle');
     expect(session.working.species.single.speciesId, 'turtle');
     expect(find.byType(TaggedIdentificationSheet), findsNothing);
+  });
+
+  testWidgets('a held change is still offered Change species, and changing '
+      'it again keeps the first origin', (tester) async {
+    final session = await pump(tester, tags: const [whale], heldChange: turtle);
+    expect(session.working.species.single.speciesId, 'turtle');
+    final button = find.byKey(const ValueKey('tagged_label_change_species'));
+    expect(button, findsOneWidget);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    tester
+        .widget<SpeciesPickerSheet>(find.byType(SpeciesPickerSheet))
+        .onSpeciesSelected(manta, (
+          abundance: SightingAbundance.seen,
+          count: 1,
+        ), '');
+    await tester.pumpAndSettle();
+
+    final edits = session.valueOf(photoSpeciesField);
+    expect(edits.changed.keys, ['sp_whale_shark']);
+    expect(edits.changed['sp_whale_shark']!.speciesId, 'manta');
+    expect(edits.changed['sp_whale_shark']!.changedFrom, 'sp_whale_shark');
   });
 
   testWidgets('no Change species when the animal has no tag on the photo', (

@@ -61,7 +61,7 @@ class TaggedIdentificationSheet extends ConsumerWidget {
             ref,
             item.id,
             sitting,
-          ).where((c) => c.speciesId == id).firstOrNull;
+          ).where((c) => c.speciesId == id || c.changedFrom == id).firstOrNull;
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.all(Spacing.s16),
