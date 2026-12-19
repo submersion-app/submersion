@@ -127,6 +127,20 @@ D11. **A bundle without a `.T` shows no card.** CSV routes and bundles without
 settings have neither card nor plan layer. A `.T` with settings but no plan
 shows the settings without a plan section.
 
+D12. **The settings sit in the Seacraft ENC card, under the battery.** They
+describe the same console as the battery line, so they share its card rather
+than adding one: a divider, a "Console settings" sub-heading, the rows and the
+plan. A route without a `.T` shows the card as before. *Alternative:* a card
+of its own. Rejected after review: one more card for the same device.
+
+D13. **The route map sits right under the route's figures.** It is the
+route's main view and comes before the dive, site and device cards.
+*Alternative:* keep it last, under the correction card.
+
+D14. **The plan's start point is read as before.** The first plausible `$`
+line anywhere after `PLAN:`, also past `##END`, since it is the route's
+fallback anchor and the anchor logic must not change.
+
 ## Stress test
 
 - *A `.T` that is not Latin-1 or has CRLF:* decoded as Latin-1 like today,
