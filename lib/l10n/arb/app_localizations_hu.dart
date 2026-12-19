@@ -6188,6 +6188,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Nincs megadva';
+
+  @override
   String get notesEditor_action_heading => 'Címsor';
 
   @override

@@ -6211,6 +6211,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Não definido';
+
+  @override
   String get notesEditor_action_heading => 'Título';
 
   @override

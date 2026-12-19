@@ -2042,6 +2042,7 @@
   "common_label_error": "Erro",
   "common_label_loading": "Carregando",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Não definido",
   "notesEditor_action_heading": "Título",
   "notesEditor_action_bold": "Negrito",
   "notesEditor_action_italic": "Itálico",

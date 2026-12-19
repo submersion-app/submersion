@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/blank_row_placeholder.dart';
 import 'package:submersion/shared/widgets/forms/form_field_semantics.dart';
 import 'package:submersion/shared/widgets/forms/form_style.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_editing.dart';
@@ -47,6 +48,7 @@ class FormRow extends StatefulWidget {
     this.inputFormatters,
     this.maxLines = 1,
     this.alwaysEditing = false,
+    this.openOnMount = false,
     this.validator,
     this.inputValidator,
     this.onChanged,
@@ -98,6 +100,7 @@ class FormRow extends StatefulWidget {
        inputFormatters = null,
        maxLines = 1,
        alwaysEditing = false,
+       openOnMount = false,
        markdown = false,
        onAnnotate = null,
        validator = null,
@@ -125,6 +128,7 @@ class FormRow extends StatefulWidget {
       textCapitalization = TextCapitalization.none,
       maxLines = 1,
       alwaysEditing = false,
+      openOnMount = false,
       markdown = false,
       onAnnotate = null,
       validator = null,
@@ -163,6 +167,7 @@ class FormRow extends StatefulWidget {
        textCapitalization = TextCapitalization.none,
        maxLines = 1,
        alwaysEditing = false,
+       openOnMount = false,
        markdown = false,
        onAnnotate = null,
        validator = null,
@@ -196,6 +201,7 @@ class FormRow extends StatefulWidget {
        textCapitalization = TextCapitalization.none,
        maxLines = 1,
        alwaysEditing = false,
+       openOnMount = false,
        markdown = false,
        onAnnotate = null,
        validator = null,
@@ -223,6 +229,7 @@ class FormRow extends StatefulWidget {
       textCapitalization = TextCapitalization.none,
       maxLines = 1,
       alwaysEditing = false,
+      openOnMount = false,
       markdown = false,
       onAnnotate = null,
       validator = null,
@@ -254,6 +261,11 @@ class FormRow extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final int maxLines;
   final bool alwaysEditing;
+
+  /// Text rows only: the row opens with the cursor in its field as it first
+  /// appears, for a row the diver has just asked for (Precise on the swell
+  /// and visibility inputs, issue #5936). Read once, when the row mounts.
+  final bool openOnMount;
 
   /// A Markdown notes row (#3683): editing shows the notes editor with its
   /// formatting bar under the label, and the resting row shows plain words.
@@ -324,6 +336,14 @@ class _FormRowState extends State<FormRow> {
   /// drops the keyboard) and leaving it can bring the row back to rest.
   bool get _alwaysMounted => widget.alwaysEditing || widget.validator != null;
 
+  /// [FormRow.openOnMount] as the row mounted. An always-mounted row that
+  /// opens this way hands its field [_focusNode], the node it focuses.
+  late final bool _opensOnMount = widget.openOnMount;
+
+  /// The node the field is given, if any; see [_alwaysMounted].
+  FocusNode? get _fieldFocusNode =>
+      _alwaysMounted && !_opensOnMount ? null : _focusNode;
+
   bool get _failsInputValidator =>
       widget.inputValidator?.call(widget.controller?.text) != null;
   final _focusNode = FocusNode();
@@ -343,6 +363,13 @@ class _FormRowState extends State<FormRow> {
         setState(() => _editing = false);
       }
     });
+    if (_opensOnMount) {
+      _editing = true;
+      // After the first frame, once the field holding the node is built.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusNode.requestFocus();
+      });
+    }
   }
 
   @override
@@ -374,7 +401,7 @@ class _FormRowState extends State<FormRow> {
       focusedErrorBorder: InputBorder.none,
       disabledBorder: InputBorder.none,
       contentPadding: EdgeInsets.zero,
-      hintText: widget.placeholder,
+      hintText: blankRowPlaceholder(context, widget.placeholder),
       suffixText: widget.suffixText,
     );
   }
@@ -461,7 +488,7 @@ class _FormRowState extends State<FormRow> {
             const SizedBox(height: Spacing.s4),
             MarkdownNotesField(
               controller: widget.controller!,
-              focusNode: _alwaysMounted ? null : _focusNode,
+              focusNode: _fieldFocusNode,
               autofocus: _editing && !_alwaysMounted,
               maxLines: widget.maxLines,
               validator: widget.validator ?? widget.inputValidator,
@@ -502,7 +529,7 @@ class _FormRowState extends State<FormRow> {
                     widget.label,
                     TextFormField(
                       controller: widget.controller,
-                      focusNode: _alwaysMounted ? null : _focusNode,
+                      focusNode: _fieldFocusNode,
                       autofocus: _editing && !_alwaysMounted,
                       maxLines: widget.maxLines,
                       keyboardType: widget.keyboardType,
@@ -536,7 +563,7 @@ class _FormRowState extends State<FormRow> {
                 : widget.controller!.text;
             final empty = text.isEmpty;
             final shown = empty
-                ? (widget.placeholder ?? '')
+                ? (blankRowPlaceholder(context, widget.placeholder) ?? '')
                 : (widget.suffixText == null
                       ? text
                       : '$text ${widget.suffixText}');

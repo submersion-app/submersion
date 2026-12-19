@@ -3781,6 +3781,7 @@
   "common_label_error": "Error",
   "common_label_loading": "Loading",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Not set",
   "@common_action_back": {
     "description": "Back navigation tooltip"
   },
@@ -3819,6 +3820,9 @@
   },
   "@common_placeholder_noValue": {
     "description": "Placeholder shown when a value is null or unavailable"
+  },
+  "@common_placeholder_notSet": {
+    "description": "Muted text a blank editable form row shows when it has no placeholder of its own, so the row reads as taking input"
   },
   "notesEditor_action_heading": "Heading",
   "@notesEditor_action_heading": {

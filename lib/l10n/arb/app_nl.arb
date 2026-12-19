@@ -2042,6 +2042,7 @@
   "common_label_error": "Fout",
   "common_label_loading": "Laden",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Niet ingesteld",
   "notesEditor_action_heading": "Kop",
   "notesEditor_action_bold": "Vet",
   "notesEditor_action_italic": "Cursief",

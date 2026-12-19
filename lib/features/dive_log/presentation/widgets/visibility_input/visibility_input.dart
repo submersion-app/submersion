@@ -8,10 +8,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 
 /// The dive edit form's visibility input (issue #3226): a band pick or a
-/// precise number, with a Range | Precise switch under it. Stateless; the
-/// page owns the values and decides what a save writes
-/// ([resolveVisibilityEntry]).
-class VisibilityInput extends StatelessWidget {
+/// precise number, with a Range | Precise switch under it. The page owns
+/// the values and decides what a save writes ([resolveVisibilityEntry]); the
+/// state here only notes a tap on Precise, to open the field for typing.
+class VisibilityInput extends StatefulWidget {
   const VisibilityInput({
     super.key,
     required this.mode,
@@ -42,6 +42,23 @@ class VisibilityInput extends StatelessWidget {
   final String? scaleLine;
 
   @override
+  State<VisibilityInput> createState() => _VisibilityInputState();
+}
+
+class _VisibilityInputState extends State<VisibilityInput> {
+  /// The mode the diver last tapped, until the frame that shows it is
+  /// drawn. A Precise row mounted in that frame opens with the cursor in its
+  /// field, so the diver sees where to type (issue #5936); a form that
+  /// merely opens in Precise rests as usual.
+  VisibilityInputMode? _tapped;
+
+  void _pick(VisibilityInputMode mode) {
+    _tapped = mode;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tapped = null);
+    widget.onModeChanged(mode);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final label = l10n.diveLog_edit_label_visibility;
@@ -51,18 +68,19 @@ class VisibilityInput extends StatelessWidget {
         // Each input keyed as its own row: unkeyed they would share one
         // row's state, and Precise, left open for typing, came back open
         // after a look at Range (issue #4527).
-        switch (mode) {
+        switch (widget.mode) {
           VisibilityInputMode.precise => FormRow.text(
             key: const ValueKey('visibilityInput_precise'),
+            openOnMount: _tapped == VisibilityInputMode.precise,
             label: label,
-            controller: controller,
-            suffixText: depthSymbol,
+            controller: widget.controller,
+            suffixText: widget.depthSymbol,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             // No input filter: stripping '-' would turn "-5", which saves as
             // unknown, into 5 m. Unreadable text would otherwise save as
             // "unknown" too and erase a measured visibility (#1900).
-            inputValidator: inputValidator,
-            onChanged: onPreciseChanged,
+            inputValidator: widget.inputValidator,
+            onChanged: widget.onPreciseChanged,
           ),
           VisibilityInputMode.range => FormRow.custom(
             key: const ValueKey('visibilityInput_range'),
@@ -75,9 +93,9 @@ class VisibilityInput extends StatelessWidget {
                 for (final b in VisibilityBand.values)
                   ChoiceChip(
                     label: Text(visibilityBandName(b, l10n)),
-                    selected: band == b,
+                    selected: widget.band == b,
                     onSelected: (selected) =>
-                        onBandChanged(selected ? b : null),
+                        widget.onBandChanged(selected ? b : null),
                   ),
               ],
             ),
@@ -94,7 +112,7 @@ class VisibilityInput extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  caption ?? '',
+                  widget.caption ?? '',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -111,13 +129,13 @@ class VisibilityInput extends StatelessWidget {
                     label: Text(l10n.diveLog_edit_visibility_modePrecise),
                   ),
                 ],
-                selected: {mode},
-                onSelectionChanged: (s) => onModeChanged(s.first),
+                selected: {widget.mode},
+                onSelectionChanged: (s) => _pick(s.first),
               ),
             ],
           ),
         ),
-        if (scaleLine case final line?)
+        if (widget.scaleLine case final line?)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               _captionInset,
@@ -138,6 +156,6 @@ class VisibilityInput extends StatelessWidget {
   }
 }
 
-/// The caption row's side inset, matching the form row's label: off the
+/// The widget.caption row's side inset, matching the form row's label: off the
 /// spacing scale because `FormRow` places its label 14 in.
 const double _captionInset = 14;

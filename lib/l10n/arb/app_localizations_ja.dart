@@ -5952,6 +5952,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => '未設定';
+
+  @override
   String get notesEditor_action_heading => '見出し';
 
   @override

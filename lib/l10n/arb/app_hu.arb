@@ -2042,6 +2042,7 @@
   "common_label_error": "Hiba",
   "common_label_loading": "Betöltés",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Nincs megadva",
   "notesEditor_action_heading": "Címsor",
   "notesEditor_action_bold": "Félkövér",
   "notesEditor_action_italic": "Dőlt",

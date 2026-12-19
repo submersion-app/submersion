@@ -2122,6 +2122,7 @@
   "common_label_error": "错误",
   "common_label_loading": "加载中",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "未设置",
   "notesEditor_action_heading": "标题",
   "notesEditor_action_bold": "粗体",
   "notesEditor_action_italic": "斜体",

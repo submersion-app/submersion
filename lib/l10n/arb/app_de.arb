@@ -2068,6 +2068,7 @@
   "common_label_error": "Fehler",
   "common_label_loading": "Wird geladen",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Nicht gesetzt",
   "notesEditor_action_heading": "Überschrift",
   "notesEditor_action_bold": "Fett",
   "notesEditor_action_italic": "Kursiv",

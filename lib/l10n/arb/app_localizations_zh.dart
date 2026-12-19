@@ -5851,6 +5851,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => '未设置';
+
+  @override
   String get notesEditor_action_heading => '标题';
 
   @override

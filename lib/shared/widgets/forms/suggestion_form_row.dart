@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/forms/autocomplete_options_list.dart';
+import 'package:submersion/shared/widgets/forms/blank_row_placeholder.dart';
 import 'package:submersion/shared/widgets/forms/form_field_semantics.dart';
 import 'package:submersion/shared/widgets/forms/form_style.dart';
 import 'package:submersion/shared/widgets/forms/suggestion_matching.dart';
@@ -137,7 +138,7 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
               errorBorder: InputBorder.none,
               focusedErrorBorder: InputBorder.none,
               contentPadding: EdgeInsets.zero,
-              hintText: widget.placeholder,
+              hintText: blankRowPlaceholder(context, widget.placeholder),
             ),
           ),
           if (widget.caption != null) _caption(theme),
@@ -192,7 +193,10 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
                               errorBorder: InputBorder.none,
                               focusedErrorBorder: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
-                              hintText: widget.placeholder,
+                              hintText: blankRowPlaceholder(
+                                context,
+                                widget.placeholder,
+                              ),
                             ),
                             onFieldSubmitted: (_) => onFieldSubmitted(),
                           ),

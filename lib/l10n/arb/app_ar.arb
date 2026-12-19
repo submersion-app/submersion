@@ -2042,6 +2042,7 @@
   "common_label_error": "خطأ",
   "common_label_loading": "جارٍ التحميل",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "غير محدد",
   "notesEditor_action_heading": "عنوان",
   "notesEditor_action_bold": "غامق",
   "notesEditor_action_italic": "مائل",

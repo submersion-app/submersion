@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_input.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+void main() {
+  late TextEditingController controller;
+
+  setUp(() => controller = TextEditingController());
+  tearDown(() => controller.dispose());
+
+  /// Pumps the input with its owner holding the mode, as the dive editor
+  /// and bulk edit do.
+  Future<void> pump(
+    WidgetTester tester, {
+    required SwellInputMode mode,
+    bool alwaysEditing = false,
+  }) async {
+    var current = mode;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ListView(
+            children: [
+              StatefulBuilder(
+                builder: (context, setState) => SwellInput(
+                  mode: current,
+                  onModeChanged: (m) => setState(() => current = m),
+                  controller: controller,
+                  depthSymbol: 'm',
+                  inputValidator: null,
+                  onPreciseChanged: (_) {},
+                  band: null,
+                  onBandChanged: (_) {},
+                  caption: null,
+                  alwaysEditing: alwaysEditing,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  bool fieldHasFocus(WidgetTester tester) =>
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus;
+
+  group('tapping Precise shows where to type (issue #5936)', () {
+    testWidgets('the height field opens with the cursor in it', (tester) async {
+      await pump(tester, mode: SwellInputMode.range);
+      expect(find.byType(EditableText), findsNothing);
+
+      await tester.tap(find.text('Precise'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byType(EditableText), findsOneWidget);
+      expect(fieldHasFocus(tester), isTrue);
+    });
+
+    testWidgets('bulk edit focuses its open field too', (tester) async {
+      await pump(tester, mode: SwellInputMode.range, alwaysEditing: true);
+
+      await tester.tap(find.text('Precise'));
+      await tester.pumpAndSettle();
+
+      expect(fieldHasFocus(tester), isTrue);
+    });
+
+    testWidgets('a form that opens in Precise rests, reading Not set', (
+      tester,
+    ) async {
+      await pump(tester, mode: SwellInputMode.precise);
+
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.text('Not set'), findsOneWidget);
+    });
+
+    testWidgets('coming back to Precise after Range opens it again', (
+      tester,
+    ) async {
+      await pump(tester, mode: SwellInputMode.range);
+      await tester.tap(find.text('Precise'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Range'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditableText), findsNothing);
+
+      await tester.tap(find.text('Precise'));
+      await tester.pumpAndSettle();
+
+      expect(fieldHasFocus(tester), isTrue);
+    });
+  });
+}

@@ -6066,6 +6066,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'לא הוגדר';
+
+  @override
   String get notesEditor_action_heading => 'כותרת';
 
   @override

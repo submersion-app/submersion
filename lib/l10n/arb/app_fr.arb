@@ -2042,6 +2042,7 @@
   "common_label_error": "Erreur",
   "common_label_loading": "Chargement",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Non défini",
   "notesEditor_action_heading": "Titre",
   "notesEditor_action_bold": "Gras",
   "notesEditor_action_italic": "Italique",

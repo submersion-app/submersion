@@ -1857,6 +1857,7 @@
   "common_label_error": "エラー",
   "common_label_loading": "読み込み中",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "未設定",
   "notesEditor_action_heading": "見出し",
   "notesEditor_action_bold": "太字",
   "notesEditor_action_italic": "斜体",

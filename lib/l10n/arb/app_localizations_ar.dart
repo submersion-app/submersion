@@ -6323,6 +6323,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'غير محدد';
+
+  @override
   String get notesEditor_action_heading => 'عنوان';
 
   @override

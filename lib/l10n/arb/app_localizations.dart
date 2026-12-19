@@ -9613,6 +9613,12 @@ abstract class AppLocalizations {
   /// **'--'**
   String get common_placeholder_noValue;
 
+  /// Muted text a blank editable form row shows when it has no placeholder of its own, so the row reads as taking input
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get common_placeholder_notSet;
+
   /// Tooltip for the notes editor button that makes the current line a heading
   ///
   /// In en, this message translates to:
