@@ -174,6 +174,24 @@ void main() {
       expect(customised, isTrue);
     });
 
+    // A fact group's save stamps only its own clock (issues #3748, #5844);
+    // bringing the order along would stamp the row clock and republish
+    // every other setting over a peer's newer change.
+    test('a fact group save leaves the stored order alone', () async {
+      final oldJson = _listJson(_oldDefault);
+      await store(oldJson, customised: false);
+      final loaded = await repository.getSettingsForDiver('d1');
+      await repository.updateSettingsForDiver(
+        'd1',
+        loaded!.copyWith(marineLifeNamingLevel: 'surer'),
+        previous: loaded,
+      );
+
+      final (json, customised) = await raw();
+      expect(json, oldJson);
+      expect(customised, isFalse);
+    });
+
     test('a save never overwrites a list a peer changed since', () async {
       await store(_listJson(_oldDefault), customised: false);
       final loaded = await repository.getSettingsForDiver('d1');

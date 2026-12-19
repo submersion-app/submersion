@@ -724,21 +724,10 @@ class DiverSettingsRepository {
       // reads use (issue #3343).
       await _dropDuplicateRows(diverId);
       final columns = _storedColumns(settings).toColumns(false);
-      final edited = previous == null
+      final changed = previous == null
           ? columns
           : _changedColumns(_storedColumns(previous).toColumns(false), columns);
-      if (edited.isEmpty) return;
-      // A save that already publishes the row also brings its dive detail
-      // order up to the one the page shows (issue #5940).
-      final changed =
-          edited.keys.every(
-            (name) => isDeviceLocalColumn('diverSettings', name),
-          )
-          ? edited
-          : {
-              ...await _diveDetailOrderCatchUp(diverId, settings, columns),
-              ...edited,
-            };
+      if (changed.isEmpty) return;
       // A device-local value never syncs (issue #2947). Stamping the row
       // for one would republish this device's copy of every synced column
       // with a newer clock, which could undo a peer's change, so only the
@@ -761,20 +750,8 @@ class DiverSettingsRepository {
       await _db.transaction(() async {
         // When the row was last written, read before this write moves it:
         // the honest clock for a row with none (see _markSettingsPending).
-        final lastWrittenAt = (await _rowFor(diverId))?.updatedAt;
-        await (_db.update(
-          _db.diverSettings,
-        )..where((t) => t.diverId.equals(diverId))).write(
-          RawValuesInsertable<DiverSetting>({
-            ...changed,
-            ...DiverSettingsCompanion(
-              updatedAt: Value(now),
-              marineLifeNamingLevelAdopted: choseLevel
-                  ? const Value(false)
-                  : const Value.absent(),
-            ).toColumns(false),
-          }),
-        );
+        final row = await _rowFor(diverId);
+        final lastWrittenAt = row?.updatedAt;
         // A list arrangement change stamps only its own clock (issue #3748):
         // stamping the row clock for a sort would republish this device's
         // copy of every other setting over a peer's newer change. The marine
@@ -784,14 +761,35 @@ class DiverSettingsRepository {
         final synced = changed.keys.where(
           (name) => !isDeviceLocalColumn('diverSettings', name),
         );
+        final rowClock = !synced.every(
+          (name) =>
+              arrangement.containsValue(name) ||
+              namingLevel.containsValue(name),
+        );
+        // A save that stamps the row clock anyway also brings the stored
+        // dive detail order up to the one the page shows (issue #5940),
+        // judged against the row this transaction writes.
+        final catchUp = rowClock
+            ? await _diveDetailOrderCatchUp(diverId, row, settings, columns)
+            : const <String, Expression<Object>>{};
+        await (_db.update(
+          _db.diverSettings,
+        )..where((t) => t.diverId.equals(diverId))).write(
+          RawValuesInsertable<DiverSetting>({
+            ...catchUp,
+            ...changed,
+            ...DiverSettingsCompanion(
+              updatedAt: Value(now),
+              marineLifeNamingLevelAdopted: choseLevel
+                  ? const Value(false)
+                  : const Value.absent(),
+            ).toColumns(false),
+          }),
+        );
         await _markSettingsPending(
           diverId,
           now,
-          rowClock: !synced.every(
-            (name) =>
-                arrangement.containsValue(name) ||
-                namingLevel.containsValue(name),
-          ),
+          rowClock: rowClock,
           arrangementClock: synced.any(arrangement.containsValue),
           namingLevelClock: synced.any(namingLevel.containsValue),
           notify: false,
