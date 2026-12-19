@@ -35,5 +35,14 @@ extension RungsFromV454 on AppDatabase {
     // 454 and #5738 455.
     if (from < 457) await _assertConnectedAccountsSchema();
     if (from < 457) await reportProgress();
+
+    // v458 (issue #5940): diver_settings.dive_detail_order_customised,
+    // whether the diver arranged the Dive Details cards. Not null, default
+    // false, no backfill: a diver from before it is judged by whether the
+    // saved order is a shipped default (dive_detail_section_defaults.dart).
+    // Re-asserted in beforeOpen; the floor does not move. Numbered 458: main
+    // holds 457, and open #5737 claims 454 and #5738 455.
+    if (from < 458) await _assertDiveDetailOrderCustomisedColumn();
+    if (from < 458) await reportProgress();
   }
 }

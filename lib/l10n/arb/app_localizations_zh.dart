@@ -27519,6 +27519,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_diveDetailLayout => '潜水详情布局';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      '潜水详情卡片顺序已自定义';
+
+  @override
   String get settings_conflict_field_diveDetailSections => '潜水详情分区';
 
   @override

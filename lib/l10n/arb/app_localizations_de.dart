@@ -29119,6 +29119,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Layout der Tauchgangsdetails';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Reihenfolge der Tauchgangsdetail-Karten angepasst';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Abschnitte der Tauchgangsdetails';
 

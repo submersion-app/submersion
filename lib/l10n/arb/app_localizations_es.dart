@@ -29171,6 +29171,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Diseño del detalle de inmersión';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Orden personalizado de las tarjetas del detalle de inmersión';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Secciones del detalle de inmersión';
 

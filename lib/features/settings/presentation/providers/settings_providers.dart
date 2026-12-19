@@ -991,6 +991,12 @@ class AppSettings implements UnitFormatterSettings {
   /// Ordered list of dive detail section visibility preferences
   final List<DiveDetailSectionConfig> diveDetailSections;
 
+  /// Whether the diver arranged [diveDetailSections] themselves (issue
+  /// #5940). Read from the saved flag, or worked out from an order that is
+  /// none of the shipped defaults; while false the page follows the current
+  /// default order. See `resolveDiveDetailOrder`.
+  final bool diveDetailOrderCustomised;
+
   /// How the dive detail page arranges the sections it shows.
   final DiveDetailLayout diveDetailLayout;
 
@@ -1307,6 +1313,7 @@ class AppSettings implements UnitFormatterSettings {
     this.showDetailsPaneCertifications = false,
     this.showDetailsPaneCourses = false,
     this.diveDetailSections = DiveDetailSectionConfig.defaultSections,
+    this.diveDetailOrderCustomised = false,
     this.diveDetailLayout = DiveDetailLayout.detailed,
     this.siteDetailSections = SiteDetailSectionConfig.defaultSections,
     this.siteDetailLayout = DiveDetailLayout.detailed,
@@ -1587,6 +1594,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? showDetailsPaneCourses,
     List<DiveDetailSectionConfig>? diveDetailSections,
     bool clearDiveDetailSections = false,
+    bool? diveDetailOrderCustomised,
     DiveDetailLayout? diveDetailLayout,
     List<SiteDetailSectionConfig>? siteDetailSections,
     bool clearSiteDetailSections = false,
@@ -1919,6 +1927,10 @@ class AppSettings implements UnitFormatterSettings {
       diveDetailSections: clearDiveDetailSections
           ? DiveDetailSectionConfig.defaultSections
           : (diveDetailSections ?? this.diveDetailSections),
+      // Reset to default hands the order back to the default.
+      diveDetailOrderCustomised: clearDiveDetailSections
+          ? false
+          : (diveDetailOrderCustomised ?? this.diveDetailOrderCustomised),
       diveDetailLayout: diveDetailLayout ?? this.diveDetailLayout,
       siteDetailSections: clearSiteDetailSections
           ? SiteDetailSectionConfig.defaultSections
@@ -3945,6 +3957,36 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     return _update((s) => s.copyWith(diveDetailSections: copy));
   }
 
+  /// Saves [sections] as the diver's own arrangement of the dive detail
+  /// cards, after a drag (issue #5940). The order-customised flag is set in
+  /// the same save, and only when the order changed: a card dropped where it
+  /// was leaves the page following the default.
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) {
+    final copy = List<DiveDetailSectionConfig>.unmodifiable(sections);
+    return _update((s) {
+      final moved = !_sameSectionOrder(s.diveDetailSections, copy);
+      return s.copyWith(
+        diveDetailSections: copy,
+        diveDetailOrderCustomised: moved ? true : null,
+      );
+    });
+  }
+
+  static bool _sameSectionOrder(
+    List<DiveDetailSectionConfig> a,
+    List<DiveDetailSectionConfig> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id) return false;
+    }
+    return true;
+  }
+
+  /// Puts back the default order and visibility, and hands the order back
+  /// to the default, so a later default change reaches this diver again.
   Future<void> resetDiveDetailSections() =>
       _update((s) => s.copyWith(clearDiveDetailSections: true));
 

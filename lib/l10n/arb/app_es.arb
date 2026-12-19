@@ -8461,6 +8461,7 @@
   "settings_conflict_field_diveComputerSerial": "Número de serie del ordenador de buceo",
   "settings_conflict_field_diveCount": "Número de inmersiones",
   "settings_conflict_field_diveDetailLayout": "Diseño del detalle de inmersión",
+  "settings_conflict_field_diveDetailOrderCustomised": "Orden personalizado de las tarjetas del detalle de inmersión",
   "settings_conflict_field_diveDetailSections": "Secciones del detalle de inmersión",
   "settings_conflict_field_diveListViewMode": "Vista de la lista de inmersiones",
   "settings_conflict_field_diveModeOverride": "Modo de respiración en este tramo",

@@ -27943,6 +27943,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_diveDetailLayout => 'ダイブ詳細のレイアウト';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'ダイブ詳細のカード順をカスタマイズ済み';
+
+  @override
   String get settings_conflict_field_diveDetailSections => 'ダイブ詳細のセクション';
 
   @override

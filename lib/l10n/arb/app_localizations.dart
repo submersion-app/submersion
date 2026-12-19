@@ -45568,6 +45568,12 @@ abstract class AppLocalizations {
   /// **'Dive detail layout'**
   String get settings_conflict_field_diveDetailLayout;
 
+  /// No description provided for @settings_conflict_field_diveDetailOrderCustomised.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive detail card order customised'**
+  String get settings_conflict_field_diveDetailOrderCustomised;
+
   /// No description provided for @settings_conflict_field_diveDetailSections.
   ///
   /// In en, this message translates to:

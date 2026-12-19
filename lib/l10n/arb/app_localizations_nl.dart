@@ -28993,6 +28993,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Indeling van duikdetails';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Aangepaste volgorde van duikdetailkaarten';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Secties van duikdetails';
 

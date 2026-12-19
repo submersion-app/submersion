@@ -28498,6 +28498,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_diveDetailLayout => 'פריסת פרטי הצלילה';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'סדר כרטיסי פרטי הצלילה מותאם אישית';
+
+  @override
   String get settings_conflict_field_diveDetailSections => 'מקטעי פרטי הצלילה';
 
   @override

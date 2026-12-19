@@ -29049,6 +29049,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülésrészletek elrendezése';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Merülésrészletek kártyáinak egyéni sorrendje';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Merülésrészletek szakaszai';
 

@@ -29180,6 +29180,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Layout del dettaglio immersione';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Ordine personalizzato delle schede del dettaglio immersione';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Sezioni del dettaglio immersione';
 

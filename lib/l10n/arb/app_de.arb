@@ -8623,6 +8623,7 @@
   "settings_conflict_field_diveComputerSerial": "Seriennummer des Tauchcomputers",
   "settings_conflict_field_diveCount": "Anzahl Tauchgänge",
   "settings_conflict_field_diveDetailLayout": "Layout der Tauchgangsdetails",
+  "settings_conflict_field_diveDetailOrderCustomised": "Reihenfolge der Tauchgangsdetail-Karten angepasst",
   "settings_conflict_field_diveDetailSections": "Abschnitte der Tauchgangsdetails",
   "settings_conflict_field_diveListViewMode": "Ansicht der Tauchgangsliste",
   "settings_conflict_field_diveModeOverride": "Atemmodus für diesen Abschnitt",

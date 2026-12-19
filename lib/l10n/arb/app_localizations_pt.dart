@@ -29158,6 +29158,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Layout dos detalhes do mergulho';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Ordem personalizada dos cartões dos detalhes do mergulho';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Seções dos detalhes do mergulho';
 
