@@ -84,6 +84,13 @@ with, never against what is stored half way:
   the rows it absorbed, as any sighting with its tags is. Because the merge
   is made in the list at once, a swap needs the second change first: changing
   A to B while B still exists merges them.
+- **A folded row that left the dive:** if a sync moved or deleted a row the
+  survivor absorbed after the sitting opened, the survivor's copy still
+  carries that row's amount, notes and time. Save then leaves that survivor
+  entirely as stored (no merge, no update, no species change from the copy),
+  and its other absorbed rows stay as stored too; the moved row is the other
+  dive's now. Nothing stale is written; the diver's edits to that one
+  sighting are dropped, which the next edit can redo.
 - **Duplicates in the sheet:** changing a second tag to a species another tag
   is already changed to counts that tag as removed: the photo has the species
   once.

@@ -312,6 +312,32 @@ void main() {
       expect(await repo.getSightingById(ray.id), isNotNull);
     });
 
+    test('an absorbed row a sync moved to another dive leaves the survivor as '
+        'stored and the moved row untouched', () async {
+      final session = await mergedTurtleIntoRay();
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d2', 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE sightings SET dive_id = 'd2' WHERE id = ?",
+        [turtle.id],
+      );
+
+      await session.runHeldWrites();
+
+      final survivor = await repo.getSightingById(ray.id);
+      expect(survivor!.diveId, 'd1');
+      expect(survivor.count, 3);
+      expect(survivor.notes, 'wall');
+      expect(survivor.seenAtSeconds, 600);
+      final moved = await repo.getSightingById(turtle.id);
+      expect(moved!.diveId, 'd2');
+      expect(moved.speciesId, 'turtle');
+      expect(moved.count, 2);
+      expect(await deleted(), isNot(contains('sightings:${turtle.id}')));
+    });
+
     test('the survivor removed afterwards removes both', () async {
       final session = await mergedTurtleIntoRay();
       diveSightingsList.set(session, const []);

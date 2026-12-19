@@ -16,9 +16,11 @@ import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 /// [SightingSpeciesChanger], which merges it into the dive's sighting of that
 /// species if there is one. A loaded sighting the editor has already merged
 /// into another (listed in its [Sighting.mergedSightingIds]) is merged in the
-/// store the same way, before the other edits. A sighting stored meanwhile
-/// that the sitting never loaded is not touched. The order carries no
-/// meaning.
+/// store the same way, before the other edits; when one of the rows it
+/// folded in has left the dive meanwhile, the survivor is left as stored
+/// instead, since its copy carries that row's details. A sighting stored
+/// meanwhile that the sitting never loaded is not touched. The order carries
+/// no meaning.
 final diveSightingsList = SittingList<Dive, Sighting>(
   key: 'sightings',
   cardId: DiveDetailSectionId.sightings.name,
@@ -35,9 +37,24 @@ final diveSightingsList = SittingList<Dive, Sighting>(
     // Stored rows the editor already merged into another stored row
     // (issue #5884): merged in the store, with their photo tags, rather
     // than deleted. One whose survivor is gone too is deleted with it.
+    // A survivor whose folded row a sync moved off this dive (or deleted)
+    // meanwhile carries that row's amount, notes and time in its copy, which
+    // would be written as stale; it is left entirely as stored, and its
+    // other absorbed rows stay as stored too.
+    final stale = <String>{
+      for (final survivor in current)
+        if (loadedById.containsKey(survivor.id) &&
+            onDive.contains(survivor.id) &&
+            survivor.mergedSightingIds.any(
+              (id) => loadedById.containsKey(id) && !onDive.contains(id),
+            ))
+          survivor.id,
+    };
     final merges = <String, Sighting>{
       for (final survivor in current)
-        if (loadedById.containsKey(survivor.id) && onDive.contains(survivor.id))
+        if (loadedById.containsKey(survivor.id) &&
+            onDive.contains(survivor.id) &&
+            !stale.contains(survivor.id))
           for (final id in survivor.mergedSightingIds)
             if (loadedById.containsKey(id) &&
                 onDive.contains(id) &&
@@ -49,7 +66,7 @@ final diveSightingsList = SittingList<Dive, Sighting>(
     final orphaned = <String>{
       for (final survivor in current)
         if (loadedById.containsKey(survivor.id) &&
-            !onDive.contains(survivor.id))
+            (!onDive.contains(survivor.id) || stale.contains(survivor.id)))
           ...survivor.mergedSightingIds,
     };
     for (final sighting in loaded) {
@@ -64,7 +81,10 @@ final diveSightingsList = SittingList<Dive, Sighting>(
     if (merges.isNotEmpty) await changer.mergeInto(merges);
     for (final sighting in current) {
       final before = loadedById[sighting.id];
-      if (before != null && !onDive.contains(sighting.id)) continue;
+      if (before != null &&
+          (!onDive.contains(sighting.id) || stale.contains(sighting.id))) {
+        continue;
+      }
       if (before == null) {
         await repository.addSighting(
           diveId: dive.id,
@@ -87,6 +107,7 @@ final diveSightingsList = SittingList<Dive, Sighting>(
       for (final sighting in current)
         if (loadedById[sighting.id] case final before?
             when onDive.contains(sighting.id) &&
+                !stale.contains(sighting.id) &&
                 before.speciesId != sighting.speciesId)
           sighting.id: sighting.speciesId,
     };
