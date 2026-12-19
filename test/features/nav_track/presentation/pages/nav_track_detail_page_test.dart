@@ -227,7 +227,10 @@ void main() {
       plan: SeacraftEncPlan(
         name: 'Reef_Tour',
         origin: GeoPoint(47.1, 8.3),
-        waypoints: [SeacraftEncWaypoint(north: 40, east: 30, name: 'Buoy')],
+        waypoints: [
+          SeacraftEncWaypoint(north: 40, east: 30, name: 'Buoy'),
+          SeacraftEncWaypoint(north: 80, east: 0),
+        ],
       ),
     );
 
@@ -245,6 +248,9 @@ void main() {
 
       expect(find.byKey(line), findsOneWidget);
       expect(find.byTooltip('Hide planned course'), findsOneWidget);
+      // A named waypoint keeps its name, an unnamed one gets its number.
+      expect(find.byTooltip('Buoy'), findsOneWidget);
+      expect(find.byTooltip('Waypoint 2'), findsOneWidget);
 
       await tester.tap(toggle);
       await tester.pumpAndSettle();
