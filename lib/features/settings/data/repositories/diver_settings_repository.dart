@@ -1243,8 +1243,11 @@ class DiverSettingsRepository {
   static const _defaults = AppSettings();
 
   /// [settings] with the dive detail order the page shows and the flag that
-  /// order implies (see `resolveDiveDetailOrder`). The next save writes
-  /// both, so a device still on an older build then shows the same order.
+  /// order implies (see `resolveDiveDetailOrder`). The next save that
+  /// stamps the row clock writes both (see `_diveDetailOrderCatchUp`), so a
+  /// device still on an older build then shows the same order. A save of a
+  /// fact group alone (a list sort, the naming level) stamps only its own
+  /// clock and leaves them for a later one.
   static AppSettings _withResolvedOrder(AppSettings settings) {
     final resolved = resolveDiveDetailOrder(
       settings.diveDetailSections,

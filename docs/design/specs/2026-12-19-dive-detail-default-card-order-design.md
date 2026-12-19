@@ -204,9 +204,15 @@ This is resolved where the saved list becomes `AppSettings.diveDetailSections`
 `diver_settings_incidents_shown.dart` that also calls `sectionsFromJson`), so
 every reader of `diveDetailSections` (dive page, list layout, properties menu,
 Settings page, data-quality and change-log readers) sees one order. The next
-time settings are saved for any reason, the list written is that resolved list,
-so devices still on v1.8.8 then show the new order too, and their own later
-reorders stay detectable because the result is no longer a shipped default.
+save that stamps the row clock also writes that resolved list and the flag it
+implies, so devices still on v1.8.8 then show the new order too, and their own
+later reorders stay detectable because the result is no longer a shipped
+default. A save of a sync fact group alone (a list sort, the marine life naming
+level) stamps only its own clock (issues #3748, #5844), so it carries neither;
+writing them would stamp the row clock and could put back a peer's newer
+change to another setting. The write is made only when the stored row resolves
+to exactly the order and flag being written, inside the save's transaction, so
+it never overwrites a list a peer changed since.
 
 ### Sync and older builds
 
