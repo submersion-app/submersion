@@ -568,6 +568,60 @@ void main() {
     });
   });
 
+  // A plan never holds a surface supply hose (issue #5753).
+  group('a surface supply hose', () {
+    const hose = DiveTank(
+      id: 'hose',
+      gasMix: GasMix(o2: 21),
+      role: TankRole.surfaceSupply,
+      order: 0,
+    );
+    const bailout = DiveTank(
+      id: 'bail',
+      volume: 5.7,
+      startPressure: 200,
+      endPressure: 195,
+      gasMix: GasMix(o2: 21),
+      role: TankRole.bailout,
+      order: 1,
+    );
+
+    test('What-if on a hose-only dive plans a new plan\'s cylinder', () {
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose]),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      expect(result.tanks.map((t) => t.id), ['default-tank']);
+    });
+
+    test('a hose with a bailout plans no segment on the hose', () {
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose, bailout]),
+        profile: _squareProfile(),
+        gasSwitches: [
+          GasSwitch(
+            id: 'g1',
+            diveId: 'dive-1',
+            timestamp: 600,
+            tankId: 'hose',
+            createdAt: DateTime(2026),
+          ),
+        ],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      expect(result.tanks.map((t) => t.id), isNot(contains('hose')));
+      expect(result.segments.map((s) => s.tankId), isNot(contains('hose')));
+    });
+  });
+
   // A plan holds breathing gas only (issue #4243).
   group('a suit inflation bottle', () {
     const suit = DiveTank(

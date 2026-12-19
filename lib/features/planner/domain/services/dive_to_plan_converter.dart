@@ -96,6 +96,13 @@ class DiveToPlanConverter {
     // A plan holds breathing gas only (issue #4243): a switch to a suit
     // inflation bottle counts against the breathing cylinder on its mix.
     gasSwitches = breathingRawGasSwitches(gasSwitches, dive.tanks);
+    // Nor a surface supply hose (issue #5753): it has no volume to plan
+    // on, so a switch to it is not a switch the plan can make.
+    final plannableIds = {for (final t in dive.plannableTanks) t.id};
+    gasSwitches = [
+      for (final s in gasSwitches)
+        if (plannableIds.contains(s.tankId)) s,
+    ];
 
     final tanks = _mapTanks(dive, defaults, gasSwitches);
     final points = breakpoints(
@@ -154,7 +161,8 @@ class DiveToPlanConverter {
   ///
   /// A suit inflation bottle is never one of them (issue #4243).
   static Set<String> usedTankIds(Dive dive, List<GasSwitch> gasSwitches) {
-    final breathing = dive.breathingTanks;
+    // Nor a surface supply hose (issue #5753), which a plan never holds.
+    final breathing = dive.plannableTanks;
     if (breathing.isEmpty) return const {};
     final breathingIds = {for (final t in breathing) t.id};
     final ordered = [...breathing]..sort((a, b) => a.order.compareTo(b.order));
@@ -403,7 +411,7 @@ class DiveToPlanConverter {
     DivePlanState defaults,
     List<GasSwitch> gasSwitches,
   ) {
-    if (dive.breathingTanks.isEmpty) {
+    if (dive.plannableTanks.isEmpty) {
       return defaults.tanks.isNotEmpty ? defaults.tanks : const [];
     }
     final used = usedTankIds(dive, gasSwitches);

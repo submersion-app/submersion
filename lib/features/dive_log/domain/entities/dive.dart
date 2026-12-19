@@ -802,6 +802,14 @@ class Dive extends Equatable {
   /// [tanks] is what the dive lists.
   List<DiveTank> get breathingTanks => multi.breathingTanks(tanks);
 
+  /// The cylinders a plan may hold, in order: breathed, and a cylinder the
+  /// planner can size gas from, so neither a suit inflation bottle nor a
+  /// surface supply hose (issue #5753). See [TankRole.isPlannable].
+  List<DiveTank> get plannableTanks => [
+    for (final tank in tanks)
+      if (tank.role.isPlannable) tank,
+  ];
+
   /// The cylinder whose bar the pressure lane ([sac]) is expressed in, and
   /// the one whose volume converts an unattributed SAC segment to L/min:
   /// on a multi-tank dive the back gas, else the first cylinder; the only

@@ -62,7 +62,8 @@ class PlanSavedTanksBar extends ConsumerWidget {
     final items = [
       for (final config in configs)
         for (final item in config.items)
-          if (item.tankRole.isBreathingGas) item,
+          // Nor a surface supply hose (issue #5753).
+          if (item.tankRole.isPlannable) item,
     ];
     final units = ref.watch(unitFormatterProvider);
     final planTanks = ref.watch(
