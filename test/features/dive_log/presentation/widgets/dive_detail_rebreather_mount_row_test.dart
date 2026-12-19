@@ -63,7 +63,7 @@ void main() {
       tester,
       diveWith(DiveMode.ccr, [rebreather('r1', 'sidemount')]),
     );
-    expect(find.text('Rebreather mount'), findsOneWidget);
+    expect(find.text('Rebreather Mount'), findsOneWidget);
     expect(find.text('Sidemount'), findsOneWidget);
   });
 
@@ -72,7 +72,7 @@ void main() {
       tester,
       diveWith(DiveMode.scr, [rebreather('r1', 'chest')]),
     );
-    expect(find.text('Rebreather mount'), findsOneWidget);
+    expect(find.text('Rebreather Mount'), findsOneWidget);
     expect(find.text('Chest mount'), findsOneWidget);
   });
 
@@ -92,11 +92,11 @@ void main() {
       tester,
       diveWith(DiveMode.oc, [rebreather('r1', 'sidemount')]),
     );
-    expect(find.text('Rebreather mount'), findsNothing);
+    expect(find.text('Rebreather Mount'), findsNothing);
   });
 
   testWidgets('ccr dive with no rebreather item hides the row', (tester) async {
     await pumpSection(tester, diveWith(DiveMode.ccr, const []));
-    expect(find.text('Rebreather mount'), findsNothing);
+    expect(find.text('Rebreather Mount'), findsNothing);
   });
 }

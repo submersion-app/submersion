@@ -8206,7 +8206,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Dive Type';
 
   @override
-  String get diveLog_detail_label_rebreatherMount => 'Rebreather mount';
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather Mount';
 
   @override
   String get diveLog_detail_label_elevation => 'Elevation';

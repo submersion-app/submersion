@@ -12895,7 +12895,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_detail_label_rebreatherMount.
   ///
   /// In en, this message translates to:
-  /// **'Rebreather mount'**
+  /// **'Rebreather Mount'**
   String get diveLog_detail_label_rebreatherMount;
 
   /// No description provided for @diveLog_detail_label_elevation.
