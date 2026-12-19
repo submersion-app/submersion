@@ -105,8 +105,10 @@ re-evaluated on the next scan.
    another (code review finding; such duration/exit mismatches occur in real
    imports).
 7. **Missing times.** A source, primary or candidate without an entry time,
-   or without a length to derive its end from, takes no part: the duration is
-   compared as before.
+   or without a positive length to derive its end from, takes no part: the
+   duration is compared as before. A zero length is an unusable record, not a
+   segment that lasted no time (the convention of `sourceRuntimeSeconds`), so
+   it cannot account for any part of a logbook (Copilot review finding).
 8. **Severity and scope.** The finding is an info and the pattern is rare;
    the change touches only the duration branch, so no other finding changes.
 

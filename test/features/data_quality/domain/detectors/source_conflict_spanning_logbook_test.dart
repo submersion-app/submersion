@@ -230,6 +230,22 @@ void main() {
     expect(durationOf(out, 'log').single.params['sourceSeconds'], 9000);
   });
 
+  test('a source of zero length does not account for the logbook start', () {
+    // A zero duration means the record is unusable, not that a segment
+    // lasted no time (source_runtime.dart).
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          logbook,
+          src(id: 'empty', startOffset: 0, duration: 0, withExit: false),
+          main,
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), hasLength(1));
+  });
+
   test('a logbook that takes in an earlier dive after a surface interval '
       'is still compared on duration', () {
     // A first dive 0..3000, then two hours at the surface, then the

@@ -315,12 +315,13 @@ class SourceConflictDetector extends QualityDetector {
   /// [s]'s span in seconds since the epoch: from its entry over its length
   /// as the comparison reads it (the duration, else entry to exit), so a
   /// mistyped duration is not excused by a right exit time; null without an
-  /// entry or a length.
+  /// entry or a positive length (a zero length is an unusable record, not a
+  /// segment that lasted no time, as in `sourceRuntimeSeconds`).
   static ({int from, int to})? _span(DiveDataSource s) {
     final entry = s.entryTime;
     if (entry == null) return null;
     final length = _lengthOf(s);
-    if (length == null) return null;
+    if (length == null || length <= 0) return null;
     final from = entry.millisecondsSinceEpoch ~/ 1000;
     return (from: from, to: from + length);
   }
