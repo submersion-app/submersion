@@ -6054,7 +6054,7 @@
   "marineLife_speciesPage_groupBy_noneShort": "Nessuno",
   "marineLife_speciesPage_sortLabel": "Ordine: {value}",
   "marineLife_speciesPage_groupLabel": "Raggruppa: {value}",
-  "marineLife_speciesPage_lifeListLine": "{species} · {count} nuove nel {year}",
+  "marineLife_speciesPage_lifeListLine": "{species} · {count, plural, one{{count} nuova} other{{count} nuove}} nel {year}",
   "marineLife_speciesPage_noTrip": "Nessun viaggio",
   "marineLife_speciesPage_noSite": "Nessun sito",
   "marineLife_speciesPage_showList": "Mostra come elenco",

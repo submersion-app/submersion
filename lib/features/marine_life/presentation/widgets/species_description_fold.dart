@@ -79,15 +79,16 @@ class _SpeciesDescriptionFoldState extends State<SpeciesDescriptionFold> {
       );
     }
     // Laid out at its full height inside a box no taller than the fold, so
-    // its own height is known while only the fold shows.
+    // its own height is known while only the fold shows. Not a scroll view:
+    // on a desktop that would bring a scrollbar for a box that never
+    // scrolls.
     final clipped = ConstrainedBox(
       constraints: BoxConstraints(maxHeight: folded),
-      child: ClipRect(
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          primary: false,
-          child: measured,
-        ),
+      child: UnconstrainedBox(
+        constrainedAxis: Axis.horizontal,
+        alignment: AlignmentDirectional.topStart,
+        clipBehavior: Clip.hardEdge,
+        child: measured,
       ),
     );
     if (!folds) return clipped;

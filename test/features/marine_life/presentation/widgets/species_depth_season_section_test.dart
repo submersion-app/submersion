@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -76,6 +77,25 @@ void main() {
     final title = tester.getRect(find.text('Depth and season'));
     expect(title.top - section.top, Spacing.s16);
     expect(section.height, lessThanOrEqualTo(170));
+  });
+
+  testWidgets('a phone at 200% text fits the depth band', (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpPictures(
+      tester,
+      const MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: SingleChildScrollView(
+          child: SpeciesDepthSeasonSection(
+            photoDepths: [6, 12, 18],
+            monthCounts: _months,
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('hidden when no month has a dive', (tester) async {

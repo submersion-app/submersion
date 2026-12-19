@@ -91,6 +91,19 @@ void main() {
     );
   });
 
+  testWidgets('a folded description is not a scroll view', (tester) async {
+    // On a desktop every vertical scroll view gets a scrollbar that shows
+    // on hover; a fold that cannot scroll must not offer one.
+    await _pump(tester, _long);
+    expect(
+      find.descendant(
+        of: find.byType(SpeciesDescriptionFold),
+        matching: find.byType(Scrollable),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('Show less folds it again', (tester) async {
     await _pump(tester, _long);
     await tester.tap(_toggle);

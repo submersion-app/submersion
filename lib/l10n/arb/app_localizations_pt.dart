@@ -21361,7 +21361,13 @@ class AppLocalizationsPt extends AppLocalizations {
     String species,
     String year,
   ) {
-    return '$species · $count novas em $year';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novas',
+      one: '$count nova',
+    );
+    return '$species · $_temp0 em $year';
   }
 
   @override

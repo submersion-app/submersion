@@ -17,8 +17,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// dives' maximum depths. The month bars count dives that saw it, across
 /// every year.
 class SpeciesDepthSeasonSection extends ConsumerWidget {
-  /// The depth band and month bars' height: enough to read twelve bars and
-  /// a band of dots without taking a screen's third (issue #5905).
+  /// The depth band and month bars' height at the default text size: enough
+  /// to read twelve bars and a band of dots without taking a screen's third
+  /// (issue #5905).
   static const _chartHeight = 120.0;
 
   const SpeciesDepthSeasonSection({
@@ -61,7 +62,9 @@ class SpeciesDepthSeasonSection extends ConsumerWidget {
           ),
           const SizedBox(height: Spacing.s8),
           SizedBox(
-            height: _chartHeight,
+            // Grows with the text, so the depth band's labels keep their
+            // room at a large text size.
+            height: MediaQuery.textScalerOf(context).scale(_chartHeight),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

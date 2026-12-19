@@ -42,6 +42,29 @@ void main() {
     expect(l10n.marineLife_speciesDetail_descriptionLess, 'Show less');
   });
 
+  test('one new species reads in the singular', () async {
+    // The adjective after the count agrees with it.
+    for (final (locale, one, many) in [
+      ('es', 'nueva en', 'nuevas en'),
+      ('fr', 'nouvelle en', 'nouvelles en'),
+      ('it', 'nuova nel', 'nuove nel'),
+      ('pt', 'nova em', 'novas em'),
+      ('he', 'חדש ב-', 'חדשים ב-'),
+    ]) {
+      final l10n = await AppLocalizations.delegate.load(Locale(locale));
+      expect(
+        l10n.marineLife_speciesPage_lifeListLine(1, 'S', '2027'),
+        contains('1 $one'),
+        reason: locale,
+      );
+      expect(
+        l10n.marineLife_speciesPage_lifeListLine(3, 'S', '2027'),
+        contains('3 $many'),
+        reason: locale,
+      );
+    }
+  });
+
   test('the list controls are translated in every locale', () async {
     final en = await AppLocalizations.delegate.load(const Locale('en'));
     for (final locale in AppLocalizations.supportedLocales) {
