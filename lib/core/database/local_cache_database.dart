@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart';
+import 'package:submersion/core/database/local_cache_diver_tables.dart';
 import 'package:submersion/core/database/local_cache_identification_table.dart';
 import 'package:submersion/core/database/local_cache_kept_failures_table.dart';
 import 'package:submersion/core/database/local_cache_media_aspect_table.dart';
@@ -9,6 +10,8 @@ import 'package:submersion/core/database/local_cache_vertical_distance_table.dar
 
 export 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart'
     show BathymetryRegionPins;
+export 'package:submersion/core/database/local_cache_diver_tables.dart'
+    show DiverChecks, DiverMarks;
 export 'package:submersion/core/database/local_cache_identification_table.dart'
     show IdentificationEmbeddings;
 export 'package:submersion/core/database/local_cache_kept_failures_table.dart'
@@ -365,13 +368,15 @@ class RecentQueries extends Table {
     MediaAspectCache,
     BathymetryRegionPins,
     KeptCopyFailures,
+    DiverChecks,
+    DiverMarks,
   ],
 )
 class LocalCacheDatabase extends _$LocalCacheDatabase {
   LocalCacheDatabase(super.e);
 
   @override
-  int get schemaVersion => 28;
+  int get schemaVersion => 29;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -581,6 +586,11 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       if (from < 27) await m.createTable(bathymetryRegionPins);
       // v28: offline copy downloads that failed (#5443).
       if (from < 28) await m.createTable(keptCopyFailures);
+      // v29: each photo's check for divers and what it found (#5887).
+      if (from < 29) {
+        await m.createTable(diverChecks);
+        await m.createTable(diverMarks);
+      }
     },
     beforeOpen: (details) async {
       // Ladder-collision self-heal: a parallel branch that also claimed v7
@@ -751,6 +761,9 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       // v26 and v28 mirrors, for a colliding branch that stamped them first.
       await customStatement(kCreateMediaAspectCacheSql);
       await customStatement(kCreateKeptCopyFailuresSql);
+      // v29 mirror, for a colliding branch that stamped it first.
+      await customStatement(kCreateDiverChecksSql);
+      await customStatement(kCreateDiverMarksSql);
       // v24 mirror, for a database a colliding branch stamped at v24 first.
       await addSiteCataloguePositionFrom(this);
     },

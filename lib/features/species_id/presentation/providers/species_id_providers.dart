@@ -27,6 +27,7 @@ import 'package:submersion/features/species_id/data/engines/platform_vision_engi
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_crop_repository.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -315,6 +316,11 @@ final identificationEmbeddingRepositoryProvider =
     Provider<IdentificationEmbeddingRepository>(
       (ref) => IdentificationEmbeddingRepository(),
     );
+
+/// Each photo's check for divers, on this device (issue #5887).
+final diverMarkRepositoryProvider = Provider<DiverMarkRepository>(
+  (ref) => DiverMarkRepository(),
+);
 
 /// The crops of named identifications, synced with the logbook (issue
 /// #4876).

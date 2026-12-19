@@ -1,0 +1,73 @@
+import 'package:drift/drift.dart';
+
+/// Each photo's check for divers (issue #5887): which diver model looked
+/// and when. Local-only by construction, like the crop embeddings: any
+/// device with the model can look again, so it carries no HLC, is never
+/// synced and is never backed up. A photo the diver model failed on has no
+/// row, so it is looked at again.
+@DataClassName('DiverCheckRow')
+class DiverChecks extends Table {
+  @override
+  String get tableName => 'diver_checks';
+
+  /// The photo in the main database.
+  TextColumn get mediaId => text()();
+
+  /// The `peopleDetector` block's id the check was made with. A check made
+  /// with another id is made again.
+  TextColumn get peopleDetectorId => text()();
+
+  /// Milliseconds since the epoch, UTC.
+  IntColumn get checkedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {mediaId};
+}
+
+/// The divers a photo's check found: one row per box, best first by
+/// [rank], normalised 0 to 1 against the full image.
+@DataClassName('DiverMarkRow')
+class DiverMarks extends Table {
+  @override
+  String get tableName => 'diver_marks';
+
+  TextColumn get id => text()();
+  TextColumn get mediaId => text()();
+
+  /// 0 for the best-scoring box.
+  IntColumn get rank => integer()();
+  RealColumn get boxX => real()();
+  RealColumn get boxY => real()();
+  RealColumn get boxWidth => real()();
+  RealColumn get boxHeight => real()();
+  RealColumn get score => real()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The tables as [DiverChecks] and [DiverMarks] declare them, for the open
+/// backstop that heals a database a colliding branch stamped at v29 first.
+/// Keep the columns in step with the classes.
+const String kCreateDiverChecksSql = '''
+  CREATE TABLE IF NOT EXISTS diver_checks (
+    media_id TEXT NOT NULL,
+    people_detector_id TEXT NOT NULL,
+    checked_at INTEGER NOT NULL,
+    PRIMARY KEY (media_id)
+  )
+''';
+
+const String kCreateDiverMarksSql = '''
+  CREATE TABLE IF NOT EXISTS diver_marks (
+    id TEXT NOT NULL,
+    media_id TEXT NOT NULL,
+    rank INTEGER NOT NULL,
+    box_x REAL NOT NULL,
+    box_y REAL NOT NULL,
+    box_width REAL NOT NULL,
+    box_height REAL NOT NULL,
+    score REAL NOT NULL,
+    PRIMARY KEY (id)
+  )
+''';
