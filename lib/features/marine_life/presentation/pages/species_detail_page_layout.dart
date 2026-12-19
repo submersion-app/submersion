@@ -132,18 +132,16 @@ mixin _SpeciesDetailPageLayout
         : ref.watch(speciesPicturesProvider).value?[speciesId] ??
               const NoPicture();
     // The saved cover gives way once the stored pictures reload with it,
-    // not on a stale or partial reload that still shows the old picture.
-    ref.listen(speciesPicturesProvider, (previous, next) {
+    // not on a stale or partial reload that still shows the old picture,
+    // or once a newer write replaces it in the stored covers.
+    void settle(AsyncValue<Object?>? previous, AsyncValue<Object?> next) {
       if (_coverJustSaved == null || !next.hasValue || next.isLoading) return;
       if (identical(previous?.value, next.value)) return;
-      if (!_showsSavedCover(next.value?[speciesId] ?? const NoPicture())) {
-        return;
-      }
-      setState(() {
-        _coverJustSaved = null;
-        _coverJustSavedMediaId = null;
-      });
-    });
+      _settleSavedCover();
+    }
+
+    ref.listen(speciesPicturesProvider, settle);
+    ref.listen(speciesCoversProvider, settle);
     // A cover chosen in the sitting shows at once, though only Save writes
     // it (issue #5916).
     final picture = _heldCoverPicture() ?? stored;
@@ -382,7 +380,14 @@ mixin _SpeciesDetailPageLayout
   /// loaded): the stored picture shows then.
   SpeciesPicture? _heldCoverPicture() {
     final session = maybeEditController?.session;
-    final held = session == null ? _coverJustSaved : heldSpeciesCover(session);
+    final saved = session == null ? _coverJustSaved : null;
+    // The cover a save just wrote is that diver's: after a switch the
+    // stored pictures, the new diver's, show instead.
+    final held = session != null
+        ? heldSpeciesCover(session)
+        : saved != null && saved.diverId == ref.watch(currentDiverIdProvider)
+        ? saved.cover
+        : null;
     switch (held) {
       case null:
         return null;
@@ -409,43 +414,6 @@ mixin _SpeciesDetailPageLayout
         );
       case HeldOutsideCover(:final preview):
         return PhotoPicture(preview);
-    }
-  }
-
-  /// Whether [picture], as the stored pictures reloaded it, shows the cover
-  /// the last save wrote: the chosen tile, the media a pick from outside
-  /// became, or the app's own pick after a clear. Read in a listener, so it
-  /// reads rather than watches.
-  bool _showsSavedCover(SpeciesPicture picture) {
-    switch (_coverJustSaved) {
-      case null:
-        return true;
-      case HeldTileCover(:final mediaId, :final identificationId):
-        return switch (picture) {
-          CropPicture(:final crop) =>
-            identificationId == null
-                ? crop.mediaId == mediaId
-                : crop.identificationId == identificationId,
-          PhotoPicture(:final media) =>
-            identificationId == null && media.id == mediaId,
-          NoPicture() => false,
-        };
-      case HeldAutomaticCover():
-        return picture ==
-            chooseSpeciesPicture(
-              bestCrop: ref.read(speciesBestCropsProvider).value?[speciesId],
-              newestPhoto: ref
-                  .read(speciesCoverMediaProvider)
-                  .value?[speciesId],
-            );
-      case HeldOutsideCover():
-        final adopted = _coverJustSavedMediaId;
-        return adopted == null ||
-            switch (picture) {
-              CropPicture(:final crop) => crop.mediaId == adopted,
-              PhotoPicture(:final media) => media.id == adopted,
-              NoPicture() => false,
-            };
     }
   }
 

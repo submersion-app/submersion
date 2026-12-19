@@ -77,9 +77,14 @@ class _Adopter implements SpeciesCoverAdopter {
     return 'new';
   }
 
+  /// Holds the upload check, which the page awaits after the commit.
+  Completer<void>? queueGate;
+
   @override
-  Future<void> queueIfNewlyEligible(String mediaId) async =>
-      queued.add(mediaId);
+  Future<void> queueIfNewlyEligible(String mediaId) async {
+    await queueGate?.future;
+    queued.add(mediaId);
+  }
 }
 
 AssetInfo _asset(String id, {bool video = false}) => AssetInfo(
@@ -99,6 +104,9 @@ void main() {
   /// The picture the stored covers give, which a test changes as a
   /// committed write would.
   late SpeciesPicture storedPicture;
+
+  /// The stored cover row, which a test changes as a committed write would.
+  SpeciesCover? storedCover;
 
   late SpeciesPageHarness harness;
 
@@ -122,6 +130,7 @@ void main() {
     adopter = _Adopter();
     adopterBuilds = 0;
     storedPicture = picture;
+    storedCover = cover;
     harness = await pumpSpeciesPage(
       tester,
       size: size,
@@ -136,7 +145,9 @@ void main() {
           return adopter;
         }),
         speciesCoverPickerProvider.overrideWithValue((context) async => picks),
-        speciesCoversProvider.overrideWith((ref) async => {'manta': ?cover}),
+        speciesCoversProvider.overrideWith(
+          (ref) async => {'manta': ?storedCover},
+        ),
         speciesPicturesProvider.overrideWith(
           (ref) async => {'manta': storedPicture},
         ),
@@ -271,6 +282,102 @@ void main() {
     expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
     // ...after which the stored pictures alone decide.
     await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  /// [reloadPictures] while a save runs, whose spinner never settles.
+  Future<void> reloadPicturesWhileSaving(
+    WidgetTester tester,
+    SpeciesPicture picture,
+  ) async {
+    storedPicture = picture;
+    ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    ).invalidate(speciesPicturesProvider);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  testWidgets('a reload that lands while the save finishes leaves no saved '
+      'cover behind', (tester) async {
+    await pump(tester, picture: PhotoPicture(testPhoto('dark')));
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    final gate = adopter.queueGate = Completer<void>();
+    await tester.tap(find.text(l.forms_save));
+    await tester.pump();
+    // The commit's change notice reloads the pictures before the page has
+    // finished its own save.
+    await reloadPicturesWhileSaving(tester, PhotoPicture(testPhoto('good')));
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(l.forms_save), findsNothing, reason: 'locked again');
+
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('pictures that show the saved cover by the end of the save '
+      'leave no saved cover behind', (tester) async {
+    await pump(tester, picture: PhotoPicture(testPhoto('dark')));
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    final gate = harness.save.gate = Completer<void>();
+    await tester.tap(find.text(l.forms_save));
+    await tester.pump();
+    await reloadPicturesWhileSaving(tester, PhotoPicture(testPhoto('good')));
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('a newer cover written elsewhere replaces the saved one', (
+    tester,
+  ) async {
+    await pump(tester, picture: PhotoPicture(testPhoto('dark')));
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await save(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    );
+
+    // The covers show the save's row while the pictures lag behind.
+    storedCover = const SpeciesCover(speciesId: 'manta', mediaId: 'good');
+    container.invalidate(speciesCoversProvider);
+    await tester.pumpAndSettle();
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+
+    // Another device's cover arrives by sync.
+    storedCover = const SpeciesCover(speciesId: 'manta', mediaId: 'dark');
+    container.invalidate(speciesCoversProvider);
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('after a switch of diver the hero shows the stored picture, '
+      'not the cover the last diver saved', (tester) async {
+    await pump(tester, picture: PhotoPicture(testPhoto('dark')));
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await save(tester);
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+
+    await ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    ).read(currentDiverIdProvider.notifier).setCurrentDiver('d2');
+    await tester.pumpAndSettle();
     expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
   });
 

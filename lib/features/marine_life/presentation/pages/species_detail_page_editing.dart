@@ -23,10 +23,7 @@ mixin _SpeciesDetailPageEditing
   @override
   void onEditChanged() {
     // A new sitting shows its own choice, or the stored cover.
-    if (isSittingOpen) {
-      _coverJustSaved = null;
-      _coverJustSavedMediaId = null;
-    }
+    if (isSittingOpen) _coverJustSaved = null;
     noteOpenedSittingEnded();
     widget.onSittingOpenChanged?.call(isSittingOpen);
     super.onEditChanged();
@@ -56,6 +53,10 @@ mixin _SpeciesDetailPageEditing
     final adopter = heldCover == null
         ? null
         : ref.read(speciesCoverAdopterProvider);
+    // The diver whose cover the held write makes it, read as it reads it.
+    final coverDiverId = heldCover == null
+        ? null
+        : ref.read(currentDiverIdProvider);
     final result = await service.save(
       // The species the sitting was opened on, whatever the page shows by
       // the time the write is asked for.
@@ -75,26 +76,63 @@ mixin _SpeciesDetailPageEditing
         // The store retries from its own queue.
       }
     }
-    // So does a cover the sitting chose (issue #5916), when being the cover
-    // makes it newly eligible: best effort, as the adopter's own check is.
     final cover = speciesCoverWritten(session);
-    if (cover != null) await adopter?.queueIfNewlyEligible(cover);
     // Shown until the stored pictures reload with it, so the hero goes from
     // the held cover straight to the saved one, never back to the old one
-    // while the cover repository's change notice is on its way.
-    if (heldCover != null) {
-      _coverJustSaved = heldCover;
-      _coverJustSavedMediaId = cover;
+    // while the cover repository's change notice is on its way. Set before
+    // anything else is awaited, and settled against the stores at once: a
+    // reload that landed during the save is not coming again.
+    if (heldCover != null && coverDiverId != null && mounted) {
+      _coverJustSaved = _settledCover(
+        _SavedSpeciesCover(
+          cover: heldCover,
+          mediaId: cover,
+          diverId: coverDiverId,
+          speciesId: session.stored.id,
+        ),
+      );
     }
+    // So does a cover the sitting chose (issue #5916), when being the cover
+    // makes it newly eligible: best effort, as the adopter's own check is.
+    if (cover != null) await adopter?.queueIfNewlyEligible(cover);
   }
 
   /// The cover the last save wrote, shown in place of the stored picture
   /// until the stored pictures reload showing it (issue #5916).
-  HeldSpeciesCover? _coverJustSaved;
+  _SavedSpeciesCover? _coverJustSaved;
 
-  /// The media id the last save made the cover, which a reload must show
-  /// before a cover from outside gives way; null when it cleared it.
-  String? _coverJustSavedMediaId;
+  /// Settles [_coverJustSaved] against the stores as they are now, for the
+  /// hero's listeners on the stored pictures and covers.
+  void _settleSavedCover() {
+    final saved = _coverJustSaved;
+    if (saved == null) return;
+    final settled = _settledCover(saved);
+    if (!identical(settled, saved)) setState(() => _coverJustSaved = settled);
+  }
+
+  /// [saved] as the stores now leave it: null once the stored pictures show
+  /// it, or once the stored covers, having shown its row, show another (a
+  /// newer write, another device's by sync, replaced it); else [saved],
+  /// marked once its row has been seen. Settled values only: a store still
+  /// loading proves nothing either way.
+  _SavedSpeciesCover? _settledCover(_SavedSpeciesCover saved) {
+    final pictures = ref.read(speciesPicturesProvider);
+    if (pictures.hasValue && !pictures.isLoading) {
+      final picture = pictures.value?[saved.speciesId] ?? const NoPicture();
+      final automatic = chooseSpeciesPicture(
+        bestCrop: ref.read(speciesBestCropsProvider).value?[saved.speciesId],
+        newestPhoto: ref
+            .read(speciesCoverMediaProvider)
+            .value?[saved.speciesId],
+      );
+      if (saved.isShownBy(picture, automatic: automatic)) return null;
+    }
+    final covers = ref.read(speciesCoversProvider);
+    if (!covers.hasValue || covers.isLoading) return saved;
+    final row = covers.value?[saved.speciesId];
+    if (saved.isRow(row)) return saved.rowSeen ? saved : saved.withRowSeen();
+    return saved.rowSeen ? null : saved;
+  }
 
   @override
   Future<Species?> rereadStored(ProviderContainer container, Species stored) {
@@ -314,4 +352,73 @@ mixin _SpeciesDetailPageEditing
     }
     return true;
   }
+}
+
+/// The cover a save of the species page wrote, which the hero shows until
+/// the stored pictures catch up with it (issue #5916).
+class _SavedSpeciesCover {
+  const _SavedSpeciesCover({
+    required this.cover,
+    required this.mediaId,
+    required this.diverId,
+    required this.speciesId,
+    this.rowSeen = false,
+  });
+
+  final HeldSpeciesCover cover;
+
+  /// The media id the save made the cover; null when it cleared it.
+  final String? mediaId;
+
+  /// The diver whose cover it is: the hero shows it only for them.
+  final String diverId;
+
+  final String speciesId;
+
+  /// Whether the stored covers have shown this save's row since.
+  final bool rowSeen;
+
+  _SavedSpeciesCover withRowSeen() => _SavedSpeciesCover(
+    cover: cover,
+    mediaId: mediaId,
+    diverId: diverId,
+    speciesId: speciesId,
+    rowSeen: true,
+  );
+
+  /// Whether [row], the stored cover of the species, is the one written.
+  bool isRow(SpeciesCover? row) => switch (cover) {
+    HeldTileCover(mediaId: final media, :final identificationId) =>
+      row != null &&
+          row.mediaId == media &&
+          row.identificationId == identificationId,
+    HeldAutomaticCover() => row == null,
+    HeldOutsideCover() =>
+      row != null && row.mediaId == mediaId && row.identificationId == null,
+  };
+
+  /// Whether [picture], as the stored pictures give it, shows the cover
+  /// written: the chosen tile, the media a pick from outside became, or
+  /// [automatic], the app's own pick, after a clear.
+  bool isShownBy(SpeciesPicture picture, {required SpeciesPicture automatic}) =>
+      switch (cover) {
+        HeldTileCover(mediaId: final media, :final identificationId) =>
+          switch (picture) {
+            CropPicture(:final crop) =>
+              identificationId == null
+                  ? crop.mediaId == media
+                  : crop.identificationId == identificationId,
+            PhotoPicture(media: final item) =>
+              identificationId == null && item.id == media,
+            NoPicture() => false,
+          },
+        HeldAutomaticCover() => picture == automatic,
+        HeldOutsideCover() =>
+          mediaId == null ||
+              switch (picture) {
+                CropPicture(:final crop) => crop.mediaId == mediaId,
+                PhotoPicture(media: final item) => item.id == mediaId,
+                NoPicture() => false,
+              },
+      };
 }
