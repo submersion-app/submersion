@@ -102,7 +102,12 @@ class TripPrepareOverview extends StatelessWidget {
         // (issue #4527).
         if (slots != null && trip.isLiveaboard)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s12,
+              0,
+            ),
             child: framed(
               TripCardId.vessel,
               TripVesselSection(tripId: trip.id, session: slots.session),
@@ -110,14 +115,20 @@ class TripPrepareOverview extends StatelessWidget {
           ),
         if (trip.notes.isNotEmpty ||
             (slots?.showsWhileEmpty(TripCardId.notes) ?? false))
+          // Cards keep their own margin of 4, as the frame's open card does, so
+          // 12 at the sides puts them on the Overview's 16 edge and opening one
+          // does not move it (issue #5909).
           Padding(
             key: notesKey,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s12,
+              0,
+            ),
             child: framed(
               TripCardId.notes,
               Card(
-                // On the 16 edge the Overview's cards share (issue #5909).
-                margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(

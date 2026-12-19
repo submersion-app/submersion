@@ -191,8 +191,16 @@ class TripStoryTripPage extends ConsumerWidget {
             ],
           ],
           if (trip.isLiveaboard)
+            // The Vessel card keeps its own margin of 4, as the frame's open
+            // card does, so 12 at the sides puts it on the Overview's 16 edge
+            // and opening it does not move it (issue #5909).
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.s12,
+                Spacing.s16,
+                Spacing.s12,
+                0,
+              ),
               child: framed(
                 TripCardId.vessel,
                 TripVesselSection(tripId: trip.id, session: slots?.session),
