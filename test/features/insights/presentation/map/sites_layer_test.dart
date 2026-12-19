@@ -281,6 +281,24 @@ void main() {
       expect(bubble(tester, 'b').selected, isFalse);
     });
 
+    testWidgets('zooming across the spread-in-place zoom keeps the same '
+        'marker list, so the map does not re-cluster', (tester) async {
+      await pumpMap(tester, sites: spread);
+      MarkerClusterLayer layer() => tester
+          .widgetList<MarkerClusterLayer>(find.byType(MarkerClusterLayer))
+          .first;
+      final before = layer().options.markers;
+      expect(layer().options.spiderfyCluster, isFalse);
+
+      MapController.of(
+        tester.element(find.byType(MarkerClusterLayer).first),
+      ).move(const LatLng(10, 0), 15);
+      await tester.pump();
+
+      expect(layer().options.spiderfyCluster, isTrue);
+      expect(identical(layer().options.markers, before), isTrue);
+    });
+
     testWidgets('tapping a bubble selects its site, and again clears it', (
       tester,
     ) async {
