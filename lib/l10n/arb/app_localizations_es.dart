@@ -53590,7 +53590,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Gran pez ángel azul oscuro con una marcada barra vertical amarilla y la cola del mismo color, endémico del océano Índico occidental.';
 
   @override
-  String get species_king_angelfish_name => 'Pez ángel rey';
+  String get species_king_angelfish_name => 'Ángel real';
 
   @override
   String get species_king_angelfish_desc =>
@@ -54437,7 +54437,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Camarón nocturno de aspecto moteado y patas plumosas, de día se esconde en las grietas del arrecife.';
 
   @override
-  String get species_spiny_lobster_name => 'Langosta espinosa del Caribe';
+  String get species_spiny_lobster_name => 'Langosta común del Caribe';
 
   @override
   String get species_spiny_lobster_desc =>
@@ -54500,7 +54500,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cangrejo caribeño de patas larguísimas y rayadas, con un rostro largo y puntiagudo.';
 
   @override
-  String get species_channel_clinging_crab_name => 'Cangrejo araña del Caribe';
+  String get species_channel_clinging_crab_name => 'Cangrejo rey del Caribe';
 
   @override
   String get species_channel_clinging_crab_desc =>
@@ -55060,7 +55060,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Erizo de espinas gruesas y redondeadas que habita los sustratos de arrecife del Caribe y del Atlántico.';
 
   @override
-  String get species_spiny_sea_star_name => 'Estrella de mar espinosa';
+  String get species_spiny_sea_star_name => 'Estrella espinosa común';
 
   @override
   String get species_spiny_sea_star_desc =>
@@ -56178,7 +56178,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esturión acorazado de crecimiento lento de los Grandes Lagos y la cuenca del Misisipi, aspira el fondo con su boca tubular.';
 
   @override
-  String get species_european_sturgeon_name => 'Esturión Europeo';
+  String get species_european_sturgeon_name => 'Esturión común';
 
   @override
   String get species_european_sturgeon_desc =>

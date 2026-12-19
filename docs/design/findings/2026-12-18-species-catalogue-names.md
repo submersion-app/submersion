@@ -378,3 +378,14 @@ The names of the accepted species are read (iNaturalist and Wikidata are asked f
 | sp_yellowhead_jawfish | Opistognathus aurifrons | Gelbkopf-Kieferfisch | Goldstirn-Kieferfisch | high | inat+gbif_curated |
 | sp_yellowtail_coris | Coris gaimard | Gelbschwanz-Junker | Clown-Junker | review | inat |
 | sp_yellowtail_damselfish | Microspathodon chrysurus | Gelbschwanz-Riffbarsch | Gelbschwanz-Demoisellefisch | high | inat+gbif_curated |
+
+## Spanish, Italian and Portuguese follow-up
+
+The `differs` rows for Spanish, Italian and Portuguese were checked the same way as the Dutch, Japanese and French ones: a name changed only where the species' Wikipedia article in that language and a second source agree on it, no second source lists the current name, and the name is not a genus or group name. Second sources: WoRMS and Spain's official list of commercial names (BOE) for Spanish, Observation.org and WoRMS for Italian and Portuguese. Most Spanish, Italian and Portuguese articles are titled by the scientific name, so the Wikipedia name is the one the article's lead gives. The catalogue's Portuguese is European Portuguese, and a name only used in Brazil was not taken (`variant_mismatch`). A name another catalogue species already has was not taken either (`name_collision`).
+
+Spanish needed a stricter look than the rule alone: many Spanish WoRMS names come from Mexican lists, and Spanish Wikipedia leads often give several names. Of 22 names that met the rule, 17 were left out (`excluded`): names FishBase gives only for one country, names that are not the article's main name, names FishBase contradicts, trade names, and shortened generic forms.
+
+Changed: 5 Spanish, 12 Italian and 4 Portuguese names. The per-row results are in `species-catalogue-names/<locale>-review.csv` with the columns id, scientificName, currentName, sourceName, wikiTitle, wikiUrl, secondSource, secondName, secondUrl, fishbase (cross-check only), newName (set only where the name was changed), decision and evidence.
+
+Three names that were not in the app language's script were corrected without this check: two Chinese names in Traditional characters, converted character by character to Simplified, and an Arabic name that was a romanisation, replaced by the Arabic name iNaturalist and the curated GBIF checklists agree on.
+
