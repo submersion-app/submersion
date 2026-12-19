@@ -335,6 +335,7 @@ void main() {
       'Single backmount',
       'Twin backmount',
       'Sidemount',
+      'Sidemount rebreather',
       'Rebreather',
       'Other',
       'No cylinders logged',
@@ -353,6 +354,22 @@ void main() {
         );
         expect(chip.selected, isFalse, reason: label);
       }
+    });
+
+    // Issue #5785: one chip per card row, Sidemount rebreather beside
+    // Sidemount so the two read together.
+    testWidgets('tank configuration chips include Sidemount rebreather after '
+        'Sidemount', (tester) async {
+      await pump(tester);
+      final labels = [
+        for (final chip in tester.widgetList<FilterChip>(
+          find.byType(FilterChip),
+        ))
+          if (chip.label case Text(:final data?)) data,
+      ];
+      final sidemount = labels.indexOf('Sidemount');
+      expect(sidemount, isNonNegative);
+      expect(labels[sidemount + 1], 'Sidemount rebreather');
     });
 
     testWidgets('chips add and remove on one axis', (tester) async {

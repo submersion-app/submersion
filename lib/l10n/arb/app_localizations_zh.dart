@@ -66798,6 +66798,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '统计以开放式呼吸了两种不同混合气的潜水。潜水开始时使用的气瓶、某次换气指向的气瓶、压力下降的气瓶或手动添加到已下载潜水中的气瓶（备用小瓶、应急气瓶及起止压力相同者除外）计为已呼吸；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
 
   @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      '统计潜水装备中的循环呼吸器设为侧挂安装的循环呼吸器潜水。其他循环呼吸器潜水计入循环呼吸器。';
+
+  @override
   String get info_insights_sacRecords_summary => '范围内耗气最低和最高的潜水。';
 
   @override

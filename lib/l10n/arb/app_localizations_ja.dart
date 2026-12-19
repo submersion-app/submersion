@@ -68247,6 +68247,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンク、ガス切り替えで指定されたタンク、圧力が下がったタンク、ダウンロードしたダイブに手動で追加されたタンク（ポニーボトル、ベイルアウト、開始圧と終了圧が同じものを除く）を呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
 
   @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'ダイブの器材に登録されたリブリーザーの取り付けがサイドマウントに設定されているリブリーザーダイブを数えます。その他のリブリーザーダイブはリブリーザーに数えられます。';
+
+  @override
   String get info_insights_sacRecords_summary =>
       '期間内でガス使用量が最も少なかったダイブと最も多かったダイブです。';
 

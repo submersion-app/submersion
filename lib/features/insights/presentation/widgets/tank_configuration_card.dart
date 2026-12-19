@@ -41,7 +41,8 @@ class TankConfigurationCard extends ConsumerWidget {
       // keep the old value) shows no rows and the sheet describes none.
       info: (context) => _info(
         context,
-        statsAsync.whenOrNull(data: (stats) => stats.extraCounts) ?? const {},
+        statsAsync.whenOrNull(data: (stats) => stats) ??
+            TankConfigurationStats.empty,
       ),
       subtitle: l10n.insights_gas_tankConfig_subtitle,
       child: statsAsync.when(
@@ -73,13 +74,13 @@ class TankConfigurationCard extends ConsumerWidget {
 
   /// The sheet's terms, plus how Deco gas and Multi-gas are counted while
   /// either row is on the card: one reads roles and the other what was
-  /// breathed, so their counts can differ on the same dives.
-  static InfoContent _info(
-    BuildContext context,
-    Map<TankConfigurationExtra, int> extraCounts,
-  ) {
+  /// breathed, so their counts can differ on the same dives. Sidemount
+  /// rebreather, read from the dive's equipment rather than its cylinders,
+  /// is explained while its row shows (issue #5785).
+  static InfoContent _info(BuildContext context, TankConfigurationStats stats) {
     final l10n = context.l10n;
-    bool shows(TankConfigurationExtra extra) => (extraCounts[extra] ?? 0) > 0;
+    bool shows(TankConfigurationExtra extra) =>
+        (stats.extraCounts[extra] ?? 0) > 0;
     return InfoContent(
       title: l10n.insights_gas_tankConfig_title,
       summary: l10n.info_insights_tankConfig_summary,
@@ -89,6 +90,12 @@ class TankConfigurationCard extends ConsumerWidget {
           DiveTerm.sidemount,
           DiveTerm.stage,
         ]),
+        if ((stats.baseCounts[TankBaseConfiguration.sidemountRebreather] ?? 0) >
+            0)
+          InfoEntry(
+            term: l10n.insights_gas_tankConfig_sidemountRebreather,
+            body: l10n.info_insights_tankConfig_sidemountRebreatherBody,
+          ),
         if (shows(TankConfigurationExtra.decoGas))
           InfoEntry(
             term: l10n.insights_gas_tankConfig_decoGas,

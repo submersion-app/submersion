@@ -71225,6 +71225,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Conta le immersioni in cui sono state respirate due miscele diverse in circuito aperto. Una bombola conta come respirata se l\'immersione inizia con essa, se un cambio gas la indica, se la sua pressione scende o se è stata aggiunta a mano a un\'immersione scaricata (salvo che sia un pony o un bailout, o che la pressione iniziale e finale coincidano), e in un\'immersione senza profilo, cambio gas o calo di pressione contano tutte le bombole.';
 
   @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Conta le immersioni con rebreather il cui rebreather, nell\'attrezzatura dell\'immersione, ha il montaggio sidemount. Le altre immersioni con rebreather contano sotto Rebreather.';
+
+  @override
   String get info_insights_sacRecords_summary =>
       'Le immersioni con il consumo di gas più basso e più alto dell\'intervallo.';
 

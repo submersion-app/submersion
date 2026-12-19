@@ -41696,6 +41696,7 @@
   "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
   "info_insights_tankConfig_decoGasBody": "Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.",
   "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
+  "info_insights_tankConfig_sidemountRebreatherBody": "Counts rebreather dives whose rebreather, in the dive's equipment, is set to a sidemount mount. Other rebreather dives count under Rebreather.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",

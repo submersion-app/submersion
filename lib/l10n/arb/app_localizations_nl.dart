@@ -70780,6 +70780,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Telt rebreatherduiken waarvan de rebreather in de uitrusting van de duik op sidemount-montage staat. Andere rebreatherduiken tellen onder Rebreather.';
+
+  @override
   String get info_insights_sacRecords_summary =>
       'De duiken met het laagste en hoogste gasverbruik in het bereik.';
 

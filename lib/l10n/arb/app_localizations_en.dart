@@ -70129,6 +70129,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.';
 
   @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Counts rebreather dives whose rebreather, in the dive\'s equipment, is set to a sidemount mount. Other rebreather dives count under Rebreather.';
+
+  @override
   String get info_insights_sacRecords_summary =>
       'The dives with the lowest and highest gas use in the range.';
 

@@ -20409,6 +20409,7 @@
   "info_insights_tankConfig_summary": "Hoe de flessen per duik waren opgesteld. Elke rij wordt geteld uit de gelogde flesrollen, behalve dat de rij Rebreather ook duiken telt met een rebreather als duikmodus en de rij Meerdere gassen de ingeademde mengsels telt.",
   "info_insights_tankConfig_decoGasBody": "Telt duiken die een fles met de rol Deco meenamen, of die nu is ingeademd of niet.",
   "info_insights_tankConfig_multiGasBody": "Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.",
+  "info_insights_tankConfig_sidemountRebreatherBody": "Telt rebreatherduiken waarvan de rebreather in de uitrusting van de duik op sidemount-montage staat. Andere rebreatherduiken tellen onder Rebreather.",
   "info_insights_sacRecords_summary": "De duiken met het laagste en hoogste gasverbruik in het bereik.",
   "info_insights_ascentDescent_summary": "Gemiddelde snelheid bij afdalen en opstijgen, afgeleid uit de profielen.",
   "info_insights_verticalDistance_maxDepthsSummary": "Elke duik telt recht omlaag tot de maximale diepte en recht weer omhoog, zonder rekening te houden met dieptewisselingen onderweg. Een duik zonder maximale diepte telt niet mee.",

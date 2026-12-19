@@ -132,11 +132,45 @@ void main() {
   // while its row is on the card.
   const decoBody = 'Counts dives that carried a cylinder with the Deco role';
   const multiBody = 'Counts dives that breathed two different open-circuit';
+  const sidemountRebreatherBody =
+      "Counts rebreather dives whose rebreather, in the dive's equipment";
+
+  // Issue #5785: the row, and the sheet's term only while it is counted.
+  const withSidemountRebreather = TankConfigurationStats(
+    totalDives: 10,
+    baseCounts: {
+      TankBaseConfiguration.rebreather: 7,
+      TankBaseConfiguration.sidemountRebreather: 3,
+    },
+    extraCounts: {},
+  );
 
   Future<void> openInfo(WidgetTester tester) async {
     await tester.tap(find.byIcon(Icons.info_outline));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('shows the sidemount rebreather row', (tester) async {
+    await pumpCard(tester, withSidemountRebreather);
+    expect(find.text('Sidemount rebreather'), findsOneWidget);
+    expect(find.text('Rebreather'), findsOneWidget);
+  });
+
+  testWidgets('explains sidemount rebreather in the info sheet when counted', (
+    tester,
+  ) async {
+    await pumpCard(tester, withSidemountRebreather);
+    await openInfo(tester);
+    expect(find.textContaining(sidemountRebreatherBody), findsOneWidget);
+  });
+
+  testWidgets('leaves sidemount rebreather out of the sheet when not counted', (
+    tester,
+  ) async {
+    await pumpCard(tester, tenDives);
+    await openInfo(tester);
+    expect(find.textContaining(sidemountRebreatherBody), findsNothing);
+  });
 
   testWidgets('explains the gas extras in the info sheet, not on the card', (
     tester,

@@ -71069,6 +71069,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt, ihr Druck sinkt oder sie einem heruntergeladenen Tauchgang von Hand hinzugefügt wurde (außer es ist eine Pony- oder Bailout-Flasche, oder Anfangs- und Enddruck sind gleich), und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
 
   @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Zählt Rebreather-Tauchgänge, deren Rebreather in der Ausrüstung des Tauchgangs auf Sidemount-Montage eingestellt ist. Andere Rebreather-Tauchgänge zählen unter Rebreather.';
+
+  @override
   String get info_insights_sacRecords_summary =>
       'Die Tauchgänge mit dem niedrigsten und höchsten Gasverbrauch im Zeitraum.';
 
