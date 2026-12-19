@@ -44,6 +44,7 @@ Future<void> _pump(
   AppSettings appSettings = const AppSettings(),
 }) => tester.pumpWidget(
   MaterialApp(
+    locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(

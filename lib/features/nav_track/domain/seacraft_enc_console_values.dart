@@ -30,8 +30,9 @@ EncCalibration? parseEncCalibration(String value) {
 }
 
 /// An angle in degrees, `DECL=+2.5`, `INST.ANGLE=-29.7`.
-double? parseEncDegrees(String value) =>
-    double.tryParse(value.trim().replaceFirst('+', ''));
+/// double.tryParse takes one leading sign, `+` included; a sign anywhere
+/// else makes the value unknown, and it is shown as written (D8).
+double? parseEncDegrees(String value) => double.tryParse(value.trim());
 
 /// How the console measures distance (`LOG`).
 sealed class EncDistanceLog {

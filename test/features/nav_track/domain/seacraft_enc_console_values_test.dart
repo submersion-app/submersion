@@ -31,6 +31,11 @@ void main() {
     test('returns null for text', () {
       expect(parseEncDegrees('north'), isNull);
     });
+
+    test('returns null for a plus that is not a leading sign', () {
+      expect(parseEncDegrees('1+2'), isNull);
+      expect(parseEncDegrees('++2'), isNull);
+    });
   });
 
   group('parseEncDistanceLog', () {
