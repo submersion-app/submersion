@@ -226,5 +226,43 @@ void main() {
       );
       expect([for (final i in inputs) i.id], ['reg']);
     });
+
+    test('a carried kit keeps what it holds off the body', () {
+      // A save-a-dive bag's spare second stage is carried, not worn: only
+      // camera mounts are drawn through their parts.
+      for (final type in [
+        EquipmentType.bag,
+        EquipmentType.tool,
+        EquipmentType.other,
+        EquipmentType.tankBand,
+      ]) {
+        final kit = gear('kit', type);
+        final spare = gear('spare', EquipmentType.secondStage);
+        final inputs = figureInputsFromItems(
+          [kit],
+          components: ComponentsIndex.fromRows([edge('kit', 'spare', 0)]),
+          itemsById: {'kit': kit, 'spare': spare},
+        );
+        expect([for (final i in inputs) i.id], ['kit'], reason: type.name);
+      }
+    });
+
+    test('a camera tray does not reach into a kit it holds', () {
+      final bag = gear('bag', EquipmentType.bag);
+      final spare = gear('spare', EquipmentType.mask);
+      final inputs = figureInputsFromItems(
+        [tray],
+        components: ComponentsIndex.fromRows([
+          edge('tray', 'bag', 0),
+          edge('bag', 'spare', 0),
+          edge('tray', 'lightA', 1),
+        ]),
+        itemsById: {...every, 'bag': bag, 'spare': spare},
+      );
+      expect(
+        {for (final i in inputs) i.id: i.partOf},
+        {'tray': null, 'lightA': 'tray'},
+      );
+    });
   });
 }

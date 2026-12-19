@@ -31,8 +31,8 @@ int? parseFigureColor(String? hex) {
 /// not, as on a dive whose tanks carry sidemount roles but are not linked
 /// to the cylinders.
 ///
-/// An item with [FigureItemInput.partOf] is a part drawn for an assembly
-/// that has no place on the body (issue #5922): it is placed like any item
+/// An item with [FigureItemInput.partOf] is a part drawn for a camera tray
+/// or another camera mount (issue #5922): it is placed like any item
 /// and wears the assembly's number, and with no free zone it is left out.
 FigureModel composeFigure(
   List<FigureItemInput> items, {
@@ -45,8 +45,7 @@ FigureModel composeFigure(
   final numberById = <String, int>{
     for (var i = 0; i < topLevel.length; i++) topLevel[i].id: i + 1,
   };
-  // Parts drawn for an assembly with no place on the body (issue #5922)
-  // wear its number; one whose assembly is not here has nothing to stand
+  // Parts drawn for a camera tray (issue #5922) wear its number; one whose assembly is not here has nothing to stand
   // for and is left out.
   final parts = [
     for (final item in items)

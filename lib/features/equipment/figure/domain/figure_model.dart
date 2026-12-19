@@ -29,8 +29,8 @@ class FigureItemInput {
   /// the set rule. Null everywhere else.
   final TankRole? tankRole;
 
-  /// The assembly this part is drawn for, when that assembly has no place
-  /// on the body (a camera tray, issue #5922). The part takes a zone of its
+  /// The assembly this part is drawn for, when that assembly is built on a
+  /// camera mount (a camera tray, issue #5922). The part takes a zone of its
   /// own but wears the assembly's number, and the assembly stands for it
   /// in the lists: a part with no free zone is left out, not listed.
   final String? partOf;

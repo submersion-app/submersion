@@ -67,11 +67,7 @@ abstract final class FigurePlacement {
     EquipmentType.hose,
     EquipmentType.tankBand,
     // Camera parts (#1997) the camera and housing artwork already shows.
-    EquipmentType.lens,
-    EquipmentType.port,
-    EquipmentType.trayHandle,
-    EquipmentType.armClamp,
-    EquipmentType.floatArm,
+    ...cameraMountTypes,
     EquipmentType.tool,
     EquipmentType.bag,
     EquipmentType.o2Cell,
@@ -114,8 +110,20 @@ abstract final class FigurePlacement {
       (type == EquipmentType.rebreather &&
           attributes[_mountConfiguration] == 'sidemount');
 
-  /// Whether [type] has a place on the body. An assembly whose root has
-  /// none is drawn through its parts that do (issue #5922).
+  /// Camera parts the camera and housing artwork already shows (#1997). An
+  /// assembly built on one, a camera tray, is drawn through its parts that
+  /// have a place on the body (issue #5922). Other tray types (a bag, a
+  /// tool, a tank band) keep what they hold off the body: a save-a-dive
+  /// kit's spare second stage is carried, not worn.
+  static const Set<EquipmentType> cameraMountTypes = {
+    EquipmentType.lens,
+    EquipmentType.port,
+    EquipmentType.trayHandle,
+    EquipmentType.armClamp,
+    EquipmentType.floatArm,
+  };
+
+  /// Whether [type] has a place on the body.
   static bool hasBodyPlacement(
     EquipmentType type, {
     Map<String, String?> attributes = const {},

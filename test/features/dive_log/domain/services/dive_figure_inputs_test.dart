@@ -189,6 +189,33 @@ void main() {
       expect(model.byId('reg')!.zone, FigureZone.mouth);
       expect(model.byId('second'), isNull);
     });
+
+    test("a save-a-dive bag's spare second stage is not drawn", () {
+      const bag = EquipmentItem(
+        id: 'bag',
+        name: 'Save-a-dive kit',
+        type: EquipmentType.bag,
+      );
+      const spare = EquipmentItem(
+        id: 'spare',
+        name: 'Spare second stage',
+        type: EquipmentType.secondStage,
+      );
+      final kitLinks = gearLinksFor(
+        const [reg, bag, spare],
+        const [GearProvenance(equipmentId: 'spare', viaEquipmentId: 'bag')],
+      );
+      final kitTop = [
+        for (final g in arrangedDiveGear(kitLinks, flat, typeLabel: label))
+          ...g.items,
+      ];
+      final model = composeFigure(
+        figureInputsForDive(kitTop, const {}, tree: GearTree.build(kitLinks)),
+      );
+      expect(model.byId('reg')!.zone, FigureZone.mouth);
+      expect(model.byId('spare'), isNull);
+      expect(model.tray.map((p) => p.item.id), ['bag']);
+    });
   });
 
   test('back gas and stage roles do not make the rig sidemount', () {

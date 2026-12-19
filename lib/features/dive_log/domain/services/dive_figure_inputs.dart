@@ -49,7 +49,7 @@ bool sidemountRigFromTanks(List<DiveTank> tanks) => tanks.any(
 /// numbered, even one the tree promoted from an orphaned part, so each row's
 /// badge has a label; a tank carries its dive role from [tankRoles].
 ///
-/// A top-level assembly with no place on the body (a camera tray) is drawn
+/// A top-level assembly built on a camera mount (a camera tray) is drawn
 /// through its parts in [tree], the dive's `GearTree` (issue #5922): those
 /// `figureDrawnParts` picks follow the rows, each wearing its assembly's
 /// number. Without [tree] only the rows are drawn.

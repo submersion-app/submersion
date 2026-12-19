@@ -12,8 +12,8 @@ import 'package:submersion/features/equipment/figure/domain/figure_placement.dar
 /// assembly in [components]. Custom attributes are dropped: the figure reads
 /// only catalog keys.
 ///
-/// An assembly in [items] whose root has no place on the body (a camera
-/// tray) is drawn through its parts, as a dive draws it (issue #5922): its
+/// An assembly in [items] built on a camera mount (a camera tray) is drawn
+/// through its parts, as a dive draws it (issue #5922): its
 /// in-service parts are read from [components] and looked up in
 /// [itemsById] (falling back to [items]), and those [figureDrawnParts]
 /// picks follow the list, each marked [FigureItemInput.partOf] the
@@ -61,13 +61,16 @@ List<FigureItemInput> figureInputsFromItems(
   ];
 }
 
-/// The parts the figure draws for an assembly [root] whose type has no
-/// place on the body (issue #5922); empty when the root is drawn itself,
-/// since its parts are then drawn as it (a regulator as its regulator).
+/// The parts the figure draws for an assembly [root] built on a camera
+/// mount, a camera tray (issue #5922); empty for any other root. An
+/// assembly drawn itself is drawn as its root (a regulator as its
+/// regulator), and a carried kit (a bag, a tool) keeps what it holds off
+/// the body.
 ///
 /// Walks the parts in order: a part with a place on the body is drawn, and
-/// its own parts fold into it (a camera inside its housing); a part with
-/// none (an arm, a clamp) is walked through to the parts it holds. Each
+/// its own parts fold into it (a camera inside its housing); another camera
+/// mount (an arm, a clamp) is walked through to the parts it holds, and any
+/// other part with no place (a pouch on the tray) ends the walk there. Each
 /// item is visited once, so a corrupt loop ends. [partsOf] gives a node's
 /// parts in order, already limited to those the walk may follow.
 List<T> figureDrawnParts<T>(
@@ -76,7 +79,7 @@ List<T> figureDrawnParts<T>(
   required Iterable<T> Function(T node) partsOf,
 }) {
   final rootItem = itemOf(root);
-  if (_drawnOnBody(rootItem)) return const [];
+  if (!_isCameraMount(rootItem)) return const [];
   final out = <T>[];
   final seen = {rootItem.id};
   void walk(T node) {
@@ -85,7 +88,7 @@ List<T> figureDrawnParts<T>(
       if (!seen.add(item.id)) continue;
       if (_drawnOnBody(item)) {
         out.add(part);
-      } else {
+      } else if (_isCameraMount(item)) {
         walk(part);
       }
     }
@@ -94,6 +97,9 @@ List<T> figureDrawnParts<T>(
   walk(root);
   return out;
 }
+
+bool _isCameraMount(EquipmentItem item) =>
+    FigurePlacement.cameraMountTypes.contains(item.type);
 
 bool _drawnOnBody(EquipmentItem item) => FigurePlacement.hasBodyPlacement(
   item.type,
