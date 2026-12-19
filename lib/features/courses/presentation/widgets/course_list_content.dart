@@ -794,56 +794,71 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
     if (filter.query != null) {
       return QueryNoMatchState(onClear: () => _setQuery(null));
     }
-    final colorScheme = Theme.of(context).colorScheme;
     final message = switch (filter.status) {
       CourseStatusFilter.inProgress => context.l10n.courses_empty_noInProgress,
       CourseStatusFilter.completed => context.l10n.courses_empty_noCompleted,
       CourseStatusFilter.all => context.l10n.courses_empty_title,
     };
 
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.school_outlined,
-            size: 64,
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.l10n.courses_empty_subtitle,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-            ),
-          ),
-          // Hidden beside an open form: it reads as the form's submit button
-          // but only reopens the create form (issue #3192).
-          if (filter.status == CourseStatusFilter.all &&
-              !MasterDetailFormScope.isFormOpenOf(context)) ...[
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () {
-                if (ResponsiveBreakpoints.isMasterDetail(context)) {
-                  final routerState = GoRouterState.of(context);
-                  context.go('${routerState.uri.path}?mode=new');
-                } else {
-                  openNewCourse(context);
-                }
-              },
-              icon: const Icon(Icons.add),
-              label: Text(context.l10n.courses_empty_button),
-            ),
-          ],
-        ],
+    // Scrolls where it is taller than the room under the header, as on a
+    // phone in landscape (#5947), and stays centred where it fits.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(child: _emptyStateColumn(context, filter, message)),
+        ),
       ),
+    );
+  }
+
+  Widget _emptyStateColumn(
+    BuildContext context,
+    CourseFilterState filter,
+    String message,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.school_outlined,
+          size: 64,
+          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          message,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          context.l10n.courses_empty_subtitle,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+          ),
+        ),
+        // Hidden beside an open form: it reads as the form's submit button
+        // but only reopens the create form (issue #3192).
+        if (filter.status == CourseStatusFilter.all &&
+            !MasterDetailFormScope.isFormOpenOf(context)) ...[
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () {
+              if (ResponsiveBreakpoints.isMasterDetail(context)) {
+                final routerState = GoRouterState.of(context);
+                context.go('${routerState.uri.path}?mode=new');
+              } else {
+                openNewCourse(context);
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.courses_empty_button),
+          ),
+        ],
+      ],
     );
   }
 

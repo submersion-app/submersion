@@ -28,6 +28,7 @@ void main() {
     PreferredSizeWidget Function(PreferredSizeWidget bar)? appBarPin,
     bool browser = false,
     Widget? tabRowTrailing,
+    double? appBarTitleWidth,
   }) {
     // The scaffold reads the header title's inset through a provider ref.
     return ProviderScope(
@@ -49,6 +50,7 @@ void main() {
             // Room for the switch beside the buttons, as a real switch
             // reports it.
             paneTitleWidth: 200,
+            appBarTitleWidth: appBarTitleWidth,
             appBarPin: appBarPin,
           ),
           selected: selected,
@@ -82,6 +84,21 @@ void main() {
 
   Finder action(MediaConsoleAction a) =>
       find.byKey(ValueKey('media_console_action_${a.name}'));
+
+  const overflow = ValueKey('media_console_action_overflow');
+
+  /// Taps [a]'s button, or its entry in the "more" menu where the phone's tab
+  /// row had no room for the button (#5947).
+  Future<void> tapAction(WidgetTester tester, MediaConsoleAction a) async {
+    if (action(a).evaluate().isNotEmpty) {
+      await tester.tap(action(a));
+      return;
+    }
+    await tester.tap(find.byKey(overflow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('media_console_menu_${a.name}')));
+    await tester.pumpAndSettle();
+  }
 
   test('the console has exactly two tabs', () {
     // Only places to browse are tabs (#4587): Import, Transfers and Sources
@@ -389,22 +406,18 @@ void main() {
       // buttons follow the tab labels instead.
       for (final id in ['tropical', 'submersion']) {
         await pumpPreset(tester, id, Brightness.light);
-        final icon = tester.widget<Icon>(
-          find.descendant(
-            of: action(MediaConsoleAction.sources),
-            matching: find.byType(Icon),
-          ),
+        // At phone width some buttons sit in the "more" menu (#5947); the
+        // menu's own button takes the same colour.
+        final control = action(MediaConsoleAction.sources).evaluate().isEmpty
+            ? find.byKey(overflow)
+            : action(MediaConsoleAction.sources);
+        final iconFinder = find.descendant(
+          of: control,
+          matching: find.byType(Icon),
         );
+        final icon = tester.widget<Icon>(iconFinder);
         final iconColor =
-            icon.color ??
-            IconTheme.of(
-              tester.element(
-                find.descendant(
-                  of: action(MediaConsoleAction.sources),
-                  matching: find.byType(Icon),
-                ),
-              ),
-            ).color;
+            icon.color ?? IconTheme.of(tester.element(iconFinder)).color;
         expect(iconColor, labelColor(tester, 'Equipment'), reason: id);
       }
     });
@@ -563,7 +576,7 @@ void main() {
           ),
         );
         for (final a in MediaConsoleAction.values) {
-          await tester.tap(action(a));
+          await tapAction(tester, a);
         }
         expect(tapped, MediaConsoleAction.values);
         // A button is not a tab: the selection does not move.
@@ -573,16 +586,16 @@ void main() {
 
     testWidgets('on a phone the buttons share the tab row', (tester) async {
       // A phone has no room beside the switch, and a row of their own would
-      // cost a phone the height (#4587).
-      const width = _phoneWidth;
+      // cost a phone the height (#4587). Wide enough for every button, they
+      // all show.
+      const width = 600.0;
       setWidth(tester, width);
       await tester.pumpWidget(
         host(selected: MediaConsoleSection.library, onSelect: (_) {}),
       );
       final tabsCentre = tester.getCenter(find.text('Library'));
-      // The buttons start where the (scrollable) tab strip ends, never
-      // over it.
-      var previousRight = tester.getTopRight(find.byType(TabBar)).dx;
+      // The buttons start where the tabs end, never over them.
+      var previousRight = tester.getTopRight(find.text('Equipment')).dx;
       for (final a in MediaConsoleAction.values) {
         final centre = tester.getCenter(action(a));
         expect(centre.dy, closeTo(tabsCentre.dy, 1), reason: a.name);
@@ -592,13 +605,87 @@ void main() {
       }
       // The last button ends at the row's trailing edge, less its gap.
       expect(previousRight, closeTo(width - 4, 1));
-      expect(
-        find.descendant(
+      expect(find.byKey(overflow), findsNothing);
+    });
+
+    for (final width in [_phoneWidth]) {
+      testWidgets('a $width px phone keeps both tabs whole and puts the '
+          'buttons that do not fit in a menu (#5947)', (tester) async {
+        setWidth(tester, width);
+        await tester.pumpWidget(
+          host(selected: MediaConsoleSection.library, onSelect: (_) {}),
+        );
+        expect(tester.takeException(), isNull);
+        // Both tabs show in full, with no scrolling: the last one ends before
+        // the first button, or the menu, starts.
+        expect(find.text('Equipment').hitTestable(), findsOneWidget);
+        final buttons = find.descendant(
           of: find.byKey(const ValueKey('media_console_tab_row')),
-          matching: find.byType(IconButton),
+          matching: find.byWidgetPredicate(
+            (w) => w is IconButton || w is PopupMenuButton,
+          ),
+        );
+        final tabsEnd = tester.getTopRight(find.text('Equipment')).dx;
+        for (final button in buttons.evaluate()) {
+          final left = tester.getTopLeft(find.byWidget(button.widget)).dx;
+          expect(left, greaterThanOrEqualTo(tabsEnd));
+        }
+        expect(find.byKey(overflow), findsOneWidget);
+        // Every action is still within reach: as a button or in the menu.
+        await tester.tap(find.byKey(overflow));
+        await tester.pumpAndSettle();
+        for (final a in MediaConsoleAction.values) {
+          expect(
+            action(a).evaluate().length +
+                find
+                    .byKey(ValueKey('media_console_menu_${a.name}'))
+                    .evaluate()
+                    .length,
+            1,
+            reason: a.name,
+          );
+        }
+      });
+    }
+
+    testWidgets('at compact height the tabs and buttons join the switch row '
+        '(#5947)', (tester) async {
+      // A phone in landscape: low, and wide enough for switch, tabs and
+      // buttons side by side.
+      tester.view.physicalSize = const Size(760, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final tapped = <MediaConsoleAction>[];
+      MediaConsoleSection? selected;
+      await tester.pumpWidget(
+        host(
+          selected: MediaConsoleSection.library,
+          onSelect: (s) => selected = s,
+          onAction: tapped.add,
+          appBarTitleWidth: 120,
         ),
-        findsNWidgets(MediaConsoleAction.values.length),
       );
+      expect(appBar(tester).bottom, isNull);
+      expect(
+        find.byKey(const ValueKey('media_console_inline_tabs')),
+        findsOneWidget,
+      );
+      final switchCentre = tester.getCenter(find.text('Media'));
+      expect(
+        tester.getCenter(find.text('Library')).dy,
+        closeTo(switchCentre.dy, 1),
+      );
+      for (final a in MediaConsoleAction.values) {
+        expect(
+          tester.getCenter(action(a)).dy,
+          closeTo(switchCentre.dy, 1),
+          reason: a.name,
+        );
+        await tester.tap(action(a));
+      }
+      expect(tapped, MediaConsoleAction.values);
+      await tester.tap(find.text('Equipment'));
+      expect(selected, MediaConsoleSection.gear);
     });
 
     for (final width in [_desktopWidth, 1600.0]) {
@@ -631,24 +718,6 @@ void main() {
         );
       });
     }
-
-    testWidgets('a 320px phone fits two tabs and three buttons', (
-      tester,
-    ) async {
-      setWidth(tester, 320);
-      await tester.pumpWidget(
-        host(selected: MediaConsoleSection.library, onSelect: (_) {}),
-      );
-      expect(tester.takeException(), isNull);
-      for (final a in MediaConsoleAction.values) {
-        expect(action(a).hitTestable(), findsOneWidget, reason: a.name);
-      }
-      // Where the labels outgrow the strip (large text), it scrolls rather
-      // than run under the buttons: the Gear tab can still be reached.
-      await tester.ensureVisible(find.text('Equipment'));
-      await tester.pumpAndSettle();
-      expect(find.text('Equipment').hitTestable(), findsOneWidget);
-    });
 
     testWidgets('the buttons carry their names as tooltips', (tester) async {
       setWidth(tester, _desktopWidth);

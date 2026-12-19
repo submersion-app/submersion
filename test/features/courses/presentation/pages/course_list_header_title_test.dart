@@ -47,6 +47,14 @@ final _header = SectionHeaderTitle(
   appBarHeight: (context, subtitle) => 72,
 );
 
+/// The same header, narrow enough to share the phone app bar's row (#5947).
+final _phoneFitHeader = SectionHeaderTitle(
+  build: (context, slot, subtitle) =>
+      Text('HEADER-${slot.name}${subtitle == null ? '' : '-count'}'),
+  appBarHeight: (context, subtitle) => subtitle == null ? 56 : 72,
+  appBarTitleWidth: (context) => 100,
+);
+
 /// The same header, saying it is narrow enough to share the pane's row.
 final _narrowHeader = SectionHeaderTitle(
   build: (context, slot, subtitle) => Text('HEADER-${slot.name}'),
@@ -161,6 +169,66 @@ void main() {
 
       expect(find.text('HEADER-table'), findsOneWidget);
       expect(find.byIcon(Icons.sort), findsWidgets);
+    });
+  });
+
+  // A phone in landscape gave the course list about one card under a
+  // three-row header (#5947).
+  group('phone header rows (#5947)', () {
+    Finder inAppBar(Finder matching) =>
+        find.descendant(of: find.byType(AppBar), matching: matching);
+
+    testWidgets('portrait: actions that fit sit beside the switch, the chips '
+        'stay over the list', (tester) async {
+      await pumpPage(
+        tester,
+        size: const Size(400, 800),
+        header: _phoneFitHeader,
+      );
+
+      final appBar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(appBar.bottom, isNull);
+      expect(appBar.actions, isNotEmpty);
+      expect(find.text('HEADER-appBar-count'), findsOneWidget);
+      expect(inAppBar(find.byType(FilterChip)), findsNothing);
+      expect(find.byType(FilterChip), findsNWidgets(3));
+    });
+
+    testWidgets('landscape: one row holds switch, chips and actions, '
+        'without the count', (tester) async {
+      await pumpPage(
+        tester,
+        size: const Size(760, 360),
+        header: _phoneFitHeader,
+      );
+
+      final appBar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(appBar.bottom, isNull);
+      expect(appBar.toolbarHeight, 56);
+      expect(find.text('HEADER-appBar'), findsOneWidget);
+      expect(inAppBar(find.byType(FilterChip)), findsNWidgets(3));
+      // The chips left the body: none is drawn twice.
+      expect(find.byType(FilterChip), findsNWidgets(3));
+      final title = tester.getCenter(find.text('HEADER-appBar'));
+      expect(
+        tester.getCenter(find.byIcon(Icons.sort)).dy,
+        closeTo(title.dy, 1),
+      );
+      expect(
+        tester.getCenter(find.byType(FilterChip).first).dy,
+        closeTo(title.dy, 1),
+      );
+    });
+
+    testWidgets('landscape: a switch too wide for the row keeps two rows', (
+      tester,
+    ) async {
+      await pumpPage(tester, size: const Size(760, 360));
+
+      final appBar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(appBar.bottom, isNotNull);
+      expect(inAppBar(find.byType(FilterChip)), findsNothing);
+      expect(find.byType(FilterChip), findsNWidgets(3));
     });
   });
 }
