@@ -146,6 +146,15 @@ const List<ExploreField> kExploreFields = [
   ),
   // A height or a band's range (#5197); the registry's sanity bounds it.
   ExploreField('swell', ['swell'], ExploreValueKind.number),
+  // The dive's own altitude, else its site's (#5783), in the altitude unit.
+  // Below sea level is negative (the Dead Sea, about -430 m), and nothing
+  // dived is above the highest mountain.
+  ExploreField(
+    'altitude',
+    ['altitude'],
+    ExploreValueKind.number,
+    bounds: (min: -500, max: 9000),
+  ),
   ExploreField(
     'rating',
     ['rating'],

@@ -620,7 +620,8 @@ altitude unit, which can differ from your depth unit, and **Refine >
 Conditions** has an **Altitude Range** under the depth range. A rule with the
 condition **Altitude at least 800 m** and an action that adds a **Mountain
 lake** dive type marks every dive at a mountain lake, wherever the altitude
-was recorded.
+was recorded. Asked in plain words, "dives above 800 m" finds the same dives,
+and "sites below sea level" finds sites by their own altitude.
 You can also ask a question in plain words. The search can run **Within filters**
 or across **All dives**, **Refine** adds conditions to it, and your recent and
 saved searches are offered when you open it again. While you type, **Jump to dive**
