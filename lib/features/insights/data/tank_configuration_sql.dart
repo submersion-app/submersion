@@ -86,6 +86,12 @@ String _argumentsSql(String dive) =>
 /// reads an item linked at the top level, or as a part whose assembly is not
 /// on the dive (promoted), never a part drawn as its assembly; the catalog's
 /// attribute counts, a custom one does not.
+///
+/// One case is left out on purpose: links that name each other in a loop,
+/// which only corrupt data holds. GearTree promotes the first loop member in
+/// the order the figure lists the gear, and that order follows the diver's
+/// gear arrangement setting, which SQL cannot see; here no loop member
+/// counts.
 String _sidemountRebreatherSql(String dive) =>
     'EXISTS (SELECT 1 FROM dive_equipment de '
     'JOIN equipment e ON e.id = de.equipment_id '

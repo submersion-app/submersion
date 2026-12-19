@@ -14,7 +14,8 @@
 
 - No schema change, no new column, no migration rung.
 - A dive is a sidemount rebreather dive only when the classifier's existing rebreather test passes (mode CCR or SCR, or a Diluent or Oxygen supply cylinder) AND a linked item matches the rule below.
-- The rule: an equipment row linked to the dive at top level (`dive_equipment.via_equipment_id IS NULL`), not installed in another item (`equipment.parent_equipment_id IS NULL`), of type `rebreather`, whose curated (`is_custom = 0`) attribute `mount_configuration` has `value_text = 'sidemount'`. Any one such item is enough.
+- The rule: an item the dive's gear figure draws on its own, that is a root of `GearTree.build` (a link with no `via_equipment_id`, or whose `via_equipment_id` names an item not on the dive), of type `rebreather`, whose curated (`is_custom = 0`) attribute `mount_configuration` has `value_text = 'sidemount'`. Any one such item is enough. `equipment.parent_equipment_id` (installed in) is not read, as the dive figure does not read it.
+- Correction (final review, PR #5955): this plan first excluded installed children and every assembly part, which copied the equipment-set figure instead of the dive figure. The rule above is the corrected one; the task text below keeps the original wording where it names the replaced tests.
 - Every Refine chip and `tankConfig` value matches exactly the dives its card row counts. `rebreather` excludes sidemount rebreather dives.
 - Every new ARB key is added to all 12 locale files with a real translation, inserted next to a neighbouring key of the same feature group. `info_*_body` strings are at most 2 sentences in every locale.
 - No em-dashes anywhere (code, comments, ARB values, commits).
@@ -24,7 +25,7 @@
 ## Review Focus
 
 - A custom attribute named `mount_configuration` set to `sidemount` must not count (Task 3 test `custom attribute row does not count`).
-- A sidemount rebreather item attached as a part of an assembly, or installed in another item, must not count, matching the figure (Task 3 tests `assembly part does not count`, `installed child does not count`).
+- A sidemount rebreather item attached as a part of an assembly that is on the dive must not count, while an orphaned part and an item installed in another item do count, matching the dive figure (Task 3 tests `assembly part does not count`, `orphaned assembly part counts`, `installed child linked to the dive counts`).
 - A sidemount rebreather item on a plain OC dive with no rebreather cylinder leaves the classification unchanged (Task 2 test and Task 3 test `oc dive with item stays single`).
 - Changing an item's mount from back to sidemount reclassifies existing dives with no dive edit: the SQL reads attributes live, and `kTankConfigurationTables` lists the equipment tables (Task 3 test `kTankConfigurationTables lists the equipment tables`).
 - A dive with two rebreather items (back and sidemount) counts as sidemount rebreather and the detail row lists both mounts (Task 3 test `back and sidemount rebreathers count as sidemount rebreather`, Task 5 test `two rebreathers list both mounts`).
@@ -132,7 +133,8 @@ Expected: FAIL (no `sidemountRebreather`).
   - `back mounted rebreather stays rebreather`.
   - `custom attribute row does not count`: same key and value with `is_custom = 1` gives `rebreather`.
   - `assembly part does not count`: linked with `via_equipment_id` set gives `rebreather`.
-  - `installed child does not count`: item with `parent_equipment_id` set gives `rebreather`.
+  - `installed child linked to the dive counts` (corrected from `installed child does not count`): item with `parent_equipment_id` set gives `sidemountRebreather`.
+  - `orphaned assembly part counts`: linked with `via_equipment_id` naming an item not on the dive gives `sidemountRebreather`.
   - `oc dive with item stays single`: OC, one back gas, item linked, gives `singleBackmount`.
   - `back and sidemount rebreathers count as sidemount rebreather`: two linked items, one of each, gives `sidemountRebreather`.
   - `kTankConfigurationTables lists the equipment tables`: contains all three names.
