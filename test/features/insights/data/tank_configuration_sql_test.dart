@@ -365,7 +365,8 @@ void main() {
       expect(r.base, TankBaseConfiguration.rebreather);
     });
 
-    test('installed child does not count', () async {
+    // The dive figure does not read "installed in", so neither does this.
+    test('installed child linked to the dive counts', () async {
       await expectClassified(
         'a',
         const [_Tank('diluent')],
@@ -376,7 +377,41 @@ void main() {
       await insertEquipment('r', parent: 'host');
       await insertMount('r', 'sidemount');
       final r = await afterLinking('a', () => linkGear('a', 'r'));
-      expect(r.base, TankBaseConfiguration.rebreather);
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    // An assembly part whose assembly is not on the dive is promoted to
+    // the top level, as GearTree places it for the dive figure.
+    test('orphaned assembly part counts', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('rig', type: 'other');
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r', via: 'rig'));
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('a mount changed on a linked item reclassifies the dive', () async {
+      await insertEquipment('r');
+      await insertMount('r', 'back');
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        gear: () => linkGear('a', 'r'),
+        base: TankBaseConfiguration.rebreather,
+      );
+      await db.customStatement(
+        "UPDATE equipment_attributes SET value_text = 'sidemount' "
+        "WHERE equipment_id = 'r'",
+      );
+      final r = await viaSql('a');
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
     });
 
     test('another type with a sidemount mount does not count', () async {

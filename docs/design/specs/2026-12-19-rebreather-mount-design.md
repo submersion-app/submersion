@@ -75,11 +75,13 @@ A dive is a **sidemount rebreather dive** when both hold:
 
 - the classifier's existing rebreather test passes (mode CCR or SCR, or a
   Diluent or Oxygen supply cylinder); and
-- any equipment row linked to the dive at top level (not as a part of an
-  assembly) and not installed in another item is of type `rebreather` with
-  curated attribute `mount_configuration` = `sidemount`. Items applied through
-  an equipment set count; assembly parts and installed children do not, because
-  the figure draws those only as their parent.
+- any item the dive's gear figure draws (a root of `GearTree.build`: a
+  top-level link, or an assembly part whose assembly is not on the dive) is of
+  type `rebreather` with curated attribute `mount_configuration` =
+  `sidemount`. A part of an assembly that is on the dive is drawn as that
+  assembly and does not count; "installed in" is not read, as the dive figure
+  does not read it (corrected after the final review: the first rule copied
+  the equipment-set figure instead).
 
 "Any" matches `contributesSidemountRig`, which the figure uses, so counting and
 drawing agree. The rule lives in one Dart predicate shared by the classifier
@@ -141,8 +143,8 @@ written twice.
   rebreather cylinder leaves the classification as it was.
 - SQL function parity with the Dart classifier: a dive with a linked
   sidemount-mounted item, one with a custom (non-curated) attribute row of the
-  same key that must not count, one with the item linked as an assembly part
-  that must not count.
+  same key that must not count, one with the item linked as a part of an
+  assembly on the dive that must not count, and an orphaned part that does.
 - Query field and Refine chip each return exactly the card row's dives.
 - Widget tests: the card row and label, the Refine chip, the dive detail row
   shown and hidden.

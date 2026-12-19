@@ -82,17 +82,21 @@ String _argumentsSql(String dive) =>
     '${_sidemountRebreatherSql(dive)}';
 
 /// 1 when the dive row aliased [dive] carries a rebreather worn in sidemount,
-/// else 0: the SQL twin of `isSidemountRebreather` (issue #5785), built from
-/// its constants. Like the gear figure, it reads only an item drawn on its
-/// own: a top-level link (not an assembly part) not installed in another
-/// item, with the catalog's attribute rather than a custom one.
+/// else 0: a SQL copy of `isSidemountRebreather` (issue #5785), built from
+/// its constants. Like the dive's figure (the roots of `GearTree.build`), it
+/// reads an item linked at the top level, or as a part whose assembly is not
+/// on the dive (promoted), never a part drawn as its assembly; the catalog's
+/// attribute counts, a custom one does not.
 String _sidemountRebreatherSql(String dive) =>
     'EXISTS (SELECT 1 FROM dive_equipment de '
     'JOIN equipment e ON e.id = de.equipment_id '
     'JOIN equipment_attributes a ON a.equipment_id = e.id '
     'WHERE de.dive_id = $dive.id '
-    'AND de.via_equipment_id IS NULL '
-    'AND e.parent_equipment_id IS NULL '
+    'AND (de.via_equipment_id IS NULL '
+    'OR de.via_equipment_id = de.equipment_id '
+    'OR NOT EXISTS (SELECT 1 FROM dive_equipment p '
+    'WHERE p.dive_id = de.dive_id '
+    'AND p.equipment_id = de.via_equipment_id)) '
     "AND e.type = '${EquipmentType.rebreather.name}' "
     "AND a.attr_key = '${EquipmentAttrKeys.mountConfiguration}' "
     'AND a.is_custom = 0 '

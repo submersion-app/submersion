@@ -68,24 +68,24 @@ void main() {
       ],
     );
 
-    test('lists distinct mounts of top-level rebreathers in gear order', () {
+    // The dive figure draws the roots of GearTree.build(gear): an assembly
+    // part nests only under an assembly that is on the dive, an orphaned
+    // part is promoted, and "installed in" is not read (final review).
+    test('lists distinct mounts of the rebreathers the dive figure draws', () {
       final gear = [
         GearLink(item: item('r1', EquipmentType.rebreather, mount: 'back')),
         GearLink(
           item: item('r2', EquipmentType.rebreather, mount: 'sidemount'),
         ),
         GearLink(item: item('r3', EquipmentType.rebreather, mount: 'back')),
+        GearLink(item: item('rig', EquipmentType.other)),
         GearLink(
           item: item('r4', EquipmentType.rebreather, mount: 'chest'),
-          viaEquipmentId: 'assembly',
+          viaEquipmentId: 'rig',
         ),
         GearLink(
-          item: item(
-            'r5',
-            EquipmentType.rebreather,
-            mount: 'chest',
-            parent: 'host',
-          ),
+          item: item('r5', EquipmentType.rebreather, mount: 'chest'),
+          viaEquipmentId: 'not-on-this-dive',
         ),
         GearLink(
           item: item(
@@ -99,7 +99,33 @@ void main() {
         GearLink(item: item('b1', EquipmentType.bcd, mount: 'chest')),
       ];
 
-      expect(rebreatherMountsOf(gear), ['back', 'sidemount']);
+      expect(rebreatherMountsOf(gear), ['back', 'sidemount', 'chest']);
+    });
+
+    test('an installed rebreather linked to the dive is drawn and counts', () {
+      final gear = [
+        GearLink(item: item('host', EquipmentType.harness)),
+        GearLink(
+          item: item(
+            'r1',
+            EquipmentType.rebreather,
+            mount: 'sidemount',
+            parent: 'host',
+          ),
+        ),
+      ];
+      expect(rebreatherMountsOf(gear), ['sidemount']);
+    });
+
+    test('a part of an assembly on the dive is drawn only as the assembly', () {
+      final gear = [
+        GearLink(item: item('rig', EquipmentType.other)),
+        GearLink(
+          item: item('r1', EquipmentType.rebreather, mount: 'sidemount'),
+          viaEquipmentId: 'rig',
+        ),
+      ];
+      expect(rebreatherMountsOf(gear), isEmpty);
     });
 
     test('no rebreather gives no mounts', () {
