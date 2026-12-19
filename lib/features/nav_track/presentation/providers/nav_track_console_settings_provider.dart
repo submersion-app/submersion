@@ -1,0 +1,46 @@
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_settings_parser.dart';
+import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
+import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
+
+final _log = LoggerService('NavTrackConsoleSettings');
+
+/// The Seacraft ENC console's settings and dive plan for route [id], read
+/// from the `.T` file in the route's stored bundle (issue #5921, design spec
+/// 2026-12-19-seacraft-enc-plan-and-source-names-design.md, D3).
+///
+/// Null for a route that is not from a Seacraft ENC, keeps no file, keeps a
+/// CSV rather than the console's files, or whose bundle has no `.T`. A file
+/// that cannot be read also yields null: the route was readable when it was
+/// imported, and its page must not fail over an extra card (D11).
+// no-tick: rebuilds through navTrackByIdProvider, which subscribes to
+// watchRouteChanges; every write of the row stamps updatedAt or hlc.
+final navTrackConsoleSettingsProvider = FutureProvider.autoDispose
+    .family<SeacraftEncSettings?, String>((ref, id) async {
+      retainDiveData(ref);
+      final route = await ref.watch(navTrackByIdProvider(id).future);
+      if (route == null ||
+          route.source != NavTrackSource.seacraftEnc ||
+          !route.hasSourceFile) {
+        return null;
+      }
+      try {
+        final file = await ref
+            .watch(navTrackRepositoryProvider)
+            .getSourceFile(route.id);
+        if (file == null || !isSeacraftEncBundleBytes(file)) return null;
+        final settings = readSeacraftEncBundle(file).settings;
+        if (settings == null) return null;
+        return readSeacraftEncSettings(settings);
+      } catch (e, stackTrace) {
+        _log.warning(
+          'Console settings of route $id cannot be read',
+          error: e,
+          stackTrace: stackTrace,
+        );
+        return null;
+      }
+    });

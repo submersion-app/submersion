@@ -4,31 +4,93 @@ import 'dart:typed_data';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
 /// What a Seacraft ENC `.T` file says about a recording: its settings under
-/// the console's own names, and the start point of the dive plan, which is
-/// the origin of the recording's north/east frame (design spec
-/// 2026-12-09-seacraft-enc-ble-import-design.md, "`NNN.T`").
+/// the console's own names, and the dive plan the route was driven with,
+/// whose start point is the origin of the recording's north/east frame
+/// (design specs 2026-12-09-seacraft-enc-ble-import-design.md, "`NNN.T`",
+/// and 2026-12-19-seacraft-enc-plan-and-source-names-design.md).
 class SeacraftEncSettings {
   /// `MODE`, `CALIB`, `DECL`, `DEV`, `LOG`, `INST.ANGLE` and `SEL`, as the
   /// file wrote them; only those present.
   final Map<String, String> values;
 
-  /// The plan's `$` point, or null without a plan.
-  final GeoPoint? planOrigin;
+  /// The dive plan, or null when the file has none.
+  final SeacraftEncPlan? plan;
 
-  const SeacraftEncSettings({required this.values, this.planOrigin});
+  /// When the plan was loaded onto the console (`@@@<unix seconds>`), in
+  /// UTC; null on recordings without that header.
+  final DateTime? planLoadedAt;
+
+  const SeacraftEncSettings({
+    required this.values,
+    this.plan,
+    this.planLoadedAt,
+  });
+
+  /// The plan's `$` point, or null without a plan or with an implausible one.
+  GeoPoint? get planOrigin => plan?.origin;
+
+  /// The selected target (`SEL n`) as a 1-based waypoint number, or null
+  /// when it names none of the plan's waypoints (D7).
+  int? get selectedWaypoint {
+    final n = int.tryParse(values['SEL'] ?? '');
+    final count = plan?.waypoints.length ?? 0;
+    if (n == null || n < 1 || n > count) return null;
+    return n;
+  }
+}
+
+/// A dive plan from a `.T` file: its name, its start point and its
+/// waypoints in metres from that start point.
+class SeacraftEncPlan {
+  /// The plan's name (`@<name>`), or null.
+  final String? name;
+
+  /// The start point (`$<lat> <lon>`), or null when missing or implausible.
+  final GeoPoint? origin;
+
+  /// The waypoints in file order.
+  final List<SeacraftEncWaypoint> waypoints;
+
+  const SeacraftEncPlan({this.name, this.origin, this.waypoints = const []});
+}
+
+/// One waypoint of a plan, in metres from the plan's start point: north
+/// first, then east (D1), and a third value seen as 0 in every plan so far
+/// (D2).
+class SeacraftEncWaypoint {
+  final double north;
+  final double east;
+  final double z;
+  final String? name;
+
+  const SeacraftEncWaypoint({
+    required this.north,
+    required this.east,
+    this.z = 0,
+    this.name,
+  });
 }
 
 const _keys = {'MODE', 'CALIB', 'DECL', 'DEV', 'LOG', 'INST.ANGLE', 'SEL'};
 
 final _keyValue = RegExp(r'^([A-Z.]+)\s*[:=\s]\s*(.*)$');
-final _planOrigin = RegExp(r'^\$\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)');
+final _loadedAt = RegExp(r'^@@@\s*(\d+)');
+const _number = r'(-?\d+(?:\.\d+)?)';
+final _planOrigin = RegExp(r'^\$\s*' + _number + r'\s+' + _number);
+final _waypoint = RegExp(
+  '^$_number\\s+$_number(?:\\s+$_number)?(?:\\s+(.*))?\$',
+);
 
 /// Reads a `.T` file. Never throws: the settings only describe a recording
 /// that stands on its own.
 SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
   final text = latin1.decode(bytes);
   final values = <String, String>{};
+  DateTime? loadedAt;
+  String? planName;
   GeoPoint? origin;
+  var hasOriginLine = false;
+  final waypoints = <SeacraftEncWaypoint>[];
   var inPlan = false;
   for (var line in text.split(RegExp(r'\r?\n'))) {
     line = line.trim();
@@ -38,15 +100,41 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
       continue;
     }
     if (inPlan) {
-      if (origin != null) continue;
-      final match = _planOrigin.firstMatch(line);
-      if (match == null) continue;
-      final lat = double.parse(match.group(1)!);
-      final lon = double.parse(match.group(2)!);
-      if (lat.abs() <= 90 && lon.abs() <= 180 && !(lat == 0 && lon == 0)) {
-        origin = GeoPoint(lat, lon);
+      if (line.startsWith('##')) break;
+      if (line.startsWith('@')) {
+        final name = line.substring(1).trim();
+        if (name.isNotEmpty) planName ??= name;
+        continue;
       }
+      if (line.startsWith('#')) continue;
+      if (line.startsWith(r'$')) {
+        if (hasOriginLine) continue;
+        hasOriginLine = true;
+        origin = _originOf(line);
+        continue;
+      }
+      final match = _waypoint.firstMatch(line);
+      if (match == null) continue;
+      final name = match.group(4)?.trim();
+      waypoints.add(
+        SeacraftEncWaypoint(
+          north: double.parse(match.group(1)!),
+          east: double.parse(match.group(2)!),
+          z: double.tryParse(match.group(3) ?? '') ?? 0,
+          name: name == null || name.isEmpty ? null : name,
+        ),
+      );
       continue;
+    }
+    final loaded = _loadedAt.firstMatch(line);
+    if (loaded != null) {
+      final seconds = int.tryParse(loaded.group(1)!);
+      if (seconds != null && seconds > 0) {
+        loadedAt = DateTime.fromMillisecondsSinceEpoch(
+          seconds * 1000,
+          isUtc: true,
+        );
+      }
     }
     // The plan header puts the mode after the upload time:
     // `@@@<time> - MODE:M-P`.
@@ -57,8 +145,27 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
     final key = match.group(1)!;
     if (_keys.contains(key)) values[key] = match.group(2)!.trim();
   }
+  final hasPlan = planName != null || hasOriginLine || waypoints.isNotEmpty;
   return SeacraftEncSettings(
     values: Map.unmodifiable(values),
-    planOrigin: origin,
+    plan: hasPlan
+        ? SeacraftEncPlan(
+            name: planName,
+            origin: origin,
+            waypoints: List.unmodifiable(waypoints),
+          )
+        : null,
+    planLoadedAt: loadedAt,
   );
+}
+
+GeoPoint? _originOf(String line) {
+  final match = _planOrigin.firstMatch(line);
+  if (match == null) return null;
+  final lat = double.parse(match.group(1)!);
+  final lon = double.parse(match.group(2)!);
+  if (lat.abs() > 90 || lon.abs() > 180 || (lat == 0 && lon == 0)) {
+    return null;
+  }
+  return GeoPoint(lat, lon);
 }
