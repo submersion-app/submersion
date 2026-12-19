@@ -162,10 +162,12 @@ class TripHeaderRows extends ConsumerWidget {
         children: [rows, footer],
       );
     }
-    // The card's shape rounds and clips the photo's top corners.
+    // The card's shape rounds and clips the photo's top corners. The gap
+    // under it keeps its edge and shadow off what follows: a divider on the
+    // story's Trip page.
     return Card(
       key: coverCardKey,
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.only(bottom: Spacing.s12),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
