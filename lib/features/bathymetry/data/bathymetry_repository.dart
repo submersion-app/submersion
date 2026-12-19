@@ -70,7 +70,11 @@ class BathymetryRepository {
   /// exactly like legitimate ones and `_load` serves them before the
   /// resolver runs, so without this bump a site already downgraded by one
   /// network hiccup would stay downgraded forever.
-  static const String selectionGeneration = 'v6';
+  ///
+  /// v7 (#1511): the lake pack became the first tier. Without this, a site
+  /// at a pack lake that swissBATHY3D never covered (Wörthersee) would keep
+  /// its cached coarse GMRT grid forever.
+  static const String selectionGeneration = 'v7';
   static const double quantumDeg = 0.02;
 
   final LocalCacheDatabase _db;
@@ -615,6 +619,31 @@ class BathymetryRepository {
     await (_db.delete(
       _db.bathymetryCache,
     )..where((t) => t.sourceId.equals(sourceId))).go();
+  }
+
+  /// Deletes every row a lake pack grid won (issue #1511), for the
+  /// swissBATHY3D reset: those lakes are now served from the pack.
+  Future<void> clearLakePackRows() async {
+    await (_db.delete(
+      _db.bathymetryCache,
+    )..where((t) => t.sourceId.like('lakepack:%'))).go();
+  }
+
+  /// Deletes lake pack rows of archive revisions no longer published:
+  /// cached rows never expire, so a corrected lake would otherwise keep
+  /// serving its old grids. [current] holds the grid source ids of the
+  /// manifest now published (see LakePackSource.gridSourceId).
+  Future<void> clearStaleLakePackRows(Set<String> current) async {
+    final t = _db.bathymetryCache;
+    final ids =
+        await (_db.selectOnly(t, distinct: true)
+              ..addColumns([t.sourceId])
+              ..where(t.sourceId.like('lakepack:%')))
+            .map((row) => row.read(t.sourceId))
+            .get();
+    final stale = {for (final id in ids) ?id}.difference(current);
+    if (stale.isEmpty) return;
+    await (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,
