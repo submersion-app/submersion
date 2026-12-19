@@ -45452,6 +45452,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'أسطوانة $number: الدور';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => 'تم تحديث الغطسة من الملف الأصلي';
 
   @override

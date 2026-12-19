@@ -12494,6 +12494,7 @@
   "handSetReview_cylinderStartPressure": "בלון {number}: לחץ התחלתי",
   "handSetReview_cylinderEndPressure": "בלון {number}: לחץ סופי",
   "handSetReview_cylinderVolume": "בלון {number}: נפח",
+  "handSetReview_cylinderRole": "בלון {number}: תפקיד",
   "diveLog_detail_resyncSuccess": "הצלילה עודכנה מהקובץ המקורי",
   "diveLog_detail_resyncFailed_diveMissing": "לא ניתן היה לסנכרן מחדש: הצלילה הזו כבר לא קיימת",
   "diveLog_detail_resyncFailed_noStoredFile": "לא ניתן היה לסנכרן מחדש: לא נשמר קובץ מקורי לצלילה הזו",

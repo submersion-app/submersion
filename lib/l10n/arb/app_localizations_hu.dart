@@ -44526,6 +44526,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return '$number. palack: szerep';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'A merülés frissítve az eredeti fájlból';
 

@@ -44680,6 +44680,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Flasche $number: Rolle';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Tauchgang aus der Originaldatei aktualisiert';
 

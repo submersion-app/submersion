@@ -12494,6 +12494,7 @@
   "handSetReview_cylinderStartPressure": "Cilindro {number}: pressão inicial",
   "handSetReview_cylinderEndPressure": "Cilindro {number}: pressão final",
   "handSetReview_cylinderVolume": "Cilindro {number}: volume",
+  "handSetReview_cylinderRole": "Cilindro {number}: função",
   "diveLog_detail_resyncSuccess": "Mergulho atualizado a partir do arquivo original",
   "diveLog_detail_resyncFailed_diveMissing": "Não foi possível ressincronizar: este mergulho não existe mais",
   "diveLog_detail_resyncFailed_noStoredFile": "Não foi possível ressincronizar: nenhum arquivo original foi salvo para este mergulho",

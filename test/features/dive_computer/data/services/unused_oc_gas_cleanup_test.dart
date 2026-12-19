@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/core/constants/tank_presets.dart';
@@ -192,6 +193,21 @@ void main() {
           dive: ccrDive,
         ),
         isFalse,
+      );
+    });
+
+    test('a role the diver marked as set by hand is an edit, even the '
+        'ranking\'s own guess', () {
+      expect(
+        unusedOcGasEditedByDiver(
+          row(
+            role: 'stage',
+            o2: 32.0,
+          ).copyWith(handSetFields: const Value('["role"]')),
+          const TankData(index: 2, o2Percent: 32.0, role: 'bailout'),
+          dive: ccrDive,
+        ),
+        isTrue,
       );
     });
 

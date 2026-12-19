@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
@@ -128,6 +129,17 @@ void main() {
         changedCardIds: ['tanks'],
       );
       expect(await tankMarks(), '["gasMix","startPressure"]');
+    });
+
+    test('a changed role is marked (issue #5801)', () async {
+      await service.save(
+        diveId: 'dive',
+        apply: (dive) => dive.copyWith(
+          tanks: [dive.tanks.single.copyWith(role: TankRole.deco)],
+        ),
+        changedCardIds: ['tanks'],
+      );
+      expect(await tankMarks(), '["role"]');
     });
 
     test('a sitting that leaves the cylinders alone marks none', () async {

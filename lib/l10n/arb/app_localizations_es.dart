@@ -44805,6 +44805,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Botella $number: función';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Inmersión actualizada desde el archivo original';
 

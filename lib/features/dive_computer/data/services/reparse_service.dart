@@ -1865,27 +1865,31 @@ class ReparseService {
       for (final t in parsedTanks)
         if (t.roleSource == TankRoleSource.sidemountStandIn.name) t.index: t,
     };
+    //
+    // A role the diver set by hand (issue #5801) is never the computer's,
+    // whichever rule would otherwise match it.
     bool roleIsComputers(DiveTank existing, int index) =>
-        TankRoleSource.fromName(existing.roleSource) ==
-            TankRoleSource.transmitterName ||
-        TankRoleSource.fromName(existing.roleSource) ==
-            TankRoleSource.sidemountStandIn ||
-        (standInByIndex[index] != null &&
-            roleGuessedForStandIn(existing, standInByIndex[index]!)) ||
-        (existing.roleSource == null &&
-            existing.tankRole == nameDerivedRoles[index]) ||
-        upgradesToHydrotank(
-          storedRole: existing.tankRole,
-          storedRoleSource: existing.roleSource,
-          parsedRole: computerRoles[index],
-        ) ||
-        (parsedByIndex[index] != null &&
-            (roleGuessedForCorrectedGas(existing, parsedByIndex[index]!) ||
-                roleGuessedBeforeCcrBailout(
-                  existing,
-                  parsedByIndex[index]!,
-                  parsed,
-                )));
+        !roleSetByHand(existing) &&
+        (TankRoleSource.fromName(existing.roleSource) ==
+                TankRoleSource.transmitterName ||
+            TankRoleSource.fromName(existing.roleSource) ==
+                TankRoleSource.sidemountStandIn ||
+            (standInByIndex[index] != null &&
+                roleGuessedForStandIn(existing, standInByIndex[index]!)) ||
+            (existing.roleSource == null &&
+                existing.tankRole == nameDerivedRoles[index]) ||
+            upgradesToHydrotank(
+              storedRole: existing.tankRole,
+              storedRoleSource: existing.roleSource,
+              parsedRole: computerRoles[index],
+            ) ||
+            (parsedByIndex[index] != null &&
+                (roleGuessedForCorrectedGas(existing, parsedByIndex[index]!) ||
+                    roleGuessedBeforeCcrBailout(
+                      existing,
+                      parsedByIndex[index]!,
+                      parsed,
+                    ))));
 
     // With the diver's switch on, sort the stored rows of unused open-circuit
     // gases before the claim (issue #3668), judged against this parse rather

@@ -44888,6 +44888,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Bloc $number : rôle';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Plongée mise à jour à partir du fichier original';
 

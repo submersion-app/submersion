@@ -12657,6 +12657,7 @@
   "handSetReview_cylinderStartPressure": "Flasche {number}: Anfangsdruck",
   "handSetReview_cylinderEndPressure": "Flasche {number}: Enddruck",
   "handSetReview_cylinderVolume": "Flasche {number}: Volumen",
+  "handSetReview_cylinderRole": "Flasche {number}: Rolle",
   "diveLog_detail_resyncSuccess": "Tauchgang aus der Originaldatei aktualisiert",
   "diveLog_detail_resyncFailed_diveMissing": "Resynchronisierung fehlgeschlagen: Dieser Tauchgang existiert nicht mehr",
   "diveLog_detail_resyncFailed_noStoredFile": "Resynchronisierung fehlgeschlagen: Für diesen Tauchgang ist keine Originaldatei gespeichert",

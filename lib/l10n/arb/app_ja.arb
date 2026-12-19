@@ -12998,6 +12998,7 @@
   "handSetReview_cylinderStartPressure": "タンク{number}：開始圧",
   "handSetReview_cylinderEndPressure": "タンク{number}：終了圧",
   "handSetReview_cylinderVolume": "タンク{number}：容量",
+  "handSetReview_cylinderRole": "タンク{number}：役割",
   "diveLog_detail_resyncSuccess": "元のファイルからダイブを更新しました",
   "diveLog_detail_resyncFailed_diveMissing": "再同期できませんでした：このダイブはもう存在しません",
   "diveLog_detail_resyncFailed_noStoredFile": "再同期できませんでした：このダイブの元のファイルが保存されていません",

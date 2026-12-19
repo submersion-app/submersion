@@ -69555,6 +69555,12 @@ abstract class AppLocalizations {
   /// **'Cylinder {number}: Volume'**
   String handSetReview_cylinderVolume(int number);
 
+  /// A cylinder's role the diver set by hand, as the hand-set values dialog names it (issue #5801)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Role'**
+  String handSetReview_cylinderRole(int number);
+
   /// Snackbar shown after a successful resync
   ///
   /// In en, this message translates to:

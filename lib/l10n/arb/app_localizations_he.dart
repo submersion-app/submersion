@@ -43704,6 +43704,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'בלון $number: תפקיד';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => 'הצלילה עודכנה מהקובץ המקורי';
 
   @override

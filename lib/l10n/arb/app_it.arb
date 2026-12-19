@@ -12494,6 +12494,7 @@
   "handSetReview_cylinderStartPressure": "Bombola {number}: pressione iniziale",
   "handSetReview_cylinderEndPressure": "Bombola {number}: pressione finale",
   "handSetReview_cylinderVolume": "Bombola {number}: volume",
+  "handSetReview_cylinderRole": "Bombola {number}: ruolo",
   "diveLog_detail_resyncSuccess": "Immersione aggiornata dal file originale",
   "diveLog_detail_resyncFailed_diveMissing": "Impossibile risincronizzare: questa immersione non esiste più",
   "diveLog_detail_resyncFailed_noStoredFile": "Impossibile risincronizzare: per questa immersione non è stato salvato alcun file originale",

@@ -102,8 +102,15 @@ void main() {
     String bottomRole = 'bailout',
     String ean32Role = 'stage',
     String ean50Role = 'deco',
+    String? ean50Marks,
   }) async {
-    Future<void> store(int index, double o2, double he, String role) => db
+    Future<void> store(
+      int index,
+      double o2,
+      double he,
+      String role, {
+      String? marks,
+    }) => db
         .into(db.diveTanks)
         .insert(
           DiveTanksCompanion(
@@ -115,12 +122,13 @@ void main() {
             tankOrder: Value(index),
             sourceTankIndex: Value(index),
             tankRole: Value(role),
+            handSetFields: Value(marks),
           ),
         );
     await store(0, 17.0, 48.0, 'diluent');
     await store(1, 18.0, 48.0, bottomRole);
     await store(2, 32.0, 0.0, ean32Role);
-    await store(3, 50.0, 0.0, ean50Role);
+    await store(3, 50.0, 0.0, ean50Role, marks: ean50Marks);
   }
 
   Future<void> reparse({bool untaggedDiluent = false}) =>
@@ -173,6 +181,18 @@ void main() {
     expect(await roleOf('tank-1'), 'bailout');
     expect(await roleOf('tank-2'), 'bailout');
     expect(await roleOf('tank-3'), 'bailout');
+  });
+
+  test('a role the diver set by hand stays, even one an older importer '
+      'would have guessed', () async {
+    // Set on the dive page after #5801 (planned open-circuit deco on a
+    // hybrid dive): the Save marks the role.
+    await storeOldImport(ean50Marks: '["role"]');
+
+    await reparse();
+
+    expect(await roleOf('tank-3'), 'deco');
+    expect(await roleOf('tank-2'), 'bailout');
   });
 
   test('a role the old ranking would not have given stays', () async {

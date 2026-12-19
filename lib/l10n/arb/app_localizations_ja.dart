@@ -42787,6 +42787,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'タンク$number：役割';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => '元のファイルからダイブを更新しました';
 
   @override

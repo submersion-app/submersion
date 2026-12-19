@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 
 /// The cylinders left after [dropUnusedOcGases], and the parsed indices it
@@ -69,8 +70,8 @@ UnusedOcGasDrop dropUnusedOcGases(
 /// the diver set, so a re-parse must keep it rather than delete it.
 ///
 /// Wider than the bailout claim's test: deleting is worse than merging, so a
-/// hand-entered pressure, a regulator, a trip cylinder or a passport all keep
-/// the row. What the importer itself wrote is excused: the role it gave the
+/// hand-entered pressure, a regulator, a trip cylinder, a passport or a role
+/// marked as set by hand (issue #5801) all keep the row. What the importer itself wrote is excused: the role it gave the
 /// gas before #2319 ([openCircuitGasRole]), the Deco or Stage it gave an
 /// open-circuit gas of the CCR [dive] before #5801
 /// ([ccrGasRolesRankedBefore5801]), and on a back-gas row the size, working
@@ -93,7 +94,8 @@ bool unusedOcGasEditedByDiver(
           extraRegulators.isNotEmpty &&
           extraRegulators != '[]') ||
       row.tripCylinderId != null ||
-      row.passportId != null;
+      row.passportId != null ||
+      roleSetByHand(row);
   if (carriesDiverData) return true;
 
   if ((row.o2Percent - parsed.o2Percent).abs() > 0.5 ||
