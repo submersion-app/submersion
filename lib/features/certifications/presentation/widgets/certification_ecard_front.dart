@@ -9,6 +9,7 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photo.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_extra_number_lines.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
@@ -78,10 +79,8 @@ class CertificationEcardFront extends StatelessWidget {
       if (headline.isNotEmpty) headline,
       if (detail.isNotEmpty) detail,
       // The extra credentials' own numbers (issue #5734), which the printed
-      // card may not carry: one line each, as a strip line is cut at one
-      // line and a second number would be cut off.
-      for (final extra in certification.additionalCardNumbers)
-        '${l10n.certifications_ecard_label_credentialCardNumber(catalog.agency(extra.agency).localizedName(l10n))} ${extra.number}',
+      // card may not carry.
+      ...extraCardNumberLines(certification, l10n, catalog),
     ];
   }
 

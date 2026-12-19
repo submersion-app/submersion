@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photo.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_extra_number_lines.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 
@@ -20,7 +21,20 @@ class CertificationEcardBack extends StatelessWidget {
   Widget build(BuildContext context) {
     final photo = certification.photoBack;
     if (photo != null) {
-      return CertificationCardPhoto(bytes: photo);
+      // A generated front no longer carries the extra credentials' numbers
+      // (issue #5734), so a photographed back lists them in its strip. A
+      // photographed front lists them already.
+      return CertificationCardPhoto(
+        bytes: photo,
+        infoLines: certification.photoFront == null
+            ? extraCardNumberLines(
+                certification,
+                context.l10n,
+                context.certificationCatalog,
+              )
+            : const [],
+        emphasizeFirstLine: false,
+      );
     }
     return _buildGeneratedBack(context);
   }

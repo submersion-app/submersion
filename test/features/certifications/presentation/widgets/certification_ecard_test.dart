@@ -489,6 +489,33 @@ void main() {
         }
       });
 
+      testWidgets('a photographed back lists the numbers a generated front '
+          'leaves off', (tester) async {
+        await _pumpCard(
+          tester,
+          certification: many().copyWith(photoBack: _onePixelPng),
+          showBack: true,
+        );
+
+        expect(find.text('CMAS NO. GER/F00-123456'), findsOneWidget);
+        expect(find.text('NAUI NO. NAUI-55120934'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a photographed back adds no numbers the front photo shows', (
+        tester,
+      ) async {
+        await _pumpCard(
+          tester,
+          certification: many(
+            photoFront: _onePixelPng,
+          ).copyWith(photoBack: _onePixelPng),
+          showBack: true,
+        );
+
+        expect(find.textContaining('GER/F00-123456'), findsNothing);
+      });
+
       testWidgets('the photo strip gives each extra number its own line', (
         tester,
       ) async {
