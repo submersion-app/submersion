@@ -6,7 +6,7 @@ name: Re-run failed CI
 # re-run a job themselves: GitHub wants write access, so a job that failed
 # for an infrastructure reason used to cost an empty commit and a full
 # 45 to 60 minute CI run. The rules (who, which runs, the limit of three
-# re-runs per commit) live in scripts/bots/rerun_failed_ci.py, which Script
+# re-runs per run) live in scripts/bots/rerun_failed_ci.py, which Script
 # Tests in ci.yaml unit-tests together with the shape of this file.
 #
 # issue_comment always runs this file and the script as they exist on main,
@@ -27,7 +27,9 @@ permissions:
 
 concurrency:
   # One handler per PR at a time, so two quick comments do not race on the
-  # same runs. Not cancelled: each comment gets its reply.
+  # same runs. A running handler is never cancelled, but GitHub keeps only
+  # one pending run per group: a burst of comments can drop the middle ones
+  # unanswered, and the last one still re-runs whatever has failed.
   group: rerun-failed-${{ github.event.issue.number }}
   cancel-in-progress: false
 

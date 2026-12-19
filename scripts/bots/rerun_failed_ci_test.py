@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Unit tests for rerun_failed_ci.py."""
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -122,10 +124,17 @@ class FormatReplyTest(unittest.TestCase):
         self.assertIn("iOS Runner Tests", reply)
         self.assertIn("3 re-runs", reply)
         self.assertIn("macOS Runner Tests", reply)
-        self.assertIn("still running", reply)
+        self.assertIn("not finished yet", reply)
         # A run whose re-run call failed is not reported as re-run.
         rerun_section = reply.split("Could not re-run")[0]
         self.assertNotIn("CodeQL", rerun_section)
+
+    def test_waiting_run_is_not_called_running(self):
+        plan = bot.plan_reruns([run_(1, 1, None, status="waiting", name="Deploy")])
+        self.assertEqual([r["id"] for r in plan.in_progress], [1])
+        reply = bot.format_reply(plan, {})
+        self.assertIn("not finished yet", reply)
+        self.assertNotIn("running", reply.replace("re-run", ""))
 
     def test_format_reply_nothing_failed(self):
         reply = bot.format_reply(bot.RerunPlan([], [], []), {})
@@ -252,7 +261,7 @@ class MainTest(unittest.TestCase):
     def test_permission_lookup_404_refuses(self):
         gh = self._gh(
             runs=[run_(7, 1, "failure")],
-            responses={permission_path("stranger"): error("HTTP 404: Not Found")},
+            responses={permission_path("stranger"): error("gh: Not Found (HTTP 404)")},
         )
         self.assertEqual(bot.main(env(commenter="stranger"), gh=gh), 0)
         self.assertEqual(gh.called(rerun_path(7)), [])
@@ -289,6 +298,40 @@ class MainTest(unittest.TestCase):
         )
         self.assertEqual(bot.main(env(), gh=gh), 0)
         self.assertEqual(gh.reaction(), "content=confused")
+
+    def test_reply_posted_before_reaction(self):
+        gh = self._gh(runs=[run_(7, 1, "failure")])
+        bot.main(env(), gh=gh)
+        reply_at = gh.calls.index(gh.called(REPLY_PATH)[0])
+        reaction_at = gh.calls.index(gh.called(REACTION_PATH)[0])
+        self.assertLess(reply_at, reaction_at)
+
+    def test_reaction_failure_keeps_reply_and_exit_code(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "failure", name="CI/CD")],
+            responses={REACTION_PATH: error("gh: Server Error (HTTP 500)")},
+        )
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertIn("CI/CD", gh.reply())
+        self.assertIn("::warning::", out.getvalue())
+
+    def test_multi_line_error_stays_in_its_bullet(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "cancelled", name="CodeQL")],
+            responses={rerun_path(7): error("gh: This run cannot be rerun (HTTP 403)\nhint: wait\n")},
+        )
+        bot.main(env(), gh=gh)
+        self.assertIn("gh: This run cannot be rerun (HTTP 403) hint: wait", gh.reply())
+
+    def test_permission_lookup_server_error_raises(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "failure")],
+            responses={permission_path("member"): error("gh: Bad Gateway (HTTP 502)")},
+        )
+        with self.assertRaises(subprocess.CalledProcessError):
+            bot.main(env(commenter="member"), gh=gh)
+        self.assertEqual(gh.called(REPLY_PATH), [])
 
     def test_runs_pagination_flattened(self):
         gh = FakeGh({

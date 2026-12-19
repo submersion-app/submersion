@@ -20,8 +20,8 @@ was an empty commit, which re-runs everything for 45 to 60 minutes (#5926).
   limit    A run already on attempt MAX_ATTEMPT (the first run plus three
            re-runs) is skipped, so a genuinely failing PR is not retried
            forever. GitHub keeps the count; re-runs from the UI count too.
-  reply    A reaction on the comment and one reply listing what was re-run,
-           what was skipped and why.
+  reply    One reply listing what was re-run, what was skipped and why, then
+           a reaction on the comment (best effort).
 
 This script never checks out or executes code from the pull request. It only
 calls the GitHub API, so a pull request cannot use it to run code with the
@@ -86,7 +86,11 @@ def latest_per_workflow(runs):
 
 
 def plan_reruns(runs):
-    """Sort the head commit's runs into re-run, capped and still running."""
+    """Sort the head commit's runs into re-run, capped and not finished.
+
+    Anything not yet completed (queued, waiting on an approval, running) is
+    left alone: there is nothing to re-run until it ends.
+    """
     rerun, capped, in_progress = [], [], []
     for run in latest_per_workflow(runs):
         if run["status"] != "completed":
@@ -120,7 +124,7 @@ def format_reply(plan, failures):
         lines.extend(f"- {_link(run)}" for run in plan.capped)
         lines.append("Push a fix, or ask a maintainer to look at it.")
     if plan.in_progress:
-        lines.append("Not touched, still running:")
+        lines.append("Not touched, not finished yet:")
         lines.extend(f"- {_link(run)}" for run in plan.in_progress)
     if not lines:
         lines.append("Nothing to re-run: no workflow run on the head commit has failed.")
@@ -143,16 +147,25 @@ def gh_cli(args):
 
 
 def _error_message(exc):
-    return (exc.stderr or exc.output or str(exc)).strip()
+    """Return gh's error on one line, so it stays inside its reply bullet."""
+    return " ".join((exc.stderr or exc.output or str(exc)).split())
+
+
+def _warn(message):
+    print(f"::warning::{message}")
 
 
 def _role(gh, repo, user):
     """Return the user's collaborator role, or None if GitHub has none."""
     try:
         data = json.loads(gh(["api", f"repos/{repo}/collaborators/{user}/permission"]))
-    except subprocess.CalledProcessError:
-        # 404 for someone who is not a collaborator: no role, so refused.
-        return None
+    except subprocess.CalledProcessError as exc:
+        # 404 for someone who is not a collaborator: no role, so refused. Any
+        # other failure (a 5xx, a rate limit) raises, rather than telling a
+        # maintainer they are not allowed.
+        if "HTTP 404" in _error_message(exc):
+            return None
+        raise
     return data.get("role_name")
 
 
@@ -163,11 +176,19 @@ def _head_runs(gh, repo, sha):
 
 
 def _answer(gh, env, reaction, body):
+    """Post the reply, then react to the comment.
+
+    The reply goes first because it is the one that says what was re-run;
+    the reaction is a courtesy, so a failed reaction only warns.
+    """
     repo, comment = env["REPO"], env["COMMENT_ID"]
-    gh(["api", "-X", "POST", f"repos/{repo}/issues/comments/{comment}/reactions",
-        "-f", f"content={reaction}"])
     gh(["api", "-X", "POST", f"repos/{repo}/issues/{env['PR_NUMBER']}/comments",
         "-f", f"body={body}"])
+    try:
+        gh(["api", "-X", "POST", f"repos/{repo}/issues/comments/{comment}/reactions",
+            "-f", f"content={reaction}"])
+    except subprocess.CalledProcessError as exc:
+        _warn(f"Could not react to comment {comment}: {_error_message(exc)}")
 
 
 def main(env, gh=gh_cli):

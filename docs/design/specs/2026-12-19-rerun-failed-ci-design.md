@@ -111,8 +111,8 @@ the tests replace.
 - `scripts/README.md`: index the script under `bots/`.
 - `docs/contributing/pull-requests.md`, "Failed CI Checks": a short note that
   a job that failed for an infrastructure reason can be re-run with a
-  `/rerun-failed` comment, by the PR's author or a maintainer, at most three
-  times per commit.
+  `/rerun-failed` comment, by the PR's author or a maintainer, each failed run
+  at most three times.
 
 ## Left to the builder
 
