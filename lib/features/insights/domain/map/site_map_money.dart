@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/insights/domain/dive_spending.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 
@@ -15,7 +16,8 @@ typedef SiteMapDive = ({String diveId, String siteId, String? tripId});
 /// split is over every logged dive, never only the ones in [dives], so a
 /// filter cannot inflate a dive's share. A trip with no logged dives lands
 /// nothing; neither does a share on a dive that is not in [dives]. Amounts
-/// never add across currencies; a null currency is [defaultCurrency].
+/// never add across currencies; codes are normalized, and a null or blank
+/// one is [defaultCurrency].
 Map<String, Map<String, SumCount>> siteMoneyByCurrency({
   required List<SpendingSource> sources,
   required Map<String, int> loggedDivesByTrip,
@@ -45,7 +47,12 @@ Map<String, Map<String, SumCount>> siteMoneyByCurrency({
   }
 
   for (final s in sources) {
-    final currency = s.currency ?? defaultCurrency;
+    // As the Dive spending report groups them: trimmed, upper case, and a
+    // missing or blank code is the diver's default.
+    final currency = normalizeCurrencyCode(
+      s.currency ?? '',
+      fallback: defaultCurrency,
+    );
     final diveId = s.diveId;
     final tripId = s.tripId;
     if (diveId != null) {

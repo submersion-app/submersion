@@ -278,25 +278,37 @@ extension InsightsRepositoryMapMeasures on InsightsRepository {
     }
   }
 
-  /// Whether [diverId] has any money a map choice could show: a paid trip
-  /// line, a fill with a cost on one of their trips, or a cost on a dive
-  /// that happened. One existence check, for disabling the money choices
-  /// without reading or splitting any money.
-  Future<bool> getSiteMapHasMoney({required String diverId}) async {
+  /// Whether any money could land on the map for [diverId] under
+  /// [filter]: an on-map dive the view filter keeps (planned dives and
+  /// drafts never) carrying its own cost, or on a trip, or a side trip of
+  /// one, with a paid line or a fill with a cost. One existence check, so
+  /// the money choices are disabled without reading or splitting money.
+  Future<bool> getSiteMapHasMoney({
+    required String diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
     try {
+      final view = _viewFilterOnly(filter, alias: 'd');
+      // The trips whose money a dive shares: its own, and that trip's parent.
+      const owners =
+          '(d.trip_id, (SELECT p.parent_trip_id FROM trips p '
+          'WHERE p.id = d.trip_id))';
       final row = await _db
           .customSelect(
-            'SELECT EXISTS (SELECT 1 FROM trip_costs '
-            "WHERE diver_id = ?1 AND status = 'paid') "
+            'SELECT EXISTS (SELECT 1 FROM dives d '
+            'JOIN dive_sites s ON s.id = d.site_id '
+            'WHERE d.diver_id = ? AND ${_siteOnMapSql('s')} '
+            'AND d.is_planned = 0 AND d.is_draft = 0 ${view.clause} '
+            'AND (d.cost IS NOT NULL '
+            'OR EXISTS (SELECT 1 FROM trip_costs c WHERE c.diver_id = ? '
+            "AND c.status = 'paid' AND c.trip_id IN $owners) "
             'OR EXISTS (SELECT 1 FROM trip_cylinder_events e '
-            'JOIN trip_cylinders c ON c.id = e.trip_cylinder_id '
-            'JOIN trips t ON t.id = c.trip_id '
-            "WHERE t.diver_id = ?1 AND e.kind = 'fill' "
-            'AND e.cost IS NOT NULL AND e.is_package = 0) '
-            'OR EXISTS (SELECT 1 FROM dives WHERE diver_id = ?1 '
-            'AND cost IS NOT NULL AND is_planned = 0 AND is_draft = 0) '
-            'AS has_money',
-            variables: [Variable(diverId)],
+            'JOIN trip_cylinders tc ON tc.id = e.trip_cylinder_id '
+            "WHERE e.kind = 'fill' AND e.cost IS NOT NULL "
+            'AND e.is_package = 0 AND tc.trip_id IN $owners))) AS has_money',
+            variables: [
+              for (final p in [diverId, ...view.params, diverId]) Variable(p),
+            ],
           )
           .getSingle();
       return row.read<bool>('has_money');

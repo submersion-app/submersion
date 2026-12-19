@@ -112,6 +112,24 @@ void main() {
     expect(money['EUR']!['s1'], const SumCount(50, 1));
   });
 
+  test('currency codes are normalized as the spending report does', () {
+    final money = siteMoneyByCurrency(
+      sources: [
+        _dive('d1', 10, currency: 'usd'),
+        _dive('d1', 20, currency: ' '),
+        _dive('d1', 30, currency: null),
+        _dive('d1', 40, currency: 'eur '),
+      ],
+      loggedDivesByTrip: const {},
+      parentOfTrip: const {},
+      dives: [_d('d1', 's1')],
+      defaultCurrency: 'USD',
+    );
+    expect(money.keys, unorderedEquals(['USD', 'EUR']));
+    expect(money['USD']!['s1'], const SumCount(60, 1));
+    expect(money['EUR']!['s1'], const SumCount(40, 1));
+  });
+
   test('currenciesByTotal orders largest first, ties by code', () {
     expect(
       currenciesByTotal({

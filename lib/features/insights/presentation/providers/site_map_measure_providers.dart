@@ -81,18 +81,22 @@ final siteMapMoneyByCurrencyProvider =
       );
     });
 
-/// Whether the active diver has any money at all, for disabling the money
-/// choices. A single existence check: it never reads or splits the money.
+/// Whether any money could land on the map under the Insights filter, for
+/// disabling the money choices. A single existence check: it never reads or
+/// splits the money.
 final siteMapHasMoneyProvider = FutureProvider<bool>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final spending = ref.watch(diveSpendingRepositoryProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(
     spending.watchChanges().debounce(DiveRepository.changeTickDebounce),
   );
   retainFor(ref, const Duration(minutes: 5));
   final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
   if (diverId == null) return false;
-  return repository.getSiteMapHasMoney(diverId: diverId);
+  await awaitInsightsFilterCaches(ref);
+  return repository.getSiteMapHasMoney(diverId: diverId, filter: filter);
 });
 
 /// The currencies with money on the map, largest total first.

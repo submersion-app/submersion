@@ -159,4 +159,53 @@ void main() {
       );
     },
   );
+
+  group('whether there is money on the map', () {
+    Future<void> setCost(String diveId, double cost) => seed.db.customStatement(
+      "UPDATE dives SET cost = $cost WHERE id = '$diveId'",
+    );
+
+    test('a cost on a dive the map cannot draw does not count', () async {
+      final diver = await seed.diver();
+      final offMap = await seed.site(lat: null, lon: null);
+      final d = await seed.dive(siteId: offMap, diverId: diver);
+      await setCost(d, 40);
+      expect(await repository.getSiteMapHasMoney(diverId: diver), isFalse);
+    });
+
+    test('a cost the filter leaves out does not count', () async {
+      final diver = await seed.diver();
+      final s = await seed.site();
+      final d = await seed.dive(siteId: s, diverId: diver, maxDepth: 10);
+      await setCost(d, 40);
+      expect(await repository.getSiteMapHasMoney(diverId: diver), isTrue);
+      expect(
+        await repository.getSiteMapHasMoney(
+          diverId: diver,
+          filter: const DiveFilterState(minDepth: 30),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a paid trip line counts through an on-map dive on that trip, or on '
+        'a side trip of it', () async {
+      final diver = await seed.diver();
+      final s = await seed.site();
+      final t = await seed.trip();
+      await seed.db.customStatement(
+        "INSERT INTO trip_costs (id, trip_id, diver_id, kind, description, "
+        "quantity, unit_amount, status, notes, sort_order, created_at, "
+        "updated_at) VALUES ('c1', '$t', '$diver', 'package', '', 1, 500, "
+        "'paid', '', 0, 0, 0)",
+      );
+      expect(await repository.getSiteMapHasMoney(diverId: diver), isFalse);
+      final side = await seed.trip();
+      await seed.db.customStatement(
+        "UPDATE trips SET parent_trip_id = '$t' WHERE id = '$side'",
+      );
+      await seed.dive(siteId: s, diverId: diver, tripId: side);
+      expect(await repository.getSiteMapHasMoney(diverId: diver), isTrue);
+    });
+  });
 }
