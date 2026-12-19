@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_crop_strip.dart';
@@ -21,6 +22,7 @@ void main() {
     String? coverIdentificationId,
     String? coverMediaId,
     List<Object?>? calls,
+    bool canChangeCover = true,
   }) async {
     final log = calls ?? <Object?>[];
     await pumpPictures(
@@ -31,9 +33,11 @@ void main() {
         media: media,
         coverIdentificationId: coverIdentificationId,
         coverMediaId: coverMediaId,
-        onSetCover: (mediaId, identificationId) =>
-            log.add(('set', mediaId, identificationId)),
-        onClearCover: () => log.add('clear'),
+        onSetCover: canChangeCover
+            ? (mediaId, identificationId) =>
+                  log.add(('set', mediaId, identificationId))
+            : null,
+        onClearCover: canChangeCover ? () => log.add('clear') : null,
         openViewer: (context, items, initialId, {initialVideoPosition}) =>
             log.add(('open', initialId, initialVideoPosition)),
       ),
@@ -86,6 +90,31 @@ void main() {
     await tester.tap(find.text('Remove cover'));
     await tester.pumpAndSettle();
     expect(cleared, ['clear']);
+  });
+
+  testWidgets('a right click offers the cover menu too', (tester) async {
+    final log = await pump(tester);
+    await tester.tap(tile('i1'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use as cover'));
+    await tester.pumpAndSettle();
+    expect(log, [('set', 'p1', 'i1')]);
+  });
+
+  testWidgets('with no cover callbacks a right click or a long press offers '
+      'no menu, and the tile only opens its photo (issue #5916)', (
+    tester,
+  ) async {
+    final log = await pump(tester, canChangeCover: false);
+    await tester.tap(tile('i1'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Use as cover'), findsNothing);
+    expect(log, isEmpty);
+    // With no menu to offer, holding a tile is a tap: it opens the photo.
+    await tester.longPress(tile('i1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use as cover'), findsNothing);
+    expect(log, [('open', 'p1', null)]);
   });
 
   testWidgets('an uncropped photo becomes the cover without a crop', (

@@ -15,6 +15,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_g
 import 'package:submersion/features/marine_life/presentation/widgets/species_hero.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
 import '../widgets/species_picture_test_support.dart';
@@ -42,10 +43,14 @@ class _Covers extends SpeciesCoverRepository {
   }) async => calls.add(('clear', diverId, speciesId));
 }
 
-/// Records the pictures it was asked to adopt.
+/// Records the pictures it was asked to adopt, and the uploads queued.
 class _Adopter implements SpeciesCoverAdopter {
   final adopted = <String>[];
   final tiles = <Object>[];
+  final queued = <String>[];
+
+  @override
+  MediaItem previewOf(AssetInfo asset) => testPhoto('preview-${asset.id}');
 
   @override
   Future<void> useTile({
@@ -53,17 +58,27 @@ class _Adopter implements SpeciesCoverAdopter {
     required String speciesId,
     required String mediaId,
     String? identificationId,
-  }) async => tiles.add((diverId, speciesId, mediaId, identificationId));
+    bool queueUpload = true,
+  }) async {
+    tiles.add((diverId, speciesId, mediaId, identificationId));
+    if (queueUpload) queued.add(mediaId);
+  }
 
   @override
   Future<String> adopt({
     required String diverId,
     required String speciesId,
     required AssetInfo asset,
+    bool queueUpload = true,
   }) async {
     adopted.add(asset.id);
+    if (queueUpload) queued.add('new');
     return 'new';
   }
+
+  @override
+  Future<void> queueIfNewlyEligible(String mediaId) async =>
+      queued.add(mediaId);
 }
 
 AssetInfo _asset(String id, {bool video = false}) => AssetInfo(
@@ -76,8 +91,18 @@ AssetInfo _asset(String id, {bool video = false}) => AssetInfo(
 
 /// Change cover on the species page hero (issue #5771).
 void main() {
+  final l = AppLocalizationsEn();
   late _Covers covers;
   late _Adopter adopter;
+
+  /// The picture the stored covers give, which a test changes as a
+  /// committed write would.
+  late SpeciesPicture storedPicture;
+
+  late SpeciesPageHarness harness;
+
+  /// How often the page built the cover adopter.
+  late int adopterBuilds;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -88,22 +113,32 @@ void main() {
     Size size = const Size(600, 1200),
     Locale locale = const Locale('en'),
     Future<List<MediaItem>>? mediaLater,
+    bool openUnlocked = true,
+    List<SpeciesCrop> crops = const [],
   }) async {
     covers = _Covers();
     adopter = _Adopter();
-    await pumpSpeciesPage(
+    adopterBuilds = 0;
+    storedPicture = picture;
+    harness = await pumpSpeciesPage(
       tester,
       size: size,
       locale: locale,
       speciesMedia: [testPhoto('dark'), testPhoto('good')],
       speciesMediaLater: mediaLater,
+      openUnlocked: openUnlocked,
       extra: [
         speciesCoverRepositoryProvider.overrideWithValue(covers),
-        speciesCoverAdopterProvider.overrideWithValue(adopter),
+        speciesCoverAdopterProvider.overrideWith((ref) {
+          adopterBuilds++;
+          return adopter;
+        }),
         speciesCoverPickerProvider.overrideWithValue((context) async => picks),
         speciesCoversProvider.overrideWith((ref) async => {'manta': ?cover}),
-        speciesPicturesProvider.overrideWith((ref) async => {'manta': picture}),
-        speciesCropsProvider('manta').overrideWith((ref) async => const []),
+        speciesPicturesProvider.overrideWith(
+          (ref) async => {'manta': storedPicture},
+        ),
+        speciesCropsProvider('manta').overrideWith((ref) async => crops),
         if (capabilities != null)
           deviceCapabilitiesProvider.overrideWithValue(capabilities),
       ],
@@ -123,7 +158,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the chip shows on a locked page and opens the sheet', (
+  Future<void> save(WidgetTester tester) async {
+    await tester.tap(find.text(l.forms_save));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> cancel(WidgetTester tester) async {
+    await tester.tap(find.text(l.forms_cancel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.forms_discard_discard).last);
+    await tester.pumpAndSettle();
+  }
+
+  SpeciesPicture heroPicture(WidgetTester tester) =>
+      tester.widget<SpeciesHero>(find.byType(SpeciesHero)).picture;
+
+  testWidgets('no chip on a locked page (issue #5916)', (tester) async {
+    await pump(tester, openUnlocked: false);
+    expect(chip, findsNothing);
+  });
+
+  testWidgets('the chip shows on an unlocked page and opens the sheet', (
     tester,
   ) async {
     await pump(tester);
@@ -146,17 +201,140 @@ void main() {
     );
   });
 
-  testWidgets('choosing a tile sets the cover', (tester) async {
+  testWidgets('a chosen tile shows at once and is written at Save, its '
+      'upload queued after (issue #5916)', (tester) async {
     await pump(tester);
     await choose(
       tester,
       find.byKey(const ValueKey('species_cover_sheet_tile_good')),
     );
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+    expect(adopter.tiles, isEmpty);
+
+    await save(tester);
     expect(adopter.tiles, [('d1', 'manta', 'good', null)]);
+    expect(adopter.queued, ['good']);
     expect(covers.calls, isEmpty);
   });
 
-  testWidgets('Let the app choose clears the cover', (tester) async {
+  testWidgets('after Save the hero shows the new cover, not the old one '
+      'while the pictures reload', (tester) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    // What the save's commit makes the stored pictures give.
+    storedPicture = PhotoPicture(testPhoto('good'));
+
+    await save(tester);
+    expect(find.text(l.forms_save), findsNothing, reason: 'locked again');
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+  });
+
+  testWidgets('the saved cover gives way to the stored pictures once they '
+      'reload', (tester) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await save(tester);
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+
+    // The cover repository's change notice reloads the pictures.
+    storedPicture = PhotoPicture(testPhoto('dark'));
+    ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    ).invalidate(speciesPicturesProvider);
+    await tester.pumpAndSettle();
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('a held crop shows that crop on the hero', (tester) async {
+    final crop = testCrop('i1', mediaId: 'good');
+    await pump(tester, crops: [crop]);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_i1')),
+    );
+
+    expect(heroPicture(tester), CropPicture(crop));
+    await save(tester);
+    expect(adopter.tiles, [('d1', 'manta', 'good', 'i1')]);
+  });
+
+  testWidgets('the cover is written for the diver active at Save', (
+    tester,
+  ) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    ).read(currentDiverIdProvider.notifier).setCurrentDiver('d2');
+    await tester.pumpAndSettle();
+
+    await save(tester);
+    expect(adopter.tiles, [('d2', 'manta', 'good', null)]);
+  });
+
+  testWidgets('while a save runs the cover can be neither changed nor '
+      'offered', (tester) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    final gate = harness.save.gate = Completer<void>();
+    await tester.tap(find.text(l.forms_save));
+    await tester.pump();
+
+    expect(chip, findsNothing);
+    await tester.longPress(find.byKey(const ValueKey('species_strip_dark')));
+    await tester.pump();
+    expect(find.text('Use as cover'), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a save with no cover held builds no cover adopter', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(
+      find.byTooltip(
+        l.recordEdit_editCardTooltip(
+          l.marineLife_speciesDetail_descriptionTitle,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Huge');
+    await tester.pumpAndSettle();
+    await save(tester);
+
+    expect(harness.save.calls, hasLength(1));
+    expect(adopterBuilds, 0);
+  });
+
+  testWidgets('Cancel drops a chosen cover (issue #5916)', (tester) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await cancel(tester);
+
+    expect(adopter.tiles, isEmpty);
+    expect(adopter.queued, isEmpty);
+    expect(heroPicture(tester), const NoPicture());
+  });
+
+  testWidgets('Let the app choose clears the cover at Save', (tester) async {
     await pump(
       tester,
       cover: const SpeciesCover(speciesId: 'manta', mediaId: 'good'),
@@ -165,12 +343,15 @@ void main() {
       tester,
       find.byKey(const ValueKey('species_cover_sheet_automatic')),
     );
+    expect(covers.calls, isEmpty);
+
+    await save(tester);
     expect(covers.calls, [('clear', 'd1', 'manta')]);
+    expect(adopter.queued, isEmpty);
   });
 
-  testWidgets('From your photos or files adopts the first photo picked', (
-    tester,
-  ) async {
+  testWidgets('From your photos or files holds the first photo picked, '
+      'shown at once and adopted at Save', (tester) async {
     await pump(
       tester,
       picks: [_asset('clip', video: true), _asset('a1'), _asset('a2')],
@@ -179,7 +360,41 @@ void main() {
       tester,
       find.byKey(const ValueKey('species_cover_sheet_outside')),
     );
+    expect(heroPicture(tester), PhotoPicture(testPhoto('preview-a1')));
+    expect(adopter.adopted, isEmpty);
+
+    await save(tester);
     expect(adopter.adopted, ['a1']);
+    expect(adopter.queued, ['new']);
+  });
+
+  testWidgets('the sheet marks the held cover, not the stored one', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      cover: const SpeciesCover(speciesId: 'manta', mediaId: 'dark'),
+    );
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    final tiles = tester
+        .widgetList<Widget>(
+          find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(
+                  'species_cover_sheet_tile_',
+                ),
+          ),
+        )
+        .map((w) => (w.key! as ValueKey<String>).value)
+        .toList();
+    expect(tiles.first, 'species_cover_sheet_tile_good');
   });
 
   testWidgets('a pick of only videos says a cover must be a photo', (
@@ -237,7 +452,7 @@ void main() {
     );
   });
 
-  testWidgets('the strip menu sets the cover through the same path', (
+  testWidgets('the strip menu holds the cover through the same path', (
     tester,
   ) async {
     await pump(tester);
@@ -245,7 +460,38 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Use as cover'));
     await tester.pumpAndSettle();
+    expect(adopter.tiles, isEmpty);
+
+    await save(tester);
     expect(adopter.tiles, [('d1', 'manta', 'good', null)]);
+    expect(covers.calls, isEmpty);
+  });
+
+  testWidgets('the strip menu Remove cover clears the cover at Save', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      cover: const SpeciesCover(speciesId: 'manta', mediaId: 'good'),
+    );
+    await tester.longPress(find.byKey(const ValueKey('species_strip_good')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove cover'));
+    await tester.pumpAndSettle();
+    expect(covers.calls, isEmpty);
+
+    await save(tester);
+    expect(covers.calls, [('clear', 'd1', 'manta')]);
+  });
+
+  testWidgets('a locked page offers no cover menu on the strip (issue #5916)', (
+    tester,
+  ) async {
+    await pump(tester, openUnlocked: false);
+    await tester.longPress(find.byKey(const ValueKey('species_strip_good')));
+    await tester.pumpAndSettle();
+    expect(find.text('Use as cover'), findsNothing);
+    expect(adopter.tiles, isEmpty);
     expect(covers.calls, isEmpty);
   });
 

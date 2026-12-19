@@ -22,6 +22,8 @@ mixin _SpeciesDetailPageEditing
 
   @override
   void onEditChanged() {
+    // A new sitting shows its own choice, or the stored cover.
+    if (isSittingOpen) _coverJustSaved = null;
     noteOpenedSittingEnded();
     widget.onSittingOpenChanged?.call(isSittingOpen);
     super.onEditChanged();
@@ -47,6 +49,10 @@ mixin _SpeciesDetailPageEditing
     // Read before the write: the page can be gone by the time it is done.
     final service = ref.read(speciesEditSaveServiceProvider);
     final enqueue = ref.read(mediaStoreEnqueueProvider);
+    final heldCover = heldSpeciesCover(session);
+    final adopter = heldCover == null
+        ? null
+        : ref.read(speciesCoverAdopterProvider);
     final result = await service.save(
       // The species the sitting was opened on, whatever the page shows by
       // the time the write is asked for.
@@ -66,7 +72,19 @@ mixin _SpeciesDetailPageEditing
         // The store retries from its own queue.
       }
     }
+    // So does a cover the sitting chose (issue #5916), when being the cover
+    // makes it newly eligible: best effort, as the adopter's own check is.
+    final cover = speciesCoverWritten(session);
+    if (cover != null) await adopter?.queueIfNewlyEligible(cover);
+    // Shown until the stored pictures reload with it, so the hero goes from
+    // the held cover straight to the saved one, never back to the old one
+    // while the cover repository's change notice is on its way.
+    if (heldCover != null) _coverJustSaved = heldCover;
   }
+
+  /// The cover the last save wrote, shown in place of the stored picture
+  /// until the stored pictures next reload (issue #5916).
+  HeldSpeciesCover? _coverJustSaved;
 
   @override
   Future<Species?> rereadStored(ProviderContainer container, Species stored) {

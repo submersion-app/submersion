@@ -36,7 +36,9 @@ const kSpeciesStripTile = 96.0;
 /// Every crop of a species under its hero (issue #5027), the cover first,
 /// then newest first, then the tagged photos with no crop. A tap opens the
 /// photo, or the video at the animal's moment; a long press (or a right
-/// click) makes a tile the cover, or removes the cover.
+/// click) makes a tile the cover, or removes the cover, while the cover
+/// callbacks are given. A locked page gives none (issue #5916), and the
+/// tiles then only open their photos.
 class SpeciesCropStrip extends StatelessWidget {
   const SpeciesCropStrip({
     super.key,
@@ -45,8 +47,8 @@ class SpeciesCropStrip extends StatelessWidget {
     required this.media,
     this.coverIdentificationId,
     this.coverMediaId,
-    required this.onSetCover,
-    required this.onClearCover,
+    this.onSetCover,
+    this.onClearCover,
     this.openViewer = _openViewer,
   });
 
@@ -59,8 +61,15 @@ class SpeciesCropStrip extends StatelessWidget {
   final List<MediaItem> media;
   final String? coverIdentificationId;
   final String? coverMediaId;
-  final void Function(String mediaId, String? identificationId) onSetCover;
-  final VoidCallback onClearCover;
+
+  /// Makes a tile the cover; null while the cover can't be changed.
+  final void Function(String mediaId, String? identificationId)? onSetCover;
+
+  /// Removes the cover; null while the cover can't be changed.
+  final VoidCallback? onClearCover;
+
+  /// Whether a long press or a right click offers the cover menu.
+  bool get _offersCoverMenu => onSetCover != null && onClearCover != null;
   final SpeciesViewerOpener openViewer;
 
   @override
@@ -92,10 +101,12 @@ class SpeciesCropStrip extends StatelessWidget {
       child: GestureDetector(
         key: ValueKey('species_strip_${entry.key}'),
         onTap: () => _open(context, entry),
-        onLongPressStart: (details) =>
-            _menu(context, entry, details.globalPosition),
-        onSecondaryTapUp: (details) =>
-            _menu(context, entry, details.globalPosition),
+        onLongPressStart: _offersCoverMenu
+            ? (details) => _menu(context, entry, details.globalPosition)
+            : null,
+        onSecondaryTapUp: _offersCoverMenu
+            ? (details) => _menu(context, entry, details.globalPosition)
+            : null,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: SizedBox.square(
@@ -143,9 +154,9 @@ class SpeciesCropStrip extends StatelessWidget {
       ],
     );
     if (choice == true) {
-      onSetCover(entry.mediaId, entry.crop?.identificationId);
+      onSetCover?.call(entry.mediaId, entry.crop?.identificationId);
     } else if (choice == false) {
-      onClearCover();
+      onClearCover?.call();
     }
   }
 }
