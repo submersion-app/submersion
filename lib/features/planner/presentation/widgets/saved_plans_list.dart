@@ -12,6 +12,7 @@ import 'package:submersion/features/planner/domain/utils/plan_summary_sort.dart'
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_series_dive_lines.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -62,7 +63,9 @@ class SavedPlansList extends ConsumerWidget {
           leading: const Icon(Icons.route),
           title: Text(context.l10n.planning_summary_noPlans),
           subtitle: Text(context.l10n.planning_card_divePlanner_subtitle),
-          onTap: () => context.push('/planning/dive-planner'),
+          // No saved plans yet: a fresh start, like the hub's Dive Planner
+          // row (#5872).
+          onTap: () => openNewDivePlan(context),
         ),
       );
     }

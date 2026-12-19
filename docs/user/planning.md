@@ -39,6 +39,14 @@ choose your cylinders, and Submersion computes the ascent and every
 decompression stop, then shows your runtime, gas use, oxygen exposure, and
 what happens if the dive goes deeper, longer, or loses a gas.
 
+**Dive Planner** opens on a new, blank plan, whether you tap it under
+**Planning**, on the Home screen's **Quick Actions** or as a shortcut in the
+navigation bar. A plan you have not saved yet, such as one brought over from
+the Dive Lab, or one with changes you have not saved, stays open instead, so
+nothing is lost; save it, or clear it with **Reset Plan**. To open a plan you
+saved, pick it from your recent plans under **Dive Planner** or from **Saved
+plans**.
+
 <!-- screenshot: images/planning/dive-planner.png: dive planner with editor, chart and results -->
 
 ### Layout
