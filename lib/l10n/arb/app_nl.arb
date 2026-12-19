@@ -8457,6 +8457,7 @@
   "settings_conflict_field_diveComputerSerial": "Serienummer van de duikcomputer",
   "settings_conflict_field_diveCount": "Aantal duiken",
   "settings_conflict_field_diveDetailLayout": "Indeling van duikdetails",
+  "settings_conflict_field_diveDetailOrderCustomised": "Aangepaste volgorde van duikdetailkaarten",
   "settings_conflict_field_diveDetailSections": "Secties van duikdetails",
   "settings_conflict_field_diveListViewMode": "Weergave van de duiklijst",
   "settings_conflict_field_diveModeOverride": "Ademmodus voor dit segment",

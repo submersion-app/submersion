@@ -8457,6 +8457,7 @@
   "settings_conflict_field_diveComputerSerial": "Número de série do computador de mergulho",
   "settings_conflict_field_diveCount": "Número de mergulhos",
   "settings_conflict_field_diveDetailLayout": "Layout dos detalhes do mergulho",
+  "settings_conflict_field_diveDetailOrderCustomised": "Ordem personalizada dos cartões dos detalhes do mergulho",
   "settings_conflict_field_diveDetailSections": "Seções dos detalhes do mergulho",
   "settings_conflict_field_diveListViewMode": "Visualização da lista de mergulhos",
   "settings_conflict_field_diveModeOverride": "Modo de respiração neste trecho",

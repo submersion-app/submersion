@@ -28705,6 +28705,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_diveDetailLayout => 'Dive detail layout';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Dive detail card order customised';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Dive detail sections';
 

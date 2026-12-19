@@ -29594,6 +29594,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_diveDetailLayout => 'تخطيط تفاصيل الغوصة';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'ترتيب بطاقات تفاصيل الغوصة مخصص';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'أقسام تفاصيل الغوصة';
 

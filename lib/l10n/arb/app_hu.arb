@@ -8175,6 +8175,7 @@
   "settings_conflict_field_diveComputerSerial": "Búvárkomputer sorozatszáma",
   "settings_conflict_field_diveCount": "Merülések száma",
   "settings_conflict_field_diveDetailLayout": "Merülésrészletek elrendezése",
+  "settings_conflict_field_diveDetailOrderCustomised": "Merülésrészletek kártyáinak egyéni sorrendje",
   "settings_conflict_field_diveDetailSections": "Merülésrészletek szakaszai",
   "settings_conflict_field_diveListViewMode": "Merüléslista nézete",
   "settings_conflict_field_diveModeOverride": "Légzési mód ebben a szakaszban",

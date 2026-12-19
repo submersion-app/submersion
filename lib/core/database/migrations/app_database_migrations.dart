@@ -176,6 +176,7 @@ part 'helpers/list_arrangement_migrations.dart';
 part 'helpers/pre_dive_migrations.dart';
 part 'helpers/profile_series_history_migrations.dart';
 part 'helpers/naming_level_migrations.dart';
+part 'helpers/dive_detail_order_migrations.dart';
 part 'helpers/profile_zoom_migrations.dart';
 part 'helpers/quality_migrations.dart';
 part 'helpers/query_migrations.dart';

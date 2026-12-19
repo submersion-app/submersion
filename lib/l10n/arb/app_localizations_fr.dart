@@ -29205,6 +29205,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Disposition du détail de plongée';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Ordre personnalisé des cartes du détail de plongée';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Sections du détail de plongée';
 

@@ -8457,6 +8457,7 @@
   "settings_conflict_field_diveComputerSerial": "الرقم التسلسلي لحاسوب الغوص",
   "settings_conflict_field_diveCount": "عدد الغوصات",
   "settings_conflict_field_diveDetailLayout": "تخطيط تفاصيل الغوصة",
+  "settings_conflict_field_diveDetailOrderCustomised": "ترتيب بطاقات تفاصيل الغوصة مخصص",
   "settings_conflict_field_diveDetailSections": "أقسام تفاصيل الغوصة",
   "settings_conflict_field_diveListViewMode": "عرض قائمة الغوصات",
   "settings_conflict_field_diveModeOverride": "وضع التنفس لهذا المقطع",

@@ -8492,6 +8492,7 @@
   "settings_conflict_field_diveComputerSerial": "ダイブコンピューターのシリアル番号",
   "settings_conflict_field_diveCount": "ダイブ本数",
   "settings_conflict_field_diveDetailLayout": "ダイブ詳細のレイアウト",
+  "settings_conflict_field_diveDetailOrderCustomised": "ダイブ詳細のカード順をカスタマイズ済み",
   "settings_conflict_field_diveDetailSections": "ダイブ詳細のセクション",
   "settings_conflict_field_diveListViewMode": "ダイブ一覧の表示",
   "settings_conflict_field_diveModeOverride": "このセグメントの呼吸モード",

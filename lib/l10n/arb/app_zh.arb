@@ -8609,6 +8609,7 @@
   "settings_conflict_field_diveComputerSerial": "潜水电脑序列号",
   "settings_conflict_field_diveCount": "潜水次数",
   "settings_conflict_field_diveDetailLayout": "潜水详情布局",
+  "settings_conflict_field_diveDetailOrderCustomised": "潜水详情卡片顺序已自定义",
   "settings_conflict_field_diveDetailSections": "潜水详情分区",
   "settings_conflict_field_diveListViewMode": "潜水列表视图",
   "settings_conflict_field_diveModeOverride": "此段的呼吸模式",

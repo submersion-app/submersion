@@ -8175,6 +8175,7 @@
   "settings_conflict_field_diveComputerSerial": "Numéro de série de l'ordinateur de plongée",
   "settings_conflict_field_diveCount": "Nombre de plongées",
   "settings_conflict_field_diveDetailLayout": "Disposition du détail de plongée",
+  "settings_conflict_field_diveDetailOrderCustomised": "Ordre personnalisé des cartes du détail de plongée",
   "settings_conflict_field_diveDetailSections": "Sections du détail de plongée",
   "settings_conflict_field_diveListViewMode": "Vue de la liste des plongées",
   "settings_conflict_field_diveModeOverride": "Mode respiratoire pour ce segment",
