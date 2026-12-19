@@ -21,6 +21,31 @@ void main() {
     expect(find.text('Manta'), findsOneWidget);
   });
 
+  testWidgets('the cover keeps 16:10 on a phone', (tester) async {
+    await pumpSpeciesPage(tester, size: const Size(390, 1200));
+    final hero = tester.getSize(find.byType(SpeciesHero));
+    expect(hero.width / hero.height, closeTo(16 / 10, 0.01));
+  });
+
+  testWidgets('the cover is no taller than 320 on a wide window', (
+    tester,
+  ) async {
+    await pumpSpeciesPage(tester, size: const Size(1280, 900));
+    expect(tester.getSize(find.byType(SpeciesHero)).height, 320);
+  });
+
+  testWidgets('a long description folds on the locked page', (tester) async {
+    await pumpSpeciesPage(
+      tester,
+      species: manta.copyWith(description: List.filled(40, 'Big.').join(' ')),
+      size: const Size(390, 1200),
+    );
+    expect(
+      find.byKey(const ValueKey('species_description_toggle')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('two columns at 1280', (tester) async {
     await pumpSpeciesPage(tester);
     tester.view.physicalSize = const Size(1280, 900);

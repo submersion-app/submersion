@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_depth_season_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -59,6 +60,22 @@ void main() {
     expect(chart.data.barGroups.map((g) => g.barRods.single.toY), [
       for (final m in _months) m.toDouble(),
     ]);
+  });
+
+  testWidgets('a short chart under a small title, one step below the last', (
+    tester,
+  ) async {
+    await pumpPictures(
+      tester,
+      const SpeciesDepthSeasonSection(
+        photoDepths: [6, 12],
+        monthCounts: _months,
+      ),
+    );
+    final section = tester.getRect(find.byType(SpeciesDepthSeasonSection));
+    final title = tester.getRect(find.text('Depth and season'));
+    expect(title.top - section.top, Spacing.s16);
+    expect(section.height, lessThanOrEqualTo(170));
   });
 
   testWidgets('hidden when no month has a dive', (tester) async {

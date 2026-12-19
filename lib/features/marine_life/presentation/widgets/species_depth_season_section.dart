@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -16,6 +17,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// dives' maximum depths. The month bars count dives that saw it, across
 /// every year.
 class SpeciesDepthSeasonSection extends ConsumerWidget {
+  /// The depth band and month bars' height: enough to read twelve bars and
+  /// a band of dots without taking a screen's third (issue #5905).
+  static const _chartHeight = 120.0;
+
   const SpeciesDepthSeasonSection({
     super.key,
     required this.photoDepths,
@@ -43,8 +48,9 @@ class SpeciesDepthSeasonSection extends ConsumerWidget {
     final high = fromPhotos ? photoDepths.reduce(math.max) : maxDiveDepth;
     final hasDepth = low != null && high != null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(top: Spacing.s16),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -53,9 +59,9 @@ class SpeciesDepthSeasonSection extends ConsumerWidget {
               color: theme.colorScheme.primary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           SizedBox(
-            height: 170,
+            height: _chartHeight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
