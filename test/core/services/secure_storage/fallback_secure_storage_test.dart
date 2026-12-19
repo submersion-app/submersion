@@ -6,6 +6,29 @@ import 'package:submersion/core/services/secure_storage/fallback_secure_storage.
 import '../../../support/fake_keychain_storage.dart';
 
 void main() {
+  group('data-isolated run (SUBMERSION_DATA_DIR or a dev build)', () {
+    test('every key carries the prefix, so the release app keys stay '
+        'unseen', () async {
+      final inner = InMemoryKeychain()..values['s3_secret'] = 'release';
+      final storage = FallbackSecureStorage(inner, keyPrefix: 'dev.');
+
+      expect(await storage.read(key: 's3_secret'), isNull);
+
+      await storage.write(key: 's3_secret', value: 'dev');
+      expect(await storage.read(key: 's3_secret'), 'dev');
+      expect(inner.values, {'s3_secret': 'release', 'dev.s3_secret': 'dev'});
+
+      await storage.delete(key: 's3_secret');
+      expect(inner.values, {'s3_secret': 'release'});
+    });
+
+    test('no prefix outside an isolated run', () async {
+      final inner = InMemoryKeychain();
+      await FallbackSecureStorage(inner).write(key: 'k', value: 'v');
+      expect(inner.values, {'k': 'v'});
+    });
+  });
+
   group('data-protection keychain available (sandboxed / profiled build)', () {
     test('read / write / delete use the default keychain', () async {
       final inner = InMemoryKeychain();

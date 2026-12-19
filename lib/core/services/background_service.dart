@@ -7,6 +7,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart'
     show CloudProviderType;
 import 'package:submersion/core/database/database_version_exception.dart';
 import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/headless_cloud_provider.dart';
@@ -165,6 +166,7 @@ void callbackDispatcher() {
     final log = backgroundTaskLogger(task);
 
     try {
+      await installDataIsolation();
       final prefs = await SharedPreferences.getInstance();
       // First, so everything below reaches the debug log (issue #4572).
       await attachHeadlessFileLogging(prefs);

@@ -355,6 +355,9 @@ flutter run -d macos    # or: windows, linux, ios, android
 > [running a debug build without an Apple Developer account](#running-a-debug-build-without-an-apple-developer-account)
 > below. Linux, Windows, Android and the iOS Simulator need no signing setup.
 
+> **Release app on the same computer?** Desktop dev builds keep their own data.
+> See [isolated dev data](docs/developer/isolated-dev-data.md).
+
 ## Beta channel
 
 Want fixes and features weeks early? Every change merged into Submersion is
