@@ -7,6 +7,7 @@ import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_labels.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_level_line.dart';
 
 /// The colours the behind view paints with, each from a theme role.
 class TrimBehindColors {
@@ -89,23 +90,17 @@ class TrimBehindPainter extends CustomPainter {
   final String? selectedElementId;
   final Offset? dragAt;
 
-  /// The level line's dash and gap.
-  static const double _dash = 4;
-
   @override
   void paint(Canvas canvas, Size size) {
     final g = geometry;
-    final level = Paint()
-      ..color = colors.level
-      ..strokeWidth = 1;
     final (from, to) = g.levelLine;
-    for (var x = from.dx; x < to.dx; x += _dash * 2) {
-      canvas.drawLine(
-        Offset(x, from.dy),
-        Offset(math.min(x + _dash, to.dx), to.dy),
-        level,
-      );
-    }
+    paintTrimLevelLine(
+      canvas,
+      y: from.dy,
+      fromX: from.dx,
+      toX: to.dx,
+      color: colors.level,
+    );
 
     canvas.save();
     canvas.translate(g.centre.dx, g.centre.dy);
