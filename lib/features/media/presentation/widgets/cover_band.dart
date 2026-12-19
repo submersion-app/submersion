@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/foreground_on.dart';
@@ -114,7 +116,9 @@ class CoverBand extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.bottomCenter,
                         end: Alignment.topCenter,
-                        stops: const [0, _scrimReach],
+                        // A title allowed more lines starts higher up, so
+                        // the scrim reaches up with it (issue #5906).
+                        stops: [0, math.min(1, _scrimReach * titleMaxLines)],
                         colors: [
                           scrim.withValues(alpha: _scrimAlpha),
                           scrim.withValues(alpha: 0),
