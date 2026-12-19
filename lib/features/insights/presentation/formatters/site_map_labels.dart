@@ -107,9 +107,7 @@ String formatSiteMapMeasure(SiteMapMeasure m, double value, SiteMapFormat f) =>
         value.round(),
       ),
       SiteMapMeasure.spentPerDive => _money(value, f),
-      SiteMapMeasure.firstVisit => DateFormat.yMMM(
-        f.l10n.localeName,
-      ).format(_date(value)),
+      SiteMapMeasure.firstVisit => f.units.formatMonthYear(_date(value)),
       SiteMapMeasure.lastVisit => _ago(_age(_date(value), f), f),
       SiteMapMeasure.yearChange => _signed(value),
       SiteMapMeasure.gearShare => NumberFormat.percentPattern(
@@ -135,7 +133,7 @@ String formatSiteMapRange(
           _date(rangeMax ?? to).difference(_date(rangeMin ?? from)).inDays <
           2 * _daysPerYear;
       final format = inMonths
-          ? DateFormat.yMMM(f.l10n.localeName).format
+          ? f.units.formatMonthYear
           : (DateTime d) => '${d.year}';
       return _span(format(_date(from)), format(_date(to)));
     case SiteMapMeasure.lastVisit:
