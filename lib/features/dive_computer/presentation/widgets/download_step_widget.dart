@@ -78,7 +78,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
   /// forced a full re-download.
   bool get _promptApplies =>
       widget.firstSyncCutoffDefault != null &&
-      widget.computer?.lastDiveFingerprint == null &&
+      widget.computer?.resumeMarker == null &&
       !widget.forceFullDownload;
 
   @override
@@ -391,7 +391,12 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    context.l10n.diveComputer_downloadStep_firstSyncTitle,
+                    // A computer that has downloaded before but holds no
+                    // marker sees this prompt again (issue #5820); only a
+                    // first download is called one.
+                    widget.computer?.lastDownload == null
+                        ? context.l10n.diveComputer_downloadStep_firstSyncTitle
+                        : context.l10n.diveComputer_download_title,
                     style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),

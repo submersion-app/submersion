@@ -11916,6 +11916,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $share من $total';
+  }
+
+  @override
   String diveLog_cylinders_mod(String depth) {
     return 'MOD $depth';
   }
@@ -23473,6 +23478,294 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_courses => 'الدورات';
 
   @override
+  String get nav_reference => 'المرجع';
+
+  @override
+  String get training_reference_handSignals_title => 'إشارات اليد';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'تحت الماء وعلى السطح وبالمصباح';
+
+  @override
+  String get training_reference_pickTopic => 'اختر موضوعًا لقراءته.';
+
+  @override
+  String get training_signals_briefingNote =>
+      'تختلف الإشارات بين الهيئات والمناطق. اتفق عليها مع زميل الغوص أثناء الإحاطة قبل الغوص.';
+
+  @override
+  String get training_signals_credit =>
+      'الرسوم التوضيحية: Peter Southwood وThomei08 عبر Wikimedia Commons، ومساهمو Submersion. CC BY-SA 3.0.';
+
+  @override
+  String get training_signals_group_basics => 'الأساسيات';
+
+  @override
+  String get training_signals_group_air => 'الهواء';
+
+  @override
+  String get training_signals_group_buddy => 'الزميل والاتجاه';
+
+  @override
+  String get training_signals_group_problems => 'المشكلات';
+
+  @override
+  String get training_signals_group_surface => 'على السطح';
+
+  @override
+  String get training_signals_group_light => 'إشارات المصباح';
+
+  @override
+  String get training_signals_ok_name => 'بخير';
+
+  @override
+  String get training_signals_ok_how =>
+      'اجعل الإبهام والسبابة حلقة، وأبقِ بقية الأصابع مستقيمة.';
+
+  @override
+  String get training_signals_ok_means => 'هل أنت بخير؟ أو كرد: أنا بخير.';
+
+  @override
+  String get training_signals_problem_name => 'مشكلة';
+
+  @override
+  String get training_signals_problem_how =>
+      'أبقِ اليد مسطحة وراحتها للأسفل والأصابع متباعدة، وأملها يمينًا ويسارًا.';
+
+  @override
+  String get training_signals_problem_means =>
+      'هناك خطب ما. أشر إلى المشكلة إن استطعت.';
+
+  @override
+  String get training_signals_up_name => 'صعود';
+
+  @override
+  String get training_signals_up_how => 'اقبض يدك مع توجيه الإبهام إلى الأعلى.';
+
+  @override
+  String get training_signals_up_means => 'اصعد، أو أنهِ الغوصة.';
+
+  @override
+  String get training_signals_down_name => 'نزول';
+
+  @override
+  String get training_signals_down_how =>
+      'اقبض يدك مع توجيه الإبهام إلى الأسفل.';
+
+  @override
+  String get training_signals_down_means => 'انزل.';
+
+  @override
+  String get training_signals_stop_name => 'توقف';
+
+  @override
+  String get training_signals_stop_how =>
+      'ارفع يدك مسطحة والأصابع متلاصقة، وراحتها نحو زميلك.';
+
+  @override
+  String get training_signals_stop_means => 'توقف، أو ابقَ في مكانك.';
+
+  @override
+  String get training_signals_slowDown_name => 'تمهّل';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'حرّك يدك المسطحة وراحتها للأسفل ببطء إلى الأعلى والأسفل.';
+
+  @override
+  String get training_signals_slowDown_means => 'تمهّل، على مهلك، استرخِ.';
+
+  @override
+  String get training_signals_levelOff_name => 'ثبّت العمق';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'حرّك يدك المسطحة وراحتها للأسفل والأصابع متباعدة ببطء يمينًا ويسارًا.';
+
+  @override
+  String get training_signals_levelOff_means => 'ابقَ على هذا العمق.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'الهواء منخفض';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'ارفع قبضة يدك المضمومة وثبّتها، وباطن اليد إلى الأمام.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'غازي منخفض، أو أنا على الاحتياطي.';
+
+  @override
+  String get training_signals_outOfAir_name => 'نفد الهواء';
+
+  @override
+  String get training_signals_outOfAir_how => 'مرّر يدك المسطحة عبر حلقك.';
+
+  @override
+  String get training_signals_outOfAir_means => 'نفد هوائي. حالة طارئة.';
+
+  @override
+  String get training_signals_shareAir_name => 'مشاركة الهواء';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'أشر إلى فمك بالأصابع والإبهام مضمومة، مع تحريك اليد ذهابًا وإيابًا.';
+
+  @override
+  String get training_signals_shareAir_means => 'أعطني هواءً الآن.';
+
+  @override
+  String get training_signals_checkGas_name => 'تحقق من غازك';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'أبقِ يدًا مسطحة وراحتها للأعلى، وضع عليها إصبعين من اليد الأخرى.';
+
+  @override
+  String get training_signals_checkGas_means => 'كم تبقى لديك من الغاز؟';
+
+  @override
+  String get training_signals_stayTogether_name => 'ابقيا معًا';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'ضع السبابتين جنبًا إلى جنب متلامستين.';
+
+  @override
+  String get training_signals_stayTogether_means => 'ابقَ مع زميلك.';
+
+  @override
+  String get training_signals_followMe_name => 'اتبعني';
+
+  @override
+  String get training_signals_followMe_how => 'أشر إلى الاتجاه بسبابتك.';
+
+  @override
+  String get training_signals_followMe_means => 'اتبعني في هذا الاتجاه.';
+
+  @override
+  String get training_signals_look_name => 'انظر';
+
+  @override
+  String get training_signals_look_how =>
+      'أشر بإصبعين إلى عينيك، ثم إلى ما يجب رؤيته.';
+
+  @override
+  String get training_signals_look_means => 'انظر إلى ذلك.';
+
+  @override
+  String get training_signals_turnAround_name => 'استدر';
+
+  @override
+  String get training_signals_turnAround_how => 'ارفع سبابتك وحرّكها في دائرة.';
+
+  @override
+  String get training_signals_turnAround_means => 'استدر، أو ارجع.';
+
+  @override
+  String get training_signals_earProblem_name => 'مشكلة في الأذن';
+
+  @override
+  String get training_signals_earProblem_how => 'أشر إلى أذنك.';
+
+  @override
+  String get training_signals_earProblem_means =>
+      'لا أستطيع معادلة الضغط في هذه الأذن.';
+
+  @override
+  String get training_signals_cramp_name => 'تشنج';
+
+  @override
+  String get training_signals_cramp_how =>
+      'اقبض يدك وافتحها، ثم أشر إلى موضع التشنج.';
+
+  @override
+  String get training_signals_cramp_means => 'لدي تشنج.';
+
+  @override
+  String get training_signals_cold_name => 'بارد';
+
+  @override
+  String get training_signals_cold_how => 'اعقد ذراعيك وافرك أعلاهما.';
+
+  @override
+  String get training_signals_cold_means => 'أشعر بالبرد.';
+
+  @override
+  String get training_signals_dizzy_name => 'دوار';
+
+  @override
+  String get training_signals_dizzy_how => 'حرّك سبابتك في دائرة بجانب رأسك.';
+
+  @override
+  String get training_signals_dizzy_means => 'أشعر بالدوار.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'بخير، اليد على الرأس';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'المس أعلى رأسك بيد واحدة، والمرفق إلى الجانب.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'أنا بخير. تُرى من مسافة أبعد من إشارة اليد.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'بخير، بالذراعين';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'اجمع يديك فوق رأسك على شكل حلقة كبيرة.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'أنا بخير. تُرى من بعيد، مثلًا من القارب.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'النجدة';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'لوّح بذراع واحدة أو بالذراعين في قوس واسع.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'حالة طارئة. تعالوا إلي الآن.';
+
+  @override
+  String get training_signals_lightOk_name => 'بخير بالمصباح';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'ارسم دائرة بطيئة بشعاع المصباح على القاع.';
+
+  @override
+  String get training_signals_lightOk_means => 'هل أنت بخير؟ أو كرد: أنا بخير.';
+
+  @override
+  String get training_signals_lightAttention_name => 'انتبه';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'حرّك الشعاع ببطء يمينًا ويسارًا.';
+
+  @override
+  String get training_signals_lightAttention_means => 'انظر إلي، أو انظر هنا.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'طوارئ';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'حرّك الشعاع بسرعة يمينًا ويسارًا حتى ينظر زميلك، ثم أبعده عن عينيه.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'أحتاج إلى مساعدة الآن.';
+
+  @override
   String get nav_diveCenters => 'مراكز الغوص';
 
   @override
@@ -27125,6 +27418,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'فترة السطح';
 
   @override
+  String get navShortcut_short_unitConverter => 'الوحدات';
+
+  @override
   String get navShortcut_short_blender => 'الخلاط';
 
   @override
@@ -28704,6 +29000,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_listArrangementHlc => 'سجل ترتيب القوائم';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'ساعة اقتراح الأنواع';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'مستوى الاقتراح منقول من إعداد سابق';
 
   @override
   String settings_conflict_sortValue(String field, String direction) {
@@ -48341,6 +48645,93 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => 'تناقص مباشر منذ غطستك الأخيرة';
+
+  @override
+  String get planning_card_unitConverter_title => 'محول الوحدات';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'العمق والضغط والأسطوانات واستهلاك الغاز';
+
+  @override
+  String get unitConverter_category_gasVolume => 'حجم الغاز';
+
+  @override
+  String get unitConverter_category_cylinder => 'الأسطوانة';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'وحدتك';
+
+  @override
+  String get unitConverter_error_number => 'أدخل رقماً';
+
+  @override
+  String get unitConverter_error_notNegative => 'أدخل صفراً أو أكثر';
+
+  @override
+  String get unitConverter_error_positive => 'يجب أن يكون أكبر من 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity، $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'سعة الماء';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'السعة الاسمية';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'ضغط التشغيل';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'يطابق $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'يُعامل كـ $name، السعة الاسمية $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'مخصص';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (الحجم في الدقيقة)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (الضغط في الدقيقة)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'مُقاس على';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'لتر في الدقيقة';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'قدم مكعب في الدقيقة';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'بار في الدقيقة';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI في الدقيقة';
+
+  @override
+  String get unitConverter_commonValues => 'قيم شائعة';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'مُقاس على $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'تغيير';
 
   @override
   String get settings_section_safety_title => 'السلامة';

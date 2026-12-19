@@ -14,16 +14,26 @@ extension RungsFromV454 on AppDatabase {
     int from,
     Future<void> Function() reportProgress,
   ) async {
-    // v455: connected_accounts.provider_account_id, the provider's own id
+    // v456 (issue #5844): diver_settings.marine_life_naming_level, its own
+    // sync clock and the mark of a level carried over from an old
+    // preference. Nullable, no backfill (each device adopts its own pref on
+    // load), re-asserted in beforeOpen. The floor does not move. Numbered
+    // 456: main holds 453 (#5851), and open #5737 claims 454 and #5738 and
+    // #5850 455.
+    if (from < 456) await _assertMarineLifeNamingLevelColumn();
+    if (from < 456) await reportProgress();
+
+    // v457: connected_accounts.provider_account_id, the provider's own id
     // for the account a row signed in to (a Dropbox account_id), so a
     // sign-in is checked by account rather than by email. Additive and
     // nullable, no backfill here (DropboxAccountIdBackfill records it while
     // a token works: after a completed sync, or at launch on a device with
     // no sync backend); re-asserted in beforeOpen through
     // _assertConnectedAccountsSchema. The floor does not move. Renumbered
-    // from 450 and then 453 as main passed them (#5836, #5853): a database
-    // past a rung never runs it. Numbered 455: open #5737 claims 454.
-    if (from < 455) await _assertConnectedAccountsSchema();
-    if (from < 455) await reportProgress();
+    // from 450, 453 and then 455 as main passed them (#5836, #5853, #5844):
+    // a database past a rung never runs it. Numbered 457: open #5737 claims
+    // 454 and #5738 455.
+    if (from < 457) await _assertConnectedAccountsSchema();
+    if (from < 457) await reportProgress();
   }
 }

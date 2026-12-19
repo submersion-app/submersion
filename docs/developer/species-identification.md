@@ -44,6 +44,14 @@ Phones and tablets need 8 GB of memory at launch: the floor is `MemoryFloor`
 in `MemoryReading.swift`, 6.5 GiB as the device reports it, checked by
 `packages/submersion_vision/tool/check_floor.sh` in the Build iOS job.
 
+Diver detection (issue #5887) has its own flag, `diverDetectionEnabled` in
+`lib/core/constants/feature_flags.dart`, off by default: a build made with
+`--dart-define=DIVER_DETECTION=true` hands the engines the installed pack's
+people detector, for trying a pack built locally. With it off the people
+model is never loaded, so memory use and scan time do not change. It is
+turned on by default once the viewer shows what it finds and the memory
+floor has been measured again with the extra model loaded.
+
 The setting is Settings, Data, Photos and videos, Species identification,
 under its own Species header (issue #4773). Where the model can run and none
 is installed, the app also offers the download on a dive's Species card (for
@@ -93,6 +101,21 @@ What is stored:
   from device backups (on Android by the backup rules in
   `android/app/src/main/res/xml/`, since no runtime call can exclude a
   folder there).
+
+**People.** When the models carry a people detector, each engine runs it on
+the image or frame the animal detectors already see and returns its boxes
+apart from theirs (`VisionAnalysis.people`, `FrameDetections.people`):
+null means it did not look (none loaded, or it failed), an empty list that
+it looked and found nobody. A query scores the sigmoid of its logit at
+`classIndex` alone (the animal reading takes the best class); boxes at or
+over the threshold are clamped, then taken best first, each dropped if it
+overlaps a kept one by `suppressIoU` or more, at most `maxBoxes`. That is
+`readPeople` in `pipeline/detector_reading.dart` and `detectPeople` in
+`VisionPipeline.swift`, which must agree. A people model that will not load
+or fails never costs the animal result: the people list is null, the reason
+travels with the result (`peopleFailure`), the engine logs it once per
+load, and it stays off until the models load again. On Windows it never
+moves the animal models to another device.
 
 ## The ONNX engine
 
@@ -264,6 +287,35 @@ for it again (Analyse again, or Check again on a dive's Find species,
 both a fresh request), and two devices with different limits can store
 different detections under the same detector set. A new limit loads the
 models again before the next photo or frame.
+
+#### The people detector (issue #5887)
+
+A pack may also carry a people detector, which finds divers in photos and
+videos. It is an optional top-level `peopleDetector` block, not an entry in
+`detectors`: those are merged, cropped and named as animals, and their ids
+make up the detector set that decides whether a library is scanned again.
+The block has an animal detector's fields (`format` must be `rfdetr`) and
+two of its own: `classIndex`, the class kept among the model's class scores
+(1 is "person" in the general-purpose RF-DETR models, whose outputs score
+91 classes), and `suppressIoU`, above 0 and at most 1.
+
+- **It never fails the pack.** A block this build cannot read (an unknown
+  format, a missing or bad field, an `inputSize` above 2048, a `file` that
+  matches a detector's or the classifier's, ignoring case) leaves the people detector absent and
+  the reason in `SpeciesPackManifest.peopleDetectorProblem`; the rest of
+  the pack reads as before. No format bump: older apps ignore the block,
+  and download the people model listed for their engine without unpacking
+  it.
+- **Older installs are repaired.** Since an older app leaves
+  `<file>.<engine>.zip` in the pack folder, `SpeciesPackStore.installed`
+  unpacks such a leftover zip, once per store, after checking its size and
+  SHA-256 against the manifest. A zip that does not match or will not
+  unpack is logged and left, and the pack is returned without a people
+  model while it remains: a model folder beside it is not trusted.
+- **Outside the detector set.** Its id is not part of `detectorSetId`, so
+  adding or changing it scans nothing again for animals. The `maxBoxes`
+  limit a diver sets for animals does not apply to it.
+
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin
@@ -407,6 +459,27 @@ repository's `contract_test.py` fails while the two copies differ.
 The diver chooses how readily the app suggests a species (issue #4721),
 in Settings, Data, Photos and videos, Species identification. Eager is the
 default until the diver picks a level (issue #4789).
+The choice is the diver's, synced with the logbook in
+`diver_settings.marine_life_naming_level` (v456, issue #5844), so every
+device suggests, and counts in Species to review, the same species. Null
+means never chosen and reads as the default. The level syncs under its own
+clock, `marine_life_naming_level_hlc` (`SyncFactGroups.diverSettingsNamingLevel`),
+not the row's: under the row clock a device whose row was newer for another
+setting refused the older row that carried the level, and the two devices
+kept different levels. A peer on an older build sends no clock and never
+takes the level. A level the diver chooses outranks one carried over from
+a device's old preference (`marine_life_naming_level_adopted`) whatever the
+clocks say, and when twin settings rows collapse the winning level moves to
+the row kept with the clock it was chosen under (the row is queued, and the
+export takes pending rows, so no new clock is needed). A level-only change or
+adoption on a row with no row clock gives the row an honest one, from when it
+was last written. A device adopts the level it
+held as its own preference before v456 only when that level is not the
+default and the row holds none (the rule in `SettingsNotifier`'s load);
+while no diver exists that preference is the store.
+`awaitLevelInForce` waits for the diver's settings to load before it reads
+the level, so a reconcile at startup never decides at the placeholder's
+default.
 The design is in
 [the naming levels design](../design/specs/2026-11-18-marine-life-naming-levels-design.md).
 

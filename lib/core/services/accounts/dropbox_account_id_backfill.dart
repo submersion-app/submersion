@@ -8,7 +8,7 @@ import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_mana
 import 'package:submersion/core/services/logger_service.dart';
 
 /// Records the Dropbox `account_id` on every Dropbox roster row this device is
-/// signed in to and that has none yet (rows signed in before v455).
+/// signed in to and that has none yet (rows signed in before v457).
 ///
 /// "Sign in again" checks a sign-in against that id, and only runs once Dropbox
 /// has refused the token, when the id can no longer be read. So it is read

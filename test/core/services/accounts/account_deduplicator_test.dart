@@ -137,7 +137,7 @@ void main() {
     expect(canonical!.nickname, 'Dive sync');
   });
 
-  // The Dropbox account id a sign-in is checked against (v455) survives
+  // The Dropbox account id a sign-in is checked against (v457) survives
   // the collapse, as the nickname does.
   test('carries a provider account id onto the canonical id', () async {
     SharedPreferences.setMockInitialValues({});

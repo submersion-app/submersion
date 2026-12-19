@@ -18446,6 +18446,12 @@ abstract class AppLocalizations {
   /// **'Loop use {rate}'**
   String diveLog_cylinders_loopUse(String rate);
 
+  /// Cylinders card detail item for a cylinder breathed in turns with another over one shared time, as a sidemount pair is (issue #5810): its RMV is its share of the diver's RMV over that time, shown against that total, e.g. "RMV 8.1 of 14.8 L/min". share is the number alone; total carries the unit.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV {share} of {total}'**
+  String diveLog_cylinders_rmvShare(String share, String total);
+
   /// Cylinders card detail item: maximum operating depth, e.g. "MOD 33m"
   ///
   /// In en, this message translates to:
@@ -35913,6 +35919,528 @@ abstract class AppLocalizations {
   /// **'Courses'**
   String get nav_courses;
 
+  /// Training tab label for the reference topics, such as the dive hand signals
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get nav_reference;
+
+  /// Name of the hand signals topic in the Training Reference tab
+  ///
+  /// In en, this message translates to:
+  /// **'Hand signals'**
+  String get training_reference_handSignals_title;
+
+  /// Line under the hand signals topic: the kinds of signal it covers
+  ///
+  /// In en, this message translates to:
+  /// **'Underwater, at the surface and with a light'**
+  String get training_reference_handSignals_subtitle;
+
+  /// Shown in the desktop detail pane when no reference topic is open
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a topic to read it.'**
+  String get training_reference_pickTopic;
+
+  /// Note at the top of the hand signals topic: signals vary, agree on them at the briefing
+  ///
+  /// In en, this message translates to:
+  /// **'Signals vary between agencies and regions. Agree on them with your buddy at the briefing.'**
+  String get training_signals_briefingNote;
+
+  /// Credit line under the hand signals for the CC BY-SA illustrations; keep the names, Wikimedia Commons, Submersion and the licence as is
+  ///
+  /// In en, this message translates to:
+  /// **'Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.'**
+  String get training_signals_credit;
+
+  /// Hand signals topic section heading: Basics
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get training_signals_group_basics;
+
+  /// Hand signals topic section heading: Air
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get training_signals_group_air;
+
+  /// Hand signals topic section heading: Buddy and direction
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy and direction'**
+  String get training_signals_group_buddy;
+
+  /// Hand signals topic section heading: Problems
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get training_signals_group_problems;
+
+  /// Hand signals topic section heading: At the surface
+  ///
+  /// In en, this message translates to:
+  /// **'At the surface'**
+  String get training_signals_group_surface;
+
+  /// Hand signals topic section heading: Light signals
+  ///
+  /// In en, this message translates to:
+  /// **'Light signals'**
+  String get training_signals_group_light;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get training_signals_ok_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Join thumb and index finger in a ring, other fingers straight.'**
+  String get training_signals_ok_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Are you OK? Or, as a reply: I\'m OK.'**
+  String get training_signals_ok_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get training_signals_problem_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a flat hand palm down, fingers apart, and rock it from side to side.'**
+  String get training_signals_problem_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Something is wrong. Point at the problem if you can.'**
+  String get training_signals_problem_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get training_signals_up_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Make a fist with the thumb pointing up.'**
+  String get training_signals_up_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Go up, or end the dive.'**
+  String get training_signals_up_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get training_signals_down_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Make a fist with the thumb pointing down.'**
+  String get training_signals_down_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Go down.'**
+  String get training_signals_down_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get training_signals_stop_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold up a flat hand, fingers together, palm towards your buddy.'**
+  String get training_signals_stop_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Stop, or hold where you are.'**
+  String get training_signals_stop_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down'**
+  String get training_signals_slowDown_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Move a flat hand, palm down, slowly up and down.'**
+  String get training_signals_slowDown_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down, take it easy, relax.'**
+  String get training_signals_slowDown_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Level off'**
+  String get training_signals_levelOff_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Move a flat hand, palm down and fingers spread, slowly from side to side.'**
+  String get training_signals_levelOff_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Stay at this depth.'**
+  String get training_signals_levelOff_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Low on air'**
+  String get training_signals_lowOnAir_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold up a clenched fist, steady, palm side forward.'**
+  String get training_signals_lowOnAir_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m low on gas, or on reserve.'**
+  String get training_signals_lowOnAir_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Out of air'**
+  String get training_signals_outOfAir_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a flat hand across your throat.'**
+  String get training_signals_outOfAir_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m out of air. Emergency.'**
+  String get training_signals_outOfAir_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Share air'**
+  String get training_signals_shareAir_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point to your mouth with fingers and thumb together, moving the hand to and fro.'**
+  String get training_signals_shareAir_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Give me air now.'**
+  String get training_signals_shareAir_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Check your gas'**
+  String get training_signals_checkGas_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold one hand flat, palm up, and lay two fingers of the other hand across it.'**
+  String get training_signals_checkGas_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'How much gas do you have left?'**
+  String get training_signals_checkGas_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Stay together'**
+  String get training_signals_stayTogether_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold both index fingers side by side, touching.'**
+  String get training_signals_stayTogether_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Stay with your buddy.'**
+  String get training_signals_stayTogether_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Follow me'**
+  String get training_signals_followMe_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point the way with your index finger.'**
+  String get training_signals_followMe_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Follow me in this direction.'**
+  String get training_signals_followMe_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get training_signals_look_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point two fingers at your eyes, then at what to see.'**
+  String get training_signals_look_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Look at that.'**
+  String get training_signals_look_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Turn around'**
+  String get training_signals_turnAround_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Raise your index finger and circle it.'**
+  String get training_signals_turnAround_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Turn around, or head back.'**
+  String get training_signals_turnAround_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Ear problem'**
+  String get training_signals_earProblem_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point at your ear.'**
+  String get training_signals_earProblem_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t clear this ear.'**
+  String get training_signals_earProblem_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Cramp'**
+  String get training_signals_cramp_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Clench and open your fist, then point at the cramp.'**
+  String get training_signals_cramp_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I have a cramp.'**
+  String get training_signals_cramp_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Cold'**
+  String get training_signals_cold_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Cross your arms and rub your upper arms.'**
+  String get training_signals_cold_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m cold.'**
+  String get training_signals_cold_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Dizzy'**
+  String get training_signals_dizzy_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Circle your index finger beside your head.'**
+  String get training_signals_dizzy_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I feel dizzy.'**
+  String get training_signals_dizzy_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK, hand on head'**
+  String get training_signals_surfaceOkHead_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the top of your head with one hand, elbow out to the side.'**
+  String get training_signals_surfaceOkHead_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m OK. Seen from further away than the hand signal.'**
+  String get training_signals_surfaceOkHead_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK, both arms'**
+  String get training_signals_surfaceOkArms_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Join both hands above your head in a large ring.'**
+  String get training_signals_surfaceOkArms_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m OK. Seen from far away, such as from the boat.'**
+  String get training_signals_surfaceOkArms_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get training_signals_surfaceDistress_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Wave one or both arms in a wide arc.'**
+  String get training_signals_surfaceDistress_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency. Come and get me now.'**
+  String get training_signals_surfaceDistress_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK with a light'**
+  String get training_signals_lightOk_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a slow circle with the beam on the bottom.'**
+  String get training_signals_lightOk_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Are you OK? Or, as a reply: I\'m OK.'**
+  String get training_signals_lightOk_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Attention'**
+  String get training_signals_lightAttention_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Move the beam slowly from side to side.'**
+  String get training_signals_lightAttention_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Look at me, or look here.'**
+  String get training_signals_lightAttention_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get training_signals_lightEmergency_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Rapidly move the beam from side to side until your buddy looks, then point it away from their eyes.'**
+  String get training_signals_lightEmergency_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I need help now.'**
+  String get training_signals_lightEmergency_means;
+
   /// Navigation label for dive centers section
   ///
   /// In en, this message translates to:
@@ -41695,6 +42223,12 @@ abstract class AppLocalizations {
   /// **'Surface int.'**
   String get navShortcut_short_surfaceInterval;
 
+  /// No description provided for @navShortcut_short_unitConverter.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get navShortcut_short_unitConverter;
+
   /// Short nav bar label for the Trimix blender shortcut; must fit one bottom-bar slot.
   ///
   /// In en, this message translates to:
@@ -44003,6 +44537,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'List arrangement record'**
   String get settings_conflict_field_listArrangementHlc;
+
+  /// Label for the clock the marine life naming level (how readily species identification suggests a species) syncs under, in a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Species suggestion clock'**
+  String get settings_conflict_field_marineLifeNamingLevelHlc;
+
+  /// Label, in a sync conflict, for the mark that the marine life naming level was carried over from a device's earlier setting rather than chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion level carried over'**
+  String get settings_conflict_field_marineLifeNamingLevelAdopted;
 
   /// A saved list sort in a sync conflict: the sort field, then its direction
   ///
@@ -74476,6 +75022,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live decay since your last dive'**
   String get planning_card_cnsOtu_subtitle;
+
+  /// No description provided for @planning_card_unitConverter_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit converter'**
+  String get planning_card_unitConverter_title;
+
+  /// No description provided for @planning_card_unitConverter_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth, pressure, cylinders and gas use'**
+  String get planning_card_unitConverter_subtitle;
+
+  /// No description provided for @unitConverter_category_gasVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas volume'**
+  String get unitConverter_category_gasVolume;
+
+  /// No description provided for @unitConverter_category_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder'**
+  String get unitConverter_category_cylinder;
+
+  /// No description provided for @unitConverter_category_sacRmv.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC / RMV'**
+  String get unitConverter_category_sacRmv;
+
+  /// No description provided for @unitConverter_yourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unit'**
+  String get unitConverter_yourUnit;
+
+  /// No description provided for @unitConverter_error_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get unitConverter_error_number;
+
+  /// No description provided for @unitConverter_error_notNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter zero or more'**
+  String get unitConverter_error_notNegative;
+
+  /// No description provided for @unitConverter_error_positive.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be greater than 0'**
+  String get unitConverter_error_positive;
+
+  /// Screen reader label of a converter field: the quantity, then the unit name.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity}, {unit}'**
+  String unitConverter_fieldSemantics(String quantity, String unit);
+
+  /// No description provided for @unitConverter_cylinder_waterVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Water volume'**
+  String get unitConverter_cylinder_waterVolume;
+
+  /// No description provided for @unitConverter_cylinder_ratedCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated capacity'**
+  String get unitConverter_cylinder_ratedCapacity;
+
+  /// No description provided for @unitConverter_cylinder_workingPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Working pressure'**
+  String get unitConverter_cylinder_workingPressure;
+
+  /// Caption when the cylinder values match a known cylinder, e.g. Matches AL80.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches {name}'**
+  String unitConverter_cylinder_matches(String name);
+
+  /// Caption when a cuft figure divers use as a cylinder nickname (80 for an AL80) is read as that cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Read as {name}, rated {rated} cuft'**
+  String unitConverter_cylinder_readAs(String name, String rated);
+
+  /// No description provided for @unitConverter_cylinder_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get unitConverter_cylinder_custom;
+
+  /// No description provided for @unitConverter_rates_rmvHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV (volume per minute)'**
+  String get unitConverter_rates_rmvHeading;
+
+  /// No description provided for @unitConverter_rates_sacHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC (pressure per minute)'**
+  String get unitConverter_rates_sacHeading;
+
+  /// No description provided for @unitConverter_rates_measuredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on'**
+  String get unitConverter_rates_measuredOn;
+
+  /// No description provided for @unitConverter_unit_litersPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Liters per minute'**
+  String get unitConverter_unit_litersPerMinute;
+
+  /// No description provided for @unitConverter_unit_cuftPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Cubic feet per minute'**
+  String get unitConverter_unit_cuftPerMinute;
+
+  /// No description provided for @unitConverter_unit_barPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar per minute'**
+  String get unitConverter_unit_barPerMinute;
+
+  /// No description provided for @unitConverter_unit_psiPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'PSI per minute'**
+  String get unitConverter_unit_psiPerMinute;
+
+  /// No description provided for @unitConverter_commonValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Common values'**
+  String get unitConverter_commonValues;
+
+  /// Row naming the cylinder a SAC rate was measured on, e.g. Measured on AL80.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on {name}'**
+  String unitConverter_rates_measuredOnCylinder(String name);
+
+  /// No description provided for @unitConverter_rates_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get unitConverter_rates_change;
 
   /// No description provided for @settings_section_safety_title.
   ///

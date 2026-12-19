@@ -270,7 +270,7 @@ final Map<String, ConflictField> mediaLibraryOverrides = {
     (l) => l.settings_conflict_field_connectedAccounts_nickname,
     FieldKind.shortText,
   ),
-  // The provider's own id for the account (a Dropbox account_id, v455): an
+  // The provider's own id for the account (a Dropbox account_id, v457): an
   // opaque token, shown as changed under the roster's own "Account" word.
   'connectedAccounts.providerAccountId': ConflictField(
     (l) => l.settings_conflict_field_accountIdentifier,

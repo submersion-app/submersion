@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
@@ -84,6 +85,9 @@ class _Store extends SpeciesPackStore {
 
   Object? installedFailure;
 
+  /// The diver model's path in each pack installed, null for none.
+  String? peoplePath;
+
   @override
   Future<InstalledPack?> installed() async {
     if (installedFailure != null) throw installedFailure!;
@@ -99,6 +103,7 @@ class _Store extends SpeciesPackStore {
       directory: '/pack',
       detectorPaths: const ['/pack/d'],
       classifierPath: '/pack/c',
+      peopleDetectorPath: peoplePath,
     );
   }
 
@@ -440,6 +445,32 @@ void main() {
     expect(engine.loads.single.detectors.single.path, '/pack/d');
     expect(engine.unloads, 1);
     expect(state(), isA<PackInstalled>());
+  });
+
+  group('installing a pack with a diver model', () {
+    setUp(() {
+      addTearDown(resetDiverDetectionEnabled);
+      client.manifest = SpeciesPackManifest.parse(
+        manifestJson(addPeopleDetector),
+      );
+      store.peoplePath = '/pack/people';
+    });
+
+    test('prepares the diver model too when diver detection is on', () async {
+      diverDetectionEnabled = true;
+      await controller().refresh();
+      await controller().download();
+      expect(engine.loads.single.peopleDetector?.detector.path, '/pack/people');
+      expect(state(), isA<PackInstalled>());
+    });
+
+    test('leaves the diver model out when diver detection is off', () async {
+      diverDetectionEnabled = false;
+      await controller().refresh();
+      await controller().download();
+      expect(engine.loads.single.peopleDetector, isNull);
+      expect(state(), isA<PackInstalled>());
+    });
   });
 
   group('a device whose engine can fetch a hardware engine (Windows ML)', () {
