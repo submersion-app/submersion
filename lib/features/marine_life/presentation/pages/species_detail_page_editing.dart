@@ -47,6 +47,7 @@ mixin _SpeciesDetailPageEditing
     // Read before the write: the page can be gone by the time it is done.
     final service = ref.read(speciesEditSaveServiceProvider);
     final enqueue = ref.read(mediaStoreEnqueueProvider);
+    final adopter = ref.read(speciesCoverAdopterProvider);
     final result = await service.save(
       // The species the sitting was opened on, whatever the page shows by
       // the time the write is asked for.
@@ -66,6 +67,10 @@ mixin _SpeciesDetailPageEditing
         // The store retries from its own queue.
       }
     }
+    // So does a cover the sitting chose (issue #5916), when being the cover
+    // makes it newly eligible: best effort, as the adopter's own check is.
+    final cover = speciesCoverWritten(session);
+    if (cover != null) await adopter.queueIfNewlyEligible(cover);
   }
 
   @override

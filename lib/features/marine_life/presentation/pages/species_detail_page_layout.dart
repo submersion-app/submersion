@@ -129,10 +129,13 @@ mixin _SpeciesDetailPageLayout
 
   Widget _heroFor(Species species) {
     final l10n = context.l10n;
-    final picture = isCreating
+    final stored = isCreating
         ? const NoPicture()
         : ref.watch(speciesPicturesProvider).value?[speciesId] ??
               const NoPicture();
+    // A cover chosen in the sitting shows at once, though only Save writes
+    // it (issue #5916).
+    final picture = _heldCoverPicture() ?? stored;
     final media =
         ref.watch(mediaForSpeciesProvider(speciesId)).value ??
         const <MediaItem>[];
@@ -220,11 +223,11 @@ mixin _SpeciesDetailPageLayout
 
   /// Swaps the cover (issue #5771): one of the species' own tiles, a
   /// picture from the photo library or a file, or back to the app's pick.
-  /// Offered only on an unlocked page (issue #5916), and saves at once, as
-  /// the strip's menu does, rather than waiting for the sitting's Save.
+  /// Offered only on an unlocked page, and held in its sitting until Save,
+  /// as the strip's menu is (issue #5916).
   Future<void> _changeCover() async {
-    final diverId = ref.read(currentDiverIdProvider);
-    if (diverId == null) return;
+    final session = maybeEditController?.session;
+    if (session == null || ref.read(currentDiverIdProvider) == null) return;
     // Waited for, so a tap before the strip has loaded still offers every
     // picture; a read that fails offers none of its own rather than none.
     Future<T> loaded<T>(Future<T> read, T empty) async {
@@ -243,11 +246,12 @@ mixin _SpeciesDetailPageLayout
       ref.read(mediaForSpeciesProvider(speciesId).future),
       const <MediaItem>[],
     );
-    final cover = (await loaded(
+    final stored = (await loaded(
       ref.read(speciesCoversProvider.future),
       const <String, SpeciesCover>{},
     ))[speciesId];
     if (!mounted) return;
+    final shown = _shownCover(session, stored);
     final cropped = {for (final c in crops) c.mediaId};
     final choice = await showSpeciesCoverSheet(
       context,
@@ -257,32 +261,22 @@ mixin _SpeciesDetailPageLayout
           for (final m in media)
             if (!cropped.contains(m.id)) m,
         ],
-        coverMediaId: cover?.mediaId,
-        coverIdentificationId: cover?.identificationId,
+        coverMediaId: shown.mediaId,
+        coverIdentificationId: shown.identificationId,
       ),
-      hasCover: cover != null,
+      hasCover: shown.isChosen,
       canAddFromOutside: ref.read(deviceCapabilitiesProvider).mediaAttach,
     );
     if (choice == null || !mounted) return;
-    final covers = ref.read(speciesCoverRepositoryProvider);
     switch (choice) {
       case CoverFromTile(:final mediaId, :final identificationId):
-        await saveWithFeedback(
-          context,
-          () => ref
-              .read(speciesCoverAdopterProvider)
-              .useTile(
-                diverId: diverId,
-                speciesId: speciesId,
-                mediaId: mediaId,
-                identificationId: identificationId,
-              ),
+        _holdCover(
+          session,
+          HeldTileCover(mediaId: mediaId, identificationId: identificationId),
+          stored,
         );
       case CoverAutomatic():
-        await saveWithFeedback(
-          context,
-          () => covers.clearCover(diverId: diverId, speciesId: speciesId),
-        );
+        _holdCover(session, const HeldAutomaticCover(), stored);
       case CoverFromOutside():
         final adopter = ref.read(speciesCoverAdopterProvider);
         final picks = await ref.read(speciesCoverPickerProvider)(context);
@@ -300,14 +294,92 @@ mixin _SpeciesDetailPageLayout
           }
           return;
         }
-        await saveWithFeedback(
-          context,
-          () => adopter.adopt(
-            diverId: diverId,
-            speciesId: speciesId,
-            asset: asset,
-          ),
+        _holdCover(
+          session,
+          HeldOutsideCover(asset: asset, preview: adopter.previewOf(asset)),
+          stored,
         );
+    }
+  }
+
+  /// Holds [cover] in [session] for Save; [stored] is the cover as written,
+  /// which choosing again undoes the change.
+  void _holdCover(
+    EditSession<Species> session,
+    HeldSpeciesCover cover,
+    SpeciesCover? stored,
+  ) {
+    final diverId = ref.read(currentDiverIdProvider);
+    if (diverId == null) return;
+    holdSpeciesCover(
+      session,
+      cover,
+      stored: stored,
+      diverId: diverId,
+      adopter: ref.read(speciesCoverAdopterProvider),
+      covers: ref.read(speciesCoverRepositoryProvider),
+    );
+  }
+
+  /// The cover as the page shows it: the one held in [session], else
+  /// [stored]. A picture from outside is on no tile, so it marks none.
+  ({String? mediaId, String? identificationId, bool isChosen}) _shownCover(
+    EditSession<Species>? session,
+    SpeciesCover? stored,
+  ) => switch (session == null ? null : heldSpeciesCover(session)) {
+    null => (
+      mediaId: stored?.mediaId,
+      identificationId: stored?.identificationId,
+      isChosen: stored != null,
+    ),
+    HeldTileCover(:final mediaId, :final identificationId) => (
+      mediaId: mediaId,
+      identificationId: identificationId,
+      isChosen: true,
+    ),
+    HeldAutomaticCover() => (
+      mediaId: null,
+      identificationId: null,
+      isChosen: false,
+    ),
+    HeldOutsideCover() => (
+      mediaId: null,
+      identificationId: null,
+      isChosen: true,
+    ),
+  };
+
+  /// The picture of the cover held in the sitting, null when none is held
+  /// (or its picture has not loaded): the stored picture shows then.
+  SpeciesPicture? _heldCoverPicture() {
+    final session = maybeEditController?.session;
+    final held = session == null ? null : heldSpeciesCover(session);
+    switch (held) {
+      case null:
+        return null;
+      case HeldTileCover(:final mediaId, :final identificationId):
+        if (identificationId != null) {
+          final crop =
+              (ref.watch(speciesCropsProvider(speciesId)).value ??
+                      const <SpeciesCrop>[])
+                  .where((c) => c.identificationId == identificationId)
+                  .firstOrNull;
+          if (crop != null) return CropPicture(crop);
+        }
+        final photo =
+            (ref.watch(mediaForSpeciesProvider(speciesId)).value ??
+                    const <MediaItem>[])
+                .where((m) => m.id == mediaId)
+                .firstOrNull;
+        return photo == null ? null : PhotoPicture(photo);
+      case HeldAutomaticCover():
+        // The app's own pick, as the stored pictures make it with no cover.
+        return chooseSpeciesPicture(
+          bestCrop: ref.watch(speciesBestCropsProvider).value?[speciesId],
+          newestPhoto: ref.watch(speciesCoverMediaProvider).value?[speciesId],
+        );
+      case HeldOutsideCover(:final preview):
+        return PhotoPicture(preview);
     }
   }
 
@@ -326,11 +398,13 @@ mixin _SpeciesDetailPageLayout
         ref.watch(mediaForSpeciesProvider(speciesId)).value ??
         const <MediaItem>[];
     final cropped = {for (final c in crops) c.mediaId};
-    final cover = ref.watch(speciesCoversProvider).value?[speciesId];
-    final diverId = ref.watch(currentDiverIdProvider);
-    final covers = ref.read(speciesCoverRepositoryProvider);
-    // A locked page offers no cover menu, only the photos (issue #5916).
-    final canChangeCover = isSittingOpen && diverId != null;
+    final stored = ref.watch(speciesCoversProvider).value?[speciesId];
+    final session = maybeEditController?.session;
+    final shown = _shownCover(session, stored);
+    // A locked page offers no cover menu, only the photos; unlocked, the
+    // menu holds its choice for Save, as the sheet does (issue #5916).
+    final canChangeCover =
+        session != null && ref.watch(currentDiverIdProvider) != null;
     return SpeciesCropStrip(
       crops: crops,
       uncropped: [
@@ -338,32 +412,21 @@ mixin _SpeciesDetailPageLayout
           if (!cropped.contains(m.id)) m,
       ],
       media: media,
-      coverIdentificationId: cover?.identificationId,
-      coverMediaId: cover?.mediaId,
+      coverIdentificationId: shown.identificationId,
+      coverMediaId: shown.mediaId,
       onSetCover: !canChangeCover
           ? null
-          : (mediaId, identificationId) {
-              saveWithFeedback(
-                context,
-                // As the sheet's tiles: a photo kept with no place is queued.
-                () => ref
-                    .read(speciesCoverAdopterProvider)
-                    .useTile(
-                      diverId: diverId,
-                      speciesId: speciesId,
-                      mediaId: mediaId,
-                      identificationId: identificationId,
-                    ),
-              );
-            },
+          : (mediaId, identificationId) => _holdCover(
+              session,
+              HeldTileCover(
+                mediaId: mediaId,
+                identificationId: identificationId,
+              ),
+              stored,
+            ),
       onClearCover: !canChangeCover
           ? null
-          : () {
-              saveWithFeedback(
-                context,
-                () => covers.clearCover(diverId: diverId, speciesId: speciesId),
-              );
-            },
+          : () => _holdCover(session, const HeldAutomaticCover(), stored),
     );
   }
 
