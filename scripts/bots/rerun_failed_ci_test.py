@@ -2,7 +2,9 @@
 """Unit tests for rerun_failed_ci.py."""
 
 import importlib.util
+import json
 import os
+import subprocess
 import unittest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -116,6 +118,179 @@ class FormatReplyTest(unittest.TestCase):
     def test_format_reply_nothing_failed(self):
         reply = bot.format_reply(bot.RerunPlan([], [], []), {})
         self.assertIn("Nothing to re-run", reply)
+
+
+PR = "42"
+COMMENT = "9001"
+SHA = "abc123"
+PR_PATH = ("api", f"repos/{REPO}/pulls/{PR}")
+RUNS_PATH = (
+    "api", "--paginate", "--slurp",
+    f"repos/{REPO}/actions/runs?head_sha={SHA}&per_page=100",
+)
+
+
+def permission_path(user):
+    return ("api", f"repos/{REPO}/collaborators/{user}/permission")
+
+
+def rerun_path(run_id):
+    return ("api", "-X", "POST", f"repos/{REPO}/actions/runs/{run_id}/rerun-failed-jobs")
+
+
+REACTION_PATH = ("api", "-X", "POST", f"repos/{REPO}/issues/comments/{COMMENT}/reactions")
+REPLY_PATH = ("api", "-X", "POST", f"repos/{REPO}/issues/{PR}/comments")
+
+
+def pr_json(author="author", state="open"):
+    return json.dumps({"user": {"login": author}, "state": state, "head": {"sha": SHA}})
+
+
+def runs_pages(*pages):
+    return json.dumps([{"workflow_runs": list(page)} for page in pages])
+
+
+def error(message):
+    return subprocess.CalledProcessError(1, ["gh"], output="", stderr=message)
+
+
+class FakeGh:
+    """Answers gh calls by the longest matching argument prefix."""
+
+    def __init__(self, responses):
+        self.responses = dict(responses)
+        self.calls = []
+
+    def __call__(self, args):
+        self.calls.append(tuple(args))
+        matches = [key for key in self.responses if tuple(args[: len(key)]) == key]
+        if not matches:
+            return ""
+        answer = self.responses[max(matches, key=len)]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    def called(self, prefix):
+        return [call for call in self.calls if call[: len(prefix)] == prefix]
+
+    def reaction(self):
+        (call,) = self.called(REACTION_PATH)
+        return call[-1]
+
+    def reply(self):
+        (call,) = self.called(REPLY_PATH)
+        field = call[-1]
+        assert field.startswith("body="), field
+        return field[len("body="):]
+
+
+def env(commenter="author", body="/rerun-failed"):
+    return {
+        "REPO": REPO,
+        "PR_NUMBER": PR,
+        "COMMENT_ID": COMMENT,
+        "COMMENT_BODY": body,
+        "COMMENTER": commenter,
+    }
+
+
+class MainTest(unittest.TestCase):
+    def _gh(self, runs=None, author="author", state="open", **extra):
+        responses = {
+            PR_PATH: pr_json(author, state),
+            RUNS_PATH: runs_pages(runs or []),
+        }
+        responses.update(extra.get("responses", {}))
+        return FakeGh(responses)
+
+    def test_non_command_makes_no_calls(self):
+        gh = self._gh()
+        self.assertEqual(bot.main(env(body="/rerun-failed please"), gh=gh), 0)
+        self.assertEqual(gh.calls, [])
+
+    def test_author_reruns_failed_run(self):
+        gh = self._gh(runs=[run_(7, 1, "failure", name="CI/CD"), run_(8, 2, "success")])
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(len(gh.called(rerun_path(7))), 1)
+        self.assertEqual(gh.called(rerun_path(8)), [])
+        self.assertEqual(gh.called(permission_path("author")), [])
+        self.assertEqual(gh.reaction(), "content=rocket")
+        self.assertIn("CI/CD", gh.reply())
+
+    def test_triage_member_allowed(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "failure")],
+            responses={permission_path("member"): json.dumps({"role_name": "triage"})},
+        )
+        self.assertEqual(bot.main(env(commenter="member"), gh=gh), 0)
+        self.assertEqual(len(gh.called(rerun_path(7))), 1)
+
+    def test_outsider_refused(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "failure")],
+            responses={permission_path("outsider"): json.dumps({"role_name": "read"})},
+        )
+        self.assertEqual(bot.main(env(commenter="outsider"), gh=gh), 0)
+        self.assertEqual(gh.called(rerun_path(7)), [])
+        self.assertEqual(gh.called(RUNS_PATH), [])
+        self.assertEqual(gh.reaction(), "content=confused")
+        self.assertIn("triage access", gh.reply())
+
+    def test_permission_lookup_404_refuses(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "failure")],
+            responses={permission_path("stranger"): error("HTTP 404: Not Found")},
+        )
+        self.assertEqual(bot.main(env(commenter="stranger"), gh=gh), 0)
+        self.assertEqual(gh.called(rerun_path(7)), [])
+        self.assertEqual(gh.reaction(), "content=confused")
+
+    def test_closed_pr_replies_and_stops(self):
+        gh = self._gh(runs=[run_(7, 1, "failure")], state="closed")
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(gh.called(RUNS_PATH), [])
+        self.assertEqual(gh.reaction(), "content=confused")
+        self.assertIn("closed", gh.reply())
+
+    def test_nothing_failed(self):
+        gh = self._gh(runs=[run_(7, 1, "success")])
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(gh.called(rerun_path(7)), [])
+        self.assertEqual(gh.reaction(), "content=confused")
+        self.assertIn("Nothing to re-run", gh.reply())
+
+    def test_one_rerun_failure_does_not_stop_others(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "cancelled", name="CodeQL"), run_(8, 2, "failure", name="CI/CD")],
+            responses={rerun_path(7): error("HTTP 403: This workflow run cannot be rerun")},
+        )
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(len(gh.called(rerun_path(8))), 1)
+        self.assertEqual(gh.reaction(), "content=rocket")
+        self.assertIn("HTTP 403: This workflow run cannot be rerun", gh.reply())
+
+    def test_every_rerun_refused_reacts_confused(self):
+        gh = self._gh(
+            runs=[run_(7, 1, "cancelled")],
+            responses={rerun_path(7): error("HTTP 403: nope")},
+        )
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(gh.reaction(), "content=confused")
+
+    def test_runs_pagination_flattened(self):
+        gh = FakeGh({
+            PR_PATH: pr_json(),
+            RUNS_PATH: runs_pages([run_(7, 1, "failure")], [run_(8, 2, "timed_out")]),
+        })
+        self.assertEqual(bot.main(env(), gh=gh), 0)
+        self.assertEqual(len(gh.called(rerun_path(7))), 1)
+        self.assertEqual(len(gh.called(rerun_path(8))), 1)
+
+    def test_unexpected_api_error_raises(self):
+        gh = FakeGh({PR_PATH: error("HTTP 502: Bad Gateway")})
+        with self.assertRaises(subprocess.CalledProcessError):
+            bot.main(env(), gh=gh)
 
 
 if __name__ == "__main__":

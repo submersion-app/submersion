@@ -118,3 +118,78 @@ def format_reply(plan, failures):
     if not lines:
         lines.append("Nothing to re-run: no workflow run on the head commit has failed.")
     return "\n".join(lines)
+
+
+REFUSED = (
+    "Only the pull request's author, or someone with triage access or higher, "
+    f"can use `{COMMAND}`."
+)
+CLOSED = f"This pull request is closed, so `{COMMAND}` does nothing."
+
+
+def gh_cli(args):
+    """Run gh and return stdout; raises CalledProcessError on failure."""
+    completed = subprocess.run(
+        ["gh", *args], check=True, capture_output=True, text=True
+    )
+    return completed.stdout
+
+
+def _error_message(exc):
+    return (exc.stderr or exc.output or str(exc)).strip()
+
+
+def _role(gh, repo, user):
+    """Return the user's collaborator role, or None if GitHub has none."""
+    try:
+        data = json.loads(gh(["api", f"repos/{repo}/collaborators/{user}/permission"]))
+    except subprocess.CalledProcessError:
+        # 404 for someone who is not a collaborator: no role, so refused.
+        return None
+    return data.get("role_name")
+
+
+def _head_runs(gh, repo, sha):
+    path = f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"
+    pages = json.loads(gh(["api", "--paginate", "--slurp", path]) or "[]")
+    return [run for page in pages for run in page.get("workflow_runs", [])]
+
+
+def _answer(gh, env, reaction, body):
+    repo, comment = env["REPO"], env["COMMENT_ID"]
+    gh(["api", "-X", "POST", f"repos/{repo}/issues/comments/{comment}/reactions",
+        "-f", f"content={reaction}"])
+    gh(["api", "-X", "POST", f"repos/{repo}/issues/{env['PR_NUMBER']}/comments",
+        "-f", f"body={body}"])
+
+
+def main(env, gh=gh_cli):
+    """Handle one PR comment. Inputs: REPO, PR_NUMBER, COMMENT_ID,
+    COMMENT_BODY and COMMENTER."""
+    if not is_command(env.get("COMMENT_BODY")):
+        return 0
+    repo, commenter = env["REPO"], env["COMMENTER"]
+    pr = json.loads(gh(["api", f"repos/{repo}/pulls/{env['PR_NUMBER']}"]))
+    author = pr["user"]["login"]
+    role = None if commenter.lower() == author.lower() else _role(gh, repo, commenter)
+    if not is_allowed(commenter, author, role):
+        _answer(gh, env, "confused", REFUSED)
+        return 0
+    if pr["state"] != "open":
+        _answer(gh, env, "confused", CLOSED)
+        return 0
+
+    plan = plan_reruns(_head_runs(gh, repo, pr["head"]["sha"]))
+    failures = {}
+    for run in plan.rerun:
+        try:
+            gh(["api", "-X", "POST", f"repos/{repo}/actions/runs/{run['id']}/rerun-failed-jobs"])
+        except subprocess.CalledProcessError as exc:
+            failures[run["id"]] = _error_message(exc)
+    started = len(plan.rerun) - len(failures)
+    _answer(gh, env, "rocket" if started else "confused", format_reply(plan, failures))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(os.environ))
