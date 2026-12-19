@@ -168,7 +168,11 @@ mixin _SpeciesDetailPageLayout
                       )
                     : null,
               ),
-              if (!isCreating && ref.watch(currentDiverIdProvider) != null)
+              // Changing the cover is editing, so it waits for the page to
+              // be unlocked, as the pencils do (issue #5916).
+              if (!isCreating &&
+                  isSittingOpen &&
+                  ref.watch(currentDiverIdProvider) != null)
                 PositionedDirectional(
                   top: Spacing.s8,
                   start: Spacing.s8,
@@ -216,7 +220,8 @@ mixin _SpeciesDetailPageLayout
 
   /// Swaps the cover (issue #5771): one of the species' own tiles, a
   /// picture from the photo library or a file, or back to the app's pick.
-  /// Saves at once, as the strip's menu does, locked page or not.
+  /// Offered only on an unlocked page (issue #5916), and saves at once, as
+  /// the strip's menu does, rather than waiting for the sitting's Save.
   Future<void> _changeCover() async {
     final diverId = ref.read(currentDiverIdProvider);
     if (diverId == null) return;
@@ -324,6 +329,8 @@ mixin _SpeciesDetailPageLayout
     final cover = ref.watch(speciesCoversProvider).value?[speciesId];
     final diverId = ref.watch(currentDiverIdProvider);
     final covers = ref.read(speciesCoverRepositoryProvider);
+    // A locked page offers no cover menu, only the photos (issue #5916).
+    final canChangeCover = isSittingOpen && diverId != null;
     return SpeciesCropStrip(
       crops: crops,
       uncropped: [
@@ -333,28 +340,30 @@ mixin _SpeciesDetailPageLayout
       media: media,
       coverIdentificationId: cover?.identificationId,
       coverMediaId: cover?.mediaId,
-      onSetCover: (mediaId, identificationId) {
-        if (diverId == null) return;
-        saveWithFeedback(
-          context,
-          // As the sheet's tiles: a photo kept with no place is queued.
-          () => ref
-              .read(speciesCoverAdopterProvider)
-              .useTile(
-                diverId: diverId,
-                speciesId: speciesId,
-                mediaId: mediaId,
-                identificationId: identificationId,
-              ),
-        );
-      },
-      onClearCover: () {
-        if (diverId == null) return;
-        saveWithFeedback(
-          context,
-          () => covers.clearCover(diverId: diverId, speciesId: speciesId),
-        );
-      },
+      onSetCover: !canChangeCover
+          ? null
+          : (mediaId, identificationId) {
+              saveWithFeedback(
+                context,
+                // As the sheet's tiles: a photo kept with no place is queued.
+                () => ref
+                    .read(speciesCoverAdopterProvider)
+                    .useTile(
+                      diverId: diverId,
+                      speciesId: speciesId,
+                      mediaId: mediaId,
+                      identificationId: identificationId,
+                    ),
+              );
+            },
+      onClearCover: !canChangeCover
+          ? null
+          : () {
+              saveWithFeedback(
+                context,
+                () => covers.clearCover(diverId: diverId, speciesId: speciesId),
+              );
+            },
     );
   }
 

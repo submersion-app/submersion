@@ -88,6 +88,7 @@ void main() {
     Size size = const Size(600, 1200),
     Locale locale = const Locale('en'),
     Future<List<MediaItem>>? mediaLater,
+    bool openUnlocked = true,
   }) async {
     covers = _Covers();
     adopter = _Adopter();
@@ -97,6 +98,7 @@ void main() {
       locale: locale,
       speciesMedia: [testPhoto('dark'), testPhoto('good')],
       speciesMediaLater: mediaLater,
+      openUnlocked: openUnlocked,
       extra: [
         speciesCoverRepositoryProvider.overrideWithValue(covers),
         speciesCoverAdopterProvider.overrideWithValue(adopter),
@@ -123,7 +125,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the chip shows on a locked page and opens the sheet', (
+  testWidgets('no chip on a locked page (issue #5916)', (tester) async {
+    await pump(tester, openUnlocked: false);
+    expect(chip, findsNothing);
+  });
+
+  testWidgets('the chip shows on an unlocked page and opens the sheet', (
     tester,
   ) async {
     await pump(tester);
@@ -246,6 +253,17 @@ void main() {
     await tester.tap(find.text('Use as cover'));
     await tester.pumpAndSettle();
     expect(adopter.tiles, [('d1', 'manta', 'good', null)]);
+    expect(covers.calls, isEmpty);
+  });
+
+  testWidgets('a locked page offers no cover menu on the strip (issue #5916)', (
+    tester,
+  ) async {
+    await pump(tester, openUnlocked: false);
+    await tester.longPress(find.byKey(const ValueKey('species_strip_good')));
+    await tester.pumpAndSettle();
+    expect(find.text('Use as cover'), findsNothing);
+    expect(adopter.tiles, isEmpty);
     expect(covers.calls, isEmpty);
   });
 
