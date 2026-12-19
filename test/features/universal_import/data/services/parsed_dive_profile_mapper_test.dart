@@ -42,6 +42,74 @@ void main() {
     });
   });
 
+  group('ParsedDiveProfileMapper.samples tank pressures (#5931)', () {
+    test('carries every transmitter a sample reports, not only the last', () {
+      final maps = ParsedDiveProfileMapper.samples(
+        _dive(const [], [
+          // Both transmitters; the pair holds only the last one (tank 1).
+          pigeon.ProfileSample(
+            timeSeconds: 0,
+            depthMeters: 3.0,
+            pressureBar: 195.0,
+            tankIndex: 1,
+            tankPressuresBar: [180.0, 195.0],
+          ),
+          // Only the second transmitter reported in this sample.
+          pigeon.ProfileSample(
+            timeSeconds: 10,
+            depthMeters: 4.0,
+            pressureBar: 194.0,
+            tankIndex: 1,
+            tankPressuresBar: [null, 194.0],
+          ),
+          // A source without the per-tank list falls back to the pair.
+          pigeon.ProfileSample(
+            timeSeconds: 20,
+            depthMeters: 5.0,
+            pressureBar: 170.0,
+            tankIndex: 0,
+          ),
+          // No tank index on the pair: the reading belongs to tank 0.
+          pigeon.ProfileSample(
+            timeSeconds: 30,
+            depthMeters: 5.0,
+            pressureBar: 169.0,
+          ),
+          pigeon.ProfileSample(timeSeconds: 40, depthMeters: 5.0),
+        ]),
+      );
+
+      expect(maps[0]['allTankPressures'], [
+        {'pressure': 180.0, 'tankIndex': 0},
+        {'pressure': 195.0, 'tankIndex': 1},
+      ]);
+      expect(maps[1]['allTankPressures'], [
+        {'pressure': 194.0, 'tankIndex': 1},
+      ]);
+      expect(maps[2]['allTankPressures'], [
+        {'pressure': 170.0, 'tankIndex': 0},
+      ]);
+      expect(maps[3]['allTankPressures'], [
+        {'pressure': 169.0, 'tankIndex': 0},
+      ]);
+      expect(maps[4].containsKey('allTankPressures'), isFalse);
+    });
+
+    test('leaves the key out when the per-tank list holds no reading', () {
+      final maps = ParsedDiveProfileMapper.samples(
+        _dive(const [], [
+          pigeon.ProfileSample(
+            timeSeconds: 0,
+            depthMeters: 3.0,
+            tankPressuresBar: [null, null],
+          ),
+        ]),
+      );
+
+      expect(maps[0].containsKey('allTankPressures'), isFalse);
+    });
+  });
+
   group('ParsedDiveProfileMapper.gasSwitches', () {
     // A trimix bottom gas, then EAN50 and oxygen for deco.
     final mixes = [
@@ -279,6 +347,27 @@ void main() {
 
       expect(result.gasSwitches, isEmpty);
       expect(result.tanks, same(listed));
+    });
+
+    test('a switch to oxygen does not land on the loop oxygen supply '
+        '(#5933)', () {
+      final result = _gasSwitches(
+        _dive(mixes, [
+          _sample(0, 0.0, 0),
+          _sample(2400, 6.0, 2),
+        ], diveMode: 'ccr'),
+        [
+          tank(21.0, 35.0),
+          {...tank(100.0), 'role': TankRole.oxygenSupply.name},
+        ],
+      );
+
+      // The open-circuit oxygen gets a cylinder of its own.
+      expect(result.gasSwitches, [
+        {'timestamp': 2400, 'depth': 6.0, 'tankIndex': 2},
+      ]);
+      expect(result.tanks, hasLength(3));
+      expect((result.tanks[2]['gasMix'] as GasMix).o2, 100.0);
     });
 
     test('samples without a usable gas index neither switch nor reset '

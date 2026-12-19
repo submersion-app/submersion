@@ -15,6 +15,7 @@ import 'package:submersion/features/universal_import/data/services/parsed_dive_p
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_filename_parser.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_gf99_aligner.dart';
+import 'package:submersion/features/universal_import/data/services/shearwater_supply_gases.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_transmitter_serials.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_value_mapper.dart';
 
@@ -29,7 +30,25 @@ class ShearwaterDiveMapper {
   /// Produces a dive entity map from metadata only (no profile data).
   ///
   /// This is the fallback when FFI parsing fails or binary log data is absent.
-  static Map<String, dynamic> mapDiveMetadata(ShearwaterRawDive rawDive) {
+  static Map<String, dynamic> mapDiveMetadata(ShearwaterRawDive rawDive) =>
+      _withNamedSupplyGases(_exportedDive(rawDive));
+
+  /// [dive] with a rebreather's oxygen and diluent cylinders read by their
+  /// transmitter names, for a dive no raw log speaks for: every row of the
+  /// export carries the first gas profile (#5933). With a raw log,
+  /// [mergeWithParsedDive] decides instead, from the dive mode it reports.
+  static Map<String, dynamic> _withNamedSupplyGases(
+    Map<String, dynamic> dive,
+  ) => {
+    ...dive,
+    'tanks': withSupplyGases(
+      dive['tanks'] as List<Map<String, dynamic>>,
+      onTheLoop: _onTheLoop(dive['diveMode'] as DiveMode?),
+    ),
+  };
+
+  /// The dive as the export records it, tanks as listed.
+  static Map<String, dynamic> _exportedDive(ShearwaterRawDive rawDive) {
     final isImperial = _isImperial(rawDive);
     final filenameInfo = rawDive.fileName != null
         ? ShearwaterFilenameParser.parse(rawDive.fileName!)
@@ -116,11 +135,13 @@ class ShearwaterDiveMapper {
     ShearwaterRawDive rawDive, {
     List<ImportWarning>? warnings,
   }) async {
-    final baseMap = mapDiveMetadata(rawDive);
+    final baseMap = _exportedDive(rawDive);
+    // Every way out without a parsed raw log is the metadata-only dive.
+    final metadataOnly = _withNamedSupplyGases(baseMap);
 
     final logData = rawDive.decompressedLogData;
     if (logData == null || logData.isEmpty) {
-      return baseMap;
+      return metadataOnly;
     }
 
     final filenameInfo = rawDive.fileName != null
@@ -141,7 +162,7 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     }
 
     try {
@@ -167,7 +188,7 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     } catch (e) {
       warnings?.add(
         ImportWarning(
@@ -177,7 +198,7 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     }
   }
 
@@ -373,6 +394,9 @@ class ShearwaterDiveMapper {
     return DiveMode.oc;
   }
 
+  static bool _onTheLoop(DiveMode? mode) =>
+      mode == DiveMode.ccr || mode == DiveMode.scr;
+
   static String _buildNotes(ShearwaterRawDive rawDive) {
     final userNotes = rawDive.notes;
     final extraNotes = ShearwaterValueMapper.buildExtraNotes(
@@ -510,8 +534,15 @@ class ShearwaterDiveMapper {
     // The export names the tanks but not their transmitters; the raw log
     // knows each transmitter's serial (#4388).
     final metaTanks = merged['tanks'] as List<Map<String, dynamic>>?;
+    // Paired with the raw log's tanks, a rebreather's oxygen and diluent
+    // cylinders take the gas their usage tag gives them, not the first gas
+    // profile the export stores on every row (#5933).
     if (metaTanks != null && metaTanks.isNotEmpty) {
-      merged['tanks'] = withTransmitterSerials(metaTanks, parsed.tanks);
+      merged['tanks'] = withSupplyGases(
+        withTransmitterSerials(metaTanks, parsed.tanks),
+        parsed: parsed,
+        onTheLoop: _onTheLoop(merged['diveMode'] as DiveMode?),
+      );
     }
 
     // Build profile samples with all available sensor data, then add the
@@ -520,6 +551,16 @@ class ShearwaterDiveMapper {
       ParsedDiveProfileMapper.samples(parsed),
       gf99Samples,
     );
+    // libdivecomputer numbers the tanks that read a pressure, the export
+    // lists every switched-on transmitter (#5931).
+    final listedTanks = merged['tanks'] as List<Map<String, dynamic>>?;
+    if (listedTanks != null && listedTanks.isNotEmpty) {
+      merged['profile'] = readingsOnListedTanks(
+        merged['profile'] as List<Map<String, dynamic>>,
+        listedTanks,
+        parsed.tanks,
+      );
+    }
 
     // Gas switches live only in the parsed samples, and a deco bottle without
     // a transmitter is missing from the metadata's tank list (#2608).

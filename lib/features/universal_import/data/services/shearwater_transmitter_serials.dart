@@ -89,3 +89,70 @@ List<Map<String, dynamic>> withTransmitterSerials(
       },
   ];
 }
+
+/// [profile] with each pressure reading on the [metaTanks] position of the
+/// tank it was logged for (issue #5931).
+///
+/// libdivecomputer numbers the tanks of a raw log in slot order and leaves
+/// out a slot that never read a pressure, while the profile's
+/// `allTankPressures.tankIndex` names a position in [metaTanks], the tanks the
+/// export lists. The two agree unless the export lists a switched-on
+/// transmitter that never reported. Where [withTransmitterSerials] paired a
+/// listed tank with one of [parsedTanks], its readings move to that tank. A
+/// reading whose tank was not paired keeps its index only when that position
+/// is free (no other tank's readings moved there, and no serial says it is
+/// another transmitter); otherwise it is dropped, since it cannot be placed.
+///
+/// Returns [profile] itself when every paired tank is already where it is
+/// listed, which includes a log without transmitter serials.
+List<Map<String, dynamic>> readingsOnListedTanks(
+  List<Map<String, dynamic>> profile,
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  final positionOf = <int, int>{};
+  for (final t in parsedTanks) {
+    final serial = t.transmitterSerial;
+    if (serial == null || serial <= 0) continue;
+    final position = metaTanks.indexWhere(
+      (m) => m['transmitterSerial'] == '$serial',
+    );
+    if (position >= 0) positionOf[t.index] = position;
+  }
+  if (positionOf.entries.every((e) => e.key == e.value)) return profile;
+
+  final claimed = positionOf.values.toSet();
+  int? placed(int index) {
+    if (positionOf[index] case final position?) return position;
+    final free =
+        index >= 0 &&
+        index < metaTanks.length &&
+        !claimed.contains(index) &&
+        metaTanks[index]['transmitterSerial'] == null;
+    return free ? index : null;
+  }
+
+  Map<String, dynamic> moved(
+    Map<String, dynamic> point,
+    List<Map<String, dynamic>> readings,
+  ) {
+    final kept = [
+      for (final reading in readings)
+        if (placed(reading['tankIndex'] as int? ?? 0) case final at?)
+          {...reading, 'tankIndex': at},
+    ];
+    return {
+      for (final entry in point.entries)
+        if (entry.key != 'allTankPressures') entry.key: entry.value,
+      if (kept.isNotEmpty) 'allTankPressures': kept,
+    };
+  }
+
+  return [
+    for (final point in profile)
+      if (point['allTankPressures'] case final List<Map<String, dynamic>> all)
+        moved(point, all)
+      else
+        point,
+  ];
+}

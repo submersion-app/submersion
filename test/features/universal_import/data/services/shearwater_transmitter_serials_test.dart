@@ -131,4 +131,82 @@ void main() {
       expect(meta.containsKey('transmitterSerial'), isFalse);
     });
   });
+
+  group('readingsOnListedTanks (issue #5931)', () {
+    Map<String, dynamic> point(int t, Map<int, double> readings) => {
+      'timestamp': t,
+      'allTankPressures': [
+        for (final r in readings.entries)
+          {'pressure': r.value, 'tankIndex': r.key},
+      ],
+    };
+
+    Map<int, double> readingsOf(Map<String, dynamic> point) => {
+      for (final r in point['allTankPressures'] as List<Map<String, dynamic>>)
+        r['tankIndex'] as int: r['pressure'] as double,
+    };
+
+    test('moves a reading to the listed tank its transmitter pairs with', () {
+      // T1 is switched on but never read: libdivecomputer numbers T2 as 0.
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 190.0, 1: 150.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+          {'name': 'T3', 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 190.0, 111), _parsed(1, 150.0, 222)],
+      );
+
+      expect(readingsOf(profile.single), {1: 190.0, 2: 150.0});
+    });
+
+    test('drops a reading no listed tank can take once tanks moved', () {
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 190.0, 1: 150.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 190.0, 111), _parsed(1, 150.0, 333)],
+      );
+
+      expect(readingsOf(profile.single), {1: 190.0});
+    });
+
+    test('leaves the profile alone when every tank is where it is listed', () {
+      final points = [
+        point(10, {0: 190.0, 1: 150.0}),
+      ];
+      final profile = readingsOnListedTanks(
+        points,
+        [
+          {'name': 'D1', 'transmitterSerial': '111'},
+          {'name': 'O2', 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 190.0, 111), _parsed(1, 150.0, 222)],
+      );
+
+      expect(profile, same(points));
+    });
+
+    test('leaves the profile alone when no tank carries a serial', () {
+      final points = [
+        point(10, {0: 190.0}),
+      ];
+      final profile = readingsOnListedTanks(
+        points,
+        [
+          {'name': 'T1'},
+        ],
+        [_parsed(0, 190.0, null)],
+      );
+
+      expect(profile, same(points));
+    });
+  });
 }

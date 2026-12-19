@@ -1,5 +1,6 @@
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_computer/data/services/libdc_sample_units.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
 import 'package:submersion/features/dive_log/domain/codecs/deco_type.dart';
@@ -44,11 +45,16 @@ class ParsedDiveProfileMapper {
       if (s.temperatureCelsius != null) {
         sampleMap['temperature'] = s.temperatureCelsius;
       }
-      if (s.pressureBar != null) {
-        // Key must be `allTankPressures`; `_storeTankPressures` reads only
-        // this one, and the singular `pressure` key is ignored downstream.
+      // Every transmitter the sample carries, not just the last one the
+      // `pressureBar`/`tankIndex` pair holds (issue #5931): the same rule the
+      // download path applies. Key must be `allTankPressures`;
+      // `_storeTankPressures` reads only this one, and the singular
+      // `pressure` key is ignored downstream.
+      final readings = sampleTankReadings(s);
+      if (readings.isNotEmpty) {
         sampleMap['allTankPressures'] = <Map<String, dynamic>>[
-          {'pressure': s.pressureBar, 'tankIndex': s.tankIndex ?? 0},
+          for (final reading in readings.entries)
+            {'pressure': reading.value, 'tankIndex': reading.key},
         ];
       }
       if (s.setpoint != null) {
@@ -137,7 +143,7 @@ class ParsedDiveProfileMapper {
   /// libdivecomputer reports a gas change as a new `gasMixIndex` on the
   /// samples ([breathedGasSequence]), numbered against its own gas list, while
   /// the source keeps a tank list of its own. Each gas is matched to the first
-  /// listed tank carrying the same mix. A dive that switches gas gets a
+  /// listed tank carrying the same mix, a rebreather's oxygen supply aside. A dive that switches gas gets a
   /// pressureless cylinder appended for every gas it breathed that the source
   /// never listed, starting gas included: Shearwater Cloud lists only tanks
   /// with a transmitter, so a deco bottle usually has no tank of its own, and
@@ -173,8 +179,13 @@ class ParsedDiveProfileMapper {
     final positionOfGas = <int, int>{};
     int positionOf(int gasIndex) => positionOfGas.putIfAbsent(gasIndex, () {
       final gas = parsed.gasMixes[gasIndex];
+      // A loop's oxygen supply is never the open-circuit cylinder a switch
+      // goes to, as on the download path, where it holds no breathed gas
+      // (#5933): a bailout to oxygen gets a cylinder of its own.
       final listed = tanks.indexWhere(
-        (t) => _sameGas(t['gasMix'] as GasMix?, gas),
+        (t) =>
+            t['role'] != TankRole.oxygenSupply.name &&
+            _sameGas(t['gasMix'] as GasMix?, gas),
       );
       if (listed >= 0) return listed;
       resolvedTanks.add(<String, dynamic>{
