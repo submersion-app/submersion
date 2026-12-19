@@ -75,10 +75,15 @@ mixin _EquipmentSetDetailPageSections
           )
         : null;
     // The figure can be hidden per set; without it the list's numbers would
-    // point at nothing, so they go too.
+    // point at nothing, so they go too. A part drawn for a camera tray
+    // wears the tray's number, which the tray's row carries; a row the set
+    // lists for that part keeps no badge, as any part's row (issue #5922).
     final numberById = model == null
         ? const <String, int>{}
-        : {for (final p in model.numbered) p.item.id: p.number};
+        : {
+            for (final p in model.numbered)
+              if (p.item.partOf == null) p.item.id: p.number,
+          };
     // The widest badge the rows will show, at the diver's text size: the
     // highest number takes the most digits.
     final badgeSlot = model == null
