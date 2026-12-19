@@ -107,7 +107,9 @@ class CertificationWrites extends WritableEntry {
         );
       }
     }
-    final numbersProblem = _credentialCardNumbersProblem(check, card);
+    final numbersProblem =
+        _credentialCardNumbersProblem(check, card) ??
+        _primaryNumberProblem(check);
     if (numbersProblem != null) return numbersProblem;
     if (!check.values.containsKey('agency') &&
         !check.values.containsKey('level')) {
@@ -237,6 +239,26 @@ class CertificationWrites extends WritableEntry {
       BlockReason.invalidValue,
       'credential_card_numbers: ${stray.join(', ')} is not the agency of '
       'one of the card\'s additional_credentials.',
+    );
+  }
+
+  /// A new primary agency that holds an extra number: the save keeps no
+  /// extra number for the primary agency, so the number would be lost
+  /// without a word. The agent sends credential_card_numbers with the
+  /// change, and card_number when that number becomes the card's own.
+  static PlanBlock? _primaryNumberProblem(WriteCheck check) {
+    final agency = check.values['agency'];
+    if (agency is! String ||
+        check.values.containsKey('credential_card_numbers')) {
+      return null;
+    }
+    final held = check.document?['credential_card_numbers'];
+    if (held is! Map || !held.containsKey(agency)) return null;
+    return PlanBlock(
+      BlockReason.invalidValue,
+      'agency: credential_card_numbers holds $agency\'s number, which the '
+      'primary agency cannot keep. Send credential_card_numbers without '
+      '$agency, and card_number if that number becomes the card\'s own.',
     );
   }
 

@@ -184,10 +184,10 @@ void main() {
       expect(card['credential_card_numbers'], {'cmas': 'GER-1'});
       expect(card['card_number'], 'FF-1');
 
-      // A null number clears it.
+      // The object replaces every number, so an empty one clears them.
       await h.run([
         updateOp('certifications', id, {
-          'credential_card_numbers': {'cmas': null},
+          'credential_card_numbers': <String, Object?>{},
         }),
       ]);
       expect(
@@ -210,6 +210,39 @@ void main() {
         BlockReason.invalidValue,
       );
       expect(await block('GER-1'), isNotNull);
+    });
+
+    test('a new primary agency that holds an extra number is refused '
+        'unless the numbers come with it', () async {
+      final id = await dualCard();
+      await h.run([
+        updateOp('certifications', id, {
+          'credential_card_numbers': {'cmas': 'GER-1'},
+        }),
+      ]);
+      Future<PlanBlock?> block(Map<String, Object?> values) async =>
+          (await h.preview([
+            updateOp('certifications', id, values),
+          ])).items.single.block;
+
+      final refused = await block({
+        'agency': 'cmas',
+        'level': 'cmas1StarDiver',
+      });
+      expect(refused!.reason, BlockReason.invalidValue);
+      expect(refused.detail, contains('credential_card_numbers'));
+
+      await h.run([
+        updateOp('certifications', id, {
+          'agency': 'cmas',
+          'level': 'cmas1StarDiver',
+          'card_number': 'GER-1',
+          'credential_card_numbers': <String, Object?>{},
+        }),
+      ]);
+      final card = (await h.one('certifications', id))!;
+      expect(card['card_number'], 'GER-1');
+      expect(card['credential_card_numbers'], {});
     });
   });
 }

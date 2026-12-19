@@ -107,10 +107,12 @@ abstract class FieldCodec {
   }) = _TextObjectCodec;
 
   /// An object of free keys, each to a text of at most [maxLength]
-  /// characters, such as a card's extra numbers by agency id. A value is
-  /// trimmed, and a blank or null one leaves its key out. The parsed value
-  /// is the map as JSON with its keys sorted, so it compares with a
-  /// document's map.
+  /// characters, such as a card's extra numbers by agency id. The object
+  /// replaces the stored one whole, so a key left out has no value; a null
+  /// value is refused, as it would read as clearing only that key. A value
+  /// is trimmed, and a blank one leaves its key out. The parsed value is the
+  /// map as JSON with its keys sorted, so it compares with a document's
+  /// map.
   const factory FieldCodec.textMap({int maxKeys, int maxLength}) =
       _TextMapCodec;
 
@@ -534,13 +536,15 @@ class _TextMapCodec extends FieldCodec {
   final int maxLength;
 
   @override
-  String get describe => 'an object of keys, each to text or null';
+  String get describe =>
+      'an object of keys, each to text; it replaces the stored object '
+      'whole, so a key left out or blank has no value';
 
   @override
   Object parseValue(Object raw) {
     if (raw is! Map) {
       throw const FieldRefusal(
-        'This field takes an object of keys, each to text or null.',
+        'This field takes an object of keys, each to text.',
       );
     }
     if (raw.length > maxKeys) {
@@ -551,10 +555,13 @@ class _TextMapCodec extends FieldCodec {
       if (key is! String || key.trim().isEmpty) {
         throw const FieldRefusal('Each key is a text that is not blank.');
       }
-      if (value != null && value is! String) {
-        throw FieldRefusal('$key takes text or null.');
+      if (value is! String) {
+        throw FieldRefusal(
+          '$key takes text. The object replaces every value; leave $key '
+          'out to remove its value.',
+        );
       }
-      final text = (value as String?)?.trim() ?? '';
+      final text = value.trim();
       if (text.length > maxLength) {
         throw FieldRefusal('$key holds at most $maxLength characters.');
       }
