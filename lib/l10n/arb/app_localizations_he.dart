@@ -8154,7 +8154,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'סוג צלילה';
 
   @override
-  String get diveLog_detail_label_rebreatherMount => 'נשיאת הריברידר';
+  String get diveLog_detail_label_rebreatherMount => 'הרכבת הריברידר';
 
   @override
   String get diveLog_detail_label_elevation => 'גובה';
@@ -69754,7 +69754,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_sidemountRebreatherBody =>
-      'סופר צלילות ריברידר שבהן הריברידר, בציוד הצלילה, מוגדר לנשיאת סיידמאונט. צלילות ריברידר אחרות נספרות תחת ריברידר.';
+      'סופר צלילות ריברידר שבהן הריברידר, בציוד הצלילה, מוגדר להרכבה בצד. צלילות ריברידר אחרות נספרות תחת ריברידר.';
 
   @override
   String get info_insights_sacRecords_summary =>

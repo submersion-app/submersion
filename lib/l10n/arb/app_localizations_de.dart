@@ -71073,7 +71073,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_sidemountRebreatherBody =>
-      'Zählt Rebreather-Tauchgänge, deren Rebreather in der Ausrüstung des Tauchgangs auf Sidemount-Montage eingestellt ist. Andere Rebreather-Tauchgänge zählen unter Rebreather.';
+      'Zählt Rebreather-Tauchgänge, deren Rebreather in der Ausrüstung des Tauchgangs die Montage „Seitenmontage“ hat. Andere Rebreather-Tauchgänge zählen unter Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

@@ -70133,7 +70133,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_sidemountRebreatherBody =>
-      'Counts rebreather dives whose rebreather, in the dive\'s equipment, is set to a sidemount mount. Other rebreather dives count under Rebreather.';
+      'Counts rebreather dives whose rebreather, in the dive\'s equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

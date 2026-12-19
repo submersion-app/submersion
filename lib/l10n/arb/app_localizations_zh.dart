@@ -66802,7 +66802,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_sidemountRebreatherBody =>
-      '统计潜水装备中的循环呼吸器设为侧挂安装的循环呼吸器潜水。其他循环呼吸器潜水计入循环呼吸器。';
+      '统计潜水装备中循环呼吸器的安装方式设为侧挂式的循环呼吸器潜水。其他循环呼吸器潜水计入循环呼吸器。';
 
   @override
   String get info_insights_sacRecords_summary => '范围内耗气最低和最高的潜水。';

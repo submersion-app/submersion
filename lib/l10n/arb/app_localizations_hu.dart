@@ -70798,7 +70798,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_sidemountRebreatherBody =>
-      'Azokat a visszalélegeztetős merüléseket számolja, amelyeknél a merülés felszerelésében szereplő visszalélegeztető sidemount rögzítésre van állítva. A többi visszalélegeztetős merülés a Visszalélegeztető sorban számít.';
+      'Azokat a visszalélegeztetős merüléseket számolja, amelyeknél a merülés felszerelésében szereplő visszalélegeztető rögzítése „Oldalra szerelt”. A többi visszalélegeztetős merülés a Visszalélegeztető sorban számít.';
 
   @override
   String get info_insights_sacRecords_summary =>

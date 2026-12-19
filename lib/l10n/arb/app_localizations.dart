@@ -110742,7 +110742,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_insights_tankConfig_sidemountRebreatherBody.
   ///
   /// In en, this message translates to:
-  /// **'Counts rebreather dives whose rebreather, in the dive\'s equipment, is set to a sidemount mount. Other rebreather dives count under Rebreather.'**
+  /// **'Counts rebreather dives whose rebreather, in the dive\'s equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.'**
   String get info_insights_tankConfig_sidemountRebreatherBody;
 
   /// No description provided for @info_insights_sacRecords_summary.

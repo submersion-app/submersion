@@ -8331,7 +8331,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tipo de Mergulho';
 
   @override
-  String get diveLog_detail_label_rebreatherMount => 'Montagem do rebreather';
+  String get diveLog_detail_label_rebreatherMount => 'Montagem do Rebreather';
 
   @override
   String get diveLog_detail_label_elevation => 'Elevação';

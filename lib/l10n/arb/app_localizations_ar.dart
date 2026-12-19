@@ -72408,7 +72408,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_sidemountRebreatherBody =>
-      'يحسب غطسات جهاز إعادة التنفس التي يكون فيها جهاز إعادة التنفس، في معدات الغطسة، مثبتًا بتعليق جانبي. تُحسب غطسات جهاز إعادة التنفس الأخرى ضمن جهاز إعادة تنفس.';
+      'يحسب غطسات جهاز إعادة التنفس التي تكون فيها طريقة تثبيت جهاز إعادة التنفس، في معدات الغطسة، تثبيتًا جانبيًا. تُحسب غطسات جهاز إعادة التنفس الأخرى ضمن جهاز إعادة تنفس.';
 
   @override
   String get info_insights_sacRecords_summary =>
