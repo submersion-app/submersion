@@ -1,32 +1,33 @@
 # Species catalogue names against GBIF, iNaturalist and Wikidata
 
-Issue: #5881. Date: 2026-12-18.
+Issue: #5881. Date: 2026-12-18 (rerun 2026-12-19 after review fixes).
 
 ## What was checked
 
-The built-in catalogue (`assets/data/species.json`, 684 species) has one English name per species. Its names in the other app languages live in the ARB files under `species_<id without the sp_ prefix>_name` and were translated from the English. This check compares each of them with vernacular names from GBIF and iNaturalist, using the same selection rule as the species pack (`names.py` of submersion-app/species-pack). Wikidata is read as a third, independent source to grade how far a suggestion can be trusted.
+The built-in catalogue (`assets/data/species.json`, 684 species) has one English name per species. Its names in the other app languages live in the ARB files under `species_<id without the sp_ prefix>_name` and were translated from the English. This check compares each of them with vernacular names from GBIF and iNaturalist, picking one name per language with the selection rule of the species pack (`names.py` of submersion-app/species-pack), plus the script, Traditional Chinese, separator and English-equal checks described below, which the pack does not have yet. Wikidata is read as a third, independent source to grade how far a suggestion can be trusted.
 
 The check is repeatable: `scripts/datasets/species_names/check_catalogue_names.py --out <dir>` (cached responses make a re-run cheap; tests in `check_catalogue_names_test.py`). No ARB file was changed.
 
 ## Method
 
-1. Each species is looked up by scientific name with GBIF `/species/match?name=...&strict=true&rank=SPECIES`. Only an EXACT match at species rank counts, with status ACCEPTED or DOUBTFUL (the matched species is read) or SYNONYM (the accepted species is read; 24 species, listed below). Anything else is `no_gbif_match`; fuzzy matches are not taken.
-2. All GBIF vernacular names of the species are fetched, and iNaturalist's names through `/v1/taxa?q=<scientific name>&rank=species&all_names=true` (exact name match, about one request a second). For a synonym iNaturalist is asked for the accepted name, since it files the taxon under that.
-3. Names equal to the English or the scientific name are dropped before choosing, per language.
-4. One name per language: iNaturalist's preferred name when GBIF lists it too; otherwise the name the most GBIF datasets list, ties to WoRMS, then Catalogue of Life, then alphabetical; otherwise iNaturalist's alone. Of a comma list only the first name counts, with its first letter upper-cased.
-5. Chinese: the app's Chinese is Simplified, but many GBIF datasets are Traditional. GBIF names with Traditional-only characters are dropped before the pick (a heuristic: a character Big5 encodes and GB2312 does not). iNaturalist's `zh-CN` is Simplified already.
+1. Each species is looked up by scientific name with GBIF `/species/match?name=...&strict=true&rank=SPECIES&verbose=true`. Only an EXACT match at species rank counts, with status ACCEPTED or DOUBTFUL (the matched species is read) or SYNONYM (the accepted species is read; 24 species, listed below). When GBIF stops at a higher rank because several authors' usages of the name compete (as for *Elodea canadensis*), the single exact, accepted species among its alternatives is taken. Anything else is `no_gbif_match`; fuzzy matches are not taken.
+2. All GBIF vernacular names of the species are fetched, and iNaturalist's names through `/v1/taxa?q=<scientific name>&rank=species&all_names=true` (exact name match, about one request a second). For a synonym iNaturalist is asked for the accepted name first and, when it has no taxon of that name, for the catalogue's own name, under which it may still file the species.
+3. Names equal to the English or the scientific name are dropped before choosing, per language, except the current name itself: "Orca" or "Zander" is the real name in several languages, so a source that lists it for that language confirms it.
+4. One name per language: iNaturalist's preferred name when GBIF lists it too; otherwise the name the most GBIF datasets list, ties to WoRMS, then Catalogue of Life, then alphabetical; otherwise iNaturalist's alone. Of a list only the first name counts (comma, semicolon, and the CJK and Arabic commas and semicolons separate), without a trailing alternate in parentheses, with its first letter upper-cased.
+5. Script: for Arabic, Hebrew, Japanese and Chinese a source name needs at least one character of that script, so romanised names that GBIF and iNaturalist file under those languages ("Hamour", "Karish anak") are dropped. Chinese: the app's Chinese is Simplified, but many GBIF datasets are Traditional. GBIF names with Traditional-only characters are dropped before the pick (a heuristic: a character Big5 encodes and GB2312 does not, apart from an allowlist of rare characters Simplified uses too, such as 魟 and 躄). iNaturalist's `zh-CN` is Simplified already.
 6. Status per species and language: `same` (source equals the current name, case ignored), `differs` (source has a name and it differs), `no_source` (source has none; the current name stays), `no_gbif_match` (no species match, nothing was looked up).
-7. Wikidata: the taxon item is found by its taxon name (P225), using the accepted name for a synonym, through the SPARQL endpoint (50 names per request, cached). Per language the item's label (`rdfs:label`) and its "taxon common name" values (P1843) are read. A label equal to the scientific or English name is ignored. For Chinese only `zh-hans`, `zh-cn`, `zh-sg` and plain `zh` count (plain `zh` goes through the same Traditional filter); `zh-hant`, `zh-tw` and `zh-hk` are ignored.
+7. Wikidata: the taxon item is found by its taxon name (P225), using the accepted name and, for a synonym, the catalogue's name too, through the SPARQL endpoint (50 names per request, cached). Per language the item's label (`rdfs:label`) and its "taxon common name" values (P1843) are read, with the same script rule as above. A label equal to the scientific or English name is ignored, unless it is the current name. For Chinese only `zh-hans`, `zh-cn`, `zh-sg` and plain `zh` count (plain `zh` goes through the same Traditional filter); `zh-hant`, `zh-tw` and `zh-hk` are ignored.
+8. Flags on the current name (CSV column `flags`): `current_script` (not in the locale's script), `current_traditional` (Traditional-only characters in Chinese), `accent_only` (the suggestion differs only in accents).
 
 ### Confidence tiers
 
 Each `differs` row gets a tier from three sources that are read separately: (a) iNaturalist's preferred name, (b) GBIF names from curated checklists only (a source containing "World Register of Marine Species" or "Catalogue of Life"), (c) Wikidata's label or P1843 names. A source confirms the suggestion when it lists the same name, compared case-insensitively after the usual normalisation. The CSV column `sources` lists which of `inat`, `gbif_curated`, `wikidata` confirm it.
 
-- `high`: at least two sources confirm the suggestion, and no source confirms the current name. A candidate for an automatic correction.
-- `review`: everything else, that is fewer than two confirming sources, or a source that backs the current name (the sources disagree).
+- `high`: at least two sources confirm the suggestion, no source confirms the current name, and the two differ in more than accents. A candidate for an automatic correction.
+- `review`: everything else, that is fewer than two confirming sources, a source that backs the current name (the sources disagree), or a difference in accents only (often a source that drops accents, or a regional spelling).
 - `same`, `no_source` and `no_gbif_match` rows have no tier.
 
-Note that (a) and (b) are not fully independent: the suggestion is picked from them in the first place, and iNaturalist and GBIF share some name sources. Wikidata is the only source outside that pick. Across all languages 932 of the 1,530 `high` rows (61 %) rest on `inat+gbif_curated` alone; 598 have Wikidata among their confirming sources.
+Note that (a) and (b) are not fully independent: the suggestion is picked from them in the first place, and iNaturalist and GBIF share some name sources. Wikidata is the only source outside that pick. Across all languages 896 of the 1,510 `high` rows (59 %) rest on `inat+gbif_curated` alone; 614 have Wikidata among their confirming sources.
 
 Languages: ar, de, es, fr, he, hu, it, ja, nl, pt, zh.
 
@@ -34,39 +35,63 @@ Languages: ar, de, es, fr, he, hu, it, ja, nl, pt, zh.
 
 | Locale | same | differs: high | differs: review | no_source | no_gbif_match |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ar | 65 | 102 | 57 | 450 | 10 |
-| de | 304 | 140 | 91 | 139 | 10 |
-| es | 223 | 174 | 114 | 163 | 10 |
-| fr | 260 | 204 | 112 | 98 | 10 |
-| he | 50 | 120 | 28 | 476 | 10 |
-| hu | 135 | 70 | 3 | 466 | 10 |
-| it | 212 | 160 | 78 | 224 | 10 |
-| ja | 318 | 132 | 32 | 192 | 10 |
-| nl | 218 | 114 | 34 | 308 | 10 |
-| pt | 221 | 205 | 91 | 157 | 10 |
-| zh | 254 | 109 | 189 | 122 | 10 |
+| ar | 68 | 85 | 45 | 477 | 9 |
+| de | 309 | 139 | 93 | 134 | 9 |
+| es | 227 | 172 | 116 | 160 | 9 |
+| fr | 265 | 202 | 114 | 94 | 9 |
+| he | 51 | 120 | 28 | 476 | 9 |
+| hu | 138 | 71 | 2 | 464 | 9 |
+| it | 216 | 157 | 82 | 220 | 9 |
+| ja | 320 | 132 | 32 | 191 | 9 |
+| nl | 227 | 114 | 35 | 299 | 9 |
+| pt | 227 | 200 | 95 | 153 | 9 |
+| zh | 260 | 118 | 177 | 120 | 9 |
 
-The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientificName, englishName, currentName, sourceName, status, confidence, sources).
+The per-species rows are in `species-catalogue-names/<locale>.csv` (id, scientificName, englishName, currentName, sourceName, status, confidence, sources, flags).
+
+### Flags
+
+| Locale | current_script | current_traditional | accent_only |
+| --- | ---: | ---: | ---: |
+| ar | 1 | 0 | 2 |
+| de | 0 | 0 | 0 |
+| es | 0 | 0 | 4 |
+| fr | 0 | 0 | 3 |
+| he | 0 | 0 | 0 |
+| hu | 0 | 0 | 0 |
+| it | 0 | 0 | 0 |
+| ja | 0 | 0 | 0 |
+| nl | 0 | 0 | 0 |
+| pt | 0 | 0 | 4 |
+| zh | 0 | 2 | 0 |
+
+Current names flagged as out of script or Traditional (the ARB value itself needs a look):
+
+| locale | id | current | flag |
+| --- | --- | --- | --- |
+| ar | sp_marbled_lungfish | Samak el teen | current_script |
+| zh | sp_mexican_tetra | 墨西哥麗脂鯉 | current_traditional |
+| zh | sp_north_american_beaver | 北美河貍 | current_traditional |
 
 ## Limitations
 
 - A `high` row is a strong lead, a `review` row a weak one; neither is applied without a look. A `differs` row is a lead, not a correction. GBIF vernacular names can be regional, outdated, a name for a whole genus or group, or simply wrong; the current name may be the better one.
-- A source name can differ only in wording or spelling (for example a regional variant or a different word order) while meaning the same animal.
+- A source name can differ only in wording or spelling (for example a regional variant, a hyphen or a different word order) while meaning the same animal. Accent-only differences are never `high`; other spelling variants can be.
 - `same` does not mean the most common name. *Octopus vulgaris* shows that the source can agree with a translation that looks literal ("Gewöhnlicher Krake").
 - `no_source` is the largest group for several languages: the catalogue's translation is then the only name available and stays unverified.
-- Scientific names that GBIF treats as synonyms were read through the accepted species. Names of a different taxonomic concept may then be suggested.
-- The Traditional/Simplified filter for Chinese is a heuristic. A Traditional name made only of characters both scripts share passes it.
+- Scientific names that GBIF treats as synonyms were read through the accepted species. Names of a different taxonomic concept may then be suggested, and GBIF's backbone sometimes lags the current name (the catalogue's may be the valid one).
+- The Traditional/Simplified filter for Chinese is a heuristic. A Traditional name made only of characters both scripts share passes it, and a rare character Simplified also uses but the allowlist lacks can drop a Simplified name.
+- The script rule only asks for one character of the script, so a name mixing a romanisation with native script passes.
 - Species whose scientific name has no exact species match are not checked at all.
 - Wikidata labels are community-edited and sometimes a plain translation of the English name, so a label can repeat a wrong catalogue name; P1843 values are sparse and often missing for the less common species and languages. Agreement of two sources is therefore evidence, not proof, and the sources are partly dependent (see the tiers).
 - Capitalisation of a source name is kept as listed apart from the first letter, so a suggestion can have odd capitals (for example "Poisson Loup à Ocelles").
 
-## Species with no exact GBIF species match (10)
+## Species with no exact GBIF species match (9)
 
-Eight of them have a fuzzy match, a different spelling of the same name (for example a gender ending or a doubled letter). They are not taken automatically; the catalogue's spelling may need correcting instead.
+7 of them have a fuzzy match: GBIF suggests a close name, often a different spelling (a gender ending or a doubled letter), sometimes a name GBIF's backbone has not updated. They are not taken automatically; each needs a look at whether the catalogue's spelling or GBIF's is current.
 
 | id | scientific name | GBIF matchType | status | GBIF suggests |
 | --- | --- | --- | --- | --- |
-| sp_canadian_waterweed | Elodea canadensis | HIGHERRANK | ACCEPTED | Tracheophyta |
 | sp_candy_crab | Hoplophrys oatesi | FUZZY | ACCEPTED | Hoplophrys oatesii |
 | sp_caribbean_reef_shark | Carcharhinus perezi | FUZZY | ACCEPTED | Carcharhinus perezii |
 | sp_clown_nudibranch | Ceratosoma amoena | FUZZY | ACCEPTED | Ceratosoma amoenum |
@@ -79,7 +104,7 @@ Eight of them have a fuzzy match, a different spelling of the same name (for exa
 
 ## Synonym matches (24)
 
-The names of the accepted species are read.
+The names of the accepted species are read (iNaturalist and Wikidata are asked for the catalogue's name too).
 
 | id | catalogue scientific name | accepted species |
 | --- | --- | --- |
@@ -108,7 +133,7 @@ The names of the accepted species are read.
 | sp_sea_plume | Pseudopterogorgia americana | Antillogorgia americana |
 | sp_thorny_oyster | Spondylus varians | Spondylus varius |
 
-## German: all 231 rows with a different source name
+## German: all 232 rows with a different source name
 
 | id | scientific name | current | suggested | confidence | sources |
 | --- | --- | --- | --- | --- | --- |
@@ -182,7 +207,7 @@ The names of the accepted species are read.
 | sp_dogtooth_tuna | Gymnosarda unicolor | Hundszahn-Thunfisch | Einfarben-Thun | high | inat+gbif_curated+wikidata |
 | sp_dottyback_orchid | Pseudochromis fridmani | Orchideen-Zwergbarsch | König Salomonfisch | high | inat+gbif_curated |
 | sp_dottyback_royal | Pseudochromis paccagnellae | Königs-Zwergbarsch | Nymphen-Zwergbarsch | high | inat+wikidata |
-| sp_dugong | Dugong dugon | Dugong | Gabelschwanzseekuh | high | inat+gbif_curated+wikidata |
+| sp_dugong | Dugong dugon | Dugong | Gabelschwanzseekuh | review | inat+gbif_curated+wikidata |
 | sp_dulse | Palmaria palmata | Lappentang | Roter Lappentang | review | inat |
 | sp_eelgrass | Zostera marina | Gemeines Seegras | Gewöhnliches Seegras | review | inat+gbif_curated+wikidata |
 | sp_emperor_shrimp | Periclimenes imperator | Kaisergarnele | Imperator-Garnele | review | gbif_curated |
@@ -192,7 +217,7 @@ The names of the accepted species are read.
 | sp_fire_coral | Millepora dichotoma | Feuerkoralle | Netz-Feuerkoralle | high | inat+gbif_curated |
 | sp_fire_goby | Nemateleotris magnifica | Feuergrundel | Pracht-Flügelgrundel | review | inat |
 | sp_fire_worm | Hermodice carunculata | Bärtiger Feuerwurm | Bart-Feuerborstenwurm | high | inat+gbif_curated+wikidata |
-| sp_flamboyant_cuttlefish | Metasepia pfefferi | Pfeffers Prachtsepia | Prachtsepia | high | inat+gbif_curated |
+| sp_flamboyant_cuttlefish | Metasepia pfefferi | Pfeffers Prachtsepia | Prachtsepia | high | inat+gbif_curated+wikidata |
 | sp_flatback_sea_turtle | Natator depressus | Australische Plattrückenschildkröte | Wallriffschildkröte | high | inat+gbif_curated+wikidata |
 | sp_flower_pot_coral | Goniopora lobata | Blumentopfkoralle | Margeritenkoralle | high | inat+gbif_curated |
 | sp_french_grunt | Haemulon flavolineatum | Franzosen-Grunzer | Französischer Grunzer | high | inat+gbif_curated+wikidata |
@@ -278,6 +303,8 @@ The names of the accepted species are read.
 | sp_ribbon_eel | Rhinomuraena quaesita | Bandmuräne | Nasenmuräne | high | inat+gbif_curated+wikidata |
 | sp_ringed_pipefish | Doryrhamphus dactyliophorus | Ringel-Seenadel | Gebänderte Seenadel | high | inat+gbif_curated+wikidata |
 | sp_robust_ghost_pipefish | Solenostomus cyanopterus | Robuster Geisterpfeifenfisch | Seegrasgeisterfisch | review | inat+gbif_curated |
+| sp_round_stingray | Urobatis halleri | Rundstechrochen | Kalifornischer Rundstechrochen | high | inat+wikidata |
+| sp_sand_anemone | Heteractis malu | Sandanemone | Hawaii Anemone | review | inat |
 | sp_sauger | Sander canadensis | Kanadischer Zander | Kanadische Zander | review | inat+gbif_curated |
 | sp_scroll_coral | Turbinaria reniformis | Schriftrollenkoralle | Gelbe Salatkoralle | high | inat+gbif_curated |
 | sp_sea_hare | Aplysia dactylomela | Gefleckter Seehase | Geringelter Seehase | high | inat+gbif_curated |
@@ -342,4 +369,3 @@ The names of the accepted species are read.
 | sp_yellowhead_jawfish | Opistognathus aurifrons | Gelbkopf-Kieferfisch | Goldstirn-Kieferfisch | high | inat+gbif_curated |
 | sp_yellowtail_coris | Coris gaimard | Gelbschwanz-Junker | Clown-Junker | review | inat |
 | sp_yellowtail_damselfish | Microspathodon chrysurus | Gelbschwanz-Riffbarsch | Gelbschwanz-Demoisellefisch | high | inat+gbif_curated |
-| sp_zander | Sander lucioperca | Zander | Amaul | high | inat+gbif_curated |

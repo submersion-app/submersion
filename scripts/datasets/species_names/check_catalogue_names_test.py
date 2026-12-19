@@ -7,10 +7,12 @@ No test touches the network: the fetch functions are stubbed.
 """
 
 import csv
+import http.client
 import importlib.util
 import io
 import json
 import os
+import socket
 import tempfile
 import unittest
 import urllib.error
@@ -271,7 +273,8 @@ class RunCheckTest(unittest.TestCase):
             chk, "fetch_inat_names", side_effect=lambda n, w: asked.append(n) or []
         ):
             _, synonyms, _ = chk.run_check([OCTOPUS], arbs, "unused")
-        self.assertEqual(asked, ["Octopus nova"])
+        # The accepted name first; with nothing there, the catalogue's own.
+        self.assertEqual(asked, ["Octopus nova", "Octopus vulgaris"])
         self.assertEqual(synonyms, {"sp_common_octopus": "Octopus nova"})
 
     def test_unmatched_is_recorded(self):
@@ -504,12 +507,13 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(
             rows[0],
-            ["id", "scientificName", "englishName", "currentName", "sourceName", "status", "confidence", "sources"],
+            ["id", "scientificName", "englishName", "currentName", "sourceName", "status", "confidence", "sources",
+             "flags"],
         )
         self.assertEqual(
             rows[1],
             ["sp_common_octopus", "Octopus vulgaris", "Common Octopus", "Gewoehnlicher Krake",
-             "Gemeiner Krake", "differs", "high", "inat+gbif_curated"],
+             "Gemeiner Krake", "differs", "high", "inat+gbif_curated", ""],
         )
         self.assertEqual(matches, {"synonyms": {}, "unmatched": {}})
         self.assertIn("de ", printed)
@@ -524,6 +528,236 @@ class MainTest(unittest.TestCase):
         species = [dict(OCTOPUS, id=f"sp_{i}") for i in range(50)]
         _, _, _, printed = self.run_main(species)
         self.assertIn("species: 50 of 50", printed)
+
+
+ORCA = {"id": "sp_orca", "commonName": "Orca", "scientificName": "Orcinus orca"}
+
+
+class EnglishEqualCurrentNameTest(unittest.TestCase):
+    """A current name that is the English word again (Orca, Zander) is a real
+    name in many languages: sources that list it must confirm it."""
+
+    def test_source_listing_the_english_word_confirms_it(self):
+        gbif = [v("Orca", "spa", "a"), v("Orca", "spa", "b"), v("Espadarte", "spa", WORMS)]
+        inat = [{"locale": "es", "name": "Orca", "position": 0}]
+        row = chk.check_species(ORCA, {"key": 1}, gbif, inat, {"es": "Orca"})["es"]
+        self.assertEqual((row["status"], row["sourceName"]), ("same", "Orca"))
+
+    def test_only_source_is_the_english_word_is_same_not_no_source(self):
+        row = chk.check_species(ORCA, {"key": 1}, [v("Orca", "spa")], [], {"es": "Orca"})["es"]
+        self.assertEqual(row["status"], "same")
+
+    def test_source_backing_the_english_word_demotes_a_suggestion(self):
+        gbif = [v("Espadarte", "spa", WORMS)]
+        inat = [{"locale": "es", "name": "Espadarte", "position": 0}]
+        row = chk.check_species(ORCA, {"key": 1}, gbif, inat, {"es": "Orca"}, {"es": {"Orca"}})["es"]
+        self.assertEqual((row["status"], row["confidence"]), ("differs", "review"))
+
+    def test_other_locales_still_drop_the_english_word(self):
+        gbif = [v("Orca", "deu", "a"), v("Orca", "deu", "b"), v("Schwertwal", "deu")]
+        rows = chk.check_species(ORCA, {"key": 1}, gbif, [], {"de": "Schwertwal"})
+        self.assertEqual(rows["de"]["status"], "same")
+
+
+class ScriptTest(unittest.TestCase):
+    """Arabic, Hebrew, Japanese and Chinese names must be in their own script;
+    romanised names filed under those languages are not candidates."""
+
+    def test_in_script(self):
+        self.assertTrue(chk.in_script("هامور", "ar"))
+        self.assertFalse(chk.in_script("Hamour", "ar"))
+        self.assertTrue(chk.in_script("כריש ענק", "he"))
+        self.assertFalse(chk.in_script("Karish anak", "he"))
+        self.assertTrue(chk.in_script("マダコ", "ja"))
+        self.assertTrue(chk.in_script("真蛸", "ja"))
+        self.assertFalse(chk.in_script("Ma-dako tako", "ja"))
+        self.assertTrue(chk.in_script("鲸鲨", "zh"))
+        self.assertFalse(chk.in_script("Tofu sa", "zh"))
+        self.assertTrue(chk.in_script("Hamour", "de"))
+
+    def test_romanised_gbif_and_inat_names_are_dropped(self):
+        gbif = [v("Hamour", "ara", "a"), v("Hamour", "ara", "b"), v("هامور", "ara")]
+        inat = [{"locale": "ar", "name": "Hamrah", "position": 0}]
+        self.assertEqual(chk.names_for(OCTOPUS, gbif, inat, {"ar"}), {"ar": "هامور"})
+
+    def test_romanised_only_is_no_source(self):
+        row = chk.check_species(OCTOPUS, {"key": 1}, [v("Hamour", "ara")], [], {"ar": "أخطبوط"})["ar"]
+        self.assertEqual(row["status"], "no_source")
+
+    def test_romanised_wikidata_names_are_dropped(self):
+        got = chk.parse_wikidata([wd("A b", "ar", "Hamour"), wd("A b", "ar", "هامور")])
+        self.assertEqual(got["A b"]["ar"], {"هامور"})
+
+    def test_current_name_out_of_script_is_flagged(self):
+        row = chk.check_species(OCTOPUS, {"key": 1}, [v("Samak el teen", "ara")], [], {"ar": "Samak el teen"})["ar"]
+        self.assertEqual(row["flags"], "current_script")
+        ok = chk.check_species(OCTOPUS, {"key": 1}, [], [], {"ar": "أخطبوط"})["ar"]
+        self.assertEqual(ok["flags"], "")
+
+
+class SharedHanTest(unittest.TestCase):
+    """Rare characters both scripts use (outside GB2312, inside Big5) are not
+    Traditional-only."""
+
+    def test_simplified_names_with_shared_rare_characters_pass(self):
+        for name in ("蓝点魟", "牛尾魟", "毛躄鱼", "蠵龟", "丝鳍拟花鮨"):
+            self.assertFalse(chk.is_traditional(name), name)
+        self.assertTrue(chk.is_traditional("章魚"))
+
+    def test_traditional_current_zh_name_is_flagged(self):
+        row = chk.check_species(OCTOPUS, {"key": 1}, [], [], {"zh": "北美河貍"})["zh"]
+        self.assertEqual(row["flags"], "current_traditional")
+
+
+class SynonymFallbackTest(unittest.TestCase):
+    MATCH = {
+        "matchType": "EXACT", "rank": "SPECIES", "status": "SYNONYM", "usageKey": 5,
+        "acceptedUsageKey": 6, "species": "Octopus nova",
+    }
+
+    def run_synonym(self, inat_by_name, wikidata):
+        arbs = {"de": {"species_common_octopus_name": "Alt"}}
+        asked = []
+
+        def inat(name, work):
+            asked.append(name)
+            return inat_by_name.get(name, [])
+
+        with mock.patch.object(chk, "fetch_gbif_match", return_value=self.MATCH), mock.patch.object(
+            chk, "fetch_gbif_vernacular", return_value=[v("Neu", source=WORMS)]
+        ), mock.patch.object(chk, "fetch_inat_names", side_effect=inat), mock.patch.object(
+            chk, "fetch_wikidata", return_value=wikidata
+        ) as fw:
+            rows, _, _ = chk.run_check([OCTOPUS], arbs, "unused")
+        return rows["de"][0], asked, fw.call_args[0][0]
+
+    def test_inat_falls_back_to_the_catalogue_name(self):
+        names = {"Octopus vulgaris": [{"locale": "de", "name": "Neu", "position": 0}]}
+        row, asked, _ = self.run_synonym(names, {})
+        self.assertEqual(asked, ["Octopus nova", "Octopus vulgaris"])
+        self.assertEqual(row["sources"], "inat+gbif_curated")
+
+    def test_no_fallback_when_the_accepted_name_has_names(self):
+        names = {"Octopus nova": [{"locale": "de", "name": "Neu", "position": 0}]}
+        _, asked, _ = self.run_synonym(names, {})
+        self.assertEqual(asked, ["Octopus nova"])
+
+    def test_wikidata_is_asked_and_merged_for_both_names(self):
+        row, _, wanted = self.run_synonym({}, {"Octopus vulgaris": {"de": {"Neu"}}})
+        self.assertEqual(sorted(wanted), ["Octopus nova", "Octopus vulgaris"])
+        self.assertEqual(row["sources"], "gbif_curated+wikidata")
+
+
+class CacheResilienceTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.cache = os.path.join(self._tmp.name, "x.json")
+        sleep = mock.patch.object(chk.time, "sleep")
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
+
+    def get(self, side_effect):
+        with mock.patch.object(chk.urllib.request, "urlopen", side_effect=side_effect) as op:
+            return chk._get_json("http://x", self.cache), op
+
+    def test_truncated_cache_is_refetched(self):
+        with open(self.cache, "w", encoding="utf-8") as fh:
+            fh.write('{"a": ')
+        data, op = self.get([FakeResponse({"a": 1})])
+        self.assertEqual((data, op.call_count), ({"a": 1}, 1))
+        with open(self.cache, encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh), {"a": 1})
+
+    def test_write_leaves_no_temporary_files(self):
+        self.get([FakeResponse({"a": 1})])
+        self.assertEqual(os.listdir(self._tmp.name), ["x.json"])
+
+    def test_failed_write_leaves_no_cache_file(self):
+        with mock.patch.object(chk.json, "dump", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                self.get([FakeResponse({"a": 1})])
+        self.assertEqual(os.listdir(self._tmp.name), [])
+
+    def test_failed_cleanup_still_raises_the_write_error(self):
+        with mock.patch.object(chk.json, "dump", side_effect=OSError("disk full")), mock.patch.object(
+            chk.os, "unlink", side_effect=OSError("busy")
+        ):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                self.get([FakeResponse({"a": 1})])
+
+    def test_transient_read_errors_are_retried(self):
+        errors = [
+            http.client.IncompleteRead(b"x"),
+            ConnectionResetError("reset"),
+            socket.timeout("slow"),
+            FakeResponse({"ok": 1}),
+        ]
+        data, op = self.get(errors)
+        self.assertEqual((data, op.call_count), ({"ok": 1}, 4))
+
+    def test_retry_after_is_honoured(self):
+        error = urllib.error.HTTPError("http://x", 429, "slow down", {"Retry-After": "7"}, io.BytesIO(b""))
+        self.get([error, FakeResponse({"ok": 1})])
+        self.sleep.assert_called_once_with(7)
+
+    def test_unparseable_retry_after_falls_back_to_backoff(self):
+        error = urllib.error.HTTPError("http://x", 503, "busy", {"Retry-After": "soon"}, io.BytesIO(b""))
+        self.get([error, FakeResponse({"ok": 1})])
+        self.sleep.assert_called_once_with(2)
+
+
+class SeparatorTest(unittest.TestCase):
+    def test_list_separators_and_parenthesised_alternates(self):
+        self.assertEqual(chk.normalise("美国短吻鳄、密河鳄"), "美国短吻鳄")
+        self.assertEqual(chk.normalise("章鱼，真蛸"), "章鱼")
+        self.assertEqual(chk.normalise("هامور، كشر"), "هامور")
+        self.assertEqual(chk.normalise("krake; pulpo"), "Krake")
+        self.assertEqual(chk.normalise("豹纹泽鳝（豹纹勾吻鯙）"), "豹纹泽鳝")
+        self.assertEqual(chk.normalise("Gemeiner Krake (Mittelmeer)"), "Gemeiner Krake")
+        self.assertEqual(chk.normalise("(nur Klammer)"), "(nur Klammer)")
+
+
+class AccentOnlyTest(unittest.TestCase):
+    def test_accent_only_difference_is_never_high(self):
+        sig = {"inat": {"barbo indico"}, "gbif_curated": {"barbo indico"}, "wikidata": set()}
+        self.assertEqual(chk.confidence("Barbo índico", "Barbo indico", sig)[0], "review")
+
+    def test_accent_only_row_is_flagged(self):
+        gbif = [v("Barbo indico", "spa", WORMS)]
+        inat = [{"locale": "es", "name": "Barbo indico", "position": 0}]
+        row = chk.check_species(OCTOPUS, {"key": 1}, gbif, inat, {"es": "Barbo índico"})["es"]
+        self.assertEqual((row["status"], row["confidence"], row["flags"]), ("differs", "review", "accent_only"))
+
+
+class HomonymMatchTest(unittest.TestCase):
+    ELODEA = {
+        "matchType": "HIGHERRANK", "rank": "PHYLUM", "status": "ACCEPTED", "usageKey": 7707728,
+        "alternatives": [
+            {"matchType": "EXACT", "rank": "SPECIES", "status": "ACCEPTED", "usageKey": 2865448,
+             "canonicalName": "Elodea canadensis"},
+            {"matchType": "EXACT", "rank": "SPECIES", "status": "SYNONYM", "usageKey": 8684406,
+             "acceptedUsageKey": 2865448, "canonicalName": "Elodea canadensis"},
+        ],
+    }
+
+    def test_single_accepted_exact_alternative_is_taken(self):
+        got = chk.match_gbif(self.ELODEA)
+        self.assertEqual(got, {"key": 2865448, "synonym": False, "name": "Elodea canadensis"})
+
+    def test_two_accepted_alternatives_stay_unmatched(self):
+        first = self.ELODEA["alternatives"][0]
+        two = dict(self.ELODEA, alternatives=[first, dict(first, usageKey=9)])
+        self.assertIsNone(chk.match_gbif(two))
+
+    def test_fuzzy_alternatives_are_not_taken(self):
+        fuzzy = dict(self.ELODEA, alternatives=[dict(self.ELODEA["alternatives"][0], matchType="FUZZY")])
+        self.assertIsNone(chk.match_gbif(fuzzy))
+
+    def test_match_asks_for_alternatives(self):
+        with mock.patch.object(chk, "_get_json", return_value={}) as get:
+            chk.fetch_gbif_match("Elodea canadensis", "unused")
+        self.assertIn("verbose=true", get.call_args[0][0])
 
 
 if __name__ == "__main__":

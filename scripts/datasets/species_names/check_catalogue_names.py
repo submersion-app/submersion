@@ -8,9 +8,10 @@ its names in the other app languages live in the ARB files under
 English. This check looks each species up by its scientific name and picks
 a source name per language with the same rule the species pack uses, so a
 name the pack would show for an outside species is judged by the same
-standard as the catalogue's own. It mirrors names.py of
-submersion-app/species-pack: `normalise`, `pick_name`, `_inat_preferred`
-and `names_for` are the same logic.
+standard as the catalogue's own. `pick_name` and the GBIF and iNaturalist
+reading start from names.py of submersion-app/species-pack; this copy adds
+the checks below (script, Traditional Chinese, wider list separators, an
+English-equal current name), which the pack does not have yet.
 
 Per species and locale the check reports one status:
 
@@ -18,11 +19,25 @@ Per species and locale the check reports one status:
 - differs: the source has a name and it differs from the current one
 - no_source: the source has no name; the current name stays
 - no_gbif_match: the scientific name has no exact GBIF species match
-  (fuzzy matches are not taken)
+  (fuzzy matches are not taken; when GBIF stops at a higher rank because
+  several authors' usages of the name compete, the single accepted exact
+  species among its alternatives is taken)
 
-Chinese: the app's is Simplified, so GBIF names with Traditional-only
-characters are dropped (`is_traditional`, a Big5/GB2312 heuristic) before
-the pick; iNaturalist's zh-CN is Simplified already.
+A current name that is the English or scientific name again (Orca, Zander)
+is still a real name in many languages, so for its own locale a source that
+lists it confirms it; English duplicates are dropped only for other names.
+
+Arabic, Hebrew, Japanese and Chinese source names with no character of that
+script (romanised names such as "Hamour") are dropped before the pick.
+Chinese: the app's is Simplified, so GBIF and plain-zh Wikidata names with
+Traditional-only characters are dropped too (`is_traditional`, a Big5/GB2312
+heuristic with an allowlist of rare characters both scripts use);
+iNaturalist's zh-CN is Simplified already.
+
+`flags` marks problems with the current name itself: current_script (not in
+the locale's script), current_traditional (Traditional-only characters in
+Chinese) and accent_only (the suggestion differs only in accents, which is
+never rated high).
 
 Each `differs` row also gets a confidence tier. Three sources are read
 independently: (a) iNaturalist's preferred name, (b) GBIF names from curated
@@ -33,8 +48,8 @@ checklists only (WoRMS, Catalogue of Life), (c) Wikidata's label and
 
 - high: at least two sources confirm the suggestion and none confirms the
   current name; a candidate for an automatic correction
-- review: anything else (fewer than two sources, or a source that backs the
-  current name)
+- review: anything else (fewer than two sources, a source that backs the
+  current name, or a difference in accents only)
 
 Nothing is written to the ARB files; the report is for a human to review.
 GBIF vernacular names can be regional or plain wrong, so a suggestion is a
@@ -44,17 +59,22 @@ Run: python3 scripts/datasets/species_names/check_catalogue_names.py \
          [--work <cache dir>] [--out <report dir>] [--limit N]
 
 Network access is only in the `fetch_*` functions; the test file stubs them.
-Re-running is cheap: every response is cached under the work folder.
+Re-running is cheap: every response is cached under the work folder. For a
+species GBIF treats as a synonym, iNaturalist and Wikidata are also asked for
+the catalogue's own name, since they may still file the species under it.
 """
 
 import argparse
 import csv
 import hashlib
+import http.client
 import json
 import os
+import re
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -114,13 +134,58 @@ _COL = "Catalogue of Life"
 _INAT_INTERVAL = 1.0
 _last_inat = [0.0]
 _RETRIES = 4
+_MAX_RETRY_AFTER = 120
+
+# Name list separators: Latin, CJK and Arabic commas and semicolons.
+_LIST_SEPARATORS = re.compile("[,\uff0c\u3001;\uff1b\u060c\u061b]")
+# A trailing alternate in parentheses, ASCII or full-width.
+_TRAILING_ALTERNATE = re.compile("\\s*[(\uff08][^()\uff08\uff09]*[)\uff09]\\s*$")
+
+# App locale: the code point ranges of its script. A source name in one of
+# these locales needs at least one character from them.
+_HAN = ((0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x20000, 0x3134F))
+_SCRIPTS = {
+    "ar": ((0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF)),
+    "he": ((0x0590, 0x05FF), (0xFB1D, 0xFB4F)),
+    "ja": ((0x3040, 0x30FF), (0x31F0, 0x31FF), (0xFF66, 0xFF9F)) + _HAN,
+    "zh": _HAN,
+}
+
+# Characters Big5 has and GB2312 lacks that Simplified Chinese uses as well
+# (stingray, frogfish, sea bass and loggerhead turtle names).
+_SHARED_HAN = frozenset("\u9b5f\u8e84\u9ba8\u8835")
 
 
 def normalise(name):
-    """The first name of a comma list, trimmed, its first letter upper-cased
-    (as the English name is built); empty when nothing is left."""
-    first = (name or "").split(",")[0].strip()
+    """The first name of a list (comma, semicolon, CJK or Arabic separators),
+    without a trailing alternate in parentheses, trimmed, its first letter
+    upper-cased (as the English name is built); empty when nothing is
+    left."""
+    first = _LIST_SEPARATORS.split(name or "")[0].strip()
+    first = _TRAILING_ALTERNATE.sub("", first).strip() or first
     return first[:1].upper() + first[1:] if first else ""
+
+
+def in_script(name, locale):
+    """True when `name` has a character of `locale`'s script, or the locale
+    has no script rule (Latin-script languages)."""
+    ranges = _SCRIPTS.get(locale)
+    if not ranges:
+        return True
+    return any(lo <= ord(char) <= hi for char in name or "" for lo, hi in ranges)
+
+
+def fold_marks(text):
+    """`text` case-folded and without accents or other combining marks."""
+    decomposed = unicodedata.normalize("NFD", text or "")
+    bare = "".join(char for char in decomposed if not unicodedata.combining(char))
+    return unicodedata.normalize("NFC", bare).casefold()
+
+
+def accent_only(current, suggestion):
+    """True when the two names differ, but only in accents."""
+    a, b = normalise(current), normalise(suggestion)
+    return a.casefold() != b.casefold() and fold_marks(a) == fold_marks(b)
 
 
 def _source_rank(source):
@@ -159,7 +224,7 @@ def pick_name(gbif, inat_preferred):
     return preferred or None
 
 
-def _inat_preferred(inat_names, locales, same=frozenset()):
+def _inat_preferred(inat_names, locales, same=frozenset(), app_locale=None):
     for locale in locales:
         valid = [
             n
@@ -168,6 +233,7 @@ def _inat_preferred(inat_names, locales, same=frozenset()):
             and n.get("is_valid", True)
             and n.get("name")
             and normalise(n["name"]).casefold() not in same
+            and in_script(normalise(n["name"]), app_locale)
         ]
         if valid:
             return min(valid, key=lambda n: n.get("position", 0))["name"]
@@ -181,10 +247,13 @@ def is_traditional(name):
     legacy encodings: Big5 covers Traditional characters and GB2312
     Simplified ones, hence a character Big5 encodes and GB2312 does not is
     Traditional-only. Characters both share (and Simplified-only ones, which
-    Big5 lacks) never trigger it. A heuristic: a Traditional name made only
-    of shared characters passes.
+    Big5 lacks) never trigger it, nor do the rare characters in
+    `_SHARED_HAN`, which GB2312 lacks but Simplified Chinese uses too. A
+    heuristic: a Traditional name made only of shared characters passes.
     """
     for char in name:
+        if char in _SHARED_HAN:
+            continue
         try:
             char.encode("gb2312")
             continue
@@ -198,11 +267,14 @@ def is_traditional(name):
     return False
 
 
-def _same_names(candidate):
+def _same_names(candidate, keep=frozenset()):
+    """The English and scientific names (case-folded), which are dropped as
+    source names, except those in `keep` (a current name that is the
+    English word again)."""
     return {
         (candidate.get("commonName") or "").casefold(),
         (candidate.get("scientificName") or "").casefold(),
-    }
+    } - set(keep)
 
 
 def _gbif_listed(gbif_results, locale, same):
@@ -215,14 +287,16 @@ def _gbif_listed(gbif_results, locale, same):
         for r in gbif_results
         if r.get("language") in gbif_codes
         and normalise(r.get("vernacularName")).casefold() not in same
+        and in_script(normalise(r.get("vernacularName")), locale)
         and not (locale == "zh" and is_traditional(r.get("vernacularName") or ""))
     ]
 
 
-def names_for(candidate, gbif_results, inat_names, locales=None):
+def names_for(candidate, gbif_results, inat_names, locales=None, keep=frozenset()):
     """`candidate`'s names by app locale, without English, and without a
-    name that is only its English or scientific name again."""
-    same = _same_names(candidate)
+    name that is only its English or scientific name again (unless it is in
+    `keep`)."""
+    same = _same_names(candidate, keep)
     out = {}
     # Left out before choosing, so an English or scientific duplicate that
     # many sources list never wins and leaves the language with no name.
@@ -230,7 +304,7 @@ def names_for(candidate, gbif_results, inat_names, locales=None):
         if locales is not None and locale not in locales:
             continue
         listed = _gbif_listed(gbif_results, locale, same)
-        name = pick_name(listed, _inat_preferred(inat_names, inat_locales, same))
+        name = pick_name(listed, _inat_preferred(inat_names, inat_locales, same, locale))
         if name:
             out[locale] = name
     return out
@@ -274,7 +348,7 @@ def parse_wikidata(bindings):
             continue
         locale = by_lang.get(lang)
         name = normalise(text)
-        if not locale or not name:
+        if not locale or not name or not in_script(name, locale):
             continue
         if locale == "zh" and is_traditional(name):
             continue
@@ -282,12 +356,12 @@ def parse_wikidata(bindings):
     return out
 
 
-def source_signals(species, locale, gbif_results, inat_names, wikidata_names):
+def source_signals(species, locale, gbif_results, inat_names, wikidata_names, keep=frozenset()):
     """The names the three independent sources give `species` in `locale`,
     as case-folded sets: {"inat", "gbif_curated", "wikidata"}. English and
     scientific duplicates are dropped as in `names_for`."""
-    same = _same_names(species)
-    inat = normalise(_inat_preferred(inat_names, LOCALES[locale][1], same))
+    same = _same_names(species, keep)
+    inat = normalise(_inat_preferred(inat_names, LOCALES[locale][1], same, locale))
     curated = {
         normalise(r.get("vernacularName")).casefold()
         for r in _gbif_listed(gbif_results, locale, same)
@@ -305,14 +379,28 @@ def source_signals(species, locale, gbif_results, inat_names, wikidata_names):
 
 def confidence(current, suggestion, signals):
     """(tier, confirming sources) for a `differs` row. `high` when at least
-    two sources confirm `suggestion` and none confirms `current`; `review`
-    otherwise. `signals` is the result of `source_signals`."""
+    two sources confirm `suggestion`, none confirms `current` and they
+    differ in more than accents; `review` otherwise. `signals` is the
+    result of `source_signals`."""
     want = normalise(suggestion).casefold()
     have = normalise(current).casefold()
     confirming = [s for s in SOURCE_ORDER if want in signals.get(s, ())]
     backs_current = any(have in signals.get(s, ()) for s in SOURCE_ORDER)
-    tier = "high" if len(confirming) >= 2 and not backs_current else "review"
-    return tier, confirming
+    high = len(confirming) >= 2 and not backs_current and not accent_only(current, suggestion)
+    return ("high" if high else "review"), confirming
+
+
+def current_flags(current, locale, status, source):
+    """Problems with the current name itself, "+"-joined (see the module
+    docstring)."""
+    flags = []
+    if current and not in_script(current, locale):
+        flags.append("current_script")
+    if locale == "zh" and current and is_traditional(current):
+        flags.append("current_traditional")
+    if status == "differs" and accent_only(current, source):
+        flags.append("accent_only")
+    return "+".join(flags)
 
 
 def check_species(species, gbif_match, gbif_results, inat_names, current_by_locale, wikidata_names=None):
@@ -321,16 +409,17 @@ def check_species(species, gbif_match, gbif_results, inat_names, current_by_loca
     locale to the species' ARB name; `wikidata_names` maps a locale to the
     Wikidata names of the species (see `parse_wikidata`)."""
     rows = {}
-    if gbif_match is None:
-        sources = {}
-    else:
-        sources = names_for(species, gbif_results, inat_names, set(current_by_locale))
     for locale, current in current_by_locale.items():
-        source = sources.get(locale, "")
+        # The current name is kept even when it is the English word again,
+        # so a source listing it confirms it.
+        keep = {normalise(current).casefold()} if current else set()
+        source = ""
+        if gbif_match is not None:
+            source = names_for(species, gbif_results, inat_names, {locale}, keep).get(locale, "")
         status = classify(current, source, gbif_match is not None)
         tier, confirming = "", []
         if status == "differs":
-            signals = source_signals(species, locale, gbif_results, inat_names, wikidata_names)
+            signals = source_signals(species, locale, gbif_results, inat_names, wikidata_names, keep)
             tier, confirming = confidence(current, source, signals)
         rows[locale] = {
             "id": species["id"],
@@ -341,6 +430,7 @@ def check_species(species, gbif_match, gbif_results, inat_names, current_by_loca
             "status": status,
             "confidence": tier,
             "sources": "+".join(confirming),
+            "flags": current_flags(current, locale, status, source),
         }
     return rows
 
@@ -350,9 +440,25 @@ def match_gbif(response):
     response, or None. Only an exact match at species rank counts; ACCEPTED
     and DOUBTFUL read the matched species, a synonym its accepted species.
     `name` is the species whose names are read (the accepted name for a
-    synonym), used to query iNaturalist."""
+    synonym), used to query iNaturalist.
+
+    A HIGHERRANK answer (several authors' usages of the name compete, as for
+    Elodea canadensis) is resolved when exactly one of its `alternatives`
+    (asked for with verbose=true) is an exact, accepted species."""
     if not isinstance(response, dict):
         return None
+    if response.get("matchType") == "HIGHERRANK":
+        accepted = [
+            a
+            for a in response.get("alternatives") or []
+            if isinstance(a, dict)
+            and a.get("matchType") == "EXACT"
+            and a.get("rank") == "SPECIES"
+            and a.get("status") == "ACCEPTED"
+        ]
+        if len(accepted) != 1:
+            return None
+        response = accepted[0]
     if response.get("matchType") != "EXACT" or response.get("rank") != "SPECIES":
         return None
     status = response.get("status")
@@ -382,15 +488,60 @@ def describe_unmatched(response):
     }
 
 
+# Failures worth another attempt: connection and read errors (including a
+# read timeout, which is socket.timeout, an OSError, before Python 3.10), a
+# truncated or garbled body.
+_TRANSIENT = (OSError, http.client.HTTPException, ValueError)
+
+
+def _read_cache(cache):
+    """(True, data) for a readable cache file, else (False, None): a missing,
+    truncated or garbled file is a miss and gets fetched again."""
+    try:
+        with open(cache, encoding="utf-8") as fh:
+            return True, json.load(fh)
+    except (OSError, ValueError):
+        return False, None
+
+
+def _write_cache(cache, data):
+    """Writes `data` to a temporary file next to `cache`, then moves it into
+    place, so an interrupted write never leaves a truncated cache file."""
+    folder = os.path.dirname(cache) or "."
+    os.makedirs(folder, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=folder, prefix=".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False)
+        os.replace(tmp, cache)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _retry_after(error, default):
+    """The seconds an HTTP error's Retry-After header asks for (capped), or
+    `default` when it has none in seconds."""
+    headers = getattr(error, "headers", None) or {}
+    try:
+        return min(max(int(headers.get("Retry-After")), 0), _MAX_RETRY_AFTER)
+    except (TypeError, ValueError):
+        return default
+
+
 def _get_json(url, cache):
     """`url` as JSON, read from `cache` when it is there. A 404 is cached as
     an empty object; other failures are retried, then raised."""
-    if os.path.exists(cache):
-        with open(cache, encoding="utf-8") as fh:
-            return json.load(fh)
+    found, data = _read_cache(cache)
+    if found:
+        return data
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     data = None
     for attempt in range(_RETRIES):
+        wait = 2 ** (attempt + 1)
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 data = json.loads(response.read().decode("utf-8"))
@@ -401,13 +552,12 @@ def _get_json(url, cache):
                 break
             if attempt == _RETRIES - 1:
                 raise
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            wait = _retry_after(error, wait)
+        except _TRANSIENT:
             if attempt == _RETRIES - 1:
                 raise
-        time.sleep(2 ** (attempt + 1))
-    os.makedirs(os.path.dirname(cache), exist_ok=True)
-    with open(cache, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False)
+        time.sleep(wait)
+    _write_cache(cache, data)
     return data
 
 
@@ -417,7 +567,9 @@ def _digest(text):
 
 def fetch_gbif_match(scientific_name, work):
     """GBIF's strict match of `scientific_name` (raw `/species/match`)."""
-    query = urllib.parse.urlencode({"name": scientific_name, "strict": "true", "rank": "SPECIES"})
+    query = urllib.parse.urlencode(
+        {"name": scientific_name, "strict": "true", "rank": "SPECIES", "verbose": "true"}
+    )
     cache = os.path.join(work, "gbif-match", f"{_digest(scientific_name)}.json")
     return _get_json(f"{GBIF_API}/species/match?{query}", cache)
 
@@ -544,17 +696,36 @@ def run_check(species_list, arbs, work):
             if match["synonym"]:
                 synonyms[species["id"]] = match["name"]
             gbif = fetch_gbif_vernacular(match["key"], work)
-            # iNaturalist files a synonym under its accepted name.
+            # iNaturalist usually files a synonym under its accepted name,
+            # but not always: fall back to the catalogue's own name.
             inat = fetch_inat_names(match["name"], work)
+            if not inat and _other_name(sci, match):
+                inat = fetch_inat_names(sci, work)
         fetched.append((species, match, gbif, inat))
         if i % 50 == 0:
             print(f"species: {i} of {len(species_list)}", flush=True)
-    wikidata = fetch_wikidata([m["name"] for _, m, _, _ in fetched if m], work)
+    wanted = []
+    for species, match, _, _ in fetched:
+        if match:
+            wanted.append(match["name"])
+            sci = species.get("scientificName") or ""
+            if _other_name(sci, match):
+                wanted.append(sci)
+    wikidata = fetch_wikidata(wanted, work)
     for species, match, gbif, inat in fetched:
         current = {
             locale: arb.get(arb_key(species["id"]), "") for locale, arb in arbs.items()
         }
-        wd = wikidata.get(match["name"], {}) if match else {}
+        wd = {}
+        if match:
+            # A synonym's Wikidata item may carry either name.
+            names = [match["name"]]
+            sci = species.get("scientificName") or ""
+            if _other_name(sci, match):
+                names.append(sci)
+            for name in names:
+                for locale, found in wikidata.get(name, {}).items():
+                    wd[locale] = wd.get(locale, set()) | set(found)
         for locale, row in check_species(species, match, gbif, inat, current, wd).items():
             rows[locale].append(row)
     for locale in rows:
@@ -562,10 +733,16 @@ def run_check(species_list, arbs, work):
     return rows, synonyms, unmatched
 
 
+def _other_name(sci, match):
+    """True when a synonym match's catalogue name `sci` differs from the
+    accepted name, so it is worth a second lookup."""
+    return bool(match["synonym"] and sci and sci.casefold() != match["name"].casefold())
+
+
 def write_csv(path, rows):
     fields = [
         "id", "scientificName", "englishName", "currentName", "sourceName",
-        "status", "confidence", "sources",
+        "status", "confidence", "sources", "flags",
     ]
     with open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")

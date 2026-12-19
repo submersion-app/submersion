@@ -1,685 +1,685 @@
-id,scientificName,englishName,currentName,sourceName,status,confidence,sources
-sp_achilles_tang,Acanthurus achilles,Achilles Tang,红印刺尾鱼,心斑刺尾鱼,differs,review,inat
-sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,饰纹狗脂鲤,饰纹狗脂鲤,same,,
-sp_alewife,Alosa pseudoharengus,Alewife,淡水大眼鲱,淡水大眼鲱,same,,
-sp_alligator_gar,Atractosteus spatula,Alligator Gar,鳄雀鳝,鳄雀鳝,same,,
-sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,大鳄龟,大鳄龟,same,,
-sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,亚马逊河豚,亚马逊河豚,same,,
-sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,南美海牛,南美海牛,same,,
-sp_american_alligator,Alligator mississippiensis,American Alligator,美国短吻鳄,美国短吻鳄、密河鳄,differs,review,gbif_curated
-sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,美洲牛蛙,美洲牛蛙,same,,
-sp_american_eel,Anguilla rostrata,American Eel,美洲鳗鲡,美洲鳗鲡,same,,
-sp_american_eelgrass,Vallisneria americana,American Eelgrass,美洲苦草,美洲苦草,same,,
-sp_american_paddlefish,Polyodon spathula,American Paddlefish,匙吻鲟,匙吻鲟,same,,
-sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,华丽海葵虾,壮丽海葵虾,differs,review,inat
-sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,罗博海蛞蝓,,no_source,,
-sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,丝鳍拟花鮨,丝鳍拟花鮨,same,,
-sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,阿拉伯神仙鱼,阿拉伯刺盖鱼,differs,high,inat+wikidata
-sp_arapaima,Arapaima gigas,Arapaima,巨骨舌鱼,巨骨舌鱼,same,,
-sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,弧眼鹰鲷,副䱵,differs,high,gbif_curated+wikidata
-sp_arctic_char,Salvelinus alpinus,Arctic Char,北极红点鲑,北极红点鲑,same,,
-sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,箭蟹,刺额箭蟹,differs,review,inat
-sp_asian_arowana,Scleropages formosus,Asian Arowana,美丽硬仆骨舌鱼,美丽硬仆骨舌鱼,same,,
-sp_atlantic_salmon,Salmo salar,Atlantic Salmon,大西洋鲑,大西洋鲑,same,,
-sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,大西洋电鳐,,no_source,,
-sp_australian_bass,Macquaria novemaculeata,Australian Bass,澳洲鲈,,no_source,,
-sp_axolotl,Ambystoma mexicanum,Axolotl,美西钝口螈,美西螈,differs,review,gbif_curated
-sp_ayu,Plecoglossus altivelis,Ayu,香鱼,Hǎi tāi yú,differs,review,gbif_curated
-sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,天蓝花瓶海绵,,no_source,,
-sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,贝加尔油鱼,胎生贝湖鱼,differs,review,inat
-sp_baikal_omul,Coregonus migratorius,Baikal Omul,贝加尔白鲑,贝加尔白鲑,same,,
-sp_baikal_seal,Pusa sibirica,Baikal Seal,贝加尔海豹,贝加尔海豹,same,,
-sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,条纹斑竹鲨,点纹斑竹鲨,differs,high,inat+gbif_curated+wikidata
-sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,带纹蝴蝶鱼,条带蝴蝶鱼,differs,high,inat+wikidata
-sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,红白清洁虾,猬虾,differs,review,inat
-sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,蓝灰扁尾海蛇,蓝灰扁尾海蛇,same,,
-sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,邦盖天竺鲷,考氏鳍竺鲷,differs,review,inat
-sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,红海马夫鱼,红海马夫鱼,same,,
-sp_bar_jack,Carangoides ruber,Bar Jack,条纹鲹,红鲹,differs,review,inat
-sp_barbel,Barbus barbus,Barbel,正鲃,正鲃,same,,
-sp_barramundi,Lates calcarifer,Barramundi,尖吻鲈,盲槽,differs,review,gbif_curated+wikidata
-sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,驼背鲈,,no_source,,
-sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,桶水母,肺状根口水母,differs,review,inat
-sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,巨桶海绵,,no_source,,
-sp_basket_star,Astroboa nuda,Basket Star,筐蛇尾,,no_source,,
-sp_basking_shark,Cetorhinus maximus,Basking Shark,姥鲨,姥鲨,same,,
-sp_bat_ray,Myliobatis californica,Bat Ray,加州鹰鳐,加州鲼,differs,high,inat+wikidata
-sp_bat_star,Patiria miniata,Bat Star,蝠海星,蝙蝠海星,differs,review,inat
-sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,圆燕鱼,圆眼燕鱼,differs,high,inat+wikidata
-sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,尖翅燕鱼,圆翅燕鱼,differs,high,inat+wikidata
-sp_batfish_teira,Platax teira,Longfin Batfish,弯鳍燕鱼,尖翅燕鱼,differs,high,inat+wikidata
-sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,念珠海葵,念珠海葵,same,,
-sp_beluga_whale,Delphinapterus leucas,Beluga Whale,白鲸,白鲸,same,,
-sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,双色异齿鳚,双色异齿鳚,same,,
-sp_bigeye,Heteropriacanthus cruentatus,Glasseye,玻璃大眼鲷,灰鳍异大眼鲷,differs,high,inat+gbif_curated+wikidata
-sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,六带鲹,六带鲹,same,,
-sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,莱氏拟乌贼,莱氏拟乌贼,same,,
-sp_bird_wrasse,Gomphosus varius,Bird Wrasse,杂色尖嘴鱼,杂色尖嘴鱼,same,,
-sp_black_caiman,Melanosuchus niger,Black Caiman,黑凯门鳄,黑凯门鳄,same,,
-sp_black_coral,Antipathes dichotoma,Black Coral,黑珊瑚,,no_source,,
-sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,黑莓鲈,黑莓鲈,same,,
-sp_black_feather_star,Himerometra robustipinna,Black Feather Star,黑羽星,美羽枝,differs,review,inat
-sp_black_piranha,Serrasalmus rhombeus,Black Piranha,菱锯脂鲤,菱锯脂鲤,same,,
-sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,黑海参,黑海参,same,,
-sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,黑鳍梭鱼,竹梭,differs,high,gbif_curated+wikidata
-sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,黑顶礁鲨,大沙,differs,high,gbif_curated+wikidata
-sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,黑边鳍真鲨,黑边鳍真鲨,same,,
-sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,墨角藻,墨角藻,same,,
-sp_blood_star,Henricia leviuscula,Blood Star,血红海星,鸡爪海星,differs,high,inat+wikidata
-sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,蓝伞水母,端棍水母,differs,high,inat+wikidata
-sp_blue_button,Porpita porpita,Blue Button,蓝纽扣水母,银币水母,differs,review,inat
-sp_blue_chromis,Chromis cyanea,Blue Chromis,蓝光鳃鱼,,no_source,,
-sp_blue_coral,Heliopora coerulea,Blue Coral,苍珊瑚,苍珊瑚,same,,
-sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,蓝龙海蛞蝓,紫色翼蓑海牛,differs,review,inat
-sp_blue_groper,Achoerodus viridis,Blue Groper,东澳蓝隆头鱼,绿蓝唇鱼,differs,high,inat+gbif_curated
-sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,蓝指海星,蓝指海星,same,,
-sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,蓝色伪角扁虫,,no_source,,
-sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,环纹刺盖鱼,肩环刺盖鱼,differs,high,inat+wikidata
-sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,蓝环章鱼,新月豹纹蛸,differs,high,inat+wikidata
-sp_blue_sea_star,Linckia multifora,Blue Sea Star,蓝海星,多筛指海星,differs,review,inat
-sp_blue_shark,Prionace glauca,Blue Shark,大青鲨,大青鲨,same,,
-sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,蓝斑梭子蟹,远海梭子蟹,differs,high,inat+wikidata
-sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,蓝斑条尾魟,蓝斑条尾魟,same,,
-sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,蓝点魟,查某仔囝,differs,high,gbif_curated+wikidata
-sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,蓝纹石鲈,蓝仿石鲈,differs,high,inat+wikidata
-sp_blue_tang,Acanthurus coeruleus,Blue Tang,蓝刺尾鱼,蓝刺尾鱼,same,,
-sp_blue_whale,Balaenoptera musculus,Blue Whale,蓝鲸,蓝鲸,same,,
-sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,蓝鳍鲹,黑尻鰺,differs,review,gbif_curated+wikidata
-sp_bluegill,Lepomis macrochirus,Bluegill,蓝鳃太阳鱼,蓝鳃太阳鱼,same,,
-sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,蓝头锦鱼,双带锦鱼,differs,high,inat+gbif_curated
-sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,四带笛鲷,四线笛鲷,differs,review,inat+gbif_curated+wikidata
-sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,蓝纹牙鳚,粗吻短带鳚,differs,review,inat
-sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,博比特虫,拟鳞磷沙蚕,differs,review,inat
-sp_bobtail_squid,Euprymna berryi,Bobtail Squid,耳乌贼,Leung yee jai,differs,review,gbif_curated
-sp_boring_clam,Tridacna crocea,Boring Clam,番红砗磲,番红砗磲,same,,
-sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,宽吻海豚,瓶鼻海豚,differs,review,inat+wikidata
-sp_bowfin,Amia calva,Bowfin,弓鳍鱼,弓鳍鱼,same,,
-sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,箱水母,,no_source,,
-sp_boxfish,Ostracion cubicus,Yellow Boxfish,黄箱鲀,,no_source,,
-sp_brain_coral,Diploria labyrinthiformis,Brain Coral,脑珊瑚,,no_source,,
-sp_brittle_star,Ophiolepis superba,Banded Brittle Star,带纹蛇尾,黄鳞蛇尾,differs,review,inat
-sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,虎斑乌贼,白斑乌贼,differs,high,inat+wikidata
-sp_brook_trout,Salvelinus fontinalis,Brook Trout,美洲红点鲑,美洲红点鲑,same,,
-sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,云斑鮰,云斑鮰,same,,
-sp_brown_trout,Salmo trutta,Brown Trout,褐鳟,褐鳟,same,,
-sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,泡泡珊瑚,泡囊珊瑚,differs,review,inat
-sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,奶嘴海葵,奶嘴海葵,same,,
-sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,公牛藻,牛鞭海带,differs,review,inat
-sp_bull_shark,Carcharhinus leucas,Bull Shark,公牛鲨,公牛真鲨,differs,review,inat
-sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,隆头鹦哥鱼,驼峰大鹦嘴鱼,differs,review,gbif_curated+wikidata
-sp_burbot,Lota lota,Burbot,江鳕,江鳕,same,,
-sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,帆水母,帆水母,same,,
-sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,甘蓝珊瑚,盾形陀螺珊瑚,differs,review,inat
-sp_california_sea_lion,Zalophus californianus,California Sea Lion,加州海狮,加州海狮,same,,
-sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,伊乐藻,,no_gbif_match,,
-sp_candy_crab,Hoplophrys oatesi,Candy Crab,糖果蟹,,no_gbif_match,,
-sp_capybara,Hydrochoerus hydrochaeris,Capybara,水豚,水豚,same,,
-sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,阿氏霓虹脂鲤,宝莲灯鱼,differs,review,gbif_curated
-sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,加勒比礁鲨,,no_gbif_match,,
-sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,加勒比礁鱿,拟鲗鲗枪鱿,differs,review,inat
-sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,康乃馨珊瑚,,no_source,,
-sp_caulerpa,Caulerpa racemosa,Green Grape Algae,海葡萄,总状蕨藻,differs,high,inat+wikidata
-sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,花椰菜珊瑚,鹿角杯形珊瑚,differs,review,inat
-sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,三叶海蛞蝓,三叶突尾海牛,differs,review,inat
-sp_chain_pickerel,Esox niger,Chain Pickerel,暗色狗鱼,暗色狗鱼,same,,
-sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,鹦鹉螺,珍珠鹦鹉螺,differs,review,inat
-sp_channel_catfish,Ictalurus punctatus,Channel Catfish,斑点叉尾鮰,斑点叉尾鮰,same,,
-sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,加勒比礁蟹,棘刺影星蟹,differs,review,inat
-sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,小管福寿螺,小管福寿螺,same,,
-sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,花斑拟唇鱼,柳冷仔,differs,high,gbif_curated+wikidata
-sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,中国大鲵,中国大鲵,same,,
-sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,中华绒螯蟹,中华绒螯蟹,same,,
-sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,背角华无齿蚌,田蚌,differs,review,gbif_curated+wikidata
-sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,帝王鲑,帝王鲑,same,,
-sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,巧克力豆海星,朱古力海星,differs,review,gbif_curated
-sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,圣诞树蠕虫,大旋鳃虫,differs,high,inat+wikidata
-sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,蓝绿光鳃鱼,蓝绿光鳃鱼,same,,
-sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,安娜多彩海蛞蝓,安娜多彩海牛,differs,review,gbif_curated
-sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,戴安娜多彩海蛞蝓,黛安娜多彩海蛞蝓,differs,high,gbif_curated+wikidata
-sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,伊丽莎白多彩海蛞蝓,伊莉莎白多彩海蛞蝓,differs,review,gbif_curated
-sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,洛氏多彩海蛞蝓,,no_source,,
-sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,华丽多彩海蛞蝓,,no_source,,
-sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,威兰多彩海蛞蝓,威廉多彩海蛞蝓,differs,high,inat+gbif_curated+wikidata
-sp_chub,Squalius cephalus,Chub,宽头欧鲢,宽头欧鲢,same,,
-sp_cisco,Coregonus artedi,Cisco,湖白鲑,湖白鲑,same,,
-sp_citron_goby,Gobiodon citrinus,Citron Goby,柠檬虾虎鱼,橙色叶虾虎,differs,review,inat
-sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,克氏双锯鱼,克氏双锯鱼,same,,
-sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,猩红清洁虾,清洁虾,differs,review,inat
-sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,裂唇鱼,裂唇鱼,same,,
-sp_climbing_perch,Anabas testudineus,Climbing Perch,攀鲈,攀鲈,same,,
-sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,长吻单棘鲀,尖吻鲀,differs,high,inat+wikidata
-sp_clown_knifefish,Chitala ornata,Clown Knifefish,铠甲弓背鱼,铠甲弓背鱼,same,,
-sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,小丑海蛞蝓,,no_gbif_match,,
-sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,花斑拟鳞鲀,花斑拟鳞鲀,same,,
-sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,椰子章鱼,Tiáo-Wén-Xiāo,differs,review,gbif_curated
-sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,银鲑,银鲑,same,,
-sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,柯氏隐虾,,no_source,,
-sp_collector_urchin,Tripneustes gratilla,Collector Urchin,收集海胆,白棘三列海胆,differs,high,inat+wikidata
-sp_colt_coral,Cladiella australis,Colt Coral,柯尔特软珊瑚,南部小枝软珊瑚,differs,review,inat
-sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,球栉水母,,no_source,,
-sp_common_bream,Abramis brama,Common Bream,欧鳊,欧鳊,same,,
-sp_common_carp,Cyprinus carpio,Common Carp,欧洲鲤,鲤鱼,differs,review,gbif_curated+wikidata
-sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,欧洲乌贼,,no_source,,
-sp_common_dolphin,Delphinus delphis,Common Dolphin,真海豚,Putong haitun,differs,review,gbif_curated
-sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,普通鹰鳐,,no_source,,
-sp_common_frog,Rana temporaria,Common Frog,欧洲林蛙,林蛙,differs,review,gbif_curated+wikidata
-sp_common_lionfish,Pterois volitans,Common Lionfish,翱翔蓑鲉,火烘,differs,high,gbif_curated+wikidata
-sp_common_minnow,Phoxinus phoxinus,Common Minnow,阿尔泰鱥,真鱥,differs,high,inat+wikidata
-sp_common_octopus,Octopus vulgaris,Common Octopus,真蛸,真蛸,same,,
-sp_common_reed,Phragmites australis,Common Reed,芦苇,蒹葭,differs,review,gbif_curated
-sp_common_seahorse,Hippocampus kuda,Common Seahorse,库达海马,管海马,differs,high,inat+wikidata
-sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,拟鳄龟,拟鳄龟,same,,
-sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,罗盘水母,,no_source,,
-sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,加勒比巨海葵,,no_source,,
-sp_convict_tang,Acanthurus triostegus,Convict Tang,横带刺尾鱼,横带刺尾鱼,same,,
-sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,巴西达摩鲨,巴西达摩鲨,same,,
-sp_coontail,Ceratophyllum demersum,Coontail,金鱼藻,金鱼藻,same,,
-sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,铜平鲉,铜平鲉,same,,
-sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,长吻钻嘴鱼,短火箭,differs,review,gbif_curated+wikidata
-sp_coral_crab,Trapezia tigrina,Coral Guard Crab,珊瑚守卫蟹,虎斑梯形蟹,differs,high,inat+gbif_curated+wikidata
-sp_coral_grouper,Cephalopholis miniata,Coral Grouper,青星九棘鲈,青星九棘鲈,same,,
-sp_coral_trout,Plectropomus leopardus,Coral Trout,豹纹鳃棘鲈,七星斑,differs,review,gbif_curated+wikidata
-sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,珊瑚藻,,no_source,,
-sp_cornetfish,Fistularia commersonii,Cornetfish,烟管鱼,扁烟管鱼,differs,review,gbif_curated
-sp_cowfish,Lactoria cornuta,Longhorn Cowfish,角箱鲀,角箱鲀,same,,
-sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,牛鼻鳐,大西洋牛鼻鲼,differs,review,inat
-sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,牛尾魟,,no_source,,
-sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,鳄形牛尾鱼,博氏孔鯒,differs,high,gbif_curated+wikidata
-sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,冠水母,皇冠水母,differs,review,inat
-sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,棘冠海星,棘冠海星,same,,
-sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,橙杯形珊瑚,短管星珊瑚,differs,high,gbif_curated+wikidata
-sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,菹草,菹草,same,,
-sp_cushion_star,Culcita novaeguineae,Cushion Star,面包海星,面包海星,same,,
-sp_day_octopus,Octopus cyanea,Day Octopus,日行章鱼,Lán-Xiāo,differs,review,gbif_curated
-sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,死人指软珊瑚,,no_source,,
-sp_decorator_crab,Camposcia retusa,Decorator Crab,装饰蟹,钝额曲毛蟹,differs,high,inat+wikidata
-sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,深水海扇,,no_source,,
-sp_devil_ray,Mobula mobular,Giant Devil Ray,巨型蝠鲼,日本蝠鱝,differs,review,gbif_curated
-sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,魔鬼鲉,石崇,differs,high,inat+gbif_curated+wikidata
-sp_discus,Symphysodon discus,Discus,七彩神仙鱼,,no_source,,
-sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,分带扁虫,,no_source,,
-sp_doctorfish,Acanthurus chirurgus,Doctorfish,医生刺尾鱼,小带刺尾鱼,differs,review,inat
-sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,裸狐鲣,裸狐鲣,same,,
-sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,巴达维亚海蛞蝓,,no_source,,
-sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,海柠檬,,no_source,,
-sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,兰花拟雀鲷,,no_source,,
-sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,皇家拟雀鲷,,no_source,,
-sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,龙海鳝,豹纹泽鳝（豹纹勾吻鯙）,differs,review,inat
-sp_dugong,Dugong dugon,Dugong,儒艮,儒艮,same,,
-sp_dulse,Palmaria palmata,Dulse,掌状红皮藻,,no_source,,
-sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,东部彩虹鱼,,no_source,,
-sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,鳗尾鲶,,no_source,,
-sp_eelgrass,Zostera marina,Eelgrass,大叶藻,大叶藻,same,,
-sp_electric_catfish,Malapterurus electricus,Electric Catfish,电鲇,电鲇,same,,
-sp_electric_eel,Electrophorus electricus,Electric Eel,电鳗,电鳗,same,,
-sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,象耳海绵,,no_source,,
-sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,麋角珊瑚,,no_source,,
-sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,主刺盖鱼,主刺盖鱼,same,,
-sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,帝王虾,,no_source,,
-sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,肩章鲨,斑点长尾须鲨,differs,review,inat
-sp_eurasian_beaver,Castor fiber,Eurasian Beaver,欧亚河狸,欧亚河狸,same,,
-sp_eurasian_otter,Lutra lutra,Eurasian Otter,水獭,水獭,same,,
-sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,穗状狐尾藻,穗状狐尾藻,same,,
-sp_european_eel,Anguilla anguilla,European Eel,欧洲鳗鲡,欧洲鳗鲡,same,,
-sp_european_grayling,Thymallus thymallus,European Grayling,茴鱼,茴鱼,same,,
-sp_european_perch,Perca fluviatilis,European Perch,河鲈,河鲈,same,,
-sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,欧洲泽龟,欧洲泽龟,same,,
-sp_european_sturgeon,Acipenser sturio,European Sturgeon,欧洲鲟,欧洲鲟,same,,
-sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,伪虎鲸,伪虎鲸,same,,
-sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,缨鳃虫,,no_source,,
-sp_feather_star,Oxycomanthus bennetti,Feather Star,羽星,本氏安妮羽星,differs,review,inat
-sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,拟态革鲀,拟态革鲀,same,,
-sp_finger_coral,Porites porites,Finger Coral,指状珊瑚,,no_source,,
-sp_finger_kelp,Laminaria digitata,Oarweed,掌状海带,掌状海带,same,,
-sp_fire_coral,Millepora dichotoma,Fire Coral,火珊瑚,,no_source,,
-sp_fire_goby,Nemateleotris magnifica,Fire Goby,华丽线塘鳢,大口线塘鳢,differs,high,gbif_curated+wikidata
-sp_fire_urchin,Asthenosoma varium,Fire Urchin,火海胆,,no_source,,
-sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,须毛火蠕虫,,no_source,,
-sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,华丽蓑海牛,火焰扇羽海蛞蝓,differs,review,gbif_curated
-sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,火焰乌贼,火焰花枝,differs,review,gbif_curated
-sp_flame_angelfish,Centropyge loricula,Flame Angelfish,火焰神仙鱼,,no_gbif_match,,
-sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,火焰鹰鲷,盔新䱵,differs,review,inat
-sp_flame_scallop,Ctenoides ales,Flame Scallop,火焰扇贝,翼栉锉蛤,differs,review,inat
-sp_flamefish,Apogon maculatus,Flamefish,火焰天竺鲷,,no_source,,
-sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,平背龟,平背龟,same,,
-sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,铲鮰,铲鮰,same,,
-sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,佛罗里达鳖,佛罗里达鳖,same,,
-sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,花盆珊瑚,,no_source,,
-sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,四眼蝴蝶鱼,四斑蝴蝶鱼,differs,high,inat+wikidata
-sp_french_angelfish,Pomacanthus paru,French Angelfish,法国神仙鱼,巴西刺盖鱼,differs,review,inat
-sp_french_grunt,Haemulon flavolineatum,French Grunt,法国石鲈,黄线仿石鲈,differs,review,inat
-sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,神仙鱼,神仙鱼,same,,
-sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,澳洲淡水鳄,,no_source,,
-sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,淡水石首鱼,淡水石首鱼,same,,
-sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,索氏桃花水母,索氏桃花水母,same,,
-sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,珍珠蚌,珍珠蚌,same,,
-sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,湖针海绵,湖针海绵,same,,
-sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,荷包蛋水母,,no_source,,
-sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,蛙卵珊瑚,花散纹叶珊瑚,differs,review,inat
-sp_fromia_starfish,Fromia monilis,Elegant Starfish,优雅海星,,no_source,,
-sp_frontosa,Cyphotilapia frontosa,Frontosa,六间慈鲷,,no_source,,
-sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,蓝岩栖慈鲷,,no_source,,
-sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,蓝纹梅鲷,黑带鳞鳍梅鲷,differs,high,inat+gbif_curated+wikidata
-sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,黄背梅鲷,黄背梅鲷,same,,
-sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,加拉帕戈斯真鲨,直翅真鲨,differs,review,inat+wikidata
-sp_garibaldi,Hypsypops rubicundus,Garibaldi,加里波第雀鲷,高欢雀鲷,differs,review,inat
-sp_giant_barb,Catlocarpio siamensis,Giant Barb,巨暹罗鲤,,no_source,,
-sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,巨型地毯海葵,巨型列指海葵,differs,high,gbif_curated+wikidata
-sp_giant_clam,Tridacna gigas,Giant Clam,巨砗磲,大砗磲,differs,high,inat+wikidata
-sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,澳洲巨乌贼,阿帕玛后鲗,differs,review,inat
-sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,罗氏沼虾,罗氏沼虾,same,,
-sp_giant_frogfish,Antennarius commerson,Giant Frogfish,巨躄鱼,康氏躄鱼,differs,review,inat
-sp_giant_gourami,Osphronemus goramy,Giant Gourami,长丝鲈,长丝鲈,same,,
-sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,鞍带石斑鱼,鞍带石斑鱼,same,,
-sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,及达尖犁头鳐,及达尖犁头鳐,same,,
-sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,巨藻,巨藻,same,,
-sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,爪哇裸胸鳝,爪哇裸胸鳝,same,,
-sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,双吻前口蝠鲼,双吻蝠鲼,differs,review,inat
-sp_giant_otter,Pteronura brasiliensis,Giant Otter,巨獭,巨獭,same,,
-sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,北太平洋巨型章鱼,水蛸,differs,review,inat
-sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,巨鲈,巨坚鳞鲈,differs,high,inat+wikidata
-sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,巨海兔,黑海兔,differs,review,inat
-sp_giant_snakehead,Channa micropeltes,Giant Snakehead,小盾鳢,小盾鳢,same,,
-sp_giant_trevally,Caranx ignobilis,Giant Trevally,珍鲹,浪人鰺,differs,review,gbif_curated
-sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,偕老同穴,阿氏偕老同穴,differs,high,inat+wikidata
-sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,暗色海蛞蝓,,no_source,,
-sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,舌尾海蛞蝓,,no_source,,
-sp_golden_mahseer,Tor putitora,Golden Mahseer,黄鳍结鱼,黄鳍结鱼,same,,
-sp_golden_perch,Macquaria ambigua,Golden Perch,疑惑麦觉理鲈,疑惑麦觉理鲈,same,,
-sp_goldfish,Carassius auratus,Goldfish,鲫鱼,鲫鱼,same,,
-sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,伊氏石斑鱼,伊氏石斑鱼,same,,
-sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,库尼海蛞蝓,昆氏多彩海蛞蝓,differs,high,gbif_curated+wikidata
-sp_grass_carp,Ctenopharyngodon idella,Grass Carp,草鱼,草鱼,same,,
-sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,灰神仙鱼,弓纹刺盖鱼,differs,review,inat
-sp_great_barracuda,Sphyraena barracuda,Great Barracuda,大梭鱼,大魣,differs,high,inat+gbif_curated+wikidata
-sp_great_crested_newt,Triturus cristatus,Great Crested Newt,冠欧螈,冠欧螈,same,,
-sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,无沟双髻鲨,无沟双髻鲨,same,,
-sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,静水椎实螺,静水椎实螺,same,,
-sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,平角卷螺,平角卷螺,same,,
-sp_great_white_shark,Carcharodon carcharias,Great White Shark,大白鲨,大白鲨,same,,
-sp_green_anaconda,Eunectes murinus,Green Anaconda,森蚺,,no_source,,
-sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,绿裸胸鳝,绿裸胸鳝,same,,
-sp_green_sawfish,Pristis zijsron,Green Sawfish,绿锯鳐,后鳍锯鳐,differs,high,inat+wikidata
-sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,绿海龟,绿海龟,same,,
-sp_greenland_shark,Somniosus microcephalus,Greenland Shark,小头睡鲨,小头睡鲨,same,,
-sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,灰礁鲨,钝吻真鲨,differs,review,inat
-sp_grey_seal,Halichoerus grypus,Grey Seal,灰海豹,灰海豹,same,,
-sp_grey_whale,Eschrichtius robustus,Grey Whale,灰鲸,灰鲸,same,,
-sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,白点叉鼻鲀,白点叉鼻鲀,same,,
-sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,澳洲硬仆骨舌鱼,澳洲硬仆骨舌鱼,same,,
-sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,哈氏地毯海葵,汉氏列指海葵,differs,review,inat
-sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,毛躄鱼,条纹躄鱼,differs,review,inat
-sp_halimeda,Halimeda tuna,Halimeda,仙掌藻,,no_source,,
-sp_hammer_coral,Euphyllia ancora,Hammer Coral,榔头珊瑚,榔头珊瑚,same,,
-sp_harbor_seal,Phoca vitulina,Harbor Seal,港海豹,港海豹,same,,
-sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,油画蜡笔虾,美丽膜角虾,differs,review,inat
-sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,斑胡椒鲷,斑胡椒鲷,same,,
-sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,横带猪齿鱼,七带猪齿鱼,differs,review,inat+gbif_curated
-sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,夏威夷僧海豹,夏威夷僧海豹,same,,
-sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,玳瑁,玳瑁,same,,
-sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,地狱火海葵,,no_source,,
-sp_hellbender,Cryptobranchus alleganiensis,Hellbender,美洲大鲵,美洲大鲵,same,,
-sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,蓝腿寄居蟹,三色细螯寄居蟹,differs,review,inat
-sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,河马,河马,same,,
-sp_hogfish,Lachnolaimus maximus,Hogfish,猪齿鱼,长棘毛唇隆头鱼,differs,review,inat
-sp_horn_shark,Heterodontus francisci,Horn Shark,加州异齿鲨,加州虎鲨,differs,review,inat
-sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,大眼鲹,黑眼鰺,differs,high,gbif_curated+wikidata
-sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,鲎,美洲鲎,differs,high,inat+wikidata
-sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,座头鲸,大翅鲸,differs,high,inat+gbif_curated+wikidata
-sp_humphead_snapper,Macolor macularis,Midnight Snapper,斑点羽鳃笛鲷,斑点羽鳃笛鲷,same,,
-sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,紫色多彩海蛞蝓,紫海牛,differs,review,inat
-sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,布洛克多彩海蛞蝓,公牛多彩海麒麟,differs,high,gbif_curated+wikidata
-sp_irish_moss,Chondrus crispus,Irish Moss,角叉菜,皱波角叉菜,differs,high,inat+wikidata
-sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,折刀鱼,,no_source,,
-sp_japanese_eel,Anguilla japonica,Japanese Eel,鳗鲡,Man Yu,differs,review,gbif_curated
-sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,斑点海蛞蝓,斑围鳃海牛,differs,review,inat
-sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,昆布,辐秘昆布,differs,review,gbif_curated
-sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,肯氏丽龟,肯氏丽龟,same,,
-sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,肯尼亚树软珊瑚,,no_source,,
-sp_king_angelfish,Holacanthus passer,King Angelfish,国王神仙鱼,雀点刺蝶鱼,differs,review,inat
-sp_koi,Cyprinus rubrofuscus,Koi,华南鲤,红褐鲤,differs,review,inat
-sp_lace_coral,Stylaster roseus,Lace Coral,蕾丝珊瑚,,no_source,,
-sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,湖鲟,湖鲟,same,,
-sp_lake_trout,Salvelinus namaycush,Lake Trout,突吻红点鲑,突吻红点鲑,same,,
-sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,鲱形白鲑,鲱形白鲑,same,,
-sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,大口黑鲈,,no_gbif_match,,
-sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,叶鲉,三棘高身鮋,differs,high,gbif_curated+wikidata
-sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,叶海龙,枝叶海马,differs,review,gbif_curated
-sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,皮革软珊瑚,,no_source,,
-sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,棱皮龟,棱皮龟,same,,
-sp_lemon_shark,Negaprion brevirostris,Lemon Shark,柠檬鲨,短吻柠檬鲨,differs,review,inat
-sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,豹纹扁虫,,no_source,,
-sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,豹纹海参,蛇目白尼参,differs,high,inat+wikidata
-sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,豹形海豹,豹海豹,differs,high,inat+gbif_curated+wikidata
-sp_leopard_shark,Triakis semifasciata,Leopard Shark,半带皱唇鲨,,no_source,,
-sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,侏儒蝠鲼,蒙氏蝠鲼,differs,review,inat
-sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,生菜珊瑚,,no_source,,
-sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,生菜海蛞蝓,,no_source,,
-sp_lingcod,Ophiodon elongatus,Lingcod,长条蛇齿单线鱼,长蛇齿单线鱼,differs,review,inat
-sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,狮鬃水母,发形霞水母,differs,review,inat
-sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,蠵龟,红海龟,differs,high,inat+gbif_curated+wikidata
-sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,长刺海胆,,no_source,,
-sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,长触手海葵,,no_source,,
-sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,马夫鱼,马夫鱼,same,,
-sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,黄镊口鱼,黄镊口鱼,same,,
-sp_longnose_gar,Lepisosteus osseus,Longnose Gar,长吻雀鳝,长吻雀鳝,same,,
-sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,长吻鹰鲷,尖吻䱵,differs,review,inat
-sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,长棘鳂,长刺真鳂,differs,review,inat
-sp_lyretail_grouper,Variola louti,Lyretail Grouper,侧牙鲈,侧牙鲈,same,,
-sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,大型梳苔虫,大型梳苔虫,same,,
-sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,华丽海葵,公主海葵,differs,review,inat
-sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,鲯鳅,鲯鳅,same,,
-sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,蝴蝶孔雀慈鲷,,no_source,,
-sp_manatee_grass,Syringodium filiforme,Manatee Grass,海牛草,美洲针叶藻,differs,review,inat
-sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,花斑连鳍䲗,狗圻,differs,high,gbif_curated+wikidata
-sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,灰笛鲷,灰笛鲷,same,,
-sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,雀尾螳螂虾,蝉形齿指虾蛄,differs,review,gbif_curated+wikidata
-sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,刺矛螳螂虾,斑琴虾蛄,differs,review,inat
-sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,双线尖唇鱼,单带尖唇鱼,differs,high,inat+wikidata
-sp_map_pufferfish,Arothron mappa,Map Pufferfish,网纹叉鼻鲀,条纹叉鼻鲀,differs,high,inat+wikidata
-sp_marble_ray,Taeniurops meyeni,Marble Ray,迈氏条尾魟,迈氏副条尾魟,differs,review,inat
-sp_marble_shrimp,Saron marmoratus,Marble Shrimp,大理石虾,乳斑扫帚虾,differs,review,inat
-sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,云纹电鳐,,no_source,,
-sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,维多利亚肺鱼,维多利亚肺鱼,same,,
-sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,海鬣蜥,海鬣蜥,same,,
-sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,巨尾隐龟,巨尾隐龟,same,,
-sp_massive_porites,Porites lobata,Massive Porites Coral,块状滨珊瑚,团块滨珊瑚,differs,high,inat+wikidata
-sp_maxima_clam,Tridacna maxima,Maxima Clam,长砗磲,长砗磲,same,,
-sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,褐石斑鱼,乌鳍石斑鱼,differs,high,inat+wikidata
-sp_mediterranean_moray,Muraena helena,Mediterranean Moray,欧洲海鳝,泽生海鳝,differs,review,inat
-sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,异齿鹦鲷,异齿鹦鲷,same,,
-sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,湄公河巨鲶,巨无齿𱇮,differs,review,inat
-sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,美人鱼扇藻,钙扇藻,differs,review,inat
-sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,墨西哥麗脂鯉,,no_source,,
-sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,多疣海蛞蝓,多疣多彩海蛞蝓,differs,high,gbif_curated+wikidata
-sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,拟态章鱼,拟态异蛸,differs,review,inat
-sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,小须鲸,小须鲸,same,,
-sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,海月水母,海月水母,same,,
-sp_moorish_idol,Zanclus cornutus,Moorish Idol,镰鱼,镰鱼,same,,
-sp_mudpuppy,Necturus maculosus,Mudpuppy,斑泥螈,斑泥螈,same,,
-sp_murray_cod,Maccullochella peelii,Murray Cod,墨瑞鳕,墨瑞鳕,same,,
-sp_mushroom_coral,Fungia fungites,Mushroom Coral,蕈珊瑚,石芝珊瑚,differs,review,inat
-sp_muskellunge,Esox masquinongy,Muskellunge,北美狗鱼,北美狗鱼,same,,
-sp_muskgrass,Chara vulgaris,Muskgrass,普生轮藻,普生轮藻,same,,
-sp_muskrat,Ondatra zibethicus,Muskrat,麝鼠,麝鼠,same,,
-sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,波纹唇鱼,波纹唇鱼,same,,
-sp_narwhal,Monodon monoceros,Narwhal,独角鲸,一角鲸,differs,high,inat+gbif_curated+wikidata
-sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,拿骚石斑鱼,拿骚石斑鱼,same,,
-sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,冠状多角海蛞蝓,鸡冠卷足海牛,differs,review,inat
-sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,多变霓虹海蛞蝓,条凸卷足海牛,differs,high,inat+wikidata
-sp_neon_goby,Elacatinus oceanops,Neon Goby,霓虹虾虎鱼,虹鮈鰕虎鱼,differs,review,inat
-sp_neptune_grass,Posidonia oceanica,Neptune Grass,波喜荡草,海神草,differs,review,inat
-sp_nile_perch,Lates niloticus,Nile Perch,尼罗河鲈,,no_source,,
-sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,尼罗口孵非鲫,尼罗口孵非鲫,same,,
-sp_noble_crayfish,Astacus astacus,Noble Crayfish,奥斯塔欧洲螯虾,奥斯塔欧洲螯虾,same,,
-sp_north_american_beaver,Castor canadensis,North American Beaver,北美河貍,美洲河狸,differs,review,gbif_curated+wikidata
-sp_north_american_river_otter,Lontra canadensis,North American River Otter,北美水獭,北美水獭,same,,
-sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,北象海豹,北象海豹,same,,
-sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,地图龟,地图龟,same,,
-sp_northern_pike,Esox lucius,Northern Pike,白斑狗鱼,北梭子鱼,differs,review,gbif_curated
-sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,北部美洲水蛇,北方水蛇,differs,review,gbif_curated+wikidata
-sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,伯氏蓑海牛,,no_source,,
-sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,护士鲨,铰口鲨,differs,review,inat
-sp_ocean_sunfish,Mola mola,Ocean Sunfish,翻车鱼,曼波,differs,review,gbif_curated+wikidata
-sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,远洋白鳍鲨,长鳍真鲨,differs,review,inat+gbif_curated+wikidata
-sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,眼斑双锯鱼,公子小丑,differs,review,gbif_curated+wikidata
-sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,珍珠魟,南美江魟,differs,review,inat
-sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,橙线海蛞蝓,,no_source,,
-sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,太平洋丽龟,太平洋丽龟,same,,
-sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,橄榄海蛇,光滑剑尾海蛇,differs,review,inat
-sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,蛋白石蓑海牛,,no_source,,
-sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,橙斑刺尾鱼,,no_source,,
-sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,猩猩蟹,日本英雄蟹,differs,high,inat+wikidata
-sp_orca,Orcinus orca,Orca,虎鲸,虎鲸,same,,
-sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,管风琴珊瑚,笙珊瑚,differs,high,gbif_curated+wikidata
-sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,东方胡椒鲷,条斑胡椒鲷,differs,high,inat+gbif_curated+wikidata
-sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,华丽剃刀鱼,剃刀鱼,differs,high,inat+gbif_curated+wikidata
-sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,孔雀锦鱼,孔雀锦鱼,same,,
-sp_oscar,Astronotus ocellatus,Oscar,地图鱼,地图鱼,same,,
-sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,太平洋扁鲨,,no_source,,
-sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,太平洋海刺水母,太平洋海刺水母,same,,
-sp_paddle_grass,Halophila decipiens,Paddle Grass,桨叶海草,毛叶喜盐草,differs,high,inat+wikidata
-sp_painted_frogfish,Antennarius pictus,Painted Frogfish,大斑躄鱼,白斑躄鱼,differs,review,inat
-sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,花纹龙虾,Huk paak mun lung ha,differs,review,gbif_curated
-sp_painted_turtle,Chrysemys picta,Painted Turtle,锦龟,锦龟,same,,
-sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,考氏鳍天竺鲷,丝鳍高身天竺鲷,differs,review,inat
-sp_peacock_bass,Cichla ocellaris,Peacock Bass,眼点丽鱼,眼点丽鱼,same,,
-sp_peacock_flounder,Bothus lunatus,Peacock Flounder,孔雀比目鱼,孔雀鲆,differs,review,inat
-sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,眼斑九棘鲈,斑点九棘鲈,differs,high,inat+gbif_curated+wikidata
-sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,佩氏清洁虾,,no_source,,
-sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,浅海长尾鲨,浅海长尾鲨,same,,
-sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,铅笔海胆,石笔海胆,differs,review,inat
-sp_permit,Trachinotus falcatus,Permit,长鳍鲳鲹,镰鳍鲳鲹,differs,high,inat+wikidata
-sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,波斯地毯扁虫,,no_source,,
-sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,法老乌贼,虎斑乌贼,differs,review,inat
-sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,眼斑叶海蛞蝓,眼斑叶海牛,differs,review,inat
-sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,曲纹叶海蛞蝓,叶海牛,differs,review,inat
-sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,太阳能海蛞蝓,,no_source,,
-sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,毕加索鳞鲀,叉斑锉鳞鲀,differs,high,inat+gbif_curated+wikidata
-sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,猪鼻龟,两爪鳖,differs,review,inat
-sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,皮卡丘海蛞蝓,太平洋多角海牛,differs,review,gbif_curated
-sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,柱状珊瑚,,no_source,,
-sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,短肢领航鲸,短肢领航鲸,same,,
-sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,梅花参,梅花参,same,,
-sp_plate_coral,Montipora capricornis,Plate Coral,板叶珊瑚,,no_source,,
-sp_platypus,Ornithorhynchus anatinus,Platypus,鸭嘴兽,鸭嘴兽,same,,
-sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,海葵瓷蟹,红斑新岩瓷蟹,differs,high,inat+wikidata
-sp_porcupinefish,Diodon hystrix,Porcupinefish,刺鲀,密斑刺鲀,differs,high,inat+wikidata
-sp_porkfish,Anisotremus virginicus,Porkfish,黄纹石鲈,枝异孔石鲈,differs,high,inat+wikidata
-sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,澳洲异齿鲨,澳大利亚虎鲨,differs,high,inat+wikidata
-sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,僧帽水母,僧帽水母,same,,
-sp_potato_grouper,Epinephelus tukula,Potato Grouper,蓝身大斑石斑鱼,蓝身大斑石斑鱼,same,,
-sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,白面刺尾鱼,白胸刺尾鱼,differs,high,inat+wikidata
-sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,布隆迪公主慈鲷,,no_source,,
-sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,脉冲珊瑚,伞软珊瑚,differs,review,inat
-sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,太阳鱼,太阳鱼,same,,
-sp_purple_firefish,Nemateleotris decora,Purple Firefish,紫焰线塘鳢,华丽线塘鳢,differs,review,inat
-sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,紫海胆,紫色球海胆,differs,review,inat+wikidata
-sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,巴氏豆丁海马,巴氏海马,differs,review,gbif_curated
-sp_pyjama_shark,Poroderma africanum,Pyjama Shark,条纹猫鲨,带纹长须猫鲨,differs,high,inat+wikidata
-sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,布格河饰贝,布格河饰贝,same,,
-sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,女王神仙鱼,额斑刺蝶鱼,differs,review,inat
-sp_queen_conch,Aliger gigas,Queen Conch,女王凤凰螺,巨翼凤螺,differs,review,inat
-sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,女王鹦嘴鱼,皇后鹦嘴鱼,differs,high,inat+wikidata
-sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,妪鳞鲀,妪鳞鲀,same,,
-sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,月斑蝴蝶鱼,新月蝴蝶鱼,differs,review,inat+gbif_curated+wikidata
-sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,赛道条纹扁虫,,no_source,,
-sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,虹鳟,虹鳟,same,,
-sp_razorfish,Aeoliscus strigatus,Razorfish,条纹虾鱼,条纹虾鱼,same,,
-sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,短盖肥脂鲤,短盖肥脂鲤,same,,
-sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,纳氏臀点脂鲤,纳氏臀点脂鲤,same,,
-sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,红耳龟,,no_gbif_match,,
-sp_red_emperor,Lutjanus sebae,Red Emperor,川纹笛鲷,厚唇仔,differs,review,gbif_curated+wikidata
-sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,红瘤海星,,no_gbif_match,,
-sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,红唇蝙蝠鱼,红唇蝙蝠鱼,same,,
-sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,赤鲉,赤鮋,differs,review,gbif_curated+wikidata
-sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,双带双锯鱼,二带双锯鱼,differs,high,inat+wikidata
-sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,假面蝴蝶鱼,黄蝴蝶鱼,differs,review,inat
-sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,克氏原螯虾,克氏原螯虾,same,,
-sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,红唇鳚,,no_source,,
-sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,红尾护头鲿,红尾护头鲿,same,,
-sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,珊瑚礁蝠鲼,阿氏前口蝠鱝,differs,review,gbif_curated
-sp_reef_squid,Sepioteuthis australis,Reef Squid,南方礁鱿,南方鲗枪鱿,differs,review,inat
-sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,双棘甲尻鱼,双棘甲尻鱼,same,,
-sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,拟刺尾鲷,拟刺尾鲷,same,,
-sp_remora,Echeneis naucrates,Remora,䲟鱼,鮣,differs,high,gbif_curated+wikidata
-sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,丝带鳗,大口管鼻鳝,differs,review,inat
-sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,环纹海龙,带纹矛吻海龙,differs,high,inat+gbif_curated+wikidata
-sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,特氏海蛞蝓,崔恩多彩海蛞蝓,differs,review,gbif_curated
-sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,灰海豚,瑞氏海豚,differs,review,gbif_curated+wikidata
-sp_roach,Rutilus rutilus,Roach,拟鲤,拟鲤,same,,
-sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,蓝鳍剃刀鱼,蓝鳍剃刀鱼,same,,
-sp_rock_bass,Ambloplites rupestris,Rock Bass,岩钝鲈,岩钝鲈,same,,
-sp_rock_beauty,Holacanthus tricolor,Rock Beauty,三色刺蝶鱼,三色刺蝶鱼,same,,
-sp_rope_sponge,Amphimedon compressa,Rope Sponge,绳索海绵,,no_source,,
-sp_round_stingray,Urobatis halleri,Round Stingray,圆魟,,no_source,,
-sp_royal_gramma,Gramma loreto,Royal Gramma,紫黄七夕鱼,蓝纹鲈,differs,review,inat
-sp_rudd,Scardinius erythrophthalmus,Rudd,红眼鱼,红眼鱼,same,,
-sp_ruffe,Gymnocephalus cernua,Ruffe,密歇根梅花鲈,密歇根梅花鲈,same,,
-sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,帆鳍鳚,帆鳍隆胎鳚,differs,high,inat+wikidata
-sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,豹纹翼甲鲇,清道夫,differs,review,gbif_curated+wikidata
-sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,帆鳍笛鲷,帆鳍笛鲷,same,,
-sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,湾鳄,湾鳄,same,,
-sp_sand_anemone,Heteractis malu,Sand Anemone,沙海葵,,no_source,,
-sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,沙钱,网楯海胆,differs,review,inat
-sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,沙虎鲨,大沙,differs,review,gbif_curated+wikidata
-sp_sargassum,Sargassum natans,Sargassum,马尾藻,,no_source,,
-sp_sauger,Sander canadensis,Sauger,加拿大梭鲈,加拿大梭鲈,same,,
-sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,路氏双髻鲨,路氏双髻鲨,same,,
-sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,黄笛鲷,八带笛鲷,differs,review,inat
-sp_scroll_coral,Turbinaria reniformis,Scroll Coral,卷叶珊瑚,肾形陀螺珊瑚,differs,review,inat
-sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,海苹果,紫伪翼手参,differs,high,inat+wikidata
-sp_sea_fan,Gorgonia ventalina,Common Sea Fan,普通海扇,,no_source,,
-sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,斑点海兔,黑指纹海兔,differs,high,inat+wikidata
-sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,海七鳃鳗,海七鳃鳗,same,,
-sp_sea_lettuce,Ulva lactuca,Sea Lettuce,石莼,石莼,same,,
-sp_sea_lily,Metacrinus rotundus,Sea Lily,有柄海百合,,no_source,,
-sp_sea_otter,Enhydra lutris,Sea Otter,海獭,海獭,same,,
-sp_sea_pen,Virgularia gustaviana,Sea Pen,海鳃,白沙箸海鳃,differs,review,inat
-sp_sea_plume,Pseudopterogorgia americana,Sea Plume,海羽,,no_source,,
-sp_sea_spider,Nymphon gracile,Sea Spider,海蜘蛛,,no_source,,
-sp_sea_whip,Leptogorgia virgulata,Sea Whip,海鞭,,no_source,,
-sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,豆娘鱼,岩豆娘鱼,differs,review,inat
-sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,扁头哈那鲨,扁头哈那鲨,same,,
-sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,性感虾,白斑拖虾,differs,review,inat
-sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,尖鼻河鲀,,no_source,,
-sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,剃须刷藻,,no_source,,
-sp_sheephead,Semicossyphus pulcher,California Sheephead,加州羊头隆头鱼,,no_source,,
-sp_shoal_grass,Halodule wrightii,Shoal Grass,二药藻,浅滩藻,differs,review,inat
-sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,短尾魟,短尾深魟,differs,review,inat
-sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,尖吻鲭鲨,尖吻鲭鲨,same,,
-sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,铲吻犁头鳐,,no_source,,
-sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,斯氏钝塘鳢,施氏钝塘鳢,differs,high,inat+wikidata
-sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,信号小龙虾,信号小龙虾,same,,
-sp_silky_shark,Carcharhinus falciformis,Silky Shark,镰状真鲨,大沙,differs,review,gbif_curated+wikidata
-sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,双须骨舌鱼,双须骨舌鱼,same,,
-sp_silver_perch,Bidyanus bidyanus,Silver Perch,银锯眶𬶟,银锯眶𬶟,same,,
-sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,白边真鲨,大沙,differs,review,gbif_curated+wikidata
-sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,石笔海胆,,no_source,,
-sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,伸口鱼,伸口鱼,same,,
-sp_slipper_lobster,Scyllarides latus,Slipper Lobster,蝉虾,,no_source,,
-sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,小口黑鲈,小口黑鲈,same,,
-sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,小齿锯鳐,栉齿锯鳐,differs,high,inat+wikidata
-sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,锤头双髻鲨,锤头双髻鲨,same,,
-sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,滑螈,滑螈,same,,
-sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,鼓虾,,no_source,,
-sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,雪花斑裸胸鳝,云纹海鳝,differs,high,gbif_curated+wikidata
-sp_social_feather_duster,Bispira brunnea,Social Feather Duster,群居缨鳃虫,,no_source,,
-sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,红鲑,红大马哈鱼,differs,review,gbif_curated
-sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,索哈尔刺尾鱼,红海刺尾鱼,differs,review,inat
-sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,大鳞锯鳞鱼,大目仔,differs,high,gbif_curated+wikidata
-sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,黑鲈鳉,,no_source,,
-sp_southern_stingray,Hypanus americanus,Southern Stingray,美洲魟,美洲魟,same,,
-sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,大西洋铲鱼,大西洋棘白鲳,differs,review,inat
-sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,亮片鲈,,no_source,,
-sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,西班牙舞娘,六鳃海牛,differs,high,inat+wikidata
-sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,西班牙猪齿鱼,红普提鱼,differs,high,gbif_curated+wikidata
-sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,眼镜凯门鳄,眼镜凯门鳄,same,,
-sp_sperm_whale,Physeter macrocephalus,Sperm Whale,抹香鲸,抹香鲸,same,,
-sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,蜘蛛装饰蟹,,no_gbif_match,,
-sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,刺尾蝠鲼,,no_source,,
-sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,长吻飞旋海豚,飞旋原海豚,differs,review,gbif_curated+wikidata
-sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,双指鬼鲉,石狗公,differs,review,gbif_curated+wikidata
-sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,白斑角鲨,白斑角鲨,same,,
-sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,加勒比龙虾,眼斑龙虾,differs,high,inat+wikidata
-sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,棘海星,,no_source,,
-sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,角鳖,角鳖,same,,
-sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,华丽花园鳗,横带园鳗,differs,review,inat
-sp_sponge_crab,Dromia personata,Sponge Crab,绵蟹,覆面绵蟹,differs,review,inat
-sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,斑鳍蝴蝶鱼,鳍斑蝴蝶鱼,differs,review,inat
-sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,大西洋斑海豚,花斑原海豚,differs,review,inat
-sp_spotted_drum,Equetus punctatus,Spotted Drum,斑点石首鱼,,no_source,,
-sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,纳氏鹞鲼,纳氏鹞鲼,same,,
-sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,斑点花园鳗,哈氏异康吉鳗,differs,high,inat+wikidata
-sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,斑点水母,巴布亚硝水母,differs,review,inat
-sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,斑点裸胸鳝,点纹裸胸鳝,differs,high,inat+wikidata
-sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,斑纹须鲨,虎沙,differs,review,gbif_curated+wikidata
-sp_squat_lobster,Lauriea siagiani,Squat Lobster,铠甲虾,,no_source,,
-sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,鹿角珊瑚,,no_source,,
-sp_star_coral,Orbicella annularis,Star Coral,星珊瑚,,no_source,,
-sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,白缘瞻星鱼,,no_source,,
-sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,北海狮,北海狮,same,,
-sp_stonefish,Synanceia verrucosa,Reef Stonefish,玫瑰毒鲉,玫瑰毒鲉,same,,
-sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,绿鹦嘴鱼,绿鹦鲷,differs,high,inat+wikidata
-sp_striped_catfish,Plotosus lineatus,Striped Catfish,线纹鳗鲇,沙毛,differs,review,gbif_curated+wikidata
-sp_striped_snakehead,Channa striata,Striped Snakehead,线鳢,线鳢,same,,
-sp_sun_coral,Tubastraea faulkneri,Sun Coral,太阳珊瑚,,no_source,,
-sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,向日葵海星,向日葵海星,same,,
-sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,高鳍刺尾鱼,,no_source,,
-sp_swan_mussel,Anodonta cygnea,Swan Mussel,无齿蚌,无齿蚌,same,,
-sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,星斑裸颊鲷,青嘴仔,differs,review,gbif_curated+wikidata
-sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,膨腹绒毛鲨,东太平洋绒毛鲨,differs,high,inat+wikidata
-sp_table_coral,Acropora hyacinthus,Table Coral,桌形珊瑚,风信子鹿角珊瑚,differs,review,inat
-sp_tambaqui,Colossoma macropomum,Tambaqui,黑盖巨脂鲤,黑盖巨脂鲤,same,,
-sp_tarpon,Megalops atlanticus,Atlantic Tarpon,大西洋大海鲢,大西洋大海鲢,same,,
-sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,古氏巨螯虾,古氏巨螯虾,same,,
-sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,流苏须鲨,叶须鲨,differs,review,inat
-sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,锈须鲨,翅沙,differs,high,gbif_curated+wikidata
-sp_tench,Tinca tinca,Tench,丁鱥,丁鱥,same,,
-sp_thornback_ray,Raja clavata,Thornback Ray,棘鳐,,no_source,,
-sp_thorny_oyster,Spondylus varians,Thorny Oyster,棘海菊蛤,多变海菊蛤,differs,review,inat
-sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,刺海马,刺海马,same,,
-sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,扬幡蝴蝶鱼,丝蝴蝶鱼,differs,high,inat+gbif_curated+wikidata
-sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,三刺鱼,三刺鱼,same,,
-sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,三点雀鲷,,no_source,,
-sp_thresher_shark,Alopias vulpinus,Thresher Shark,长尾鲨,狐形长尾鲨,differs,review,inat+gbif_curated
-sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,虎斑宝贝,虎斑宝螺,differs,review,inat
-sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,虎鲨,虎沙,differs,high,gbif_curated+wikidata
-sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,虎皮鸭嘴鲶,,no_source,,
-sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,虎斑虾,斑节对虾,differs,high,inat+wikidata
-sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,沙方头鱼,帕氏弱棘鱼,differs,review,inat
-sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,褐拟鳞鲀,褐拟鳞鲀,same,,
-sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,蘑菇皮革软珊瑚,,no_source,,
-sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,白条双锯鱼,白条双锯鱼,same,,
-sp_torch_coral,Euphyllia glabrescens,Torch Coral,火炬珊瑚,滑真叶珊瑚,differs,review,inat
-sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,花海胆,喇叭毒棘海胆,differs,review,inat
-sp_tree_coral,Dendronephthya hemprichi,Tree Coral,树状软珊瑚,,no_source,,
-sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,大法螺,大法螺,same,,
-sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,蓝岩慈鲷,,no_source,,
-sp_trumpetfish,Aulostomus maculatus,Trumpetfish,管口鱼,斑点管口鱼,differs,high,inat+gbif_curated+wikidata
-sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,管海葵,,no_source,,
-sp_turtle_grass,Thalassia testudinum,Turtle Grass,海龟草,龟裂泰来藻,differs,review,inat
-sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,红鳍笛鲷,白斑笛鲷,differs,high,inat+gbif_curated+wikidata
-sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,项带重牙鲷,项带重牙鲷,same,,
-sp_undulate_ray,Raja undulata,Undulate Ray,波纹鳐,波纹鳐,same,,
-sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,波纹裸胸鳝,波纹裸胸鳝,same,,
-sp_unicornfish,Naso unicornis,Bluespine Unicornfish,突角鼻鱼,单角鼻鱼,differs,high,inat+wikidata
-sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,倒立水母,倒立水母,same,,
-sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,维纳斯海扇,,no_source,,
-sp_walking_catfish,Clarias batrachus,Walking Catfish,胡鲶,土虱,differs,review,gbif_curated
-sp_walleye,Sander vitreus,Walleye,玻璃梭鲈,碧古,differs,review,gbif_curated+wikidata
-sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,疣海蛞蝓,天青叶海牛,differs,high,inat+wikidata
-sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,背带帆鳍鲉,黑虎,differs,high,gbif_curated+wikidata
-sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,水葫芦,水葫芦,same,,
-sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,草海龙,草海龙,same,,
-sp_wels_catfish,Silurus glanis,Wels Catfish,欧鲇,欧鲇,same,,
-sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,西印度海牛,西印度海牛,same,,
-sp_whale_shark,Rhincodon typus,Whale Shark,鲸鲨,Tofu sa,differs,review,gbif_curated
-sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,白掌南溪虾,白掌南溪虾,same,,
-sp_white_crappie,Pomoxis annularis,White Crappie,白莓鲈,白莓鲈,same,,
-sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,白鲟,高首鲟,differs,review,inat
-sp_white_sucker,Catostomus commersonii,White Sucker,康氏亚口鱼,康氏亚口鱼,same,,
-sp_white_water_lily,Nymphaea alba,White Water Lily,白睡莲,白睡莲,same,,
-sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,白口裸胸鳝,斑点裸胸鳝,differs,high,inat+gbif_curated+wikidata
-sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,白顶礁鲨,灰三齿鲨,differs,high,inat+wikidata
-sp_wire_coral,Cirrhipathes spiralis,Wire Coral,铁丝珊瑚,,no_source,,
-sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,狼鳗,眼斑鳗狼鱼（狼鳗）,differs,review,inat
-sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,神奇章鱼,瞩目奇蛸,differs,review,inat
-sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,长吻海蛇,长吻海蛇,same,,
-sp_yellow_perch,Perca flavescens,Yellow Perch,黄金鲈,黄金鲈,same,,
-sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,欧亚萍蓬草,欧亚萍蓬草,same,,
-sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,黄头侧颈龟,黄头侧颈龟,same,,
-sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,黄高鳍刺尾鱼,黄高鳍刺尾鱼,same,,
-sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,黄管海绵,,no_source,,
-sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,黄斑刺盖鱼,斑纹刺盖鱼（半月神仙）,differs,review,inat
-sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,黄鳍金枪鱼,串仔,differs,review,gbif_curated+wikidata
-sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,黄头后颌䲗,黄头后颌鰧,differs,high,inat+wikidata
-sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,黄缘副鳞鲀,黄边副鳞鲀,differs,high,inat+wikidata
-sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,黄鼻虾虎鱼,兰德尔鮈鰕虎鱼,differs,review,inat
-sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,黄尾盔鱼,露珠盔鱼,differs,high,inat+gbif_curated+wikidata
-sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,黄尾雀鲷,金色小叶齿鲷,differs,review,inat
-sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,黄尾笛鲷,黄敏尾笛鲷,differs,review,inat
-sp_zander,Sander lucioperca,Zander,梭鲈,梭鲈,same,,
-sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,斑马岩栖慈鲷,,no_source,,
-sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,多型饰贝,多型饰贝,same,,
-sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,豹纹鲨,,no_gbif_match,,
+id,scientificName,englishName,currentName,sourceName,status,confidence,sources,flags
+sp_achilles_tang,Acanthurus achilles,Achilles Tang,红印刺尾鱼,心斑刺尾鱼,differs,review,inat,
+sp_african_tigerfish,Hydrocynus vittatus,African Tigerfish,饰纹狗脂鲤,饰纹狗脂鲤,same,,,
+sp_alewife,Alosa pseudoharengus,Alewife,淡水大眼鲱,淡水大眼鲱,same,,,
+sp_alligator_gar,Atractosteus spatula,Alligator Gar,鳄雀鳝,鳄雀鳝,same,,,
+sp_alligator_snapping_turtle,Macrochelys temminckii,Alligator Snapping Turtle,大鳄龟,大鳄龟,same,,,
+sp_amazon_river_dolphin,Inia geoffrensis,Amazon River Dolphin,亚马逊河豚,亚马逊河豚,same,,,
+sp_amazonian_manatee,Trichechus inunguis,Amazonian Manatee,南美海牛,南美海牛,same,,,
+sp_american_alligator,Alligator mississippiensis,American Alligator,美国短吻鳄,美国短吻鳄,same,,,
+sp_american_bullfrog,Lithobates catesbeianus,American Bullfrog,美洲牛蛙,美洲牛蛙,same,,,
+sp_american_eel,Anguilla rostrata,American Eel,美洲鳗鲡,美洲鳗鲡,same,,,
+sp_american_eelgrass,Vallisneria americana,American Eelgrass,美洲苦草,美洲苦草,same,,,
+sp_american_paddlefish,Polyodon spathula,American Paddlefish,匙吻鲟,匙吻鲟,same,,,
+sp_anemone_shrimp,Ancylomenes magnificus,Magnificent Anemone Shrimp,华丽海葵虾,壮丽海葵虾,differs,review,inat,
+sp_anna_rosefieldi,Roboastra gracilis,Roboastra Nudibranch,罗博海蛞蝓,,no_source,,,
+sp_anthias_lyretail,Pseudanthias squamipinnis,Lyretail Anthias,丝鳍拟花鮨,丝鳍拟花鮨,same,,,
+sp_arabian_angelfish,Pomacanthus asfur,Arabian Angelfish,阿拉伯神仙鱼,阿拉伯刺盖鱼,differs,high,inat+wikidata,
+sp_arapaima,Arapaima gigas,Arapaima,巨骨舌鱼,巨骨舌鱼,same,,,
+sp_arc_eye_hawkfish,Paracirrhites arcatus,Arc-Eye Hawkfish,弧眼鹰鲷,副䱵,differs,high,gbif_curated+wikidata,
+sp_arctic_char,Salvelinus alpinus,Arctic Char,北极红点鲑,北极红点鲑,same,,,
+sp_arrow_crab,Stenorhynchus seticornis,Arrow Crab,箭蟹,刺额箭蟹,differs,review,inat,
+sp_asian_arowana,Scleropages formosus,Asian Arowana,美丽硬仆骨舌鱼,美丽硬仆骨舌鱼,same,,,
+sp_atlantic_salmon,Salmo salar,Atlantic Salmon,大西洋鲑,大西洋鲑,same,,,
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Atlantic Torpedo Ray,大西洋电鳐,,no_source,,,
+sp_australian_bass,Macquaria novemaculeata,Australian Bass,澳洲鲈,,no_source,,,
+sp_axolotl,Ambystoma mexicanum,Axolotl,美西钝口螈,美西螈,differs,review,gbif_curated,
+sp_ayu,Plecoglossus altivelis,Ayu,香鱼,香鱼,same,,,
+sp_azure_vase_sponge,Callyspongia plicifera,Azure Vase Sponge,天蓝花瓶海绵,,no_source,,,
+sp_baikal_oilfish,Comephorus baikalensis,Baikal Oilfish,贝加尔油鱼,胎生贝湖鱼,differs,review,inat,
+sp_baikal_omul,Coregonus migratorius,Baikal Omul,贝加尔白鲑,贝加尔白鲑,same,,,
+sp_baikal_seal,Pusa sibirica,Baikal Seal,贝加尔海豹,贝加尔海豹,same,,,
+sp_bamboo_shark,Chiloscyllium punctatum,Brownbanded Bamboo Shark,条纹斑竹鲨,点纹斑竹鲨,differs,high,inat+gbif_curated+wikidata,
+sp_banded_butterflyfish,Chaetodon striatus,Banded Butterflyfish,带纹蝴蝶鱼,条带蝴蝶鱼,differs,high,inat+wikidata,
+sp_banded_coral_shrimp,Stenopus hispidus,Banded Coral Shrimp,红白清洁虾,猬虾,differs,review,inat,
+sp_banded_sea_krait,Laticauda colubrina,Banded Sea Krait,蓝灰扁尾海蛇,蓝灰扁尾海蛇,same,,,
+sp_banggai_cardinalfish,Pterapogon kauderni,Banggai Cardinalfish,邦盖天竺鲷,考氏鳍竺鲷,differs,review,inat,
+sp_banner_butterflyfish,Heniochus intermedius,Red Sea Bannerfish,红海马夫鱼,红海马夫鱼,same,,,
+sp_bar_jack,Carangoides ruber,Bar Jack,条纹鲹,红鲹,differs,review,inat,
+sp_barbel,Barbus barbus,Barbel,正鲃,正鲃,same,,,
+sp_barramundi,Lates calcarifer,Barramundi,尖吻鲈,盲槽,differs,review,gbif_curated+wikidata,
+sp_barramundi_cod,Cromileptes altivelis,Barramundi Cod,驼背鲈,,no_source,,,
+sp_barrel_jellyfish,Rhizostoma pulmo,Barrel Jellyfish,桶水母,肺状根口水母,differs,review,inat,
+sp_barrel_sponge,Xestospongia muta,Giant Barrel Sponge,巨桶海绵,,no_source,,,
+sp_basket_star,Astroboa nuda,Basket Star,筐蛇尾,,no_source,,,
+sp_basking_shark,Cetorhinus maximus,Basking Shark,姥鲨,姥鲨,same,,,
+sp_bat_ray,Myliobatis californica,Bat Ray,加州鹰鳐,加州鲼,differs,high,inat+wikidata,
+sp_bat_star,Patiria miniata,Bat Star,蝠海星,蝙蝠海星,differs,review,inat,
+sp_batfish_orbicular,Platax orbicularis,Orbicular Batfish,圆燕鱼,圆眼燕鱼,differs,high,inat+wikidata,
+sp_batfish_pinnatus,Platax pinnatus,Pinnate Batfish,尖翅燕鱼,圆翅燕鱼,differs,high,inat+wikidata,
+sp_batfish_teira,Platax teira,Longfin Batfish,弯鳍燕鱼,尖翅燕鱼,differs,high,inat+wikidata,
+sp_beaded_sea_anemone,Heteractis aurora,Beaded Sea Anemone,念珠海葵,念珠海葵,same,,,
+sp_beluga_whale,Delphinapterus leucas,Beluga Whale,白鲸,白鲸,same,,,
+sp_bicolor_blenny,Ecsenius bicolor,Bicolor Blenny,双色异齿鳚,双色异齿鳚,same,,,
+sp_bigeye,Heteropriacanthus cruentatus,Glasseye,玻璃大眼鲷,灰鳍异大眼鲷,differs,high,inat+gbif_curated+wikidata,
+sp_bigeye_trevally,Caranx sexfasciatus,Bigeye Trevally,六带鲹,六带鲹,same,,,
+sp_bigfin_reef_squid,Sepioteuthis lessoniana,Bigfin Reef Squid,莱氏拟乌贼,莱氏拟乌贼,same,,,
+sp_bird_wrasse,Gomphosus varius,Bird Wrasse,杂色尖嘴鱼,杂色尖嘴鱼,same,,,
+sp_black_caiman,Melanosuchus niger,Black Caiman,黑凯门鳄,黑凯门鳄,same,,,
+sp_black_coral,Antipathes dichotoma,Black Coral,黑珊瑚,,no_source,,,
+sp_black_crappie,Pomoxis nigromaculatus,Black Crappie,黑莓鲈,黑莓鲈,same,,,
+sp_black_feather_star,Himerometra robustipinna,Black Feather Star,黑羽星,美羽枝,differs,review,inat,
+sp_black_piranha,Serrasalmus rhombeus,Black Piranha,菱锯脂鲤,菱锯脂鲤,same,,,
+sp_black_sea_cucumber,Holothuria atra,Black Sea Cucumber,黑海参,黑海参,same,,,
+sp_blackfin_barracuda,Sphyraena qenie,Blackfin Barracuda,黑鳍梭鱼,竹梭,differs,high,gbif_curated+wikidata,
+sp_blacktip_reef_shark,Carcharhinus melanopterus,Blacktip Reef Shark,黑顶礁鲨,大沙,differs,high,gbif_curated+wikidata,
+sp_blacktip_shark,Carcharhinus limbatus,Blacktip Shark,黑边鳍真鲨,黑边鳍真鲨,same,,,
+sp_bladder_wrack,Fucus vesiculosus,Bladder Wrack,墨角藻,墨角藻,same,,,
+sp_blood_star,Henricia leviuscula,Blood Star,血红海星,鸡爪海星,differs,high,inat+wikidata,
+sp_blue_blubber_jellyfish,Catostylus mosaicus,Blue Blubber Jellyfish,蓝伞水母,端棍水母,differs,high,inat+wikidata,
+sp_blue_button,Porpita porpita,Blue Button,蓝纽扣水母,银币水母,differs,review,inat,
+sp_blue_chromis,Chromis cyanea,Blue Chromis,蓝光鳃鱼,,no_source,,,
+sp_blue_coral,Heliopora coerulea,Blue Coral,苍珊瑚,苍珊瑚,same,,,
+sp_blue_dragon_nudibranch,Pteraeolidia ianthina,Blue Dragon Nudibranch,蓝龙海蛞蝓,紫色翼蓑海牛,differs,review,inat,
+sp_blue_groper,Achoerodus viridis,Blue Groper,东澳蓝隆头鱼,绿蓝唇鱼,differs,high,inat+gbif_curated,
+sp_blue_linckia_starfish,Linckia laevigata,Blue Linckia Starfish,蓝指海星,蓝指海星,same,,,
+sp_blue_pseudoceros_flatworm,Pseudoceros bifurcus,Blue Pseudoceros Flatworm,蓝色伪角扁虫,,no_source,,,
+sp_blue_ringed_angelfish,Pomacanthus annularis,Blue-Ringed Angelfish,环纹刺盖鱼,肩环刺盖鱼,differs,high,inat+wikidata,
+sp_blue_ringed_octopus,Hapalochlaena lunulata,Blue-ringed Octopus,蓝环章鱼,新月豹纹蛸,differs,high,inat+wikidata,
+sp_blue_sea_star,Linckia multifora,Blue Sea Star,蓝海星,多筛指海星,differs,review,inat,
+sp_blue_shark,Prionace glauca,Blue Shark,大青鲨,大青鲨,same,,,
+sp_blue_spotted_crab,Portunus pelagicus,Blue-spotted Swimming Crab,蓝斑梭子蟹,远海梭子蟹,differs,high,inat+wikidata,
+sp_blue_spotted_ribbontail_ray,Taeniura lymma,Blue-spotted Ribbontail Ray,蓝斑条尾魟,蓝斑条尾魟,same,,,
+sp_blue_spotted_stingray,Neotrygon kuhlii,Bluespotted Stingray,蓝点魟,古氏新魟,differs,high,inat+gbif_curated+wikidata,
+sp_blue_striped_grunt,Haemulon sciurus,Blue-Striped Grunt,蓝纹石鲈,蓝仿石鲈,differs,high,inat+wikidata,
+sp_blue_tang,Acanthurus coeruleus,Blue Tang,蓝刺尾鱼,蓝刺尾鱼,same,,,
+sp_blue_whale,Balaenoptera musculus,Blue Whale,蓝鲸,蓝鲸,same,,,
+sp_bluefin_trevally,Caranx melampygus,Bluefin Trevally,蓝鳍鲹,黑尻鰺,differs,review,gbif_curated+wikidata,
+sp_bluegill,Lepomis macrochirus,Bluegill,蓝鳃太阳鱼,蓝鳃太阳鱼,same,,,
+sp_bluehead_wrasse,Thalassoma bifasciatum,Bluehead Wrasse,蓝头锦鱼,双带锦鱼,differs,high,inat+gbif_curated,
+sp_bluestripe_snapper,Lutjanus kasmira,Bluestripe Snapper,四带笛鲷,四线笛鲷,differs,review,inat+gbif_curated+wikidata,
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bluestriped Fangblenny,蓝纹牙鳚,粗吻短带鳚,differs,review,inat,
+sp_bobbit_worm,Eunice aphroditois,Bobbit Worm,博比特虫,拟鳞磷沙蚕,differs,review,inat,
+sp_bobtail_squid,Euprymna berryi,Bobtail Squid,耳乌贼,目斗仔,differs,high,gbif_curated+wikidata,
+sp_boring_clam,Tridacna crocea,Boring Clam,番红砗磲,番红砗磲,same,,,
+sp_bottlenose_dolphin,Tursiops truncatus,Bottlenose Dolphin,宽吻海豚,瓶鼻海豚,differs,review,inat+wikidata,
+sp_bowfin,Amia calva,Bowfin,弓鳍鱼,弓鳍鱼,same,,,
+sp_box_jellyfish,Chironex fleckeri,Box Jellyfish,箱水母,,no_source,,,
+sp_boxfish,Ostracion cubicus,Yellow Boxfish,黄箱鲀,,no_source,,,
+sp_brain_coral,Diploria labyrinthiformis,Brain Coral,脑珊瑚,,no_source,,,
+sp_brittle_star,Ophiolepis superba,Banded Brittle Star,带纹蛇尾,黄鳞蛇尾,differs,review,inat,
+sp_broadclub_cuttlefish,Sepia latimanus,Broadclub Cuttlefish,虎斑乌贼,白斑乌贼,differs,high,inat+wikidata,
+sp_brook_trout,Salvelinus fontinalis,Brook Trout,美洲红点鲑,美洲红点鲑,same,,,
+sp_brown_bullhead,Ameiurus nebulosus,Brown Bullhead,云斑鮰,云斑鮰,same,,,
+sp_brown_trout,Salmo trutta,Brown Trout,褐鳟,褐鳟,same,,,
+sp_bubble_coral,Plerogyra sinuosa,Bubble Coral,泡泡珊瑚,泡囊珊瑚,differs,review,inat,
+sp_bubble_tip_anemone,Entacmaea quadricolor,Bubble Tip Anemone,奶嘴海葵,奶嘴海葵,same,,,
+sp_bull_kelp,Nereocystis luetkeana,Bull Kelp,公牛藻,牛鞭海带,differs,review,inat,
+sp_bull_shark,Carcharhinus leucas,Bull Shark,公牛鲨,公牛真鲨,differs,review,inat,
+sp_bumphead_parrotfish,Bolbometopon muricatum,Bumphead Parrotfish,隆头鹦哥鱼,驼峰大鹦嘴鱼,differs,review,gbif_curated+wikidata,
+sp_burbot,Lota lota,Burbot,江鳕,江鳕,same,,,
+sp_by_the_wind_sailor,Velella velella,By-the-wind Sailor,帆水母,帆水母,same,,,
+sp_cabbage_coral,Turbinaria peltata,Cabbage Coral,甘蓝珊瑚,盾形陀螺珊瑚,differs,review,inat,
+sp_california_sea_lion,Zalophus californianus,California Sea Lion,加州海狮,加州海狮,same,,,
+sp_canadian_waterweed,Elodea canadensis,Canadian Waterweed,伊乐藻,伊乐藻,same,,,
+sp_candy_crab,Hoplophrys oatesi,Candy Crab,糖果蟹,,no_gbif_match,,,
+sp_capybara,Hydrochoerus hydrochaeris,Capybara,水豚,水豚,same,,,
+sp_cardinal_tetra,Paracheirodon axelrodi,Cardinal Tetra,阿氏霓虹脂鲤,宝莲灯鱼,differs,review,gbif_curated,
+sp_caribbean_reef_shark,Carcharhinus perezi,Caribbean Reef Shark,加勒比礁鲨,,no_gbif_match,,,
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,Caribbean Reef Squid,加勒比礁鱿,拟鲗鲗枪鱿,differs,review,inat,
+sp_carnation_coral,Dendronephthya klunzingeri,Carnation Coral,康乃馨珊瑚,,no_source,,,
+sp_caulerpa,Caulerpa racemosa,Green Grape Algae,海葡萄,总状蕨藻,differs,high,inat+wikidata,
+sp_cauliflower_coral,Pocillopora damicornis,Cauliflower Coral,花椰菜珊瑚,鹿角杯形珊瑚,differs,review,inat,
+sp_ceratosoma_trilobatum,Ceratosoma trilobatum,Trilobate Nudibranch,三叶海蛞蝓,三叶突尾海牛,differs,review,inat,
+sp_chain_pickerel,Esox niger,Chain Pickerel,暗色狗鱼,暗色狗鱼,same,,,
+sp_chambered_nautilus,Nautilus pompilius,Chambered Nautilus,鹦鹉螺,珍珠鹦鹉螺,differs,review,inat,
+sp_channel_catfish,Ictalurus punctatus,Channel Catfish,斑点叉尾鮰,斑点叉尾鮰,same,,,
+sp_channel_clinging_crab,Mithrax spinosissimus,Channel Clinging Crab,加勒比礁蟹,棘刺影星蟹,differs,review,inat,
+sp_channeled_apple_snail,Pomacea canaliculata,Channeled Apple Snail,小管福寿螺,小管福寿螺,same,,,
+sp_checkerboard_wrasse,Halichoeres hortulanus,Checkerboard Wrasse,花斑拟唇鱼,柳冷仔,differs,high,gbif_curated+wikidata,
+sp_chinese_giant_salamander,Andrias davidianus,Chinese Giant Salamander,中国大鲵,中国大鲵,same,,,
+sp_chinese_mitten_crab,Eriocheir sinensis,Chinese Mitten Crab,中华绒螯蟹,中华绒螯蟹,same,,,
+sp_chinese_pond_mussel,Sinanodonta woodiana,Chinese Pond Mussel,背角华无齿蚌,田蚌,differs,review,gbif_curated+wikidata,
+sp_chinook_salmon,Oncorhynchus tshawytscha,Chinook Salmon,帝王鲑,帝王鲑,same,,,
+sp_chocolate_chip_starfish,Protoreaster nodosus,Chocolate Chip Starfish,巧克力豆海星,朱古力海星,differs,review,gbif_curated,
+sp_christmas_tree_worm,Spirobranchus giganteus,Christmas Tree Worm,圣诞树蠕虫,大旋鳃虫,differs,high,inat+wikidata,
+sp_chromis_viridis,Chromis viridis,Blue-Green Chromis,蓝绿光鳃鱼,蓝绿光鳃鱼,same,,,
+sp_chromodoris_annae,Chromodoris annae,Anna's Chromodoris,安娜多彩海蛞蝓,安娜多彩海牛,differs,review,gbif_curated,
+sp_chromodoris_dianae,Chromodoris dianae,Diana's Chromodoris,戴安娜多彩海蛞蝓,黛安娜多彩海蛞蝓,differs,high,gbif_curated+wikidata,
+sp_chromodoris_elisabethina,Chromodoris elisabethina,Elizabeth's Chromodoris,伊丽莎白多彩海蛞蝓,伊莉莎白多彩海蛞蝓,differs,review,gbif_curated,
+sp_chromodoris_lochi,Chromodoris lochi,Loch's Chromodoris,洛氏多彩海蛞蝓,,no_source,,,
+sp_chromodoris_magnifica,Chromodoris magnifica,Magnificent Chromodoris,华丽多彩海蛞蝓,,no_source,,,
+sp_chromodoris_willani,Chromodoris willani,Willan's Chromodoris,威兰多彩海蛞蝓,威廉多彩海蛞蝓,differs,high,inat+gbif_curated+wikidata,
+sp_chub,Squalius cephalus,Chub,宽头欧鲢,宽头欧鲢,same,,,
+sp_cisco,Coregonus artedi,Cisco,湖白鲑,湖白鲑,same,,,
+sp_citron_goby,Gobiodon citrinus,Citron Goby,柠檬虾虎鱼,橙色叶虾虎,differs,review,inat,
+sp_clarkii_clownfish,Amphiprion clarkii,Clark's Clownfish,克氏双锯鱼,克氏双锯鱼,same,,,
+sp_cleaner_shrimp,Lysmata amboinensis,Scarlet Cleaner Shrimp,猩红清洁虾,清洁虾,differs,review,inat,
+sp_cleaner_wrasse,Labroides dimidiatus,Bluestreak Cleaner Wrasse,裂唇鱼,裂唇鱼,same,,,
+sp_climbing_perch,Anabas testudineus,Climbing Perch,攀鲈,攀鲈,same,,,
+sp_clown_filefish,Oxymonacanthus longirostris,Orangespotted Filefish,长吻单棘鲀,尖吻鲀,differs,high,inat+wikidata,
+sp_clown_knifefish,Chitala ornata,Clown Knifefish,铠甲弓背鱼,铠甲弓背鱼,same,,,
+sp_clown_nudibranch,Ceratosoma amoena,Clown Nudibranch,小丑海蛞蝓,,no_gbif_match,,,
+sp_clown_triggerfish,Balistoides conspicillum,Clown Triggerfish,花斑拟鳞鲀,花斑拟鳞鲀,same,,,
+sp_coconut_octopus,Amphioctopus marginatus,Coconut Octopus,椰子章鱼,两鳍蛸,differs,review,inat,
+sp_coho_salmon,Oncorhynchus kisutch,Coho Salmon,银鲑,银鲑,same,,,
+sp_coleman_shrimp,Periclimenes colemani,Coleman Shrimp,柯氏隐虾,,no_source,,,
+sp_collector_urchin,Tripneustes gratilla,Collector Urchin,收集海胆,白棘三列海胆,differs,high,inat+wikidata,
+sp_colt_coral,Cladiella australis,Colt Coral,柯尔特软珊瑚,南部小枝软珊瑚,differs,review,inat,
+sp_comb_jelly,Pleurobrachia bachei,Sea Gooseberry,球栉水母,,no_source,,,
+sp_common_bream,Abramis brama,Common Bream,欧鳊,欧鳊,same,,,
+sp_common_carp,Cyprinus carpio,Common Carp,欧洲鲤,鲤鱼,differs,review,gbif_curated+wikidata,
+sp_common_cuttlefish,Sepia officinalis,Common Cuttlefish,欧洲乌贼,,no_source,,,
+sp_common_dolphin,Delphinus delphis,Common Dolphin,真海豚,真海豚,same,,,
+sp_common_eagle_ray,Myliobatis aquila,Common Eagle Ray,普通鹰鳐,,no_source,,,
+sp_common_frog,Rana temporaria,Common Frog,欧洲林蛙,林蛙,differs,review,gbif_curated+wikidata,
+sp_common_lionfish,Pterois volitans,Common Lionfish,翱翔蓑鲉,火烘,differs,high,gbif_curated+wikidata,
+sp_common_minnow,Phoxinus phoxinus,Common Minnow,阿尔泰鱥,真鱥,differs,high,inat+wikidata,
+sp_common_octopus,Octopus vulgaris,Common Octopus,真蛸,真蛸,same,,,
+sp_common_reed,Phragmites australis,Common Reed,芦苇,蒹葭,differs,review,gbif_curated,
+sp_common_seahorse,Hippocampus kuda,Common Seahorse,库达海马,管海马,differs,high,inat+wikidata,
+sp_common_snapping_turtle,Chelydra serpentina,Common Snapping Turtle,拟鳄龟,拟鳄龟,same,,,
+sp_compass_jellyfish,Chrysaora hysoscella,Compass Jellyfish,罗盘水母,,no_source,,,
+sp_condylactis_anemone,Condylactis gigantea,Giant Caribbean Anemone,加勒比巨海葵,,no_source,,,
+sp_convict_tang,Acanthurus triostegus,Convict Tang,横带刺尾鱼,横带刺尾鱼,same,,,
+sp_cookiecutter_shark,Isistius brasiliensis,Cookiecutter Shark,巴西达摩鲨,巴西达摩鲨,same,,,
+sp_coontail,Ceratophyllum demersum,Coontail,金鱼藻,金鱼藻,same,,,
+sp_copper_rockfish,Sebastes caurinus,Copper Rockfish,铜平鲉,铜平鲉,same,,,
+sp_copperband_butterflyfish,Chelmon rostratus,Copperband Butterflyfish,长吻钻嘴鱼,短火箭,differs,review,gbif_curated+wikidata,
+sp_coral_crab,Trapezia tigrina,Coral Guard Crab,珊瑚守卫蟹,虎斑梯形蟹,differs,high,inat+gbif_curated+wikidata,
+sp_coral_grouper,Cephalopholis miniata,Coral Grouper,青星九棘鲈,青星九棘鲈,same,,,
+sp_coral_trout,Plectropomus leopardus,Coral Trout,豹纹鳃棘鲈,七星斑,differs,review,gbif_curated+wikidata,
+sp_coralline_algae,Lithothamnion glaciale,Coralline Algae,珊瑚藻,,no_source,,,
+sp_cornetfish,Fistularia commersonii,Cornetfish,烟管鱼,扁烟管鱼,differs,review,gbif_curated,
+sp_cowfish,Lactoria cornuta,Longhorn Cowfish,角箱鲀,角箱鲀,same,,,
+sp_cownose_ray,Rhinoptera bonasus,Cownose Ray,牛鼻鳐,大西洋牛鼻鲼,differs,review,inat,
+sp_cowtail_stingray,Pastinachus ater,Cowtail Stingray,牛尾魟,,no_source,,,
+sp_crocodilefish,Cymbacephalus beauforti,Crocodilefish,鳄形牛尾鱼,博氏孔鯒,differs,high,gbif_curated+wikidata,
+sp_crown_jellyfish,Cephea cephea,Crown Jellyfish,冠水母,皇冠水母,differs,review,inat,
+sp_crown_of_thorns_starfish,Acanthaster planci,Crown-of-thorns Starfish,棘冠海星,棘冠海星,same,,,
+sp_cup_coral,Tubastraea coccinea,Orange Cup Coral,橙杯形珊瑚,短管星珊瑚,differs,high,gbif_curated+wikidata,
+sp_curly_leaf_pondweed,Potamogeton crispus,Curly-leaf Pondweed,菹草,菹草,same,,,
+sp_cushion_star,Culcita novaeguineae,Cushion Star,面包海星,面包海星,same,,,
+sp_day_octopus,Octopus cyanea,Day Octopus,日行章鱼,土婆,differs,high,gbif_curated+wikidata,
+sp_dead_mans_fingers,Alcyonium digitatum,Dead Man's Fingers,死人指软珊瑚,,no_source,,,
+sp_decorator_crab,Camposcia retusa,Decorator Crab,装饰蟹,钝额曲毛蟹,differs,high,inat+wikidata,
+sp_deepwater_sea_fan,Iciligorgia schrammi,Deepwater Sea Fan,深水海扇,,no_source,,,
+sp_devil_ray,Mobula mobular,Giant Devil Ray,巨型蝠鲼,日本蝠魟,differs,review,gbif_curated,
+sp_devil_scorpionfish,Scorpaenopsis diabolus,Devil Scorpionfish,魔鬼鲉,石崇,differs,high,inat+gbif_curated+wikidata,
+sp_discus,Symphysodon discus,Discus,七彩神仙鱼,,no_source,,,
+sp_divided_flatworm,Pseudoceros dimidiatus,Divided Flatworm,分带扁虫,,no_source,,,
+sp_doctorfish,Acanthurus chirurgus,Doctorfish,医生刺尾鱼,小带刺尾鱼,differs,review,inat,
+sp_dogtooth_tuna,Gymnosarda unicolor,Dogtooth Tuna,裸狐鲣,裸狐鲣,same,,,
+sp_doridella_batava,Dendrodoris nigra,Batavian Dorid,巴达维亚海蛞蝓,,no_source,,,
+sp_doris_nudibranch,Peltodoris nobilis,Sea Lemon,海柠檬,,no_source,,,
+sp_dottyback_orchid,Pseudochromis fridmani,Orchid Dottyback,兰花拟雀鲷,,no_source,,,
+sp_dottyback_royal,Pseudochromis paccagnellae,Royal Dottyback,皇家拟雀鲷,,no_source,,,
+sp_dragon_moray,Enchelycore pardalis,Dragon Moray Eel,龙海鳝,豹纹泽鳝,differs,high,inat+wikidata,
+sp_dugong,Dugong dugon,Dugong,儒艮,儒艮,same,,,
+sp_dulse,Palmaria palmata,Dulse,掌状红皮藻,,no_source,,,
+sp_eastern_rainbowfish,Melanotaenia splendida,Eastern Rainbowfish,东部彩虹鱼,,no_source,,,
+sp_eel_tailed_catfish,Tandanus tandanus,Eel-tailed Catfish,鳗尾鲶,,no_source,,,
+sp_eelgrass,Zostera marina,Eelgrass,大叶藻,大叶藻,same,,,
+sp_electric_catfish,Malapterurus electricus,Electric Catfish,电鲇,电鲇,same,,,
+sp_electric_eel,Electrophorus electricus,Electric Eel,电鳗,电鳗,same,,,
+sp_elephant_ear_sponge,Agelas clathrodes,Elephant Ear Sponge,象耳海绵,,no_source,,,
+sp_elkhorn_coral,Acropora palmata,Elkhorn Coral,麋角珊瑚,,no_source,,,
+sp_emperor_angelfish,Pomacanthus imperator,Emperor Angelfish,主刺盖鱼,主刺盖鱼,same,,,
+sp_emperor_shrimp,Periclimenes imperator,Emperor Shrimp,帝王虾,,no_source,,,
+sp_epaulette_shark,Hemiscyllium ocellatum,Epaulette Shark,肩章鲨,斑点长尾须鲨,differs,review,inat,
+sp_eurasian_beaver,Castor fiber,Eurasian Beaver,欧亚河狸,欧亚河狸,same,,,
+sp_eurasian_otter,Lutra lutra,Eurasian Otter,水獭,水獭,same,,,
+sp_eurasian_watermilfoil,Myriophyllum spicatum,Eurasian Watermilfoil,穗状狐尾藻,穗状狐尾藻,same,,,
+sp_european_eel,Anguilla anguilla,European Eel,欧洲鳗鲡,欧洲鳗鲡,same,,,
+sp_european_grayling,Thymallus thymallus,European Grayling,茴鱼,茴鱼,same,,,
+sp_european_perch,Perca fluviatilis,European Perch,河鲈,河鲈,same,,,
+sp_european_pond_turtle,Emys orbicularis,European Pond Turtle,欧洲泽龟,欧洲泽龟,same,,,
+sp_european_sturgeon,Acipenser sturio,European Sturgeon,欧洲鲟,欧洲鲟,same,,,
+sp_false_killer_whale,Pseudorca crassidens,False Killer Whale,伪虎鲸,伪虎鲸,same,,,
+sp_feather_duster_worm,Sabellastarte spectabilis,Feather Duster Worm,缨鳃虫,,no_source,,,
+sp_feather_star,Oxycomanthus bennetti,Feather Star,羽星,本氏安妮羽星,differs,review,inat,
+sp_filefish_scrawled,Aluterus scriptus,Scrawled Filefish,拟态革鲀,拟态革鲀,same,,,
+sp_finger_coral,Porites porites,Finger Coral,指状珊瑚,,no_source,,,
+sp_finger_kelp,Laminaria digitata,Oarweed,掌状海带,掌状海带,same,,,
+sp_fire_coral,Millepora dichotoma,Fire Coral,火珊瑚,,no_source,,,
+sp_fire_goby,Nemateleotris magnifica,Fire Goby,华丽线塘鳢,大口线塘鳢,differs,high,gbif_curated+wikidata,
+sp_fire_urchin,Asthenosoma varium,Fire Urchin,火海胆,,no_source,,,
+sp_fire_worm,Hermodice carunculata,Bearded Fire Worm,须毛火蠕虫,,no_source,,,
+sp_flabellina_exoptata,Flabellina exoptata,Desirable Flabellina,华丽蓑海牛,火焰扇羽海蛞蝓,differs,review,gbif_curated,
+sp_flamboyant_cuttlefish,Metasepia pfefferi,Flamboyant Cuttlefish,火焰乌贼,火焰花枝,differs,review,gbif_curated,
+sp_flame_angelfish,Centropyge loricula,Flame Angelfish,火焰神仙鱼,,no_gbif_match,,,
+sp_flame_hawkfish,Neocirrhites armatus,Flame Hawkfish,火焰鹰鲷,盔新䱵,differs,review,inat,
+sp_flame_scallop,Ctenoides ales,Flame Scallop,火焰扇贝,翼栉锉蛤,differs,review,inat,
+sp_flamefish,Apogon maculatus,Flamefish,火焰天竺鲷,,no_source,,,
+sp_flatback_sea_turtle,Natator depressus,Flatback Sea Turtle,平背龟,平背龟,same,,,
+sp_flathead_catfish,Pylodictis olivaris,Flathead Catfish,铲鮰,铲鮰,same,,,
+sp_florida_softshell_turtle,Apalone ferox,Florida Softshell Turtle,佛罗里达鳖,佛罗里达鳖,same,,,
+sp_flower_pot_coral,Goniopora lobata,Flowerpot Coral,花盆珊瑚,,no_source,,,
+sp_foureye_butterflyfish,Chaetodon capistratus,Foureye Butterflyfish,四眼蝴蝶鱼,四斑蝴蝶鱼,differs,high,inat+wikidata,
+sp_french_angelfish,Pomacanthus paru,French Angelfish,法国神仙鱼,巴西刺盖鱼,differs,review,inat,
+sp_french_grunt,Haemulon flavolineatum,French Grunt,法国石鲈,黄线仿石鲈,differs,review,inat,
+sp_freshwater_angelfish,Pterophyllum scalare,Freshwater Angelfish,神仙鱼,神仙鱼,same,,,
+sp_freshwater_crocodile,Crocodylus johnstoni,Freshwater Crocodile,澳洲淡水鳄,澳洲淡水鳄,same,,,
+sp_freshwater_drum,Aplodinotus grunniens,Freshwater Drum,淡水石首鱼,淡水石首鱼,same,,,
+sp_freshwater_jellyfish,Craspedacusta sowerbii,Freshwater Jellyfish,索氏桃花水母,索氏桃花水母,same,,,
+sp_freshwater_pearl_mussel,Margaritifera margaritifera,Freshwater Pearl Mussel,珍珠蚌,珍珠蚌,same,,,
+sp_freshwater_sponge,Spongilla lacustris,Freshwater Sponge,湖针海绵,湖针海绵,same,,,
+sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Fried Egg Jellyfish,荷包蛋水母,,no_source,,,
+sp_frogspawn_coral,Euphyllia divisa,Frogspawn Coral,蛙卵珊瑚,花散纹叶珊瑚,differs,review,inat,
+sp_fromia_starfish,Fromia monilis,Elegant Starfish,优雅海星,,no_source,,,
+sp_frontosa,Cyphotilapia frontosa,Frontosa,六间慈鲷,,no_source,,,
+sp_fuelleborn_cichlid,Labeotropheus fuelleborni,Fuelleborn's Cichlid,蓝岩栖慈鲷,,no_source,,,
+sp_fusilier_bluestreak,Pterocaesio tile,Bluestreak Fusilier,蓝纹梅鲷,黑带鳞鳍梅鲷,differs,high,inat+gbif_curated+wikidata,
+sp_fusilier_yellowback,Caesio xanthonota,Yellowback Fusilier,黄背梅鲷,黄背梅鲷,same,,,
+sp_galapagos_shark,Carcharhinus galapagensis,Galapagos Shark,加拉帕戈斯真鲨,直翅真鲨,differs,review,inat+wikidata,
+sp_garibaldi,Hypsypops rubicundus,Garibaldi,加里波第雀鲷,高欢雀鲷,differs,review,inat,
+sp_giant_barb,Catlocarpio siamensis,Giant Barb,巨暹罗鲤,,no_source,,,
+sp_giant_carpet_anemone,Stichodactyla gigantea,Giant Carpet Anemone,巨型地毯海葵,巨型列指海葵,differs,high,gbif_curated+wikidata,
+sp_giant_clam,Tridacna gigas,Giant Clam,巨砗磲,大砗磲,differs,high,inat+wikidata,
+sp_giant_cuttlefish,Sepia apama,Giant Cuttlefish,澳洲巨乌贼,阿帕玛后鲗,differs,review,inat,
+sp_giant_freshwater_prawn,Macrobrachium rosenbergii,Giant Freshwater Prawn,罗氏沼虾,罗氏沼虾,same,,,
+sp_giant_frogfish,Antennarius commerson,Giant Frogfish,巨躄鱼,康氏躄鱼,differs,high,inat+wikidata,
+sp_giant_gourami,Osphronemus goramy,Giant Gourami,长丝鲈,长丝鲈,same,,,
+sp_giant_grouper,Epinephelus lanceolatus,Giant Grouper,鞍带石斑鱼,鞍带石斑鱼,same,,,
+sp_giant_guitarfish,Rhynchobatus djiddensis,Giant Guitarfish,及达尖犁头鳐,及达尖犁头鳐,same,,,
+sp_giant_kelp,Macrocystis pyrifera,Giant Kelp,巨藻,巨藻,same,,,
+sp_giant_moray_eel,Gymnothorax javanicus,Giant Moray Eel,爪哇裸胸鳝,爪哇裸胸鳝,same,,,
+sp_giant_oceanic_manta_ray,Mobula birostris,Giant Oceanic Manta Ray,双吻前口蝠鲼,鬼蝠魟,differs,review,gbif_curated+wikidata,
+sp_giant_otter,Pteronura brasiliensis,Giant Otter,巨獭,巨獭,same,,,
+sp_giant_pacific_octopus,Enteroctopus dofleini,Giant Pacific Octopus,北太平洋巨型章鱼,水蛸,differs,review,inat,
+sp_giant_sea_bass,Stereolepis gigas,Giant Sea Bass,巨鲈,巨坚鳞鲈,differs,high,inat+wikidata,
+sp_giant_sea_hare,Aplysia vaccaria,Giant Sea Hare,巨海兔,黑海兔,differs,review,inat,
+sp_giant_snakehead,Channa micropeltes,Giant Snakehead,小盾鳢,小盾鳢,same,,,
+sp_giant_trevally,Caranx ignobilis,Giant Trevally,珍鲹,浪人鰺,differs,review,gbif_curated,
+sp_glass_sponge,Euplectella aspergillum,Venus Flower Basket,偕老同穴,阿氏偕老同穴,differs,high,inat+wikidata,
+sp_gloomy_nudibranch,Tambja morosa,Gloomy Nudibranch,暗色海蛞蝓,,no_source,,,
+sp_glossodoris_cincta,Glossodoris cincta,Glossodoris Nudibranch,舌尾海蛞蝓,,no_source,,,
+sp_golden_mahseer,Tor putitora,Golden Mahseer,黄鳍结鱼,黄鳍结鱼,same,,,
+sp_golden_perch,Macquaria ambigua,Golden Perch,疑惑麦觉理鲈,疑惑麦觉理鲈,same,,,
+sp_goldfish,Carassius auratus,Goldfish,鲫鱼,鲫鱼,same,,,
+sp_goliath_grouper,Epinephelus itajara,Goliath Grouper,伊氏石斑鱼,伊氏石斑鱼,same,,,
+sp_goniobranchus_kuniei,Goniobranchus kuniei,Kunie's Nudibranch,库尼海蛞蝓,昆氏多彩海蛞蝓,differs,high,gbif_curated+wikidata,
+sp_grass_carp,Ctenopharyngodon idella,Grass Carp,草鱼,草鱼,same,,,
+sp_gray_angelfish,Pomacanthus arcuatus,Gray Angelfish,灰神仙鱼,弓纹刺盖鱼,differs,review,inat,
+sp_great_barracuda,Sphyraena barracuda,Great Barracuda,大梭鱼,大魣,differs,high,inat+gbif_curated+wikidata,
+sp_great_crested_newt,Triturus cristatus,Great Crested Newt,冠欧螈,冠欧螈,same,,,
+sp_great_hammerhead_shark,Sphyrna mokarran,Great Hammerhead Shark,无沟双髻鲨,无沟双髻鲨,same,,,
+sp_great_pond_snail,Lymnaea stagnalis,Great Pond Snail,静水椎实螺,静水椎实螺,same,,,
+sp_great_ramshorn_snail,Planorbarius corneus,Great Ramshorn Snail,平角卷螺,平角卷螺,same,,,
+sp_great_white_shark,Carcharodon carcharias,Great White Shark,大白鲨,大白鲨,same,,,
+sp_green_anaconda,Eunectes murinus,Green Anaconda,森蚺,,no_source,,,
+sp_green_moray_eel,Gymnothorax funebris,Green Moray Eel,绿裸胸鳝,绿裸胸鳝,same,,,
+sp_green_sawfish,Pristis zijsron,Green Sawfish,绿锯鳐,后鳍锯鳐,differs,high,inat+wikidata,
+sp_green_sea_turtle,Chelonia mydas,Green Sea Turtle,绿海龟,绿海龟,same,,,
+sp_greenland_shark,Somniosus microcephalus,Greenland Shark,小头睡鲨,小头睡鲨,same,,,
+sp_grey_reef_shark,Carcharhinus amblyrhynchos,Grey Reef Shark,灰礁鲨,钝吻真鲨,differs,review,inat,
+sp_grey_seal,Halichoerus grypus,Grey Seal,灰海豹,灰海豹,same,,,
+sp_grey_whale,Eschrichtius robustus,Grey Whale,灰鲸,灰鲸,same,,,
+sp_guineafowl_pufferfish,Arothron meleagris,Guineafowl Pufferfish,白点叉鼻鲀,白点叉鼻鲀,same,,,
+sp_gulf_saratoga,Scleropages jardinii,Gulf Saratoga,澳洲硬仆骨舌鱼,澳洲硬仆骨舌鱼,same,,,
+sp_haddon_carpet_anemone,Stichodactyla haddoni,Haddon's Carpet Anemone,哈氏地毯海葵,汉氏列指海葵,differs,review,inat,
+sp_hairy_frogfish,Antennarius striatus,Hairy Frogfish,毛躄鱼,条纹躄鱼,differs,high,inat+gbif_curated+wikidata,
+sp_halimeda,Halimeda tuna,Halimeda,仙掌藻,,no_source,,,
+sp_hammer_coral,Euphyllia ancora,Hammer Coral,榔头珊瑚,榔头珊瑚,same,,,
+sp_harbor_seal,Phoca vitulina,Harbor Seal,港海豹,港海豹,same,,,
+sp_harlequin_shrimp,Hymenocera picta,Harlequin Shrimp,油画蜡笔虾,美丽膜角虾,differs,review,inat,
+sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Harlequin Sweetlips,斑胡椒鲷,斑胡椒鲷,same,,,
+sp_harlequin_tuskfish,Choerodon fasciatus,Harlequin Tuskfish,横带猪齿鱼,七带猪齿鱼,differs,review,inat+gbif_curated,
+sp_hawaiian_monk_seal,Neomonachus schauinslandi,Hawaiian Monk Seal,夏威夷僧海豹,夏威夷僧海豹,same,,,
+sp_hawksbill_sea_turtle,Eretmochelys imbricata,Hawksbill Sea Turtle,玳瑁,玳瑁,same,,,
+sp_hell_fire_anemone,Actinodendron plumosum,Hell's Fire Anemone,地狱火海葵,,no_source,,,
+sp_hellbender,Cryptobranchus alleganiensis,Hellbender,美洲大鲵,美洲大鲵,same,,,
+sp_hermit_crab,Clibanarius tricolor,Blue-legged Hermit Crab,蓝腿寄居蟹,三色细螯寄居蟹,differs,review,inat,
+sp_hippopotamus,Hippopotamus amphibius,Hippopotamus,河马,河马,same,,,
+sp_hogfish,Lachnolaimus maximus,Hogfish,猪齿鱼,长棘毛唇隆头鱼,differs,review,inat,
+sp_horn_shark,Heterodontus francisci,Horn Shark,加州异齿鲨,加州虎鲨,differs,review,inat,
+sp_horse_eye_jack,Caranx latus,Horse-Eye Jack,大眼鲹,黑眼鰺,differs,high,gbif_curated+wikidata,
+sp_horseshoe_crab,Limulus polyphemus,Horseshoe Crab,鲎,美洲鲎,differs,high,inat+wikidata,
+sp_humpback_whale,Megaptera novaeangliae,Humpback Whale,座头鲸,大翅鲸,differs,high,inat+gbif_curated+wikidata,
+sp_humphead_snapper,Macolor macularis,Midnight Snapper,斑点羽鳃笛鲷,斑点羽鳃笛鲷,same,,,
+sp_hypselodoris_apolegma,Hypselodoris apolegma,Purple Hypselodoris,紫色多彩海蛞蝓,紫海牛,differs,review,inat,
+sp_hypselodoris_bullockii,Hypselodoris bullockii,Bullock's Hypselodoris,布洛克多彩海蛞蝓,公牛多彩海麒麟,differs,high,gbif_curated+wikidata,
+sp_irish_moss,Chondrus crispus,Irish Moss,角叉菜,皱波角叉菜,differs,high,inat+wikidata,
+sp_jackknife_fish,Equetus lanceolatus,Jackknife Fish,折刀鱼,,no_source,,,
+sp_japanese_eel,Anguilla japonica,Japanese Eel,鳗鲡,日本鳗鲡,differs,review,gbif_curated+wikidata,
+sp_jorunna_funebris,Jorunna funebris,Dotted Nudibranch,斑点海蛞蝓,斑围鳃海牛,differs,review,inat,
+sp_kelp_forest_ecklonia,Ecklonia radiata,Ecklonia Kelp,昆布,辐秘昆布,differs,review,gbif_curated,
+sp_kemps_ridley_sea_turtle,Lepidochelys kempii,Kemp's Ridley Sea Turtle,肯氏丽龟,肯氏丽龟,same,,,
+sp_kenya_tree_coral,Capnella imbricata,Kenya Tree Coral,肯尼亚树软珊瑚,,no_source,,,
+sp_king_angelfish,Holacanthus passer,King Angelfish,国王神仙鱼,雀点刺蝶鱼,differs,review,inat,
+sp_koi,Cyprinus rubrofuscus,Koi,华南鲤,红褐鲤,differs,review,inat,
+sp_lace_coral,Stylaster roseus,Lace Coral,蕾丝珊瑚,,no_source,,,
+sp_lake_sturgeon,Acipenser fulvescens,Lake Sturgeon,湖鲟,湖鲟,same,,,
+sp_lake_trout,Salvelinus namaycush,Lake Trout,突吻红点鲑,突吻红点鲑,same,,,
+sp_lake_whitefish,Coregonus clupeaformis,Lake Whitefish,鲱形白鲑,鲱形白鲑,same,,,
+sp_largemouth_bass,Micropterus nigricans,Largemouth Bass,大口黑鲈,,no_gbif_match,,,
+sp_leaf_scorpionfish,Taenianotus triacanthus,Leaf Scorpionfish,叶鲉,三棘高身鮋,differs,high,gbif_curated+wikidata,
+sp_leafy_seadragon,Phycodurus eques,Leafy Seadragon,叶海龙,枝叶海马,differs,review,gbif_curated,
+sp_leather_coral,Sarcophyton trocheliophorum,Leather Coral,皮革软珊瑚,,no_source,,,
+sp_leatherback_sea_turtle,Dermochelys coriacea,Leatherback Sea Turtle,棱皮龟,棱皮龟,same,,,
+sp_lemon_shark,Negaprion brevirostris,Lemon Shark,柠檬鲨,短吻柠檬鲨,differs,review,inat,
+sp_leopard_flatworm,Pseudobiceros pardalis,Leopard Flatworm,豹纹扁虫,,no_source,,,
+sp_leopard_sea_cucumber,Bohadschia argus,Leopard Sea Cucumber,豹纹海参,蛇目白尼参,differs,high,inat+wikidata,
+sp_leopard_seal,Hydrurga leptonyx,Leopard Seal,豹形海豹,豹海豹,differs,high,inat+gbif_curated+wikidata,
+sp_leopard_shark,Triakis semifasciata,Leopard Shark,半带皱唇鲨,,no_source,,,
+sp_lesser_devil_ray,Mobula munkiana,Pygmy Devil Ray,侏儒蝠鲼,蒙氏蝠鲼,differs,review,inat,
+sp_lettuce_coral,Agaricia agaricites,Lettuce Coral,生菜珊瑚,,no_source,,,
+sp_lettuce_sea_slug,Elysia crispata,Lettuce Sea Slug,生菜海蛞蝓,,no_source,,,
+sp_lingcod,Ophiodon elongatus,Lingcod,长条蛇齿单线鱼,长蛇齿单线鱼,differs,review,inat,
+sp_lions_mane_jellyfish,Cyanea capillata,Lion's Mane Jellyfish,狮鬃水母,发形霞水母,differs,review,inat,
+sp_loggerhead_sea_turtle,Caretta caretta,Loggerhead Sea Turtle,蠵龟,红海龟,differs,review,inat+gbif_curated+wikidata,
+sp_long_spined_sea_urchin,Diadema antillarum,Long-spined Sea Urchin,长刺海胆,,no_source,,,
+sp_long_tentacle_anemone,Macrodactyla doreensis,Long Tentacle Anemone,长触手海葵,,no_source,,,
+sp_longfin_bannerfish,Heniochus acuminatus,Longfin Bannerfish,马夫鱼,马夫鱼,same,,,
+sp_longnose_butterflyfish,Forcipiger flavissimus,Longnose Butterflyfish,黄镊口鱼,黄镊口鱼,same,,,
+sp_longnose_gar,Lepisosteus osseus,Longnose Gar,长吻雀鳝,长吻雀鳝,same,,,
+sp_longnose_hawkfish,Oxycirrhites typus,Longnose Hawkfish,长吻鹰鲷,尖吻䱵,differs,review,inat,
+sp_longspine_squirrelfish,Holocentrus rufus,Longspine Squirrelfish,长棘鳂,长刺真鳂,differs,review,inat,
+sp_lyretail_grouper,Variola louti,Lyretail Grouper,侧牙鲈,侧牙鲈,same,,,
+sp_magnificent_bryozoan,Pectinatella magnifica,Magnificent Bryozoan,大型梳苔虫,大型梳苔虫,same,,,
+sp_magnificent_sea_anemone,Heteractis magnifica,Magnificent Sea Anemone,华丽海葵,公主海葵,differs,high,inat+wikidata,
+sp_mahi_mahi,Coryphaena hippurus,Mahi-Mahi,鲯鳅,鲯鳅,same,,,
+sp_malawi_butterfly_peacock,Aulonocara jacobfreibergi,Malawi Butterfly Peacock,蝴蝶孔雀慈鲷,,no_source,,,
+sp_manatee_grass,Syringodium filiforme,Manatee Grass,海牛草,美洲针叶藻,differs,review,inat,
+sp_mandarin_dragonet,Synchiropus splendidus,Mandarin Dragonet,花斑连鳍䲗,狗圻,differs,high,gbif_curated+wikidata,
+sp_mangrove_snapper,Lutjanus griseus,Mangrove Snapper,灰笛鲷,灰笛鲷,same,,,
+sp_mantis_shrimp,Odontodactylus scyllarus,Peacock Mantis Shrimp,雀尾螳螂虾,蝉形齿指虾蛄,differs,review,gbif_curated+wikidata,
+sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Spearer Mantis Shrimp,刺矛螳螂虾,斑琴虾蛄,differs,review,inat,
+sp_maori_wrasse,Oxycheilinus unifasciatus,Maori Wrasse,双线尖唇鱼,单带尖唇鱼,differs,high,inat+wikidata,
+sp_map_pufferfish,Arothron mappa,Map Pufferfish,网纹叉鼻鲀,条纹叉鼻鲀,differs,high,inat+wikidata,
+sp_marble_ray,Taeniurops meyeni,Marble Ray,迈氏条尾魟,迈氏副条尾魟,differs,review,inat,
+sp_marble_shrimp,Saron marmoratus,Marble Shrimp,大理石虾,乳斑扫帚虾,differs,review,inat,
+sp_marbled_electric_ray,Torpedo marmorata,Marbled Electric Ray,云纹电鳐,,no_source,,,
+sp_marbled_lungfish,Protopterus aethiopicus,Marbled Lungfish,维多利亚肺鱼,维多利亚肺鱼,same,,,
+sp_marine_iguana,Amblyrhynchus cristatus,Marine Iguana,海鬣蜥,海鬣蜥,same,,,
+sp_mary_river_turtle,Elusor macrurus,Mary River Turtle,巨尾隐龟,巨尾隐龟,same,,,
+sp_massive_porites,Porites lobata,Massive Porites Coral,块状滨珊瑚,团块滨珊瑚,differs,high,inat+wikidata,
+sp_maxima_clam,Tridacna maxima,Maxima Clam,长砗磲,长砗磲,same,,,
+sp_mediterranean_grouper,Epinephelus marginatus,Dusky Grouper,褐石斑鱼,乌鳍石斑鱼,differs,high,inat+wikidata,
+sp_mediterranean_moray,Muraena helena,Mediterranean Moray,欧洲海鳝,泽生海鳝,differs,review,inat,
+sp_mediterranean_parrotfish,Sparisoma cretense,Mediterranean Parrotfish,异齿鹦鲷,异齿鹦鲷,same,,,
+sp_mekong_giant_catfish,Pangasianodon gigas,Mekong Giant Catfish,湄公河巨鲶,巨无齿𱇮,differs,review,inat,
+sp_mermaid_fan,Udotea flabellum,Mermaid's Fan,美人鱼扇藻,钙扇藻,differs,review,inat,
+sp_mexican_tetra,Astyanax mexicanus,Mexican Tetra,墨西哥麗脂鯉,,no_source,,,current_traditional
+sp_mexichromis_multituberculata,Mexichromis multituberculata,Multi-tuberculated Nudibranch,多疣海蛞蝓,多疣多彩海蛞蝓,differs,high,gbif_curated+wikidata,
+sp_mimic_octopus,Thaumoctopus mimicus,Mimic Octopus,拟态章鱼,拟态异蛸,differs,review,inat,
+sp_minke_whale,Balaenoptera acutorostrata,Minke Whale,小须鲸,小须鲸,same,,,
+sp_moon_jellyfish,Aurelia aurita,Moon Jellyfish,海月水母,海月水母,same,,,
+sp_moorish_idol,Zanclus cornutus,Moorish Idol,镰鱼,镰鱼,same,,,
+sp_mudpuppy,Necturus maculosus,Mudpuppy,斑泥螈,斑泥螈,same,,,
+sp_murray_cod,Maccullochella peelii,Murray Cod,墨瑞鳕,墨瑞鳕,same,,,
+sp_mushroom_coral,Fungia fungites,Mushroom Coral,蕈珊瑚,石芝珊瑚,differs,review,inat,
+sp_muskellunge,Esox masquinongy,Muskellunge,北美狗鱼,北美狗鱼,same,,,
+sp_muskgrass,Chara vulgaris,Muskgrass,普生轮藻,普生轮藻,same,,,
+sp_muskrat,Ondatra zibethicus,Muskrat,麝鼠,麝鼠,same,,,
+sp_napoleon_wrasse,Cheilinus undulatus,Napoleon Wrasse,波纹唇鱼,波纹唇鱼,same,,,
+sp_narwhal,Monodon monoceros,Narwhal,独角鲸,一角鲸,differs,high,inat+gbif_curated+wikidata,
+sp_nassau_grouper,Epinephelus striatus,Nassau Grouper,拿骚石斑鱼,拿骚石斑鱼,same,,,
+sp_nembrotha_cristata,Nembrotha cristata,Crested Nembrotha,冠状多角海蛞蝓,鸡冠卷足海牛,differs,review,inat,
+sp_nembrotha_kubaryana,Nembrotha kubaryana,Variable Neon Slug,多变霓虹海蛞蝓,条凸卷足海牛,differs,high,inat+wikidata,
+sp_neon_goby,Elacatinus oceanops,Neon Goby,霓虹虾虎鱼,虹鮈鰕虎鱼,differs,review,inat,
+sp_neptune_grass,Posidonia oceanica,Neptune Grass,波喜荡草,海神草,differs,review,inat,
+sp_nile_perch,Lates niloticus,Nile Perch,尼罗河鲈,,no_source,,,
+sp_nile_tilapia,Oreochromis niloticus,Nile Tilapia,尼罗口孵非鲫,尼罗口孵非鲫,same,,,
+sp_noble_crayfish,Astacus astacus,Noble Crayfish,奥斯塔欧洲螯虾,奥斯塔欧洲螯虾,same,,,
+sp_north_american_beaver,Castor canadensis,North American Beaver,北美河貍,美洲河狸,differs,review,gbif_curated+wikidata,current_traditional
+sp_north_american_river_otter,Lontra canadensis,North American River Otter,北美水獭,北美水獭,same,,,
+sp_northern_elephant_seal,Mirounga angustirostris,Northern Elephant Seal,北象海豹,北象海豹,same,,,
+sp_northern_map_turtle,Graptemys geographica,Northern Map Turtle,地图龟,地图龟,same,,,
+sp_northern_pike,Esox lucius,Northern Pike,白斑狗鱼,北梭子鱼,differs,review,gbif_curated,
+sp_northern_water_snake,Nerodia sipedon,Northern Water Snake,北部美洲水蛇,北方水蛇,differs,review,gbif_curated+wikidata,
+sp_nudibranch_berghia,Berghia coerulescens,Berghia Nudibranch,伯氏蓑海牛,,no_source,,,
+sp_nurse_shark,Ginglymostoma cirratum,Nurse Shark,护士鲨,铰口鲨,differs,review,inat,
+sp_ocean_sunfish,Mola mola,Ocean Sunfish,翻车鱼,曼波,differs,review,gbif_curated+wikidata,
+sp_oceanic_whitetip_shark,Carcharhinus longimanus,Oceanic Whitetip Shark,远洋白鳍鲨,长鳍真鲨,differs,review,inat+gbif_curated+wikidata,
+sp_ocellaris_clownfish,Amphiprion ocellaris,Ocellaris Clownfish,眼斑双锯鱼,公子小丑,differs,review,gbif_curated+wikidata,
+sp_ocellate_river_stingray,Potamotrygon motoro,Ocellate River Stingray,珍珠魟,南美江魟,differs,review,inat,
+sp_ocellined_nudibranch,Halgerda batangas,Ocellined Nudibranch,橙线海蛞蝓,,no_source,,,
+sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Olive Ridley Sea Turtle,太平洋丽龟,太平洋丽龟,same,,,
+sp_olive_sea_snake,Aipysurus laevis,Olive Sea Snake,橄榄海蛇,光滑剑尾海蛇,differs,review,inat,
+sp_opalescent_nudibranch,Hermissenda opalescens,Opalescent Nudibranch,蛋白石蓑海牛,,no_source,,,
+sp_orangeband_surgeonfish,Acanthurus olivaceus,Orangeband Surgeonfish,橙斑刺尾鱼,,no_source,,,
+sp_orangutan_crab,Achaeus japonicus,Orangutan Crab,猩猩蟹,日本英雄蟹,differs,high,inat+wikidata,
+sp_orca,Orcinus orca,Orca,虎鲸,虎鲸,same,,,
+sp_organ_pipe_coral,Tubipora musica,Organ Pipe Coral,管风琴珊瑚,笙珊瑚,differs,high,gbif_curated+wikidata,
+sp_oriental_sweetlips,Plectorhinchus vittatus,Oriental Sweetlips,东方胡椒鲷,条斑胡椒鲷,differs,high,inat+gbif_curated+wikidata,
+sp_ornate_ghost_pipefish,Solenostomus paradoxus,Ornate Ghost Pipefish,华丽剃刀鱼,剃刀鱼,differs,high,inat+gbif_curated+wikidata,
+sp_ornate_wrasse,Thalassoma pavo,Ornate Wrasse,孔雀锦鱼,孔雀锦鱼,same,,,
+sp_oscar,Astronotus ocellatus,Oscar,地图鱼,地图鱼,same,,,
+sp_pacific_angel_shark,Squatina californica,Pacific Angel Shark,太平洋扁鲨,,no_source,,,
+sp_pacific_sea_nettle,Chrysaora fuscescens,Pacific Sea Nettle,太平洋海刺水母,太平洋海刺水母,same,,,
+sp_paddle_grass,Halophila decipiens,Paddle Grass,桨叶海草,毛叶喜盐草,differs,high,inat+wikidata,
+sp_painted_frogfish,Antennarius pictus,Painted Frogfish,大斑躄鱼,白斑躄鱼,differs,high,inat+wikidata,
+sp_painted_spiny_lobster,Panulirus versicolor,Painted Spiny Lobster,花纹龙虾,杂色龙虾,differs,high,inat+wikidata,
+sp_painted_turtle,Chrysemys picta,Painted Turtle,锦龟,锦龟,same,,,
+sp_pajama_cardinalfish,Sphaeramia nematoptera,Pajama Cardinalfish,考氏鳍天竺鲷,丝鳍高身天竺鲷,differs,review,inat,
+sp_peacock_bass,Cichla ocellaris,Peacock Bass,眼点丽鱼,眼点丽鱼,same,,,
+sp_peacock_flounder,Bothus lunatus,Peacock Flounder,孔雀比目鱼,孔雀鲆,differs,review,inat,
+sp_peacock_grouper,Cephalopholis argus,Peacock Grouper,眼斑九棘鲈,斑点九棘鲈,differs,high,inat+gbif_curated+wikidata,
+sp_pederson_cleaner_shrimp,Ancylomenes pedersoni,Pederson Cleaner Shrimp,佩氏清洁虾,,no_source,,,
+sp_pelagic_thresher_shark,Alopias pelagicus,Pelagic Thresher Shark,浅海长尾鲨,浅海长尾鲨,same,,,
+sp_pencil_urchin,Heterocentrotus mamillatus,Pencil Urchin,铅笔海胆,石笔海胆,differs,review,inat,
+sp_permit,Trachinotus falcatus,Permit,长鳍鲳鲹,镰鳍鲳鲹,differs,high,inat+wikidata,
+sp_persian_carpet_flatworm,Pseudobiceros bedfordi,Persian Carpet Flatworm,波斯地毯扁虫,,no_source,,,
+sp_pharaoh_cuttlefish,Sepia pharaonis,Pharaoh Cuttlefish,法老乌贼,虎斑乌贼,differs,high,inat+wikidata,
+sp_phyllidia_ocellata,Phyllidia ocellata,Ocellated Phyllidia,眼斑叶海蛞蝓,眼斑叶海牛,differs,review,inat,
+sp_phyllidia_varicosa,Phyllidia varicosa,Varicose Phyllidia,曲纹叶海蛞蝓,叶海牛,differs,review,inat,
+sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,Solar-powered Nudibranch,太阳能海蛞蝓,,no_source,,,
+sp_picasso_triggerfish,Rhinecanthus aculeatus,Picasso Triggerfish,毕加索鳞鲀,叉斑锉鳞鲀,differs,high,inat+gbif_curated+wikidata,
+sp_pig_nosed_turtle,Carettochelys insculpta,Pig-nosed Turtle,猪鼻龟,两爪鳖,differs,review,inat,
+sp_pikachu_nudibranch,Thecacera pacifica,Pikachu Nudibranch,皮卡丘海蛞蝓,太平洋多角海牛,differs,review,gbif_curated,
+sp_pillar_coral,Dendrogyra cylindrus,Pillar Coral,柱状珊瑚,,no_source,,,
+sp_pilot_whale,Globicephala macrorhynchus,Short-finned Pilot Whale,短肢领航鲸,短肢领航鲸,same,,,
+sp_pineapple_sea_cucumber,Thelenota ananas,Pineapple Sea Cucumber,梅花参,梅花参,same,,,
+sp_plate_coral,Montipora capricornis,Plate Coral,板叶珊瑚,,no_source,,,
+sp_platypus,Ornithorhynchus anatinus,Platypus,鸭嘴兽,鸭嘴兽,same,,,
+sp_porcelain_crab,Neopetrolisthes maculatus,Porcelain Anemone Crab,海葵瓷蟹,红斑新岩瓷蟹,differs,high,inat+wikidata,
+sp_porcupinefish,Diodon hystrix,Porcupinefish,刺鲀,密斑刺鲀,differs,high,inat+wikidata,
+sp_porkfish,Anisotremus virginicus,Porkfish,黄纹石鲈,枝异孔石鲈,differs,high,inat+wikidata,
+sp_port_jackson_shark,Heterodontus portusjacksoni,Port Jackson Shark,澳洲异齿鲨,澳大利亚虎鲨,differs,high,inat+wikidata,
+sp_portuguese_man_o_war,Physalia physalis,Portuguese Man o' War,僧帽水母,僧帽水母,same,,,
+sp_potato_grouper,Epinephelus tukula,Potato Grouper,蓝身大斑石斑鱼,蓝身大斑石斑鱼,same,,,
+sp_powder_blue_surgeonfish,Acanthurus leucosternon,Powder Blue Surgeonfish,白面刺尾鱼,白胸刺尾鱼,differs,high,inat+wikidata,
+sp_princess_of_burundi,Neolamprologus brichardi,Princess of Burundi,布隆迪公主慈鲷,,no_source,,,
+sp_pulsing_xenia,Xenia umbellata,Pulsing Xenia,脉冲珊瑚,伞软珊瑚,differs,review,inat,
+sp_pumpkinseed,Lepomis gibbosus,Pumpkinseed,太阳鱼,太阳鱼,same,,,
+sp_purple_firefish,Nemateleotris decora,Purple Firefish,紫焰线塘鳢,华丽线塘鳢,differs,review,inat,
+sp_purple_sea_urchin,Strongylocentrotus purpuratus,Purple Sea Urchin,紫海胆,紫色球海胆,differs,review,inat+wikidata,
+sp_pygmy_seahorse,Hippocampus bargibanti,Bargibant's Pygmy Seahorse,巴氏豆丁海马,巴氏海马,differs,review,gbif_curated,
+sp_pyjama_shark,Poroderma africanum,Pyjama Shark,条纹猫鲨,带纹长须猫鲨,differs,high,inat+wikidata,
+sp_quagga_mussel,Dreissena bugensis,Quagga Mussel,布格河饰贝,布格河饰贝,same,,,
+sp_queen_angelfish,Holacanthus ciliaris,Queen Angelfish,女王神仙鱼,额斑刺蝶鱼,differs,review,inat,
+sp_queen_conch,Aliger gigas,Queen Conch,女王凤凰螺,巨翼凤螺,differs,review,inat,
+sp_queen_parrotfish,Scarus vetula,Queen Parrotfish,女王鹦嘴鱼,皇后鹦嘴鱼,differs,high,inat+wikidata,
+sp_queen_triggerfish,Balistes vetula,Queen Triggerfish,妪鳞鲀,妪鳞鲀,same,,,
+sp_raccoon_butterflyfish,Chaetodon lunula,Raccoon Butterflyfish,月斑蝴蝶鱼,新月蝴蝶鱼,differs,review,inat+gbif_curated+wikidata,
+sp_racing_stripe_flatworm,Pseudoceros ferrugineus,Racing Stripe Flatworm,赛道条纹扁虫,,no_source,,,
+sp_rainbow_trout,Oncorhynchus mykiss,Rainbow Trout,虹鳟,虹鳟,same,,,
+sp_razorfish,Aeoliscus strigatus,Razorfish,条纹虾鱼,条纹虾鱼,same,,,
+sp_red_bellied_pacu,Piaractus brachypomus,Red-bellied Pacu,短盖肥脂鲤,短盖肥脂鲤,same,,,
+sp_red_bellied_piranha,Pygocentrus nattereri,Red-bellied Piranha,纳氏臀点脂鲤,纳氏臀点脂鲤,same,,,
+sp_red_eared_slider,Trachemys scripta elegans,Red-eared Slider,红耳龟,,no_gbif_match,,,
+sp_red_emperor,Lutjanus sebae,Red Emperor,川纹笛鲷,厚唇仔,differs,review,gbif_curated+wikidata,
+sp_red_knob_starfish,Protoreaster linckii,Red Knob Starfish,红瘤海星,,no_gbif_match,,,
+sp_red_lipped_batfish,Ogcocephalus darwini,Red-Lipped Batfish,红唇蝙蝠鱼,红唇蝙蝠鱼,same,,,
+sp_red_scorpionfish,Scorpaena scrofa,Red Scorpionfish,赤鲉,赤鮋,differs,review,gbif_curated+wikidata,
+sp_red_sea_anemonefish,Amphiprion bicinctus,Red Sea Anemonefish,双带双锯鱼,二带双锯鱼,differs,high,inat+wikidata,
+sp_red_sea_bannerfish,Chaetodon semilarvatus,Masked Butterflyfish,假面蝴蝶鱼,黄蝴蝶鱼,differs,review,inat,
+sp_red_swamp_crayfish,Procambarus clarkii,Red Swamp Crayfish,克氏原螯虾,克氏原螯虾,same,,,
+sp_redlip_blenny,Ophioblennius macclurei,Redlip Blenny,红唇鳚,,no_source,,,
+sp_redtail_catfish,Phractocephalus hemioliopterus,Redtail Catfish,红尾护头鲿,红尾护头鲿,same,,,
+sp_reef_manta_ray,Mobula alfredi,Reef Manta Ray,珊瑚礁蝠鲼,阿氏前口蝠鱝,differs,review,gbif_curated,
+sp_reef_squid,Sepioteuthis australis,Reef Squid,南方礁鱿,南方鲗枪鱿,differs,review,inat,
+sp_regal_angelfish,Pygoplites diacanthus,Regal Angelfish,双棘甲尻鱼,双棘甲尻鱼,same,,,
+sp_regal_blue_tang,Paracanthurus hepatus,Regal Blue Tang,拟刺尾鲷,拟刺尾鲷,same,,,
+sp_remora,Echeneis naucrates,Remora,䲟鱼,鮣,differs,high,gbif_curated+wikidata,
+sp_ribbon_eel,Rhinomuraena quaesita,Ribbon Eel,丝带鳗,大口管鼻鳝,differs,review,inat,
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Ringed Pipefish,环纹海龙,带纹矛吻海龙,differs,high,inat+gbif_curated+wikidata,
+sp_risbecia_tryoni,Risbecia tryoni,Tryon's Risbecia,特氏海蛞蝓,崔恩多彩海蛞蝓,differs,review,gbif_curated,
+sp_rissos_dolphin,Grampus griseus,Risso's Dolphin,灰海豚,瑞氏海豚,differs,review,gbif_curated+wikidata,
+sp_roach,Rutilus rutilus,Roach,拟鲤,拟鲤,same,,,
+sp_robust_ghost_pipefish,Solenostomus cyanopterus,Robust Ghost Pipefish,蓝鳍剃刀鱼,蓝鳍剃刀鱼,same,,,
+sp_rock_bass,Ambloplites rupestris,Rock Bass,岩钝鲈,岩钝鲈,same,,,
+sp_rock_beauty,Holacanthus tricolor,Rock Beauty,三色刺蝶鱼,三色刺蝶鱼,same,,,
+sp_rope_sponge,Amphimedon compressa,Rope Sponge,绳索海绵,,no_source,,,
+sp_round_stingray,Urobatis halleri,Round Stingray,圆魟,,no_source,,,
+sp_royal_gramma,Gramma loreto,Royal Gramma,紫黄七夕鱼,蓝纹鲈,differs,review,inat,
+sp_rudd,Scardinius erythrophthalmus,Rudd,红眼鱼,红眼鱼,same,,,
+sp_ruffe,Gymnocephalus cernua,Ruffe,密歇根梅花鲈,密歇根梅花鲈,same,,,
+sp_sailfin_blenny,Emblemaria pandionis,Sailfin Blenny,帆鳍鳚,帆鳍隆胎鳚,differs,high,inat+wikidata,
+sp_sailfin_pleco,Pterygoplichthys pardalis,Sailfin Pleco,豹纹翼甲鲇,清道夫,differs,review,gbif_curated+wikidata,
+sp_sailfin_snapper,Symphorichthys spilurus,Sailfin Snapper,帆鳍笛鲷,帆鳍笛鲷,same,,,
+sp_saltwater_crocodile,Crocodylus porosus,Saltwater Crocodile,湾鳄,湾鳄,same,,,
+sp_sand_anemone,Heteractis malu,Sand Anemone,沙海葵,夏威夷异辐海葵,differs,review,inat,
+sp_sand_dollar,Clypeaster reticulatus,Sand Dollar,沙钱,网楯海胆,differs,review,inat,
+sp_sand_tiger_shark,Carcharias taurus,Sand Tiger Shark,沙虎鲨,大沙,differs,review,gbif_curated+wikidata,
+sp_sargassum,Sargassum natans,Sargassum,马尾藻,,no_source,,,
+sp_sauger,Sander canadensis,Sauger,加拿大梭鲈,加拿大梭鲈,same,,,
+sp_scalloped_hammerhead_shark,Sphyrna lewini,Scalloped Hammerhead Shark,路氏双髻鲨,路氏双髻鲨,same,,,
+sp_schoolmaster_snapper,Lutjanus apodus,Schoolmaster Snapper,黄笛鲷,八带笛鲷,differs,review,inat,
+sp_scroll_coral,Turbinaria reniformis,Scroll Coral,卷叶珊瑚,肾形陀螺珊瑚,differs,review,inat,
+sp_sea_apple,Pseudocolochirus violaceus,Sea Apple,海苹果,紫伪翼手参,differs,high,inat+wikidata,
+sp_sea_fan,Gorgonia ventalina,Common Sea Fan,普通海扇,,no_source,,,
+sp_sea_hare,Aplysia dactylomela,Spotted Sea Hare,斑点海兔,黑指纹海兔,differs,high,inat+wikidata,
+sp_sea_lamprey,Petromyzon marinus,Sea Lamprey,海七鳃鳗,海七鳃鳗,same,,,
+sp_sea_lettuce,Ulva lactuca,Sea Lettuce,石莼,石莼,same,,,
+sp_sea_lily,Metacrinus rotundus,Sea Lily,有柄海百合,,no_source,,,
+sp_sea_otter,Enhydra lutris,Sea Otter,海獭,海獭,same,,,
+sp_sea_pen,Virgularia gustaviana,Sea Pen,海鳃,白沙箸海鳃,differs,review,inat,
+sp_sea_plume,Pseudopterogorgia americana,Sea Plume,海羽,,no_source,,,
+sp_sea_spider,Nymphon gracile,Sea Spider,海蜘蛛,,no_source,,,
+sp_sea_whip,Leptogorgia virgulata,Sea Whip,海鞭,,no_source,,,
+sp_sergeant_major,Abudefduf saxatilis,Sergeant Major,豆娘鱼,岩豆娘鱼,differs,review,inat,
+sp_sevengill_shark,Notorynchus cepedianus,Broadnose Sevengill Shark,扁头哈那鲨,扁头哈那鲨,same,,,
+sp_sexy_shrimp,Thor amboinensis,Sexy Shrimp,性感虾,白斑拖虾,differs,review,inat,
+sp_sharpnose_pufferfish,Canthigaster rostrata,Sharpnose Pufferfish,尖鼻河鲀,,no_source,,,
+sp_shaving_brush_algae,Penicillus capitatus,Shaving Brush Algae,剃须刷藻,,no_source,,,
+sp_sheephead,Semicossyphus pulcher,California Sheephead,加州羊头隆头鱼,,no_source,,,
+sp_shoal_grass,Halodule wrightii,Shoal Grass,二药藻,浅滩藻,differs,review,inat,
+sp_short_tail_stingray,Bathytoshia brevicaudata,Short-tail Stingray,短尾魟,短尾深魟,differs,review,inat,
+sp_shortfin_mako_shark,Isurus oxyrinchus,Shortfin Mako Shark,尖吻鲭鲨,尖吻鲭鲨,same,,,
+sp_shovelnose_guitarfish,Pseudobatos productus,Shovelnose Guitarfish,铲吻犁头鳐,,no_source,,,
+sp_shrimp_goby,Amblyeleotris steinitzi,Steinitz's Shrimp Goby,斯氏钝塘鳢,施氏钝塘鳢,differs,high,inat+wikidata,
+sp_signal_crayfish,Pacifastacus leniusculus,Signal Crayfish,信号小龙虾,信号小龙虾,same,,,
+sp_silky_shark,Carcharhinus falciformis,Silky Shark,镰状真鲨,大沙,differs,review,gbif_curated+wikidata,
+sp_silver_arowana,Osteoglossum bicirrhosum,Silver Arowana,双须骨舌鱼,双须骨舌鱼,same,,,
+sp_silver_perch,Bidyanus bidyanus,Silver Perch,银锯眶𬶟,银锯眶𬶟,same,,,
+sp_silvertip_shark,Carcharhinus albimarginatus,Silvertip Shark,白边真鲨,大沙,differs,review,gbif_curated+wikidata,
+sp_slate_pencil_urchin,Eucidaris tribuloides,Slate Pencil Urchin,石笔海胆,,no_source,,,
+sp_sling_jaw_wrasse,Epibulus insidiator,Sling-Jaw Wrasse,伸口鱼,伸口鱼,same,,,
+sp_slipper_lobster,Scyllarides latus,Slipper Lobster,蝉虾,,no_source,,,
+sp_smallmouth_bass,Micropterus dolomieu,Smallmouth Bass,小口黑鲈,小口黑鲈,same,,,
+sp_smalltooth_sawfish,Pristis pectinata,Smalltooth Sawfish,小齿锯鳐,栉齿锯鳐,differs,high,inat+wikidata,
+sp_smooth_hammerhead_shark,Sphyrna zygaena,Smooth Hammerhead Shark,锤头双髻鲨,锤头双髻鲨,same,,,
+sp_smooth_newt,Lissotriton vulgaris,Smooth Newt,滑螈,滑螈,same,,,
+sp_snapping_shrimp,Alpheus bellulus,Snapping Shrimp,鼓虾,,no_source,,,
+sp_snowflake_moray,Echidna nebulosa,Snowflake Moray Eel,雪花斑裸胸鳝,云纹海鳝,differs,high,gbif_curated+wikidata,
+sp_social_feather_duster,Bispira brunnea,Social Feather Duster,群居缨鳃虫,,no_source,,,
+sp_sockeye_salmon,Oncorhynchus nerka,Sockeye Salmon,红鲑,红大马哈鱼,differs,review,gbif_curated,
+sp_sohal_surgeonfish,Acanthurus sohal,Sohal Surgeonfish,索哈尔刺尾鱼,红海刺尾鱼,differs,review,inat,
+sp_soldierfish,Myripristis berndti,Bigscale Soldierfish,大鳞锯鳞鱼,大目仔,differs,high,gbif_curated+wikidata,
+sp_sooty_grunter,Hephaestus fuliginosus,Sooty Grunter,黑鲈鳉,,no_source,,,
+sp_southern_stingray,Hypanus americanus,Southern Stingray,美洲魟,美洲魟,same,,,
+sp_spadefish_atlantic,Chaetodipterus faber,Atlantic Spadefish,大西洋铲鱼,大西洋棘白鲳,differs,review,inat,
+sp_spangled_perch,Leiopotherapon unicolor,Spangled Perch,亮片鲈,,no_source,,,
+sp_spanish_dancer,Hexabranchus sanguineus,Spanish Dancer,西班牙舞娘,六鳃海牛,differs,high,inat+wikidata,
+sp_spanish_hogfish,Bodianus rufus,Spanish Hogfish,西班牙猪齿鱼,红普提鱼,differs,high,gbif_curated+wikidata,
+sp_spectacled_caiman,Caiman crocodilus,Spectacled Caiman,眼镜凯门鳄,眼镜凯门鳄,same,,,
+sp_sperm_whale,Physeter macrocephalus,Sperm Whale,抹香鲸,抹香鲸,same,,,
+sp_spider_crab,Cyclocoeloma tuberculata,Spider Decorator Crab,蜘蛛装饰蟹,,no_gbif_match,,,
+sp_spinetail_devil_ray,Mobula japanica,Spinetail Devil Ray,刺尾蝠鲼,,no_source,,,
+sp_spinner_dolphin,Stenella longirostris,Spinner Dolphin,长吻飞旋海豚,飞旋原海豚,differs,review,gbif_curated+wikidata,
+sp_spiny_devilfish,Inimicus didactylus,Demon Stinger,双指鬼鲉,石狗公,differs,review,gbif_curated+wikidata,
+sp_spiny_dogfish,Squalus acanthias,Spiny Dogfish,白斑角鲨,白斑角鲨,same,,,
+sp_spiny_lobster,Panulirus argus,Caribbean Spiny Lobster,加勒比龙虾,眼斑龙虾,differs,high,inat+wikidata,
+sp_spiny_sea_star,Marthasterias glacialis,Spiny Sea Star,棘海星,,no_source,,,
+sp_spiny_softshell_turtle,Apalone spinifera,Spiny Softshell Turtle,角鳖,角鳖,same,,,
+sp_splendid_garden_eel,Gorgasia preclara,Splendid Garden Eel,华丽花园鳗,横带园鳗,differs,review,inat,
+sp_sponge_crab,Dromia personata,Sponge Crab,绵蟹,覆面绵蟹,differs,review,inat,
+sp_spotfin_butterflyfish,Chaetodon ocellatus,Spotfin Butterflyfish,斑鳍蝴蝶鱼,鳍斑蝴蝶鱼,differs,review,inat,
+sp_spotted_dolphin,Stenella frontalis,Atlantic Spotted Dolphin,大西洋斑海豚,花斑原海豚,differs,review,inat,
+sp_spotted_drum,Equetus punctatus,Spotted Drum,斑点石首鱼,,no_source,,,
+sp_spotted_eagle_ray,Aetobatus narinari,Spotted Eagle Ray,纳氏鹞鲼,纳氏鹞鲼,same,,,
+sp_spotted_garden_eel,Heteroconger hassi,Spotted Garden Eel,斑点花园鳗,哈氏异康吉鳗,differs,high,inat+wikidata,
+sp_spotted_jellyfish,Mastigias papua,Spotted Jellyfish,斑点水母,巴布亚硝水母,differs,review,inat,
+sp_spotted_moray_eel,Gymnothorax moringa,Spotted Moray Eel,斑点裸胸鳝,点纹裸胸鳝,differs,high,inat+wikidata,
+sp_spotted_wobbegong,Orectolobus maculatus,Spotted Wobbegong,斑纹须鲨,虎沙,differs,review,gbif_curated+wikidata,
+sp_squat_lobster,Lauriea siagiani,Squat Lobster,铠甲虾,,no_source,,,
+sp_staghorn_coral,Acropora cervicornis,Staghorn Coral,鹿角珊瑚,,no_source,,,
+sp_star_coral,Orbicella annularis,Star Coral,星珊瑚,,no_source,,,
+sp_stargazer,Uranoscopus sulphureus,Whitemargin Stargazer,白缘瞻星鱼,,no_source,,,
+sp_steller_sea_lion,Eumetopias jubatus,Steller Sea Lion,北海狮,北海狮,same,,,
+sp_stonefish,Synanceia verrucosa,Reef Stonefish,玫瑰毒鲉,玫瑰毒鲉,same,,,
+sp_stoplight_parrotfish,Sparisoma viride,Stoplight Parrotfish,绿鹦嘴鱼,绿鹦鲷,differs,high,inat+wikidata,
+sp_striped_catfish,Plotosus lineatus,Striped Catfish,线纹鳗鲇,沙毛,differs,review,gbif_curated+wikidata,
+sp_striped_snakehead,Channa striata,Striped Snakehead,线鳢,线鳢,same,,,
+sp_sun_coral,Tubastraea faulkneri,Sun Coral,太阳珊瑚,,no_source,,,
+sp_sunflower_star,Pycnopodia helianthoides,Sunflower Star,向日葵海星,向日葵海星,same,,,
+sp_surgeonfish_sailfin,Zebrasoma veliferum,Sailfin Tang,高鳍刺尾鱼,,no_source,,,
+sp_swan_mussel,Anodonta cygnea,Swan Mussel,无齿蚌,无齿蚌,same,,,
+sp_sweetlip_emperor,Lethrinus nebulosus,Spangled Emperor,星斑裸颊鲷,青嘴仔,differs,review,gbif_curated+wikidata,
+sp_swell_shark,Cephaloscyllium ventriosum,Swell Shark,膨腹绒毛鲨,东太平洋绒毛鲨,differs,high,inat+wikidata,
+sp_table_coral,Acropora hyacinthus,Table Coral,桌形珊瑚,风信子鹿角珊瑚,differs,review,inat,
+sp_tambaqui,Colossoma macropomum,Tambaqui,黑盖巨脂鲤,黑盖巨脂鲤,same,,,
+sp_tarpon,Megalops atlanticus,Atlantic Tarpon,大西洋大海鲢,大西洋大海鲢,same,,,
+sp_tasmanian_giant_freshwater_crayfish,Astacopsis gouldi,Tasmanian Giant Freshwater Crayfish,古氏巨螯虾,古氏巨螯虾,same,,,
+sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tasselled Wobbegong,流苏须鲨,叶须鲨,differs,review,inat,
+sp_tawny_nurse_shark,Nebrius ferrugineus,Tawny Nurse Shark,锈须鲨,翅沙,differs,high,gbif_curated+wikidata,
+sp_tench,Tinca tinca,Tench,丁鱥,丁鱥,same,,,
+sp_thornback_ray,Raja clavata,Thornback Ray,棘鳐,,no_source,,,
+sp_thorny_oyster,Spondylus varians,Thorny Oyster,棘海菊蛤,多变海菊蛤,differs,review,inat,
+sp_thorny_seahorse,Hippocampus histrix,Thorny Seahorse,刺海马,刺海马,same,,,
+sp_threadfin_butterflyfish,Chaetodon auriga,Threadfin Butterflyfish,扬幡蝴蝶鱼,丝蝴蝶鱼,differs,high,inat+gbif_curated+wikidata,
+sp_three_spined_stickleback,Gasterosteus aculeatus,Three-spined Stickleback,三刺鱼,三刺鱼,same,,,
+sp_three_spot_damselfish,Stegastes planifrons,Threespot Damselfish,三点雀鲷,,no_source,,,
+sp_thresher_shark,Alopias vulpinus,Thresher Shark,长尾鲨,狐形长尾鲨,differs,review,inat+gbif_curated,
+sp_tiger_cowrie,Cypraea tigris,Tiger Cowrie,虎斑宝贝,虎斑宝螺,differs,review,inat,
+sp_tiger_shark,Galeocerdo cuvier,Tiger Shark,虎鲨,虎沙,differs,high,gbif_curated+wikidata,
+sp_tiger_shovelnose_catfish,Pseudoplatystoma fasciatum,Tiger Shovelnose Catfish,虎皮鸭嘴鲶,,no_source,,,
+sp_tiger_shrimp,Penaeus monodon,Tiger Shrimp,虎斑虾,斑节对虾,differs,high,inat+wikidata,
+sp_tilefish_sand,Malacanthus plumieri,Sand Tilefish,沙方头鱼,帕氏弱棘鱼,differs,review,inat,
+sp_titan_triggerfish,Balistoides viridescens,Titan Triggerfish,褐拟鳞鲀,褐拟鳞鲀,same,,,
+sp_toadstool_leather_coral,Sarcophyton glaucum,Toadstool Leather Coral,蘑菇皮革软珊瑚,,no_source,,,
+sp_tomato_clownfish,Amphiprion frenatus,Tomato Clownfish,白条双锯鱼,白条双锯鱼,same,,,
+sp_torch_coral,Euphyllia glabrescens,Torch Coral,火炬珊瑚,滑真叶珊瑚,differs,review,inat,
+sp_toxic_sea_urchin,Toxopneustes pileolus,Flower Urchin,花海胆,喇叭毒棘海胆,differs,review,inat,
+sp_tree_coral,Dendronephthya hemprichi,Tree Coral,树状软珊瑚,,no_source,,,
+sp_tritons_trumpet,Charonia tritonis,Triton's Trumpet,大法螺,大法螺,same,,,
+sp_tropheus_moorii,Tropheus moorii,Blunthead Cichlid,蓝岩慈鲷,,no_source,,,
+sp_trumpetfish,Aulostomus maculatus,Trumpetfish,管口鱼,斑点管口鱼,differs,high,inat+gbif_curated+wikidata,
+sp_tube_anemone,Cerianthus membranaceus,Tube Anemone,管海葵,,no_source,,,
+sp_turtle_grass,Thalassia testudinum,Turtle Grass,海龟草,龟裂泰来藻,differs,review,inat,
+sp_twinspot_snapper,Lutjanus bohar,Twinspot Snapper,红鳍笛鲷,白斑笛鲷,differs,high,inat+gbif_curated+wikidata,
+sp_two_banded_seabream,Diplodus vulgaris,Two-banded Seabream,项带重牙鲷,项带重牙鲷,same,,,
+sp_undulate_ray,Raja undulata,Undulate Ray,波纹鳐,波纹鳐,same,,,
+sp_undulated_moray,Gymnothorax undulatus,Undulated Moray Eel,波纹裸胸鳝,波纹裸胸鳝,same,,,
+sp_unicornfish,Naso unicornis,Bluespine Unicornfish,突角鼻鱼,单角鼻鱼,differs,high,inat+wikidata,
+sp_upside_down_jellyfish,Cassiopea andromeda,Upside-down Jellyfish,倒立水母,倒立水母,same,,,
+sp_venus_sea_fan,Gorgonia flabellum,Venus Sea Fan,维纳斯海扇,,no_source,,,
+sp_walking_catfish,Clarias batrachus,Walking Catfish,胡鲶,土虱,differs,review,gbif_curated,
+sp_walleye,Sander vitreus,Walleye,玻璃梭鲈,碧古,differs,review,gbif_curated+wikidata,
+sp_warty_sea_slug,Phyllidia coelestis,Warty Sea Slug,疣海蛞蝓,天青叶海牛,differs,high,inat+wikidata,
+sp_waspfish,Ablabys taenianotus,Cockatoo Waspfish,背带帆鳍鲉,黑虎,differs,high,gbif_curated+wikidata,
+sp_water_hyacinth,Pontederia crassipes,Water Hyacinth,水葫芦,水葫芦,same,,,
+sp_weedy_seadragon,Phyllopteryx taeniolatus,Weedy Seadragon,草海龙,草海龙,same,,,
+sp_wels_catfish,Silurus glanis,Wels Catfish,欧鲇,欧鲇,same,,,
+sp_west_indian_manatee,Trichechus manatus,West Indian Manatee,西印度海牛,西印度海牛,same,,,
+sp_whale_shark,Rhincodon typus,Whale Shark,鲸鲨,鲸鲨,same,,,
+sp_white_clawed_crayfish,Austropotamobius pallipes,White-clawed Crayfish,白掌南溪虾,白掌南溪虾,same,,,
+sp_white_crappie,Pomoxis annularis,White Crappie,白莓鲈,白莓鲈,same,,,
+sp_white_sturgeon,Acipenser transmontanus,White Sturgeon,白鲟,高首鲟,differs,review,inat,
+sp_white_sucker,Catostomus commersonii,White Sucker,康氏亚口鱼,康氏亚口鱼,same,,,
+sp_white_water_lily,Nymphaea alba,White Water Lily,白睡莲,白睡莲,same,,,
+sp_whitemouth_moray,Gymnothorax meleagris,Whitemouth Moray Eel,白口裸胸鳝,斑点裸胸鳝,differs,high,inat+gbif_curated+wikidata,
+sp_whitetip_reef_shark,Triaenodon obesus,Whitetip Reef Shark,白顶礁鲨,灰三齿鲨,differs,high,inat+wikidata,
+sp_wire_coral,Cirrhipathes spiralis,Wire Coral,铁丝珊瑚,,no_source,,,
+sp_wolf_eel,Anarrhichthys ocellatus,Wolf-Eel,狼鳗,眼斑鳗狼鱼,differs,review,inat,
+sp_wonderpus_octopus,Wunderpus photogenicus,Wonderpus Octopus,神奇章鱼,瞩目奇蛸,differs,review,inat,
+sp_yellow_bellied_sea_snake,Hydrophis platurus,Yellow-bellied Sea Snake,长吻海蛇,长吻海蛇,same,,,
+sp_yellow_perch,Perca flavescens,Yellow Perch,黄金鲈,黄金鲈,same,,,
+sp_yellow_pond_lily,Nuphar lutea,Yellow Pond Lily,欧亚萍蓬草,欧亚萍蓬草,same,,,
+sp_yellow_spotted_river_turtle,Podocnemis unifilis,Yellow-spotted River Turtle,黄头侧颈龟,黄头侧颈龟,same,,,
+sp_yellow_tang,Zebrasoma flavescens,Yellow Tang,黄高鳍刺尾鱼,黄高鳍刺尾鱼,same,,,
+sp_yellow_tube_sponge,Aplysina fistularis,Yellow Tube Sponge,黄管海绵,,no_source,,,
+sp_yellowbar_angelfish,Pomacanthus maculosus,Yellowbar Angelfish,黄斑刺盖鱼,斑纹刺盖鱼,differs,high,inat+wikidata,
+sp_yellowfin_tuna,Thunnus albacares,Yellowfin Tuna,黄鳍金枪鱼,串仔,differs,review,gbif_curated+wikidata,
+sp_yellowhead_jawfish,Opistognathus aurifrons,Yellowhead Jawfish,黄头后颌䲗,黄头后颌鰧,differs,high,inat+wikidata,
+sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Yellowmargin Triggerfish,黄缘副鳞鲀,黄边副鳞鲀,differs,high,inat+wikidata,
+sp_yellownose_goby,Elacatinus randalli,Yellownose Goby,黄鼻虾虎鱼,兰德尔鮈鰕虎鱼,differs,review,inat,
+sp_yellowtail_coris,Coris gaimard,Yellowtail Coris,黄尾盔鱼,露珠盔鱼,differs,high,inat+gbif_curated+wikidata,
+sp_yellowtail_damselfish,Microspathodon chrysurus,Yellowtail Damselfish,黄尾雀鲷,金色小叶齿鲷,differs,review,inat,
+sp_yellowtail_snapper,Ocyurus chrysurus,Yellowtail Snapper,黄尾笛鲷,黄敏尾笛鲷,differs,review,inat,
+sp_zander,Sander lucioperca,Zander,梭鲈,梭鲈,same,,,
+sp_zebra_mbuna,Maylandia zebra,Zebra Mbuna,斑马岩栖慈鲷,,no_source,,,
+sp_zebra_mussel,Dreissena polymorpha,Zebra Mussel,多型饰贝,多型饰贝,same,,,
+sp_zebra_shark,Stegostoma tigrinum,Zebra Shark,豹纹鲨,,no_gbif_match,,,
