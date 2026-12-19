@@ -69,6 +69,7 @@ mixin _EquipmentSetDetailPageSections
                     ref.watch(allEquipmentProvider).value,
                   ),
             components: components,
+            every: ref.watch(allEquipmentProvider).value,
             arrangement: ref.watch(equipmentArrangementProvider),
             locale: Localizations.localeOf(context),
           )
@@ -83,7 +84,7 @@ mixin _EquipmentSetDetailPageSections
     final badgeSlot = model == null
         ? null
         : FigureNumberBadge.widthFor(
-            model.itemCount,
+            model.highestNumber,
             24,
             textScaler: MediaQuery.textScalerOf(context),
           );
@@ -129,8 +130,10 @@ mixin _EquipmentSetDetailPageSections
                             title: figureTitle,
                             selectedItemId: selectedFigureItemId,
                             selectionSerial: figureSelectionSerial,
+                            // A part drawn for a camera tray flashes the
+                            // tray's row (issue #5922).
                             onItemTap: (placed) =>
-                                selectFigureItem(placed.item.id),
+                                selectFigureItem(placed.item.listedId),
                           ),
                   ),
                 ),
@@ -431,16 +434,25 @@ mixin _EquipmentSetDetailPageSections
   String _cardTitle(BuildContext context, EquipmentSetCardId id) =>
       equipmentSetEditCards[id]!.title(context);
 
-  /// The composed figure, reused while its inputs are unchanged.
+  /// The composed figure, reused while its inputs are unchanged. [every]
+  /// is the diver's gear, where a camera tray's parts are read from when
+  /// the set lists only the tray (issue #5922).
   FigureModel _composedFigure(
     List<EquipmentItem> ordered, {
     required Object? itemsKey,
     required ComponentsIndex components,
+    required List<EquipmentItem>? every,
     required EquipmentArrangement arrangement,
     required Locale locale,
   }) => _memo.of(
-    (itemsKey, components, arrangement, locale),
-    () => composeFigure(figureInputsFromItems(ordered, components: components)),
+    (itemsKey, components, every, arrangement, locale),
+    () => composeFigure(
+      figureInputsFromItems(
+        ordered,
+        components: components,
+        itemsById: {for (final item in every ?? const []) item.id: item},
+      ),
+    ),
   );
 
   /// One member of the set. [number] is its figure number, shown as the

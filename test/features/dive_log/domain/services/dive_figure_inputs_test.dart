@@ -6,6 +6,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
+import 'package:submersion/features/equipment/domain/services/gear_tree.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_composer.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_zone.dart';
 
@@ -112,6 +113,82 @@ void main() {
     );
     expect(model.byId('left')!.zone, FigureZone.sidemountLeft);
     expect(model.byId('stage')!.zone, FigureZone.sidemountRight);
+  });
+
+  group('a camera rig built as an assembly (issue #5922)', () {
+    const tray = EquipmentItem(
+      id: 'tray',
+      name: 'Tray',
+      type: EquipmentType.trayHandle,
+    );
+    const housing = EquipmentItem(
+      id: 'housing',
+      name: 'Housing',
+      type: EquipmentType.housing,
+    );
+    const camera = EquipmentItem(
+      id: 'camera',
+      name: 'Camera',
+      type: EquipmentType.camera,
+    );
+    const arm = EquipmentItem(
+      id: 'arm',
+      name: 'Arm',
+      type: EquipmentType.floatArm,
+    );
+    const lightA = EquipmentItem(
+      id: 'lightA',
+      name: 'Light A',
+      type: EquipmentType.videoLight,
+    );
+    const lightB = EquipmentItem(
+      id: 'lightB',
+      name: 'Light B',
+      type: EquipmentType.videoLight,
+    );
+    const second = EquipmentItem(
+      id: 'second',
+      name: 'Octo',
+      type: EquipmentType.secondStage,
+    );
+    final links = gearLinksFor(
+      const [reg, second, tray, housing, camera, arm, lightA, lightB],
+      const [
+        GearProvenance(equipmentId: 'second', viaEquipmentId: 'reg'),
+        GearProvenance(equipmentId: 'housing', viaEquipmentId: 'tray'),
+        GearProvenance(equipmentId: 'camera', viaEquipmentId: 'housing'),
+        GearProvenance(equipmentId: 'arm', viaEquipmentId: 'tray'),
+        GearProvenance(equipmentId: 'lightA', viaEquipmentId: 'tray'),
+        GearProvenance(equipmentId: 'lightB', viaEquipmentId: 'tray'),
+      ],
+    );
+    final topLevel = [
+      for (final g in arrangedDiveGear(links, flat, typeLabel: label))
+        ...g.items,
+    ];
+
+    test('the housing and the lights are drawn for the tray', () {
+      final model = composeFigure(
+        figureInputsForDive(topLevel, const {}, tree: GearTree.build(links)),
+      );
+      expect(model.byId('housing')!.zone, FigureZone.handRight);
+      expect(model.byId('lightA')!.zone, FigureZone.cameraArm);
+      expect(model.byId('lightB')!.zone, FigureZone.cameraArm);
+      expect(model.byId('housing')!.item.partOf, 'tray');
+      expect(model.byId('housing')!.number, model.byId('tray')!.number);
+      // The camera sits in the housing, the arm is shown by the artwork.
+      expect(model.byId('camera'), isNull);
+      expect(model.byId('arm'), isNull);
+      expect(model.tray.map((p) => p.item.id), ['tray']);
+    });
+
+    test('an assembly drawn itself does not draw its parts', () {
+      final model = composeFigure(
+        figureInputsForDive(topLevel, const {}, tree: GearTree.build(links)),
+      );
+      expect(model.byId('reg')!.zone, FigureZone.mouth);
+      expect(model.byId('second'), isNull);
+    });
   });
 
   test('back gas and stage roles do not make the rig sidemount', () {

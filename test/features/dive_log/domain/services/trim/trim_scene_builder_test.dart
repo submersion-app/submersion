@@ -255,6 +255,35 @@ void main() {
     expect(byId['arm']!.lateral, byId['cam']!.lateral);
   });
 
+  test('a camera tray assembly sits where its housing is held (#5922)', () {
+    final tray = item('tray', EquipmentType.trayHandle);
+    final housing = item('housing', EquipmentType.housing);
+    final light = item('light', EquipmentType.videoLight);
+    final loose = item('cam', EquipmentType.camera);
+    final rig = build(
+      Dive(
+        id: 'd1',
+        dateTime: when,
+        gear: [
+          GearLink(item: tray),
+          GearLink(item: housing, viaEquipmentId: 'tray'),
+          GearLink(item: light, viaEquipmentId: 'tray'),
+        ],
+      ),
+    );
+    final held = build(
+      Dive(
+        id: 'd2',
+        dateTime: when,
+        gear: [GearLink(item: loose)],
+      ),
+    );
+    final trayElement = rig.elements.singleWhere((e) => e.itemId == 'tray');
+    final camElement = held.elements.singleWhere((e) => e.itemId == 'cam');
+    expect(trayElement.spot, camElement.spot);
+    expect(trayElement.lateral, camElement.lateral);
+  });
+
   test("an assembly's parts weigh as one element at its spot", () {
     final reg = item('reg', EquipmentType.regulator);
     final second = item('second', EquipmentType.secondStage);

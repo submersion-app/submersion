@@ -114,6 +114,13 @@ abstract final class FigurePlacement {
       (type == EquipmentType.rebreather &&
           attributes[_mountConfiguration] == 'sidemount');
 
+  /// Whether [type] has a place on the body. An assembly whose root has
+  /// none is drawn through its parts that do (issue #5922).
+  static bool hasBodyPlacement(
+    EquipmentType type, {
+    Map<String, String?> attributes = const {},
+  }) => !forType(type, attributes: attributes).isTray;
+
   static FigurePlacementSpec forType(
     EquipmentType type, {
     Map<String, String?> attributes = const {},

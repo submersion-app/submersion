@@ -239,9 +239,13 @@ List<TrimElement> _gear(Dive dive, List<TwinStaticTerm> terms) {
         node,
   ];
   final model = composeFigure(
-    figureInputsForDive([
-      for (final n in nodes) n.link.item,
-    ], tankRolesByItem(dive.tanks)),
+    // A camera tray's housing is drawn in the hand (issue #5922), so the
+    // trim scene finds the camera there too.
+    figureInputsForDive(
+      [for (final n in nodes) n.link.item],
+      tankRolesByItem(dive.tanks),
+      tree: nodes,
+    ),
     sidemountRig: sidemountRigFromTanks(dive.tanks),
   );
   TrimPlacement? camera;
