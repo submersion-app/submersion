@@ -21193,6 +21193,12 @@ abstract class AppLocalizations {
   /// **'Max Depth Range'**
   String get diveSites_filter_section_depthRange;
 
+  /// No description provided for @diveSites_filter_section_altitudeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude Range'**
+  String get diveSites_filter_section_altitudeRange;
+
   /// No description provided for @diveSites_filter_section_difficulty.
   ///
   /// In en, this message translates to:
@@ -21462,6 +21468,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{min}+'**
   String diveSites_list_activeFilter_depthRangeMin(Object min);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min}-{max}'**
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude up to {max}'**
+  String diveSites_list_activeFilter_altitudeRangeMax(String max);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min}+'**
+  String diveSites_list_activeFilter_altitudeRangeMin(String min);
 
   /// No description provided for @diveSites_list_activeFilter_hasCoordinates.
   ///

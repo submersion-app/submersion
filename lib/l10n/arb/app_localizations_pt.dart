@@ -13447,6 +13447,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Faixa de Profundidade Máxima';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Faixa de altitude';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Dificuldade';
 
   @override
@@ -13609,6 +13612,21 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Altitude $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Altitude até $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Altitude $min+';
   }
 
   @override

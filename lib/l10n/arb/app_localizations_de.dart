@@ -13435,6 +13435,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max. Tiefenbereich';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Höhenbereich';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Schwierigkeitsgrad';
 
   @override
@@ -13598,6 +13601,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Höhe $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Höhe bis $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Höhe $min+';
   }
 
   @override

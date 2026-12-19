@@ -13660,6 +13660,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'نطاق أقصى عمق';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'نطاق الارتفاع';
+
+  @override
   String get diveSites_filter_section_difficulty => 'الصعوبة';
 
   @override
@@ -13821,6 +13824,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'الارتفاع $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'الارتفاع حتى $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'الارتفاع $min+';
   }
 
   @override

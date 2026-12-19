@@ -78,6 +78,18 @@ class SiteActiveFiltersBar extends ConsumerWidget {
                 () => ref.read(siteFilterProvider.notifier).state = filter
                     .copyWith(clearMinDepth: true, clearMaxDepth: true),
               ),
+            if (filter.minAltitude != null || filter.maxAltitude != null)
+              _chip(
+                context,
+                _altitudeRange(
+                  context,
+                  ref,
+                  filter.minAltitude,
+                  filter.maxAltitude,
+                ),
+                () => ref.read(siteFilterProvider.notifier).state = filter
+                    .copyWith(clearMinAltitude: true, clearMaxAltitude: true),
+              ),
             if (filter.minRating != null)
               _chip(
                 context,
@@ -180,6 +192,35 @@ class SiteActiveFiltersBar extends ConsumerWidget {
     } else if (max != null) {
       return context.l10n.diveSites_list_activeFilter_depthRangeMax(
         units.formatDepth(max, decimals: 0),
+      );
+    }
+    return '';
+  }
+
+  /// Chip label for the active altitude filter (#5783). It names altitude,
+  /// so it never reads as the depth chip, in the altitude unit with the
+  /// grouping every other altitude is shown with.
+  String _altitudeRange(
+    BuildContext context,
+    WidgetRef ref,
+    double? min,
+    double? max,
+  ) {
+    final units = ref.watch(unitFormatterProvider);
+    final symbol = units.altitudeSymbol;
+    String shown(double m) => '${units.formatAltitudeNumber(m)}$symbol';
+    if (min != null && max != null) {
+      return context.l10n.diveSites_list_activeFilter_altitudeRangeBoth(
+        units.formatAltitudeNumber(min),
+        shown(max),
+      );
+    } else if (min != null) {
+      return context.l10n.diveSites_list_activeFilter_altitudeRangeMin(
+        shown(min),
+      );
+    } else if (max != null) {
+      return context.l10n.diveSites_list_activeFilter_altitudeRangeMax(
+        shown(max),
       );
     }
     return '';
