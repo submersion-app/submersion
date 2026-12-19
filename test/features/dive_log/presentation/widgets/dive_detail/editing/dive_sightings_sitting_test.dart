@@ -338,6 +338,54 @@ void main() {
       expect(await deleted(), isNot(contains('sightings:${turtle.id}')));
     });
 
+    test('with one absorbed row moved away, another absorbed row still on '
+        'the dive is merged into the survivor from the store', () async {
+      final manta = await repo.addSighting(
+        diveId: 'd1',
+        speciesId: 'manta',
+        abundance: SightingAbundance.exact,
+        count: 4,
+        notes: 'drift',
+      );
+      final session = await started();
+      // Turtle, then the manta, changed to Eagle ray: both fold into ray.
+      var current = diveSightingsList.current(session)!;
+      for (final id in [turtle.id, manta.id]) {
+        final edited = current
+            .firstWhere((s) => s.id == id)
+            .copyWith(speciesId: 'ray', speciesName: 'Eagle ray');
+        current = applyEditedSighting(
+          current,
+          edited,
+          editedStored: true,
+          storedTwinId: ray.id,
+        );
+      }
+      diveSightingsList.set(session, current);
+      expect(diveSightingsList.current(session)!.map((s) => s.id), [ray.id]);
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d2', 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE sightings SET dive_id = 'd2' WHERE id = ?",
+        [turtle.id],
+      );
+
+      await session.runHeldWrites();
+
+      // The manta change holds: merged into ray from the stored values.
+      final after = await stored();
+      expect(after.map((s) => s.id), [ray.id]);
+      expect(after.single.count, 7);
+      expect(after.single.notes, 'wall\ndrift');
+      expect(await repo.getSightingById(manta.id), isNull);
+      // The moved turtle row is untouched on its new dive.
+      final moved = await repo.getSightingById(turtle.id);
+      expect(moved!.diveId, 'd2');
+      expect(moved.speciesId, 'turtle');
+    });
+
     test('the survivor removed afterwards removes both', () async {
       final session = await mergedTurtleIntoRay();
       diveSightingsList.set(session, const []);

@@ -39,8 +39,9 @@ final diveSightingsList = SittingList<Dive, Sighting>(
     // than deleted. One whose survivor is gone too is deleted with it.
     // A survivor whose folded row a sync moved off this dive (or deleted)
     // meanwhile carries that row's amount, notes and time in its copy, which
-    // would be written as stale; it is left entirely as stored, and its
-    // other absorbed rows stay as stored too.
+    // would be written as stale; it is left as stored. Its other absorbed
+    // rows still on the dive are merged into it from the store instead (see
+    // `changes` below), so the diver's change of their species holds.
     final stale = <String>{
       for (final survivor in current)
         if (loadedById.containsKey(survivor.id) &&
@@ -110,6 +111,13 @@ final diveSightingsList = SittingList<Dive, Sighting>(
                 !stale.contains(sighting.id) &&
                 before.speciesId != sighting.speciesId)
           sighting.id: sighting.speciesId,
+      // A stale survivor's absorbed rows still on the dive take its stored
+      // species, which merges them into it with the store's own values.
+      for (final survivor in current)
+        if (stale.contains(survivor.id))
+          for (final id in survivor.mergedSightingIds)
+            if (onDive.contains(id) && !currentIds.contains(id))
+              id: loadedById[survivor.id]!.speciesId,
     };
     if (changes.isNotEmpty) {
       await changer.changeAll(changes);
