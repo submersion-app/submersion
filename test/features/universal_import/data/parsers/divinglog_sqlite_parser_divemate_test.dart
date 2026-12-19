@@ -150,7 +150,7 @@ void main() {
         'name': 'Alex Example',
         'email': 'alex@example.test',
         'birthYear': 1980,
-        'insuranceProvider': 'DAN Europe',
+        'notes': 'Dive insurance: DAN Europe',
       });
     });
 

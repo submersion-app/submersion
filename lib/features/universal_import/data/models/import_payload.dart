@@ -64,7 +64,7 @@ class ImportPayload extends Equatable {
   /// Metadata key for what the source knows about the logbook's own diver
   /// (issue #5944): a map of diver fields (`name`, `email`, `phone`,
   /// `birthYear`, `bloodType`, `emergencyContactName`,
-  /// `emergencyContactPhone`, `insuranceProvider`, `notes`). No review step:
+  /// `emergencyContactPhone`, `notes`). No review step:
   /// after the import the profile the dives went to takes each value it has
   /// empty, and keeps every value it already has (`DiverProfileFill`).
   static const diverProfileKey = 'diverProfile';

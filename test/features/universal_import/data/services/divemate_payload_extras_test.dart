@@ -37,8 +37,9 @@ void main() {
         'bloodType': 'A+',
         'emergencyContactName': 'Sam Example',
         'emergencyContactPhone': '+41 11 111 11 11',
-        'insuranceProvider': 'DAN Europe',
-        'notes': 'Prefers cold water\nEmergency message: Call Sam',
+        'notes':
+            'Prefers cold water\nEmergency message: Call Sam\n'
+            'Dive insurance: DAN Europe',
       });
     });
 

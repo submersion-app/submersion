@@ -16,9 +16,12 @@ abstract final class DiveMatePayloadExtras {
     final p = book.diveMatePersonal;
     if (p == null) return null;
     final name = [p.firstName, p.lastName].whereType<String>().join(' ').trim();
+    // Submersion keeps insurance as a document of its own, which a profile
+    // fill does not write; the insurer goes into the notes instead (#5944).
     final notes = [
       ?p.comments,
       if (p.emergencyMessage case final message?) 'Emergency message: $message',
+      if (p.diveInsurance case final insurance?) 'Dive insurance: $insurance',
     ].join('\n');
     final profile = <String, dynamic>{
       if (name.isNotEmpty) 'name': name,
@@ -28,7 +31,6 @@ abstract final class DiveMatePayloadExtras {
       'bloodType': ?p.bloodGroup,
       'emergencyContactName': ?p.emergencyContact,
       'emergencyContactPhone': ?p.emergencyContactNumber,
-      'insuranceProvider': ?p.diveInsurance,
       if (notes.isNotEmpty) 'notes': notes,
     }..removeWhere((_, value) => value == null);
     return profile.isEmpty ? null : profile;

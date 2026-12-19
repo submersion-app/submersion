@@ -35,9 +35,6 @@ abstract final class DiverProfileFill {
     final contactPhone = isEmpty(contact.phone)
         ? text('emergencyContactPhone')
         : null;
-    final insuranceProvider = isEmpty(diver.insurance.provider)
-        ? text('insuranceProvider')
-        : null;
 
     final changes = [
       name,
@@ -48,7 +45,6 @@ abstract final class DiverProfileFill {
       birthYear,
       contactName,
       contactPhone,
-      insuranceProvider,
     ];
     if (changes.every((c) => c == null)) return null;
 
@@ -63,7 +59,6 @@ abstract final class DiverProfileFill {
         name: contactName,
         phone: contactPhone,
       ),
-      insurance: diver.insurance.copyWith(provider: insuranceProvider),
     );
   }
 }

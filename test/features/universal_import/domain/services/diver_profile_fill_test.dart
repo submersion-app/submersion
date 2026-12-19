@@ -33,7 +33,6 @@ const _profile = <String, dynamic>{
   'bloodType': 'A+',
   'emergencyContactName': 'Sam Example',
   'emergencyContactPhone': '+41 11 111 11 11',
-  'insuranceProvider': 'DAN Europe',
   'notes': 'Emergency message: call Sam',
 };
 
@@ -48,7 +47,6 @@ void main() {
       expect(filled.bloodType, 'A+');
       expect(filled.emergencyContact.name, 'Sam Example');
       expect(filled.emergencyContact.phone, '+41 11 111 11 11');
-      expect(filled.insurance.provider, 'DAN Europe');
       expect(filled.notes, 'Emergency message: call Sam');
     });
 
@@ -70,7 +68,6 @@ void main() {
       expect(filled.birthYear, 1990);
       expect(filled.emergencyContact.name, 'Kim');
       expect(filled.emergencyContact.phone, '456');
-      expect(filled.insurance.provider, 'Own insurer');
       // The one empty field is still filled.
       expect(filled.bloodType, 'A+');
     });

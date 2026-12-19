@@ -55,6 +55,14 @@ logbook with the imported data showed these gaps:
    alone; a split import has no single diver to fill. The postal address and
    web page are left out, a profile has no field for them. The emergency
    message joins the comments in the profile notes.
+7. **The dive insurance goes into the profile notes.** Question: fill the
+   profile's insurance? Submersion keeps insurance as a document of its own
+   (`documents`, type `insurance`, since v277); `updateDiver` no longer
+   writes the old profile column, as the end-to-end test showed. DiveMate
+   also keeps insurer and policy number in one free-text field. Chosen: a
+   line `Dive insurance: <text>` in the profile notes. Rejected: creating an
+   insurance document, which would need splitting the free text into issuer
+   and number and deciding which document is primary; a follow-up if wanted.
 4. **Site and gear pictures are linked in place, like dive photos.** Question:
    copy into app storage like `DocumentImportService`, or link? Chosen: link
    in place through the Photos step's folder, so one folder choice covers dive,
