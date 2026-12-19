@@ -55369,6 +55369,210 @@ abstract class AppLocalizations {
   /// **'Geographic'**
   String get insights_category_geographic_title;
 
+  /// No description provided for @insights_category_map_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get insights_category_map_title;
+
+  /// No description provided for @insights_category_map_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dives, layer by layer'**
+  String get insights_category_map_subtitle;
+
+  /// No description provided for @insights_map_layers_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get insights_map_layers_title;
+
+  /// No description provided for @insights_map_layers_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show layers'**
+  String get insights_map_layers_show;
+
+  /// No description provided for @insights_map_layers_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide layers'**
+  String get insights_map_layers_hide;
+
+  /// No description provided for @insights_map_legend_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show legend'**
+  String get insights_map_legend_show;
+
+  /// No description provided for @insights_map_legend_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide legend'**
+  String get insights_map_legend_hide;
+
+  /// No description provided for @insights_map_group_yourDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dives'**
+  String get insights_map_group_yourDives;
+
+  /// No description provided for @insights_map_layer_sites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites'**
+  String get insights_map_layer_sites;
+
+  /// No description provided for @insights_map_layer_density.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive density'**
+  String get insights_map_layer_density;
+
+  /// No description provided for @insights_map_layer_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey lines'**
+  String get insights_map_layer_journey;
+
+  /// No description provided for @insights_map_sizeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Size by'**
+  String get insights_map_sizeBy;
+
+  /// No description provided for @insights_map_colorBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Color by'**
+  String get insights_map_colorBy;
+
+  /// No description provided for @insights_map_size_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get insights_map_size_dives;
+
+  /// No description provided for @insights_map_size_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time underwater'**
+  String get insights_map_size_time;
+
+  /// No description provided for @insights_map_size_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same size'**
+  String get insights_map_size_same;
+
+  /// No description provided for @insights_map_color_none.
+  ///
+  /// In en, this message translates to:
+  /// **'One color'**
+  String get insights_map_color_none;
+
+  /// No description provided for @insights_map_color_measures.
+  ///
+  /// In en, this message translates to:
+  /// **'Measures'**
+  String get insights_map_color_measures;
+
+  /// No description provided for @insights_map_color_categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get insights_map_color_categories;
+
+  /// No description provided for @insights_map_measure_deepest.
+  ///
+  /// In en, this message translates to:
+  /// **'Deepest depth'**
+  String get insights_map_measure_deepest;
+
+  /// No description provided for @insights_map_measure_rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get insights_map_measure_rating;
+
+  /// No description provided for @insights_map_category_circuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Circuit'**
+  String get insights_map_category_circuit;
+
+  /// No description provided for @insights_map_legend_noData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get insights_map_legend_noData;
+
+  /// No description provided for @insights_map_legend_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get insights_map_legend_other;
+
+  /// No description provided for @insights_map_legend_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {measure}'**
+  String insights_map_legend_size(String measure);
+
+  /// No description provided for @insights_map_legend_densityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer dives'**
+  String get insights_map_legend_densityLow;
+
+  /// No description provided for @insights_map_legend_densityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'More dives'**
+  String get insights_map_legend_densityHigh;
+
+  /// No description provided for @insights_map_legend_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Thicker lines were traveled more often. Fainter lines are older.'**
+  String get insights_map_legend_journey;
+
+  /// No description provided for @insights_map_offMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive isn\'t on the map} other{{count} dives aren\'t on the map}}'**
+  String insights_map_offMap(int count);
+
+  /// No description provided for @insights_map_card_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive} other{{count} dives}}'**
+  String insights_map_card_dives(int count);
+
+  /// No description provided for @insights_map_cluster_sites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site} other{{count} sites}}'**
+  String insights_map_cluster_sites(int count);
+
+  /// No description provided for @insights_map_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives on the map yet'**
+  String get insights_map_empty_title;
+
+  /// No description provided for @insights_map_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives appear here once their sites have coordinates.'**
+  String get insights_map_empty_body;
+
+  /// No description provided for @insights_map_semantics_site.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {dives}'**
+  String insights_map_semantics_site(String name, String dives);
+
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
   /// In en, this message translates to:

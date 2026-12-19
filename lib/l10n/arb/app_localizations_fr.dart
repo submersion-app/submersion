@@ -35128,6 +35128,140 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_category_geographic_title => 'Géographie';
 
   @override
+  String get insights_category_map_title => 'Carte';
+
+  @override
+  String get insights_category_map_subtitle =>
+      'Vos plongées, calque par calque';
+
+  @override
+  String get insights_map_layers_title => 'Calques';
+
+  @override
+  String get insights_map_layers_show => 'Afficher les calques';
+
+  @override
+  String get insights_map_layers_hide => 'Masquer les calques';
+
+  @override
+  String get insights_map_legend_show => 'Afficher la légende';
+
+  @override
+  String get insights_map_legend_hide => 'Masquer la légende';
+
+  @override
+  String get insights_map_group_yourDives => 'Vos plongées';
+
+  @override
+  String get insights_map_layer_sites => 'Sites';
+
+  @override
+  String get insights_map_layer_density => 'Densité de plongées';
+
+  @override
+  String get insights_map_layer_journey => 'Lignes de parcours';
+
+  @override
+  String get insights_map_sizeBy => 'Taille selon';
+
+  @override
+  String get insights_map_colorBy => 'Colorer par';
+
+  @override
+  String get insights_map_size_dives => 'Plongées';
+
+  @override
+  String get insights_map_size_time => 'Temps sous l\'eau';
+
+  @override
+  String get insights_map_size_same => 'Même taille';
+
+  @override
+  String get insights_map_color_none => 'Une seule couleur';
+
+  @override
+  String get insights_map_color_measures => 'Mesures';
+
+  @override
+  String get insights_map_color_categories => 'Catégories';
+
+  @override
+  String get insights_map_measure_deepest => 'Profondeur la plus grande';
+
+  @override
+  String get insights_map_measure_rating => 'Évaluation';
+
+  @override
+  String get insights_map_category_circuit => 'Circuit';
+
+  @override
+  String get insights_map_legend_noData => 'Aucune donnée';
+
+  @override
+  String get insights_map_legend_other => 'Autre';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Taille : $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Moins de plongées';
+
+  @override
+  String get insights_map_legend_densityHigh => 'Plus de plongées';
+
+  @override
+  String get insights_map_legend_journey =>
+      'Les lignes plus épaisses ont été parcourues plus souvent. Les plus pâles sont plus anciennes.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées ne sont pas sur la carte',
+      one: '$count plongée n\'est pas sur la carte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites',
+      one: '$count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title =>
+      'Aucune plongée sur la carte pour l\'instant';
+
+  @override
+  String get insights_map_empty_body =>
+      'Les plongées apparaissent ici dès que leurs sites ont des coordonnées.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Observations d\'espèces';
 
   @override

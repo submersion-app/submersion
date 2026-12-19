@@ -32948,6 +32948,133 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_category_geographic_title => '地理';
 
   @override
+  String get insights_category_map_title => '地图';
+
+  @override
+  String get insights_category_map_subtitle => '按图层查看潜水';
+
+  @override
+  String get insights_map_layers_title => '图层';
+
+  @override
+  String get insights_map_layers_show => '显示图层';
+
+  @override
+  String get insights_map_layers_hide => '隐藏图层';
+
+  @override
+  String get insights_map_legend_show => '显示图例';
+
+  @override
+  String get insights_map_legend_hide => '隐藏图例';
+
+  @override
+  String get insights_map_group_yourDives => '我的潜水';
+
+  @override
+  String get insights_map_layer_sites => '潜水点';
+
+  @override
+  String get insights_map_layer_density => '潜水密度';
+
+  @override
+  String get insights_map_layer_journey => '行程线';
+
+  @override
+  String get insights_map_sizeBy => '大小依据';
+
+  @override
+  String get insights_map_colorBy => '着色方式';
+
+  @override
+  String get insights_map_size_dives => '潜水次数';
+
+  @override
+  String get insights_map_size_time => '水下时间';
+
+  @override
+  String get insights_map_size_same => '相同大小';
+
+  @override
+  String get insights_map_color_none => '单一颜色';
+
+  @override
+  String get insights_map_color_measures => '数值';
+
+  @override
+  String get insights_map_color_categories => '类别';
+
+  @override
+  String get insights_map_measure_deepest => '最深深度';
+
+  @override
+  String get insights_map_measure_rating => '评分';
+
+  @override
+  String get insights_map_category_circuit => '循环方式';
+
+  @override
+  String get insights_map_legend_noData => '无数据';
+
+  @override
+  String get insights_map_legend_other => '其他';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return '大小：$measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => '潜水较少';
+
+  @override
+  String get insights_map_legend_densityHigh => '潜水较多';
+
+  @override
+  String get insights_map_legend_journey => '线条越粗表示往返越频繁，越淡表示越久远。';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => '地图上还没有潜水';
+
+  @override
+  String get insights_map_empty_body => '潜水点有坐标后，潜水会显示在这里。';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name，$dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override

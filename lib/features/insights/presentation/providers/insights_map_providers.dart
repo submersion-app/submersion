@@ -1,0 +1,95 @@
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/providers/retain_for.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+/// The Insights map's data (issue #5871). Each provider ticks on the tables
+/// Insights reads, stays alive five minutes after its last listener and
+/// waits for the filter's caches, as the Insights cards do. A layer that is
+/// switched off watches none of them, so it fetches nothing.
+
+/// One aggregate per site with dives on the map under the Insights filter.
+final siteMapAggregatesProvider = FutureProvider<List<SiteMapAggregate>>((
+  ref,
+) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getSiteMapAggregates(diverId: diverId, filter: filter);
+});
+
+/// For one category: siteId to value key to dives.
+final siteMapCategoryCountsProvider =
+    FutureProvider.family<Map<String, Map<String, int>>, SiteMapCategory>((
+      ref,
+      category,
+    ) async {
+      final repository = ref.watch(insightsRepositoryProvider);
+      final diverId = ref.watch(currentDiverIdProvider);
+      final filter = ref.watch(insightsFilterProvider);
+      // Watched, not read: changing the calibration must re-band the sites.
+      final scales = ref.watch(
+        settingsProvider.select((s) => s.visibilityScales),
+      );
+      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      retainFor(ref, const Duration(minutes: 5));
+      await awaitInsightsFilterCaches(ref);
+      return repository.getSiteMapCategoryCounts(
+        category: category,
+        scales: scales,
+        diverId: diverId,
+        filter: filter,
+      );
+    });
+
+/// Pairs of sites dived one after the other, oldest first.
+final siteJourneyPairsProvider = FutureProvider<List<SiteJourneyPair>>((
+  ref,
+) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getSiteJourneyPairs(diverId: diverId, filter: filter);
+});
+
+/// The dives under the Insights filter that the map cannot draw.
+final offMapDiveIdsProvider = FutureProvider<List<String>>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getOffMapDiveIds(diverId: diverId, filter: filter);
+});
+
+// Session-only choices, like the Insights filter: nothing is saved.
+
+/// What a site bubble's area stands for.
+final siteMapSizeByProvider = StateProvider<SiteMapSizeBy>(
+  (ref) => SiteMapSizeBy.dives,
+);
+
+/// How site bubbles are colored.
+final siteMapColorByProvider = StateProvider<SiteMapColorBy>(
+  (ref) => const SiteMapColorNone(),
+);
+
+/// The site whose card is open, if any.
+final selectedMapSiteIdProvider = StateProvider<String?>((ref) => null);
+
+/// Whether the legend is open where it collapses to a button (a phone's
+/// map). Kept here, not in the legend, because the legend leaves the map
+/// while a site card is open and would forget it.
+final insightsMapLegendOpenProvider = StateProvider<bool>((ref) => false);

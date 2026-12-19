@@ -1,0 +1,138 @@
+import 'package:drift/drift.dart';
+import 'package:submersion/core/database/database.dart';
+
+/// Rows for the Insights map repository tests. Ids come from a counter, not
+/// the clock, so two inserts in one tick never collide (issue #2279).
+class MapTestSeed {
+  MapTestSeed(this.db);
+
+  final AppDatabase db;
+  var _next = 0;
+
+  String _id(String prefix) => '$prefix-${_next++}';
+
+  Future<String> diver({String name = 'Test Diver'}) async {
+    final id = _id('diver');
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion(
+            id: Value(id),
+            name: Value(name),
+            medicalNotes: const Value(''),
+            notes: const Value(''),
+            isDefault: const Value(false),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  Future<String> site({
+    String? name,
+    double? lat = 12.0,
+    double? lon = -68.0,
+    String? entryMethod,
+    String? waterType,
+  }) async {
+    final id = _id('site');
+    await db
+        .into(db.diveSites)
+        .insert(
+          DiveSitesCompanion.insert(
+            id: id,
+            name: name ?? 'Site $id',
+            latitude: Value(lat),
+            longitude: Value(lon),
+            entryMethod: Value(entryMethod),
+            waterType: Value(waterType),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    return id;
+  }
+
+  /// A dive at [siteId] (none when null). [at] defaults to a fresh day so
+  /// dives inserted in order are in date order.
+  Future<String> dive({
+    required String? siteId,
+    String? diverId,
+    DateTime? at,
+    double? maxDepth,
+    double? avgDepth,
+    double? waterTemp,
+    int? rating,
+    int? runtime,
+    String? diveMode,
+    String? entryMethod,
+    String? waterType,
+    double? visibilityMeters,
+    double? visibilityMin,
+    double? visibilityMax,
+    String? visibility,
+    bool excluded = false,
+    bool excludedFromGas = false,
+    bool planned = false,
+  }) async {
+    final id = _id('dive');
+    final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: Value(id),
+            diverId: Value(diverId),
+            siteId: Value(siteId),
+            diveDateTime: Value(when.millisecondsSinceEpoch),
+            maxDepth: Value(maxDepth),
+            avgDepth: Value(avgDepth),
+            waterTemp: Value(waterTemp),
+            rating: Value(rating),
+            runtime: Value(runtime),
+            diveMode: diveMode == null ? const Value.absent() : Value(diveMode),
+            entryMethod: Value(entryMethod),
+            waterType: Value(waterType),
+            visibilityMeters: Value(visibilityMeters),
+            visibilityMinMeters: Value(visibilityMin),
+            visibilityMaxMeters: Value(visibilityMax),
+            visibility: Value(visibility),
+            excludedFromStats: Value(excluded),
+            excludedFromGasStats: Value(excludedFromGas),
+            isPlanned: Value(planned),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A cylinder on [diveId] breathing [o2] percent oxygen and [he] helium.
+  Future<void> tank(String diveId, {double o2 = 21, double he = 0}) async {
+    await db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion(
+            id: Value(_id('tank')),
+            diveId: Value(diveId),
+            o2Percent: Value(o2),
+            hePercent: Value(he),
+          ),
+        );
+  }
+
+  /// Tags [diveId] with the dive type [typeId].
+  Future<void> diveType(String diveId, String typeId) async {
+    await db
+        .into(db.diveDiveTypes)
+        .insert(
+          DiveDiveTypesCompanion(
+            id: Value(_id('ddt')),
+            diveId: Value(diveId),
+            diveTypeId: Value(typeId),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+}

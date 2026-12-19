@@ -19,6 +19,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_conditi
 import 'package:submersion/features/insights/presentation/pages/insights_equipment_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_gas_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_geographic_page.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_marine_life_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_observations_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_overview_page.dart';
@@ -73,6 +74,7 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   'insights-conditions': (_) => const InsightsConditionsPage(),
   'insights-social': (_) => const InsightsSocialPage(),
   'insights-geographic': (_) => const InsightsGeographicPage(),
+  'insights-map': (_) => const InsightsMapPage(),
   'insights-marine-life': (_) => const InsightsMarineLifePage(),
   'insights-time-patterns': (_) => const InsightsTimePatternsPage(),
   'insights-equipment': (_) => const InsightsEquipmentPage(),

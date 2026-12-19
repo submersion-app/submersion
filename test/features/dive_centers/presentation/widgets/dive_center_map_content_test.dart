@@ -14,6 +14,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 
 import '../../../../helpers/glyph_contrast.dart';
 import '../../../../helpers/mock_providers.dart';
@@ -146,7 +147,7 @@ void main() {
     expect(find.byType(DiveCenterMapContent), findsOneWidget);
     expect(find.byType(FlutterMap), findsWidgets);
     // Fit all has its own icon; the crosshair is Show my location (#4808).
-    expect(find.byIcon(Icons.zoom_out_map), findsOneWidget);
+    expect(find.byIcon(kFitAllIcon), findsOneWidget);
     expect(find.byType(MyLocationButton), findsOneWidget);
   });
 

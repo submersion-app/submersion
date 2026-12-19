@@ -34824,6 +34824,138 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_category_geographic_title => 'Geografisch';
 
   @override
+  String get insights_category_map_title => 'Kaart';
+
+  @override
+  String get insights_category_map_subtitle => 'Je duiken, laag voor laag';
+
+  @override
+  String get insights_map_layers_title => 'Lagen';
+
+  @override
+  String get insights_map_layers_show => 'Lagen tonen';
+
+  @override
+  String get insights_map_layers_hide => 'Lagen verbergen';
+
+  @override
+  String get insights_map_legend_show => 'Legenda tonen';
+
+  @override
+  String get insights_map_legend_hide => 'Legenda verbergen';
+
+  @override
+  String get insights_map_group_yourDives => 'Je duiken';
+
+  @override
+  String get insights_map_layer_sites => 'Duikstekken';
+
+  @override
+  String get insights_map_layer_density => 'Duikdichtheid';
+
+  @override
+  String get insights_map_layer_journey => 'Reislijnen';
+
+  @override
+  String get insights_map_sizeBy => 'Grootte naar';
+
+  @override
+  String get insights_map_colorBy => 'Kleur op';
+
+  @override
+  String get insights_map_size_dives => 'Duiken';
+
+  @override
+  String get insights_map_size_time => 'Tijd onder water';
+
+  @override
+  String get insights_map_size_same => 'Zelfde grootte';
+
+  @override
+  String get insights_map_color_none => 'Eén kleur';
+
+  @override
+  String get insights_map_color_measures => 'Metingen';
+
+  @override
+  String get insights_map_color_categories => 'Categorieën';
+
+  @override
+  String get insights_map_measure_deepest => 'Grootste diepte';
+
+  @override
+  String get insights_map_measure_rating => 'Beoordeling';
+
+  @override
+  String get insights_map_category_circuit => 'Circuit';
+
+  @override
+  String get insights_map_legend_noData => 'Geen gegevens';
+
+  @override
+  String get insights_map_legend_other => 'Overig';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Grootte: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Minder duiken';
+
+  @override
+  String get insights_map_legend_densityHigh => 'Meer duiken';
+
+  @override
+  String get insights_map_legend_journey =>
+      'Dikkere lijnen zijn vaker afgelegd. Lichtere lijnen zijn ouder.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken staan niet op de kaart',
+      one: '$count duik staat niet op de kaart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikstekken',
+      one: '$count duikstek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'Nog geen duiken op de kaart';
+
+  @override
+  String get insights_map_empty_body =>
+      'Duiken verschijnen hier zodra hun duikstekken coördinaten hebben.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Soortwaarnemingen';
 
   @override

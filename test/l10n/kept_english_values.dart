@@ -198,6 +198,7 @@ const Map<String, String> keptEnglishValues = {
   'insights_gas_tankConfig_stages@es': _loanword,
   'insights_gas_tankConfig_stages@fr': _loanword,
   'insights_gas_tankConfig_stages@pt': _loanword,
+  'insights_map_cluster_sites@fr': _sameWord,
   'insights_profile_deco_noDeco@it': _loanword,
   'insights_suitType_wetsuitThickness@nl': _loanword,
   'insights_suitType_wetsuitThicknessStyle@nl': _loanword,

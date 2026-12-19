@@ -35021,6 +35021,139 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_category_geographic_title => 'Geográfico';
 
   @override
+  String get insights_category_map_title => 'Mapa';
+
+  @override
+  String get insights_category_map_subtitle =>
+      'Seus mergulhos, camada por camada';
+
+  @override
+  String get insights_map_layers_title => 'Camadas';
+
+  @override
+  String get insights_map_layers_show => 'Mostrar camadas';
+
+  @override
+  String get insights_map_layers_hide => 'Ocultar camadas';
+
+  @override
+  String get insights_map_legend_show => 'Mostrar legenda';
+
+  @override
+  String get insights_map_legend_hide => 'Ocultar legenda';
+
+  @override
+  String get insights_map_group_yourDives => 'Seus mergulhos';
+
+  @override
+  String get insights_map_layer_sites => 'Pontos de mergulho';
+
+  @override
+  String get insights_map_layer_density => 'Densidade de mergulhos';
+
+  @override
+  String get insights_map_layer_journey => 'Linhas de percurso';
+
+  @override
+  String get insights_map_sizeBy => 'Tamanho por';
+
+  @override
+  String get insights_map_colorBy => 'Colorir por';
+
+  @override
+  String get insights_map_size_dives => 'Mergulhos';
+
+  @override
+  String get insights_map_size_time => 'Tempo debaixo d\'água';
+
+  @override
+  String get insights_map_size_same => 'Mesmo tamanho';
+
+  @override
+  String get insights_map_color_none => 'Uma só cor';
+
+  @override
+  String get insights_map_color_measures => 'Medidas';
+
+  @override
+  String get insights_map_color_categories => 'Categorias';
+
+  @override
+  String get insights_map_measure_deepest => 'Maior profundidade';
+
+  @override
+  String get insights_map_measure_rating => 'Avaliação';
+
+  @override
+  String get insights_map_category_circuit => 'Circuito';
+
+  @override
+  String get insights_map_legend_noData => 'Sem dados';
+
+  @override
+  String get insights_map_legend_other => 'Outros';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Tamanho: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Menos mergulhos';
+
+  @override
+  String get insights_map_legend_densityHigh => 'Mais mergulhos';
+
+  @override
+  String get insights_map_legend_journey =>
+      'As linhas mais grossas foram percorridas mais vezes. As mais claras são mais antigas.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos não estão no mapa',
+      one: '$count mergulho não está no mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos de mergulho',
+      one: '$count ponto de mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'Ainda não há mergulhos no mapa';
+
+  @override
+  String get insights_map_empty_body =>
+      'Os mergulhos aparecem aqui quando seus pontos de mergulho têm coordenadas.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle =>
       'Avistamentos de espécies';
 
