@@ -15,6 +15,7 @@ import 'package:submersion/features/cylinder_configs/presentation/widgets/cylind
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_mnd_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_preset_dropdown.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_role_option.dart';
 import 'package:submersion/features/planner/domain/services/tank_mod.dart';
 import 'package:submersion/features/planner/presentation/widgets/tank_mod_field.dart';
@@ -343,7 +344,10 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
                     controller: _label,
                     decoration: InputDecoration(
                       labelText: l10n.cylinderConfigs_label,
-                      hintText: l10n.diveLog_tank_title(widget.number),
+                      // A hose is offered by its role (issue #5753).
+                      hintText: item.tankRole.isCylinder
+                          ? l10n.diveLog_tank_title(widget.number)
+                          : item.tankRole.localizedName(l10n),
                       isDense: true,
                     ),
                     onChanged: (text) => _emit(

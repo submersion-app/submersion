@@ -60,6 +60,8 @@ void main() {
     expect(find.byType(CylinderConfigTransmitterField), findsNothing);
     expect(find.byType(DropdownButtonFormField<TankRole>), findsOneWidget);
     expect(field('O2'), findsOneWidget);
+    // Its label is offered as what it is, not as a numbered cylinder.
+    expect(find.text('Cylinder 1'), findsNothing);
   });
 
   testWidgets('a cylinder item keeps them', (tester) async {

@@ -87,6 +87,9 @@ void main() {
     expect(find.byKey(const Key('tank-from-own-cylinder')), findsNothing);
 
     expect(find.byKey(const ValueKey('tank-role-surfaceSupply')), findsOne);
+    // Headed by what it is, not as a numbered cylinder.
+    expect(find.text('Cylinder 1'), findsNothing);
+    expect(find.text('Surface Supply'), findsWidgets);
     expect(find.widgetWithText(TextField, 'O2'), findsOneWidget);
     expect(find.textContaining('MOD'), findsWidgets);
   });

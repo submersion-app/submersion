@@ -752,7 +752,12 @@ class _TankEditorState extends ConsumerState<TankEditor> {
                 ),
               ),
       ),
-      title: headerTitle ?? context.l10n.diveLog_tank_title(widget.tankNumber),
+      // A hose is headed by its role, not as a numbered cylinder (#5753).
+      title:
+          headerTitle ??
+          (_isHose
+              ? _role.localizedName(context.l10n)
+              : context.l10n.diveLog_tank_title(widget.tankNumber)),
       subtitle: gasMix.localizedName(context.l10n),
       actions: [
         // The bridge from the diver's gear to this tank (issue #2599): only
