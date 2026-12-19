@@ -30,19 +30,31 @@ class ShearwaterDiveMapper {
   /// Produces a dive entity map from metadata only (no profile data).
   ///
   /// This is the fallback when FFI parsing fails or binary log data is absent.
-  static Map<String, dynamic> mapDiveMetadata(ShearwaterRawDive rawDive) {
+  static Map<String, dynamic> mapDiveMetadata(ShearwaterRawDive rawDive) =>
+      _withNamedSupplyGases(_exportedDive(rawDive));
+
+  /// [dive] with a rebreather's oxygen and diluent cylinders read by their
+  /// transmitter names, for a dive no raw log speaks for: every row of the
+  /// export carries the first gas profile (#5933). With a raw log,
+  /// [mergeWithParsedDive] decides instead, from the dive mode it reports.
+  static Map<String, dynamic> _withNamedSupplyGases(
+    Map<String, dynamic> dive,
+  ) => {
+    ...dive,
+    'tanks': withSupplyGases(
+      dive['tanks'] as List<Map<String, dynamic>>,
+      onTheLoop: _onTheLoop(dive['diveMode'] as DiveMode?),
+    ),
+  };
+
+  /// The dive as the export records it, tanks as listed.
+  static Map<String, dynamic> _exportedDive(ShearwaterRawDive rawDive) {
     final isImperial = _isImperial(rawDive);
     final filenameInfo = rawDive.fileName != null
         ? ShearwaterFilenameParser.parse(rawDive.fileName!)
         : const ShearwaterFilenameInfo();
 
-    final diveMode = _mapDiveMode(rawDive.apparatus);
-    // Every row of the export carries the first gas profile, so a rebreather's
-    // oxygen cylinder is read by its transmitter name (#5933).
-    final tanks = withSupplyGases(
-      mapTanks(rawDive),
-      onTheLoop: _onTheLoop(diveMode),
-    );
+    final tanks = mapTanks(rawDive);
     final surfacePressure = _extractSurfacePressure(rawDive);
     final siteKey = siteKeyFor(rawDive);
     final entryFix = _gnssFix(rawDive.gnssEntryLocation);
@@ -94,7 +106,7 @@ class ShearwaterDiveMapper {
       'airTemp': _convertTemperature(rawDive.airTemperature, isImperial),
       'weightAmount': _convertWeight(rawDive.weight, isImperial),
       'surfacePressure': surfacePressure,
-      'diveMode': diveMode,
+      'diveMode': _mapDiveMode(rawDive.apparatus),
       'tanks': tanks,
       'profile': const <Map<String, dynamic>>[],
       // From dive_logs; libdivecomputer's values replace these when the
@@ -123,11 +135,13 @@ class ShearwaterDiveMapper {
     ShearwaterRawDive rawDive, {
     List<ImportWarning>? warnings,
   }) async {
-    final baseMap = mapDiveMetadata(rawDive);
+    final baseMap = _exportedDive(rawDive);
+    // Every way out without a parsed raw log is the metadata-only dive.
+    final metadataOnly = _withNamedSupplyGases(baseMap);
 
     final logData = rawDive.decompressedLogData;
     if (logData == null || logData.isEmpty) {
-      return baseMap;
+      return metadataOnly;
     }
 
     final filenameInfo = rawDive.fileName != null
@@ -148,7 +162,7 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     }
 
     try {
@@ -174,7 +188,7 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     } catch (e) {
       warnings?.add(
         ImportWarning(
@@ -184,7 +198,7 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     }
   }
 
@@ -537,6 +551,16 @@ class ShearwaterDiveMapper {
       ParsedDiveProfileMapper.samples(parsed),
       gf99Samples,
     );
+    // libdivecomputer numbers the tanks that read a pressure, the export
+    // lists every switched-on transmitter (#5931).
+    final listedTanks = merged['tanks'] as List<Map<String, dynamic>>?;
+    if (listedTanks != null && listedTanks.isNotEmpty) {
+      merged['profile'] = readingsOnListedTanks(
+        merged['profile'] as List<Map<String, dynamic>>,
+        listedTanks,
+        parsed.tanks,
+      );
+    }
 
     // Gas switches live only in the parsed samples, and a deco bottle without
     // a transmitter is missing from the metadata's tank list (#2608).

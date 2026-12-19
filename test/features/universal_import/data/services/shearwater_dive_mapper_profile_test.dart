@@ -139,6 +139,78 @@ void main() {
           expect(warnings.single.code, ImportWarningCode.profileUnreadable);
         });
 
+        group('rebreather transmitter names (#5933)', () {
+          // An export that calls the dive CCR, with an `O2` transmitter
+          // carrying the first gas profile, as every row does.
+          ShearwaterRawDive ccrExport() => ShearwaterRawDive(
+            diveId: 'teric-1',
+            fileName: 'Teric[AABB1234]#10 2025-06-15 10-30-00.swlogzp',
+            decompressedLogData: Uint8List.fromList(List.filled(100, 0)),
+            apparatus: 'Closed Circuit',
+            footerJson: const {'UnitSystem': 1},
+            tankProfileData: const {
+              'TankData': [
+                {
+                  'StartPressurePSI': '2000',
+                  'EndPressurePSI': '1000',
+                  'GasProfile': {'O2Percent': 10, 'HePercent': 70},
+                  'DiveTransmitter': {
+                    'TankIndex': 0,
+                    'IsOn': true,
+                    'Name': 'O2',
+                  },
+                },
+              ],
+            },
+          );
+
+          Map<String, dynamic> onlyTank(Map<String, dynamic> dive) =>
+              (dive['tanks'] as List<Map<String, dynamic>>).single;
+
+          test('without a readable raw log, the name decides', () async {
+            answerDecode(['PARSE_ERROR', 'corrupt dive data', null]);
+
+            final result = await ShearwaterDiveMapper.mapDive(ccrExport());
+
+            expect(onlyTank(result)['gasMix'], const GasMix(o2: 100, he: 0));
+            expect(onlyTank(result)['role'], TankRole.oxygenSupply.name);
+          });
+
+          test('a raw log that says open circuit overrules the name', () async {
+            final parsed = pigeon.ParsedDive(
+              fingerprint: 'fp',
+              dateTimeYear: 2025,
+              dateTimeMonth: 6,
+              dateTimeDay: 15,
+              dateTimeHour: 10,
+              dateTimeMinute: 30,
+              dateTimeSecond: 0,
+              maxDepthMeters: 30,
+              avgDepthMeters: 18,
+              durationSeconds: 20,
+              diveMode: 'oc',
+              samples: [pigeon.ProfileSample(timeSeconds: 0, depthMeters: 1.0)],
+              tanks: [],
+              gasMixes: [],
+              events: [],
+            );
+            final messenger = TestDefaultBinaryMessengerBinding
+                .instance
+                .defaultBinaryMessenger;
+            messenger.setMockMessageHandler(channel, (_) async {
+              return pigeon.DiveComputerHostApi.pigeonChannelCodec
+                  .encodeMessage(<Object?>[parsed]);
+            });
+            addTearDown(() => messenger.setMockMessageHandler(channel, null));
+
+            final result = await ShearwaterDiveMapper.mapDive(ccrExport());
+
+            expect(result['diveMode'], DiveMode.oc);
+            expect(onlyTank(result)['gasMix'], const GasMix(o2: 10, he: 70));
+            expect(onlyTank(result).containsKey('role'), isFalse);
+          });
+        });
+
         test(
           'a successful decode aligns gf99 onto the parsed samples',
           () async {
