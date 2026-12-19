@@ -248,6 +248,11 @@ Future<bool> showComputerItemMergePicker(
 /// [currentItemId], was folded away, or the page's record
 /// ([currentComputerId]) was one with no item, the page moves to the kept
 /// item (issue #3676). Whether a merge was made.
+///
+/// The outcome is reported through the messenger, router and strings taken
+/// before the sheet opens, not through [context]: the merge can delete the
+/// item whose page holds [context], and that page then drops the widget
+/// that started it while the merge is still running.
 Future<bool> mergeComputerItems(
   BuildContext context,
   WidgetRef ref,
@@ -257,15 +262,15 @@ Future<bool> mergeComputerItems(
   String? currentComputerId,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
+  final router = GoRouter.maybeOf(context);
+  final l10n = context.l10n;
   final result = await DiveComputerItemMergeSheet.show(
     context,
     items,
     loose: loose,
   );
   if (result == null) return false;
-  if (!context.mounted) return true;
 
-  final l10n = context.l10n;
   final kept = items.firstWhere((e) => e.item.id == result.keptItemId);
   messenger.showSnackBar(
     SnackBar(
@@ -286,7 +291,7 @@ Future<bool> mergeComputerItems(
       currentItemId != null && result.foldedItemIds.contains(currentItemId);
   final pageRecordJoined = loose.any((c) => c.id == currentComputerId);
   if (pageItemFolded || pageRecordJoined) {
-    context.pushReplacement('/equipment/${result.keptItemId}');
+    router?.pushReplacement('/equipment/${result.keptItemId}');
   }
   return true;
 }

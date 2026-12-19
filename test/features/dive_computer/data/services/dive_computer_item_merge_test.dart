@@ -62,6 +62,7 @@ void main() {
     String name = 'Shearwater Research Perdix 2 Ti',
     int diveCount = 0,
     String diverId = 'diver-1',
+    String notes = '',
   }) => db
       .into(db.diveComputers)
       .insert(
@@ -74,6 +75,7 @@ void main() {
           serialNumber: const Value('1A2B3C4D'),
           diveCount: Value(diveCount),
           equipmentId: Value(equipmentId),
+          notes: Value(notes),
           createdAt: const Value(1000),
           updatedAt: const Value(1000),
         ),
@@ -402,6 +404,43 @@ void main() {
 
     expect(result.mergedComputerIds, ['c2']);
     expect(await computerIds(), {'c1'});
+  });
+
+  Future<String> itemNotes(String id) async => (await (db.select(
+    db.equipment,
+  )..where((t) => t.id.equals(id))).getSingle()).notes;
+
+  test("a record with no item keeps its notes on the kept item", () async {
+    await item('ti', notes: 'Strap replaced');
+    await computer('c1', equipmentId: 'ti', diveCount: 9);
+    await dive('d1', computerId: 'c1');
+    await computer('c2', equipmentId: null, notes: 'Battery swapped 2025');
+
+    await service.merge(
+      itemIds: ['ti'],
+      keepItemId: 'ti',
+      looseComputerIds: ['c2'],
+    );
+
+    final notes = await itemNotes('ti');
+    expect(notes, contains('Strap replaced'));
+    expect(notes, contains('Battery swapped 2025'));
+    expect((await computerRow('c1'))!.notes, notes);
+  });
+
+  test("a surviving record with no item keeps its notes", () async {
+    await item('hand', notes: 'Bought used');
+    await computer('c1', equipmentId: null, notes: 'Battery swapped 2025');
+
+    await service.merge(
+      itemIds: ['hand'],
+      keepItemId: 'hand',
+      looseComputerIds: ['c1'],
+    );
+
+    final notes = await itemNotes('hand');
+    expect(notes, 'Bought used\n\nBattery swapped 2025');
+    expect((await computerRow('c1'))!.notes, notes);
   });
 
   test('a record that has an item is refused as a loose record', () async {

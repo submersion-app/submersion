@@ -5,10 +5,15 @@ import 'package:submersion/features/dive_computer/presentation/providers/dive_co
 /// answers it without a database. Override [computerItemMergerProvider]
 /// with it.
 class FakeComputerItemMerger implements ComputerItemMerger {
-  FakeComputerItemMerger({this.affectedDives = 2, this.failWith});
+  FakeComputerItemMerger({this.affectedDives = 2, this.failWith, this.onMerge});
 
   final int affectedDives;
   final Object? failWith;
+
+  /// Awaited inside [merge], as the real merger awaits its provider
+  /// refreshes, so a test can let frames build (and the folded item's page
+  /// change) while the sheet is still open.
+  final Future<void> Function()? onMerge;
 
   List<String>? itemIds;
   List<String>? looseComputerIds;
@@ -34,6 +39,7 @@ class FakeComputerItemMerger implements ComputerItemMerger {
     this.itemIds = itemIds;
     this.looseComputerIds = looseComputerIds;
     keptItemId = keepItemId;
+    await onMerge?.call();
     return DiveComputerItemMergeResult(
       keptItemId: keepItemId,
       foldedItemIds: [

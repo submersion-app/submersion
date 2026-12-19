@@ -93,7 +93,7 @@ class DiveComputerItemMerge {
     String keepItemId,
     List<String> looseComputerIds,
   ) async {
-    final plan = await _plan(itemIds, keepItemId, looseComputerIds);
+    final (:plan, :loose) = await _plan(itemIds, keepItemId, looseComputerIds);
     final survivor = plan.survivorComputerId;
     _log.info(
       'Merging computer items ${plan.foldItemIds} into $keepItemId '
@@ -118,6 +118,9 @@ class DiveComputerItemMerge {
         throw StateError('Could not fold equipment $itemId into $keepItemId');
       }
     }
+    // A record with no item has no item to fold, so its notes join the kept
+    // item here; the mirror below would otherwise overwrite them.
+    await _absorbNotes(keepItemId, [for (final c in loose) c.notes]);
     // After the folds, which may have filled the kept item's blanks and
     // combined its notes.
     if (survivor != null) await _mirrorItem(survivor, keepItemId);
@@ -138,7 +141,11 @@ class DiveComputerItemMerge {
     required String keepItemId,
     List<String> looseComputerIds = const [],
   }) async {
-    final plan = await _plan(itemIds, keepItemId, looseComputerIds);
+    final (:plan, loose: _) = await _plan(
+      itemIds,
+      keepItemId,
+      looseComputerIds,
+    );
     final survivor = plan.survivorComputerId;
     final dives = <String>{
       if (survivor != null && plan.duplicateComputerIds.isNotEmpty)
@@ -181,7 +188,8 @@ class DiveComputerItemMerge {
   }
 
   /// Loads and validates the items, then plans the merge. Writes nothing.
-  Future<ComputerItemMergePlan> _plan(
+  /// Also returns the loose registrations as they were before the merge.
+  Future<({ComputerItemMergePlan plan, List<DiveComputer> loose})> _plan(
     List<String> itemIds,
     String keepItemId,
     List<String> looseComputerIds,
@@ -226,11 +234,12 @@ class DiveComputerItemMerge {
         );
       }
     }
-    return planComputerItemMerge(
+    final plan = planComputerItemMerge(
       candidates: candidates,
       keepItemId: keepItemId,
       loose: loose,
     );
+    return (plan: plan, loose: loose);
   }
 
   Future<db.EquipmentData?> _itemRow(String id) => (_db.select(
@@ -257,6 +266,31 @@ class DiveComputerItemMerge {
     await _syncRepository.markRecordPending(
       entityType: 'diveComputers',
       recordId: computerId,
+      localUpdatedAt: now,
+    );
+  }
+
+  /// Appends [notes] the kept item [itemId] does not already hold, trimmed
+  /// and once each, as the item fold and the registration merge do.
+  Future<void> _absorbNotes(String itemId, List<String> notes) async {
+    final item = await _itemRow(itemId);
+    if (item == null) return;
+    final parts = <String>[];
+    final seen = <String>{};
+    for (final n in [item.notes, ...notes]) {
+      final trimmed = n.trim();
+      if (trimmed.isEmpty || !seen.add(trimmed)) continue;
+      parts.add(trimmed);
+    }
+    final merged = parts.join('\n\n');
+    if (merged == item.notes.trim()) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await (_db.update(_db.equipment)..where((t) => t.id.equals(itemId))).write(
+      db.EquipmentCompanion(notes: Value(merged), updatedAt: Value(now)),
+    );
+    await _syncRepository.markRecordPending(
+      entityType: 'equipment',
+      recordId: itemId,
       localUpdatedAt: now,
     );
   }
