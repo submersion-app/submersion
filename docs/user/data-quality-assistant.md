@@ -92,7 +92,7 @@ at 12:31", not "profile problem".
 
 | Check | Flags |
 |-------|-------|
-| **Conflicting sources** | Two computers on the same dive disagreeing on max depth, duration, or temperature. Each value is labelled with the source it comes from. When depths differ by a consistent ratio, the finding also points out that a salt/fresh water setting difference would explain it. A recording that covers only part of the dive is compared within its own time window, and an identical copy of a source is not reported |
+| **Conflicting sources** | Two computers on the same dive disagreeing on max depth, duration, or temperature. Each value is labelled with the source it comes from. When depths differ by a consistent ratio, the finding also points out that a salt/fresh water setting difference would explain it. A recording that covers only part of the dive is compared within its own time window, and an identical copy of a source is not reported. A logbook whose runtime spans the primary recording and other recorded segments of the same dive (a pre-dip, the pause after it) is not reported for its longer duration |
 
 ### Gear and transmitters
 

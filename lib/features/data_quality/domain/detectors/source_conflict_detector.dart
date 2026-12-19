@@ -17,8 +17,10 @@ class SourceConflictDetector extends QualityDetector {
   /// v3: a recording that covers only part of the primary's window is
   /// judged within that window, a fragment is known by its times as well,
   /// and identical copies raise one finding (issue #5610).
+  /// v4: a logbook that spans the primary is not judged on its length when
+  /// other sources of the dive account for the extra time (issue #5925).
   @override
-  int get version => 3;
+  int get version => 4;
   @override
   QualityCategory get category => QualityCategory.source;
 
@@ -102,6 +104,7 @@ class SourceConflictDetector extends QualityDetector {
       final pdur = primary.duration;
       final sdur = s.duration;
       if (window == null &&
+          !_extraLengthAccountedFor(primary, s, ctx.sources) &&
           pdur != null &&
           sdur != null &&
           pdur > 0 &&
@@ -220,6 +223,69 @@ class SourceConflictDetector extends QualityDetector {
     final to = from + sLength;
     const slack = QualityThresholds.sourceWindowSlackSeconds;
     if (from < -slack || to > pLength + slack) return null;
+    return (from: from, to: to);
+  }
+
+  /// Whether [s] spans [primary] and other sources of the dive account for
+  /// the time it runs past it (issue #5925): a logbook runtime that counts a
+  /// pre-dip, the pause and the main dive, next to the pre-dip as a source of
+  /// its own and the download as primary.
+  ///
+  /// [s] spans [primary] when it starts no later and ends no earlier, each
+  /// within [QualityThresholds.sourceWindowSlackSeconds]. Each end where it
+  /// runs past by more than that is accounted for by another source that
+  /// starts (before) or ends (after) with [s] and lies in that extra part.
+  /// The pause between such a source and the primary needs none. Read from
+  /// entry and exit times, so a logbook without a trace of its own is
+  /// covered; a source without known times takes no part.
+  static bool _extraLengthAccountedFor(
+    DiveDataSource primary,
+    DiveDataSource s,
+    List<DiveDataSource> all,
+  ) {
+    final p = _span(primary);
+    final sp = _span(s);
+    if (p == null || sp == null) return false;
+    const slack = QualityThresholds.sourceWindowSlackSeconds;
+    if (sp.from > p.from + slack || sp.to < p.to - slack) return false;
+    final before = p.from - sp.from > slack;
+    final after = sp.to - p.to > slack;
+    // A source that does not run past the primary is not longer than it.
+    if (!before && !after) return false;
+    final others = all
+        .where((o) => o.id != s.id && o.id != primary.id)
+        .map(_span)
+        .nonNulls
+        .toList();
+    if (before &&
+        !others.any(
+          (o) => (o.from - sp.from).abs() <= slack && o.to <= p.from + slack,
+        )) {
+      return false;
+    }
+    if (after &&
+        !others.any(
+          (o) => (o.to - sp.to).abs() <= slack && o.from >= p.to - slack,
+        )) {
+      return false;
+    }
+    return true;
+  }
+
+  /// [s]'s span in seconds since the epoch: from its entry to its exit, or
+  /// to entry plus its length without a usable exit; null without an entry
+  /// or a length.
+  static ({int from, int to})? _span(DiveDataSource s) {
+    final entry = s.entryTime;
+    if (entry == null) return null;
+    final length = _lengthOf(s);
+    if (length == null) return null;
+    final from = entry.millisecondsSinceEpoch ~/ 1000;
+    final exit = s.exitTime;
+    final exitSpan = exit?.difference(entry).inSeconds;
+    final to = exitSpan != null && exitSpan >= 0
+        ? from + exitSpan
+        : from + length;
     return (from: from, to: to);
   }
 
