@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_sightings_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_sightings_sitting.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/sightings_editor.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/edit_sighting_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -249,6 +250,52 @@ void main() {
         isNull,
       );
     });
+  });
+
+  // User testing (#5884): changing a stored sighting to a species another
+  // stored row has merges the two in the list right after the confirmation,
+  // not only at Save.
+  testWidgets('a species the dive already has merges the rows in the list at '
+      'once', (tester) async {
+    await SpeciesRepository().addSighting(
+      diveId: 'd1',
+      speciesId: 'manta',
+      count: 3,
+    );
+    final c = await pump(tester, dive);
+    expect(editor(tester).sightings, hasLength(2));
+    final turtleRow = editor(
+      tester,
+    ).sightings.firstWhere((s) => s.speciesId == 'turtle');
+
+    await tester.tap(find.text('Manta'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<EditSightingSheet>(
+      find.byType(EditSightingSheet),
+    );
+    final mantaRow = sheet.sighting;
+    sheet.onSave(
+      mantaRow.copyWith(speciesId: 'turtle', speciesName: 'Green turtle'),
+    );
+    // The preview reads the store, outside the fake clock.
+    final confirm = find.byKey(
+      const ValueKey('sighting_species_change_confirm'),
+    );
+    for (var i = 0; i < 50 && confirm.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+
+    final rows = editor(tester).sightings;
+    expect(rows.map((s) => s.id), [turtleRow.id]);
+    expect(rows.single.mergedSightingIds, {mantaRow.id});
+    expect(find.text('Manta'), findsNothing);
+    expect(find.text('Green turtle'), findsOneWidget);
+    expect(c.session!.changedCardIds, {'sightings'});
   });
 
   testWidgets('each dive opens its long species list collapsed (issue '

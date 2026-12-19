@@ -61,6 +61,15 @@ class SightingSpeciesChanger {
     );
   }
 
+  /// How many photo and video tags are linked to [sightingIds] together.
+  Future<int> photoTagCount(Iterable<String> sightingIds) async {
+    var count = 0;
+    for (final id in sightingIds) {
+      count += (await _tags.tagsForSighting(id)).length;
+    }
+    return count;
+  }
+
   /// Changes [sightingId] to [speciesId]. Returns the id of the sighting
   /// that holds the animals afterwards: [sightingId], or the dive's own
   /// sighting of the species when they were merged. Null when there is no
@@ -83,9 +92,43 @@ class SightingSpeciesChanger {
   Future<Map<String, String>> changeAll(Map<String, String> finalSpecies) =>
       _tags.inTransaction(() => _changeAll(finalSpecies));
 
+  /// Merges stored sightings into stored sightings of their dive, as an
+  /// edit has already combined them (issue #5884): each key of [into] is
+  /// absorbed by the sighting it maps to, which is then written with the
+  /// amount, notes and time it holds (its species is left to [changeAll]).
+  ///
+  /// The store ends as a species change merging the two would leave it: the
+  /// absorbed row is deleted, its photo tags move to the survivor and no
+  /// longer count as having created a sighting, and a photo's two tags of
+  /// the species become one. A pair whose rows are not both stored on one
+  /// dive is skipped. All of it is one transaction.
+  Future<void> mergeInto(Map<String, Sighting> into) =>
+      _tags.inTransaction(() async {
+        final plan = <String, String>{};
+        final survivors = <String, Sighting>{};
+        for (final MapEntry(key: absorbedId, value: survivor) in into.entries) {
+          final absorbed = await _species.getSightingById(absorbedId);
+          final kept = await _species.getSightingById(survivor.id);
+          if (absorbed == null ||
+              kept == null ||
+              absorbed.id == kept.id ||
+              absorbed.diveId != kept.diveId) {
+            continue;
+          }
+          plan[absorbedId] = kept.speciesId;
+          survivors[kept.id] = survivor;
+        }
+        if (plan.isEmpty) return;
+        await _changeAll(plan, keep: survivors.keys.toSet());
+        for (final survivor in survivors.values) {
+          await _species.updateSighting(survivor);
+        }
+      });
+
   Future<Map<String, String>> _changeAll(
-    Map<String, String> finalSpecies,
-  ) async {
+    Map<String, String> finalSpecies, {
+    Set<String> keep = const {},
+  }) async {
     final rows = <Sighting>[];
     for (final id in finalSpecies.keys) {
       final row = await _species.getSightingById(id);
@@ -127,8 +170,11 @@ class SightingSpeciesChanger {
       for (final group in groups.values) {
         if (group.length < 2) continue;
         final survivor = group.firstWhere(
-          (s) => !movingIds.contains(s.id),
-          orElse: () => group.first,
+          (s) => keep.contains(s.id),
+          orElse: () => group.firstWhere(
+            (s) => !movingIds.contains(s.id),
+            orElse: () => group.first,
+          ),
         );
         var merged = survivor;
         for (final other in group) {

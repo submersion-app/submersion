@@ -58,7 +58,7 @@ A sighting recorded under the wrong species can be corrected without logging it 
 
 Only the species changes. The count or abundance, the time, the notes and the links to photo tags stay. Photos and videos tagged through that sighting change species with it.
 
-If the dive already has a sighting of the new species, the two are merged, and Submersion asks first. It names the photos that are affected. When you save the dive, the merged sighting gets:
+If the dive already has a sighting of the new species, the two are merged, and Submersion asks first. It names the photos that are affected. Once you confirm, the list shows the species only once; the merge is kept when you save the dive and dropped if you cancel. The merged sighting gets:
 
 - the counts added together when both are exact counts; a **Seen** sighting gives way to the other one, and otherwise the larger of the two abundance groups (**Single**, **Few**, **Many**, **Abundant**) is kept, an exact count first counted in its group;
 - both notes, one under the other;

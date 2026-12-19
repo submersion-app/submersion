@@ -29,11 +29,12 @@ now be changed in place.
 | Merge: time | The earlier seen-at second; the only one when only one has a time. | The target's time. | The first sighting of the species is the one a dive log records. |
 | Merge: which row survives | The dive's existing sighting of the new species. | The edited one. | It may already be linked from tags and edited; the edited one has no other identity than its old species. Photo tags of both are re-pointed at the survivor, the other row is deleted and tombstoned. |
 | Confirmation | Asked in the sightings editor, only when the change merges or retags photos; says how many photo tags change. A plain rename asks nothing. | Always ask; never ask. | A rename is easy to undo; a merge and a bulk retag of photos are not. |
-| When is a sighting change written? | At the dive's Save, after all other sighting edits. | Immediately when the sheet closes. | The Sightings card holds its edits in a sitting until Save; merging must read the edited rows. |
+| When is a sighting change written? | At the dive's Save: merges the list already made first, then the other sighting edits, then the species changes. | Immediately when the sheet closes. | The Sightings card holds its edits in a sitting until Save; merging must read the edited rows. |
 | Tag keeps which state? | Notes, box and confirmed state stay. The "created its species" mark is cleared. | Count a hand-picked species as a confirmation. | The request says the tag keeps its confirmed state. The new species was not made for the tag, so removing the tag must not delete it. |
 | Tag change on a dive photo: the sighting | When the tag is the only one on a sighting it created, and the diver has not edited it (`mayRemoveCreatedSighting`), the sighting changes species (merging if needed). Otherwise the tag links the dive's sighting of the new species: found, or created for a confirmed tag; only found for an unconfirmed app tag. | Always move the sighting; always create a new one. | Moving a sighting that other photos or the diver rely on would change their data; leaving a sighting that only the tag explains would strand it. |
 | Created-sighting marks after a merge | The re-pointed tags lose the mark. | Keep the marks. | The surviving sighting was not created for them; keeping the mark would let removing a tag delete a sighting the diver logged. |
-| Merge with a row not stored yet | The editor combines the two rows at once (same amount, notes and time rules), so the sitting holds one row. A stored edited row survives with the other folded in; if only the other is stored, it survives. When both are stored, Save merges them in the store with their photo tags. | Merge only at Save. | Rows added in the sitting or in bulk edit never reach the store merge, which would leave two sightings of one species. |
+| When does the list show a merge? | The editor combines the two rows at once (same amount, notes and time rules), so the sitting holds one row right after the confirmation, whether the rows are stored or not. The dive's stored row of the new species survives, as does a twin of an edited row not stored; otherwise the stored edited row survives with the other folded in. | Merge only at Save, keeping both rows in the list until then. | User testing: a list that still showed the old row, now of the same species twice, until Save looked as if the merge had not happened. Rows added in the sitting or in bulk edit never reach the store merge either. |
+| How does Save learn of a merge the list made? | The survivor carries the absorbed row (and any row that one had absorbed) in `Sighting.mergedSightingIds`, a field that is never stored. The sitting write hands each stored absorbed row to `SightingSpeciesChanger.mergeInto`, which merges it into its survivor in the store as a species change would (photo tags re-pointed, created-sighting marks cleared, the row deleted and tombstoned, a photo's two tags of the species made one), then writes the survivor's merged amount, notes and time; one transaction. Cancel or undo drops the list and with it the record. | A plain delete of the absorbed row; a merge list held beside the sitting. | A plain delete would drop or orphan the absorbed row's photo tags. The record on the survivor travels with the list, so undo, Cancel and later edits (deleting the survivor, changing its species, merging it again) need no bookkeeping of their own. |
 | Photo already has the new species | The two tags become one: the existing tag's row survives, notes joined, confirmed if either was; the other row is deleted and tombstoned. | Refuse the change. | A photo carries one tag per species. |
 | Change species from a label on the photo | The filled pill of a tagged animal opens `TaggedIdentificationSheet`, which gets a Change species button (swap icon). It picks with `pickOneSpecies` and holds the change as the species sheet does (`holdSpeciesChanged`). The button shows only when the photo carries the tag of that species. Pills take taps only while the photo is unlocked (`holdIn`), so a locked photo offers nothing. | A second change path of its own. | One path and one rule: the change is held in the sitting and written with the viewer's Save. |
 | Change species on a suggestion's pill | No new button. `SuggestionCropView` already has Other species, which tags the species picked for that animal (there is no tag row to change). | A swap action that would need a tag first. | A suggestion is not a tag; choosing another species is tagging it. |
@@ -74,18 +75,26 @@ with, never against what is stored half way:
   untagged first, even when another tag is changed to their species, so that
   change renames in place and the removal clean-up runs. A target the photo
   keeps (not removed, not itself changed) is merged into.
+- **Merges the list made:** a stored row the editor merged into another is
+  merged in the store before the other edits, into its survivor's stored
+  species; a species change of the survivor then takes the absorbed row's
+  photo tags along. A survivor deleted later in the sitting is deleted with
+  the rows it absorbed, as any sighting with its tags is. Because the merge
+  is made in the list at once, a swap needs the second change first: changing
+  A to B while B still exists merges them.
 - **Duplicates in the sheet:** changing a second tag to a species another tag
   is already changed to counts that tag as removed: the photo has the species
   once.
 - **Created species:** when the tag that made a species for the app is
   changed away from it, the species goes if nothing else uses it, by the same
   guards as a removal; another unconfirmed tag of it takes the mark otherwise.
-- **Transactions:** `changeAll`, `changeTagSpeciesAll` and the photo editor's
-  tag write each run as one transaction, so a failure leaves nothing half
+- **Transactions:** `changeAll`, `mergeInto`, `changeTagSpeciesAll` and the
+  photo editor's tag write each run as one transaction, so a failure leaves nothing half
   changed.
 - **Confirmation:** whether a change merges is decided from the sightings the
   sitting holds, not the stored ones; only the photo count is read from the
-  store.
+  store, and it includes the photo tags of the rows the sitting has already
+  merged into the edited one.
 
 ## Limits
 
@@ -95,3 +104,6 @@ with, never against what is stored half way:
   edits the list; two rows of one species are combined in it at once.
 - The editor reads the store once before the question; if the store cannot be
   read, the edited row counts as not stored.
+- The sitting write as a whole is not one transaction: each merge, species
+  change and plain edit is, so a failure between them can leave some of the
+  sitting written.

@@ -14,8 +14,11 @@ import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 /// one the sitting added (an id that was not loaded) is added under an id of
 /// the database's own. A loaded one given another species is changed through
 /// [SightingSpeciesChanger], which merges it into the dive's sighting of that
-/// species if there is one. A sighting stored meanwhile that the sitting never
-/// loaded is not touched. The order carries no meaning.
+/// species if there is one. A loaded sighting the editor has already merged
+/// into another (listed in its [Sighting.mergedSightingIds]) is merged in the
+/// store the same way, before the other edits. A sighting stored meanwhile
+/// that the sitting never loaded is not touched. The order carries no
+/// meaning.
 final diveSightingsList = SittingList<Dive, Sighting>(
   key: 'sightings',
   cardId: DiveDetailSectionId.sightings.name,
@@ -29,11 +32,27 @@ final diveSightingsList = SittingList<Dive, Sighting>(
     final onDive = {
       for (final s in await repository.getSightingsForDive(dive.id)) s.id,
     };
+    // Stored rows the editor already merged into another stored row
+    // (issue #5884): merged in the store, with their photo tags, rather
+    // than deleted. One whose survivor is gone too is deleted with it.
+    final merges = <String, Sighting>{
+      for (final survivor in current)
+        if (loadedById.containsKey(survivor.id) && onDive.contains(survivor.id))
+          for (final id in survivor.mergedSightingIds)
+            if (loadedById.containsKey(id) &&
+                onDive.contains(id) &&
+                !currentIds.contains(id))
+              id: survivor,
+    };
     for (final sighting in loaded) {
-      if (!currentIds.contains(sighting.id) && onDive.contains(sighting.id)) {
+      if (!currentIds.contains(sighting.id) &&
+          onDive.contains(sighting.id) &&
+          !merges.containsKey(sighting.id)) {
         await repository.deleteSighting(sighting.id);
       }
     }
+    final changer = SightingSpeciesChanger(species: repository);
+    if (merges.isNotEmpty) await changer.mergeInto(merges);
     for (final sighting in current) {
       final before = loadedById[sighting.id];
       if (before != null && !onDive.contains(sighting.id)) continue;
@@ -63,7 +82,7 @@ final diveSightingsList = SittingList<Dive, Sighting>(
           sighting.id: sighting.speciesId,
     };
     if (changes.isNotEmpty) {
-      await SightingSpeciesChanger(species: repository).changeAll(changes);
+      await changer.changeAll(changes);
     }
     // Whether it changed anything is not asked of a dive's rows.
     return null;

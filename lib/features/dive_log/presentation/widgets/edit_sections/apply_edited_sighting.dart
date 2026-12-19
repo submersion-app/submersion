@@ -6,14 +6,20 @@ import 'package:submersion/features/media/data/services/sighting_species_changer
 ///
 /// When the edit gives the row the species another row of the list already
 /// has, the two are combined right away by [mergeSightings], so the list
-/// never holds two rows of one species. Which row survives depends on what
-/// is stored, since only a stored row carries photo tags to move:
+/// never holds two rows of one species, not even until Save. Which row
+/// survives:
 ///
-/// - both stored ([editedStored] and [storedTwinId] is the twin): the list
-///   keeps both, and Save merges them in the store together with their
-///   photo tags;
-/// - only the edited row stored: it survives, with the twin folded in;
-/// - the edited row not stored: the twin survives, with the edit folded in.
+/// - the dive's stored row of the species ([storedTwinId] is the twin), or a
+///   twin while the edited row is not stored: the twin, with the edit folded
+///   in;
+/// - otherwise (only the edited row is known to be stored): the edited row,
+///   with the twin folded in.
+///
+/// The survivor lists the absorbed row in [Sighting.mergedSightingIds],
+/// together with the rows that one had absorbed, so Save merges the stored
+/// rows in the store and moves their photo tags to the survivor; a plain
+/// delete would drop them. An absorbed row that was never stored is simply
+/// gone.
 ///
 /// A row that is gone from [current] (a refresh replaced the list while the
 /// edit was open) is not written back: [current] is returned as it is.
@@ -33,17 +39,20 @@ List<Sighting> applyEditedSighting(
     return replaced;
   }
   final twin = current[twinIndex];
-  if (editedStored && storedTwinId == twin.id) return replaced;
-  if (editedStored) {
-    replaced[index] = mergeSightings(updated, twin);
-    return [
-      for (final (i, s) in replaced.indexed)
-        if (i != twinIndex) s,
-    ];
-  }
-  replaced[twinIndex] = mergeSightings(twin, updated);
+  final twinSurvives = !editedStored || storedTwinId == twin.id;
+  final (keepIndex, keep, absorbed) = twinSurvives
+      ? (twinIndex, twin, updated)
+      : (index, updated, twin);
+  replaced[keepIndex] = mergeSightings(keep, absorbed).copyWith(
+    mergedSightingIds: {
+      ...keep.mergedSightingIds,
+      ...absorbed.mergedSightingIds,
+      absorbed.id,
+    },
+  );
+  final dropIndex = twinSurvives ? index : twinIndex;
   return [
     for (final (i, s) in replaced.indexed)
-      if (i != index) s,
+      if (i != dropIndex) s,
   ];
 }

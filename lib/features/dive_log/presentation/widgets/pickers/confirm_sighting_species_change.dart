@@ -9,16 +9,24 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// What changing [before] to [speciesId] would touch in the store, or null
 /// when [before] is not stored, already is of that species, or the store
-/// cannot be read.
+/// cannot be read. The photo tags of the stored rows the sitting has merged
+/// into [before] (its [Sighting.mergedSightingIds]) count too: Save moves
+/// them to [before] and so to the new species.
 Future<SightingSpeciesChangePreview?> loadSpeciesChangePreview(
   Sighting before,
   String speciesId, [
   SightingSpeciesChanger? changer,
 ]) async {
   try {
-    return await (changer ?? SightingSpeciesChanger()).preview(
-      before.id,
-      speciesId,
+    final service = changer ?? SightingSpeciesChanger();
+    final preview = await service.preview(before.id, speciesId);
+    if (preview == null || before.mergedSightingIds.isEmpty) return preview;
+    return SightingSpeciesChangePreview(
+      sighting: preview.sighting,
+      mergesInto: preview.mergesInto,
+      photoTags:
+          preview.photoTags +
+          await service.photoTagCount(before.mergedSightingIds),
     );
   } catch (e, stack) {
     LoggerService.forClass(SightingSpeciesChanger).warning(

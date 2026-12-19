@@ -41,14 +41,33 @@ void main() {
     expect(out.first.speciesId, 'turtle');
   });
 
-  test('both stored: both rows stay, the store merges them at Save', () {
+  test('both stored: the twin survives at once with the edit folded in, and '
+      'names the edited row for Save to merge in the store', () {
     final out = applyEditedSighting(
       [ray, turtle],
       rayToTurtle,
       editedStored: true,
       storedTwinId: 'turtle1',
     );
-    expect(out.map((s) => s.id), ['ray1', 'turtle1']);
+    expect(out.map((s) => s.id), ['turtle1']);
+    expect(out.single.count, 5);
+    expect(out.single.notes, 'reef\nwall');
+    expect(out.single.seenAtSeconds, 300);
+    expect(out.single.mergedSightingIds, {'ray1'});
+  });
+
+  test('a row that absorbed others hands them on when it is merged itself', () {
+    final out = applyEditedSighting(
+      [
+        ray.copyWith(mergedSightingIds: {'shark1'}),
+        turtle,
+      ],
+      rayToTurtle.copyWith(mergedSightingIds: {'shark1'}),
+      editedStored: true,
+      storedTwinId: 'turtle1',
+    );
+    expect(out.single.id, 'turtle1');
+    expect(out.single.mergedSightingIds, {'shark1', 'ray1'});
   });
 
   test('edited row not stored: the twin survives with the edit folded in', () {
@@ -74,6 +93,7 @@ void main() {
     expect(out.single.speciesId, 'turtle');
     expect(out.single.count, 5);
     expect(out.single.seenAtSeconds, 300);
+    expect(out.single.mergedSightingIds, {'turtle1'});
   });
 
   test('the twin is another stored row than the one in the list: the edited '

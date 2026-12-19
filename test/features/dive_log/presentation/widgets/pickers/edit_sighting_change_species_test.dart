@@ -39,6 +39,10 @@ class _FakeChanger extends SightingSpeciesChanger {
     String sightingId,
     String speciesId,
   ) async => _preview;
+
+  @override
+  Future<int> photoTagCount(Iterable<String> sightingIds) async =>
+      sightingIds.length * 3;
 }
 
 Widget _app(Widget child) => ProviderScope(
@@ -235,6 +239,19 @@ void main() {
       expect(find.text('Change species?'), findsNothing);
       expect(answer, isTrue);
     });
+  });
+
+  test('a sighting that absorbed others in the sitting counts their photo '
+      'tags too (issue #5884)', () async {
+    final preview = await loadSpeciesChangePreview(
+      _ray.copyWith(mergedSightingIds: {'gone'}),
+      'turtle',
+      _FakeChanger(
+        const SightingSpeciesChangePreview(sighting: _ray, photoTags: 2),
+      ),
+    );
+    expect(preview!.photoTags, 5);
+    expect(preview.sighting, _ray);
   });
 
   testWidgets('the editor hands the sighting back with its new species', (
