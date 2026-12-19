@@ -149,7 +149,10 @@ which decides whether a library is scanned again.
 }
 ```
 
-The numbers above are placeholders; slice 2 sets them from measurement.
+The numbers above were placeholders. Slice 2
+(`docs/design/specs/2026-12-18-divers-in-media-pack-design.md`) measured
+them: `inputSize` 384, `scoreThreshold` 0.35, `suppressIoU` 0.5,
+`maxBoxes` 12; the developer guide has the results.
 `classIndex` is the index of the class to keep among the model's class
 scores. `suppressIoU` is above 0 and at most 1.
 

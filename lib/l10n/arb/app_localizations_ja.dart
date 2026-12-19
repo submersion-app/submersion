@@ -2194,6 +2194,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_story_dayMap_expand => 'マップを全画面表示';
 
   @override
+  String get trips_worldMap_semantics => '旅行の地図';
+
+  @override
+  String get trips_worldMap_title => '旅行マップ';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ここに$count件の旅行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この旅行の$countか所の地図',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite => '潜りたいダイブサイトがここの地図に表示されます。';
+
+  @override
+  String get trips_planMap_inviteAction => 'サイトを追加';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ここに$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'ダイブ$number';
   }
@@ -27385,6 +27427,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_listArrangementHlc => '一覧の配置の記録';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc => '種の提案のクロック';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      '以前の設定から引き継いだ提案レベル';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field、$direction';
   }
@@ -44117,6 +44166,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedInは、メールアドレスが同じでも、Submersionが使用しているアカウントとは別のアカウントです。';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return '何も同期されておらず、$signedInも接続されていません。';
   }
@@ -44411,6 +44465,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_connection => '接続';
+
+  @override
+  String get attrLabel_din_thread => 'DINネジ';
 
   @override
   String get attrLabel_cold_water_rated => '寒冷水対応';
@@ -44894,6 +44951,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'ヨーク（INT）';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\"、200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\"、300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2（ナイトロックス/O2）';
 
   @override
   String get attrChoice_hose_type_lp => 'LP（中圧）';
@@ -61056,16 +61122,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_merge_title => 'ダイブコンピューターを統合';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count件の記録が1件にまとめられます。ダイブ、プロファイル、ダウンロード履歴は残す記録に移動し、他の記録は削除されます。';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count件の項目が1つになります。ダイブ、整備履歴、書類、写真は残す項目に移り、ほかの項目は削除されます。';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      '他の各記録の器材アイテムはこのアイテムに統合されます。メンテナンス履歴、ドキュメント、写真がここに移動し、空になったアイテムは削除されます。';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'このダイブコンピューターには同じ機器の記録が$count件あります。1つにまとめられ、ダイブ、プロファイル、ダウンロード履歴は保持されます。';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'この記録を残す';
+  String get diveComputer_merge_keepItemLabel => 'この項目を残す';
+
+  @override
+  String get diveComputer_merge_addedByHand => '手動で追加';
+
+  @override
+  String get diveComputer_merge_noItem => '装備項目なし';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の記録',
+      one: '1件の記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブが残す項目に移ります。',
+      one: '1件のダイブが残す項目に移ります。',
+      zero: 'ほかの項目にリンクされたダイブはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の項目を$nameに統合しました',
+      one: '1件の項目を$nameに統合しました',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -61074,18 +61181,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'シリアル番号なし';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count本のダイブが残す記録に移動します。',
-      one: '1本のダイブが残す記録に移動します。',
-      zero: '他の記録に紐付いたダイブはありません。',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

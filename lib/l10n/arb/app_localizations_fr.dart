@@ -2262,6 +2262,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Afficher la carte en plein écran';
 
   @override
+  String get trips_worldMap_semantics => 'Carte de vos voyages';
+
+  @override
+  String get trips_worldMap_title => 'Carte des voyages';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voyages ici',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Carte de $count lieux de ce voyage',
+      one: 'Carte de $count lieu de ce voyage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'Les sites où vous voulez plonger s\'afficheront ici sur une carte.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Ajouter des sites';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lieux ici',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Plongée $number';
   }
@@ -28589,6 +28633,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Journal de l\'organisation des listes';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Horloge des suggestions d\'espèces';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Niveau de suggestion repris d\'un ancien réglage';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }
@@ -46271,6 +46323,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn est un compte différent de celui qu\'utilise Submersion, même si son adresse e-mail est la même.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Rien n\'a été synchronisé et $signedIn n\'a pas été associé.';
   }
@@ -46588,6 +46645,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'Raccord';
+
+  @override
+  String get attrLabel_din_thread => 'Filetage DIN';
 
   @override
   String get attrLabel_cold_water_rated => 'Adapté à l\'eau froide';
@@ -47074,6 +47134,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Étrier (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'MP (moyenne pression)';
@@ -63882,16 +63951,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveComputer_merge_title => 'Fusionner les ordinateurs de plongée';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count fiches n\'en feront plus qu\'une. Les plongées, les profils et l\'historique des téléchargements passent sur la fiche que vous conservez. Les autres fiches sont supprimées.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count éléments n\'en feront plus qu\'un. Les plongées, l\'historique d\'entretien, les documents et les photos passent à l\'élément que vous conservez, et les autres éléments sont supprimés.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'L\'article d\'équipement de chaque autre fiche est fusionné dans celui-ci : son historique d\'entretien, ses documents et ses photos y sont déplacés, et l\'article vidé est supprimé.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Cet ordinateur a $count fiches pour le même appareil. Elles n\'en feront plus qu\'une, et ses plongées, profils et historique de téléchargement sont conservés.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Conserver cette fiche';
+  String get diveComputer_merge_keepItemLabel => 'Conserver cet élément';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Ajouté à la main';
+
+  @override
+  String get diveComputer_merge_noItem => 'Aucun élément d\'équipement';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fiches',
+      one: '$count fiche',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées passeront à l\'élément que vous conservez.',
+      one: '$count plongée passera à l\'élément que vous conservez.',
+      zero: 'Aucune plongée n\'est liée aux autres éléments.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments fusionnés dans $name',
+      one: '$count élément fusionné dans $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -63900,18 +64010,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'Pas de numéro de série';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count plongées passeront sur la fiche conservée.',
-      one: '$count plongée passera sur la fiche conservée.',
-      zero: 'Aucune plongée n\'est rattachée aux autres fiches.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

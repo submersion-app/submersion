@@ -2239,6 +2239,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_story_dayMap_expand => 'View fullscreen map';
 
   @override
+  String get trips_worldMap_semantics => 'Map of your trips';
+
+  @override
+  String get trips_worldMap_title => 'Trips map';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Map of $count places on this trip',
+      one: 'Map of $count place on this trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'The sites you want to dive will show on a map here.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Add sites';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places here',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Dive $number';
   }
@@ -28113,6 +28157,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'List arrangement record';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Species suggestion clock';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Suggestion level carried over';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }
@@ -45412,6 +45464,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn is a different account from the one Submersion uses, even if its email address is the same.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Nothing was synced, and $signedIn was not connected.';
   }
@@ -45715,6 +45772,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'Connection';
+
+  @override
+  String get attrLabel_din_thread => 'DIN thread';
 
   @override
   String get attrLabel_cold_water_rated => 'Cold-water rated';
@@ -46199,6 +46259,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Yoke (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'LP (low pressure)';
@@ -62783,16 +62852,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveComputer_merge_title => 'Merge Dive Computers';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count records will become one. Dives, profiles and download history move to the record you keep. The other records are deleted.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count items will become one. Dives, service history, documents and photos move to the item you keep, and the other items are deleted.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'Each other record\'s Equipment item is folded into this one: its service history, documents and photos move here, and the emptied item is deleted.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'This computer has $count records for the same device. They will become one, and its dives, profiles and download history are kept.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Keep this record';
+  String get diveComputer_merge_keepItemLabel => 'Keep this item';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Added by hand';
+
+  @override
+  String get diveComputer_merge_noItem => 'No Equipment item';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives will move to the item you keep.',
+      one: '1 dive will move to the item you keep.',
+      zero: 'No dives are linked to the other items.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items merged into $name',
+      one: '1 item merged into $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -62801,18 +62911,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'No serial number';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dives will move to the record you keep.',
-      one: '1 dive will move to the record you keep.',
-      zero: 'No dives are attached to the other records.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

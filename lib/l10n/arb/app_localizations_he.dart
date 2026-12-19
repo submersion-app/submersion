@@ -2228,6 +2228,50 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_story_dayMap_expand => 'הצגת מפה במסך מלא';
 
   @override
+  String get trips_worldMap_semantics => 'מפת הטיולים שלך';
+
+  @override
+  String get trips_worldMap_title => 'מפת טיולים';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count טיולים כאן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מפה של $count מקומות בטיול הזה',
+      one: 'מפה של מקום אחד בטיול הזה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'אתרי הצלילה שבהם תרצה לצלול יופיעו כאן על מפה.';
+
+  @override
+  String get trips_planMap_inviteAction => 'הוספת אתרים';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מקומות כאן',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'צלילה $number';
   }
@@ -27889,6 +27933,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_listArrangementHlc => 'יומן סידור הרשימות';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'שעון הצעת המינים';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'רמת ההצעה הועברה מהגדרה קודמת';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }
@@ -45040,6 +45092,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn הוא חשבון שונה מזה ש-Submersion משתמש בו, גם אם כתובת הדוא\"ל שלו זהה.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'שום דבר לא סונכרן, ו-$signedIn לא חובר.';
   }
@@ -45341,6 +45398,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'חיבור';
+
+  @override
+  String get attrLabel_din_thread => 'תבריג DIN';
 
   @override
   String get attrLabel_cold_water_rated => 'מתאים למים קרים';
@@ -45824,6 +45884,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'יוק (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (נייטרוקס/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'LP (לחץ נמוך)';
@@ -62410,16 +62479,57 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveComputer_merge_title => 'מיזוג מחשבי צלילה';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count רשומות יהפכו לאחת. הצלילות, הפרופילים והיסטוריית ההורדות יעברו לרשומה שתשמור. שאר הרשומות יימחקו.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count פריטים יהפכו לאחד. הצלילות, היסטוריית השירות, המסמכים והתמונות יעברו לפריט שתשמור, ושאר הפריטים יימחקו.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'פריט הציוד של כל רשומה אחרת מתמזג לפריט זה: היסטוריית השירות, המסמכים והתמונות עוברים לכאן, והפריט הריק נמחק.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'למחשב זה יש $count רשומות של אותו מכשיר. הן יהפכו לאחת, והצלילות, הפרופילים והיסטוריית ההורדות שלו יישמרו.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'לשמור רשומה זו';
+  String get diveComputer_merge_keepItemLabel => 'לשמור פריט זה';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'נוסף ידנית';
+
+  @override
+  String get diveComputer_merge_noItem => 'אין פריט ציוד';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count רשומות',
+      one: 'רשומה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות יעברו לפריט שתשמור.',
+      one: 'צלילה אחת תעבור לפריט שתשמור.',
+      zero: 'אין צלילות המקושרות לשאר הפריטים.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים מוזגו לתוך $name',
+      one: 'פריט אחד מוזג לתוך $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -62428,18 +62538,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'אין מספר סידורי';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count צלילות יעברו לרשומה שתישמר.',
-      one: 'צלילה אחת תעבור לרשומה שתישמר.',
-      zero: 'לא משויכות צלילות לרשומות האחרות.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

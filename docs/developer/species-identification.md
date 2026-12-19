@@ -316,6 +316,22 @@ two of its own: `classIndex`, the class kept among the model's class scores
   adding or changing it scans nothing again for animals. The `maxBoxes`
   limit a diver sets for animals does not apply to it.
 
+**The measured block.** The pack's people detector is the general-purpose
+RF-DETR Nano trained on COCO (Roboflow, Apache-2.0), credited as "RF-DETR
+Nano (COCO)". Its numbers come from a judged test set of 566 openly licensed
+Commons photos and video frames (slice 2 of #5887, spec
+`docs/design/specs/2026-12-18-divers-in-media-pack-design.md`):
+`inputSize` 384, `scoreThreshold` 0.35, `suppressIoU` 0.5, `maxBoxes` 12,
+id `rfdetr-nano-coco-person-384-20261218`. At that bar 90.5% of marks are
+real divers (95% interval 88.0% to 92.5%) and 85.3% of divers are found
+(82.4% to 87.7%); the bar is the lowest score at which at least 9 marks in
+10 are real. On frames from a maintainer's own dive videos the marks were as
+clean (92.9% real) but only 68.2% of divers were found; the maintainer kept
+0.35. A 576 px
+input found no more divers. Ropes and bags need no filter of their own: 3
+of the 652 marks at the bar were on gear. The measurement, its labels and how
+to rerun it are in the pack repository's `testdata/people/`.
+
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin
@@ -459,6 +475,27 @@ repository's `contract_test.py` fails while the two copies differ.
 The diver chooses how readily the app suggests a species (issue #4721),
 in Settings, Data, Photos and videos, Species identification. Eager is the
 default until the diver picks a level (issue #4789).
+The choice is the diver's, synced with the logbook in
+`diver_settings.marine_life_naming_level` (v456, issue #5844), so every
+device suggests, and counts in Species to review, the same species. Null
+means never chosen and reads as the default. The level syncs under its own
+clock, `marine_life_naming_level_hlc` (`SyncFactGroups.diverSettingsNamingLevel`),
+not the row's: under the row clock a device whose row was newer for another
+setting refused the older row that carried the level, and the two devices
+kept different levels. A peer on an older build sends no clock and never
+takes the level. A level the diver chooses outranks one carried over from
+a device's old preference (`marine_life_naming_level_adopted`) whatever the
+clocks say, and when twin settings rows collapse the winning level moves to
+the row kept with the clock it was chosen under (the row is queued, and the
+export takes pending rows, so no new clock is needed). A level-only change or
+adoption on a row with no row clock gives the row an honest one, from when it
+was last written. A device adopts the level it
+held as its own preference before v456 only when that level is not the
+default and the row holds none (the rule in `SettingsNotifier`'s load);
+while no diver exists that preference is the store.
+`awaitLevelInForce` waits for the diver's settings to load before it reads
+the level, so a reconcile at startup never decides at the placeholder's
+default.
 The design is in
 [the naming levels design](../design/specs/2026-11-18-marine-life-naming-levels-design.md).
 

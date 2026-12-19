@@ -3437,6 +3437,48 @@ abstract class AppLocalizations {
   /// **'View fullscreen map'**
   String get trips_story_dayMap_expand;
 
+  /// No description provided for @trips_worldMap_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of your trips'**
+  String get trips_worldMap_semantics;
+
+  /// No description provided for @trips_worldMap_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips map'**
+  String get trips_worldMap_title;
+
+  /// No description provided for @trips_worldMap_tripGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} trips here}}'**
+  String trips_worldMap_tripGroup(int count);
+
+  /// No description provided for @trips_planMap_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Map of {count} place on this trip} other{Map of {count} places on this trip}}'**
+  String trips_planMap_semantics(int count);
+
+  /// No description provided for @trips_planMap_invite.
+  ///
+  /// In en, this message translates to:
+  /// **'The sites you want to dive will show on a map here.'**
+  String get trips_planMap_invite;
+
+  /// No description provided for @trips_planMap_inviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sites'**
+  String get trips_planMap_inviteAction;
+
+  /// No description provided for @trips_planMap_placeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} places here}}'**
+  String trips_planMap_placeGroup(int count);
+
   /// No description provided for @trips_story_dayMap_divePin.
   ///
   /// In en, this message translates to:
@@ -44538,6 +44580,18 @@ abstract class AppLocalizations {
   /// **'List arrangement record'**
   String get settings_conflict_field_listArrangementHlc;
 
+  /// Label for the clock the marine life naming level (how readily species identification suggests a species) syncs under, in a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Species suggestion clock'**
+  String get settings_conflict_field_marineLifeNamingLevelHlc;
+
+  /// Label, in a sync conflict, for the mark that the marine life naming level was carried over from a device's earlier setting rather than chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion level carried over'**
+  String get settings_conflict_field_marineLifeNamingLevelAdopted;
+
   /// A saved list sort in a sync conflict: the sort field, then its direction
   ///
   /// In en, this message translates to:
@@ -71650,6 +71704,12 @@ abstract class AppLocalizations {
     String signedIn,
   );
 
+  /// First paragraph of that dialog when the other account cannot be told apart by its address (the same email, or none on record); signedIn is the other account
+  ///
+  /// In en, this message translates to:
+  /// **'{signedIn} is a different account from the one Submersion uses, even if its email address is the same.'**
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn);
+
   /// Second paragraph of that dialog; signedIn is the other address
   ///
   /// In en, this message translates to:
@@ -72177,6 +72237,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection'**
   String get attrLabel_connection;
+
+  /// No description provided for @attrLabel_din_thread.
+  ///
+  /// In en, this message translates to:
+  /// **'DIN thread'**
+  String get attrLabel_din_thread;
 
   /// No description provided for @attrLabel_cold_water_rated.
   ///
@@ -73131,6 +73197,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yoke (INT)'**
   String get attrChoice_connection_yoke;
+
+  /// No description provided for @attrChoice_din_thread_g58_200.
+  ///
+  /// In en, this message translates to:
+  /// **'G 5/8\", 200 bar'**
+  String get attrChoice_din_thread_g58_200;
+
+  /// No description provided for @attrChoice_din_thread_g58_300.
+  ///
+  /// In en, this message translates to:
+  /// **'G 5/8\", 300 bar'**
+  String get attrChoice_din_thread_g58_300;
+
+  /// No description provided for @attrChoice_din_thread_m26x2.
+  ///
+  /// In en, this message translates to:
+  /// **'M26×2 (nitrox/O2)'**
+  String get attrChoice_din_thread_m26x2;
 
   /// No description provided for @attrChoice_hose_type_lp.
   ///
@@ -99362,23 +99446,53 @@ abstract class AppLocalizations {
   /// **'Merge Dive Computers'**
   String get diveComputer_merge_title;
 
-  /// No description provided for @diveComputer_merge_intro.
+  /// No description provided for @diveComputer_merge_itemsIntro.
   ///
   /// In en, this message translates to:
-  /// **'{count} records will become one. Dives, profiles and download history move to the record you keep. The other records are deleted.'**
-  String diveComputer_merge_intro(int count);
+  /// **'{count} items will become one. Dives, service history, documents and photos move to the item you keep, and the other items are deleted.'**
+  String diveComputer_merge_itemsIntro(int count);
 
-  /// No description provided for @diveComputer_merge_gearNote.
+  /// No description provided for @diveComputer_merge_recordsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Each other record\'s Equipment item is folded into this one: its service history, documents and photos move here, and the emptied item is deleted.'**
-  String get diveComputer_merge_gearNote;
+  /// **'This computer has {count} records for the same device. They will become one, and its dives, profiles and download history are kept.'**
+  String diveComputer_merge_recordsIntro(int count);
 
-  /// No description provided for @diveComputer_merge_keepLabel.
+  /// No description provided for @diveComputer_merge_keepItemLabel.
   ///
   /// In en, this message translates to:
-  /// **'Keep this record'**
-  String get diveComputer_merge_keepLabel;
+  /// **'Keep this item'**
+  String get diveComputer_merge_keepItemLabel;
+
+  /// No description provided for @diveComputer_merge_addedByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by hand'**
+  String get diveComputer_merge_addedByHand;
+
+  /// No description provided for @diveComputer_merge_noItem.
+  ///
+  /// In en, this message translates to:
+  /// **'No Equipment item'**
+  String get diveComputer_merge_noItem;
+
+  /// No description provided for @diveComputer_merge_recordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String diveComputer_merge_recordCount(int count);
+
+  /// No description provided for @diveComputer_merge_itemAffectedDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No dives are linked to the other items.} =1{1 dive will move to the item you keep.} other{{count} dives will move to the item you keep.}}'**
+  String diveComputer_merge_itemAffectedDives(int count);
+
+  /// No description provided for @diveComputer_merge_itemsSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item merged into {name}} other{{count} items merged into {name}}}'**
+  String diveComputer_merge_itemsSnackbar(int count, String name);
 
   /// No description provided for @diveComputer_merge_serialLabel.
   ///
@@ -99391,12 +99505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No serial number'**
   String get diveComputer_merge_noSerial;
-
-  /// No description provided for @diveComputer_merge_affectedDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No dives are attached to the other records.} =1{1 dive will move to the record you keep.} other{{count} dives will move to the record you keep.}}'**
-  String diveComputer_merge_affectedDives(int count);
 
   /// No description provided for @diveComputer_merge_serialMismatchWarning.
   ///
