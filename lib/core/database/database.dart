@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 458;
+  static const int currentSchemaVersion = 459;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2170,13 +2170,19 @@ class AppDatabase extends _$AppDatabase {
     // then 455 as main passed them (#5836, #5853, #5844) while this was
     // open; numbered 457: open #5737 claims 454 and #5738 455.
     457,
-    // v458: VDST's own course list (issue #5735). more_agencies_refresher
+    // v458: diver_settings.dive_detail_order_customised, whether the diver
+    // arranged the Dive Details cards (issue #5940). Not null, default
+    // false, no backfill; the floor does not move. Numbered 458: main holds
+    // 457, and open #5737 claims 454 and #5738 455.
+    458,
+    // v459: VDST's own course list (issue #5735). more_agencies_refresher
     // loses 'vdst', which has its own vdst_refresher now, and the specialty
     // currency rules gain VDST's rebreather, cavern and decompression
     // courses. Built-in rules' scopes, rewritten alike by every device, so
-    // the floor does not move. Renumbered from 455 when main passed it
-    // (#5844, #5850): a database past a rung never runs it.
-    458,
+    // the floor does not move. Renumbered from 455 and then 458 as main
+    // passed them (#5844, #5850, #5940): a database past a rung never runs
+    // it.
+    459,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

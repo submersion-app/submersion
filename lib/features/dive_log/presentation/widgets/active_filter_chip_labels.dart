@@ -30,6 +30,41 @@ List<ActiveFilterChip> activeFilterChipLabels(
   final chips = <ActiveFilterChip>[];
   String temp(double c) => units.convertTemperature(c).round().toString();
 
+  // Altitude (#5783) names itself: a bare ">800m" would read as a depth.
+  String altitude(double m) => units.formatAltitudeNumber(m);
+  final minAlt = f.minAltitude, maxAlt = f.maxAltitude;
+  if (minAlt != null && maxAlt != null) {
+    chips.add(
+      ActiveFilterChip(
+        l10n.diveLog_filterChip_altitudeRange(
+          altitude(minAlt),
+          altitude(maxAlt),
+          units.altitudeSymbol,
+        ),
+        (x) => x.copyWith(clearMinAltitude: true, clearMaxAltitude: true),
+      ),
+    );
+  } else if (minAlt != null) {
+    chips.add(
+      ActiveFilterChip(
+        l10n.diveLog_filterChip_altitudeMin(
+          altitude(minAlt),
+          units.altitudeSymbol,
+        ),
+        (x) => x.copyWith(clearMinAltitude: true),
+      ),
+    );
+  } else if (maxAlt != null) {
+    chips.add(
+      ActiveFilterChip(
+        l10n.diveLog_filterChip_altitudeMax(
+          altitude(maxAlt),
+          units.altitudeSymbol,
+        ),
+        (x) => x.copyWith(clearMaxAltitude: true),
+      ),
+    );
+  }
   if (f.minWaterTemp != null && f.maxWaterTemp != null) {
     chips.add(
       ActiveFilterChip(

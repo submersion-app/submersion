@@ -9,7 +9,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_scope.dart';
 
-/// v458 (issue #5735): VDST has its own vdst_refresher, so the seeded
+/// v459 (issue #5735): VDST has its own vdst_refresher, so the seeded
 /// more_agencies_refresher row of an existing database loses 'vdst', as a
 /// fresh install never had it. Without this, a VDST card saved with a CMAS
 /// star matches both refreshers on an upgraded database. The specialty
@@ -24,11 +24,11 @@ void main() {
       );
 
   /// A full database whose more_agencies_refresher row still lists 'vdst',
-  /// as every database seeded before v458 does, whose specialty rules lack
+  /// as every database seeded before v459 does, whose specialty rules lack
   /// VDST's courses, plus a diver's own rule
   /// that names VDST. Closed, at [userVersion], ready to reopen.
   Future<File> databaseAt(int userVersion) async {
-    final dir = Directory.systemTemp.createTempSync('v458_vdst_currency_rules');
+    final dir = Directory.systemTemp.createTempSync('v459_vdst_currency_rules');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File(p.join(dir.path, 'submersion.db'));
 
@@ -113,17 +113,17 @@ void main() {
     );
   }
 
-  test('v458 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(458));
-    expect(AppDatabase.migrationVersions, contains(458));
+  test('v459 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(459));
+    expect(AppDatabase.migrationVersions, contains(459));
     expect(
-      AppDatabase.migrationStepCount(457),
-      AppDatabase.migrationStepCount(458) + 1,
+      AppDatabase.migrationStepCount(458),
+      AppDatabase.migrationStepCount(459) + 1,
     );
   });
 
   test('removes vdst from more_agencies_refresher, and only vdst', () async {
-    final db = reopen(await databaseAt(457));
+    final db = reopen(await databaseAt(458));
 
     expect(await agenciesOf(db, 'more_agencies_refresher'), ['idea', 'pdic']);
   });
@@ -131,7 +131,7 @@ void main() {
   test(
     'a VDST card saved with a CMAS star matches only vdst_refresher',
     () async {
-      final db = reopen(await databaseAt(457));
+      final db = reopen(await databaseAt(458));
 
       expect(await builtInRefreshersFor(db, 'vdst', 'cmas1StarDiver'), {
         'vdst_refresher',
@@ -140,13 +140,13 @@ void main() {
   );
 
   test("leaves a diver's own rule alone", () async {
-    final db = reopen(await databaseAt(457));
+    final db = reopen(await databaseAt(458));
 
     expect(await agenciesOf(db, 'custom-vdst'), ['vdst']);
   });
 
   test('rebreather_currency gains the VDST rebreather courses', () async {
-    final db = reopen(await databaseAt(457));
+    final db = reopen(await databaseAt(458));
 
     expect(await levelsOf(db, 'rebreather_currency'), [
       'rebreather',
@@ -161,7 +161,7 @@ void main() {
   test(
     'a VDST card saved with a generic tech level keeps a refresher',
     () async {
-      final db = reopen(await databaseAt(457));
+      final db = reopen(await databaseAt(458));
 
       expect(await builtInRefreshersFor(db, 'vdst', 'trimix'), {
         'vdst_refresher',
@@ -169,8 +169,8 @@ void main() {
     },
   );
 
-  test('a database already at v458 is not touched', () async {
-    final db = reopen(await databaseAt(458));
+  test('a database already at v459 is not touched', () async {
+    final db = reopen(await databaseAt(459));
 
     expect(await agenciesOf(db, 'more_agencies_refresher'), [
       'idea',

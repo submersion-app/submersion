@@ -378,6 +378,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'depth_unit': 'Unit settings',
     'distance_unit': 'geographic distance unit, a DistanceUnit name',
     'dive_detail_layout': 'Dive detail page layout: detailed | list',
+    'dive_detail_order_customised': 'whether the diver arranged the Dive Details cards themselves',
     'dive_detail_sections': 'Dive detail section order and visibility, JSON array',
     'dive_list_sort': 'how the diver left each list, so it comes back the same way',
     'dive_list_view_mode': 'Dive list view mode',

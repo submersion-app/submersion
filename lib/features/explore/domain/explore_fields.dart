@@ -146,6 +146,15 @@ const List<ExploreField> kExploreFields = [
   ),
   // A height or a band's range (#5197); the registry's sanity bounds it.
   ExploreField('swell', ['swell'], ExploreValueKind.number),
+  // The dive's own altitude, else its site's (#5783), in the altitude unit.
+  // Below sea level is negative (the Dead Sea, about -430 m), and nothing
+  // dived is above the highest mountain.
+  ExploreField(
+    'altitude',
+    ['altitude'],
+    ExploreValueKind.number,
+    bounds: (min: -500, max: 9000),
+  ),
   ExploreField(
     'rating',
     ['rating'],
@@ -267,7 +276,7 @@ bool unitFits(FieldDimension dimension, ClauseUnit? unit) {
     // model has no weight or volume unit, so on such a field any unit said
     // is of another kind and refused; a bare number takes the diver's unit.
     _ => switch (queryUnitOf(unit, dimension)) {
-      final q? => dimensionOfUnit(q) == dimension,
+      final q? => unitFitsDimension(q, dimension),
       null => false,
     },
   };

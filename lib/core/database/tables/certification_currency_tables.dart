@@ -145,7 +145,7 @@ class CertificationCurrencyEvents extends Table {
 /// same time, and VDST's own rebreather, cavern and decompression courses
 /// joined rebreather_currency, cave_currency and deco_currency, where the
 /// generic levels they replace already were. This seed never rewrites a
-/// built-in, so the v458 rung makes both changes to an existing database.
+/// built-in, so the v459 rung makes both changes to an existing database.
 ///
 /// tdi_refresher's levels (issue #3072) also name 'cave', 'rebreather' and
 /// 'instructor': the three old generic TDI ladder rungs the migration

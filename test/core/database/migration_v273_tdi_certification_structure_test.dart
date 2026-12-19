@@ -322,7 +322,7 @@ void main() {
     final db = AppDatabase(setupDb());
     addTearDown(db.close);
 
-    // The upgrade runs every later rung too: v458 appends VDST's own
+    // The upgrade runs every later rung too: v459 appends VDST's own
     // decompression, cavern and rebreather courses after TDI's (issue
     // #5735).
 

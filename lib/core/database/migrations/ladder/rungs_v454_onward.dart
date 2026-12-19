@@ -36,13 +36,22 @@ extension RungsFromV454 on AppDatabase {
     if (from < 457) await _assertConnectedAccountsSchema();
     if (from < 457) await reportProgress();
 
-    // v458 (issue #5735): VDST's own course list. more_agencies_refresher
+    // v458 (issue #5940): diver_settings.dive_detail_order_customised,
+    // whether the diver arranged the Dive Details cards. Not null, default
+    // false, no backfill: a diver from before it is judged by whether the
+    // saved order is a shipped default (dive_detail_section_defaults.dart).
+    // Re-asserted in beforeOpen; the floor does not move. Numbered 458: main
+    // holds 457, and open #5737 claims 454 and #5738 455.
+    if (from < 458) await _assertDiveDetailOrderCustomisedColumn();
+    if (from < 458) await reportProgress();
+
+    // v459 (issue #5735): VDST's own course list. more_agencies_refresher
     // loses 'vdst', now covered by vdst_refresher, and the built-in
     // specialty currency rules gain VDST's rebreather, cavern and
     // decompression courses. Built-in rules' scopes; the floor does not
-    // move. Renumbered from 455 when main passed it (#5844, #5850): a
-    // database past a rung never runs it.
-    if (from < 458) await _applyVdstCourseListToCurrencyRules();
-    if (from < 458) await reportProgress();
+    // move. Renumbered from 455 and then 458 as main passed them (#5844,
+    // #5850, #5940): a database past a rung never runs it.
+    if (from < 459) await _applyVdstCourseListToCurrencyRules();
+    if (from < 459) await reportProgress();
   }
 }

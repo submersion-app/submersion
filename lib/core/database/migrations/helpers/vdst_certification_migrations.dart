@@ -35,7 +35,7 @@ extension VdstCertificationMigrations on AppDatabase {
     ],
   };
 
-  /// v458: the built-in currency rules follow VDST's own course list.
+  /// v459: the built-in currency rules follow VDST's own course list.
   ///
   /// more_agencies_refresher no longer lists 'vdst': VDST has its own
   /// vdst_refresher now, which kSeedBuiltInCurrencyRulesSql adds as a new

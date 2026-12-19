@@ -9,7 +9,7 @@ typedef InheritedCurrencyScope = ({String from, CertificationAgency agency});
 
 /// Built-in rules keyed by id, each with the rule and agency it took over
 /// (issue #5735). VDST left more_agencies_refresher for its own
-/// vdst_refresher at v458, so what a diver logged or set against
+/// vdst_refresher at v459, so what a diver logged or set against
 /// more_agencies_refresher on a VDST card still counts for vdst_refresher:
 /// a refresher course, a mute, an interval override. Nothing stored is
 /// rewritten; the engine reads the old rows on the new rule's behalf.

@@ -6225,6 +6225,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Non impostato';
+
+  @override
   String get notesEditor_action_heading => 'Titolo';
 
   @override
@@ -9056,9 +9059,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Uscita';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Non impostato';
 
   @override
   String get diveLog_edit_row_site => 'Sito';
@@ -13467,6 +13467,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Intervallo profondità massima';
 
   @override
+  String get diveSites_filter_section_altitudeRange =>
+      'Intervallo di altitudine';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Difficoltà';
 
   @override
@@ -13630,6 +13634,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Altitudine $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Altitudine fino a $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Altitudine $min+';
   }
 
   @override
@@ -29196,6 +29215,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout del dettaglio immersione';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Ordine personalizzato delle schede del dettaglio immersione';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -57797,6 +57820,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Intervallo di altitudine ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Computer subacqueo';
 
   @override
@@ -57856,6 +57884,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Acqua sotto $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Altitudine da $min a $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Altitudine oltre $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Altitudine sotto $value$unit';
   }
 
   @override
@@ -65776,6 +65819,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_dives_depth => 'Profondità massima';
 
   @override
+  String get query_dives_altitude => 'Altitudine';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -66211,6 +66257,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Profondità massima';
+
+  @override
+  String get query_sites_altitude => 'Altitudine';
 
   @override
   String get query_sites_name => 'Nome';

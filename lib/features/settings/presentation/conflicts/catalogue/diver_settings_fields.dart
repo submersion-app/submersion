@@ -324,6 +324,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: diveDetailLayoutLabeler,
   ),
+  'diveDetailOrderCustomised': ConflictField(
+    (l) => l.settings_conflict_field_diveDetailOrderCustomised,
+    FieldKind.boolean,
+  ),
   'diveDetailSections': ConflictField(
     (l) => l.settings_conflict_field_diveDetailSections,
     FieldKind.opaque,
