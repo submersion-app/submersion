@@ -273,6 +273,15 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
             ),
           ),
         ),
+        _gatedRow(
+          BulkField.waterTemp,
+          _temperatureInput(
+            BulkField.waterTemp,
+            label: context.l10n.diveLog_edit_label_waterTemp,
+            controller: _waterTempController,
+            units: units,
+          ),
+        ),
         // What was worn, for a suit that is not in the diver's gear
         // (#5144), with the conditions as on a single dive.
         _gatedRow(
@@ -385,6 +394,16 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
       expanded: true,
       onToggle: null,
       children: [
+        // At the top of Weather, as on the single-dive editor (#5888).
+        _gatedRow(
+          BulkField.airTemp,
+          _temperatureInput(
+            BulkField.airTemp,
+            label: context.l10n.diveLog_edit_label_airTemp,
+            controller: _airTempController,
+            units: units,
+          ),
+        ),
         _gatedRow(
           BulkField.windSpeed,
           FormRow.text(
@@ -460,6 +479,26 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
       ],
     );
   }
+
+  /// A temperature row in the diver's unit (#5888). Unlike the other bulk
+  /// numbers it names its unit: a bare 25 could be Celsius or Fahrenheit.
+  /// Signed, so a phone keyboard offers the minus of an ice dive.
+  Widget _temperatureInput(
+    BulkField field, {
+    required String label,
+    required TextEditingController controller,
+    required UnitFormatter units,
+  }) => FormRow.text(
+    label: label,
+    controller: controller,
+    suffixText: units.temperatureSymbol,
+    keyboardType: const TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    ),
+    alwaysEditing: true,
+    inputValidator: _bulkValidator(field),
+  );
 
   /// The number validator for bulk row [field], or none while the row is
   /// switched off: text in a row that will not be written must not block
