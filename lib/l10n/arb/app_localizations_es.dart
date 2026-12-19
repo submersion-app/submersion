@@ -74574,6 +74574,135 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'Qué ayudaría la próxima vez';
 
   @override
+  String get lakeMap_title => 'Mapa 3D del lago';
+
+  @override
+  String get lakeMap_action_open => 'Mapa 3D del lago';
+
+  @override
+  String get lakeMap_lakes_title => 'Lagos en 3D';
+
+  @override
+  String get lakeMap_action_home => 'Volver a la vista inicial';
+
+  @override
+  String get lakeMap_controls_title => 'Controles';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Un dedo mira alrededor, pellizcar acerca hacia los dedos, dos dedos arrastran el mapa y girar dos dedos lo gira. Con el ratón, el botón izquierdo mira alrededor, la rueda acerca y el botón central arrastra el mapa; W, A, S, D, Q y E vuelan.';
+
+  @override
+  String get lakeMap_controls_invertX =>
+      'Invertir izquierda y derecha al mirar';
+
+  @override
+  String get lakeMap_controls_invertY => 'Invertir arriba y abajo al mirar';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'Invertir el arrastre del mapa';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Datos de profundidad: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'No se pudo cargar el lago. Comprueba la conexión e inténtalo de nuevo.';
+
+  @override
+  String get lakeMap_error_noPack => 'No hay datos del lago disponibles.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Este dispositivo no puede mostrar el mapa 3D del lago.';
+
+  @override
+  String get lakeMap_offline_section => 'Mapa 3D de lagos';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Teselas de lagos vistas';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size en este dispositivo';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Eliminar las teselas de lagos vistas';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Teselas de lagos vistas eliminadas';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Descarga un lago para verlo en 3D sin conexión.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Sin conexión · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received de $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Descargar para usar sin conexión';
+
+  @override
+  String get lakeMap_offline_cancel => 'Detener la descarga';
+
+  @override
+  String get lakeMap_offline_remove => 'Eliminar la copia sin conexión';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '¿Eliminar $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'Se elimina la copia sin conexión. El lago vuelve a cargarse desde la red.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'No se pudo descargar $lake. Comprueba la conexión y el espacio libre e inténtalo de nuevo.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Abrir en el mapa 3D de lagos';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Copia sin conexión antigua · actualización: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Actualizar la copia sin conexión';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Algunas teselas de lagos están en uso y no se eliminaron. Cierra el mapa de lagos e inténtalo de nuevo.';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake en 3D';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Ir a un punto de buceo';
+
+  @override
   String get buddies_list_groupBy_none => 'Ninguno';
 
   @override

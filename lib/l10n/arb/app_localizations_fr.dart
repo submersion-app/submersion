@@ -74688,6 +74688,137 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce qui aiderait la prochaine fois';
 
   @override
+  String get lakeMap_title => 'Carte 3D du lac';
+
+  @override
+  String get lakeMap_action_open => 'Carte 3D du lac';
+
+  @override
+  String get lakeMap_lakes_title => 'Lacs en 3D';
+
+  @override
+  String get lakeMap_action_home => 'Revenir à la vue de départ';
+
+  @override
+  String get lakeMap_controls_title => 'Commandes';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Un doigt regarde autour, un pincement zoome vers les doigts, deux doigts déplacent la carte et tourner deux doigts la fait pivoter. À la souris, le bouton gauche regarde autour, la molette zoome et le bouton du milieu déplace la carte ; W, A, S, D, Q et E font voler.';
+
+  @override
+  String get lakeMap_controls_invertX =>
+      'Inverser gauche et droite en regardant';
+
+  @override
+  String get lakeMap_controls_invertY => 'Inverser haut et bas en regardant';
+
+  @override
+  String get lakeMap_controls_invertGrab =>
+      'Inverser le déplacement de la carte';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Données de profondeur : $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Le lac n\'a pas pu être chargé. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get lakeMap_error_noPack => 'Aucune donnée de lac disponible.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Cet appareil ne peut pas afficher la carte 3D du lac.';
+
+  @override
+  String get lakeMap_offline_section => 'Carte 3D des lacs';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Tuiles de lacs consultées';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size sur cet appareil';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Supprimer les tuiles de lacs consultées';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Tuiles de lacs consultées supprimées';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Téléchargez un lac pour le voir en 3D sans connexion.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Hors ligne · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received sur $total';
+  }
+
+  @override
+  String get lakeMap_offline_download =>
+      'Télécharger pour une utilisation hors ligne';
+
+  @override
+  String get lakeMap_offline_cancel => 'Arrêter le téléchargement';
+
+  @override
+  String get lakeMap_offline_remove => 'Supprimer la copie hors ligne';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Supprimer $lake ?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'La copie hors ligne est supprimée. Le lac se charge à nouveau par le réseau.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake n\'a pas pu être téléchargé. Vérifiez la connexion et l\'espace libre, puis réessayez.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Ouvrir dans la carte 3D des lacs';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Copie hors ligne ancienne · mise à jour : $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Mettre à jour la copie hors ligne';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Certaines tuiles de lacs sont utilisées et n\'ont pas été supprimées. Fermez la carte des lacs et réessayez.';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake en 3D';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Aller à un site de plongée';
+
+  @override
   String get buddies_list_groupBy_none => 'Aucun';
 
   @override

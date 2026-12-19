@@ -1,0 +1,268 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The 3D lake map of one lake pack water (issue #5327): free flight over
+/// its bed and shore, the diver's own dive sites in it, the depth legend and
+/// the data credit, in the diver's seascape appearance.
+///
+/// Opened from a dive site ([focusSiteId]), it starts at that site and adds
+/// the site's dive paths.
+class LakeMapPage extends ConsumerStatefulWidget {
+  const LakeMapPage({super.key, required this.waterId, this.focusSiteId});
+
+  final String waterId;
+  final String? focusSiteId;
+
+  @override
+  ConsumerState<LakeMapPage> createState() => _LakeMapPageState();
+}
+
+class _LakeMapPageState extends ConsumerState<LakeMapPage> {
+  final _HomeRequests _home = _HomeRequests();
+  final LakeFlyRequests _fly = LakeFlyRequests();
+  LakeViewStatus _status = LakeViewStatus.starting;
+
+  /// The site last flown to from the list, highlighted like the focus site.
+  String? _pickedSiteId;
+
+  @override
+  void dispose() {
+    _home.dispose();
+    _fly.dispose();
+    super.dispose();
+  }
+
+  /// Lists the lake's sites; the one picked is flown to and highlighted.
+  Future<void> _pickSite(List<DiveSite> sites) async {
+    final site = await showLakeSiteListSheet(context, sites);
+    final location = site?.location;
+    if (!mounted || site == null || location == null) return;
+    setState(() => _pickedSiteId = site.id);
+    _fly.flyTo(
+      LakeOverlayPoint(
+        longitude: location.longitude,
+        latitude: location.latitude,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final water = ref.watch(lakeWaterProvider(widget.waterId));
+    final repository = ref.watch(lakeTileRepositoryProvider);
+    final manifest = ref.watch(lakePackManifestProvider).value;
+    final title = water.value?.name ?? l10n.lakeMap_title;
+    final sites =
+        ref.watch(lakeSitesProvider(widget.waterId)).value ?? const [];
+    final ready = _status == LakeViewStatus.ready;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.place_outlined),
+            tooltip: l10n.lakeMap_action_sites,
+            onPressed: ready && sites.any((s) => s.location != null)
+                ? () => _pickSite(sites)
+                : null,
+          ),
+          IconButton(
+            icon: const Icon(Icons.home_outlined),
+            tooltip: l10n.lakeMap_action_home,
+            onPressed: ready ? _home.request : null,
+          ),
+          IconButton(
+            icon: const Icon(Icons.tune),
+            tooltip: l10n.lakeMap_controls_title,
+            onPressed: () => showLakeMapControlsSheet(context),
+          ),
+        ],
+      ),
+      body: _content(context, water, repository, manifest),
+    );
+  }
+
+  /// Keeps the view while a provider reloads (a reload is loading with the
+  /// old value still there): switching to a spinner would tear the view down
+  /// and lose the camera and every loaded tile.
+  Widget _content(
+    BuildContext context,
+    AsyncValue<LakeWater?> water,
+    AsyncValue<LakeTileRepository?> repository,
+    LakePackManifest? manifest,
+  ) {
+    final l10n = context.l10n;
+    if (water.hasValue && repository.hasValue) {
+      final w = water.value;
+      final r = repository.value;
+      if (w == null || r == null) {
+        return LakeMapMessage(text: l10n.lakeMap_error_noPack);
+      }
+      return _body(
+        context,
+        w,
+        r,
+        manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
+      );
+    }
+    if (water.hasError || repository.hasError) {
+      return LakeMapMessage(
+        text: l10n.lakeMap_error_load,
+        onRetry: () {
+          // Reload what failed, down to its source: the repository waits on
+          // the cache and the offline store, and an error there would come
+          // back unchanged otherwise.
+          if (water.hasError) ref.invalidate(lakePackManifestProvider);
+          if (repository.hasError) {
+            ref
+              ..invalidate(lakeTileCacheProvider)
+              ..invalidate(lakeOfflineStoreProvider)
+              ..invalidate(lakeTileRepositoryProvider);
+          }
+        },
+      );
+    }
+    return const Center(child: CircularProgressIndicator());
+  }
+
+  Widget _body(
+    BuildContext context,
+    LakeWater water,
+    LakeTileRepository repository,
+    List<LakeSource> sources,
+  ) {
+    final controls = ref.watch(lakeMapControlsNotifierProvider);
+    final focusSiteId = widget.focusSiteId;
+    LakeSiteOverlay? focus;
+    if (focusSiteId != null) {
+      final focusAsync = ref.watch(
+        lakeSiteOverlayProvider((siteId: focusSiteId, isolatePaths: false)),
+      );
+      // The camera starts at the site: wait for it. A site that turns out
+      // not to be in this lake opens the whole lake.
+      if (!focusAsync.hasValue && !focusAsync.hasError) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final overlay = focusAsync.value;
+      if (overlay?.water.id == water.id) focus = overlay;
+    }
+    final sites = ref.watch(lakeSitesProvider(water.id)).value ?? const [];
+    final markers = [
+      for (final site in sites)
+        if (site.location case final location?)
+          LakeMarker(
+            id: site.id,
+            label: site.name,
+            longitude: location.longitude,
+            latitude: location.latitude,
+            highlighted: site.id == (_pickedSiteId ?? focusSiteId),
+          ),
+    ];
+    final appearance = ref.watch(
+      settingsProvider.select((s) => s.seascapeAppearance),
+    );
+    final feet = ref.watch(
+      settingsProvider.select((s) => s.depthUnit == DepthUnit.feet),
+    );
+    final override = focusSiteId == null
+        ? null
+        : ref.watch(
+            settingsProvider.select(
+              (s) => s.seascapeVerticalExaggerationOverrides[focusSiteId],
+            ),
+          );
+    final exaggeration = override ?? 1.0;
+    final look = LakeTerrainLook.from(
+      appearance,
+      contours: true,
+      walls: false,
+      feet: feet,
+    );
+    final center = focus?.center;
+    final imagery = ref.watch(lakeImageryClientProvider);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        LakeTerrainView(
+          key: ValueKey(
+            'lakeTerrain_${water.id}_${water.asset.sha256}_$exaggeration',
+          ),
+          water: water,
+          readTile: (z, x, y) => repository.tile(water, z, x, y),
+          pool: ref.read(lakeMeshPoolProvider.future),
+          controls: controls,
+          markers: markers,
+          paths: focus?.paths ?? const [],
+          look: look,
+          exaggeration: exaggeration,
+          imagery: imagery == null
+              ? null
+              : (read: imagery.tile, maxZoom: imagery.maxZoom),
+          focus: center == null
+              ? null
+              : LakeOverlayPoint(
+                  longitude: center.longitude,
+                  latitude: center.latitude,
+                ),
+          homeRequests: _home,
+          flyRequests: _fly,
+          onStatus: (s) => setState(() => _status = s),
+          markerBuilder: (context, marker) => LakeSiteMarker(
+            label: marker.label,
+            highlighted: marker.highlighted,
+            onTap: () => context.push('/sites/${marker.id}'),
+          ),
+        ),
+        if (_status == LakeViewStatus.starting)
+          const Center(child: CircularProgressIndicator()),
+        if (_status == LakeViewStatus.unsupported)
+          LakeMapMessage(text: context.l10n.lakeMap_error_unsupported),
+        if (_status == LakeViewStatus.ready) ...[
+          Positioned(
+            right: Spacing.s8,
+            top: Spacing.s8,
+            child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+          ),
+          Positioned(
+            left: Spacing.s8,
+            bottom: Spacing.s8,
+            child: SafeArea(
+              child: LakeMapAttribution(
+                sources: sources,
+                imageryCredit: look.wantsImagery ? imagery?.attribution : null,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Asks the view to put the camera back on its start pose.
+class _HomeRequests extends ChangeNotifier {
+  void request() => notifyListeners();
+}

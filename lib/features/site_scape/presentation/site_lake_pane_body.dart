@@ -1,0 +1,120 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
+import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The body of `SiteTerrainPane` for a site in a lake of the lake pack
+/// (issue #5327): the site drawn by the lake renderer, the pane's overlay
+/// chips, and, when a dive or route is played back, its timeline.
+///
+/// The pane owns the overlay set, the timeline and the docked controls; this
+/// draws them. A device that cannot draw the lake is recorded app-wide
+/// ([lakeRendererUnsupportedProvider]), and the pane falls back to its
+/// seascape.
+class SiteLakePaneBody extends ConsumerWidget {
+  const SiteLakePaneBody({
+    super.key,
+    required this.siteId,
+    required this.water,
+    required this.visible,
+    required this.scrub,
+    required this.chips,
+    this.activePathRequest,
+    this.playbackContext,
+    this.player,
+    this.onNoPath,
+    this.insideScrollingPage = false,
+  });
+
+  final String siteId;
+  final LakeWater water;
+  final Set<SceneOverlay> visible;
+  final ValueListenable<double> scrub;
+
+  /// The pane's overlay chips; `hasLinkedRoute` adds the measured-route
+  /// toggle for a dive.
+  final Widget Function(bool hasLinkedRoute) chips;
+  final SiteActivePathOverlayRequest? activePathRequest;
+  final SeascapePlaybackContext? playbackContext;
+  final ScenePlayer? player;
+
+  /// Called when the played-back dive turns out to have no usable path: the
+  /// timeline then has nothing to move along.
+  final VoidCallback? onNoPath;
+  final bool insideScrollingPage;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final request = activePathRequest;
+    final activeAsync = request == null
+        ? null
+        : ref.watch(lakeActivePathProvider(request));
+    if (request != null) {
+      ref.listen(lakeActivePathProvider(request), (_, next) {
+        if (next.hasValue && next.value == null) onNoPath?.call();
+      });
+    }
+    final active = activeAsync?.value;
+    final player = this.player;
+    return Column(
+      children: [
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SiteLakeScene(
+                key: ValueKey('siteLakeScene_$siteId'),
+                siteId: siteId,
+                water: water,
+                visible: visible,
+                scrub: scrub,
+                activePath: request,
+                insideScrollingPage: insideScrollingPage,
+                onStatus: (status) {
+                  if (status == LakeViewStatus.unsupported) {
+                    ref.read(lakeRendererUnsupportedProvider.notifier).state =
+                        true;
+                  }
+                },
+              ),
+              // A dive with no usable path says so, as the seascape does.
+              if (playbackContext is DivePlaybackContext &&
+                  (activeAsync?.hasValue ?? false) &&
+                  active == null)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: SeascapeCaptionChip(
+                    label: context.l10n.dive3d_spatial_noPath,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              chips(active?.hasLinkedRoute ?? false),
+              if (player != null && active != null)
+                ScenePlayerBar(player: player),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -74099,6 +74099,134 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
 
   @override
+  String get lakeMap_title => '3D-meerkaart';
+
+  @override
+  String get lakeMap_action_open => '3D-meerkaart';
+
+  @override
+  String get lakeMap_lakes_title => 'Meren in 3D';
+
+  @override
+  String get lakeMap_action_home => 'Terug naar het startbeeld';
+
+  @override
+  String get lakeMap_controls_title => 'Bediening';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Eén vinger kijkt rond, knijpen zoomt naar de vingers toe, twee vingers slepen de kaart en twee vingers draaien draait hem. Met een muis kijkt de linkerknop rond, zoomt het wiel en sleept de middelste knop de kaart; W, A, S, D, Q en E vliegen.';
+
+  @override
+  String get lakeMap_controls_invertX =>
+      'Links en rechts omkeren bij rondkijken';
+
+  @override
+  String get lakeMap_controls_invertY =>
+      'Boven en onder omkeren bij rondkijken';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'Slepen van de kaart omkeren';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Dieptegegevens: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Het meer kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
+
+  @override
+  String get lakeMap_error_noPack => 'Geen meergegevens beschikbaar.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Dit apparaat kan de 3D-meerkaart niet weergeven.';
+
+  @override
+  String get lakeMap_offline_section => '3D-merenkaart';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Bekeken meertegels';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size op dit apparaat';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'Bekeken meertegels verwijderen';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'Bekeken meertegels verwijderd';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Download een meer om het zonder verbinding in 3D te bekijken.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received van $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Downloaden voor offline gebruik';
+
+  @override
+  String get lakeMap_offline_cancel => 'Download stoppen';
+
+  @override
+  String get lakeMap_offline_remove => 'Offline kopie verwijderen';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '$lake verwijderen?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'De offline kopie wordt verwijderd. Het meer wordt weer via het netwerk geladen.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake kon niet worden gedownload. Controleer de verbinding en de vrije ruimte en probeer het opnieuw.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Openen in de 3D-merenkaart';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Oudere offline kopie · update: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Offline kopie bijwerken';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Sommige meertegels zijn in gebruik en zijn niet verwijderd. Sluit de merenkaart en probeer het opnieuw.';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake in 3D bekijken';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Naar een duikstek gaan';
+
+  @override
   String get buddies_list_groupBy_none => 'Geen';
 
   @override
