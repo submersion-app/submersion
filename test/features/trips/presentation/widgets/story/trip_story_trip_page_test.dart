@@ -16,6 +16,8 @@ import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/domain/services/trip_cylinder_state_fold.dart';
 import 'package:submersion/features/trips/domain/services/trip_story_builder.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
@@ -112,6 +114,7 @@ void main() {
     double textScale = 1,
     Map<String, List<TripCountry>> countries = const {},
     bool cover = false,
+    TripCardSlots? slots,
   }) async {
     tester.view.physicalSize = Size(width, 2000);
     tester.view.devicePixelRatio = 1;
@@ -129,14 +132,19 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => Scaffold(
-            body: TripStoryTripPage(
+          builder: (context, state) {
+            final page = TripStoryTripPage(
               story: story,
               stats: stats,
               onSelectDay: selected.add,
               onScanForDives: onScanForDives,
-            ),
-          ),
+            );
+            return Scaffold(
+              body: slots == null
+                  ? page
+                  : TripCardSlotsScope(slots: slots, child: page),
+            );
+          },
         ),
       ],
     );
@@ -763,6 +771,47 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(card, findsOneWidget);
+    });
+
+    // The header card open in a sitting: the frame shows the editor in
+    // place of what it holds.
+    TripCardSlots headerOpen(Trip trip) => TripCardSlots(
+      shown: trip,
+      layout: trip,
+      session: null,
+      frame: (id, child) =>
+          id == TripCardId.header ? const Text('HEADER EDITOR') : child,
+      dayPlanFrame: (_, child) => child,
+      showsWhileEmpty: (_) => false,
+      openCard: (_) {},
+      unlockAt: (_) => null,
+      isOpen: (id) => id == TripCardId.header,
+    );
+
+    testWidgets('with no cover the totals stay while the header editor is '
+        'open', (tester) async {
+      await pumpTripPage(
+        tester,
+        story: finished.story,
+        stats: finished.stats,
+        slots: headerOpen(finished.story.trip),
+      );
+      expect(find.text('HEADER EDITOR'), findsOneWidget);
+      expect(find.byKey(TripStoryTripPage.totalsKey), findsOneWidget);
+    });
+
+    testWidgets('with a cover the totals give way to the header editor with '
+        'the rest of the card', (tester) async {
+      final trip = covered([1, 3, 2]);
+      await pumpTripPage(
+        tester,
+        story: trip.story,
+        stats: trip.stats,
+        cover: true,
+        slots: headerOpen(trip.story.trip),
+      );
+      expect(find.text('HEADER EDITOR'), findsOneWidget);
+      expect(find.byKey(TripStoryTripPage.totalsKey), findsNothing);
     });
   });
 }

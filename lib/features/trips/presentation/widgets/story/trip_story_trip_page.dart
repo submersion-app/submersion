@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
 import 'package:submersion/features/trips/presentation/widgets/overview/trip_overview_summary_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_day_line.dart';
@@ -88,15 +92,31 @@ class TripStoryTripPage extends ConsumerWidget {
       ),
     );
 
-    // The trip's totals, with nothing logged none. They follow the header
-    // line, inside the cover photo's card when the trip has one (issue
-    // #5909), so they are part of the header block's frame.
+    // The trip's totals, with nothing logged none. With a cover photo they
+    // join its card (issue #5909), and so the header block's frame: they
+    // give way to its editor with the rest of the card, as the dive
+    // header's stats do. With none they stay on the page, as before.
     final totals = story.isEmpty
         ? null
         : Padding(
-            padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s8,
+              Spacing.s16,
+              Spacing.s8,
+              Spacing.s16,
+            ),
             child: _Totals(key: totalsKey, stats: stats, siteCount: _siteCount),
           );
+    final hasCover =
+        watchShownCover<Trip>(
+          ref,
+          context,
+          owner: CoverOwner.trip,
+          ownerId: trip.id,
+          storedId: trip.coverMediaId,
+          field: tripCoverField,
+        ) !=
+        null;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 12, bottom: 32),
@@ -147,9 +167,10 @@ class TripStoryTripPage extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: framed(
               TripCardId.header,
-              TripHeaderRows(trip: trip, footer: totals),
+              TripHeaderRows(trip: trip, footer: hasCover ? totals : null),
             ),
           ),
+          if (!hasCover) ?totals,
           if (story.isEmpty) ...[
             // A trip under way with nothing logged yet still has cylinders
             // to fill and a flight to count down to. Shows nothing otherwise.
