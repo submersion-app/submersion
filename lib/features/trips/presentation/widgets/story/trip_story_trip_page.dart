@@ -92,10 +92,11 @@ class TripStoryTripPage extends ConsumerWidget {
       ),
     );
 
-    // The trip's totals, with nothing logged none. With a cover photo they
-    // join its card (issue #5909), and so the header block's frame: they
-    // give way to its editor with the rest of the card, as the dive
-    // header's stats do. With none they stay on the page, as before.
+    // The trip's totals, or none while nothing is logged. When the trip has
+    // a cover photo, they join its card (issue #5909) and so the header
+    // block's frame: they give way to its editor with the rest of the card,
+    // as the dive header's stats do. Without a cover they stay on the page,
+    // as before.
     final totals = story.isEmpty
         ? null
         : Padding(
