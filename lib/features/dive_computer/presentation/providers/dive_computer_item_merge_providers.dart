@@ -62,17 +62,26 @@ class ComputerItemMerger {
       _service.countItemDives(computerIds);
 
   /// Merges [itemIds] into [keepItemId], then refreshes the computer,
-  /// equipment and dive providers.
+  /// equipment and dive providers. They refresh when the merge throws too:
+  /// the service commits step by step, so a failure can follow writes the
+  /// lists must show, such as a record with no item already folded away.
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
     required String keepItemId,
     List<String> looseComputerIds = const [],
   }) async {
-    final result = await _service.merge(
-      itemIds: itemIds,
-      keepItemId: keepItemId,
-      looseComputerIds: looseComputerIds,
-    );
+    try {
+      return await _service.merge(
+        itemIds: itemIds,
+        keepItemId: keepItemId,
+        looseComputerIds: looseComputerIds,
+      );
+    } finally {
+      await _refresh();
+    }
+  }
+
+  Future<void> _refresh() async {
     await _ref.read(diveComputerNotifierProvider.notifier).refresh();
     _ref.invalidate(allDiveComputersProvider);
     _ref.invalidate(favoriteDiveComputerProvider);
@@ -82,6 +91,5 @@ class ComputerItemMerger {
     await _ref.read(equipmentListNotifierProvider.notifier).refresh();
     _ref.invalidate(divesProvider);
     _ref.invalidate(diveListNotifierProvider);
-    return result;
   }
 }

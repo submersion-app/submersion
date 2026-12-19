@@ -13,6 +13,10 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 class _FakeService implements DiveComputerItemMerge {
   List<String>? mergedItemIds;
 
+  /// Thrown by [merge], as when a fold is refused after the registrations
+  /// merged.
+  Object? failWith;
+
   @override
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
@@ -20,6 +24,7 @@ class _FakeService implements DiveComputerItemMerge {
     List<String> looseComputerIds = const [],
   }) async {
     mergedItemIds = itemIds;
+    if (failWith != null) throw failWith!;
     return DiveComputerItemMergeResult(
       keptItemId: keepItemId,
       foldedItemIds: [
@@ -103,6 +108,25 @@ void main() {
 
         expect(service.mergedItemIds, ['hand', 'ti']);
         expect(result.foldedItemIds, ['ti']);
+        expect(computers.refreshes, 1);
+        expect(equipment.refreshes, 1);
+      },
+    );
+
+    test(
+      'a merge that fails partway still refreshes computers and gear',
+      () async {
+        // The service commits step by step, so a failure can follow writes
+        // that the lists must show.
+        service.failWith = StateError('Could not fold equipment ti');
+
+        await expectLater(
+          container
+              .read(computerItemMergerProvider)
+              .merge(itemIds: ['hand', 'ti'], keepItemId: 'hand'),
+          throwsStateError,
+        );
+
         expect(computers.refreshes, 1);
         expect(equipment.refreshes, 1);
       },
