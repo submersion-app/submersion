@@ -26,7 +26,6 @@ import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.d
 import 'package:submersion/shared/widgets/master_detail/pane_header_bar.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
-import 'package:submersion/shared/widgets/section_title_toggle.dart';
 
 /// Every document of the active diver (issue #2613): what needs attention
 /// first, then grouped by what each is filed under.
@@ -411,19 +410,22 @@ class _DocumentsListContentState extends ConsumerState<DocumentsListContent> {
       );
     }
     final headerTitle = widget.headerTitle;
-    return Scaffold(
-      appBar: headerTitle.pinAppBar(
-        AppBar(
-          titleSpacing: SectionTitleToggle.appBarTitleSpacing,
-          title: headerTitle.build(context, SectionHeaderSlot.appBar, null),
-          toolbarHeight: headerTitle.appBarHeight(context, null),
-          // The switch takes the whole title row, so the menu sits on a row
-          // under it, as Training's lists' icons do.
-          bottom: sectionHeaderActionsRow([_menu(context)]),
+    // The menu sits beside the switch where both fit, and on a row under it
+    // only where they do not, as Training's lists' icons do (#5947).
+    return LayoutBuilder(
+      builder: (context, constraints) => Scaffold(
+        appBar: headerTitle.pinAppBar(
+          sectionHeaderPhoneAppBar(
+            context,
+            header: headerTitle,
+            subtitle: null,
+            actions: [_menu(context)],
+            width: constraints.maxWidth,
+          ),
         ),
+        floatingActionButton: widget.floatingActionButton,
+        body: body,
       ),
-      floatingActionButton: widget.floatingActionButton,
-      body: body,
     );
   }
 

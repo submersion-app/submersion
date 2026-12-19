@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/models/subtitle_text.dart';
+import 'package:submersion/shared/widgets/section_title_toggle.dart';
 
 /// Where a list's header title is being shown.
 enum SectionHeaderSlot {
@@ -27,6 +29,7 @@ class SectionHeaderTitle {
   const SectionHeaderTitle({
     required this.build,
     required this.appBarHeight,
+    this.appBarTitleWidth,
     this.paneTitleWidth,
     this.titleTextInset,
     this.appBarPin,
@@ -44,6 +47,11 @@ class SectionHeaderTitle {
   /// The phone app bar's toolbar height for the title [build] gives there.
   final double Function(BuildContext context, SubtitleText? subtitle)
   appBarHeight;
+
+  /// The width the phone app bar's title needs, so the bar can put its
+  /// actions beside it when both fit (#5947). Null always gives the actions
+  /// a row of their own.
+  final double Function(BuildContext context)? appBarTitleWidth;
 
   /// The width the pane title needs, so the pane bar can keep it and the
   /// icons on one row when both fit. Null always gives the icons a row of
@@ -71,6 +79,117 @@ PreferredSizeWidget sectionHeaderActionsRow(List<Widget> actions) =>
       preferredSize: const Size.fromHeight(kMinInteractiveDimension),
       child: Row(children: [const Spacer(), ...actions]),
     );
+
+/// Window height below which a phone header keeps to a single toolbar row: a
+/// phone in landscape, where every header row is taken from a list that
+/// already shares the height with the system and navigation bars (#5947).
+/// No tablet is this low in either orientation.
+const double kCompactHeaderHeight = 480;
+
+/// Whether the window is low enough that a phone header keeps to one row.
+bool isCompactHeaderHeight(BuildContext context) =>
+    MediaQuery.sizeOf(context).height < kCompactHeaderHeight;
+
+/// The narrowest an inline row (see [sectionHeaderPhoneAppBar]) may get
+/// before it moves back under the bar: room for about one chip or tab.
+const double kSectionHeaderInlineMinWidth = 120;
+
+/// Room an app bar action takes: an icon button's touch target.
+const double _appBarActionWidth = kMinInteractiveDimension;
+
+/// Slack at the bar's trailing edge for the actions' own padding.
+const double _appBarTrailingSlack = 8;
+
+/// Whether [header]'s switch and [actionCount] actions fit side by side in a
+/// phone app bar [width] wide, with [inlineMinWidth] left between them when
+/// the bar is to hold an inline row as well.
+///
+/// Errs towards two rows: a bar that decides wrongly gets a second row it did
+/// not need, never a clipped name.
+bool sectionHeaderActionsFit(
+  BuildContext context, {
+  required SectionHeaderTitle header,
+  required int actionCount,
+  required double width,
+  double inlineMinWidth = 0,
+}) {
+  final titleWidth = header.appBarTitleWidth?.call(context);
+  if (titleWidth == null) return false;
+  return SectionTitleToggle.appBarTitleSpacing +
+          titleWidth +
+          inlineMinWidth +
+          actionCount * _appBarActionWidth +
+          _appBarTrailingSlack <=
+      width;
+}
+
+/// Whether a phone app bar from [sectionHeaderPhoneAppBar] holds the inline
+/// row it is given. A list that hands one over leaves that row out of its
+/// body when this is true.
+bool sectionHeaderHoldsInline(
+  BuildContext context, {
+  required SectionHeaderTitle header,
+  required int actionCount,
+  required double width,
+}) =>
+    isCompactHeaderHeight(context) &&
+    sectionHeaderActionsFit(
+      context,
+      header: header,
+      actionCount: actionCount,
+      width: width,
+      inlineMinWidth: kSectionHeaderInlineMinWidth,
+    );
+
+/// The phone app bar of a list titled by [header], [width] wide (#5947).
+///
+/// [actions] sit beside the switch when they fit there, and on a row under
+/// it only when they do not. At compact height (see [isCompactHeaderHeight])
+/// the bar leaves out [subtitle], the list's entry count, and takes [inline],
+/// such as the list's filter chips or section tabs, into the room between
+/// the switch and the actions, when [sectionHeaderHoldsInline] says it fits.
+/// The bar is then a single toolbar row.
+AppBar sectionHeaderPhoneAppBar(
+  BuildContext context, {
+  required SectionHeaderTitle header,
+  required SubtitleText? subtitle,
+  required List<Widget> actions,
+  required double width,
+  Widget? inline,
+}) {
+  final compact = isCompactHeaderHeight(context);
+  final shownSubtitle = compact ? null : subtitle;
+  final title = header.build(context, SectionHeaderSlot.appBar, shownSubtitle);
+  final besideTitle = sectionHeaderActionsFit(
+    context,
+    header: header,
+    actionCount: actions.length,
+    width: width,
+  );
+  final holdsInline =
+      inline != null &&
+      sectionHeaderHoldsInline(
+        context,
+        header: header,
+        actionCount: actions.length,
+        width: width,
+      );
+  return AppBar(
+    titleSpacing: SectionTitleToggle.appBarTitleSpacing,
+    toolbarHeight: header.appBarHeight(context, shownSubtitle),
+    title: holdsInline
+        ? Row(
+            children: [
+              SizedBox(width: header.appBarTitleWidth!(context), child: title),
+              const SizedBox(width: Spacing.s8),
+              Expanded(child: inline),
+            ],
+          )
+        : title,
+    actions: besideTitle ? actions : null,
+    bottom: besideTitle ? null : sectionHeaderActionsRow(actions),
+  );
+}
 
 /// A desktop pane bar's content: [title] with [actions] beside it when
 /// [titleWidth] and the actions fit the bar, or [actions] on a row under it.

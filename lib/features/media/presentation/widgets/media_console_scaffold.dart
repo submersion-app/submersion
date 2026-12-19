@@ -143,14 +143,12 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
     };
   }
 
-  /// One action button, in the unselected tab colour so it reads wherever
-  /// the tab labels do (a stock icon would vanish on a coloured bar).
-  Widget _actionButton(
+  /// [action]'s icon and its name, for its button and its menu entry.
+  (IconData, String) _actionLook(
     AppLocalizations l10n,
-    AppBarTabColors colors,
     MediaConsoleAction action,
   ) {
-    final (icon, tooltip) = switch (action) {
+    return switch (action) {
       MediaConsoleAction.importMedia => (
         Icons.add_photo_alternate_outlined,
         l10n.media_console_import,
@@ -168,6 +166,16 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
         l10n.media_console_sources,
       ),
     };
+  }
+
+  /// One action button, in the unselected tab colour so it reads wherever
+  /// the tab labels do (a stock icon would vanish on a coloured bar).
+  Widget _actionButton(
+    AppLocalizations l10n,
+    AppBarTabColors colors,
+    MediaConsoleAction action,
+  ) {
+    final (icon, tooltip) = _actionLook(l10n, action);
     return IconButton(
       key: ValueKey('media_console_action_${action.name}'),
       icon: Icon(icon),
@@ -186,6 +194,114 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
   List<Widget> _actionButtons(AppLocalizations l10n, AppBarTabColors colors) =>
       [for (final action in _actions) _actionButton(l10n, colors, action)];
 
+  /// The actions that do not fit the phone's tab row, behind one "more"
+  /// button at its end (#5947).
+  Widget _overflowMenu(
+    AppLocalizations l10n,
+    AppBarTabColors colors,
+    List<MediaConsoleAction> actions,
+  ) {
+    return PopupMenuButton<MediaConsoleAction>(
+      key: const ValueKey('media_console_action_overflow'),
+      icon: const Icon(Icons.more_vert),
+      iconColor: colors.unselected,
+      onSelected: widget.onAction,
+      itemBuilder: (context) => [
+        for (final action in actions)
+          PopupMenuItem<MediaConsoleAction>(
+            key: ValueKey('media_console_menu_${action.name}'),
+            value: action,
+            child: Builder(
+              builder: (context) {
+                final (icon, label) = _actionLook(l10n, action);
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(icon),
+                  title: Text(label),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// How wide the tab strip's labels lay out in [style], from the strip's
+  /// leading padding [start] to the end of its last tab. A tab with a badge
+  /// counts the badge's room as well.
+  double _tabsWidth(BuildContext context, TextStyle style, double start) {
+    final l10n = context.l10n;
+    final scaler = MediaQuery.textScalerOf(context);
+    var width = start;
+    for (final section in _sections) {
+      final painter = TextPainter(
+        text: TextSpan(text: _label(l10n, section), style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      width += painter.width + kTabLabelPadding.horizontal;
+      painter.dispose();
+      if ((widget.badgeCounts[section] ?? 0) > 0) width += _badgeRoom;
+    }
+    return width;
+  }
+
+  /// Room a count badge adds beside a tab's label.
+  static const double _badgeRoom = 24;
+
+  /// The phone tab row's trailing buttons in [maxWidth]: every action when
+  /// all fit after the tabs, which take [tabsWidth]; otherwise as many as fit
+  /// with a "more" menu holding the rest, so no tab is clipped (#5947).
+  List<Widget> _fittedActions(
+    AppLocalizations l10n,
+    AppBarTabColors colors, {
+    required double maxWidth,
+    required double tabsWidth,
+  }) {
+    final room = maxWidth - tabsWidth - _rowEndGap;
+    final fit = (room / kMinInteractiveDimension).floor();
+    if (fit >= _actions.length) return _actionButtons(l10n, colors);
+    // One place goes to the menu button itself.
+    final shown = (fit - 1).clamp(0, _actions.length);
+    return [
+      for (final action in _actions.take(shown))
+        _actionButton(l10n, colors, action),
+      _overflowMenu(l10n, colors, _actions.skip(shown).toList()),
+    ];
+  }
+
+  /// The gap after the phone tab row's last button. An icon button pads its
+  /// own glyph, so a small gap is enough.
+  static const double _rowEndGap = 4;
+
+  /// The section tabs as a strip for the phone app bar's title row, where
+  /// they sit beside the switch at compact height (#5947).
+  Widget _inlineTabs(BuildContext context, AppBarTabColors colors) {
+    final labelStyle =
+        Theme.of(context).textTheme.titleSmall ?? const TextStyle();
+    final l10n = context.l10n;
+    return TabBar(
+      key: const ValueKey('media_console_inline_tabs'),
+      controller: _controller,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      labelStyle: labelStyle,
+      unselectedLabelStyle: labelStyle,
+      labelColor: colors.selected,
+      unselectedLabelColor: colors.unselected,
+      indicatorColor: colors.selected,
+      overlayColor: colors.overlay,
+      dividerColor: Colors.transparent,
+      dividerHeight: 0,
+      onTap: (i) => widget.onSelect(_sections[i]),
+      tabs: [
+        for (final section in _sections)
+          Tab(child: _withBadge(section, Text(_label(l10n, section)))),
+      ],
+    );
+  }
+
   /// The section tabs, in [colors], their first label starting under the
   /// title's first word, which starts [titleStart] in from the bar's edge,
   /// then [trailing] at the row's end. [divider] rules the whole row off
@@ -202,6 +318,7 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
     required double titleStart,
     required List<Widget> trailing,
     bool shrinkTabs = false,
+    bool fitActions = false,
   }) {
     final textStart =
         titleStart +
@@ -258,6 +375,25 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
                       child: tabBar,
                     ),
                     ...trailing,
+                  ],
+                ),
+              )
+            : fitActions
+            ? LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    Expanded(child: tabBar),
+                    ..._fittedActions(
+                      l10n,
+                      colors,
+                      maxWidth: constraints.maxWidth,
+                      tabsWidth: _tabsWidth(
+                        context,
+                        labelStyle,
+                        math.max(0, textStart - kTabLabelPadding.left),
+                      ),
+                    ),
+                    const SizedBox(width: _rowEndGap),
                   ],
                 ),
               )
@@ -324,28 +460,48 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
       );
     }
     final colors = AppBarTabColors.of(theme);
-    return Scaffold(
-      appBar: headerTitle.pinAppBar(
-        AppBar(
-          titleSpacing: SectionTitleToggle.appBarTitleSpacing,
-          title: headerTitle.build(context, SectionHeaderSlot.appBar, null),
-          toolbarHeight: headerTitle.appBarHeight(context, null),
-          // A divider is only needed where the bar is the page's colour; on
-          // a coloured bar it draws a stray rule along the bar's edge.
-          bottom: _tabRow(
-            context,
-            colors: colors,
-            divider: colors.barMatchesPage,
-            titleStart: SectionTitleToggle.appBarTitleSpacing,
-            trailing: [
-              ..._actionButtons(context.l10n, colors),
-              // An icon button pads its own glyph, so a small gap is enough.
-              const SizedBox(width: 4),
-            ],
-          ),
-        ),
-      ),
-      body: widget.child,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final actions = _actionButtons(context.l10n, colors);
+        // At compact height the tabs join the switch's row and the buttons
+        // close it, so the header is a single row (#5947).
+        final tabsInBar = sectionHeaderHoldsInline(
+          context,
+          header: headerTitle,
+          actionCount: actions.length,
+          width: constraints.maxWidth,
+        );
+        final PreferredSizeWidget bar = tabsInBar
+            ? sectionHeaderPhoneAppBar(
+                context,
+                header: headerTitle,
+                subtitle: null,
+                actions: actions,
+                width: constraints.maxWidth,
+                inline: _inlineTabs(context, colors),
+              )
+            : AppBar(
+                titleSpacing: SectionTitleToggle.appBarTitleSpacing,
+                title: headerTitle.build(
+                  context,
+                  SectionHeaderSlot.appBar,
+                  null,
+                ),
+                toolbarHeight: headerTitle.appBarHeight(context, null),
+                // A divider is only needed where the bar is the page's
+                // colour; on a coloured bar it draws a stray rule along the
+                // bar's edge.
+                bottom: _tabRow(
+                  context,
+                  colors: colors,
+                  divider: colors.barMatchesPage,
+                  titleStart: SectionTitleToggle.appBarTitleSpacing,
+                  trailing: const [],
+                  fitActions: true,
+                ),
+              );
+        return Scaffold(appBar: headerTitle.pinAppBar(bar), body: widget.child);
+      },
     );
   }
 }

@@ -60,6 +60,17 @@ SectionHeaderTitle sectionTabsHeaderTitle({
               );
     return math.max(kToolbarHeight, toggle + count);
   },
+  // Measured at the app bar's clamped text scale, as the bar lays the names
+  // out. Counts the accent icon whether or not it shows, like the pane's.
+  appBarTitleWidth: (context) => SectionTitleToggle.naturalWidth(
+    context,
+    SectionTitleToggle.toolbarTitleStyle(context),
+    labels: labels(context),
+    withAccentIcon: true,
+    textScaler: MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: SectionTitleToggle.appBarTitleMaxTextScale),
+  ),
   // Counts the accent icon whether or not it shows: the pane bar only needs
   // to know whether the names and its icons fit one row, and erring wide
   // costs a second row, never a clipped name.
