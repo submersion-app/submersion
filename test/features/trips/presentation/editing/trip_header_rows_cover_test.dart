@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -23,11 +24,20 @@ void main() {
     updatedAt: at,
   );
 
-  Future<void> pump(WidgetTester tester, Trip trip, {MediaItem? cover}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Trip trip, {
+    MediaItem? cover,
+    Widget? footer,
+    MediaSourceData? resolverData,
+  }) async {
     await tester.pumpWidget(
       await mediaTestApp(
         overrides: [coverMediaProvider.overrideWith((ref, key) async => cover)],
-        home: Scaffold(body: TripHeaderRows(trip: trip)),
+        resolverData: resolverData,
+        home: Scaffold(
+          body: TripHeaderRows(trip: trip, footer: footer),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -58,5 +68,82 @@ void main() {
   testWidgets('a cover that no longer qualifies draws nothing', (tester) async {
     await pump(tester, trip.copyWith(coverMediaId: 'm1'));
     expect(find.byType(CoverBand), findsNothing);
+  });
+
+  // One card for the cover and what is said under it, as on the dive
+  // header (issue #5909).
+  group('the cover card', () {
+    final located = trip.copyWith(
+      tripType: TripType.shore,
+      location: 'Kralendijk',
+    );
+    final cover = testMediaItem(id: 'm1', diveId: 'd1');
+    final card = find.byKey(TripHeaderRows.coverCardKey);
+
+    testWidgets('a cover puts the band, the rows and the footer in one card', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        located.copyWith(coverMediaId: 'm1'),
+        cover: cover,
+        footer: const Text('TOTALS'),
+      );
+      expect(card, findsOneWidget);
+      for (final part in [
+        find.byType(CoverBand),
+        find.text('Kralendijk'),
+        find.text('TOTALS'),
+      ]) {
+        expect(find.descendant(of: card, matching: part), findsOneWidget);
+      }
+      // The band runs across the card's top edge.
+      expect(
+        tester.getTopLeft(find.byType(CoverBand)).dy,
+        tester.getTopLeft(card).dy,
+      );
+    });
+
+    testWidgets('no cover draws no card and the footer below the rows', (
+      tester,
+    ) async {
+      await pump(tester, located, footer: const Text('TOTALS'));
+      expect(card, findsNothing);
+      expect(find.byType(Card), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('TOTALS')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('Kralendijk')).dy),
+      );
+    });
+
+    testWidgets('no cover and no values still draws the footer', (
+      tester,
+    ) async {
+      await pump(tester, trip, footer: const Text('TOTALS'));
+      expect(find.text('TOTALS'), findsOneWidget);
+    });
+
+    testWidgets('a cover with no values and no footer is a card holding the '
+        'band alone', (tester) async {
+      await pump(tester, trip.copyWith(coverMediaId: 'm1'), cover: cover);
+      expect(card, findsOneWidget);
+      expect(find.byKey(const Key('trip-header-rows')), findsNothing);
+    });
+
+    testWidgets('a cover that cannot draw keeps the card and the band height', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        located.copyWith(coverMediaId: 'm1'),
+        cover: cover,
+        resolverData: const UnavailableData(kind: UnavailableKind.notFound),
+      );
+      expect(card, findsOneWidget);
+      expect(
+        tester.getSize(find.byType(CoverBand)).height,
+        CoverBand.heightFor(tester.getSize(card).width),
+      );
+    });
   });
 }
