@@ -1,6 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 
+/// The closest a tapped cluster's framing zooms, as on the app's other maps.
+/// From here in, a tap cannot zoom closer, so the Sites layer lets the
+/// cluster plugin spread a cluster's sites in place instead.
+const double kInsightsClusterMaxZoom = 14;
+
 /// How the Insights map's layers ask the page to frame a set of points.
 ///
 /// The page owns the camera and knows what covers the map's edges (the
