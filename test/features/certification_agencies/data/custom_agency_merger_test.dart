@@ -146,41 +146,102 @@ void main() {
     },
   );
 
-  test(
-    'keeps a number the built-in has and unreadable numbers (issue #5734)',
-    () async {
-      for (final id in ['c6', 'c7']) {
-        await insertCert(
-          id,
-          diverId: 'a',
-          agency: 'padi',
-          credentials: jsonEncode([
-            {'agency': custom, 'level': 'openWater'},
-          ]),
-        );
-      }
-      Future<void> setNumbers(String id, String raw) => db.customStatement(
-        'UPDATE certifications SET credential_card_numbers = ? WHERE id = ?',
-        [raw, id],
+  test('keeps the number of a listed built-in credential, replaces a stale '
+      'one and leaves unreadable numbers (issue #5734)', () async {
+    for (final (id, listed) in [
+      ('c6', [custom]),
+      ('c7', [custom]),
+      ('c8', [custom, 'idda']),
+    ]) {
+      await insertCert(
+        id,
+        diverId: 'a',
+        agency: 'padi',
+        credentials: jsonEncode([
+          for (final agency in listed) {'agency': agency, 'level': null},
+        ]),
       );
-      await setNumbers('c6', jsonEncode({custom: 'ID-1', 'idda': 'ID-2'}));
-      await setNumbers('c7', 'not json');
+    }
+    Future<void> setNumbers(String id, String raw) => db.customStatement(
+      'UPDATE certifications SET credential_card_numbers = ? WHERE id = ?',
+      [raw, id],
+    );
+    // c6 lists no IDDA credential, so its IDDA number is a stale key.
+    await setNumbers('c6', jsonEncode({custom: 'ID-1', 'idda': 'ID-2'}));
+    await setNumbers('c7', 'not json');
+    await setNumbers('c8', jsonEncode({custom: 'ID-1', 'idda': 'ID-2'}));
 
-      await merger.merge(custom, CertificationAgency.idda, actingDiverId: 'a');
+    await merger.merge(custom, CertificationAgency.idda, actingDiverId: 'a');
 
-      Future<String> numbersOf(String id) async =>
-          (await db
-                  .customSelect(
-                    'SELECT credential_card_numbers AS j FROM certifications '
-                    'WHERE id = ?',
-                    variables: [Variable.withString(id)],
-                  )
-                  .getSingle())
-              .read<String>('j');
-      expect(jsonDecode(await numbersOf('c6')), {'idda': 'ID-2'});
-      expect(await numbersOf('c7'), 'not json');
-    },
-  );
+    Future<String> numbersOf(String id) async =>
+        (await db
+                .customSelect(
+                  'SELECT credential_card_numbers AS j FROM certifications '
+                  'WHERE id = ?',
+                  variables: [Variable.withString(id)],
+                )
+                .getSingle())
+            .read<String>('j');
+    expect(jsonDecode(await numbersOf('c6')), {'idda': 'ID-1'});
+    expect(await numbersOf('c7'), 'not json');
+    expect(jsonDecode(await numbersOf('c8')), {'idda': 'ID-2'});
+  });
+
+  test('a number merged into the primary agency becomes the empty card '
+      'number (issue #5734)', () async {
+    // c9: a recognition of the custom agency on an IDDA card. c10: a card
+    // of the custom agency that also lists IDDA with its own number.
+    await insertCert(
+      'c9',
+      diverId: 'a',
+      agency: 'idda',
+      credentials: jsonEncode([
+        {'agency': custom, 'level': null},
+      ]),
+    );
+    await insertCert(
+      'c10',
+      diverId: 'a',
+      agency: custom,
+      credentials: jsonEncode([
+        {'agency': 'idda', 'level': null},
+      ]),
+    );
+    await db.customStatement(
+      'UPDATE certifications SET credential_card_numbers = ? WHERE id = ?',
+      [
+        jsonEncode({custom: 'ID-1'}),
+        'c9',
+      ],
+    );
+    await db.customStatement(
+      'UPDATE certifications SET credential_card_numbers = ? WHERE id = ?',
+      [
+        jsonEncode({'idda': 'ID-3'}),
+        'c10',
+      ],
+    );
+
+    await merger.merge(custom, CertificationAgency.idda, actingDiverId: 'a');
+
+    Future<Map<String, Object?>> rowOf(String id) async =>
+        (await db
+                .customSelect(
+                  'SELECT card_number, credential_card_numbers FROM certifications '
+                  'WHERE id = ?',
+                  variables: [Variable.withString(id)],
+                )
+                .getSingle())
+            .data;
+    expect(await rowOf('c9'), {
+      'card_number': 'ID-1',
+      'credential_card_numbers': null,
+    });
+    expect(await rowOf('c10'), {
+      'card_number': 'ID-3',
+      'credential_card_numbers': null,
+    });
+  });
 
   test('re-parents the custom levels and deletes the agency', () async {
     final level = await repo.createLevel(
