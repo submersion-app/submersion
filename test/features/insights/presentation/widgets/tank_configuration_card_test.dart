@@ -156,6 +156,17 @@ void main() {
     expect(find.text('Rebreather'), findsOneWidget);
   });
 
+  testWidgets('lets a configuration label wrap to a second line', (
+    tester,
+  ) async {
+    await pumpCard(tester, withSidemountRebreather);
+    for (final chart in tester.widgetList<HorizontalCategoryBarChart>(
+      find.byType(HorizontalCategoryBarChart),
+    )) {
+      expect(chart.labelMaxLines, 2);
+    }
+  });
+
   testWidgets('explains sidemount rebreather in the info sheet when counted', (
     tester,
   ) async {

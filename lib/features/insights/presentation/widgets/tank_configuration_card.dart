@@ -141,6 +141,8 @@ class TankConfigurationCard extends ConsumerWidget {
         barColor: color,
         formatCount: countAndShare,
         countWidth: _countWidth,
+        // Sidemount rebreather and its translations run to two lines.
+        labelMaxLines: 2,
         scaleTo: stats.totalDives,
         onRowTap: (index) => openFilteredChartDives(
           context,
