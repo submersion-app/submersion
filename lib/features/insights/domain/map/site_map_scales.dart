@@ -54,11 +54,14 @@ int quantileClass(double value, List<double> breaks) {
   return c;
 }
 
-/// A bubble radius whose area is proportional to [value] out of [maxValue].
+/// A bubble radius whose area is proportional to [value] out of [maxValue]:
+/// [max] times the square root of the share, so a quarter of the value is a
+/// quarter of the area. [min] and [cap] only bound it, holding up a value
+/// too small to see and stopping a merged bubble from growing without end.
 ///
 /// A missing or non-positive maximum, or a non-finite value, gives [min], so
 /// a log where nothing was recorded draws every bubble small rather than
-/// failing. Values above [maxValue] grow up to [cap].
+/// failing.
 double bubbleRadius(
   double value,
   double maxValue, {
@@ -69,7 +72,7 @@ double bubbleRadius(
   if (!value.isFinite || !maxValue.isFinite || maxValue <= 0 || value <= 0) {
     return min;
   }
-  final r = min + (max - min) * math.sqrt(value / maxValue);
+  final r = max * math.sqrt(value / maxValue);
   return r.clamp(min, cap);
 }
 

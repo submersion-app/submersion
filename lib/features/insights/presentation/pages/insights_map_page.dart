@@ -12,6 +12,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_catal
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_legend.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
 import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/features/insights/presentation/providers/insights_map
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_action.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_bar.dart';
+import 'package:submersion/features/maps/domain/map_utils.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
@@ -49,6 +51,9 @@ const double _legendShare = 0.4;
 /// app's other maps, and what fit-all keeps.
 const double _clusterPadding = 120;
 const double _fitAllPadding = 50;
+
+/// The zoom fit-all shows a single spot at, as MapCameraAnimator.fitAll does.
+const double _singleSiteZoom = 12;
 
 /// The world view the map opens on when nothing is on it.
 const LatLng _worldCenter = LatLng(20, 0);
@@ -133,8 +138,26 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     );
   }
 
-  void _fitAll(List<LatLng> points) =>
-      _camera.fitAll(points, padding: _padded(_fitAllPadding));
+  /// Frames every site clear of the edges and the bottom panel. One spot
+  /// (a single site, or sites sharing coordinates) is centred in the room
+  /// the panel leaves at the fit-all zoom; the shared fit centres it on the
+  /// whole map, under an open panel on a short one.
+  void _fitAll(List<LatLng> points) {
+    final padding = _padded(_fitAllPadding);
+    final usable = points.where(isUsableMapPoint).toList();
+    if (usable.isNotEmpty && usable.every((p) => p == usable.first)) {
+      _camera.dispose();
+      _mapController.fitCamera(
+        CameraFit.coordinates(
+          coordinates: [usable.first],
+          padding: padding,
+          maxZoom: _singleSiteZoom,
+        ),
+      );
+      return;
+    }
+    _camera.fitAll(points, padding: padding);
+  }
 
   MapOptions _mapOptions(List<LatLng> points) => MapOptions(
     initialCenter: _worldCenter,
@@ -168,6 +191,13 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
 
     ref.listen(insightsFilterProvider, (_, _) => startOver());
     ref.listen(currentDiverIdProvider, (_, _) => startOver());
+    // Switching Sites off drops its selection, so switching it back on
+    // does not reopen an old card.
+    ref.listen(enabledInsightsMapLayersProvider, (_, next) {
+      if (!next.contains(kSitesLayerId)) {
+        ref.read(selectedMapSiteIdProvider.notifier).state = null;
+      }
+    });
     ref.listen(siteMapAggregatesProvider, (_, next) {
       final sites = next.value;
       if (!_refitPending || next.isLoading || sites == null) return;
@@ -263,11 +293,18 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final offMapAsync = ref.watch(offMapDiveIdsProvider);
     final offMap = offMapAsync.value ?? const <String>[];
     final selectedId = ref.watch(selectedMapSiteIdProvider);
-    // The card shows the value behind the bubble's color, so it reads the
-    // sites with the current choices' extras merged in.
-    final selected = (ref.watch(siteMapSitesProvider).value ?? sites)
-        .where((s) => s.siteId == selectedId)
-        .firstOrNull;
+    // The card belongs to the Sites layer: with it off there is no bubble
+    // to show it for, and its card would hide the other layers' legends.
+    // It shows the value behind the bubble's color, so it reads the sites
+    // with the current choices' extras merged in.
+    final sitesOn = ref.watch(
+      enabledInsightsMapLayersProvider.select((l) => l.contains(kSitesLayerId)),
+    );
+    final selected = sitesOn
+        ? (ref.watch(siteMapSitesProvider).value ?? sites)
+              .where((s) => s.siteId == selectedId)
+              .firstOrNull
+        : null;
     final points = _points(sites);
     // With a filter on, an empty map means the filter matched nothing,
     // unless the dives it matched are all off the map: then, as without a
@@ -347,14 +384,21 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    onPressed: () => openChartDives(
-                      context,
-                      ref,
-                      chart: l10n.insights_category_map_title,
-                      row: l10n.insights_map_offMap(offMap.length),
-                      load: (repository, diverId, scope) => repository
-                          .getOffMapDiveIds(diverId: diverId, filter: scope),
-                    ),
+                    // Off while a new count loads: the list would read the
+                    // new filter under the old count.
+                    onPressed: offMapAsync.isLoading
+                        ? null
+                        : () => openChartDives(
+                            context,
+                            ref,
+                            chart: l10n.insights_category_map_title,
+                            row: l10n.insights_map_offMap(offMap.length),
+                            load: (repository, diverId, scope) =>
+                                repository.getOffMapDiveIds(
+                                  diverId: diverId,
+                                  filter: scope,
+                                ),
+                          ),
                   ),
                 ),
               ),

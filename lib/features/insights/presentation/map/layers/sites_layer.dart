@@ -18,6 +18,9 @@ import 'package:submersion/features/maps/presentation/widgets/world_copies.dart'
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+/// The Sites layer's id in the catalogue and the on/off state.
+const String kSitesLayerId = 'sites';
+
 /// How close two bubbles get, in pixels, before they merge. Small enough
 /// that sized bubbles stay apart at regional zoom.
 const int _clusterRadius = 36;
@@ -27,7 +30,7 @@ class SitesLayer extends InsightsMapLayer {
   const SitesLayer();
 
   @override
-  String get id => 'sites';
+  String get id => kSitesLayerId;
 
   @override
   InsightsMapLayerGroup get group => InsightsMapLayerGroup.yourDives;
