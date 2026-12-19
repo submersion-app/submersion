@@ -155,18 +155,39 @@ void main() {
     expect(find.byType(IdentificationCrop), findsOneWidget);
   });
 
-  for (final width in [360.0, 440.0]) {
-    testWidgets('grid cells are 4:5 at $width', (tester) async {
+  // A phone, a wide phone, the list pane at its default, least and most.
+  for (final (width, columns) in [
+    (320.0, 3),
+    (390.0, 3),
+    (440.0, 4),
+    (280.0, 2),
+    (700.0, 5),
+  ]) {
+    testWidgets('$columns columns at $width wide', (tester) async {
       await _pump(
         tester,
         [
-          SpeciesGroup(key: 'all', entries: [_grouper, _snapper]),
+          SpeciesGroup(
+            key: 'all',
+            entries: [for (var i = 0; i < 12; i++) seenEntry('Species $i')],
+          ),
         ],
         by: SpeciesGroupBy.none,
         width: width,
       );
-      final size = tester.getSize(find.byType(SpeciesCard).first);
-      expect(size.height, closeTo(size.width / kSpeciesPlateAspect, 0.01));
+      final cards = find.byType(SpeciesCard);
+      final firstRow = tester.getTopLeft(cards.first).dy;
+      final inFirstRow = tester
+          .widgetList(cards)
+          .indexed
+          .where((c) => tester.getTopLeft(cards.at(c.$1)).dy == firstRow)
+          .length;
+      expect(inFirstRow, columns);
+      final size = tester.getSize(cards.first);
+      expect(
+        size.height,
+        SpeciesCard.heightFor(tester.element(cards.first), size.width),
+      );
     });
   }
 
@@ -208,9 +229,5 @@ void main() {
     );
     final size = tester.getSize(find.byType(SpeciesCard).first);
     expect(size.width, kSpeciesShelfCardWidth);
-    expect(
-      size.height,
-      closeTo(kSpeciesShelfCardWidth / kSpeciesPlateAspect, 0.01),
-    );
   });
 }

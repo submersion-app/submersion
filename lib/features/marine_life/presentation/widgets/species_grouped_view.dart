@@ -15,10 +15,6 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/collapsible_group_header.dart';
 
-/// The widest a card grows before another column is added: two columns on
-/// a phone, five or six on a desktop.
-const kSpeciesCardMaxWidth = 200.0;
-
 /// Width of a card on a category shelf.
 const kSpeciesShelfCardWidth = 160.0;
 
@@ -145,7 +141,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
           // As many columns as fit at most kSpeciesCardMaxWidth each, each
-          // card as tall as its picture and text need at this text size.
+          // tile as tall as its picture and name need at this text size.
           final width = constraints.crossAxisExtent;
           final columns = math.max(
             1,
@@ -157,7 +153,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
               crossAxisCount: columns,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              mainAxisExtent: speciesCardHeight(cell),
+              mainAxisExtent: SpeciesCard.heightFor(context, cell),
             ),
             itemCount: entries.length,
             itemBuilder: (context, index) {
@@ -176,7 +172,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
   Widget _shelf(BuildContext context, SpeciesGroup group) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final cardHeight = speciesCardHeight(kSpeciesShelfCardWidth);
+    final cardHeight = SpeciesCard.heightFor(context, kSpeciesShelfCardWidth);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
