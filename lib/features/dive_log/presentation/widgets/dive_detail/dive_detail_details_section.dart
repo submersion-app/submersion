@@ -9,6 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
@@ -236,9 +237,13 @@ class DiveDetailsSection extends ConsumerWidget {
 
 /// The mounts of the rebreathers [dive] carries, as the catalog labels them
 /// and joined with commas, or null when the dive is not a rebreather dive or
-/// its rebreather records none (issue #5785).
+/// its rebreather records none (issue #5785). A rebreather dive is the one
+/// the cylinder configuration count calls so: a rebreather mode, or a
+/// Diluent or Oxygen supply cylinder.
 String? _rebreatherMountText(BuildContext context, Dive dive) {
-  if (dive.diveMode != DiveMode.ccr && dive.diveMode != DiveMode.scr) {
+  if (dive.diveMode != DiveMode.ccr &&
+      dive.diveMode != DiveMode.scr &&
+      !dive.tanks.any((t) => rebreatherRoles.contains(t.role))) {
     return null;
   }
   final mounts = rebreatherMountsOf(dive.gear);

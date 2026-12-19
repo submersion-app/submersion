@@ -87,6 +87,21 @@ void main() {
     expect(find.text('Back mount, Sidemount'), findsOneWidget);
   });
 
+  // The card counts a dive with a Diluent or Oxygen supply cylinder as a
+  // rebreather dive whatever its mode, so its bar opens a dive that shows
+  // the row too.
+  testWidgets('oc dive with a diluent cylinder shows the row', (tester) async {
+    await pumpSection(
+      tester,
+      diveWith(DiveMode.oc, [rebreather('r1', 'sidemount')]).copyWith(
+        tanks: const [
+          DiveTank(id: 't1', role: TankRole.diluent, gasMix: GasMix()),
+        ],
+      ),
+    );
+    expect(find.text('Rebreather Mount'), findsOneWidget);
+  });
+
   testWidgets('oc dive hides the row', (tester) async {
     await pumpSection(
       tester,
