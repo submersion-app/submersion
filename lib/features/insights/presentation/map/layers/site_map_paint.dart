@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -153,6 +154,11 @@ class SiteMapPaint {
   double radiusOf(SiteMapValues values) => sizeBy == SiteMapSizeBy.same
       ? kSiteBubbleSameRadius
       : bubbleRadius(values.size(sizeBy), maxSize);
+
+  /// A merged bubble's radius: as [radiusOf], but never so small that its
+  /// count badge hides it.
+  double radiusOfMerged(SiteMapValues values) =>
+      math.max(radiusOf(values), kMergedBubbleMinRadius);
 
   /// The fill for [values]; [keyCounts] are the category counts behind them
   /// (one site's, or several sites' added together).

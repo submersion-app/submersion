@@ -223,6 +223,21 @@ void main() {
       expect(bubble(tester, 'c').color, MapDataColors.diverging[4]);
     });
 
+    testWidgets('a merged bubble stays big enough to show past its count '
+        'badge, even when its value is nothing', (tester) async {
+      // Size by time with no runtime: each site alone is the smallest bubble.
+      await pumpMap(
+        tester,
+        sites: [_site('x', 5, 5), _site('y', 5, 5)],
+        size: SiteMapSizeBy.time,
+      );
+      final merged = tester.widget<SiteBubble>(
+        find.byWidgetPredicate((w) => w is SiteBubble && w.siteCount == 2),
+      );
+      expect(merged.radius, greaterThanOrEqualTo(kMergedBubbleMinRadius));
+      expect(kMergedBubbleMinRadius, greaterThan(kSiteBubbleMinRadius));
+    });
+
     testWidgets('two sites at one spot merge into one bubble of both', (
       tester,
     ) async {

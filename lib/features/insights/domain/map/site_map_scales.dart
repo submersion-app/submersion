@@ -14,6 +14,10 @@ const double kSiteBubbleMaxRadius = 28;
 /// single-site maximum, up to this cap.
 const double kMergedBubbleMaxRadius = 36;
 
+/// The smallest a merged bubble gets, so it shows past its count badge even
+/// when its sites' value is nothing (no money in the currency, no runtime).
+const double kMergedBubbleMinRadius = 10;
+
 /// Ascending boundaries between up to [classes] quantile classes.
 ///
 /// Classes hold roughly equal numbers of sites, so colors stay spread

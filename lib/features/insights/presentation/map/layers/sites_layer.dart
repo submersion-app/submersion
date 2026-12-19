@@ -133,7 +133,9 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
       computeSize: (markers) {
         final m = merged(membersOf(markers));
-        return Size.square(SiteBubble.extentFor(paint.radiusOf(m.values)));
+        return Size.square(
+          SiteBubble.extentFor(paint.radiusOfMerged(m.values)),
+        );
       },
       markerChildBehavior: true,
       showPolygon: false,
@@ -147,7 +149,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
         final members = membersOf(markers);
         final m = merged(members);
         return SiteBubble(
-          radius: paint.radiusOf(m.values),
+          radius: paint.radiusOfMerged(m.values),
           color: paint.colorOf(m.values, m.keys),
           siteCount: members.length,
           semanticsLabel: l10n.insights_map_semantics_site(
