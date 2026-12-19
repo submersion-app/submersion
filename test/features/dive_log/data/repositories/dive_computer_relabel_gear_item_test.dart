@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide DiveComputer;
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -72,6 +73,7 @@ void main() {
 
     await repo.updateComputer(
       saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+      nameAtDownloadStart: saved.name,
     );
 
     expect(await item(itemId), (
@@ -150,11 +152,9 @@ void main() {
   // saves can be older than a rename the diver made while it ran, which the
   // equipment repository mirrored onto the computer row.
   Future<void> renameDuringDownload(String itemId, String name) async {
-    await editItem(itemId, name: name);
-    await db.customStatement(
-      'UPDATE dive_computers SET name = ? WHERE id = ?',
-      [name, 'c1'],
-    );
+    final equipment = EquipmentRepository();
+    final gear = (await equipment.getEquipmentById(itemId))!;
+    await equipment.updateEquipment(gear.copyWith(name: name));
   }
 
   test('a stale save keeps a rename made during the download', () async {
@@ -162,9 +162,15 @@ void main() {
     final itemId = saved.equipmentId!;
     await renameDuringDownload(itemId, 'My Perdix');
 
-    await repo.updateComputer(saved.copyWith(firmwareVersion: '102'));
+    await repo.updateComputer(
+      saved.copyWith(firmwareVersion: '102'),
+      nameAtDownloadStart: saved.name,
+    );
 
     expect(await item(itemId), (name: 'My Perdix', model: 'Perdix'));
+    final computer = await repo.getComputerById(saved.id);
+    expect(computer?.name, 'My Perdix');
+    expect(computer?.firmwareVersion, '102');
   });
 
   test('a stale relabel moves the model and keeps the rename', () async {
@@ -174,9 +180,13 @@ void main() {
 
     await repo.updateComputer(
       saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+      nameAtDownloadStart: saved.name,
     );
 
     expect(await item(itemId), (name: 'My Perdix', model: 'Perdix AI'));
+    final computer = await repo.getComputerById(saved.id);
+    expect(computer?.name, 'My Perdix');
+    expect(computer?.model, 'Perdix AI');
   });
 
   // The save never writes the computer's item link, so the stored row holds

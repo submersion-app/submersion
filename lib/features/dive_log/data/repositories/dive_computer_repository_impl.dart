@@ -493,8 +493,12 @@ class DiveComputerRepository {
     }
   }
 
-  /// Update an existing dive computer
-  Future<void> updateComputer(domain.DiveComputer computer) async {
+  /// Update an existing dive computer. For a download, [nameAtDownloadStart]
+  /// lets a name edit made during the download take precedence.
+  Future<void> updateComputer(
+    domain.DiveComputer computer, {
+    String? nameAtDownloadStart,
+  }) async {
     try {
       _log.info('Updating dive computer: ${computer.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -505,12 +509,17 @@ class DiveComputerRepository {
         final row = await (_db.select(
           _db.diveComputers,
         )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
+        final renamedDuringDownload =
+            row != null &&
+            nameAtDownloadStart != null &&
+            row.name != nameAtDownloadStart;
+        final name = renamedDuringDownload ? row.name : computer.name;
 
         await (_db.update(
           _db.diveComputers,
         )..where((t) => t.id.equals(computer.id))).write(
           DiveComputersCompanion(
-            name: Value(computer.name),
+            name: Value(name),
             manufacturer: Value(computer.manufacturer),
             model: Value(computer.model),
             serialNumber: Value(computer.serialNumber),
@@ -551,7 +560,7 @@ class DiveComputerRepository {
               fromModel: row.model,
               toModel: computer.model,
               fromName: row.name,
-              toName: computer.name,
+              toName: name,
               now: now,
             )) {
           await _syncRepository.markRecordPending(

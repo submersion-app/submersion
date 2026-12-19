@@ -59,7 +59,12 @@ void main() {
     when(
       service.startDownload(any, fingerprint: anyNamed('fingerprint')),
     ).thenAnswer((_) async {});
-    when(repository.updateComputer(any)).thenAnswer((invocation) async {
+    when(
+      repository.updateComputer(
+        any,
+        nameAtDownloadStart: anyNamed('nameAtDownloadStart'),
+      ),
+    ).thenAnswer((invocation) async {
       updates.add(invocation.positionalArguments.first as DiveComputer);
     });
     notifier = DownloadNotifier(service: service, repository: repository);
