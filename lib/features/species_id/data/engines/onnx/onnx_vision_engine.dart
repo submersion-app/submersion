@@ -235,6 +235,19 @@ class OnnxVisionEngine
     });
   }
 
+  @override
+  Future<PeopleAnalysis> detectPeople({required String path}) {
+    return _serial(() async {
+      if (_loaded == null) {
+        throw const VisionEngineException(VisionEngineException.notLoaded);
+      }
+      final image = await _decode(await _readPhoto(path));
+      final result = await _ran((await _workerHandle()).detectPeople(image));
+      _notePeopleFailure(result.peopleFailure);
+      return result;
+    });
+  }
+
   /// The photo's bytes; a file that cannot be read fails as `decode_failed`,
   /// as the Swift engine reports it, rather than as a file system error.
   static Future<Uint8List> _readPhoto(String path) async {

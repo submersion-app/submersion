@@ -75,6 +75,8 @@ public class SubmersionVisionPlugin: NSObject, FlutterPlugin {
       }
     case "analyze":
       run(result) { try self.pipeline.analyze(args) }
+    case "detectPeople":
+      run(result) { try self.pipeline.detectPeopleOnly(args) }
     case "detectVideo":
       run(result) {
         try self.checkVideoAllowed()

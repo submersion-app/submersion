@@ -76,6 +76,24 @@ class ChannelVisionEngine implements VisionEngine {
   }
 
   @override
+  Future<PeopleAnalysis> detectPeople({required String path}) {
+    return _guard(() async {
+      final reply = await SubmersionVision.detectPeople({'path': path});
+      if (reply == null) {
+        throw const VisionEngineException('inference_failed', 'no reply');
+      }
+      final analysis = PeopleAnalysis(
+        imageWidth: _int(reply['imageWidth']),
+        imageHeight: _int(reply['imageHeight']),
+        people: _people(reply['people']),
+        peopleFailure: _text(reply['peopleFailure']),
+      );
+      _notePeopleFailure(analysis.peopleFailure);
+      return analysis;
+    });
+  }
+
+  @override
   Future<VideoDetections> detectVideo({
     required String path,
     required int startMs,

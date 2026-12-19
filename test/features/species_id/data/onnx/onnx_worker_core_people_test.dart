@@ -147,6 +147,16 @@ void main() {
       expect(frame.people, hasLength(1));
     });
 
+    test('detectPeople runs only the people model', () {
+      final worker = core()..load(_models);
+
+      final found = worker.detectPeople(image);
+
+      expect(found.people, hasLength(1));
+      expect(found.imageWidth, 40);
+      expect([for (final m in opened) m.runs], [0, 0, 1]);
+    });
+
     test('a people model that will not open leaves the animals running', () {
       refusePeople = true;
       final worker = core()..load(_models);

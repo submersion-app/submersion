@@ -146,6 +146,23 @@ class OnnxPipeline {
     );
   }
 
+  /// The people in [photo] and nothing else (issue #5887), in sRGB as
+  /// [analyze] reads it: no animal detector, classifier or crop runs.
+  PeopleAnalysis detectPeopleOnly(RgbaImage photo) {
+    final image = inSrgb(photo);
+    final people = _people == null ? null : models.peopleDetector;
+    final input = people == null
+        ? null
+        : _peopleInput(CanvasDrawer(image), people);
+    final found = _detectPeople(input);
+    return PeopleAnalysis(
+      imageWidth: image.width,
+      imageHeight: image.height,
+      people: found == null ? null : [for (final b in found) b.detected],
+      peopleFailure: _peopleFailure,
+    );
+  }
+
   /// The detectors over a video frame, merged when there are two, and the
   /// people in it.
   FrameBoxes detectFrame(RgbaImage frame) {

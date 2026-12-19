@@ -20,6 +20,11 @@ class SubmersionVision {
 
   /// `{width, height, durationMs, frames: [{ms, boxes: [{x, y, width,
   /// height, score}]}]}`.
+  /// Only the people detector over one photo (issue #5887).
+  static Future<Map<Object?, Object?>?> detectPeople(
+    Map<String, Object?> source,
+  ) => _channel.invokeMethod<Map<Object?, Object?>>('detectPeople', source);
+
   static Future<Map<Object?, Object?>?> detectVideo(
     Map<String, Object?> args,
   ) => _channel.invokeMethod<Map<Object?, Object?>>('detectVideo', args);

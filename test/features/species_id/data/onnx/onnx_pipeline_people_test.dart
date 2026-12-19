@@ -241,6 +241,50 @@ void main() {
       expect(result.analysis.detections, hasLength(1));
     });
 
+    test('detectPeopleOnly gives the people analyze gives', () {
+      final people = _pipeline(
+        people: _people(_diverBoxes),
+      ).detectPeopleOnly(_image);
+      final analysed = _pipeline(people: _people(_diverBoxes)).analyze(_image);
+
+      expect(people.people, analysed.analysis.people);
+      expect(people.imageWidth, 40);
+      expect(people.imageHeight, 20);
+      expect(people.peopleFailure, isNull);
+    });
+
+    test('detectPeopleOnly runs no animal model', () {
+      final fish = _rfdetr(_fishBoxes);
+      final classifier = _classifier();
+      OnnxPipeline(
+        models: _models(),
+        detectors: [fish],
+        classifier: classifier,
+        people: _people(_diverBoxes),
+      ).detectPeopleOnly(_image);
+
+      expect(fish.shapes, isEmpty);
+      expect(classifier.shapes, isEmpty);
+    });
+
+    test('detectPeopleOnly with no people detector gives null people', () {
+      final result = OnnxPipeline(
+        models: _models(people: null),
+        detectors: [_rfdetr(_fishBoxes)],
+        classifier: _classifier(),
+      ).detectPeopleOnly(_image);
+
+      expect(result.people, isNull);
+    });
+
+    test('detectPeopleOnly reports a failed people runner', () {
+      final broken = _Runner(() => throw StateError('the model broke'));
+      final result = _pipeline(people: broken).detectPeopleOnly(_image);
+
+      expect(result.people, isNull);
+      expect(result.peopleFailure, contains('the model broke'));
+    });
+
     test('a model whose outputs are missing is a failure', () {
       final empty = _Runner(() => const []);
       final result = _pipeline(people: empty).analyze(_image);
