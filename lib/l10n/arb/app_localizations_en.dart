@@ -28113,6 +28113,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'List arrangement record';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Species suggestion clock';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Suggestion level carried over';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

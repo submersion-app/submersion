@@ -8291,6 +8291,8 @@
   "settings_conflict_field_equipmentCollapsedGroups": "Ingeklapte uitrustingsgroepen",
   "settings_conflict_field_recentEquipmentColors": "Recente uitrustingskleuren",
   "settings_conflict_field_listArrangementHlc": "Log van lijstordening",
+  "settings_conflict_field_marineLifeNamingLevelHlc": "Klok van soortsuggesties",
+  "settings_conflict_field_marineLifeNamingLevelAdopted": "Suggestieniveau overgenomen uit eerdere instelling",
   "settings_conflict_sortValue": "{field}, {direction}",
   "settings_conflict_field_avgSpeed": "Gemiddelde snelheid",
   "settings_conflict_field_batteryReserveFraction": "Accureserve",

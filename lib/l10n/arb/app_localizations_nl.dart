@@ -28367,6 +28367,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Log van lijstordening';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Klok van soortsuggesties';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Suggestieniveau overgenomen uit eerdere instelling';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

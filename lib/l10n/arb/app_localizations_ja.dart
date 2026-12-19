@@ -27385,6 +27385,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_listArrangementHlc => '一覧の配置の記録';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc => '種の提案のクロック';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      '以前の設定から引き継いだ提案レベル';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field、$direction';
   }

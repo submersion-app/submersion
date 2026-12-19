@@ -27889,6 +27889,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_listArrangementHlc => 'יומן סידור הרשימות';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'שעון הצעת המינים';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'רמת ההצעה הועברה מהגדרה קודמת';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

@@ -459,6 +459,27 @@ repository's `contract_test.py` fails while the two copies differ.
 The diver chooses how readily the app suggests a species (issue #4721),
 in Settings, Data, Photos and videos, Species identification. Eager is the
 default until the diver picks a level (issue #4789).
+The choice is the diver's, synced with the logbook in
+`diver_settings.marine_life_naming_level` (v456, issue #5844), so every
+device suggests, and counts in Species to review, the same species. Null
+means never chosen and reads as the default. The level syncs under its own
+clock, `marine_life_naming_level_hlc` (`SyncFactGroups.diverSettingsNamingLevel`),
+not the row's: under the row clock a device whose row was newer for another
+setting refused the older row that carried the level, and the two devices
+kept different levels. A peer on an older build sends no clock and never
+takes the level. A level the diver chooses outranks one carried over from
+a device's old preference (`marine_life_naming_level_adopted`) whatever the
+clocks say, and when twin settings rows collapse the winning level moves to
+the row kept with the clock it was chosen under (the row is queued, and the
+export takes pending rows, so no new clock is needed). A level-only change or
+adoption on a row with no row clock gives the row an honest one, from when it
+was last written. A device adopts the level it
+held as its own preference before v456 only when that level is not the
+default and the row holds none (the rule in `SettingsNotifier`'s load);
+while no diver exists that preference is the store.
+`awaitLevelInForce` waits for the diver's settings to load before it reads
+the level, so a reconcile at startup never decides at the placeholder's
+default.
 The design is in
 [the naming levels design](../design/specs/2026-11-18-marine-life-naming-levels-design.md).
 

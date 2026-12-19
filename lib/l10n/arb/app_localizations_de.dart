@@ -28499,6 +28499,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Protokoll der Listenanordnung';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Uhr der Artvorschläge';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Vorschlagsstufe aus früherer Einstellung übernommen';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }

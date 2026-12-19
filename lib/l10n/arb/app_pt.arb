@@ -8291,6 +8291,8 @@
   "settings_conflict_field_equipmentCollapsedGroups": "Grupos de equipamentos recolhidos",
   "settings_conflict_field_recentEquipmentColors": "Cores de equipamento recentes",
   "settings_conflict_field_listArrangementHlc": "Registro de organização das listas",
+  "settings_conflict_field_marineLifeNamingLevelHlc": "Relógio das sugestões de espécies",
+  "settings_conflict_field_marineLifeNamingLevelAdopted": "Nível de sugestão herdado de uma configuração anterior",
   "settings_conflict_sortValue": "{field}, {direction}",
   "settings_conflict_field_avgSpeed": "Velocidade média",
   "settings_conflict_field_batteryReserveFraction": "Reserva de bateria",

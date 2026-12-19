@@ -6301,9 +6301,16 @@ class SyncService {
           (cloudIds[entityType] ??= <String>{}).add(id);
           // A later copy wins for the keys it carries; a column an older
           // build omits keeps the earlier copy's value (#2553), as the
-          // streaming path's upserts do.
+          // streaming path's upserts do. A group ordered by its own clock
+          // (the naming level, issue #5844) is taken from a later copy only
+          // when its clock is newer, as the live merge decides.
           final byId = restored[entityType] ??= {};
-          byId[id] = overlayOntoLocal(entityType, record, byId[id]);
+          final earlier = byId[id];
+          byId[id] = overlayOntoLocal(
+            entityType,
+            withoutOlderFactChoices(entityType, record, earlier),
+            earlier,
+          );
         }
       }
     }
@@ -6518,10 +6525,25 @@ class SyncService {
       String table,
       List<Map<String, dynamic>> records,
     ) async {
-      final valid = [
-        for (final r in records)
-          if (recordIdForEntity(table, r) != null) r,
-      ];
+      // A group ordered by its own clock (the naming level, issue #5844) is
+      // taken from this copy only when its clock is newer than the copy an
+      // earlier unit inserted, as the live merge decides. The tables were
+      // cleared, so a row no earlier unit inserted takes this copy as is.
+      // The rows earlier units inserted, read in one batch, not one query
+      // per record.
+      final applied = hasUnsetValueFactGroups(table)
+          ? await _serializer.fetchRecords(table, [
+              for (final r in records) ?recordIdForEntity(table, r),
+            ])
+          : null;
+      final valid = <Map<String, dynamic>>[];
+      for (final r in records) {
+        final id = recordIdForEntity(table, r);
+        if (id == null) continue;
+        valid.add(
+          applied == null ? r : withoutOlderFactChoices(table, r, applied[id]),
+        );
+      }
       if (valid.isEmpty) return;
       await _serializer.upsertRecords(table, valid);
       await _landAdoptedFactClears(table, valid);

@@ -11550,12 +11550,26 @@ class SyncDataSerializer {
     final query = _db.select(_db.diverSettings);
     if (hlcSince != null) {
       // A list arrangement change stamps its own clock, not the row clock
-      // (issue #3748), so a row is due when either has moved past the
+      // (issue #3748), and so does the marine life naming level (issue
+      // #5844), so a row is due when any of them has moved past the
       // watermark.
+      // A row queued with no new clock is due too: twin rows collapsing
+      // move the naming level to the row kept under the clock it was chosen
+      // under, which may predate the watermark (issue #5844).
+      final pending =
+          await (_db.select(_db.syncRecords)..where(
+                (r) =>
+                    r.entityType.equals('diverSettings') &
+                    r.syncStatus.equals('pending'),
+              ))
+              .map((r) => r.recordId)
+              .get();
       query.where(
         (t) =>
             t.hlc.isBiggerThanValue(hlcSince) |
-            t.listArrangementHlc.isBiggerThanValue(hlcSince),
+            t.listArrangementHlc.isBiggerThanValue(hlcSince) |
+            t.marineLifeNamingLevelHlc.isBiggerThanValue(hlcSince) |
+            t.id.isIn(pending),
       );
     }
     final rows = await query.get();
@@ -13093,11 +13107,13 @@ class SyncDataSerializer {
   /// simply not seen it.
   static const Map<String, Set<String>> _nullMeansUnsetKeys = {
     // profileZoomTimeOnly (v389, issue #5069) pairs with the viewport
-    // choice and follows the same rule.
+    // choice and follows the same rule, as does the marine life naming level
+    // (v456, issue #5844).
     'diverSettings': {
       'pscrRatio',
       'profileMetricsFollowViewport',
       'profileZoomTimeOnly',
+      'marineLifeNamingLevel',
     },
     'connectedAccounts': {'location'},
     'mediaStores': {'accountId'},
