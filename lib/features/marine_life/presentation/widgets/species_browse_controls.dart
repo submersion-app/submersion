@@ -46,6 +46,14 @@ class SpeciesBrowseControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final sortText = l10n.marineLife_speciesPage_sortLabel(
+      sortLabel(l10n, sort),
+    );
+    final groupText = l10n.marineLife_speciesPage_groupLabel(
+      groupBy == SpeciesGroupBy.none
+          ? l10n.marineLife_speciesPage_groupBy_noneShort
+          : groupByLabel(l10n, groupBy),
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         start: Spacing.s12,
@@ -53,38 +61,40 @@ class SpeciesBrowseControls extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // The two menus share what the switch leaves, so a small phone,
-          // large text or a long translation shortens a label instead of
-          // pushing the row off screen.
-          Flexible(
-            child: _LabelledMenu<SeenSpeciesSort>(
-              key: const ValueKey('species_sort_menu'),
-              label: l10n.marineLife_speciesPage_sortLabel(
-                sortLabel(l10n, sort),
-              ),
-              tooltip: l10n.marineLife_speciesPage_sortTooltip,
-              values: SeenSpeciesSort.values,
-              selected: sort,
-              labelOf: (s) => sortLabel(l10n, s),
-              onSelected: onSort,
+          // The two menus share what the switch leaves in proportion to
+          // their own widths, so each is whole while both fit, and a small
+          // phone, large text or a long translation shortens both labels
+          // instead of pushing the row off screen.
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  flex: _LabelledMenu.naturalWidth(context, sortText).ceil(),
+                  child: _LabelledMenu<SeenSpeciesSort>(
+                    key: const ValueKey('species_sort_menu'),
+                    label: sortText,
+                    tooltip: l10n.marineLife_speciesPage_sortTooltip,
+                    values: SeenSpeciesSort.values,
+                    selected: sort,
+                    labelOf: (s) => sortLabel(l10n, s),
+                    onSelected: onSort,
+                  ),
+                ),
+                Flexible(
+                  flex: _LabelledMenu.naturalWidth(context, groupText).ceil(),
+                  child: _LabelledMenu<SpeciesGroupBy>(
+                    key: const ValueKey('species_group_by_menu'),
+                    label: groupText,
+                    tooltip: l10n.marineLife_speciesPage_groupByTooltip,
+                    values: SpeciesGroupBy.values,
+                    selected: groupBy,
+                    labelOf: (by) => groupByLabel(l10n, by),
+                    onSelected: onGroupBy,
+                  ),
+                ),
+              ],
             ),
           ),
-          Flexible(
-            child: _LabelledMenu<SpeciesGroupBy>(
-              key: const ValueKey('species_group_by_menu'),
-              label: l10n.marineLife_speciesPage_groupLabel(
-                groupBy == SpeciesGroupBy.none
-                    ? l10n.marineLife_speciesPage_groupBy_noneShort
-                    : groupByLabel(l10n, groupBy),
-              ),
-              tooltip: l10n.marineLife_speciesPage_groupByTooltip,
-              values: SpeciesGroupBy.values,
-              selected: groupBy,
-              labelOf: (by) => groupByLabel(l10n, by),
-              onSelected: onGroupBy,
-            ),
-          ),
-          const Spacer(),
           IconButton(
             key: const ValueKey('species_view_toggle'),
             tooltip: grid
@@ -119,9 +129,36 @@ class _LabelledMenu<T> extends StatelessWidget {
   final String Function(T value) labelOf;
   final ValueChanged<T> onSelected;
 
+  /// The padding around the label and its arrow.
+  static const _padding = EdgeInsets.symmetric(
+    horizontal: Spacing.s4,
+    vertical: Spacing.s12,
+  );
+
+  /// The arrow's side, Material's default icon size.
+  static const _arrowSize = 24.0;
+
+  static TextStyle? _style(BuildContext context) =>
+      Theme.of(context).textTheme.labelLarge;
+
+  /// The width the menu takes with [label] whole, at the current text size.
+  static double naturalWidth(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: DefaultTextStyle.of(context).style.merge(_style(context)),
+      ),
+      maxLines: 1,
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width + _arrowSize + _padding.horizontal;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return PopupMenuButton<T>(
       tooltip: tooltip,
       onSelected: onSelected,
@@ -134,10 +171,7 @@ class _LabelledMenu<T> extends StatelessWidget {
           ),
       ],
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.s4,
-          vertical: Spacing.s12,
-        ),
+        padding: _padding,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -146,10 +180,10 @@ class _LabelledMenu<T> extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelLarge,
+                style: _style(context),
               ),
             ),
-            const Icon(Icons.arrow_drop_down),
+            const Icon(Icons.arrow_drop_down, size: _arrowSize),
           ],
         ),
       ),

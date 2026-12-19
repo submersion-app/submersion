@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/marine_life/domain/seen_species_filter.dart';
 import 'package:submersion/features/marine_life/domain/species_grouping.dart';
@@ -62,6 +63,20 @@ void main() {
   testWidgets('a grouping shows in the label', (tester) async {
     await _pump(tester, groupBy: SpeciesGroupBy.firstSeen);
     expect(find.text('Group: Year first seen'), findsOneWidget);
+  });
+
+  // Wide enough for both labels in the test font (each glyph a full em),
+  // as an ordinary phone is in the app's: the row must not give a third of
+  // itself to empty space and cut them.
+  testWidgets('both labels show in full where they fit', (tester) async {
+    tester.view.physicalSize = const Size(600, 300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+    for (final label in ['Sort: Most dives', 'Group: None']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+    }
   });
 
   testWidgets('no count line and no chip: the chips row carries those', (
