@@ -76,9 +76,15 @@ class ChannelVisionEngine implements VisionEngine {
   }
 
   @override
-  Future<PeopleAnalysis> detectPeople({required String path}) {
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes}) {
+    if ((path == null) == (bytes == null)) {
+      throw ArgumentError('Pass exactly one of path and bytes');
+    }
     return _guard(() async {
-      final reply = await SubmersionVision.detectPeople({'path': path});
+      final reply = await SubmersionVision.detectPeople({
+        'path': ?path,
+        'bytes': ?bytes,
+      });
       if (reply == null) {
         throw const VisionEngineException('inference_failed', 'no reply');
       }

@@ -89,10 +89,10 @@ class FakeEngine implements VisionEngine {
   final peopleChecked = <String>[];
 
   @override
-  Future<PeopleAnalysis> detectPeople({required String path}) async {
-    events.add('detectPeople:$path');
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes}) async {
+    events.add('detectPeople:${path ?? 'bytes'}');
     if (!loaded) throw const VisionEngineException('not_loaded');
-    peopleChecked.add(path);
+    peopleChecked.add(path ?? 'bytes');
     await beforePeopleReply?.call();
     return peopleReply;
   }

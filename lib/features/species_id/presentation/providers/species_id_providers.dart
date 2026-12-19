@@ -345,6 +345,7 @@ final identificationCleanupProvider = Provider<IdentificationCleanup>(
     identifications: ref.watch(mediaIdentificationRepositoryProvider),
     embeddings: ref.watch(identificationEmbeddingRepositoryProvider),
     crops: ref.watch(identificationCropStoreProvider),
+    divers: ref.watch(diverMarkRepositoryProvider),
     deviceId: syncDeviceIdOrNull,
   ),
 );
@@ -444,6 +445,7 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         identifications: identifications,
         embeddings: ref.watch(identificationEmbeddingRepositoryProvider),
         crops: ref.watch(identificationCropStoreProvider),
+        divers: ref.watch(diverMarkRepositoryProvider),
         resolveImage: (item) => identificationImageOf(ref, item),
         resolveVideo: (item) => ref.read(videoFileReaderProvider(item).future),
         // A scan the diver left carries on from a copy here (issue #5334).

@@ -236,12 +236,15 @@ class OnnxVisionEngine
   }
 
   @override
-  Future<PeopleAnalysis> detectPeople({required String path}) {
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes}) {
+    if ((path == null) == (bytes == null)) {
+      throw ArgumentError('Pass exactly one of path and bytes');
+    }
     return _serial(() async {
       if (_loaded == null) {
         throw const VisionEngineException(VisionEngineException.notLoaded);
       }
-      final image = await _decode(await _readPhoto(path));
+      final image = await _decode(bytes ?? await _readPhoto(path!));
       final result = await _ran((await _workerHandle()).detectPeople(image));
       _notePeopleFailure(result.peopleFailure);
       return result;

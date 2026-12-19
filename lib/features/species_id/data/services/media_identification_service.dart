@@ -12,6 +12,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/background_holds.dart';
@@ -26,7 +27,9 @@ import 'package:submersion/features/species_id/domain/entities/naming_bars.dart'
 import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
+import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/region_grid.dart';
@@ -39,6 +42,7 @@ import 'package:submersion/features/species_id/domain/services/vision_engine.dar
 
 part 'media_identification_carry_on.dart';
 part 'media_identification_decision_writes.dart';
+part 'media_identification_divers.dart';
 part 'media_identification_fresh.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
@@ -75,6 +79,7 @@ class MediaIdentificationService {
     required MediaIdentificationRepository identifications,
     required IdentificationEmbeddingRepository embeddings,
     required IdentificationCropStore crops,
+    DiverMarkRepository? divers,
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
@@ -98,6 +103,7 @@ class MediaIdentificationService {
     String Function()? newRunId,
     int? Function()? boxLimit,
   }) : _engine = engine,
+       _divers = divers,
        _loadPack = loadPack,
        _identifications = identifications,
        _embeddings = embeddings,
@@ -133,6 +139,9 @@ class MediaIdentificationService {
   final MediaIdentificationRepository _identifications;
   final IdentificationEmbeddingRepository _embeddings;
   final IdentificationCropStore _crops;
+
+  /// Each photo's check for divers (issue #5887); null checks none.
+  final DiverMarkRepository? _divers;
   final Future<IdentificationImage?> Function(MediaItem) _resolveImage;
 
   /// The file the player opened for a video, or null (issue #4675).
@@ -768,6 +777,10 @@ class MediaIdentificationService {
             await _analyse(pack, job, stored, cell, generation);
             job.freshStarted();
         }
+        // An analysis stored its own diver check from the same pass.
+        if (action != RefreshAction.analyse) {
+          await _checkDivers(job, pack, generation);
+        }
       }
       if (_databaseGeneration() != generation) return false;
       await reconcile(item.id);
@@ -809,6 +822,7 @@ class MediaIdentificationService {
       _armIdleUnload();
     }
     SpeciesItemTiming.current?.step('analyse');
+    await _storeDiverCheck(item.id, pack, analysis.people, generation);
     final results = await nameCrops(pack, [
       for (final d in analysis.detections)
         (

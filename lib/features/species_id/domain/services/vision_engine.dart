@@ -27,11 +27,12 @@ abstract class VisionEngine {
   /// Detects, crops and embeds. Exactly one of [path] and [bytes] is set.
   Future<VisionAnalysis> analyze({String? path, Uint8List? bytes});
 
-  /// Runs only the loaded people detector over the photo at [path] (issue
-  /// #5887): the diver check of a photo already scanned for animals. Read
-  /// as [analyze] reads its people. Throws `not_loaded` with no models
-  /// loaded; with no people detector loaded its people are null.
-  Future<PeopleAnalysis> detectPeople({required String path});
+  /// Runs only the loaded people detector over a photo (issue #5887): the
+  /// diver check of a photo already scanned for animals. Exactly one of
+  /// [path] and [bytes] is set. Read as [analyze] reads its people. Throws
+  /// `not_loaded` with no models loaded; with no people detector loaded its
+  /// people are null.
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes});
 
   /// Runs the detector over the video at [path] from [startMs] to [endMs],
   /// one frame every [sampleIntervalMs] (issue #4675). Boxes are
