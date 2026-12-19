@@ -130,5 +130,20 @@ void main() {
         'connection',
       });
     });
+
+    test('ticking a yoke connection unticks the thread it would drop', () {
+      const yokeRecord = EquipmentCatalogueRecord(
+        id: 'yoke-record',
+        manufacturer: 'Apeks',
+        model: 'DST',
+        type: EquipmentType.firstStage,
+        attributes: {'connection': 'yoke', 'din_thread': 'g58_300'},
+      );
+      final dinOffer = offerFor(firstStage(connection: 'din'), yokeRecord);
+      expect(
+        catalogueTicksToggled(dinOffer, const {'din_thread'}, 'connection'),
+        {'connection'},
+      );
+    });
   });
 }

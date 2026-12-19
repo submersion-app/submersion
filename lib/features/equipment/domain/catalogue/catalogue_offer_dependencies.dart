@@ -13,8 +13,8 @@ AttributeDependency? _dependencyOf(CatalogueOfferRow row) {
 
 /// [ticked] after the diver toggles [field] in [offer]'s review. Ticking a
 /// dependent field also ticks the row that sets what it depends on, when
-/// that row would set the required value; unticking a row also unticks the
-/// fields that would then lose what they depend on.
+/// that row would set the required value. Ticking or unticking a row also
+/// unticks the fields that would then lose what they depend on.
 Set<String> catalogueTicksToggled(
   CatalogueOffer offer,
   Set<String> ticked,
@@ -33,19 +33,27 @@ Set<String> catalogueTicksToggled(
       ? null
       : offer.rows.where((r) => r.fieldName == dependency.key).firstOrNull;
   return {
-    ...ticked,
+    for (final name in ticked)
+      if (!_losesItsParent(offer, name, field, ticking: true)) name,
     field,
     if (parent != null && parent.recordValue == dependency!.value)
       parent.fieldName,
   };
 }
 
-/// Whether [name]'s row depends on [unticked]'s field and the item's own
-/// value there would not meet it.
-bool _losesItsParent(CatalogueOffer offer, String name, String unticked) {
+/// Whether [name]'s row depends on [toggled]'s field and the value that
+/// field takes after the toggle would not meet it: the record's value when
+/// [ticking], the item's own value when unticking.
+bool _losesItsParent(
+  CatalogueOffer offer,
+  String name,
+  String toggled, {
+  bool ticking = false,
+}) {
   final row = offer.rows.where((r) => r.fieldName == name).firstOrNull;
   final dependency = row == null ? null : _dependencyOf(row);
-  if (dependency == null || dependency.key != unticked) return false;
-  final parent = offer.rows.firstWhere((r) => r.fieldName == unticked);
-  return parent.itemValue != dependency.value;
+  if (dependency == null || dependency.key != toggled) return false;
+  final parent = offer.rows.firstWhere((r) => r.fieldName == toggled);
+  final value = ticking ? parent.recordValue : parent.itemValue;
+  return value != dependency.value;
 }
