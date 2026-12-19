@@ -49,6 +49,10 @@ void main() {
     test('returns null for an unknown kind', () {
       expect(parseEncDistanceLog('GPS, 1 Hz'), isNull);
     });
+
+    test('returns null for a pulse count too large to read', () {
+      expect(parseEncDistanceLog('EXT, 99999999999999999999 pp100m'), isNull);
+    });
   });
 
   group('waypoint offsets', () {

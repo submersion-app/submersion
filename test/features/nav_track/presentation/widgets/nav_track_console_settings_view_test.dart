@@ -5,7 +5,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_settings_parser.dart';
-import 'package:submersion/features/nav_track/presentation/widgets/nav_track_console_card.dart';
+import 'package:submersion/features/nav_track/presentation/widgets/nav_track_console_settings_view.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_plan_layer.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';

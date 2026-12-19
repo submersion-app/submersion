@@ -31,7 +31,6 @@ import 'package:submersion/features/nav_track/presentation/pages/nav_track_align
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_console_settings_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
-import 'package:submersion/features/nav_track/presentation/widgets/nav_track_console_card.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_correction_card.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_detail_cards.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_marker_layer.dart';
@@ -306,6 +305,9 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final stats = _statsOf(shown.points);
+    final consoleSettings = shown.source == NavTrackSource.seacraftEnc
+        ? ref.watch(navTrackConsoleSettingsProvider(shown.id)).value
+        : null;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -321,6 +323,17 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
         ),
         const SizedBox(height: 16),
         _calculated(NavTrackStatsCard(stats: stats, units: units)),
+        const SizedBox(height: 16),
+        // The map right under the figures, before the dive link.
+        SizedBox(
+          height: 220,
+          child: shown.anchor == null
+              ? Card(child: Center(child: Text(l10n.navTrack_detail_noMapYet)))
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: _RouteMap(route: shown),
+                ),
+        ),
         const SizedBox(height: 16),
         _framed(
           NavTrackCardId.dive,
@@ -340,17 +353,16 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
           ),
         ),
         const SizedBox(height: 16),
-        _calculated(NavTrackRecorderCard(route: shown)),
-        const SizedBox(height: 16),
-        // The console's settings and plan (#5921); nothing for a route
-        // without a .T file, so no gap either.
-        if (shown.source == NavTrackSource.seacraftEnc)
-          _calculated(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: NavTrackConsoleCard(routeId: shown.id),
-            ),
+        // The recorder card carries the console's settings and plan under
+        // the battery (#5921); nothing for a route without a .T file (D11).
+        _calculated(
+          NavTrackRecorderCard(
+            route: shown,
+            consoleSettings: consoleSettings,
+            units: units,
           ),
+        ),
+        const SizedBox(height: 16),
         _framed(
           NavTrackCardId.correction,
           NavTrackCorrectionCard(
@@ -358,16 +370,6 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
             onOpen: () => _openAlign(stored),
             pencil: _pencil(NavTrackCardId.correction),
           ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 220,
-          child: shown.anchor == null
-              ? Card(child: Center(child: Text(l10n.navTrack_detail_noMapYet)))
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: _RouteMap(route: shown),
-                ),
         ),
       ],
     );

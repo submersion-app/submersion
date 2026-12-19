@@ -106,5 +106,32 @@ void main() {
       expect(settings.values['LOG'], 'EXT, 1550 pp100m');
       expect(settings.planOrigin!.latitude, 47);
     });
+
+    test('ignores an upload time past what a date can hold', () {
+      final settings = readSeacraftEncSettings(
+        _t(_full.replaceFirst('@@@1790000000', '@@@99999999999999')),
+      );
+      expect(settings.planLoadedAt, isNull);
+      expect(settings.values['MODE'], 'M-P');
+    });
+
+    test('takes the first plausible start point, as the anchor always did', () {
+      final settings = readSeacraftEncSettings(
+        _t(
+          _full.replaceFirst(
+            '\$47.0000000 8.0000000 0\r\n',
+            '\$0 0 0\r\n\$47.0000000 8.0000000 0\r\n',
+          ),
+        ),
+      );
+      expect(settings.planOrigin!.latitude, 47);
+    });
+
+    test('still finds a start point after the end of the plan', () {
+      final settings = readSeacraftEncSettings(
+        _t('PLAN:\r\n##END\r\n\$47.5 8.5 0\r\n'),
+      );
+      expect(settings.planOrigin!.latitude, 47.5);
+    });
   });
 }

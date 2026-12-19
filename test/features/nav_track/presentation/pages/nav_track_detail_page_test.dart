@@ -1248,6 +1248,13 @@ void main() {
       );
       await _pump(tester, route: route, site: site, router: router);
 
+      // Below the map since it moved under the figures (#5921).
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('nav-track-site-row')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav-track-site-row')));
       await tester.pumpAndSettle();
 
@@ -1270,6 +1277,13 @@ void main() {
         );
         await _pump(tester, route: route, router: router);
 
+        // Below the map since it moved under the figures (#5921).
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('nav-track-site-row')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('nav-track-site-row')));
         await tester.pumpAndSettle();
 
@@ -1299,6 +1313,13 @@ void main() {
       );
       await _pump(tester, route: route, equipment: scooter, router: router);
 
+      // Below the map since it moved under the figures (#5921).
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('nav-track-equipment-row')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav-track-equipment-row')));
       await tester.pumpAndSettle();
 
@@ -1321,6 +1342,13 @@ void main() {
         );
         await _pump(tester, route: route, router: router);
 
+        // Below the map since it moved under the figures (#5921).
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('nav-track-equipment-row')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('nav-track-equipment-row')));
         await tester.pumpAndSettle();
 

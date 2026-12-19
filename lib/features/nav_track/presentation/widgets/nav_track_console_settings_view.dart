@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/bidi_isolate.dart';
@@ -7,31 +6,13 @@ import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_settings_parser.dart';
 import 'package:submersion/features/nav_track/domain/seacraft_enc_console_values.dart';
-import 'package:submersion/features/nav_track/presentation/providers/nav_track_console_settings_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The Seacraft ENC console's settings and dive plan for a route, read from
 /// the console's `.T` file (issue #5921, design spec
-/// 2026-12-19-seacraft-enc-plan-and-source-names-design.md). Shows nothing
-/// for a route without one (D11).
-class NavTrackConsoleCard extends ConsumerWidget {
-  const NavTrackConsoleCard({super.key, required this.routeId});
-
-  final String routeId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(navTrackConsoleSettingsProvider(routeId)).value;
-    if (settings == null) return const SizedBox.shrink();
-    return NavTrackConsoleSettingsView(
-      settings: settings,
-      units: ref.watch(unitFormatterProvider),
-    );
-  }
-}
-
-/// [NavTrackConsoleCard]'s content for [settings], apart from the provider.
+/// 2026-12-19-seacraft-enc-plan-and-source-names-design.md). The route page
+/// shows it only when the route has one (D11).
 class NavTrackConsoleSettingsView extends StatelessWidget {
   const NavTrackConsoleSettingsView({
     super.key,
@@ -52,64 +33,47 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
     final theme = Theme.of(context);
     final rows = _settingRows(l10n, Directionality.of(context));
     final plan = settings.plan;
-    return Card(
-      key: const ValueKey('nav-track-console-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.tune, color: theme.colorScheme.onSurfaceVariant),
-                const SizedBox(width: Spacing.s12),
-                Expanded(
-                  child: Text(
-                    l10n.navTrack_console_title,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-              ],
+    // Embedded in the recorder card under the battery (#5921): a sub-heading
+    // rather than a card of its own.
+    return Column(
+      key: const ValueKey('nav-track-console-settings'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.navTrack_console_title, style: theme.textTheme.titleSmall),
+        for (final (label, value) in rows) _row(theme, label, value),
+        if (plan != null) ...[
+          const SizedBox(height: Spacing.s16),
+          Text(l10n.navTrack_console_plan, style: theme.textTheme.titleSmall),
+          const SizedBox(height: Spacing.s4),
+          Text(
+            plan.name ?? l10n.navTrack_console_planUnnamed,
+            key: const ValueKey('nav-track-console-plan-name'),
+            style: theme.textTheme.bodyMedium,
+          ),
+          if (plan.origin == null) ...[
+            const SizedBox(height: Spacing.s4),
+            Text(
+              l10n.navTrack_console_planNoOrigin,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-            for (final (label, value) in rows) _row(theme, label, value),
-            if (plan != null) ...[
-              const SizedBox(height: Spacing.s16),
-              Text(
-                l10n.navTrack_console_plan,
-                style: theme.textTheme.titleSmall,
-              ),
-              const SizedBox(height: Spacing.s4),
-              Text(
-                plan.name ?? l10n.navTrack_console_planUnnamed,
-                key: const ValueKey('nav-track-console-plan-name'),
-                style: theme.textTheme.bodyMedium,
-              ),
-              if (plan.origin == null) ...[
-                const SizedBox(height: Spacing.s4),
-                Text(
-                  l10n.navTrack_console_planNoOrigin,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (plan.waypoints.isNotEmpty)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxHeight: _maxWaypointListHeight,
-                  ),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.only(top: Spacing.s8),
-                    itemCount: plan.waypoints.length,
-                    itemBuilder: (context, i) =>
-                        _waypoint(context, l10n, i + 1, plan.waypoints[i]),
-                  ),
-                ),
-            ],
           ],
-        ),
-      ),
+          if (plan.waypoints.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: _maxWaypointListHeight,
+              ),
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(top: Spacing.s8),
+                itemCount: plan.waypoints.length,
+                itemBuilder: (context, i) =>
+                    _waypoint(context, l10n, i + 1, plan.waypoints[i]),
+              ),
+            ),
+        ],
+      ],
     );
   }
 

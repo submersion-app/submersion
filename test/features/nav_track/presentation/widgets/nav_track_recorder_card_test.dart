@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/utils/bidi_isolate.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_settings_parser.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_recorder_card.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 void main() {
@@ -88,6 +91,39 @@ void main() {
     testWidgets('left-to-right text carries no isolate', (tester) async {
       await pump(tester, const Locale('en'));
       expect(find.text('Battery: 3.90 V → 3.78 V (-0.12 V)'), findsOneWidget);
+    });
+
+    testWidgets('shows the console settings under the battery (#5921)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: NavTrackRecorderCard(
+                route: route,
+                consoleSettings: const SeacraftEncSettings(
+                  values: {'MODE': 'M-P'},
+                ),
+                units: const UnitFormatter(AppSettings()),
+              ),
+            ),
+          ),
+        ),
+      );
+      final battery = tester.getTopLeft(
+        find.text('Battery: 3.90 V → 3.78 V (-0.12 V)'),
+      );
+      final settings = tester.getTopLeft(find.text('Console settings'));
+      expect(settings.dy, greaterThan(battery.dy));
+      expect(find.text('M-P'), findsOneWidget);
+    });
+
+    testWidgets('shows no console settings without them', (tester) async {
+      await pump(tester, const Locale('en'));
+      expect(find.text('Console settings'), findsNothing);
     });
   });
 }

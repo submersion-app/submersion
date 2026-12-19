@@ -62,7 +62,8 @@ final _constantSpeedLog = RegExp(
 EncDistanceLog? parseEncDistanceLog(String value) {
   final external = _externalLog.firstMatch(value);
   if (external != null) {
-    return EncExternalSensorLog(int.parse(external.group(1)!));
+    final pulses = int.tryParse(external.group(1)!);
+    return pulses == null ? null : EncExternalSensorLog(pulses);
   }
   final constant = _constantSpeedLog.firstMatch(value);
   if (constant != null) {

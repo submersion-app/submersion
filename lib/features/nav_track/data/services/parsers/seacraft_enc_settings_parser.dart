@@ -71,6 +71,9 @@ class SeacraftEncWaypoint {
   });
 }
 
+/// The latest second DateTime can hold (8.64e15 ms).
+const _maxUnixSeconds = 8640000000000;
+
 const _keys = {'MODE', 'CALIB', 'DECL', 'DEV', 'LOG', 'INST.ANGLE', 'SEL'};
 
 final _keyValue = RegExp(r'^([A-Z.]+)\s*[:=\s]\s*(.*)$');
@@ -92,6 +95,7 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
   var hasOriginLine = false;
   final waypoints = <SeacraftEncWaypoint>[];
   var inPlan = false;
+  var planEnded = false;
   for (var line in text.split(RegExp(r'\r?\n'))) {
     line = line.trim();
     if (line.isEmpty) continue;
@@ -100,19 +104,25 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
       continue;
     }
     if (inPlan) {
-      if (line.startsWith('##')) break;
+      // The start point is read as before #5921: the first plausible `$`
+      // line anywhere after `PLAN:`, since it feeds the route's fallback
+      // anchor (D4: the anchor logic does not change).
+      if (line.startsWith(r'$')) {
+        hasOriginLine = true;
+        origin ??= _originOf(line);
+        continue;
+      }
+      if (planEnded) continue;
+      if (line.startsWith('##')) {
+        planEnded = true;
+        continue;
+      }
       if (line.startsWith('@')) {
         final name = line.substring(1).trim();
         if (name.isNotEmpty) planName ??= name;
         continue;
       }
       if (line.startsWith('#')) continue;
-      if (line.startsWith(r'$')) {
-        if (hasOriginLine) continue;
-        hasOriginLine = true;
-        origin = _originOf(line);
-        continue;
-      }
       final match = _waypoint.firstMatch(line);
       if (match == null) continue;
       final name = match.group(4)?.trim();
@@ -129,7 +139,8 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
     final loaded = _loadedAt.firstMatch(line);
     if (loaded != null) {
       final seconds = int.tryParse(loaded.group(1)!);
-      if (seconds != null && seconds > 0) {
+      // Within DateTime's range: a damaged header must not fail the route.
+      if (seconds != null && seconds > 0 && seconds <= _maxUnixSeconds) {
         loadedAt = DateTime.fromMillisecondsSinceEpoch(
           seconds * 1000,
           isUtc: true,
