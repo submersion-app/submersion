@@ -64988,6 +64988,81 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Ajustes de la consola';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan cargado';
+
+  @override
+  String get navTrack_console_mode => 'Modo';
+
+  @override
+  String get navTrack_console_calibration => 'Calibración de la brújula';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Antigüedad $age · calidad $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declinación';
+
+  @override
+  String get navTrack_console_deviation => 'Desviación';
+
+  @override
+  String get navTrack_console_distanceLog => 'Medición de distancia';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Sensor externo, $pulses pulsos cada 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Velocidad constante, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Ángulo de montaje';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Objetivo seleccionado';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Plan sin nombre';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Punto intermedio $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance a $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Este plan no tiene punto de inicio, por lo que no se dibuja en el mapa.';
+
+  @override
+  String get navTrack_console_planStart => 'Inicio';
+
+  @override
+  String get navTrack_map_showPlan => 'Mostrar el rumbo previsto';
+
+  @override
+  String get navTrack_map_hidePlan => 'Ocultar el rumbo previsto';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Ninguna inmersión vinculada';
 
   @override

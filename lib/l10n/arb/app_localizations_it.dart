@@ -64950,6 +64950,81 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Impostazioni della console';
+
+  @override
+  String get navTrack_console_planLoaded => 'Piano caricato';
+
+  @override
+  String get navTrack_console_mode => 'Modalità';
+
+  @override
+  String get navTrack_console_calibration => 'Calibrazione della bussola';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Età $age · qualità $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declinazione';
+
+  @override
+  String get navTrack_console_deviation => 'Deviazione';
+
+  @override
+  String get navTrack_console_distanceLog => 'Misura della distanza';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Sensore esterno, $pulses impulsi ogni 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Velocità costante, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Angolo di montaggio';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Obiettivo selezionato';
+
+  @override
+  String get navTrack_console_plan => 'Piano';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Piano senza nome';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance a $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Questo piano non ha un punto di partenza, quindi non viene disegnato sulla mappa.';
+
+  @override
+  String get navTrack_console_planStart => 'Partenza';
+
+  @override
+  String get navTrack_map_showPlan => 'Mostra la rotta pianificata';
+
+  @override
+  String get navTrack_map_hidePlan => 'Nascondi la rotta pianificata';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Nessuna immersione collegata';
 
   @override

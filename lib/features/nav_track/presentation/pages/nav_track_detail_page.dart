@@ -28,11 +28,13 @@ import 'package:submersion/features/nav_track/presentation/editing/nav_track_edi
 import 'package:submersion/features/nav_track/presentation/nav_track_file_actions.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_3d_page.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_align_page.dart';
+import 'package:submersion/features/nav_track/presentation/providers/nav_track_console_settings_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_correction_card.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_detail_cards.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_marker_layer.dart';
+import 'package:submersion/features/nav_track/presentation/widgets/nav_track_plan_layer.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_polyline_layer.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_recorder_card.dart';
 import 'package:submersion/features/tracks/domain/track_list_item.dart';
@@ -303,6 +305,9 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final stats = _statsOf(shown.points);
+    final consoleSettings = shown.source == NavTrackSource.seacraftEnc
+        ? ref.watch(navTrackConsoleSettingsProvider(shown.id)).value
+        : null;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -318,6 +323,17 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
         ),
         const SizedBox(height: 16),
         _calculated(NavTrackStatsCard(stats: stats, units: units)),
+        const SizedBox(height: 16),
+        // The map right under the figures, before the dive link.
+        SizedBox(
+          height: 220,
+          child: shown.anchor == null
+              ? Card(child: Center(child: Text(l10n.navTrack_detail_noMapYet)))
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: _RouteMap(route: shown),
+                ),
+        ),
         const SizedBox(height: 16),
         _framed(
           NavTrackCardId.dive,
@@ -337,7 +353,15 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
           ),
         ),
         const SizedBox(height: 16),
-        _calculated(NavTrackRecorderCard(route: shown)),
+        // The recorder card carries the console's settings and plan under
+        // the battery (#5921); nothing for a route without a .T file (D11).
+        _calculated(
+          NavTrackRecorderCard(
+            route: shown,
+            consoleSettings: consoleSettings,
+            units: units,
+          ),
+        ),
         const SizedBox(height: 16),
         _framed(
           NavTrackCardId.correction,
@@ -346,16 +370,6 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
             onOpen: () => _openAlign(stored),
             pencil: _pencil(NavTrackCardId.correction),
           ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 220,
-          child: shown.anchor == null
-              ? Card(child: Center(child: Text(l10n.navTrack_detail_noMapYet)))
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: _RouteMap(route: shown),
-                ),
         ),
       ],
     );
@@ -376,6 +390,10 @@ class _RouteMap extends ConsumerStatefulWidget {
 
 class _RouteMapState extends ConsumerState<_RouteMap> {
   final _controller = MapController();
+
+  /// Whether the console's planned course is drawn (#5921, D5): on until
+  /// the diver hides it, for this page only.
+  bool _showPlan = true;
   late TrackCamera _camera = _cameraFor(widget.route);
 
   static TrackCamera _cameraFor(NavTrack route) =>
@@ -416,6 +434,12 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
   Widget build(BuildContext context) {
     final camera = _camera;
     final anchor = widget.route.anchor!;
+    final settings = widget.route.source == NavTrackSource.seacraftEnc
+        ? ref.watch(navTrackConsoleSettingsProvider(widget.route.id)).value
+        : null;
+    final plan = settings?.plan;
+    final hasPlan = plan != null && navTrackPlanPlacements(plan).length >= 2;
+    final l10n = context.l10n;
     // Wrapped so a two-finger trackpad gesture zooms it, and given the zoom
     // range and pole stop every other map has (#3664).
     return TrackpadZoomMap(
@@ -434,14 +458,38 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
         ),
         children: [
           const SubmersionMapLayers(overlays: MapOverlayScope.all),
+          if (hasPlan && _showPlan) NavTrackPlanLineLayer(plan: plan),
           NavTrackPolylineLayer(route: widget.route),
           NavTrackMarkerLayer(route: widget.route),
+          if (hasPlan && _showPlan)
+            NavTrackPlanMarkerLayer(
+              plan: plan,
+              selected: settings!.selectedWaypoint,
+            ),
           const MapAttribution(),
           Positioned(
             top: 8,
             right: 8,
             child: MapCornerControls(controller: _controller),
           ),
+          if (hasPlan)
+            Positioned(
+              top: 8,
+              left: 8,
+              child: MapRoundControl(
+                child: IconButton(
+                  key: const ValueKey('nav-track-plan-toggle'),
+                  iconSize: 22,
+                  isSelected: _showPlan,
+                  tooltip: _showPlan
+                      ? l10n.navTrack_map_hidePlan
+                      : l10n.navTrack_map_showPlan,
+                  icon: const Icon(Icons.flag_outlined),
+                  selectedIcon: const Icon(Icons.flag),
+                  onPressed: () => setState(() => _showPlan = !_showPlan),
+                ),
+              ),
+            ),
         ],
       ),
     );

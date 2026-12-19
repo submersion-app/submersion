@@ -410,13 +410,32 @@ void main() {
       expect(route.anchorLongitude, 6);
     });
 
-    test('a route from the CSV drops the .csv once the console files '
-        'replace it', () async {
+    test('takes the name of the file it was updated from (#5920)', () async {
+      final id = await insertRoute(sourceRef: 'Route 2026.11.03 013.DAT.csv');
+      final read = await service.readFile(
+        SeacraftEncBundle(
+          routeNumber: '013',
+          dat: _dat(),
+          utcOffsetMinutes: 60,
+        ).encode(),
+        fileName: '013.zip',
+      );
+      await service.updateFromFile(
+        routeId: id,
+        parsed: read.parsed,
+        sourceFile: read.sourceFile,
+        sourceRef: read.sourceRef,
+      );
+      final route = (await routeRepo.getById(id))!;
+      expect(route.sourceRef, '013.zip');
+      expect(navTrackSourceKey(route.sourceRef!), 'enc:013');
+    });
+
+    test('keeps its name when the update names no file', () async {
       final id = await insertRoute(sourceRef: 'Route 2026.11.03 013.DAT.csv');
       await update(id);
       final route = (await routeRepo.getById(id))!;
-      expect(route.sourceRef, 'Route 2026.11.03 013.DAT');
-      expect(navTrackSourceKey(route.sourceRef!), 'enc:013');
+      expect(route.sourceRef, 'Route 2026.11.03 013.DAT.csv');
     });
   });
 }

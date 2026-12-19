@@ -348,7 +348,9 @@ the downloads by console; rejected because the old console's routes are no
 longer listed, so its unsaved downloads could neither be reviewed nor
 discarded, only warned about on leaving.
 
-D25. **A bundle replacing a CSV renames the route's source.** When the
+D25. *(Superseded by D10 of
+[2026-12-19-seacraft-enc-plan-and-source-names-design.md](2026-12-19-seacraft-enc-plan-and-source-names-design.md):
+every update now takes the new source's name.)* **A bundle replacing a CSV renames the route's source.** When the
 console's files replace a route imported from the official CSV and the caller
 gives no name (the review page's update, the dive edit page's staged update),
 the stored name drops its `.csv` (`... 013.DAT.csv` to `... 013.DAT`). The

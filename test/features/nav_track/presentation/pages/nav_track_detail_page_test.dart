@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_settings_parser.dart';
+import 'package:submersion/features/nav_track/presentation/providers/nav_track_console_settings_provider.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -169,6 +171,7 @@ Future<_RecordingNavTrackRepository> _pump(
   Locale? locale,
   _RecordingNavTrackRepository? repository,
   MockSettingsNotifier? settingsNotifier,
+  SeacraftEncSettings? consoleSettings,
 }) async {
   final overrides = await getBaseOverrides(settingsNotifier: settingsNotifier);
   final effectiveRepository = repository ?? _RecordingNavTrackRepository();
@@ -185,6 +188,9 @@ Future<_RecordingNavTrackRepository> _pump(
     if (site != null) siteProvider(site.id).overrideWith((ref) async => site),
     if (allDives != null) divesProvider.overrideWith((ref) async => allDives),
     if (allSites != null) sitesProvider.overrideWith((ref) async => allSites),
+    navTrackConsoleSettingsProvider(
+      route.id,
+    ).overrideWith((ref) async => consoleSettings),
   ];
   if (router != null) {
     await tester.pumpWidget(
@@ -215,6 +221,52 @@ Future<_RecordingNavTrackRepository> _pump(
 }
 
 void main() {
+  group('the console\'s planned course (#5921)', () {
+    const settings = SeacraftEncSettings(
+      values: {'SEL': '1'},
+      plan: SeacraftEncPlan(
+        name: 'Reef_Tour',
+        origin: GeoPoint(47.1, 8.3),
+        waypoints: [SeacraftEncWaypoint(north: 40, east: 30, name: 'Buoy')],
+      ),
+    );
+
+    testWidgets('the map control hides and shows the planned course', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        route: _route(anchorLatitude: 47.1, anchorLongitude: 8.3),
+        consoleSettings: settings,
+        locale: const Locale('en'),
+      );
+      final toggle = find.byKey(const ValueKey('nav-track-plan-toggle'));
+      const line = ValueKey('nav-track-plan-line');
+
+      expect(find.byKey(line), findsOneWidget);
+      expect(find.byTooltip('Hide planned course'), findsOneWidget);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.byKey(line), findsNothing);
+      expect(find.byTooltip('Show planned course'), findsOneWidget);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.byKey(line), findsOneWidget);
+    });
+
+    testWidgets('shows no map control for a route without a plan', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        route: _route(anchorLatitude: 47.1, anchorLongitude: 8.3),
+      );
+      expect(find.byKey(const ValueKey('nav-track-plan-toggle')), findsNothing);
+    });
+  });
+
   testWidgets('tapping the 3D-preview button opens NavTrack3dPage', (
     tester,
   ) async {
@@ -1248,6 +1300,13 @@ void main() {
       );
       await _pump(tester, route: route, site: site, router: router);
 
+      // Below the map since it moved under the figures (#5921).
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('nav-track-site-row')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav-track-site-row')));
       await tester.pumpAndSettle();
 
@@ -1270,6 +1329,13 @@ void main() {
         );
         await _pump(tester, route: route, router: router);
 
+        // Below the map since it moved under the figures (#5921).
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('nav-track-site-row')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('nav-track-site-row')));
         await tester.pumpAndSettle();
 
@@ -1299,6 +1365,13 @@ void main() {
       );
       await _pump(tester, route: route, equipment: scooter, router: router);
 
+      // Below the map since it moved under the figures (#5921).
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('nav-track-equipment-row')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav-track-equipment-row')));
       await tester.pumpAndSettle();
 
@@ -1321,6 +1394,13 @@ void main() {
         );
         await _pump(tester, route: route, router: router);
 
+        // Below the map since it moved under the figures (#5921).
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('nav-track-equipment-row')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('nav-track-equipment-row')));
         await tester.pumpAndSettle();
 

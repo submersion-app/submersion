@@ -60873,6 +60873,80 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => '控制台设置';
+
+  @override
+  String get navTrack_console_planLoaded => '计划载入时间';
+
+  @override
+  String get navTrack_console_mode => '模式';
+
+  @override
+  String get navTrack_console_calibration => '罗盘校准';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return '已过 $age · 质量 $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => '磁偏角';
+
+  @override
+  String get navTrack_console_deviation => '自差';
+
+  @override
+  String get navTrack_console_distanceLog => '距离测量';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return '外部传感器，每 100 m $pulses 个脉冲';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return '恒定速度，$speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => '安装角度';
+
+  @override
+  String get navTrack_console_selectedTarget => '已选目标';
+
+  @override
+  String get navTrack_console_plan => '计划';
+
+  @override
+  String get navTrack_console_planUnnamed => '未命名计划';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return '航点 $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance，方位 $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin => '此计划没有起点，因此不会在地图上绘制。';
+
+  @override
+  String get navTrack_console_planStart => '起点';
+
+  @override
+  String get navTrack_map_showPlan => '显示计划航线';
+
+  @override
+  String get navTrack_map_hidePlan => '隐藏计划航线';
+
+  @override
   String get navTrack_detail_noDiveLinked => '未关联潜水记录';
 
   @override

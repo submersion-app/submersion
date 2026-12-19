@@ -7,12 +7,14 @@ import 'package:submersion/features/nav_track/domain/entities/nav_track_point.da
 /// A stored route's data read again from its file, waiting for the dive to
 /// be saved (issue #4231): the samples parsed from [sourceFile], the file
 /// itself, and what the file says on its own: the anchor a route without one
-/// takes, and its settings (null when it has none).
+/// takes, and its settings (null when it has none). [sourceRef] is the name
+/// the route takes from the file (issue #5920), null to keep its own.
 typedef StagedRouteFileUpdate = ({
   List<NavTrackPoint> points,
   Uint8List sourceFile,
   GeoPoint? anchor,
   Map<String, Object?>? sourceMetadata,
+  String? sourceRef,
 });
 
 /// The Dive Edit page's pending underwater route links (spec

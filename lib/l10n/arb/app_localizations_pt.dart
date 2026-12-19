@@ -64920,6 +64920,81 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Configurações do console';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plano carregado';
+
+  @override
+  String get navTrack_console_mode => 'Modo';
+
+  @override
+  String get navTrack_console_calibration => 'Calibração da bússola';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Idade $age · qualidade $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declinação';
+
+  @override
+  String get navTrack_console_deviation => 'Desvio';
+
+  @override
+  String get navTrack_console_distanceLog => 'Medição de distância';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Sensor externo, $pulses pulsos por 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Velocidade constante, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Ângulo de montagem';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Alvo selecionado';
+
+  @override
+  String get navTrack_console_plan => 'Plano';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Plano sem nome';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Ponto de passagem $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance a $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Este plano não tem ponto de partida, por isso não é desenhado no mapa.';
+
+  @override
+  String get navTrack_console_planStart => 'Início';
+
+  @override
+  String get navTrack_map_showPlan => 'Mostrar o rumo planejado';
+
+  @override
+  String get navTrack_map_hidePlan => 'Ocultar o rumo planejado';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Nenhum mergulho vinculado';
 
   @override
