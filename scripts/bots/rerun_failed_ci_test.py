@@ -291,6 +291,28 @@ class MainTest(unittest.TestCase):
         self.assertEqual(gh.reaction(), "content=rocket")
         self.assertIn("HTTP 403: This workflow run cannot be rerun", gh.reply())
 
+    def test_rerun_server_errors_reply_then_fail_the_job(self):
+        # A 5xx, a rate limit or a bad token is not GitHub refusing that run:
+        # the other runs still go ahead and the reply says so, but the job
+        # turns red so a broken bot is noticed.
+        cases = {
+            "server error": "gh: Server Error (HTTP 502)",
+            "rate limit": "gh: Too Many Requests (HTTP 429)",
+            "secondary rate limit": "gh: You have exceeded a secondary rate limit (HTTP 403)",
+            "bad token": "gh: Bad credentials (HTTP 401)",
+            "no status": "error connecting to api.github.com",
+        }
+        for label, message in cases.items():
+            with self.subTest(label):
+                gh = self._gh(
+                    runs=[run_(7, 1, "failure", name="CodeQL"), run_(8, 2, "failure")],
+                    responses={rerun_path(7): error(message)},
+                )
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(bot.main(env(), gh=gh), 1)
+                self.assertEqual(len(gh.called(rerun_path(8))), 1)
+                self.assertIn("CodeQL", gh.reply())
+
     def test_every_rerun_refused_reacts_confused(self):
         gh = self._gh(
             runs=[run_(7, 1, "cancelled")],
@@ -363,11 +385,16 @@ class WorkflowTest(unittest.TestCase):
     def test_workflow_permissions_minimal(self):
         block = self.text.split("permissions:", 1)[1].split("\n\n", 1)[0]
         granted = sorted(
-            line.strip() for line in block.splitlines() if line.strip()
+            line.strip()
+            for line in block.splitlines()
+            if line.strip() and not line.strip().startswith("#")
         )
-        # contents: read lets actions/checkout fetch main's scripts/.
+        # contents: read lets actions/checkout fetch main's scripts/;
+        # issues: write backs the reply and reaction, which go through the
+        # Issues endpoints (artifact-links.yml grants it for the same reason).
         self.assertEqual(
-            granted, ["actions: write", "contents: read", "pull-requests: write"]
+            granted,
+            ["actions: write", "contents: read", "issues: write", "pull-requests: write"],
         )
         self.assertEqual(self.text.count("permissions:"), 1)
 

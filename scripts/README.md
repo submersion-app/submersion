@@ -172,7 +172,8 @@ update pages outside the app.
 - `scripts/bots/wiki_howto_index.py`: keeps the how-to list on the wiki
   home page current.
 - `scripts/bots/rerun_failed_ci.py`: re-runs a pull request's failed CI
-  jobs when its author or a maintainer comments `/rerun-failed`.
+  jobs when its author or anyone with triage access or higher comments
+  `/rerun-failed`.
 - `scripts/bots/export_support_matrix_catalog.py`: exports the dive computer
   support matrix for submersion.app/computers (reads
   `support_matrix_platform_rules.json`).

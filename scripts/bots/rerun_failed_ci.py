@@ -27,9 +27,11 @@ This script never checks out or executes code from the pull request. It only
 calls the GitHub API, so a pull request cannot use it to run code with the
 repository's token. The workflow runs main's copy of this file.
 
-A re-run call that GitHub refuses for one run is reported in the reply and
-the other runs still go ahead. Any other failed call raises, failing the job,
-so a broken bot shows red rather than replying nothing.
+A re-run call that GitHub refuses for one run (a 4xx) is reported in the
+reply and the other runs still go ahead. A re-run call that fails for any
+other reason (a 5xx, a rate limit, a bad token, the network) is reported the
+same way, and then the job exits non-zero. Any other failed call raises.
+Either way a broken bot shows red rather than looking like a normal reply.
 
 Pure stdlib plus the `gh` CLI, which every GitHub-hosted runner carries.
 
@@ -38,6 +40,7 @@ Usage: rerun_failed_ci.py   (inputs come from the environment, see main)
 
 import json
 import os
+import re
 import subprocess
 import sys
 from typing import NamedTuple
@@ -155,6 +158,31 @@ def _warn(message):
     print(f"::warning::{message}")
 
 
+_HTTP_STATUS_RE = re.compile(r"\bHTTP (\d{3})\b")
+
+
+def _http_status(message):
+    """Return the HTTP status gh reports in an error message, or None."""
+    match = _HTTP_STATUS_RE.search(message)
+    return int(match.group(1)) if match else None
+
+
+def is_refusal(message):
+    """Return whether a failed re-run call is GitHub refusing that one run.
+
+    GitHub answers a run it will not re-run (too old, not finished, already
+    re-running) with a 4xx. A 401 (bad token), a 429 or a 403 rate limit, a
+    5xx, or no status at all (the network) says nothing about the run: the
+    bot itself is in trouble.
+    """
+    status = _http_status(message)
+    if status is None or not 400 <= status < 500:
+        return False
+    if status in (401, 429):
+        return False
+    return "rate limit" not in message.lower()
+
+
 def _role(gh, repo, user):
     """Return the user's collaborator role, or None if GitHub has none."""
     try:
@@ -163,7 +191,7 @@ def _role(gh, repo, user):
         # 404 for someone who is not a collaborator: no role, so refused. Any
         # other failure (a 5xx, a rate limit) raises, rather than telling a
         # maintainer they are not allowed.
-        if "HTTP 404" in _error_message(exc):
+        if _http_status(_error_message(exc)) == 404:
             return None
         raise
     return data.get("role_name")
@@ -209,14 +237,21 @@ def main(env, gh=gh_cli):
 
     plan = plan_reruns(_head_runs(gh, repo, pr["head"]["sha"]))
     failures = {}
+    broken = False
     for run in plan.rerun:
         try:
             gh(["api", "-X", "POST", f"repos/{repo}/actions/runs/{run['id']}/rerun-failed-jobs"])
         except subprocess.CalledProcessError as exc:
-            failures[run["id"]] = _error_message(exc)
+            message = _error_message(exc)
+            failures[run["id"]] = message
+            if not is_refusal(message):
+                broken = True
+                print(f"::error::Re-running run {run['id']} failed: {message}")
     started = len(plan.rerun) - len(failures)
     _answer(gh, env, "rocket" if started else "confused", format_reply(plan, failures))
-    return 0
+    # The reply still lists every run; a failure that was not GitHub refusing
+    # one run turns the job red so a broken bot is noticed.
+    return 1 if broken else 0
 
 
 if __name__ == "__main__":

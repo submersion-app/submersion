@@ -23,6 +23,9 @@ on:
 permissions:
   actions: write
   contents: read
+  # The reply and reaction go through the Issues endpoints; like
+  # artifact-links.yml, grant issues: write so they cannot 403.
+  issues: write
   pull-requests: write
 
 concurrency:

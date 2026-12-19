@@ -59,8 +59,9 @@ without granting anyone extra rights on the repository.
 - Permissions: `actions: write` (re-run), `pull-requests: write` (reply and
   reaction), `contents: read` (so `actions/checkout` can fetch main's
   `scripts/`; a top-level `permissions:` block sets every scope it leaves out
-  to none). Add `issues: write` only if the reply or reaction 403s without
-  it, as `artifact-links.yml` found.
+  to none), and `issues: write` (the reply and reaction go through the Issues
+  endpoints; `artifact-links.yml` grants it for the same calls, and nothing
+  here can be tried live before merge).
 - Concurrency: one group per PR number, `cancel-in-progress: false`, so two
   quick comments do not race on the same runs.
 - Steps: sparse checkout of `scripts/` from main with `persist-credentials:
@@ -70,8 +71,9 @@ without granting anyone extra rights on the repository.
 
 ### Script: `scripts/bots/rerun_failed_ci.py`
 
-Standard library only (`urllib`), with the HTTP calls behind a small client
-the tests replace.
+Standard library plus the `gh` CLI (on every GitHub-hosted runner), like the
+other scripts in `scripts/bots/`. Every API call goes through a `gh` callable
+that `main` takes as a parameter, which the tests replace with a fake.
 
 1. **Command check.** Exit quietly unless the comment's first line, trimmed,
    is `/rerun-failed`.
@@ -97,12 +99,13 @@ the tests replace.
    run. GitHub's docs do not say whether it accepts a run whose jobs were only
    cancelled; if the call fails for a run, the reply names the run and
    GitHub's message, and the other runs still go ahead.
-7. **Reply.** React to the comment (`rocket` when something was re-run,
-   `confused` otherwise) and post one comment listing each run re-run (with a
-   link), each run skipped and why, or that nothing on the head commit had
-   failed.
-8. Exit non-zero only on an unexpected error (a failed API call other than
-   the per-run re-run), so a broken bot shows red.
+7. **Reply.** Post one comment listing each run re-run (with a link), each
+   run skipped and why, or that nothing on the head commit had failed. Then
+   react to the comment (`rocket` when something was re-run, `confused`
+   otherwise); a failed reaction only warns.
+8. Exit non-zero when a re-run call failed for a reason other than GitHub
+   refusing that run (a 5xx, a 401, a rate limit, the network), after the
+   reply; any other failed API call raises. A broken bot shows red.
 
 ### Wiring and docs
 
@@ -111,11 +114,11 @@ the tests replace.
 - `scripts/README.md`: index the script under `bots/`.
 - `docs/contributing/pull-requests.md`, "Failed CI Checks": a short note that
   a job that failed for an infrastructure reason can be re-run with a
-  `/rerun-failed` comment, by the PR's author or a maintainer, each failed run
+  `/rerun-failed` comment, by the PR's author or anyone with triage access or
+  higher, each failed run
   at most three times.
 
 ## Left to the builder
 
 - Reply wording, kept short and plain.
-- Whether `issues: write` is needed for the reply and reaction.
 - How the run listing paginates (`per_page=100`, follow pages).
