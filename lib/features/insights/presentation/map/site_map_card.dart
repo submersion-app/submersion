@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/presentation/formatters/dive_type_l
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
 import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -29,6 +30,7 @@ class SiteMapCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
+    final format = watchSiteMapFormat(ref, context);
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final colorBy = ref.watch(siteMapColorByProvider);
@@ -40,7 +42,7 @@ class SiteMapCard extends ConsumerWidget {
         formatSiteMapSize(
           SiteMapSizeBy.time,
           values.runtimeSeconds.toDouble(),
-          l10n,
+          format,
         ),
     ];
 
@@ -53,8 +55,8 @@ class SiteMapCard extends ConsumerWidget {
         detail.add((
           siteMapMeasureLabel(measure, l10n),
           v == null
-              ? l10n.insights_map_legend_noData
-              : formatSiteMapMeasure(measure, v, units),
+              ? siteMapNoValueLabel(colorBy, l10n, currency: format.currency)
+              : formatSiteMapMeasure(measure, v, format),
         ));
       case SiteMapColorCategory(:final category):
         final counts =

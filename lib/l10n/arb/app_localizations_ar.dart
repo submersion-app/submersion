@@ -35567,6 +35567,247 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => 'الأنواع المرصودة';
+
+  @override
+  String get insights_map_size_money => 'المبلغ المنفق';
+
+  @override
+  String get insights_map_measure_species => 'الأنواع المرصودة';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'الإنفاق لكل غطسة';
+
+  @override
+  String get insights_map_measure_firstVisit => 'أول زيارة';
+
+  @override
+  String get insights_map_measure_lastVisit => 'آخر زيارة';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'آخر 12 شهرًا مقابل الـ12 السابقة';
+
+  @override
+  String get insights_map_measure_gearShare => 'المعدات المستخدمة';
+
+  @override
+  String get insights_map_category_tide => 'المد والجزر';
+
+  @override
+  String get insights_map_category_tag => 'وسم';
+
+  @override
+  String get insights_map_category_customField => 'حقل مخصص';
+
+  @override
+  String get insights_map_category_course => 'دورة تدريبية';
+
+  @override
+  String get insights_map_noValue_species => 'لا أنواع مسجلة';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'لا إنفاق بعملة $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'لا غطسات في أي من الفترتين';
+
+  @override
+  String get insights_map_noValue_tide => 'لا مد وجزر مسجل';
+
+  @override
+  String get insights_map_noValue_tag => 'لا أوسمة';
+
+  @override
+  String get insights_map_noValue_customField => 'الحقل غير معيّن';
+
+  @override
+  String get insights_map_noValue_course => 'لا غطسات تدريبية';
+
+  @override
+  String get insights_map_option_field => 'الحقل';
+
+  @override
+  String get insights_map_option_item => 'القطعة';
+
+  @override
+  String get insights_map_option_currency => 'العملة';
+
+  @override
+  String get insights_map_reason_noFields => 'لا حقول مخصصة مسجلة';
+
+  @override
+  String get insights_map_reason_noGear => 'لا معدات مسجلة';
+
+  @override
+  String get insights_map_reason_noCosts => 'لا تكاليف مسجلة';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'يتجاهل نطاق التاريخ';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'أقل من شهر';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'خلال الشهر الماضي';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count شهر',
+      many: 'منذ $count شهرًا',
+      few: 'منذ $count أشهر',
+      two: 'منذ شهرين',
+      one: 'منذ شهر واحد',
+      zero: 'منذ أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count سنة',
+      many: 'منذ $count سنة',
+      few: 'منذ $count سنوات',
+      two: 'منذ سنتين',
+      one: 'منذ سنة واحدة',
+      zero: 'منذ أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count شهر',
+      many: '$from–$count شهرًا',
+      few: '$from–$count أشهر',
+      two: '$from–$count شهر',
+      one: '$from–$count شهر',
+      zero: '$from–$count شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count سنة',
+      many: '$from–$count سنة',
+      few: '$from–$count سنوات',
+      two: '$from–$count سنة',
+      one: '$from–$count سنة',
+      zero: '$from–$count سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'غطسات أقل';
+
+  @override
+  String get insights_map_change_same => 'العدد نفسه من الغطسات';
+
+  @override
+  String get insights_map_change_more => 'غطسات أكثر';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نوع',
+      many: '$count نوعًا',
+      few: '$count أنواع',
+      two: 'نوعان',
+      one: 'نوع واحد',
+      zero: 'لا أنواع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهرًا',
+      few: '$count أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+      zero: 'أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنة',
+      many: '$count سنة',
+      few: '$count سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+      zero: 'أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أقل بـ$count غطسة على الأقل',
+      many: 'أقل بـ$count غطسة على الأقل',
+      few: 'أقل بـ$count غطسات على الأقل',
+      two: 'أقل بغطستين على الأقل',
+      one: 'أقل بغطسة واحدة على الأقل',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أكثر بـ$count غطسة على الأقل',
+      many: 'أكثر بـ$count غطسة على الأقل',
+      few: 'أكثر بـ$count غطسات على الأقل',
+      two: 'أكثر بغطستين على الأقل',
+      one: 'أكثر بغطسة واحدة على الأقل',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'رصد الأنواع';
 
   @override

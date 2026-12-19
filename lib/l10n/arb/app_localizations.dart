@@ -55573,6 +55573,258 @@ abstract class AppLocalizations {
   /// **'{name}, {dives}'**
   String insights_map_semantics_site(String name, String dives);
 
+  /// No description provided for @insights_map_size_species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species seen'**
+  String get insights_map_size_species;
+
+  /// No description provided for @insights_map_size_money.
+  ///
+  /// In en, this message translates to:
+  /// **'Money spent'**
+  String get insights_map_size_money;
+
+  /// No description provided for @insights_map_measure_species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species seen'**
+  String get insights_map_measure_species;
+
+  /// No description provided for @insights_map_measure_spentPerDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent per dive'**
+  String get insights_map_measure_spentPerDive;
+
+  /// No description provided for @insights_map_measure_firstVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'First visit'**
+  String get insights_map_measure_firstVisit;
+
+  /// No description provided for @insights_map_measure_lastVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit'**
+  String get insights_map_measure_lastVisit;
+
+  /// No description provided for @insights_map_measure_yearChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months vs the 12 before'**
+  String get insights_map_measure_yearChange;
+
+  /// No description provided for @insights_map_measure_gearShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear used'**
+  String get insights_map_measure_gearShare;
+
+  /// No description provided for @insights_map_category_tide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tide'**
+  String get insights_map_category_tide;
+
+  /// No description provided for @insights_map_category_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get insights_map_category_tag;
+
+  /// No description provided for @insights_map_category_customField.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom field'**
+  String get insights_map_category_customField;
+
+  /// No description provided for @insights_map_category_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Training course'**
+  String get insights_map_category_course;
+
+  /// No description provided for @insights_map_noValue_species.
+  ///
+  /// In en, this message translates to:
+  /// **'No species logged'**
+  String get insights_map_noValue_species;
+
+  /// No description provided for @insights_map_noValue_money.
+  ///
+  /// In en, this message translates to:
+  /// **'No money in {currency}'**
+  String insights_map_noValue_money(String currency);
+
+  /// No description provided for @insights_map_noValue_yearChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives in either period'**
+  String get insights_map_noValue_yearChange;
+
+  /// No description provided for @insights_map_noValue_tide.
+  ///
+  /// In en, this message translates to:
+  /// **'No tide recorded'**
+  String get insights_map_noValue_tide;
+
+  /// No description provided for @insights_map_noValue_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get insights_map_noValue_tag;
+
+  /// No description provided for @insights_map_noValue_customField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field not set'**
+  String get insights_map_noValue_customField;
+
+  /// No description provided for @insights_map_noValue_course.
+  ///
+  /// In en, this message translates to:
+  /// **'No course dives'**
+  String get insights_map_noValue_course;
+
+  /// No description provided for @insights_map_option_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get insights_map_option_field;
+
+  /// No description provided for @insights_map_option_item.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get insights_map_option_item;
+
+  /// No description provided for @insights_map_option_currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get insights_map_option_currency;
+
+  /// No description provided for @insights_map_reason_noFields.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom fields logged'**
+  String get insights_map_reason_noFields;
+
+  /// No description provided for @insights_map_reason_noGear.
+  ///
+  /// In en, this message translates to:
+  /// **'No gear logged'**
+  String get insights_map_reason_noGear;
+
+  /// No description provided for @insights_map_reason_noCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'No costs logged'**
+  String get insights_map_reason_noCosts;
+
+  /// No description provided for @insights_map_legend_ignoresDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignores the date range'**
+  String get insights_map_legend_ignoresDates;
+
+  /// No description provided for @insights_map_legend_money.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} ({currency})'**
+  String insights_map_legend_money(String measure, String currency);
+
+  /// No description provided for @insights_map_age_underMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 1 month'**
+  String get insights_map_age_underMonth;
+
+  /// No description provided for @insights_map_lastVisit_withinMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Within the last month'**
+  String get insights_map_lastVisit_withinMonth;
+
+  /// No description provided for @insights_map_legend_named.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure}: {name}'**
+  String insights_map_legend_named(String measure, String name);
+
+  /// No description provided for @insights_map_lastVisit_monthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month ago} other{{count} months ago}}'**
+  String insights_map_lastVisit_monthsAgo(int count);
+
+  /// No description provided for @insights_map_lastVisit_yearsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year ago} other{{count} years ago}}'**
+  String insights_map_lastVisit_yearsAgo(int count);
+
+  /// No description provided for @insights_map_age_monthsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} month} other{{from}–{count} months}}'**
+  String insights_map_age_monthsRange(int count, int from);
+
+  /// No description provided for @insights_map_age_yearsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} year} other{{from}–{count} years}}'**
+  String insights_map_age_yearsRange(int count, int from);
+
+  /// No description provided for @insights_map_change_fewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer dives'**
+  String get insights_map_change_fewer;
+
+  /// No description provided for @insights_map_change_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same number of dives'**
+  String get insights_map_change_same;
+
+  /// No description provided for @insights_map_change_more.
+  ///
+  /// In en, this message translates to:
+  /// **'More dives'**
+  String get insights_map_change_more;
+
+  /// No description provided for @insights_map_species_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} species} other{{count} species}}'**
+  String insights_map_species_count(int count);
+
+  /// No description provided for @insights_map_age_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month} other{{count} months}}'**
+  String insights_map_age_months(int count);
+
+  /// No description provided for @insights_map_age_years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year} other{{count} years}}'**
+  String insights_map_age_years(int count);
+
+  /// No description provided for @insights_map_change_manyFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{At least {count} fewer dive} other{At least {count} fewer dives}}'**
+  String insights_map_change_manyFewer(int count);
+
+  /// No description provided for @insights_map_change_manyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{At least {count} more dive} other{At least {count} more dives}}'**
+  String insights_map_change_manyMore(int count);
+
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
   /// In en, this message translates to:

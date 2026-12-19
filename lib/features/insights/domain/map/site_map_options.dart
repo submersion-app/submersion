@@ -6,6 +6,12 @@ enum SiteMapSizeBy {
   /// The measured time underwater at the site.
   time,
 
+  /// The distinct species sighted at the site.
+  species,
+
+  /// The money landed on the site, in the chosen currency.
+  money,
+
   /// Every bubble the same size.
   same,
 }
@@ -23,11 +29,40 @@ enum SiteMapMeasure {
 
   /// The mean of the dives' own ratings.
   rating,
+
+  /// The distinct species sighted at the site.
+  species,
+
+  /// Money landed on the site over the dives with money behind them.
+  spentPerDive,
+
+  /// When the site was first dived.
+  firstVisit,
+
+  /// When the site was last dived.
+  lastVisit,
+
+  /// Dives in the last 12 months minus dives in the 12 before.
+  yearChange,
+
+  /// The share of the site's dives that used the picked gear item.
+  gearShare,
 }
 
 /// A category a site bubble can be colored by: the site takes its most
 /// common recorded value.
-enum SiteMapCategory { diveType, gas, circuit, entry, waterType, visibility }
+enum SiteMapCategory {
+  diveType,
+  gas,
+  circuit,
+  entry,
+  waterType,
+  visibility,
+  tide,
+  tag,
+  customField,
+  course,
+}
 
 /// How the Sites layer colors its bubbles.
 sealed class SiteMapColorBy {

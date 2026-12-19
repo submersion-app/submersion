@@ -35001,6 +35001,212 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => 'Látott fajok';
+
+  @override
+  String get insights_map_size_money => 'Elköltött pénz';
+
+  @override
+  String get insights_map_measure_species => 'Látott fajok';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Költés merülésenként';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Első látogatás';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Utolsó látogatás';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Utolsó 12 hónap az előző 12-höz képest';
+
+  @override
+  String get insights_map_measure_gearShare => 'Használt felszerelés';
+
+  @override
+  String get insights_map_category_tide => 'Árapály';
+
+  @override
+  String get insights_map_category_tag => 'Címke';
+
+  @override
+  String get insights_map_category_customField => 'Egyéni mező';
+
+  @override
+  String get insights_map_category_course => 'Tanfolyam';
+
+  @override
+  String get insights_map_noValue_species => 'Nincs rögzített faj';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Nincs költés ebben: $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange =>
+      'Egyik időszakban sincs merülés';
+
+  @override
+  String get insights_map_noValue_tide => 'Nincs rögzített árapály';
+
+  @override
+  String get insights_map_noValue_tag => 'Nincs címke';
+
+  @override
+  String get insights_map_noValue_customField => 'A mező üres';
+
+  @override
+  String get insights_map_noValue_course => 'Nincs tanfolyami merülés';
+
+  @override
+  String get insights_map_option_field => 'Mező';
+
+  @override
+  String get insights_map_option_item => 'Felszerelés';
+
+  @override
+  String get insights_map_option_currency => 'Pénznem';
+
+  @override
+  String get insights_map_reason_noFields => 'Nincs rögzített egyéni mező';
+
+  @override
+  String get insights_map_reason_noGear => 'Nincs rögzített felszerelés';
+
+  @override
+  String get insights_map_reason_noCosts => 'Nincs rögzített költség';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'A dátumtartomány nélkül';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => '1 hónapon belül';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'Az elmúlt hónapban';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónapja',
+      one: '$count hónapja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éve',
+      one: '$count éve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count hónap',
+      one: '$from–$count hónap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count év',
+      one: '$from–$count év',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Kevesebb merülés';
+
+  @override
+  String get insights_map_change_same => 'Ugyanannyi merülés';
+
+  @override
+  String get insights_map_change_more => 'Több merülés';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faj',
+      one: '$count faj',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónap',
+      one: '$count hónap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count év',
+      one: '$count év',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legalább $count merüléssel kevesebb',
+      one: 'Legalább $count merüléssel kevesebb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legalább $count merüléssel több',
+      one: 'Legalább $count merüléssel több',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override

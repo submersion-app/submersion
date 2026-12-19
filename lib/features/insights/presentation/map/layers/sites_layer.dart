@@ -13,6 +13,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_map_pa
 import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_options.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -75,7 +76,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
   @override
   Widget build(BuildContext context) {
     final paint = ref.watch(siteMapPaintProvider).value;
-    final sites = ref.watch(siteMapAggregatesProvider).value;
+    final sites = ref.watch(siteMapSitesProvider).value;
     if (paint == null || sites == null || sites.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -163,7 +164,9 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
       computeSize: (markers) {
         final m = merged(membersOf(markers));
-        return Size.square(SiteBubble.extentFor(paint.radiusOf(m.values)));
+        return Size.square(
+          SiteBubble.extentFor(paint.radiusOfMerged(m.values)),
+        );
       },
       markerChildBehavior: true,
       showPolygon: false,
@@ -178,7 +181,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
         final members = membersOf(markers);
         final m = merged(members);
         return SiteBubble(
-          radius: paint.radiusOf(m.values),
+          radius: paint.radiusOfMerged(m.values),
           color: paint.colorOf(m.values, m.keys),
           siteCount: members.length,
           semanticsLabel: l10n.insights_map_semantics_site(

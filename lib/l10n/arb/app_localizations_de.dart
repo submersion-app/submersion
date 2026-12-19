@@ -35108,6 +35108,212 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => 'Gesehene Arten';
+
+  @override
+  String get insights_map_size_money => 'Ausgegebenes Geld';
+
+  @override
+  String get insights_map_measure_species => 'Gesehene Arten';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Ausgaben pro Tauchgang';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Erster Besuch';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Letzter Besuch';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Letzte 12 Monate gegenüber den 12 davor';
+
+  @override
+  String get insights_map_measure_gearShare => 'Verwendete Ausrüstung';
+
+  @override
+  String get insights_map_category_tide => 'Gezeiten';
+
+  @override
+  String get insights_map_category_tag => 'Schlagwort';
+
+  @override
+  String get insights_map_category_customField => 'Eigenes Feld';
+
+  @override
+  String get insights_map_category_course => 'Ausbildungskurs';
+
+  @override
+  String get insights_map_noValue_species => 'Keine Arten erfasst';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Kein Geld in $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange =>
+      'Keine Tauchgänge in beiden Zeiträumen';
+
+  @override
+  String get insights_map_noValue_tide => 'Keine Gezeiten erfasst';
+
+  @override
+  String get insights_map_noValue_tag => 'Keine Schlagwörter';
+
+  @override
+  String get insights_map_noValue_customField => 'Feld nicht gesetzt';
+
+  @override
+  String get insights_map_noValue_course => 'Keine Kurstauchgänge';
+
+  @override
+  String get insights_map_option_field => 'Feld';
+
+  @override
+  String get insights_map_option_item => 'Teil';
+
+  @override
+  String get insights_map_option_currency => 'Währung';
+
+  @override
+  String get insights_map_reason_noFields => 'Keine eigenen Felder erfasst';
+
+  @override
+  String get insights_map_reason_noGear => 'Keine Ausrüstung erfasst';
+
+  @override
+  String get insights_map_reason_noCosts => 'Keine Kosten erfasst';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'Ohne den Datumsbereich';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'Unter 1 Monat';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'Im letzten Monat';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vor $count Monaten',
+      one: 'vor $count Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vor $count Jahren',
+      one: 'vor $count Jahr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count Monate',
+      one: '$from–$count Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count Jahre',
+      one: '$from–$count Jahr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Weniger Tauchgänge';
+
+  @override
+  String get insights_map_change_same => 'Gleich viele Tauchgänge';
+
+  @override
+  String get insights_map_change_more => 'Mehr Tauchgänge';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Arten',
+      one: '$count Art',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Monate',
+      one: '$count Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Jahre',
+      one: '$count Jahr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mindestens $count Tauchgänge weniger',
+      one: 'Mindestens $count Tauchgang weniger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mindestens $count Tauchgänge mehr',
+      one: 'Mindestens $count Tauchgang mehr',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Artensichtungen';
 
   @override

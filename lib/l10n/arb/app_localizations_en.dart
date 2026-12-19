@@ -34614,6 +34614,211 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => 'Species seen';
+
+  @override
+  String get insights_map_size_money => 'Money spent';
+
+  @override
+  String get insights_map_measure_species => 'Species seen';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Spent per dive';
+
+  @override
+  String get insights_map_measure_firstVisit => 'First visit';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Last visit';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Last 12 months vs the 12 before';
+
+  @override
+  String get insights_map_measure_gearShare => 'Gear used';
+
+  @override
+  String get insights_map_category_tide => 'Tide';
+
+  @override
+  String get insights_map_category_tag => 'Tag';
+
+  @override
+  String get insights_map_category_customField => 'Custom field';
+
+  @override
+  String get insights_map_category_course => 'Training course';
+
+  @override
+  String get insights_map_noValue_species => 'No species logged';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'No money in $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'No dives in either period';
+
+  @override
+  String get insights_map_noValue_tide => 'No tide recorded';
+
+  @override
+  String get insights_map_noValue_tag => 'No tags';
+
+  @override
+  String get insights_map_noValue_customField => 'Field not set';
+
+  @override
+  String get insights_map_noValue_course => 'No course dives';
+
+  @override
+  String get insights_map_option_field => 'Field';
+
+  @override
+  String get insights_map_option_item => 'Item';
+
+  @override
+  String get insights_map_option_currency => 'Currency';
+
+  @override
+  String get insights_map_reason_noFields => 'No custom fields logged';
+
+  @override
+  String get insights_map_reason_noGear => 'No gear logged';
+
+  @override
+  String get insights_map_reason_noCosts => 'No costs logged';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'Ignores the date range';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'Under 1 month';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'Within the last month';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '$count month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '$count year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count months',
+      one: '$from–$count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count years',
+      one: '$from–$count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Fewer dives';
+
+  @override
+  String get insights_map_change_same => 'Same number of dives';
+
+  @override
+  String get insights_map_change_more => 'More dives';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count species',
+      one: '$count species',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '$count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '$count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count fewer dives',
+      one: 'At least $count fewer dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count more dives',
+      one: 'At least $count more dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Species sightings';
 
   @override

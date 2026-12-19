@@ -17,6 +17,7 @@ import 'package:submersion/features/insights/presentation/map/site_map_card.dart
 import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_action.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_bar.dart';
 import 'package:submersion/features/maps/domain/map_utils.dart';
@@ -294,11 +295,15 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final selectedId = ref.watch(selectedMapSiteIdProvider);
     // The card belongs to the Sites layer: with it off there is no bubble
     // to show it for, and its card would hide the other layers' legends.
+    // It shows the value behind the bubble's color, so it reads the sites
+    // with the current choices' extras merged in.
     final sitesOn = ref.watch(
       enabledInsightsMapLayersProvider.select((l) => l.contains(kSitesLayerId)),
     );
     final selected = sitesOn
-        ? sites.where((s) => s.siteId == selectedId).firstOrNull
+        ? (ref.watch(siteMapSitesProvider).value ?? sites)
+              .where((s) => s.siteId == selectedId)
+              .firstOrNull
         : null;
     final points = _points(sites);
     // With a filter on, an empty map means the filter matched nothing,

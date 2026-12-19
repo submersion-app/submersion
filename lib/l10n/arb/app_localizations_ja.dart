@@ -33594,6 +33594,201 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => '見た種';
+
+  @override
+  String get insights_map_size_money => '支出額';
+
+  @override
+  String get insights_map_measure_species => '見た種';
+
+  @override
+  String get insights_map_measure_spentPerDive => '1本あたりの支出';
+
+  @override
+  String get insights_map_measure_firstVisit => '初訪問';
+
+  @override
+  String get insights_map_measure_lastVisit => '最終訪問';
+
+  @override
+  String get insights_map_measure_yearChange => '直近12か月と前の12か月の比較';
+
+  @override
+  String get insights_map_measure_gearShare => '使用した器材';
+
+  @override
+  String get insights_map_category_tide => '潮汐';
+
+  @override
+  String get insights_map_category_tag => 'タグ';
+
+  @override
+  String get insights_map_category_customField => 'カスタム項目';
+
+  @override
+  String get insights_map_category_course => '講習コース';
+
+  @override
+  String get insights_map_noValue_species => '記録された種なし';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return '$currencyでの支出なし';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'どちらの期間にもダイビングなし';
+
+  @override
+  String get insights_map_noValue_tide => '潮汐の記録なし';
+
+  @override
+  String get insights_map_noValue_tag => 'タグなし';
+
+  @override
+  String get insights_map_noValue_customField => '項目未設定';
+
+  @override
+  String get insights_map_noValue_course => '講習ダイビングなし';
+
+  @override
+  String get insights_map_option_field => '項目';
+
+  @override
+  String get insights_map_option_item => '器材';
+
+  @override
+  String get insights_map_option_currency => '通貨';
+
+  @override
+  String get insights_map_reason_noFields => 'カスタム項目の記録なし';
+
+  @override
+  String get insights_map_reason_noGear => '器材の記録なし';
+
+  @override
+  String get insights_map_reason_noCosts => '費用の記録なし';
+
+  @override
+  String get insights_map_legend_ignoresDates => '期間指定は無視されます';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure（$currency）';
+  }
+
+  @override
+  String get insights_map_age_underMonth => '1か月未満';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'この1か月以内';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure：$name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$countか月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => '本数が減少';
+
+  @override
+  String get insights_map_change_same => '本数は同じ';
+
+  @override
+  String get insights_map_change_more => '本数が増加';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count種',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本以上減少',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本以上増加',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
 
   @override

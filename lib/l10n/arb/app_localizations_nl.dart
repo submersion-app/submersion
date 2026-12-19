@@ -34956,6 +34956,211 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => 'Geziene soorten';
+
+  @override
+  String get insights_map_size_money => 'Uitgegeven geld';
+
+  @override
+  String get insights_map_measure_species => 'Geziene soorten';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Uitgaven per duik';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Eerste bezoek';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Laatste bezoek';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Laatste 12 maanden tegenover de 12 ervoor';
+
+  @override
+  String get insights_map_measure_gearShare => 'Gebruikte uitrusting';
+
+  @override
+  String get insights_map_category_tide => 'Getij';
+
+  @override
+  String get insights_map_category_tag => 'Label';
+
+  @override
+  String get insights_map_category_customField => 'Eigen veld';
+
+  @override
+  String get insights_map_category_course => 'Opleiding';
+
+  @override
+  String get insights_map_noValue_species => 'Geen soorten vastgelegd';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Geen uitgaven in $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'Geen duiken in beide periodes';
+
+  @override
+  String get insights_map_noValue_tide => 'Geen getij vastgelegd';
+
+  @override
+  String get insights_map_noValue_tag => 'Geen labels';
+
+  @override
+  String get insights_map_noValue_customField => 'Veld niet ingevuld';
+
+  @override
+  String get insights_map_noValue_course => 'Geen opleidingsduiken';
+
+  @override
+  String get insights_map_option_field => 'Veld';
+
+  @override
+  String get insights_map_option_item => 'Onderdeel';
+
+  @override
+  String get insights_map_option_currency => 'Valuta';
+
+  @override
+  String get insights_map_reason_noFields => 'Geen eigen velden vastgelegd';
+
+  @override
+  String get insights_map_reason_noGear => 'Geen uitrusting vastgelegd';
+
+  @override
+  String get insights_map_reason_noCosts => 'Geen kosten vastgelegd';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'Zonder het datumbereik';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'Minder dan 1 maand';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'In de afgelopen maand';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maanden geleden',
+      one: '$count maand geleden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jaar geleden',
+      one: '$count jaar geleden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count maanden',
+      one: '$from–$count maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count jaar',
+      one: '$from–$count jaar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Minder duiken';
+
+  @override
+  String get insights_map_change_same => 'Evenveel duiken';
+
+  @override
+  String get insights_map_change_more => 'Meer duiken';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count soorten',
+      one: '$count soort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maanden',
+      one: '$count maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jaar',
+      one: '$count jaar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Minstens $count duiken minder',
+      one: 'Minstens $count duik minder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Minstens $count duiken meer',
+      one: 'Minstens $count duik meer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Soortwaarnemingen';
 
   @override
