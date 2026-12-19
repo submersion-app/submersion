@@ -54,6 +54,27 @@ static void test_shearwater_model_code_relabels(void) {
     printf("PASS: test_shearwater_model_code_relabels\n");
 }
 
+// Codes 3 (Petrel, Petrel 2) and 12 (Tern, Tern TX) are shared. Only a row
+// that shares a transport with the opening one can be the device, and a
+// code that still names two rows is not guessed at.
+static void test_shared_shearwater_model_code(void) {
+    char out[64] = "untouched";
+    // Opened as the BLE-only Perdix AI: of the code-3 rows only the Petrel 2
+    // speaks BLE.
+    assert(libdc_resolve_reported_product("Shearwater", "Perdix AI", 6, 3,
+                                          out, sizeof(out)) == 1);
+    assert(strcmp(out, "Petrel 2") == 0);
+    char ambiguous[64] = "untouched";
+    // Opened as the Perdix (serial, Bluetooth, BLE): both code-3 rows fit.
+    assert(libdc_resolve_reported_product("Shearwater", "Perdix", 5, 3,
+                                          ambiguous, sizeof(ambiguous)) == 0);
+    // Tern and Tern TX are both BLE-only.
+    assert(libdc_resolve_reported_product("Shearwater", "Perdix", 5, 12,
+                                          ambiguous, sizeof(ambiguous)) == 0);
+    assert(strcmp(ambiguous, "untouched") == 0);
+    printf("PASS: test_shared_shearwater_model_code\n");
+}
+
 static void test_unknown_shearwater_model_code_keeps_label(void) {
     char out[64] = "untouched";
     // No Shearwater row has model 99: a future model must not be guessed at.
@@ -102,6 +123,7 @@ int main(void) {
     test_same_model_is_no_relabel();
     test_unknown_goa_model_code_keeps_label();
     test_shearwater_model_code_relabels();
+    test_shared_shearwater_model_code();
     test_unknown_shearwater_model_code_keeps_label();
     test_other_families_never_relabel();
     test_bad_arguments();

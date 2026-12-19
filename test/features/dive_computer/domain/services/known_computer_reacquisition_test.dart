@@ -296,7 +296,9 @@ void main() {
     // The Shearwater rows a download can relabel to: a Bluetooth row no
     // advertised name lands on, with a model code no advertised row shares
     // (a Petrel 2 reports the Petrel's code, so it is never relabeled). Each
-    // is grouped with the advertised name its product starts with.
+    // is paired with the longest advertised name its product starts with.
+    // The map holds one group per manufacturer, so a second, separate pair
+    // must fail here rather than be merged into this one.
     test('the Shearwater group matches descriptor.c', () {
       final source = File(
         p.join(
@@ -334,19 +336,20 @@ void main() {
         for (final r in rows)
           if (advertised.contains(r.product)) r.code,
       };
-      final group = <String>{};
+      final pairs = <String, Set<String>>{};
       for (final r in rows) {
         if (!r.ble ||
             advertised.contains(r.product) ||
             advertisedCodes.contains(r.code)) {
           continue;
         }
-        group
-          ..add(r.product)
-          ..add(advertised.firstWhere((name) => r.product.startsWith(name)));
+        final scannedAs = advertised
+            .where((name) => r.product.startsWith(name))
+            .reduce((a, b) => a.length >= b.length ? a : b);
+        (pairs[scannedAs] ??= {scannedAs}).add(r.product);
       }
-      expect(group, isNotEmpty);
-      expect(interchangeableBleModels['shearwater'], group);
+      expect(pairs, hasLength(1));
+      expect(interchangeableBleModels['shearwater'], pairs.values.single);
     });
   });
 

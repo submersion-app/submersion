@@ -584,6 +584,7 @@ int libdc_resolve_reported_product(const char *vendor, const char *product,
 
     // Pass 1: the family of the descriptor the download used.
     dc_family_t family = DC_FAMILY_NULL;
+    unsigned int transports = 0;
     int found = 0;
     dc_descriptor_t *desc = NULL;
     while (dc_iterator_next(iter, &desc) == DC_STATUS_SUCCESS) {
@@ -593,6 +594,7 @@ int libdc_resolve_reported_product(const char *vendor, const char *product,
             strcmp(p, product) == 0 &&
             dc_descriptor_get_model(desc) == model) {
             family = dc_descriptor_get_type(desc);
+            transports = dc_descriptor_get_transports(desc);
             found = 1;
         }
         dc_descriptor_free(desc);
@@ -602,27 +604,42 @@ int libdc_resolve_reported_product(const char *vendor, const char *product,
         return 0;
     }
 
-    // Pass 2: the row the device named.
+    // Pass 2: the row the device named. A code can name several rows (the
+    // Shearwater Petrel and Petrel 2 are both 3, the Tern and Tern TX both
+    // 12). Only a row sharing a transport with the opening one can be the
+    // device, and a code that still names two rows is not guessed at.
     if (dc_descriptor_iterator(&iter) != DC_STATUS_SUCCESS || iter == NULL) {
         return 0;
     }
-    int resolved = 0;
+    int candidates = 0;
+    const char *named = NULL;
+    char named_copy[64];
     while (dc_iterator_next(iter, &desc) == DC_STATUS_SUCCESS) {
         const char *v = dc_descriptor_get_vendor(desc);
         const char *p = dc_descriptor_get_product(desc);
-        if (!resolved && v != NULL && p != NULL && strcmp(v, vendor) == 0 &&
+        if (v != NULL && p != NULL && strcmp(v, vendor) == 0 &&
             dc_descriptor_get_type(desc) == family &&
-            dc_descriptor_get_model(desc) == reported_model) {
-            size_t len = strlen(p);
-            if (len < product_out_size) {
-                memcpy(product_out, p, len + 1);
-                resolved = 1;
+            dc_descriptor_get_model(desc) == reported_model &&
+            (dc_descriptor_get_transports(desc) & transports) != 0) {
+            candidates++;
+            // The descriptor's strings die with it: keep a copy.
+            if (candidates == 1 && strlen(p) < sizeof(named_copy)) {
+                memcpy(named_copy, p, strlen(p) + 1);
+                named = named_copy;
             }
         }
         dc_descriptor_free(desc);
     }
     dc_iterator_free(iter);
-    return resolved;
+    if (candidates != 1 || named == NULL) {
+        return 0;
+    }
+    size_t len = strlen(named);
+    if (len >= product_out_size) {
+        return 0;
+    }
+    memcpy(product_out, named, len + 1);
+    return 1;
 }
 
 // ============================================================

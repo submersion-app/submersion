@@ -97,7 +97,7 @@ class _FakeDiveComputerRepository extends DiveComputerRepository {
   @override
   Future<void> updateComputer(
     dynamic computer, {
-    String? nameAtDownloadStart,
+    dynamic downloadStart,
   }) async {}
   @override
   Future<DiveComputer?> findByBluetoothAddress(
@@ -120,7 +120,7 @@ class _RecordingDiveComputerRepository extends DiveComputerRepository {
   @override
   Future<void> updateComputer(
     dynamic computer, {
-    String? nameAtDownloadStart,
+    dynamic downloadStart,
   }) async {}
 
   @override
@@ -149,7 +149,7 @@ class _FailingCreateDiveComputerRepository extends DiveComputerRepository {
   @override
   Future<void> updateComputer(
     dynamic computer, {
-    String? nameAtDownloadStart,
+    dynamic downloadStart,
   }) async {}
 
   @override
@@ -181,7 +181,7 @@ class _FlakyCreateDiveComputerRepository extends DiveComputerRepository {
   @override
   Future<void> updateComputer(
     dynamic computer, {
-    String? nameAtDownloadStart,
+    dynamic downloadStart,
   }) async {}
 
   @override
@@ -223,7 +223,7 @@ class _NeverResolveDiveComputerRepository extends DiveComputerRepository {
   @override
   Future<void> updateComputer(
     dynamic computer, {
-    String? nameAtDownloadStart,
+    dynamic downloadStart,
   }) async {}
 }
 

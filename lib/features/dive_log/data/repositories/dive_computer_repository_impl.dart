@@ -59,6 +59,7 @@ import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_altitude_enricher.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_download_save.dart';
 import 'package:submersion/features/equipment/data/services/computer_item_relabel.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_linker.dart';
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
@@ -493,11 +494,12 @@ class DiveComputerRepository {
     }
   }
 
-  /// Update an existing dive computer. For a download, [nameAtDownloadStart]
-  /// lets a name edit made during the download take precedence.
+  /// Update an existing dive computer. For a download, [downloadStart] is
+  /// the computer as the download loaded it, so a column written while it
+  /// ran is kept (see [diveComputerSaveColumns]).
   Future<void> updateComputer(
     domain.DiveComputer computer, {
-    String? nameAtDownloadStart,
+    domain.DiveComputer? downloadStart,
   }) async {
     try {
       _log.info('Updating dive computer: ${computer.id}');
@@ -509,64 +511,33 @@ class DiveComputerRepository {
         final row = await (_db.select(
           _db.diveComputers,
         )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
-        final renamedDuringDownload =
-            row != null &&
-            nameAtDownloadStart != null &&
-            row.name != nameAtDownloadStart;
-        final name = renamedDuringDownload ? row.name : computer.name;
-
+        final columns = diveComputerSaveColumns(
+          computer: computer,
+          stored: row,
+          downloadStart: downloadStart,
+          now: now,
+        );
         await (_db.update(
           _db.diveComputers,
-        )..where((t) => t.id.equals(computer.id))).write(
-          DiveComputersCompanion(
-            name: Value(name),
-            manufacturer: Value(computer.manufacturer),
-            model: Value(computer.model),
-            serialNumber: Value(computer.serialNumber),
-            firmwareVersion: Value(computer.firmwareVersion),
-            connectionType: Value(computer.connectionType),
-            bluetoothAddress: Value(computer.bluetoothAddress),
-            lastDownloadTimestamp: Value(
-              computer.lastDownload?.millisecondsSinceEpoch,
-            ),
-            diveCount: Value(computer.diveCount),
-            isFavorite: Value(computer.isFavorite),
-            autoDownloadDisabled: Value(computer.autoDownloadDisabled),
-            sidemountStandIn: Value(computer.sidemountStandIn),
-            standInRealSlot: Value(computer.standInRealSlot),
-            standInLeftSlot: Value(computer.standInLeftSlot),
-            notes: Value(computer.notes),
-            updatedAt: Value(now),
-          ),
-        );
-
+        )..where((t) => t.id.equals(computer.id))).write(columns);
         await _syncRepository.markRecordPending(
           entityType: 'diveComputers',
           recordId: computer.id,
           localUpdatedAt: now,
         );
         // A download that relabeled the computer to the model it reports
-        // (issue #5877) relabels the gear item the app seeded with it. The
-        // save never writes the item link, so the stored row holds the real
-        // one; the entity's may predate a merge or relink.
-        final itemId = row?.equipmentId;
-        if (row != null &&
-            itemId != null &&
-            await carryComputerRelabelToItem(
-              _db,
-              itemId: itemId,
-              fromManufacturer: row.manufacturer,
-              toManufacturer: computer.manufacturer,
-              fromModel: row.model,
-              toModel: computer.model,
-              fromName: row.name,
-              toName: name,
-              now: now,
-            )) {
-          await _syncRepository.markRecordPending(
-            entityType: 'equipment',
-            recordId: itemId,
-            localUpdatedAt: now,
+        // relabels the gear item the app seeded with it.
+        if (row != null) {
+          await carryRelabelToItemAndDevices(
+            _db,
+            stored: row,
+            saved: columns,
+            now: now,
+            stage: (entityType, id) => _syncRepository.markRecordPending(
+              entityType: entityType,
+              recordId: id,
+              localUpdatedAt: now,
+            ),
           );
         }
         return row;

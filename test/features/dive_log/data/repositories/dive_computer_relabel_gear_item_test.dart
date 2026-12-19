@@ -1,5 +1,6 @@
-import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:drift/drift.dart' hide isNull;
 
 import 'package:submersion/core/database/database.dart' hide DiveComputer;
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
@@ -73,7 +74,7 @@ void main() {
 
     await repo.updateComputer(
       saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
-      nameAtDownloadStart: saved.name,
+      downloadStart: saved,
     );
 
     expect(await item(itemId), (
@@ -164,7 +165,7 @@ void main() {
 
     await repo.updateComputer(
       saved.copyWith(firmwareVersion: '102'),
-      nameAtDownloadStart: saved.name,
+      downloadStart: saved,
     );
 
     expect(await item(itemId), (name: 'My Perdix', model: 'Perdix'));
@@ -180,7 +181,7 @@ void main() {
 
     await repo.updateComputer(
       saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
-      nameAtDownloadStart: saved.name,
+      downloadStart: saved,
     );
 
     expect(await item(itemId), (name: 'My Perdix', model: 'Perdix AI'));
@@ -213,6 +214,45 @@ void main() {
 
     expect((await item(itemId)).model, 'Perdix AI');
     expect((await item(otherItemId)).model, 'Perdix');
+  });
+
+  // An item and every device record on it share one name (issue #3676), as
+  // the equipment repository's own mirror keeps them.
+  test('a carried name reaches another computer on the same item', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await repo.createComputer(
+      DiveComputer(
+        id: 'c2',
+        diverId: 'd1',
+        name: 'Shearwater Perdix',
+        manufacturer: 'Shearwater',
+        model: 'Perdix',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
+    await db.customStatement(
+      'UPDATE dive_computers SET equipment_id = ? WHERE id = ?',
+      [itemId, 'c2'],
+    );
+    await db.customStatement('DELETE FROM sync_records');
+
+    await repo.updateComputer(
+      saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+    );
+
+    final other = await db
+        .customSelect("SELECT name FROM dive_computers WHERE id = 'c2'")
+        .getSingle();
+    expect(other.read<String>('name'), 'Shearwater Perdix AI');
+    final staged = await db
+        .customSelect(
+          "SELECT COUNT(*) AS c FROM sync_records "
+          "WHERE entity_type = 'diveComputers' AND record_id = 'c2'",
+        )
+        .getSingle();
+    expect(staged.read<int>('c'), 1);
   });
 
   // A relabel that reached the computer but not its item would never be

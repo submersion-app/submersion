@@ -89,7 +89,7 @@ class _FakeDiveComputerRepository extends DiveComputerRepository {
   @override
   Future<void> updateComputer(
     dynamic computer, {
-    String? nameAtDownloadStart,
+    dynamic downloadStart,
   }) async {}
 }
 
