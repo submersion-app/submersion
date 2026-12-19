@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/changed_columns.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/starting_gas_switch_repair.dart';
@@ -1031,12 +1032,15 @@ class DiveReimportService {
               ? Value(TankRole.hydrotank.name)
               : const Value.absent(),
         );
+        // A hose row stores no cylinder data, whatever the file says of it
+        // (issue #5753).
+        final values = withHoseRowRule(write, storedRole: row.tankRole);
         // A cylinder the file leaves as it is keeps its clock (issue #5529).
-        if (changedColumns(write, row).isEmpty) continue;
+        if (changedColumns(values, row).isEmpty) continue;
         written.add(row.id);
         await (db.update(
           db.diveTanks,
-        )..where((tank) => tank.id.equals(row.id))).write(write);
+        )..where((tank) => tank.id.equals(row.id))).write(values);
         // Stamps the row's clock too, so a peer's older copy cannot put
         // back a mark this write took away.
         await _syncRepository.markRecordPending(
@@ -1089,28 +1093,31 @@ class DiveReimportService {
         await db
             .into(db.diveTanks)
             .insert(
-              DiveTanksCompanion.insert(
-                id: newId,
-                diveId: diveId,
-                tankOrder: Value(orderFor(t['order'] as int? ?? i)),
-                tankName: Value.absentIfNull(_asString(spec['name'])),
-                presetName: Value.absentIfNull(_asString(spec['presetName'])),
-                volume: Value.absentIfNull(_positive(spec['volume'])),
-                workingPressure: Value.absentIfNull(
-                  _positive(spec['workingPressure']),
+              // A hose the file brings stores no cylinder data (#5753).
+              withHoseRowRule(
+                DiveTanksCompanion.insert(
+                  id: newId,
+                  diveId: diveId,
+                  tankOrder: Value(orderFor(t['order'] as int? ?? i)),
+                  tankName: Value.absentIfNull(_asString(spec['name'])),
+                  presetName: Value.absentIfNull(_asString(spec['presetName'])),
+                  volume: Value.absentIfNull(_positive(spec['volume'])),
+                  workingPressure: Value.absentIfNull(
+                    _positive(spec['workingPressure']),
+                  ),
+                  tankMaterial: Value.absentIfNull(
+                    _materialName(spec['material']),
+                  ),
+                  startPressure: Value(filledStart),
+                  endPressure: Value(endPressure),
+                  o2Percent: Value(o2Percent ?? 21.0),
+                  hePercent: Value(hePercent ?? 0.0),
+                  usageDuration: Value(usageSeconds),
+                  transmitterSerial: Value(serial),
+                  tankRole: fileRole != null
+                      ? Value(fileRole)
+                      : const Value.absent(),
                 ),
-                tankMaterial: Value.absentIfNull(
-                  _materialName(spec['material']),
-                ),
-                startPressure: Value(filledStart),
-                endPressure: Value(endPressure),
-                o2Percent: Value(o2Percent ?? 21.0),
-                hePercent: Value(hePercent ?? 0.0),
-                usageDuration: Value(usageSeconds),
-                transmitterSerial: Value(serial),
-                tankRole: fileRole != null
-                    ? Value(fileRole)
-                    : const Value.absent(),
               ),
             );
         await _syncRepository.markRecordPending(
