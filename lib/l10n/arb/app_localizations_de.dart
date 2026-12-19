@@ -57639,6 +57639,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Höhenbereich ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Tauchcomputer';
 
   @override
@@ -57698,6 +57703,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Wasser unter $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Höhe $min bis $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Höhe über $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Höhe unter $value$unit';
   }
 
   @override
@@ -65606,6 +65626,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_dives_depth => 'Maximale Tiefe';
 
   @override
+  String get query_dives_altitude => 'Höhe';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -66039,6 +66062,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Maximale Tiefe';
+
+  @override
+  String get query_sites_altitude => 'Höhe';
 
   @override
   String get query_sites_name => 'Name';

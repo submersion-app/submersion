@@ -56535,6 +56535,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'טווח גובה ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'מחשב צלילה';
 
   @override
@@ -56594,6 +56599,21 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'מים מתחת $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'גובה $min עד $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'גובה מעל $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'גובה מתחת $value$unit';
   }
 
   @override
@@ -64369,6 +64389,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_depth => 'עומק מרבי';
 
   @override
+  String get query_dives_altitude => 'גובה';
+
+  @override
   String get query_dives_diveMaster => 'דייבמאסטר';
 
   @override
@@ -64802,6 +64825,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'עומק מרבי';
+
+  @override
+  String get query_sites_altitude => 'גובה';
 
   @override
   String get query_sites_name => 'שם';

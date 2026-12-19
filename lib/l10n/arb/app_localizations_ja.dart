@@ -55392,6 +55392,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return '標高の範囲（$unit）';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'ダイブコンピューター';
 
   @override
@@ -55451,6 +55456,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return '水温$value$unit未満';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return '標高$min〜$max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return '標高$value$unit超';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return '標高$value$unit未満';
   }
 
   @override
@@ -62970,6 +62990,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_depth => '最大水深';
 
   @override
+  String get query_dives_altitude => '標高';
+
+  @override
   String get query_dives_diveMaster => 'ダイブマスター';
 
   @override
@@ -63403,6 +63426,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => '最大水深';
+
+  @override
+  String get query_sites_altitude => '標高';
 
   @override
   String get query_sites_name => '名前';

@@ -58646,6 +58646,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'نطاق الارتفاع ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'حاسوب الغوص';
 
   @override
@@ -58708,6 +58713,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'الماء أقل من $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'الارتفاع $min إلى $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'الارتفاع أكثر من $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'الارتفاع أقل من $value$unit';
   }
 
   @override
@@ -66809,6 +66829,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_depth => 'أقصى عمق';
 
   @override
+  String get query_dives_altitude => 'الارتفاع';
+
+  @override
   String get query_dives_diveMaster => 'مرشد الغوص';
 
   @override
@@ -67242,6 +67265,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'أقصى عمق';
+
+  @override
+  String get query_sites_altitude => 'الارتفاع';
 
   @override
   String get query_sites_name => 'الاسم';
