@@ -20884,6 +20884,28 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'אתר צלילה';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'ללא';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'מיון: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'קיבוץ: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count חדשים ב-$year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'ללא טיול';
 
   @override
@@ -21171,6 +21193,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'הצגת פחות';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'הצג עוד';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'הצג פחות';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'אתר לא ידוע';

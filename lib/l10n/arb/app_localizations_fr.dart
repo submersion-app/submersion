@@ -21389,6 +21389,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Site';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Aucun';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Tri : $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Regroupement : $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count nouvelles en $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Sans voyage';
 
   @override
@@ -21682,6 +21704,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Afficher moins';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Afficher plus';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Afficher moins';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Site inconnu';

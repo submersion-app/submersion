@@ -21708,6 +21708,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'موقع الغوص';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'بدون';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'الترتيب: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'التجميع: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count جديدة في $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'بدون رحلة';
 
   @override
@@ -22023,6 +22045,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'عرض أقل';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'عرض المزيد';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'عرض أقل';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'موقع غير معروف';

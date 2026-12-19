@@ -20552,6 +20552,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'ダイブサイト';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'なし';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return '並べ替え: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'グループ化: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year年の新種 $count';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => '旅行なし';
 
   @override
@@ -20837,6 +20859,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => '表示を減らす';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'さらに表示';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => '表示を減らす';
 
   @override
   String get marineLife_speciesDetail_unknownSite => '不明なサイト';

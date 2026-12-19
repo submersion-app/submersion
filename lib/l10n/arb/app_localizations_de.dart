@@ -21317,6 +21317,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Tauchplatz';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Keine';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Sortierung: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Gruppierung: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count neu in $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Keine Reise';
 
   @override
@@ -21611,6 +21633,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Weniger anzeigen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Mehr anzeigen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Weniger anzeigen';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Unbekannter Tauchplatz';

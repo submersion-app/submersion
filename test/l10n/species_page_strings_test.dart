@@ -19,6 +19,64 @@ void main() {
     expect(l10n.insights_marineLife_seeAllSpecies_title, 'See all species');
   });
 
+  test('the list controls say what they are', () async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+
+    expect(
+      l10n.marineLife_speciesPage_sortLabel('Most dives'),
+      'Sort: Most dives',
+    );
+    expect(
+      l10n.marineLife_speciesPage_groupLabel(
+        l10n.marineLife_speciesPage_groupBy_noneShort,
+      ),
+      'Group: None',
+    );
+    // Rendered, not argument by argument: the generated method takes its
+    // placeholders in the order the ARB declares them.
+    expect(
+      l10n.marineLife_speciesPage_lifeListLine(12, '300 species', '2026'),
+      '300 species · 12 new in 2026',
+    );
+    expect(l10n.marineLife_speciesDetail_descriptionMore, 'Show more');
+    expect(l10n.marineLife_speciesDetail_descriptionLess, 'Show less');
+  });
+
+  test('the list controls are translated in every locale', () async {
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    for (final locale in AppLocalizations.supportedLocales) {
+      if (locale.languageCode == 'en') continue;
+      final l10n = await AppLocalizations.delegate.load(locale);
+      final reason = locale.languageCode;
+      expect(
+        l10n.marineLife_speciesPage_sortLabel('X'),
+        allOf(contains('X'), isNot(en.marineLife_speciesPage_sortLabel('X'))),
+        reason: reason,
+      );
+      expect(
+        l10n.marineLife_speciesPage_groupLabel('X'),
+        allOf(contains('X'), isNot(en.marineLife_speciesPage_groupLabel('X'))),
+        reason: reason,
+      );
+      expect(
+        l10n.marineLife_speciesPage_groupBy_noneShort,
+        isNot(en.marineLife_speciesPage_groupBy_noneShort),
+        reason: reason,
+      );
+      final line = l10n.marineLife_speciesPage_lifeListLine(12, 'S', '2026');
+      expect(
+        line,
+        allOf(contains('S'), contains('12'), contains('2026')),
+        reason: reason,
+      );
+      expect(
+        line,
+        isNot(en.marineLife_speciesPage_lifeListLine(12, 'S', '2026')),
+        reason: reason,
+      );
+    }
+  });
+
   test('Species page strings are translated, not English, in German', () async {
     final l10n = await AppLocalizations.delegate.load(const Locale('de'));
 

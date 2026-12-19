@@ -33590,6 +33590,34 @@ abstract class AppLocalizations {
   /// **'Site'**
   String get marineLife_speciesPage_groupBy_site;
 
+  /// The value shown in the Group menu label while the species list is not grouped
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get marineLife_speciesPage_groupBy_noneShort;
+
+  /// Label of the sort menu over the species list, carrying the current order
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {value}'**
+  String marineLife_speciesPage_sortLabel(String value);
+
+  /// Label of the grouping menu over the species list, carrying the current grouping
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {value}'**
+  String marineLife_speciesPage_groupLabel(String value);
+
+  /// One line over the species list: the species count, already formatted, and how many were first seen this year
+  ///
+  /// In en, this message translates to:
+  /// **'{species} · {count} new in {year}'**
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  );
+
   /// No description provided for @marineLife_speciesPage_noTrip.
   ///
   /// In en, this message translates to:
@@ -34009,6 +34037,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show fewer'**
   String get marineLife_speciesDetail_showFewer;
+
+  /// Button that unfolds a long species description
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get marineLife_speciesDetail_descriptionMore;
+
+  /// Button that folds a long species description again
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get marineLife_speciesDetail_descriptionLess;
 
   /// No description provided for @marineLife_speciesDetail_unknownSite.
   ///
