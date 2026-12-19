@@ -103,6 +103,7 @@ import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 import 'package:submersion/shared/widgets/shared_items/share_target_dialog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_species_sitting.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
@@ -1136,19 +1137,30 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   /// joined in one band when the site has a cover (issue #5906), else the
   /// map card, else nothing. While the header block's editor is open it
   /// shows the cover with its controls, so the band leaves it out.
-  Widget _buildTopBand(BuildContext context, DiveSite site) {
-    final headerOpen =
-        maybeEditController?.openCardIds.contains(siteHeaderCardId) ?? false;
-    final cover = headerOpen
-        ? null
-        : watchShownCover<DiveSite>(
-            ref,
-            context,
-            owner: CoverOwner.site,
-            ownerId: site.id,
-            storedId: site.coverMediaId,
-            field: siteCoverField,
-          );
+  Widget _buildTopBand(BuildContext context, DiveSite site) => Consumer(
+    // The cover is watched with the Consumer's own ref: this runs in a
+    // child's build, after the page's own build has settled what it
+    // watches, so the page's ref would drop and re-open the subscription
+    // on every rebuild.
+    builder: (context, coverRef, _) {
+      final headerOpen =
+          maybeEditController?.openCardIds.contains(siteHeaderCardId) ?? false;
+      final cover = headerOpen
+          ? null
+          : watchShownCover<DiveSite>(
+              coverRef,
+              context,
+              owner: CoverOwner.site,
+              ownerId: site.id,
+              storedId: site.coverMediaId,
+              field: siteCoverField,
+            );
+      return _topBandFor(context, site, cover);
+    },
+  );
+
+  /// [_buildTopBand]'s band for [cover], or none.
+  Widget _topBandFor(BuildContext context, DiveSite site, MediaItem? cover) {
     final Widget top;
     if (cover != null) {
       top = SiteHeroBand(
