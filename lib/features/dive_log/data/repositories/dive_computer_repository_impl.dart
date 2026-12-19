@@ -544,9 +544,10 @@ class DiveComputerRepository {
             await carryComputerRelabelToItem(
               _db,
               itemId: itemId,
-              manufacturer: row.manufacturer,
               fromModel: row.model,
               toModel: computer.model,
+              fromName: row.name,
+              toName: computer.name,
               now: now,
             )) {
           await _syncRepository.markRecordPending(

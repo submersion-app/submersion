@@ -99,6 +99,8 @@ void main() {
     expect(await item(itemId), (name: 'Yellow Perdix', model: 'Perdix AI'));
   });
 
+  // The item's name is the computer's (issue #3676), so it follows a rename
+  // whatever became of the item's model.
   test('a model the diver typed on the item is kept', () async {
     final saved = await savedPerdix();
     final itemId = saved.equipmentId!;
@@ -109,10 +111,28 @@ void main() {
     );
 
     expect(await item(itemId), (
-      name: 'Shearwater Perdix',
+      name: 'Shearwater Perdix AI',
       model: 'Perdix AI (2019)',
     ));
   });
+
+  test(
+    'an item already set to the new model still takes the new name',
+    () async {
+      final saved = await savedPerdix();
+      final itemId = saved.equipmentId!;
+      await editItem(itemId, model: 'Perdix AI');
+
+      await repo.updateComputer(
+        saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+      );
+
+      expect(await item(itemId), (
+        name: 'Shearwater Perdix AI',
+        model: 'Perdix AI',
+      ));
+    },
+  );
 
   test('an item renamed by the diver keeps its name', () async {
     final saved = await savedPerdix();
