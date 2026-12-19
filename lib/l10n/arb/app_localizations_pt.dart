@@ -52523,7 +52523,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Raia elegante com pintas brancas e uma cauda longa em chicote, avistada muitas vezes a meia-água.';
 
   @override
-  String get species_common_eagle_ray_name => 'Raia-águia-comum';
+  String get species_common_eagle_ray_name => 'Ratão-águia';
 
   @override
   String get species_common_eagle_ray_desc =>
@@ -52573,7 +52573,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Grande uge escura com uma prega caudal característica em forma de bandeira, presente em recifes arenosos.';
 
   @override
-  String get species_atlantic_torpedo_ray_name => 'Tremelga-do-Atlântico';
+  String get species_atlantic_torpedo_ray_name => 'Tremelga-negra';
 
   @override
   String get species_atlantic_torpedo_ray_desc =>
@@ -53110,7 +53110,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Castanheta planctívora de azul brilhante, encontrada em grandes agregações a meia-água sobre as paredes de recife das Caraíbas.';
 
   @override
-  String get species_nassau_grouper_name => 'Garoupa-de-Nassau';
+  String get species_nassau_grouper_name => 'Mero-crioulo';
 
   @override
   String get species_nassau_grouper_desc =>
@@ -56526,7 +56526,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Perca verde bronze dos rios costeiros do leste da Austrália que migra rio abaixo para desovar em estuários salobros.';
 
   @override
-  String get species_barramundi_name => 'Barramunda';
+  String get species_barramundi_name => 'Perca-gigante';
 
   @override
   String get species_barramundi_desc =>

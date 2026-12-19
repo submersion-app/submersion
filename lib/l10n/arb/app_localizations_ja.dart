@@ -50342,7 +50342,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get species_round_stingray_desc => '東太平洋の浅い砂地でよく見られる、円形の小型のエイです。';
 
   @override
-  String get species_short_tail_stingray_name => 'ショートテールスティングレイ';
+  String get species_short_tail_stingray_name => 'ホシエイ';
 
   @override
   String get species_short_tail_stingray_desc => '最大級のアカエイの仲間で、南半球の温帯の海に生息します。';
@@ -50750,14 +50750,14 @@ class AppLocalizationsJa extends AppLocalizations {
       '危険を感じるとボールのように膨らむ、棘のある大型の魚で、世界中の熱帯のリーフに生息します。';
 
   @override
-  String get species_guineafowl_pufferfish_name => 'コクテンフグ';
+  String get species_guineafowl_pufferfish_name => 'ミゾレフグ';
 
   @override
   String get species_guineafowl_pufferfish_desc =>
       '小さな白い斑点に覆われた暗色のフグで、インド太平洋のリーフでは金色がかった黄色の個体も見られます。';
 
   @override
-  String get species_map_pufferfish_name => 'モヨウフグ';
+  String get species_map_pufferfish_name => 'ケショウフグ';
 
   @override
   String get species_map_pufferfish_desc =>
@@ -50904,7 +50904,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '2.5 mに達する大西洋の巨大なハタで、フロリダやカリブ海の沈船や岩棚の近くでよく出会います。';
 
   @override
-  String get species_potato_grouper_name => 'ポテトグルーパー';
+  String get species_potato_grouper_name => 'カスリハタ';
 
   @override
   String get species_potato_grouper_desc =>
@@ -51016,7 +51016,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'インド太平洋の外洋に面したリーフに生息する大型の赤いフエダイで、深い壁や水路で群れを作ることもあります。';
 
   @override
-  String get species_humphead_snapper_name => 'マダラタルミ';
+  String get species_humphead_snapper_name => 'ホホスジタルミ';
 
   @override
   String get species_humphead_snapper_desc =>
@@ -51030,7 +51030,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '糸状に長く伸びた背びれと黄色い尾を持つ白黒の魚で、インド太平洋のリーフでペアでよく見られます。';
 
   @override
-  String get species_batfish_orbicular_name => 'ミカヅキツバメウオ';
+  String get species_batfish_orbicular_name => 'ナンヨウツバメウオ';
 
   @override
   String get species_batfish_orbicular_desc =>
@@ -51408,7 +51408,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '大きく広がった背びれと尻びれを持つ、くっきりした横帯模様のニザダイの仲間です。インド太平洋に広く分布します。';
 
   @override
-  String get species_achilles_tang_name => 'アキレスタング';
+  String get species_achilles_tang_name => 'アカツキハギ';
 
   @override
   String get species_achilles_tang_desc =>
@@ -51516,7 +51516,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '精巧な葉状の突起に覆われた見事なシードラゴンで、オーストラリア南部の固有種です。一度は見てみたい憧れの生き物です。';
 
   @override
-  String get species_sailfin_snapper_name => 'セイルフィンスナッパー';
+  String get species_sailfin_snapper_name => 'イレズミフエダイ';
 
   @override
   String get species_sailfin_snapper_desc =>
@@ -51740,7 +51740,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '目の後ろにオレンジ色の横長の帯がある灰褐色のニザダイの仲間です。太平洋のリーフスロープに見られます。';
 
   @override
-  String get species_maori_wrasse_name => 'マオリラス';
+  String get species_maori_wrasse_name => 'ヒトスジモチノウオ';
 
   @override
   String get species_maori_wrasse_desc =>
@@ -52080,7 +52080,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get species_mantis_shrimp_desc => '貝殻を砕くほど強力なこん棒状の捕脚を持つ、カラフルな捕食者です。';
 
   @override
-  String get species_cleaner_shrimp_name => 'スカーレットクリーナーシュリンプ';
+  String get species_cleaner_shrimp_name => 'アカシマシラヒゲエビ';
 
   @override
   String get species_cleaner_shrimp_desc =>
@@ -52254,7 +52254,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'ヘビのようにしなやかな腕を持つ縞模様のクモヒトデで、岩の下や割れ目に見られます。';
 
   @override
-  String get species_feather_star_name => 'ウミシダ';
+  String get species_feather_star_name => 'リュウキュウウミシダ';
 
   @override
   String get species_feather_star_desc =>
@@ -52695,7 +52695,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'イソギンチャクの触手の間に暮らす、白と紫の模様を持つ透明なエビです。';
 
   @override
-  String get species_snapping_shrimp_name => 'テッポウエビ';
+  String get species_snapping_shrimp_name => 'ニシキテッポウエビ';
 
   @override
   String get species_snapping_shrimp_desc =>
@@ -52754,7 +52754,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'W字形の瞳孔を持つカモフラージュの名人で、ヨーロッパや地中海の海に見られます。';
 
   @override
-  String get species_blue_spotted_crab_name => 'ブルースポッテッドスイミングクラブ';
+  String get species_blue_spotted_crab_name => 'タイワンガザミ';
 
   @override
   String get species_blue_spotted_crab_desc =>
@@ -52780,7 +52780,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get species_sea_spider_desc => 'ヒドロ虫やコケムシの上を這う、長い脚を持つ繊細な海の節足動物です。';
 
   @override
-  String get species_sea_lily_name => 'ウミユリ';
+  String get species_sea_lily_name => 'トリノアシ';
 
   @override
   String get species_sea_lily_desc =>
