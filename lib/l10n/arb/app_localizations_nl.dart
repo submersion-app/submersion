@@ -74110,4 +74110,150 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get buddies_groups_deleteFailed =>
       'De groep kon niet worden verwijderd';
+
+  @override
+  String get training_reference_flags_title => 'Vlaggen en dagmerken';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Duik-, boot- en strandvlaggen, en signalen van duikboten';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Leer ze hier herkennen, maar volg ter plaatse de lokale regels en de strandwacht. Strandvlaggen verschillen per land.';
+
+  @override
+  String get training_flags_sources =>
+      'Bronnen: Internationaal Seinboek, regel 27 van de COLREGS, RNLI en United States Lifesaving Association. Afbeeldingen: Wikimedia Commons, FairHelm (CC BY-SA 4.0) en bijdragers aan Submersion.';
+
+  @override
+  String get training_flags_group_diveFlags => 'Duikvlaggen';
+
+  @override
+  String get training_flags_group_boatSignals => 'Signalen van duikboten';
+
+  @override
+  String get training_flags_group_codeFlags => 'Seinvlaggen';
+
+  @override
+  String get training_flags_group_beachFlags => 'Strandvlaggen';
+
+  @override
+  String get training_flags_alpha_name => 'Seinvlag A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'Ik heb een duiker onder water; blijf op ruime afstand en vaar langzaam. Een kleine duikboot voert een stijve kopie.';
+
+  @override
+  String get training_flags_diverDown_name => 'Duikersvlag';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Duikers in het water in de buurt; blijf op afstand en minder vaart.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Noord-Amerika en enkele andere landen, vaak op een boei';
+
+  @override
+  String get training_flags_dayShape_name => 'Bol, ruit, bol';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'Overdag: een schip dat beperkt is in zijn manoeuvreerbaarheid, bijvoorbeeld met duikers in het water. Blijf op afstand.';
+
+  @override
+  String get training_flags_nightLights_name => 'Lichten rood, wit, rood';
+
+  @override
+  String get training_flags_nightLights_means =>
+      '\'s Nachts: hetzelfde als bol, ruit, bol. Blijf op afstand.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Man over boord';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => 'Ik heb hulp nodig (geen nood)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'Ik heb medische hulp nodig';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N boven C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Ik ben in nood en heb onmiddellijk hulp nodig';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Rood en geel';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Bewaakt gebied: de veiligste plek om te zwemmen. In paren aan de randen gehesen.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Verenigd Koninkrijk, Australië en de VS';
+
+  @override
+  String get training_flags_beachRed_name => 'Rood';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Gevaar: ga niet het water in (VK). Groot gevaar door branding of stroming (VS).';
+
+  @override
+  String get training_flags_beachRed_where => 'Betekenis verschilt per land';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Dubbel rood';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'Water gesloten voor het publiek';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'VS';
+
+  @override
+  String get training_flags_beachYellow_name => 'Geel';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Matig gevaar: wees voorzichtig in het water';
+
+  @override
+  String get training_flags_beachYellow_where => 'VS en andere landen';
+
+  @override
+  String get training_flags_beachChequered_name => 'Zwart-wit geblokt';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Zone voor surfplanken en andere vaartuigen: zwemmers blijven weg';
+
+  @override
+  String get training_flags_beachChequered_where => 'VK en andere landen';
+
+  @override
+  String get training_flags_beachPurple_name => 'Paars';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen, geen haaien';
+
+  @override
+  String get training_flags_beachPurple_where => 'VS';
 }

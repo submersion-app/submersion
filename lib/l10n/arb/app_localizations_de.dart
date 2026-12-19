@@ -74413,4 +74413,151 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get buddies_groups_deleteFailed =>
       'Die Gruppe konnte nicht gelöscht werden';
+
+  @override
+  String get training_reference_flags_title => 'Flaggen und Signalkörper';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Tauch-, Boots- und Strandflaggen sowie Signale von Tauchbooten';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Hier lernen Sie, sie zu erkennen. Vor Ort gelten aber die örtlichen Regeln und die Anweisungen der Rettungsschwimmer. Strandflaggen unterscheiden sich von Land zu Land.';
+
+  @override
+  String get training_flags_sources =>
+      'Quellen: Internationales Signalbuch, KVR (COLREGS) Regel 27, RNLI und United States Lifesaving Association. Bilder: Wikimedia Commons, FairHelm (CC BY-SA 4.0) und Submersion-Mitwirkende.';
+
+  @override
+  String get training_flags_group_diveFlags => 'Tauchflaggen';
+
+  @override
+  String get training_flags_group_boatSignals => 'Signale von Tauchbooten';
+
+  @override
+  String get training_flags_group_codeFlags => 'Signalflaggen';
+
+  @override
+  String get training_flags_group_beachFlags => 'Strandflaggen';
+
+  @override
+  String get training_flags_alpha_name => 'Signalflagge A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'Ich habe einen Taucher unten; halten Sie bei langsamer Fahrt gut Abstand. Ein kleines Tauchboot führt eine feste Nachbildung.';
+
+  @override
+  String get training_flags_diverDown_name => 'Taucherflagge';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Taucher in der Nähe im Wasser; Abstand halten und langsam fahren.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Nordamerika und einige andere Länder, oft an einer Boje';
+
+  @override
+  String get training_flags_dayShape_name => 'Ball, Rhombus, Ball';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'Bei Tag: ein manövrierbehindertes Fahrzeug, etwa mit Tauchern im Wasser. Abstand halten.';
+
+  @override
+  String get training_flags_nightLights_name => 'Lichter rot, weiß, rot';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'Bei Nacht: dasselbe wie Ball, Rhombus, Ball. Abstand halten.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Mann über Bord';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => 'Ich benötige Hilfe (keine Seenot)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'Ich benötige ärztliche Hilfe';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N über C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Ich bin in Seenot und benötige sofortige Hilfe';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Rot und Gelb';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Von Rettungsschwimmern bewachter Bereich: der sicherste Ort zum Schwimmen. Paarweise an seinen Rändern gesetzt.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Großbritannien, Australien und die USA';
+
+  @override
+  String get training_flags_beachRed_name => 'Rot';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Gefahr: nicht ins Wasser gehen (Großbritannien). Hohe Gefahr durch Brandung oder Strömung (USA).';
+
+  @override
+  String get training_flags_beachRed_where =>
+      'Bedeutung je nach Land verschieden';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Doppelt Rot';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'Wasser für die Öffentlichkeit gesperrt';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'USA';
+
+  @override
+  String get training_flags_beachYellow_name => 'Gelb';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Mittlere Gefahr: im Wasser vorsichtig sein';
+
+  @override
+  String get training_flags_beachYellow_where => 'USA und andere';
+
+  @override
+  String get training_flags_beachChequered_name => 'Schwarz-weiß kariert';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Bereich für Surfbretter und andere Wasserfahrzeuge: Schwimmer bleiben draußen';
+
+  @override
+  String get training_flags_beachChequered_where => 'Großbritannien und andere';
+
+  @override
+  String get training_flags_beachPurple_name => 'Violett';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Gefährliche Meerestiere wie Quallen oder Stachelrochen, keine Haie';
+
+  @override
+  String get training_flags_beachPurple_where => 'USA';
 }

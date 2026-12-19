@@ -115712,6 +115712,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete the group'**
   String get buddies_groups_deleteFailed;
+
+  /// Name of the Flags and shapes topic in Training > Reference
+  ///
+  /// In en, this message translates to:
+  /// **'Flags and shapes'**
+  String get training_reference_flags_title;
+
+  /// Line under the Flags and shapes topic in the Reference list: what it covers
+  ///
+  /// In en, this message translates to:
+  /// **'Dive, boat and beach flags, and dive boat signals'**
+  String get training_reference_flags_subtitle;
+
+  /// Note at the top of the Flags and shapes topic: learn to recognise them, follow local rules on the day
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to recognise them here, but on the day follow local rules and the lifeguards. Beach flags differ by country.'**
+  String get training_flags_briefingNote;
+
+  /// Closing line of the Flags and shapes topic: where each meaning and the artwork come from. Keep organisation names and the licence as they are
+  ///
+  /// In en, this message translates to:
+  /// **'Sources: International Code of Signals, COLREGS Rule 27, RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons, FairHelm (CC BY-SA 4.0) and Submersion contributors.'**
+  String get training_flags_sources;
+
+  /// Heading of the diveFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Dive flags'**
+  String get training_flags_group_diveFlags;
+
+  /// Heading of the boatSignals group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Dive boat signals'**
+  String get training_flags_group_boatSignals;
+
+  /// Heading of the codeFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Code flags'**
+  String get training_flags_group_codeFlags;
+
+  /// Heading of the beachFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Beach flags'**
+  String get training_flags_group_beachFlags;
+
+  /// Name of the alpha entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Code flag A (Alpha)'**
+  String get training_flags_alpha_name;
+
+  /// What the alpha entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I have a diver down; keep well clear at slow speed. A small dive boat flies a rigid copy.'**
+  String get training_flags_alpha_means;
+
+  /// Name of the diverDown entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Diver-down flag'**
+  String get training_flags_diverDown_name;
+
+  /// What the diverDown entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Divers in the water nearby; keep clear and slow down.'**
+  String get training_flags_diverDown_means;
+
+  /// Where the diverDown entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'North America and some other countries, often on a float'**
+  String get training_flags_diverDown_where;
+
+  /// Name of the dayShape entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Ball, diamond, ball'**
+  String get training_flags_dayShape_name;
+
+  /// What the dayShape entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'By day: a vessel that cannot easily manoeuvre, such as one with divers down. Keep clear.'**
+  String get training_flags_dayShape_means;
+
+  /// Name of the nightLights entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red, white, red lights'**
+  String get training_flags_nightLights_name;
+
+  /// What the nightLights entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'By night: the same as ball, diamond, ball. Keep clear.'**
+  String get training_flags_nightLights_means;
+
+  /// Name of the oscar entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'O (Oscar)'**
+  String get training_flags_oscar_name;
+
+  /// What the oscar entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Man overboard'**
+  String get training_flags_oscar_means;
+
+  /// Name of the victor entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'V (Victor)'**
+  String get training_flags_victor_name;
+
+  /// What the victor entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I require assistance (not distress)'**
+  String get training_flags_victor_means;
+
+  /// Name of the whiskey entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'W (Whiskey)'**
+  String get training_flags_whiskey_name;
+
+  /// What the whiskey entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I require medical assistance'**
+  String get training_flags_whiskey_means;
+
+  /// Name of the novemberCharlie entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'N over C (November, Charlie)'**
+  String get training_flags_novemberCharlie_name;
+
+  /// What the novemberCharlie entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I am in distress and require immediate assistance'**
+  String get training_flags_novemberCharlie_means;
+
+  /// Name of the beachRedYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red and yellow'**
+  String get training_flags_beachRedYellow_name;
+
+  /// What the beachRedYellow entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Lifeguarded area: the safest place to swim. Flown in pairs at its edges.'**
+  String get training_flags_beachRedYellow_means;
+
+  /// Where the beachRedYellow entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'UK, Australia and the US'**
+  String get training_flags_beachRedYellow_where;
+
+  /// Name of the beachRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get training_flags_beachRed_name;
+
+  /// What the beachRed entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Danger: do not enter the water (UK). High hazard from surf or currents (US).'**
+  String get training_flags_beachRed_means;
+
+  /// Where the beachRed entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning differs by country'**
+  String get training_flags_beachRed_where;
+
+  /// Name of the beachDoubleRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Double red'**
+  String get training_flags_beachDoubleRed_name;
+
+  /// What the beachDoubleRed entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Water closed to the public'**
+  String get training_flags_beachDoubleRed_means;
+
+  /// Where the beachDoubleRed entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US'**
+  String get training_flags_beachDoubleRed_where;
+
+  /// Name of the beachYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get training_flags_beachYellow_name;
+
+  /// What the beachYellow entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Medium hazard: take care in the water'**
+  String get training_flags_beachYellow_means;
+
+  /// Where the beachYellow entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US and others'**
+  String get training_flags_beachYellow_where;
+
+  /// Name of the beachChequered entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white chequered'**
+  String get training_flags_beachChequered_name;
+
+  /// What the beachChequered entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Zone for surfboards and other craft: swimmers stay out'**
+  String get training_flags_beachChequered_means;
+
+  /// Where the beachChequered entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'UK and others'**
+  String get training_flags_beachChequered_where;
+
+  /// Name of the beachPurple entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get training_flags_beachPurple_name;
+
+  /// What the beachPurple entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous marine life such as jellyfish or stingrays, not sharks'**
+  String get training_flags_beachPurple_means;
+
+  /// Where the beachPurple entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US'**
+  String get training_flags_beachPurple_where;
 }
 
 class _AppLocalizationsDelegate

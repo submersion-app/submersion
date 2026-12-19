@@ -74697,4 +74697,155 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'Impossible de supprimer le groupe';
+
+  @override
+  String get training_reference_flags_title => 'Pavillons et marques';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Pavillons de plongée, de bateau et de plage, et signaux des bateaux de plongée';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Apprenez ici à les reconnaître, mais sur place, suivez les règles locales et les sauveteurs. Les drapeaux de plage diffèrent selon les pays.';
+
+  @override
+  String get training_flags_sources =>
+      'Sources : Code international des signaux, règle 27 du COLREG, RNLI et United States Lifesaving Association. Illustrations : Wikimedia Commons, FairHelm (CC BY-SA 4.0) et contributeurs de Submersion.';
+
+  @override
+  String get training_flags_group_diveFlags => 'Pavillons de plongée';
+
+  @override
+  String get training_flags_group_boatSignals =>
+      'Signaux des bateaux de plongée';
+
+  @override
+  String get training_flags_group_codeFlags => 'Pavillons du code';
+
+  @override
+  String get training_flags_group_beachFlags => 'Drapeaux de plage';
+
+  @override
+  String get training_flags_alpha_name => 'Pavillon A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'J\'ai un plongeur en immersion ; tenez-vous à distance et à vitesse réduite. Un petit bateau de plongée arbore une réplique rigide.';
+
+  @override
+  String get training_flags_diverDown_name => 'Pavillon rouge à bande blanche';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Plongeurs à l\'eau à proximité ; tenez-vous à distance et ralentissez.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Amérique du Nord et quelques autres pays, souvent sur une bouée';
+
+  @override
+  String get training_flags_dayShape_name => 'Boule, losange, boule';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'De jour : navire à capacité de manœuvre restreinte, par exemple avec des plongeurs à l\'eau. Tenez-vous à distance.';
+
+  @override
+  String get training_flags_nightLights_name => 'Feux rouge, blanc, rouge';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'De nuit : même signification que boule, losange, boule. Tenez-vous à distance.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Un homme à la mer';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means =>
+      'J\'ai besoin d\'assistance (pas de détresse)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means =>
+      'J\'ai besoin d\'assistance médicale';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N sur C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Je suis en détresse et demande une assistance immédiate';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Rouge et jaune';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Zone surveillée par des sauveteurs : l\'endroit le plus sûr pour se baigner. Hissés par paires à ses limites.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Royaume-Uni, Australie et États-Unis';
+
+  @override
+  String get training_flags_beachRed_name => 'Rouge';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Danger : n\'entrez pas dans l\'eau (Royaume-Uni). Danger élevé dû aux vagues ou aux courants (États-Unis).';
+
+  @override
+  String get training_flags_beachRed_where =>
+      'Signification variable selon les pays';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Double rouge';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'Baignade interdite au public';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'États-Unis';
+
+  @override
+  String get training_flags_beachYellow_name => 'Jaune';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Danger modéré : soyez prudent dans l\'eau';
+
+  @override
+  String get training_flags_beachYellow_where => 'États-Unis et autres pays';
+
+  @override
+  String get training_flags_beachChequered_name => 'Damier noir et blanc';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Zone réservée aux planches de surf et autres engins : interdite aux nageurs';
+
+  @override
+  String get training_flags_beachChequered_where =>
+      'Royaume-Uni et autres pays';
+
+  @override
+  String get training_flags_beachPurple_name => 'Violet';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Faune marine dangereuse, comme les méduses ou les raies, pas les requins';
+
+  @override
+  String get training_flags_beachPurple_where => 'États-Unis';
 }
