@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_ma
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -52,6 +53,16 @@ class CatalogueOfferRow {
   /// The attribute key, for an attribute row.
   String? get attributeKey =>
       kind == CatalogueOfferFieldKind.attribute ? fieldName : null;
+
+  /// This row starting ticked or not.
+  CatalogueOfferRow withStartTicked(bool ticked) => CatalogueOfferRow(
+    kind: kind,
+    fieldName: fieldName,
+    itemValue: itemValue,
+    recordValue: recordValue,
+    startTicked: ticked,
+    previousValue: previousValue,
+  );
 }
 
 /// What linking an item to [record] would add: the link, and a row per
@@ -206,9 +217,41 @@ CatalogueOffer offerFor(
   return CatalogueOffer(
     record: record,
     addsLink: working.catalogueId != record.id,
-    rows: rows,
+    rows: _withDependentStartTicks(
+      rows,
+      (key) => _attributeValue(working, key),
+    ),
     catalogueDate: catalogueDate,
   );
+}
+
+/// [rows] with a dependent row, such as a DIN thread (issue #5808),
+/// starting unticked when the rows that start ticked would not leave what
+/// it depends on in place: the item's own value, from [itemValueOf], or the
+/// record's where that row starts ticked. The save would drop it otherwise.
+List<CatalogueOfferRow> _withDependentStartTicks(
+  List<CatalogueOfferRow> rows,
+  Object? Function(String key) itemValueOf,
+) {
+  Object? valueAfterStart(String key) {
+    final parent = rows.where((r) => r.fieldName == key).firstOrNull;
+    if (parent == null) return itemValueOf(key);
+    return parent.startTicked ? parent.recordValue : parent.itemValue;
+  }
+
+  return [
+    for (final row in rows)
+      if (switch (row.attributeKey) {
+            final key? => EquipmentAttributeCatalog.defFor(key)?.shownWhen,
+            null => null,
+          }
+          case final dependency?
+          when row.startTicked &&
+              valueAfterStart(dependency.key) != dependency.value)
+        row.withStartTicked(false)
+      else
+        row,
+  ];
 }
 
 /// A row; with [previous], an update that starts ticked when the diver's
