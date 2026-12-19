@@ -35,5 +35,11 @@ extension RungsFromV454 on AppDatabase {
     // 454 and #5738 455.
     if (from < 457) await _assertConnectedAccountsSchema();
     if (from < 457) await reportProgress();
+
+    // v458 (issue #5887): media_diver_dismissals, the found divers the
+    // diver asked not to be asked about. A new synced table, re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 458) await _assertMediaDiverDismissalSchema();
+    if (from < 458) await reportProgress();
   }
 }

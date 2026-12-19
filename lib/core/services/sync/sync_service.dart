@@ -2415,6 +2415,12 @@ class SyncService {
           // After media, buddies and divers (v326, issue #1745). Edited rows,
           // but clock-guarded like media: a moved box never raises a card.
           (type: 'mediaPeople', records: data.mediaPeople, hasUpdatedAt: false),
+          // After media (v458, issue #5887): written once, never edited.
+          (
+            type: 'mediaDiverDismissals',
+            records: data.mediaDiverDismissals,
+            hasUpdatedAt: false,
+          ),
           // Marine life results, after media (v381, issue #4876): a run
           // before its identifications, those before their crops.
           (
@@ -3696,6 +3702,7 @@ class SyncService {
     'equipmentLocationMoves': false,
     'mediaSpecies': false,
     'mediaPeople': false,
+    'mediaDiverDismissals': false,
     'mediaIdentificationRuns': false,
     'mediaIdentifications': false,
     'mediaIdentificationCrops': false,
@@ -4255,6 +4262,10 @@ class SyncService {
     'mediaPeople': [
       (field: 'mediaId', parent: 'media', nullable: false),
       (field: 'buddyId', parent: 'buddies', nullable: true),
+    ],
+    // Found divers not to be asked about (v458, issue #5887).
+    'mediaDiverDismissals': [
+      (field: 'mediaId', parent: 'media', nullable: false),
     ],
     // Marine life results (v381, issue #4876). No foreign key (an undo puts
     // media back), so only a media tombstone here drops them.
