@@ -153,6 +153,12 @@ class Sighting extends Equatable {
   /// null for no time (issue #5092). Its depth is read from the profile.
   final int? seenAtSeconds;
 
+  /// Stored sightings of the dive that an edit not saved yet merged into
+  /// this one (issue #5884). The list shows the merge at once; Save then
+  /// merges the rows in the store, their photo tags included. Never stored:
+  /// a sighting read from the store has none.
+  final Set<String> mergedSightingIds;
+
   const Sighting({
     required this.id,
     required this.diveId,
@@ -163,6 +169,7 @@ class Sighting extends Equatable {
     this.count = 1,
     this.notes = '',
     this.seenAtSeconds,
+    this.mergedSightingIds = const {},
   });
 
   /// [abundance] and [count] together.
@@ -181,6 +188,7 @@ class Sighting extends Equatable {
     String? notes,
     int? seenAtSeconds,
     bool clearSeenAt = false,
+    Set<String>? mergedSightingIds,
   }) {
     return Sighting(
       id: id ?? this.id,
@@ -192,6 +200,7 @@ class Sighting extends Equatable {
       count: count ?? this.count,
       notes: notes ?? this.notes,
       seenAtSeconds: clearSeenAt ? null : seenAtSeconds ?? this.seenAtSeconds,
+      mergedSightingIds: mergedSightingIds ?? this.mergedSightingIds,
     );
   }
 
@@ -206,5 +215,6 @@ class Sighting extends Equatable {
     count,
     notes,
     seenAtSeconds,
+    mergedSightingIds,
   ];
 }

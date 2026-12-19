@@ -5,8 +5,12 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/pick_one_species.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
+import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
+import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
@@ -14,7 +18,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// One tagged animal's crop, opened from its filled pill (issue #5165):
-/// its species page, and Not this one, which dismisses this animal alone.
+/// its species page, Change species (issue #5884), and Not this one, which
+/// dismisses this animal alone.
 ///
 /// The tag stays on the photo whatever is dismissed here: a box that is not
 /// the species says nothing of whether the species is in the picture.
@@ -48,6 +53,22 @@ class TaggedIdentificationSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final id = speciesId;
+    // The photo's tag of this animal's species, which Change species edits;
+    // none when the tag is not on the photo (any longer).
+    final tag = id == null
+        ? null
+        : speciesChipsShown(
+                ref,
+                item.id,
+                sitting,
+              ).where((c) => c.speciesId == id).firstOrNull ??
+              // A change held on the tag: the label may still name the species
+              // it was changed from.
+              speciesChipsShown(
+                ref,
+                item.id,
+                sitting,
+              ).where((c) => c.changedFromAll.contains(id)).firstOrNull;
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.all(Spacing.s16),
@@ -94,6 +115,15 @@ class TaggedIdentificationSheet extends ConsumerWidget {
                   router.push('/species/$id');
                 },
               ),
+            if (tag != null)
+              OutlinedButton.icon(
+                key: const ValueKey('tagged_label_change_species'),
+                icon: const Icon(Icons.swap_horiz),
+                label: Text(l10n.media_species_changeSpecies),
+                onPressed: sitting.isDisposed
+                    ? null
+                    : () => _change(context, tag),
+              ),
             TextButton.icon(
               key: const ValueKey('tagged_label_not_this_one'),
               icon: const Icon(Icons.close),
@@ -116,5 +146,14 @@ class TaggedIdentificationSheet extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Opens the species picker and holds the species picked as the tag's new
+  /// one in the sitting, written with the viewer's Save (issue #5884).
+  Future<void> _change(BuildContext context, SpeciesTagChip tag) async {
+    final species = await pickOneSpecies(context);
+    if (species == null) return;
+    holdSpeciesChanged(sitting, tag, species);
+    if (context.mounted) Navigator.of(context).pop();
   }
 }

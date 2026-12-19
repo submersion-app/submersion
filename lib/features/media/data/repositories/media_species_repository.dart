@@ -256,6 +256,165 @@ class MediaSpeciesRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Changes the species of the tag row [tagId] to [speciesId] (issue #5884),
+  /// rewriting the same row so its id, notes, box and confirmed state stay
+  /// and sync sees one edit rather than a delete and a new tag.
+  ///
+  /// [relink] also points the tag at [sightingId] (null for no sighting);
+  /// [createdSighting], when given, replaces the "created its sighting"
+  /// mark. The "created its species" mark is cleared: the species the tag
+  /// now names was not made for it.
+  ///
+  /// When the photo already carries a tag of [speciesId] the two are merged
+  /// into that tag, whose id survives: notes are joined, the tag counts as
+  /// confirmed unless both are unconfirmed, and the tag being changed is
+  /// deleted by id, so peers drop the same row. Returns the tag that is
+  /// left, or null when [tagId] does not exist.
+  Future<MediaSpeciesTag?> changeTagSpecies({
+    required String tagId,
+    required String speciesId,
+    bool relink = false,
+    String? sightingId,
+    bool? createdSighting,
+    bool mergeExisting = true,
+  }) async {
+    final row = await (_db.select(
+      _db.mediaSpecies,
+    )..where((t) => t.id.equals(tagId))).getSingleOrNull();
+    if (row == null) return null;
+    // Another row of the species on this photo, never the row itself: a
+    // caller may hold two rows of one species for a moment (a swap).
+    final other = mergeExisting
+        ? await (_db.select(_db.mediaSpecies)
+                ..where(
+                  (t) =>
+                      t.mediaId.equals(row.mediaId) &
+                      t.speciesId.equals(speciesId) &
+                      t.id.isNotValue(row.id),
+                )
+                ..limit(1))
+              .getSingleOrNull()
+        : null;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (other != null) {
+      final adoptsSighting =
+          !relink && other.sightingId == null && row.sightingId != null;
+      final notes = [
+        for (final n in [other.notes, row.notes])
+          if (n != null && n.trim().isNotEmpty) n,
+      ];
+      await (_db.update(
+        _db.mediaSpecies,
+      )..where((t) => t.id.equals(other.id))).write(
+        MediaSpeciesCompanion(
+          notes: Value(notes.isEmpty ? null : notes.join('\n')),
+          unconfirmed: Value(
+            _flag(other.unconfirmed == 1 && row.unconfirmed == 1),
+          ),
+          sightingId: relink
+              ? Value(sightingId ?? other.sightingId)
+              : Value(other.sightingId ?? row.sightingId),
+          // The survivor that takes the absorbed tag's sighting takes the
+          // mark that the tag created it too, or removing the tag later
+          // would orphan a sighting the app made.
+          createdSighting: createdSighting == null && !adoptsSighting
+              ? const Value.absent()
+              : Value(
+                  _flag(
+                    (createdSighting ?? false) ||
+                        other.createdSighting == 1 ||
+                        (adoptsSighting && row.createdSighting == 1),
+                  ),
+                ),
+        ),
+      );
+      await (_db.delete(
+        _db.mediaSpecies,
+      )..where((t) => t.id.equals(row.id))).go();
+      await _syncRepository.logDeletion(
+        entityType: 'mediaSpecies',
+        recordId: row.id,
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'mediaSpecies',
+        recordId: other.id,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
+      return findTagById(other.id);
+    }
+    await (_db.update(
+      _db.mediaSpecies,
+    )..where((t) => t.id.equals(row.id))).write(
+      MediaSpeciesCompanion(
+        speciesId: Value(speciesId),
+        createdSpecies: const Value(null),
+        sightingId: relink ? Value(sightingId) : const Value.absent(),
+        createdSighting: createdSighting == null
+            ? const Value.absent()
+            : Value(_flag(createdSighting)),
+      ),
+    );
+    await _syncRepository.markRecordPending(
+      entityType: 'mediaSpecies',
+      recordId: row.id,
+      localUpdatedAt: now,
+    );
+    SyncEventBus.notifyLocalChange();
+    return findTagById(row.id);
+  }
+
+  /// Hands the species of a ring of tags round (issue #5884), for changes
+  /// that swap or cycle the species of tags on one photo: row `i` takes the
+  /// species, the sighting link and the created marks of row `i + 1`, the
+  /// last taking the first's. Each row keeps its id, notes and confirmed
+  /// state. No two rows are merged: the ring only exchanges the species the
+  /// rows already hold, so a swap ends with two tags, not one.
+  Future<void> rotateTagSpecies(List<String> tagIds) async {
+    if (tagIds.length < 2) return;
+    final rows = <MediaSpecy>[];
+    for (final id in tagIds) {
+      final row = await (_db.select(
+        _db.mediaSpecies,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row == null) return;
+      rows.add(row);
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (var i = 0; i < rows.length; i++) {
+      final from = rows[(i + 1) % rows.length];
+      await (_db.update(
+        _db.mediaSpecies,
+      )..where((t) => t.id.equals(rows[i].id))).write(
+        MediaSpeciesCompanion(
+          speciesId: Value(from.speciesId),
+          sightingId: Value(from.sightingId),
+          createdSighting: Value(from.createdSighting),
+          createdSpecies: Value(from.createdSpecies),
+        ),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'mediaSpecies',
+        recordId: rows[i].id,
+        localUpdatedAt: now,
+      );
+    }
+    SyncEventBus.notifyLocalChange();
+  }
+
+  /// Runs [body] as one transaction, so a multi-step species change either
+  /// happens whole or not at all. Joins the transaction already open, if any.
+  Future<T> inTransaction<T>(Future<T> Function() body) =>
+      _db.transaction(body);
+
+  /// The tag row [id], or null.
+  Future<MediaSpeciesTag?> findTagById(String id) async {
+    final row = await (_db.select(
+      _db.mediaSpecies,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _tagFromRow(row);
+  }
+
   /// Every tag the app applied that the diver has not confirmed, on the
   /// media of [diveId] when given, else across the log. [diverId] keeps the
   /// log to that diver's dives and the photos on no dive, the library's

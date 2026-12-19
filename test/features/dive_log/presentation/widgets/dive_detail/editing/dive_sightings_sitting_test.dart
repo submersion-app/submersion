@@ -1,13 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_sightings_sitting.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/apply_edited_sighting.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../../../helpers/test_database.dart';
+import '../../../../../media/data/repositories/species_photo_fixtures.dart';
 
 /// A dive's sightings, held in a sitting (issue #4527, plan 6).
 void main() {
@@ -98,6 +103,324 @@ void main() {
 
     await session.runHeldWrites();
     expect({for (final s in await stored()) s.speciesId}, {'turtle', 'manta'});
+  });
+
+  test('a species changed in the sitting is written as a change of the same '
+      'sighting (issue #5884)', () async {
+    final session = await started();
+    final turtle = diveSightingsList
+        .current(session)!
+        .firstWhere((s) => s.speciesId == 'turtle');
+    diveSightingsList.set(session, [
+      for (final s in diveSightingsList.current(session)!)
+        s.id == turtle.id
+            ? s.copyWith(speciesId: 'manta', speciesName: 'Manta', notes: 'x')
+            : s,
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = await stored();
+    final changed = after.firstWhere((s) => s.id == turtle.id);
+    expect(changed.speciesId, 'manta');
+    expect(changed.amount, turtle.amount);
+    expect(changed.notes, 'x');
+    expect(after, hasLength(2));
+  });
+
+  test('a species the dive already has merges the two sightings at Save '
+      '(issue #5884)', () async {
+    final session = await started();
+    final current = diveSightingsList.current(session)!;
+    final turtle = current.firstWhere((s) => s.speciesId == 'turtle');
+    final ray = current.firstWhere((s) => s.speciesId == 'ray');
+    diveSightingsList.set(session, [
+      turtle.copyWith(speciesId: 'ray', speciesName: 'Eagle ray'),
+      ray,
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = await stored();
+    expect(after, hasLength(1));
+    expect(after.single.id, ray.id);
+    // Both were Seen: the merged sighting is Seen.
+    expect(after.single.amount, ray.amount);
+  });
+
+  test('species changes of several sightings are planned together: a chain '
+      'does not merge (issue #5884)', () async {
+    final session = await started();
+    final current = diveSightingsList.current(session)!;
+    final turtle = current.firstWhere((s) => s.speciesId == 'turtle');
+    final ray = current.firstWhere((s) => s.speciesId == 'ray');
+    diveSightingsList.set(session, [
+      turtle.copyWith(speciesId: 'ray', speciesName: 'Eagle ray'),
+      ray.copyWith(speciesId: 'manta', speciesName: 'Manta'),
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = {for (final s in await stored()) s.id: s.speciesId};
+    expect(after, {turtle.id: 'ray', ray.id: 'manta'});
+  });
+
+  test('a swap of two sightings swaps them and merges nothing '
+      '(issue #5884)', () async {
+    final session = await started();
+    final current = diveSightingsList.current(session)!;
+    final turtle = current.firstWhere((s) => s.speciesId == 'turtle');
+    final ray = current.firstWhere((s) => s.speciesId == 'ray');
+    diveSightingsList.set(session, [
+      turtle.copyWith(speciesId: 'ray', speciesName: 'Eagle ray'),
+      ray.copyWith(speciesId: 'turtle', speciesName: 'Green turtle'),
+    ]);
+
+    await session.runHeldWrites();
+
+    final after = {for (final s in await stored()) s.id: s.speciesId};
+    expect(after, {turtle.id: 'ray', ray.id: 'turtle'});
+  });
+
+  // User testing (#5884): the editor merges two stored rows in the list at
+  // once; Save then merges them in the store as the deferred merge did.
+  group('a merge the sitting already made', () {
+    late MediaSpeciesRepository tags;
+    late Sighting turtle;
+    late Sighting ray;
+
+    setUp(() async {
+      tags = MediaSpeciesRepository();
+      await insertTestMedia(id: 'p1', diveId: 'd1');
+      await insertTestMedia(id: 'p2', diveId: 'd1');
+      final rows = await stored();
+      turtle = rows.firstWhere((s) => s.speciesId == 'turtle');
+      ray = rows.firstWhere((s) => s.speciesId == 'ray');
+      await repo.updateSighting(
+        turtle.copyWith(
+          abundance: SightingAbundance.exact,
+          count: 2,
+          notes: 'reef',
+          seenAtSeconds: 300,
+        ),
+      );
+      await repo.updateSighting(
+        ray.copyWith(
+          abundance: SightingAbundance.exact,
+          count: 3,
+          notes: 'wall',
+          seenAtSeconds: 600,
+        ),
+      );
+      await tags.addTag(
+        mediaId: 'p1',
+        speciesId: 'turtle',
+        sightingId: turtle.id,
+        createdSighting: true,
+      );
+      await tags.addTag(mediaId: 'p2', speciesId: 'ray', sightingId: ray.id);
+      // The same photo tagged with both: one tag is left of the species.
+      await tags.addTag(
+        mediaId: 'p2',
+        speciesId: 'turtle',
+        sightingId: turtle.id,
+      );
+    });
+
+    /// The turtle row changed to Eagle ray in the editor: the ray row
+    /// survives in the list with the turtle folded in.
+    Future<EditSession<Dive>> mergedTurtleIntoRay() async {
+      final session = await started();
+      final current = diveSightingsList.current(session)!;
+      final edited = current
+          .firstWhere((s) => s.id == turtle.id)
+          .copyWith(speciesId: 'ray', speciesName: 'Eagle ray');
+      diveSightingsList.set(
+        session,
+        applyEditedSighting(
+          current,
+          edited,
+          editedStored: true,
+          storedTwinId: ray.id,
+        ),
+      );
+      expect(diveSightingsList.current(session)!.map((s) => s.id), [ray.id]);
+      return session;
+    }
+
+    Future<Set<String>> deleted() async {
+      final rows = await db
+          .customSelect('SELECT entity_type, record_id FROM deletion_log')
+          .get();
+      return {
+        for (final r in rows)
+          '${r.read<String>('entity_type')}:${r.read<String>('record_id')}',
+      };
+    }
+
+    test(
+      "moves the absorbed row's photo tags to the survivor, tombstones "
+      'the absorbed row and stores the merged amount, notes and time',
+      () async {
+        final session = await mergedTurtleIntoRay();
+
+        await session.runHeldWrites();
+
+        final after = await stored();
+        expect(after.map((s) => s.id), [ray.id]);
+        expect(after.single.speciesId, 'ray');
+        expect(after.single.count, 5);
+        expect(after.single.notes, 'wall\nreef');
+        expect(after.single.seenAtSeconds, 300);
+        expect(await repo.getSightingById(turtle.id), isNull);
+        expect(await deleted(), contains('sightings:${turtle.id}'));
+        final pending = {
+          for (final r in await SyncRepository().getPendingRecords())
+            '${r.entityType}:${r.recordId}',
+        };
+        expect(pending, contains('sightings:${ray.id}'));
+
+        final moved = await tags.tagsForSighting(ray.id);
+        expect({for (final t in moved) t.mediaId}, {'p1', 'p2'});
+        expect(moved, hasLength(2));
+        expect(moved.every((t) => t.speciesId == 'ray'), isTrue);
+        expect(moved.any((t) => t.createdSighting), isFalse);
+        expect(await tags.tagsForSighting(turtle.id), isEmpty);
+      },
+    );
+
+    test('the survivor moved to another dive keeps the absorbed row and its '
+        'photo tags', () async {
+      final session = await mergedTurtleIntoRay();
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d2', 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE sightings SET dive_id = 'd2' WHERE id = ?",
+        [ray.id],
+      );
+
+      await session.runHeldWrites();
+
+      final kept = await repo.getSightingById(turtle.id);
+      expect(kept, isNotNull);
+      expect(kept!.diveId, 'd1');
+      expect(kept.speciesId, 'turtle');
+      expect(await deleted(), isNot(contains('sightings:${turtle.id}')));
+      expect(await tags.tagsForSighting(turtle.id), isNotEmpty);
+      expect(await repo.getSightingById(ray.id), isNotNull);
+    });
+
+    test('an absorbed row a sync moved to another dive leaves the survivor as '
+        'stored and the moved row untouched', () async {
+      final session = await mergedTurtleIntoRay();
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d2', 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE sightings SET dive_id = 'd2' WHERE id = ?",
+        [turtle.id],
+      );
+
+      await session.runHeldWrites();
+
+      final survivor = await repo.getSightingById(ray.id);
+      expect(survivor!.diveId, 'd1');
+      expect(survivor.count, 3);
+      expect(survivor.notes, 'wall');
+      expect(survivor.seenAtSeconds, 600);
+      final moved = await repo.getSightingById(turtle.id);
+      expect(moved!.diveId, 'd2');
+      expect(moved.speciesId, 'turtle');
+      expect(moved.count, 2);
+      expect(await deleted(), isNot(contains('sightings:${turtle.id}')));
+    });
+
+    test('with one absorbed row moved away, another absorbed row still on '
+        'the dive is merged into the survivor from the store', () async {
+      final manta = await repo.addSighting(
+        diveId: 'd1',
+        speciesId: 'manta',
+        abundance: SightingAbundance.exact,
+        count: 4,
+        notes: 'drift',
+      );
+      final session = await started();
+      // Turtle, then the manta, changed to Eagle ray: both fold into ray.
+      var current = diveSightingsList.current(session)!;
+      for (final id in [turtle.id, manta.id]) {
+        final edited = current
+            .firstWhere((s) => s.id == id)
+            .copyWith(speciesId: 'ray', speciesName: 'Eagle ray');
+        current = applyEditedSighting(
+          current,
+          edited,
+          editedStored: true,
+          storedTwinId: ray.id,
+        );
+      }
+      diveSightingsList.set(session, current);
+      expect(diveSightingsList.current(session)!.map((s) => s.id), [ray.id]);
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d2', 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE sightings SET dive_id = 'd2' WHERE id = ?",
+        [turtle.id],
+      );
+
+      await session.runHeldWrites();
+
+      // The manta change holds: merged into ray from the stored values.
+      final after = await stored();
+      expect(after.map((s) => s.id), [ray.id]);
+      expect(after.single.count, 7);
+      expect(after.single.notes, 'wall\ndrift');
+      expect(await repo.getSightingById(manta.id), isNull);
+      // The moved turtle row is untouched on its new dive.
+      final moved = await repo.getSightingById(turtle.id);
+      expect(moved!.diveId, 'd2');
+      expect(moved.speciesId, 'turtle');
+    });
+
+    test('the survivor removed afterwards removes both', () async {
+      final session = await mergedTurtleIntoRay();
+      diveSightingsList.set(session, const []);
+
+      await session.runHeldWrites();
+
+      expect(await stored(), isEmpty);
+    });
+
+    test("the survivor's species changed afterwards takes the absorbed "
+        "row's photo tags along", () async {
+      final session = await mergedTurtleIntoRay();
+      diveSightingsList.set(session, [
+        for (final s in diveSightingsList.current(session)!)
+          s.copyWith(speciesId: 'manta', speciesName: 'Manta'),
+      ]);
+
+      await session.runHeldWrites();
+
+      final after = await stored();
+      expect(after.map((s) => s.id), [ray.id]);
+      expect(after.single.speciesId, 'manta');
+      expect(after.single.count, 5);
+      final moved = await tags.tagsForSighting(ray.id);
+      expect(moved, hasLength(2));
+      expect(moved.every((t) => t.speciesId == 'manta'), isTrue);
+    });
+
+    test('a sitting discarded writes nothing', () async {
+      final session = await mergedTurtleIntoRay();
+      session.dispose();
+
+      expect(await stored(), hasLength(2));
+      expect(await tags.tagsForSighting(turtle.id), hasLength(2));
+    });
   });
 
   test('the same sightings in another order are no change', () async {

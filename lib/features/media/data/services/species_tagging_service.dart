@@ -3,7 +3,9 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/data/services/sighting_species_changer.dart';
 import 'package:submersion/features/media/data/services/species_tag_removal.dart';
+import 'package:submersion/features/media/domain/services/app_tag_guards.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
@@ -30,6 +32,7 @@ class SpeciesTaggingService {
   final MediaRepository _media;
   final SpeciesRepository _species;
   final SpeciesTagRemoval _removal;
+  final SightingSpeciesChanger _changer;
 
   SpeciesTaggingService({
     required MediaSpeciesRepository tags,
@@ -38,7 +41,8 @@ class SpeciesTaggingService {
   }) : _tags = tags,
        _media = media,
        _species = species,
-       _removal = SpeciesTagRemoval(tags: tags, species: species);
+       _removal = SpeciesTagRemoval(tags: tags, species: species),
+       _changer = SightingSpeciesChanger(species: species, tags: tags);
 
   /// Tags [mediaId] by hand. A tag the app applied there for the species
   /// becomes the diver's (issue #4727), with its sighting, whichever came
@@ -86,6 +90,179 @@ class SpeciesTaggingService {
       }
     }
     return TagPhotosResult(tagged: tagged, failures: failures);
+  }
+
+  /// Changes the species of the tag of [fromSpeciesId] on [mediaId] to
+  /// [toSpeciesId] (issue #5884). The tag row keeps its id, notes and
+  /// confirmed state (see `MediaSpeciesRepository.changeTagSpecies`); a tag
+  /// the photo already has of the new species absorbs it.
+  ///
+  /// On a dive photo the linked sighting follows. When the tag is the only
+  /// one on the sighting, created it and the diver has not changed it, the
+  /// sighting itself changes species (and merges into the dive's sighting of
+  /// the new species if there is one). Otherwise the sighting stays and the
+  /// tag links the dive's sighting of the new species: found, or logged now
+  /// for a confirmed tag; for an app tag not yet confirmed, only found.
+  /// Returns the tag as it is afterwards, or null when there was none.
+  Future<MediaSpeciesTag?> changeTagSpecies({
+    required String mediaId,
+    required String fromSpeciesId,
+    required String toSpeciesId,
+  }) async {
+    if (fromSpeciesId == toSpeciesId) return findTag(mediaId, fromSpeciesId);
+    final tag = await _tags.findTag(mediaId, fromSpeciesId);
+    if (tag == null) return null;
+
+    final oldSightingId = tag.sightingId;
+    if (oldSightingId != null && tag.createdSighting) {
+      final sighting = await _species.getSightingById(oldSightingId);
+      final holders = await _tags.tagsForSighting(oldSightingId);
+      final onlyThisTag = holders.length == 1 && holders.first.id == tag.id;
+      if (sighting != null &&
+          onlyThisTag &&
+          mayRemoveCreatedSighting(
+            sighting: sighting,
+            otherTagsPointingAtIt: 0,
+          )) {
+        // The photo viewer's Save renames the photo's accepted animals
+        // once for all its changes (issue #5884).
+        await _changer.change(
+          oldSightingId,
+          toSpeciesId,
+          renameAccepted: false,
+        );
+        return await _tags.findTagById(tag.id) ??
+            await _tags.findTag(mediaId, toSpeciesId);
+      }
+    }
+
+    // The sighting stays where it is. Another tag of it takes over the
+    // mark that it was created for a tag, as when a tag is removed.
+    if (oldSightingId != null && tag.createdSighting) {
+      final others = [
+        for (final t in await _tags.tagsForSighting(oldSightingId))
+          if (t.id != tag.id) t,
+      ];
+      if (others.isNotEmpty) {
+        await _tags.handOverCreatedMarks(others.first.id, sighting: true);
+      }
+    }
+    final item = await _media.getMediaById(mediaId);
+    final diveId = item == null ? null : await _sightingDive(item);
+    String? sightingId;
+    var logged = false;
+    if (diveId != null) {
+      if (tag.unconfirmed) {
+        sightingId = await _existingSightingId(diveId, toSpeciesId);
+      } else {
+        final found = await _findOrLogSighting(diveId, toSpeciesId);
+        sightingId = found.id;
+        logged = found.logged;
+      }
+    }
+    final result = await _tags.changeTagSpecies(
+      tagId: tag.id,
+      speciesId: toSpeciesId,
+      relink: true,
+      sightingId: sightingId,
+      createdSighting: logged,
+    );
+    // A species the app created for this tag goes with the change, as with
+    // a removal, unless something else uses it.
+    await _removal.releaseCreatedSpecies(tag);
+    return result;
+  }
+
+  /// Gives several tags of [mediaId] their new species as one plan (issue
+  /// #5884): [renames] maps the species each tag has to the species it ends
+  /// with. A tag whose new species another tag is leaving waits for that
+  /// tag, so a chain (B to C, A to B) keeps every tag; a ring of tags (a
+  /// swap) exchanges their species, which merges nothing. Otherwise each
+  /// goes through [changeTagSpecies]. Tags the plan names that the photo no
+  /// longer has are skipped.
+  Future<void> changeTagSpeciesAll({
+    required String mediaId,
+    required Map<String, String> renames,
+  }) => inTransaction(() => _changeTagSpeciesAll(mediaId, renames));
+
+  /// Runs [body] as one transaction (or inside the one already open), for a
+  /// caller whose several species writes must happen whole or not at all.
+  Future<T> inTransaction<T>(Future<T> Function() body) =>
+      _tags.inTransaction(body);
+
+  Future<void> _changeTagSpeciesAll(
+    String mediaId,
+    Map<String, String> renames,
+  ) async {
+    final pending = {...renames}..removeWhere((from, to) => from == to);
+    while (pending.isNotEmpty) {
+      // A change whose target no pending change is leaving.
+      final free = pending.entries
+          .where((e) => !pending.containsKey(e.value))
+          .map((e) => e.key)
+          .toList();
+      if (free.isNotEmpty) {
+        for (final from in free) {
+          await changeTagSpecies(
+            mediaId: mediaId,
+            fromSpeciesId: from,
+            toSpeciesId: pending.remove(from)!,
+          );
+        }
+        continue;
+      }
+      // Only rings are left: follow one round.
+      final ring = <String>[pending.keys.first];
+      while (pending[ring.last] != ring.first) {
+        final next = pending[ring.last]!;
+        if (ring.contains(next)) {
+          ring.removeRange(0, ring.indexOf(next));
+          break;
+        }
+        ring.add(next);
+      }
+      final ids = <String>[];
+      for (final species in ring) {
+        final tag = await _tags.findTag(mediaId, species);
+        if (tag != null) ids.add(tag.id);
+      }
+      if (ids.length == ring.length) {
+        await _tags.rotateTagSpecies(ids);
+        await _relinkRotated(mediaId, ids);
+      }
+      ring.forEach(pending.remove);
+    }
+  }
+
+  /// After a ring of tags exchanged species, a tag that now has no sighting
+  /// gets the one [changeTagSpecies] gives it: on a dive photo the dive's
+  /// sighting of its species, found or, for a confirmed tag, logged now; an
+  /// unconfirmed app tag only finds one.
+  Future<void> _relinkRotated(String mediaId, List<String> tagIds) async {
+    final item = await _media.getMediaById(mediaId);
+    final diveId = item == null ? null : await _sightingDive(item);
+    if (diveId == null) return;
+    for (final id in tagIds) {
+      final tag = await _tags.findTagById(id);
+      if (tag == null || tag.sightingId != null) continue;
+      final String? sightingId;
+      var logged = false;
+      if (tag.unconfirmed) {
+        sightingId = await _existingSightingId(diveId, tag.speciesId);
+      } else {
+        final found = await _findOrLogSighting(diveId, tag.speciesId);
+        sightingId = found.id;
+        logged = found.logged;
+      }
+      if (sightingId == null) continue;
+      await _tags.changeTagSpecies(
+        tagId: tag.id,
+        speciesId: tag.speciesId,
+        relink: true,
+        sightingId: sightingId,
+        createdSighting: logged,
+      );
+    }
   }
 
   /// Removes a tag, with the sighting it logged (see [SpeciesTagRemoval]).
