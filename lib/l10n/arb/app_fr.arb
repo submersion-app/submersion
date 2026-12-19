@@ -8897,6 +8897,8 @@
   "settings_speciesId_introPhotos": "Suggère les espèces de vos photos. Fonctionne sur cet appareil. Vos photos ne le quittent jamais.",
   "settings_speciesId_linuxFfmpegHint": "Installez ffmpeg pour identifier aussi les espèces de vos vidéos.",
   "settings_speciesId_model": "Modèle",
+  "settings_speciesId_diverModel": "Trouver les plongeurs sur les photos",
+  "settings_speciesId_diverModelOffer": "Repère les plongeurs sur vos photos pour que vous puissiez dire qui est qui.",
   "settings_speciesId_modelNotDownloaded": "Non téléchargé",
   "settings_speciesId_modelNotAvailable": "Pas encore disponible",
   "settings_speciesId_modelNotForDevice": "Non disponible pour cet appareil",

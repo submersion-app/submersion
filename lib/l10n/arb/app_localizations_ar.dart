@@ -32753,6 +32753,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_speciesId_model => 'النموذج';
 
   @override
+  String get settings_speciesId_diverModel => 'العثور على الغواصين في الصور';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'يضع علامة على الغواصين في صورك لتحدد من يكون كل منهم.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'لم يُنزَّل';
 
   @override

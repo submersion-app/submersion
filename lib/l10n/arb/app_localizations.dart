@@ -51072,6 +51072,18 @@ abstract class AppLocalizations {
   /// **'Model'**
   String get settings_speciesId_model;
 
+  /// Title of the Marine life page row offering the diver model that a republished pack adds (issue #5887).
+  ///
+  /// In en, this message translates to:
+  /// **'Find divers in photos'**
+  String get settings_speciesId_diverModel;
+
+  /// What that download does, under its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks the divers on your photos, so you can say who each one is.'**
+  String get settings_speciesId_diverModelOffer;
+
   /// No description provided for @settings_speciesId_modelNotDownloaded.
   ///
   /// In en, this message translates to:

@@ -9183,6 +9183,8 @@
   "settings_speciesId_introPhotos": "מציע את המינים בתמונות שלך. פועל במכשיר הזה. התמונות שלך לא יוצאות ממנו לעולם.",
   "settings_speciesId_linuxFfmpegHint": "התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.",
   "settings_speciesId_model": "מודל",
+  "settings_speciesId_diverModel": "מציאת צוללים בתמונות",
+  "settings_speciesId_diverModelOffer": "מסמן את הצוללים בתמונות שלך כדי שתוכל לומר מי כל אחד מהם.",
   "settings_speciesId_modelNotDownloaded": "לא הורד",
   "settings_speciesId_modelNotAvailable": "עדיין לא זמין",
   "settings_speciesId_modelNotForDevice": "לא זמין למכשיר הזה",

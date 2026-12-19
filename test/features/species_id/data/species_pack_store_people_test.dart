@@ -195,6 +195,105 @@ void main() {
     return pack;
   }
 
+  group('taking the diver model in place (issue #5887)', () {
+    Uint8List anotherModel() {
+      final archive = Archive()
+        ..addFile(
+          ArchiveFile.bytes(
+            'detector-people.mlpackage/Manifest.json',
+            utf8.encode('{"model": 2}'),
+          ),
+        );
+      return Uint8List.fromList(ZipEncoder().encodeBytes(archive));
+    }
+
+    Future<InstalledPack> installedWithout() async {
+      final manifest = _manifest('2026.12.1');
+      await stage(manifest);
+      return store.install(manifest);
+    }
+
+    Future<File> downloaded(
+      InstalledPack pack,
+      SpeciesPackManifest manifest,
+      Uint8List bytes,
+    ) async {
+      final file = File(store.peopleModelDownloadPath(pack, manifest));
+      await file.writeAsBytes(bytes);
+      return file;
+    }
+
+    test('a verified download is unpacked and the manifest taken', () async {
+      final pack = await installedWithout();
+      final offered = _manifest('2026.12.1', people: _peopleZip);
+
+      final taken = await store.adoptPeopleModel(
+        pack,
+        offered,
+        await downloaded(pack, offered, _peopleZip),
+      );
+
+      expect(taken.peopleDetectorPath, isNotNull);
+      expect(taken.manifest.peopleDetector, isNotNull);
+      expect((await store.installed())!.peopleDetectorPath, isNotNull);
+      expect(
+        File(p.join(pack.directory, 'detector-people.coreml.zip')).existsSync(),
+        isFalse,
+      );
+    });
+
+    test('a download that is not the model listed is refused and the old '
+        'manifest kept', () async {
+      final pack = await installedWithout();
+      final offered = _manifest('2026.12.1', people: _peopleZip);
+
+      await expectLater(
+        store.adoptPeopleModel(
+          pack,
+          offered,
+          await downloaded(pack, offered, anotherModel()),
+        ),
+        throwsA(isA<PackManifestException>()),
+      );
+
+      final now = (await store.installed())!;
+      expect(now.manifest.peopleDetector, isNull);
+      expect(now.peopleDetectorPath, isNull);
+    });
+
+    test('a partial download never counts as the pack\'s model', () async {
+      final pack = await installedWithout();
+      final offered = _manifest('2026.12.1', people: _peopleZip);
+      await store.adoptManifest(pack, offered);
+      await downloaded(pack, offered, _peopleZip.sublist(0, 10));
+
+      expect((await store.installed())!.peopleDetectorPath, isNull);
+    });
+
+    test('a manifest whose people model changed drops the old model', () async {
+      final first = _manifest('2026.12.1', people: _peopleZip);
+      await stage(first, people: _peopleZip);
+      final pack = await store.install(first);
+      expect(pack.peopleDetectorPath, isNotNull);
+      final changed = _manifest('2026.12.1', people: anotherModel());
+
+      final adopted = await store.adoptManifest(pack, changed);
+
+      expect(adopted.peopleDetectorPath, isNull);
+      expect((await newStore().installed())!.peopleDetectorPath, isNull);
+    });
+
+    test('a manifest with the same people model keeps it', () async {
+      final first = _manifest('2026.12.1', people: _peopleZip);
+      await stage(first, people: _peopleZip);
+      final pack = await store.install(first);
+
+      final adopted = await store.adoptManifest(pack, first);
+
+      expect(adopted.peopleDetectorPath, pack.peopleDetectorPath);
+    });
+  });
+
   group('the people detector (issue #5887)', () {
     test('install unpacks the people model and exposes its path', () async {
       final manifest = _manifest('2026.12.1', people: _peopleZip);

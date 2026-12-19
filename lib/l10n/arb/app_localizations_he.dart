@@ -31567,6 +31567,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_speciesId_model => 'מודל';
 
   @override
+  String get settings_speciesId_diverModel => 'מציאת צוללים בתמונות';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'מסמן את הצוללים בתמונות שלך כדי שתוכל לומר מי כל אחד מהם.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'לא הורד';
 
   @override

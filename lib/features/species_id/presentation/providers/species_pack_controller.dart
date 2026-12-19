@@ -105,6 +105,10 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   var _fetched = false;
   final _log = LoggerService.forClass(SpeciesPackController);
 
+  /// The published manifest the last check read, if it read one: what the
+  /// diver model offer is worked out against (issue #5887).
+  SpeciesPackManifest? get published => _published;
+
   /// A download or install is under way: the page coming back must not
   /// replace its state, nor start a second one beside it.
   bool get _busy => state is PackDownloading || state is PackInstalling;

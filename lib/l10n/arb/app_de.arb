@@ -9342,6 +9342,8 @@
   "settings_speciesId_introPhotos": "Schlägt die Arten in deinen Fotos vor. Läuft auf diesem Gerät. Deine Fotos verlassen es nie.",
   "settings_speciesId_linuxFfmpegHint": "Installiere ffmpeg, um auch die Arten in deinen Videos zu bestimmen.",
   "settings_speciesId_model": "Modell",
+  "settings_speciesId_diverModel": "Taucher in Fotos finden",
+  "settings_speciesId_diverModelOffer": "Markiert die Taucher auf deinen Fotos, damit du sagen kannst, wer wer ist.",
   "settings_speciesId_modelNotDownloaded": "Nicht heruntergeladen",
   "settings_speciesId_modelNotAvailable": "Noch nicht verfügbar",
   "settings_speciesId_modelNotForDevice": "Für dieses Gerät nicht verfügbar",

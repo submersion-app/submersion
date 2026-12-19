@@ -9179,6 +9179,8 @@
   "settings_speciesId_introPhotos": "Stelt de soorten in je foto's voor. Draait op dit apparaat. Je foto's verlaten het nooit.",
   "settings_speciesId_linuxFfmpegHint": "Installeer ffmpeg om ook de soorten in je video's te herkennen.",
   "settings_speciesId_model": "Model",
+  "settings_speciesId_diverModel": "Duikers in foto's vinden",
+  "settings_speciesId_diverModelOffer": "Markeert de duikers op je foto's, zodat je kunt zeggen wie wie is.",
   "settings_speciesId_modelNotDownloaded": "Niet gedownload",
   "settings_speciesId_modelNotAvailable": "Nog niet beschikbaar",
   "settings_speciesId_modelNotForDevice": "Niet beschikbaar voor dit apparaat",

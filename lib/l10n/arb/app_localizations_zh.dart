@@ -30457,6 +30457,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_model => '模型';
 
   @override
+  String get settings_speciesId_diverModel => '在照片中查找潜水员';
+
+  @override
+  String get settings_speciesId_diverModelOffer => '在你的照片中标出潜水员，以便你指明每个人是谁。';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => '未下载';
 
   @override

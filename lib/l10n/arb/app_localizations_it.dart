@@ -32377,6 +32377,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_speciesId_model => 'Modello';
 
   @override
+  String get settings_speciesId_diverModel => 'Trova i subacquei nelle foto';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Segna i subacquei nelle tue foto, così puoi dire chi è ciascuno.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Non scaricato';
 
   @override

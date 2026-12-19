@@ -8897,6 +8897,8 @@
   "settings_speciesId_introPhotos": "Fajokat javasol a fotóidon. Ezen az eszközön fut. A fotóid soha nem hagyják el.",
   "settings_speciesId_linuxFfmpegHint": "Telepítsd az ffmpeg-et, hogy a videóidon is felismerd a fajokat.",
   "settings_speciesId_model": "Modell",
+  "settings_speciesId_diverModel": "Búvárok keresése a fotókon",
+  "settings_speciesId_diverModelOffer": "Megjelöli a búvárokat a fotóidon, hogy megmondhasd, ki kicsoda.",
   "settings_speciesId_modelNotDownloaded": "Nincs letöltve",
   "settings_speciesId_modelNotAvailable": "Még nem érhető el",
   "settings_speciesId_modelNotForDevice": "Ezen az eszközön nem érhető el",

@@ -31841,6 +31841,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_speciesId_model => 'Model';
 
   @override
+  String get settings_speciesId_diverModel => 'Find divers in photos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marks the divers on your photos, so you can say who each one is.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Not downloaded';
 
   @override

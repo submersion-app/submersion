@@ -32367,6 +32367,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_speciesId_model => 'Modelo';
 
   @override
+  String get settings_speciesId_diverModel =>
+      'Encontrar buceadores en las fotos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marca a los buceadores en tus fotos para que puedas decir quién es cada uno.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Sin descargar';
 
   @override

@@ -295,6 +295,16 @@ class SpeciesPackStore {
     SpeciesPackManifest manifest, {
     File? names,
   }) async {
+    // A people model other than the one the new manifest lists is never run
+    // with its numbers (issue #5887): it goes before the manifest is
+    // written, so a stop between leaves no stale model under a new block.
+    final peopleChanged =
+        _peopleEntry(pack.manifest)?.sha256 != _peopleEntry(manifest)?.sha256;
+    final oldPeople = pack.manifest.peopleDetectorFor(engine);
+    if (peopleChanged && oldPeople != null) {
+      final folder = Directory(p.join(pack.directory, oldPeople.detector.file));
+      if (await folder.exists()) await folder.delete(recursive: true);
+    }
     final namesFile = File(_namesPath(pack));
     if (names != null) await names.rename(namesFile.path);
     final target = File(p.join(pack.directory, _manifestName));
@@ -316,10 +326,71 @@ class SpeciesPackStore {
       directory: pack.directory,
       detectorPaths: pack.detectorPaths,
       classifierPath: pack.classifierPath,
-      peopleDetectorPath: manifest.peopleDetectorFor(engine) == null
+      peopleDetectorPath:
+          manifest.peopleDetectorFor(engine) == null || peopleChanged
           ? null
           : pack.peopleDetectorPath,
     );
+  }
+
+  /// This engine's people model file in [manifest], when it lists a people
+  /// detector this engine runs.
+  PackFile? _peopleEntry(SpeciesPackManifest manifest) {
+    final people = manifest.peopleDetectorFor(engine);
+    if (people == null) return null;
+    return manifest.fileNamed(
+      SpeciesPackManifest.modelFile(people.detector.file, engine),
+      engine,
+    );
+  }
+
+  /// Where the diver model [manifest] lists is downloaded beside [pack]
+  /// before [adoptPeopleModel] takes it (issue #5887). Not the name the
+  /// model's zip has once placed, so a partial download is never taken for
+  /// it.
+  String peopleModelDownloadPath(
+    InstalledPack pack,
+    SpeciesPackManifest manifest,
+  ) {
+    final people = manifest.peopleDetectorFor(engine);
+    if (people == null) {
+      throw ArgumentError('the manifest lists no people detector for $engine');
+    }
+    return p.join(
+      pack.directory,
+      '${SpeciesPackManifest.modelFile(people.detector.file, engine)}.download',
+    );
+  }
+
+  /// Takes the diver model the diver asked for into [pack] (issue #5887):
+  /// [zip], downloaded for [manifest], is checked against the size and
+  /// SHA-256 it lists, [manifest] is adopted, and the model is unpacked
+  /// beside the others. A zip that is not the one listed is removed and
+  /// refused, and the pack keeps its manifest. A model that does not unpack
+  /// leaves the pack without one, as a repair does.
+  Future<InstalledPack> adoptPeopleModel(
+    InstalledPack pack,
+    SpeciesPackManifest manifest,
+    File zip,
+  ) async {
+    final entry = _peopleEntry(manifest);
+    if (entry == null) {
+      throw ArgumentError('the manifest lists no people model for $engine');
+    }
+    if (await zip.length() != entry.size ||
+        (await sha256.bind(zip.openRead()).first).toString() != entry.sha256) {
+      await zip.delete();
+      throw const PackManifestException(
+        PackManifestFailure.malformed,
+        'the downloaded people model is not the one listed',
+      );
+    }
+    final adopted = await adoptManifest(pack, manifest);
+    await zip.rename(p.join(pack.directory, entry.name));
+    // Placed as an older app leaves it: the repair unpacks it, once more.
+    _peopleRepairs.remove(pack.directory);
+    final dir = Directory(pack.directory);
+    return _withPeopleRepaired(await _read(dir) ?? adopted, dir);
   }
 
   /// Where a names file for [pack] is downloaded before

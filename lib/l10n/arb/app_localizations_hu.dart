@@ -32195,6 +32195,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_speciesId_model => 'Modell';
 
   @override
+  String get settings_speciesId_diverModel => 'Búvárok keresése a fotókon';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Megjelöli a búvárokat a fotóidon, hogy megmondhasd, ki kicsoda.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Nincs letöltve';
 
   @override

@@ -32427,6 +32427,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_speciesId_model => 'Modèle';
 
   @override
+  String get settings_speciesId_diverModel =>
+      'Trouver les plongeurs sur les photos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Repère les plongeurs sur vos photos pour que vous puissiez dire qui est qui.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Non téléchargé';
 
   @override

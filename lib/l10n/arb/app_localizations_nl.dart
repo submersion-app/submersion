@@ -32162,6 +32162,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_speciesId_model => 'Model';
 
   @override
+  String get settings_speciesId_diverModel => 'Duikers in foto\'s vinden';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Markeert de duikers op je foto\'s, zodat je kunt zeggen wie wie is.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Niet gedownload';
 
   @override

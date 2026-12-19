@@ -30917,6 +30917,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_speciesId_model => 'モデル';
 
   @override
+  String get settings_speciesId_diverModel => '写真のダイバーを見つける';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      '写真のダイバーに印を付け、それぞれが誰かを指定できるようにします。';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => '未ダウンロード';
 
   @override

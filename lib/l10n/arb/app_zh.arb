@@ -9344,6 +9344,8 @@
   "settings_speciesId_introPhotos": "为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。",
   "settings_speciesId_linuxFfmpegHint": "安装 ffmpeg 即可同时识别视频中的物种。",
   "settings_speciesId_model": "模型",
+  "settings_speciesId_diverModel": "在照片中查找潜水员",
+  "settings_speciesId_diverModelOffer": "在你的照片中标出潜水员，以便你指明每个人是谁。",
   "settings_speciesId_modelNotDownloaded": "未下载",
   "settings_speciesId_modelNotAvailable": "暂不可用",
   "settings_speciesId_modelNotForDevice": "此设备不可用",

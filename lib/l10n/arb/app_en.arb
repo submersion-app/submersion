@@ -19142,6 +19142,10 @@
     "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
   },
   "settings_speciesId_model": "Model",
+  "settings_speciesId_diverModel": "Find divers in photos",
+  "@settings_speciesId_diverModel": {"description": "Title of the Marine life page row offering the diver model that a republished pack adds (issue #5887)."},
+  "settings_speciesId_diverModelOffer": "Marks the divers on your photos, so you can say who each one is.",
+  "@settings_speciesId_diverModelOffer": {"description": "What that download does, under its title."},
   "settings_speciesId_modelNotDownloaded": "Not downloaded",
   "settings_speciesId_modelNotAvailable": "Not available yet",
   "settings_speciesId_modelNotForDevice": "Not available for this device",
