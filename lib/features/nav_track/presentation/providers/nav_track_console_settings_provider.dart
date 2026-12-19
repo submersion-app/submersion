@@ -32,6 +32,11 @@ final navTrackConsoleSettingsProvider = FutureProvider.autoDispose
 
 /// [navTrackConsoleSettingsProvider]'s read of [route]'s `.T` file from
 /// [repository]; see there for when it is null.
+///
+/// The plan's upload time comes back on the route's own clock, as a UTC
+/// value holding the wall-clock time (the way the route's samples are
+/// kept): the console writes real UTC, and the bundle records the offset the
+/// route was put on. Without one, the device's zone at that time is used.
 Future<SeacraftEncSettings?> loadNavTrackConsoleSettings(
   NavTrackRepository repository,
   NavTrack route,
@@ -42,9 +47,17 @@ Future<SeacraftEncSettings?> loadNavTrackConsoleSettings(
   try {
     final file = await repository.getSourceFile(route.id);
     if (file == null || !isSeacraftEncBundleBytes(file)) return null;
-    final settings = readSeacraftEncBundle(file).settings;
-    if (settings == null) return null;
-    return readSeacraftEncSettings(settings);
+    final bundle = readSeacraftEncBundle(file);
+    final settingsFile = bundle.settings;
+    if (settingsFile == null) return null;
+    final settings = readSeacraftEncSettings(settingsFile);
+    final loadedAt = settings.planLoadedAt;
+    if (loadedAt == null) return settings;
+    return SeacraftEncSettings(
+      values: settings.values,
+      plan: settings.plan,
+      planLoadedAt: _onRouteClock(loadedAt, bundle.utcOffsetMinutes),
+    );
   } catch (e, stackTrace) {
     _log.warning(
       'Console settings of route ${route.id} cannot be read',
@@ -53,4 +66,13 @@ Future<SeacraftEncSettings?> loadNavTrackConsoleSettings(
     );
     return null;
   }
+}
+
+/// [utc] as wall-clock time held in a UTC value: shifted by
+/// [offsetMinutes], or by the device's zone at that time without one.
+DateTime _onRouteClock(DateTime utc, int? offsetMinutes) {
+  final offset = offsetMinutes == null
+      ? utc.toLocal().timeZoneOffset
+      : Duration(minutes: offsetMinutes);
+  return utc.toUtc().add(offset);
 }

@@ -87,7 +87,8 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
     if (loadedAt != null) {
       rows.add((
         l10n.navTrack_console_planLoaded,
-        units.formatDateTime(loadedAt.toLocal(), l10n: l10n),
+        // On the route's clock already (loadNavTrackConsoleSettings).
+        units.formatDateTime(loadedAt, l10n: l10n),
       ));
     }
     if (values['MODE'] case final mode?) {

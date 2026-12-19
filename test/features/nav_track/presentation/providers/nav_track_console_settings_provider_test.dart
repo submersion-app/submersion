@@ -14,7 +14,7 @@ import '../../../../helpers/nav_track_fixtures.dart';
 import '../../data/services/parsers/seacraft_enc_fixtures.dart';
 
 const _settingsText =
-    'MODE:M-P\nSEL 1\nPLAN:\n@Reef_Tour\n#1\n\$47 8 0\n50 20 0 Buoy\n##END\n';
+    '@@@1790000000 - MODE:M-P\nSEL 1\nPLAN:\n@Reef_Tour\n#1\n\$47 8 0\n50 20 0 Buoy\n##END\n';
 
 /// The console's settings read back from a route's stored bundle (#5921,
 /// design spec 2026-12-19-seacraft-enc-plan-and-source-names-design.md, D3).
@@ -86,5 +86,18 @@ void main() {
       file: Uint8List.fromList([...damaged.take(40), 0, 0, 0]),
     );
     expect(await loadNavTrackConsoleSettings(repo, route), isNull);
+  });
+
+  test('puts the plan upload time on the route\'s clock', () async {
+    final route = await store(file: bundle());
+    final settings = (await loadNavTrackConsoleSettings(repo, route))!;
+    // The bundle's offset is +60 min: 1790000000 is 14:13:20 UTC.
+    expect(
+      settings.planLoadedAt,
+      DateTime.fromMillisecondsSinceEpoch(
+        1790000000 * 1000,
+        isUtc: true,
+      ).add(const Duration(minutes: 60)),
+    );
   });
 }
