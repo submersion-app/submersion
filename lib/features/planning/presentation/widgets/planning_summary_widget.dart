@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 
+import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/saved_plans_delete.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_list.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/selection/selectable_list_scope.dart';
+import 'package:submersion/shared/selection/selection_app_bar.dart';
+import 'package:submersion/shared/selection/selection_controller.dart';
+import 'package:submersion/shared/selection/selection_state.dart';
 
 /// What the Planning detail pane shows before a tool is picked.
 ///
@@ -14,51 +20,109 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Deliberately no tool shortcuts. In split view the tool list is permanently
 /// visible in the master pane a few hundred pixels to the left, so repeating
 /// it here would duplicate rather than add.
-class PlanningSummaryWidget extends ConsumerWidget {
+///
+/// The saved plans are selected and deleted as in the app's other lists
+/// (issue #5874): Ctrl/Cmd-click or Select items starts a selection, whose bar
+/// takes the place of the section's label row.
+class PlanningSummaryWidget extends ConsumerStatefulWidget {
   const PlanningSummaryWidget({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+  ConsumerState<PlanningSummaryWidget> createState() =>
+      _PlanningSummaryWidgetState();
+}
 
-    return ListView(
-      padding: const EdgeInsets.all(24),
+class _PlanningSummaryWidgetState extends ConsumerState<PlanningSummaryWidget> {
+  final SelectionController _selection = SelectionController();
+
+  @override
+  void dispose() {
+    _selection.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // `value` keeps the rows through a refresh, so select-all does too.
+    final plans = ref.watch(divePlanSummariesProvider).value ?? const [];
+    final rowIds = savedPlanRowIds(plans, ref.watch(divePlanSortProvider));
+
+    return SelectableListScope(
+      controller: _selection,
+      selectableIds: rowIds,
+      child: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(
+            context.l10n.planning_appBar_title,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.planning_summary_prompt,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 24),
+          ValueListenableBuilder<SelectionState>(
+            valueListenable: _selection,
+            builder: (context, selection, _) => selection.isActive
+                ? SelectionAppBar(
+                    controller: _selection,
+                    selectableIds: rowIds,
+                    actions: const [],
+                    shell: SelectionBarShell.pane,
+                    onDelete: () => confirmAndDeleteSavedPlans(
+                      context,
+                      ref,
+                      _selection.value.checkedIds.toList(),
+                    ),
+                  )
+                : _labelRow(context, theme, hasPlans: rowIds.isNotEmpty),
+          ),
+          const SizedBox(height: 8),
+          SavedPlansList(selection: _selection),
+        ],
+      ),
+    );
+  }
+
+  /// The section's label with its sort and Select items buttons.
+  Widget _labelRow(
+    BuildContext context,
+    ThemeData theme, {
+    required bool hasPlans,
+  }) {
+    return Row(
       children: [
-        Text(
-          context.l10n.planning_appBar_title,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w600,
+        Expanded(
+          child: Text(
+            context.l10n.planning_summary_savedPlans.toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.outline,
+              letterSpacing: 0.6,
+            ),
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          context.l10n.planning_summary_prompt,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        IconButton(
+          icon: const Icon(Icons.sort, size: 20),
+          tooltip: context.l10n.planning_plannedDives_sortTooltip,
+          visualDensity: VisualDensity.compact,
+          onPressed: () => openSavedPlansSortSheet(context, ref),
+        ),
+        // Nothing to select in an empty list.
+        if (hasPlans)
+          IconButton(
+            key: const ValueKey('enter_selection'),
+            icon: const Icon(Icons.checklist, size: 20),
+            tooltip: context.l10n.common_selection_enterTooltip,
+            visualDensity: VisualDensity.compact,
+            onPressed: _selection.enterExplicit,
           ),
-        ),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.l10n.planning_summary_savedPlans.toUpperCase(),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.outline,
-                  letterSpacing: 0.6,
-                ),
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.sort, size: 20),
-              tooltip: context.l10n.planning_plannedDives_sortTooltip,
-              visualDensity: VisualDensity.compact,
-              onPressed: () => openSavedPlansSortSheet(context, ref),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const SavedPlansList(),
       ],
     );
   }
