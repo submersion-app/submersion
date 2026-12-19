@@ -467,6 +467,23 @@ void main() {
     expect(covers.calls, isEmpty);
   });
 
+  testWidgets('the strip menu Remove cover clears the cover at Save', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      cover: const SpeciesCover(speciesId: 'manta', mediaId: 'good'),
+    );
+    await tester.longPress(find.byKey(const ValueKey('species_strip_good')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove cover'));
+    await tester.pumpAndSettle();
+    expect(covers.calls, isEmpty);
+
+    await save(tester);
+    expect(covers.calls, [('clear', 'd1', 'manta')]);
+  });
+
   testWidgets('a locked page offers no cover menu on the strip (issue #5916)', (
     tester,
   ) async {

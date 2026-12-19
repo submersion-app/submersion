@@ -92,6 +92,15 @@ void main() {
     expect(cleared, ['clear']);
   });
 
+  testWidgets('a right click offers the cover menu too', (tester) async {
+    final log = await pump(tester);
+    await tester.tap(tile('i1'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use as cover'));
+    await tester.pumpAndSettle();
+    expect(log, [('set', 'p1', 'i1')]);
+  });
+
   testWidgets('with no cover callbacks a right click or a long press offers '
       'no menu, and the tile only opens its photo (issue #5916)', (
     tester,
