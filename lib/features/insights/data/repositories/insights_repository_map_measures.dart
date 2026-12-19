@@ -110,4 +110,156 @@ extension InsightsRepositoryMapMeasures on InsightsRepository {
       rethrow;
     }
   }
+
+  /// For each on-map site, its dives under [filter] that used [equipmentId].
+  Future<Map<String, int>> getSiteMapGearDives({
+    required String equipmentId,
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final df = _diveFilter(filter, alias: 'd');
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final rows = await _db
+          .customSelect(
+            'SELECT s.id AS site_id, COUNT(DISTINCT d.id) AS n '
+            'FROM dive_equipment e JOIN dives d ON d.id = e.dive_id '
+            'JOIN dive_sites s ON s.id = d.site_id '
+            'WHERE e.equipment_id = ? AND ${_siteOnMapSql('s')} '
+            '$diverFilter ${df.clause} '
+            'GROUP BY s.id',
+            variables: [
+              for (final p in [equipmentId, ?diverId, ...df.params])
+                Variable(p),
+            ],
+          )
+          .get();
+      return {
+        for (final r in rows) r.read<String>('site_id'): r.read<int>('n'),
+      };
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get site map gear dives',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// The gear used on any on-map dive under [filter], most dives first,
+  /// ties by name. Assembly parts are their own rows in `dive_equipment`, so
+  /// a part is listed with the dives it went on.
+  Future<List<({String id, String name, int dives})>> getSiteMapGearItems({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final df = _diveFilter(filter, alias: 'd');
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final rows = await _db
+          .customSelect(
+            'SELECT q.id AS id, q.name AS name, COUNT(DISTINCT d.id) AS n '
+            'FROM dive_equipment e JOIN equipment q ON q.id = e.equipment_id '
+            'JOIN dives d ON d.id = e.dive_id '
+            'JOIN dive_sites s ON s.id = d.site_id '
+            'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause} '
+            'GROUP BY q.id ORDER BY n DESC, q.name, q.id',
+            variables: [
+              for (final p in [?diverId, ...df.params]) Variable(p),
+            ],
+          )
+          .get();
+      return [
+        for (final r in rows)
+          (
+            id: r.read<String>('id'),
+            name: r.read<String>('name'),
+            dives: r.read<int>('n'),
+          ),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get site map gear items',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// The custom field keys set to a non-blank value on any on-map dive under
+  /// [filter], most dives first, ties by key.
+  Future<List<({String key, int dives})>> getSiteMapCustomFieldKeys({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final df = _diveFilter(filter, alias: 'd');
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final rows = await _db
+          .customSelect(
+            'SELECT f.field_key AS k, COUNT(DISTINCT d.id) AS n '
+            'FROM dive_custom_fields f JOIN dives d ON d.id = f.dive_id '
+            'JOIN dive_sites s ON s.id = d.site_id '
+            "WHERE TRIM(f.field_value) <> '' AND ${_siteOnMapSql('s')} "
+            '$diverFilter ${df.clause} '
+            'GROUP BY f.field_key ORDER BY n DESC, f.field_key',
+            variables: [
+              for (final p in [?diverId, ...df.params]) Variable(p),
+            ],
+          )
+          .get();
+      return [
+        for (final r in rows)
+          (key: r.read<String>('k'), dives: r.read<int>('n')),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get site map custom field keys',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// The on-map dives money can land on: the view filter only, as the Dive
+  /// spending report counts them (a dive excluded from statistics still cost
+  /// what it cost), never a planned dive or an open draft.
+  Future<List<SiteMapDive>> getSiteMapMoneyDives({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final view = _viewFilterOnly(filter, alias: 'd');
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final rows = await _db
+          .customSelect(
+            'SELECT d.id AS id, s.id AS site_id, d.trip_id AS trip_id '
+            'FROM dives d JOIN dive_sites s ON s.id = d.site_id '
+            'WHERE ${_siteOnMapSql('s')} AND d.is_planned = 0 '
+            'AND d.is_draft = 0 $diverFilter ${view.clause}',
+            variables: [
+              for (final p in [?diverId, ...view.params]) Variable(p),
+            ],
+          )
+          .get();
+      return [
+        for (final r in rows)
+          (
+            diveId: r.read<String>('id'),
+            siteId: r.read<String>('site_id'),
+            tripId: r.read<String?>('trip_id'),
+          ),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get site map money dives',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
 }

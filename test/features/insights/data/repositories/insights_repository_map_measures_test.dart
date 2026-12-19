@@ -92,4 +92,71 @@ void main() {
       expect(change, isEmpty);
     });
   });
+
+  test('gear dives count dives that used the item', () async {
+    final s = await seed.site();
+    final other = await seed.site();
+    final reg = await seed.equipment('Regulator');
+    final d1 = await seed.dive(siteId: s);
+    await seed.dive(siteId: s);
+    final d3 = await seed.dive(siteId: other);
+    await seed.gear(d1, reg);
+    await seed.gear(d3, reg);
+
+    final dives = await repository.getSiteMapGearDives(equipmentId: reg);
+    expect(dives, {s: 1, other: 1});
+  });
+
+  test('gear items rank by dives', () async {
+    final s = await seed.site();
+    final reg = await seed.equipment('Regulator');
+    final fins = await seed.equipment('Fins');
+    final d1 = await seed.dive(siteId: s);
+    final d2 = await seed.dive(siteId: s);
+    await seed.gear(d1, reg);
+    await seed.gear(d1, fins);
+    await seed.gear(d2, fins);
+    final offMap = await seed.dive(siteId: null);
+    await seed.gear(offMap, reg);
+
+    final items = await repository.getSiteMapGearItems();
+    expect(items, [
+      (id: fins, name: 'Fins', dives: 2),
+      (id: reg, name: 'Regulator', dives: 1),
+    ]);
+  });
+
+  test('custom field keys skip blank values', () async {
+    final s = await seed.site();
+    final d1 = await seed.dive(siteId: s);
+    final d2 = await seed.dive(siteId: s);
+    await seed.customField(d1, 'Boat', 'Nautilus');
+    await seed.customField(d2, 'Boat', 'Aggressor');
+    await seed.customField(d1, 'Guide', '   ');
+
+    final keys = await repository.getSiteMapCustomFieldKeys();
+    expect(keys, [(key: 'Boat', dives: 2)]);
+  });
+
+  test(
+    'money dives keep excluded dives and drop planned and draft ones',
+    () async {
+      final s = await seed.site();
+      final t = await seed.trip();
+      final kept = await seed.dive(siteId: s, tripId: t);
+      final excluded = await seed.dive(siteId: s, excluded: true);
+      await seed.dive(siteId: s, planned: true);
+      await seed.dive(siteId: s, draft: true);
+      await seed.dive(siteId: null);
+
+      final dives = await repository.getSiteMapMoneyDives();
+      expect(
+        dives,
+        unorderedEquals([
+          (diveId: kept, siteId: s, tripId: t),
+          (diveId: excluded, siteId: s, tripId: null),
+        ]),
+      );
+    },
+  );
 }

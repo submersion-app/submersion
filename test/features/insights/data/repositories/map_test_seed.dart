@@ -75,6 +75,8 @@ class MapTestSeed {
     bool excluded = false,
     bool excludedFromGas = false,
     bool planned = false,
+    bool draft = false,
+    String? tripId,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -101,6 +103,8 @@ class MapTestSeed {
             excludedFromStats: Value(excluded),
             excludedFromGasStats: Value(excludedFromGas),
             isPlanned: Value(planned),
+            isDraft: Value(draft),
+            tripId: Value(tripId),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),
@@ -160,6 +164,66 @@ class MapTestSeed {
             id: Value(_id('sighting')),
             diveId: Value(diveId),
             speciesId: Value(speciesId),
+          ),
+        );
+  }
+
+  /// A trip named [name].
+  Future<String> trip({String name = 'Trip'}) async {
+    final id = _id('trip');
+    await db
+        .into(db.trips)
+        .insert(
+          TripsCompanion(
+            id: Value(id),
+            name: Value(name),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A piece of gear named [name].
+  Future<String> equipment(String name) async {
+    final id = _id('gear');
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion(
+            id: Value(id),
+            name: Value(name),
+            type: const Value('regulator'),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// Records [equipmentId] as used on [diveId].
+  Future<void> gear(String diveId, String equipmentId) async {
+    await db
+        .into(db.diveEquipment)
+        .insert(
+          DiveEquipmentCompanion(
+            diveId: Value(diveId),
+            equipmentId: Value(equipmentId),
+          ),
+        );
+  }
+
+  /// Sets custom field [key] to [value] on [diveId].
+  Future<void> customField(String diveId, String key, String value) async {
+    await db
+        .into(db.diveCustomFields)
+        .insert(
+          DiveCustomFieldsCompanion(
+            id: Value(_id('field')),
+            diveId: Value(diveId),
+            fieldKey: Value(key),
+            fieldValue: Value(value),
+            createdAt: const Value(0),
           ),
         );
   }
