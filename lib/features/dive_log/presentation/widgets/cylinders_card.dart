@@ -455,7 +455,10 @@ class CylindersCard extends ConsumerWidget {
     // An Avelo Hydrotank is breathed, but its pressure rises and falls with
     // the water pumped in for buoyancy (issue #4657): its drop is no gas
     // used, so the card shows its pressures and says why it has no figures.
-    final waterDriven = tank.role.isUnmeasuredBreathingGas;
+    // A surface supply hose is breathed and unmeasured too (issue #5753),
+    // but holds no water: only the Hydrotank gets the water figure and note.
+    final unmeasured = tank.role.isUnmeasuredBreathingGas;
+    final waterDriven = tank.role == TankRole.hydrotank;
 
     // Kept under the shown water label, so the card keeps its size while
     // the cursor moves (see [cylinderFigureLabels]).
@@ -594,21 +597,21 @@ class CylindersCard extends ConsumerWidget {
                     FieldAttributionBadge(sourceName: name),
                 ],
               ),
-            if (breathing && !waterDriven && hasUsed && gasUsedLiters != null)
+            if (breathing && !unmeasured && hasUsed && gasUsedLiters != null)
               Text(
                 l10n.diveLog_cylinders_gasUsed(
                   '${units.convertVolume(gasUsedLiters).round()} '
                   '${units.volumeSymbol}',
                 ),
               ),
-            if (breathing && !waterDriven)
+            if (breathing && !unmeasured)
               if (loopUseRate(units, cylinderSac) case final loopUse?)
                 Text(
                   key: Key('tank-loop-use-${tank.id}'),
                   l10n.diveLog_cylinders_loopUse(loopUse),
                 ),
             if (breathing &&
-                !waterDriven &&
+                !unmeasured &&
                 cylinderSac != null &&
                 cylinderSac.hasValidSac)
               for (final line in cylinderConsumptionItems(
@@ -625,7 +628,7 @@ class CylindersCard extends ConsumerWidget {
             ],
           ],
         ),
-        if (breathing && !waterDriven)
+        if (breathing && !unmeasured)
           ?partialSeriesNote(
             context,
             tankId: tank.id,
