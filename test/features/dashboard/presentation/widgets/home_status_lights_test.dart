@@ -8,6 +8,7 @@ import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -105,6 +106,36 @@ void main() {
       HomeChipType.insurance,
     });
     expect(lights.every((l) => l.safety), isTrue);
+  });
+
+  testWidgets('a lone gear chip names the Identifier but not the longer '
+      'marks (#5622)', (tester) async {
+    final worst = _overdue.worst;
+    final lights = await _lights(
+      tester,
+      DashboardGauges(
+        gearOverdue: GearSeverityGroup(
+          count: 1,
+          worst: GearGauge(
+            type: worst.type,
+            itemId: worst.itemId,
+            itemName: 'HP100',
+            marks: const [
+              GearIdentifierMark('P2'),
+              GearSerialMark('FB-2019-004512'),
+            ],
+            status: worst.status,
+          ),
+        ),
+        hasGear: true,
+        insurance: null,
+        noFlyStatus: null,
+        daysSinceLastDive: null,
+      ),
+    );
+    final gear = lights.singleWhere((l) => l.type == HomeChipType.gear);
+    // A one-line chip: the serial would push "overdue" out of sight.
+    expect(gear.label, 'HP100 · P2 service overdue');
   });
 
   testWidgets('hiding a chip removes its light', (tester) async {

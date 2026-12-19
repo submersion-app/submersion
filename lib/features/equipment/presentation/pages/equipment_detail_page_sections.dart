@@ -229,7 +229,9 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                     (d) =>
                         d.group == AttributeGroup.spec &&
                         !(showsInstallAge &&
-                            d.key == EquipmentAttrKeys.installedDate),
+                            d.key == EquipmentAttrKeys.installedDate) &&
+                        // A DIN thread only under a DIN connection (#5808).
+                        attributeDependencyMet(d, equipment.attrText),
                   ))
                 if (equipment.attributes.firstWhereOrNull(
                       (a) => !a.isCustom && a.key == def.key,

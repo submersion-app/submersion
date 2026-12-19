@@ -404,6 +404,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'map_noaa_charts': 'whether maps draw NOAA charts, US waters only',
     'map_seamarks': 'whether maps draw OpenSeaMap seamarks',
     'map_style': 'Map style',
+    'marine_life_naming_level': 'how readily marine life identification suggests a species, a NamingLevel id',
+    'marine_life_naming_level_adopted': 'true when marineLifeNamingLevel was carried over from this device\'s old preference rather than chosen',
     'max_o2_depth_enabled': 'Explicit MOD for 100% O2: bypasses the ppO2 formula (and any environment adjustment) for a pure-O2 deco gas when on',
     'no_fly_preset': 'Flying-after-diving conservatism (NoFlyPreset.dbValue, v125)',
     'omit_unused_oc_gases': 'Whether a rebreather download leaves out an open-circuit gas that no transmitter read and the diver never breathed',

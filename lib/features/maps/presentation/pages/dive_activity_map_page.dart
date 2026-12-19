@@ -155,7 +155,7 @@ class _DiveActivityMapPageState extends ConsumerState<DiveActivityMapPage>
           onPressed: () => _backToList(context),
         ),
         IconButton(
-          icon: const Icon(Icons.zoom_out_map),
+          icon: const Icon(kFitAllIcon),
           tooltip: context.l10n.diveLog_map_tooltip_fitAllSites,
           onPressed: () => _camera.fitAll(
             _sitePoints(sitesAsync.value?.map((s) => s.site) ?? const []),

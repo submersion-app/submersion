@@ -1007,6 +1007,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(profileMetricsFollowViewport: value);
 
   @override
+  Future<void> setMarineLifeNamingLevel(String id) async =>
+      state = state.copyWith(marineLifeNamingLevel: id);
+
+  @override
   Future<void> setProfileZoomMode(ProfileZoomMode mode) async =>
       state = state.copyWith(
         profileZoomTimeOnly: mode == ProfileZoomMode.timeOnly,

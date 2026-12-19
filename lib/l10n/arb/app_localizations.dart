@@ -3437,6 +3437,48 @@ abstract class AppLocalizations {
   /// **'View fullscreen map'**
   String get trips_story_dayMap_expand;
 
+  /// No description provided for @trips_worldMap_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of your trips'**
+  String get trips_worldMap_semantics;
+
+  /// No description provided for @trips_worldMap_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips map'**
+  String get trips_worldMap_title;
+
+  /// No description provided for @trips_worldMap_tripGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} trips here}}'**
+  String trips_worldMap_tripGroup(int count);
+
+  /// No description provided for @trips_planMap_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Map of {count} place on this trip} other{Map of {count} places on this trip}}'**
+  String trips_planMap_semantics(int count);
+
+  /// No description provided for @trips_planMap_invite.
+  ///
+  /// In en, this message translates to:
+  /// **'The sites you want to dive will show on a map here.'**
+  String get trips_planMap_invite;
+
+  /// No description provided for @trips_planMap_inviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sites'**
+  String get trips_planMap_inviteAction;
+
+  /// No description provided for @trips_planMap_placeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} places here}}'**
+  String trips_planMap_placeGroup(int count);
+
   /// No description provided for @trips_story_dayMap_divePin.
   ///
   /// In en, this message translates to:
@@ -18475,6 +18517,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loop use {rate}'**
   String diveLog_cylinders_loopUse(String rate);
+
+  /// Cylinders card detail item for a cylinder breathed in turns with another over one shared time, as a sidemount pair is (issue #5810): its RMV is its share of the diver's RMV over that time, shown against that total, e.g. "RMV 8.1 of 14.8 L/min". share is the number alone; total carries the unit.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV {share} of {total}'**
+  String diveLog_cylinders_rmvShare(String share, String total);
 
   /// Cylinders card detail item: maximum operating depth, e.g. "MOD 33m"
   ///
@@ -33590,12 +33638,6 @@ abstract class AppLocalizations {
   /// **'No grouping'**
   String get marineLife_speciesPage_groupBy_none;
 
-  /// No description provided for @marineLife_speciesPage_groupBy_category.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get marineLife_speciesPage_groupBy_category;
-
   /// No description provided for @marineLife_speciesPage_groupBy_firstSeen.
   ///
   /// In en, this message translates to:
@@ -33614,6 +33656,34 @@ abstract class AppLocalizations {
   /// **'Site'**
   String get marineLife_speciesPage_groupBy_site;
 
+  /// The value shown in the Group menu label while the species list is not grouped
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get marineLife_speciesPage_groupBy_noneShort;
+
+  /// Label of the sort menu over the species list, carrying the current order
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {value}'**
+  String marineLife_speciesPage_sortLabel(String value);
+
+  /// Label of the grouping menu over the species list, carrying the current grouping
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {value}'**
+  String marineLife_speciesPage_groupLabel(String value);
+
+  /// One line over the species list: the species count, already formatted, and how many were first seen this year
+  ///
+  /// In en, this message translates to:
+  /// **'{species} · {count} new in {year}'**
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  );
+
   /// No description provided for @marineLife_speciesPage_noTrip.
   ///
   /// In en, this message translates to:
@@ -33625,12 +33695,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No site'**
   String get marineLife_speciesPage_noSite;
-
-  /// No description provided for @marineLife_speciesPage_seeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get marineLife_speciesPage_seeAll;
 
   /// No description provided for @marineLife_speciesPage_showList.
   ///
@@ -34033,6 +34097,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show fewer'**
   String get marineLife_speciesDetail_showFewer;
+
+  /// Button that unfolds a long species description
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get marineLife_speciesDetail_descriptionMore;
+
+  /// Button that folds a long species description again
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get marineLife_speciesDetail_descriptionLess;
 
   /// No description provided for @marineLife_speciesDetail_unknownSite.
   ///
@@ -35942,6 +36018,528 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Courses'**
   String get nav_courses;
+
+  /// Training tab label for the reference topics, such as the dive hand signals
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get nav_reference;
+
+  /// Name of the hand signals topic in the Training Reference tab
+  ///
+  /// In en, this message translates to:
+  /// **'Hand signals'**
+  String get training_reference_handSignals_title;
+
+  /// Line under the hand signals topic: the kinds of signal it covers
+  ///
+  /// In en, this message translates to:
+  /// **'Underwater, at the surface and with a light'**
+  String get training_reference_handSignals_subtitle;
+
+  /// Shown in the desktop detail pane when no reference topic is open
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a topic to read it.'**
+  String get training_reference_pickTopic;
+
+  /// Note at the top of the hand signals topic: signals vary, agree on them at the briefing
+  ///
+  /// In en, this message translates to:
+  /// **'Signals vary between agencies and regions. Agree on them with your buddy at the briefing.'**
+  String get training_signals_briefingNote;
+
+  /// Credit line under the hand signals for the CC BY-SA illustrations; keep the names, Wikimedia Commons, Submersion and the licence as is
+  ///
+  /// In en, this message translates to:
+  /// **'Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.'**
+  String get training_signals_credit;
+
+  /// Hand signals topic section heading: Basics
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get training_signals_group_basics;
+
+  /// Hand signals topic section heading: Air
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get training_signals_group_air;
+
+  /// Hand signals topic section heading: Buddy and direction
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy and direction'**
+  String get training_signals_group_buddy;
+
+  /// Hand signals topic section heading: Problems
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get training_signals_group_problems;
+
+  /// Hand signals topic section heading: At the surface
+  ///
+  /// In en, this message translates to:
+  /// **'At the surface'**
+  String get training_signals_group_surface;
+
+  /// Hand signals topic section heading: Light signals
+  ///
+  /// In en, this message translates to:
+  /// **'Light signals'**
+  String get training_signals_group_light;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get training_signals_ok_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Join thumb and index finger in a ring, other fingers straight.'**
+  String get training_signals_ok_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Are you OK? Or, as a reply: I\'m OK.'**
+  String get training_signals_ok_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get training_signals_problem_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a flat hand palm down, fingers apart, and rock it from side to side.'**
+  String get training_signals_problem_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Something is wrong. Point at the problem if you can.'**
+  String get training_signals_problem_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get training_signals_up_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Make a fist with the thumb pointing up.'**
+  String get training_signals_up_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Go up, or end the dive.'**
+  String get training_signals_up_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get training_signals_down_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Make a fist with the thumb pointing down.'**
+  String get training_signals_down_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Go down.'**
+  String get training_signals_down_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get training_signals_stop_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold up a flat hand, fingers together, palm towards your buddy.'**
+  String get training_signals_stop_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Stop, or hold where you are.'**
+  String get training_signals_stop_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down'**
+  String get training_signals_slowDown_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Move a flat hand, palm down, slowly up and down.'**
+  String get training_signals_slowDown_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down, take it easy, relax.'**
+  String get training_signals_slowDown_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Level off'**
+  String get training_signals_levelOff_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Move a flat hand, palm down and fingers spread, slowly from side to side.'**
+  String get training_signals_levelOff_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Stay at this depth.'**
+  String get training_signals_levelOff_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Low on air'**
+  String get training_signals_lowOnAir_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold up a clenched fist, steady, palm side forward.'**
+  String get training_signals_lowOnAir_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m low on gas, or on reserve.'**
+  String get training_signals_lowOnAir_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Out of air'**
+  String get training_signals_outOfAir_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a flat hand across your throat.'**
+  String get training_signals_outOfAir_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m out of air. Emergency.'**
+  String get training_signals_outOfAir_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Share air'**
+  String get training_signals_shareAir_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point to your mouth with fingers and thumb together, moving the hand to and fro.'**
+  String get training_signals_shareAir_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Give me air now.'**
+  String get training_signals_shareAir_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Check your gas'**
+  String get training_signals_checkGas_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold one hand flat, palm up, and lay two fingers of the other hand across it.'**
+  String get training_signals_checkGas_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'How much gas do you have left?'**
+  String get training_signals_checkGas_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Stay together'**
+  String get training_signals_stayTogether_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Hold both index fingers side by side, touching.'**
+  String get training_signals_stayTogether_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Stay with your buddy.'**
+  String get training_signals_stayTogether_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Follow me'**
+  String get training_signals_followMe_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point the way with your index finger.'**
+  String get training_signals_followMe_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Follow me in this direction.'**
+  String get training_signals_followMe_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get training_signals_look_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point two fingers at your eyes, then at what to see.'**
+  String get training_signals_look_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Look at that.'**
+  String get training_signals_look_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Turn around'**
+  String get training_signals_turnAround_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Raise your index finger and circle it.'**
+  String get training_signals_turnAround_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Turn around, or head back.'**
+  String get training_signals_turnAround_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Ear problem'**
+  String get training_signals_earProblem_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Point at your ear.'**
+  String get training_signals_earProblem_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t clear this ear.'**
+  String get training_signals_earProblem_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Cramp'**
+  String get training_signals_cramp_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Clench and open your fist, then point at the cramp.'**
+  String get training_signals_cramp_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I have a cramp.'**
+  String get training_signals_cramp_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Cold'**
+  String get training_signals_cold_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Cross your arms and rub your upper arms.'**
+  String get training_signals_cold_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m cold.'**
+  String get training_signals_cold_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Dizzy'**
+  String get training_signals_dizzy_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Circle your index finger beside your head.'**
+  String get training_signals_dizzy_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I feel dizzy.'**
+  String get training_signals_dizzy_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK, hand on head'**
+  String get training_signals_surfaceOkHead_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the top of your head with one hand, elbow out to the side.'**
+  String get training_signals_surfaceOkHead_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m OK. Seen from further away than the hand signal.'**
+  String get training_signals_surfaceOkHead_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK, both arms'**
+  String get training_signals_surfaceOkArms_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Join both hands above your head in a large ring.'**
+  String get training_signals_surfaceOkArms_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m OK. Seen from far away, such as from the boat.'**
+  String get training_signals_surfaceOkArms_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get training_signals_surfaceDistress_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Wave one or both arms in a wide arc.'**
+  String get training_signals_surfaceDistress_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency. Come and get me now.'**
+  String get training_signals_surfaceDistress_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'OK with a light'**
+  String get training_signals_lightOk_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a slow circle with the beam on the bottom.'**
+  String get training_signals_lightOk_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Are you OK? Or, as a reply: I\'m OK.'**
+  String get training_signals_lightOk_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Attention'**
+  String get training_signals_lightAttention_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Move the beam slowly from side to side.'**
+  String get training_signals_lightAttention_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'Look at me, or look here.'**
+  String get training_signals_lightAttention_means;
+
+  /// Dive hand signal name
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get training_signals_lightEmergency_name;
+
+  /// How to make this dive hand signal, one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Rapidly move the beam from side to side until your buddy looks, then point it away from their eyes.'**
+  String get training_signals_lightEmergency_how;
+
+  /// What this dive hand signal means, one or two short sentences
+  ///
+  /// In en, this message translates to:
+  /// **'I need help now.'**
+  String get training_signals_lightEmergency_means;
 
   /// Navigation label for dive centers section
   ///
@@ -41725,6 +42323,12 @@ abstract class AppLocalizations {
   /// **'Surface int.'**
   String get navShortcut_short_surfaceInterval;
 
+  /// No description provided for @navShortcut_short_unitConverter.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get navShortcut_short_unitConverter;
+
   /// Short nav bar label for the Trimix blender shortcut; must fit one bottom-bar slot.
   ///
   /// In en, this message translates to:
@@ -44033,6 +44637,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'List arrangement record'**
   String get settings_conflict_field_listArrangementHlc;
+
+  /// Label for the clock the marine life naming level (how readily species identification suggests a species) syncs under, in a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Species suggestion clock'**
+  String get settings_conflict_field_marineLifeNamingLevelHlc;
+
+  /// Label, in a sync conflict, for the mark that the marine life naming level was carried over from a device's earlier setting rather than chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion level carried over'**
+  String get settings_conflict_field_marineLifeNamingLevelAdopted;
 
   /// A saved list sort in a sync conflict: the sort field, then its direction
   ///
@@ -54810,6 +55426,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Geographic'**
   String get insights_category_geographic_title;
+
+  /// No description provided for @insights_category_map_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get insights_category_map_title;
+
+  /// No description provided for @insights_category_map_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dives, layer by layer'**
+  String get insights_category_map_subtitle;
+
+  /// No description provided for @insights_map_layers_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get insights_map_layers_title;
+
+  /// No description provided for @insights_map_layers_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show layers'**
+  String get insights_map_layers_show;
+
+  /// No description provided for @insights_map_layers_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide layers'**
+  String get insights_map_layers_hide;
+
+  /// No description provided for @insights_map_legend_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show legend'**
+  String get insights_map_legend_show;
+
+  /// No description provided for @insights_map_legend_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide legend'**
+  String get insights_map_legend_hide;
+
+  /// No description provided for @insights_map_group_yourDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dives'**
+  String get insights_map_group_yourDives;
+
+  /// No description provided for @insights_map_layer_sites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites'**
+  String get insights_map_layer_sites;
+
+  /// No description provided for @insights_map_layer_density.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive density'**
+  String get insights_map_layer_density;
+
+  /// No description provided for @insights_map_layer_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey lines'**
+  String get insights_map_layer_journey;
+
+  /// No description provided for @insights_map_sizeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Size by'**
+  String get insights_map_sizeBy;
+
+  /// No description provided for @insights_map_colorBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Color by'**
+  String get insights_map_colorBy;
+
+  /// No description provided for @insights_map_size_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get insights_map_size_dives;
+
+  /// No description provided for @insights_map_size_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time underwater'**
+  String get insights_map_size_time;
+
+  /// No description provided for @insights_map_size_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same size'**
+  String get insights_map_size_same;
+
+  /// No description provided for @insights_map_color_none.
+  ///
+  /// In en, this message translates to:
+  /// **'One color'**
+  String get insights_map_color_none;
+
+  /// No description provided for @insights_map_color_measures.
+  ///
+  /// In en, this message translates to:
+  /// **'Measures'**
+  String get insights_map_color_measures;
+
+  /// No description provided for @insights_map_color_categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get insights_map_color_categories;
+
+  /// No description provided for @insights_map_measure_deepest.
+  ///
+  /// In en, this message translates to:
+  /// **'Deepest depth'**
+  String get insights_map_measure_deepest;
+
+  /// No description provided for @insights_map_measure_rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get insights_map_measure_rating;
+
+  /// No description provided for @insights_map_category_circuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Circuit'**
+  String get insights_map_category_circuit;
+
+  /// No description provided for @insights_map_legend_noData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get insights_map_legend_noData;
+
+  /// No description provided for @insights_map_legend_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get insights_map_legend_other;
+
+  /// No description provided for @insights_map_legend_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {measure}'**
+  String insights_map_legend_size(String measure);
+
+  /// No description provided for @insights_map_legend_densityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer dives'**
+  String get insights_map_legend_densityLow;
+
+  /// No description provided for @insights_map_legend_densityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'More dives'**
+  String get insights_map_legend_densityHigh;
+
+  /// No description provided for @insights_map_legend_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Thicker lines were traveled more often. Fainter lines are older.'**
+  String get insights_map_legend_journey;
+
+  /// No description provided for @insights_map_offMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive isn\'t on the map} other{{count} dives aren\'t on the map}}'**
+  String insights_map_offMap(int count);
+
+  /// No description provided for @insights_map_card_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive} other{{count} dives}}'**
+  String insights_map_card_dives(int count);
+
+  /// No description provided for @insights_map_cluster_sites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site} other{{count} sites}}'**
+  String insights_map_cluster_sites(int count);
+
+  /// No description provided for @insights_map_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives on the map yet'**
+  String get insights_map_empty_title;
+
+  /// No description provided for @insights_map_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives appear here once their sites have coordinates.'**
+  String get insights_map_empty_body;
+
+  /// No description provided for @insights_map_semantics_site.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {dives}'**
+  String insights_map_semantics_site(String name, String dives);
+
+  /// No description provided for @insights_map_size_species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species seen'**
+  String get insights_map_size_species;
+
+  /// No description provided for @insights_map_size_money.
+  ///
+  /// In en, this message translates to:
+  /// **'Money spent'**
+  String get insights_map_size_money;
+
+  /// No description provided for @insights_map_measure_species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species seen'**
+  String get insights_map_measure_species;
+
+  /// No description provided for @insights_map_measure_spentPerDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent per dive'**
+  String get insights_map_measure_spentPerDive;
+
+  /// No description provided for @insights_map_measure_firstVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'First visit'**
+  String get insights_map_measure_firstVisit;
+
+  /// No description provided for @insights_map_measure_lastVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit'**
+  String get insights_map_measure_lastVisit;
+
+  /// No description provided for @insights_map_measure_yearChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months vs the 12 before'**
+  String get insights_map_measure_yearChange;
+
+  /// No description provided for @insights_map_measure_gearShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear used'**
+  String get insights_map_measure_gearShare;
+
+  /// No description provided for @insights_map_category_tide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tide'**
+  String get insights_map_category_tide;
+
+  /// No description provided for @insights_map_category_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get insights_map_category_tag;
+
+  /// No description provided for @insights_map_category_customField.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom field'**
+  String get insights_map_category_customField;
+
+  /// No description provided for @insights_map_category_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Training course'**
+  String get insights_map_category_course;
+
+  /// No description provided for @insights_map_noValue_species.
+  ///
+  /// In en, this message translates to:
+  /// **'No species logged'**
+  String get insights_map_noValue_species;
+
+  /// No description provided for @insights_map_noValue_money.
+  ///
+  /// In en, this message translates to:
+  /// **'No money in {currency}'**
+  String insights_map_noValue_money(String currency);
+
+  /// No description provided for @insights_map_noValue_yearChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives in either period'**
+  String get insights_map_noValue_yearChange;
+
+  /// No description provided for @insights_map_noValue_tide.
+  ///
+  /// In en, this message translates to:
+  /// **'No tide recorded'**
+  String get insights_map_noValue_tide;
+
+  /// No description provided for @insights_map_noValue_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get insights_map_noValue_tag;
+
+  /// No description provided for @insights_map_noValue_customField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field not set'**
+  String get insights_map_noValue_customField;
+
+  /// No description provided for @insights_map_noValue_course.
+  ///
+  /// In en, this message translates to:
+  /// **'No course dives'**
+  String get insights_map_noValue_course;
+
+  /// No description provided for @insights_map_option_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get insights_map_option_field;
+
+  /// No description provided for @insights_map_option_item.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get insights_map_option_item;
+
+  /// No description provided for @insights_map_option_currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get insights_map_option_currency;
+
+  /// No description provided for @insights_map_reason_noFields.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom fields logged'**
+  String get insights_map_reason_noFields;
+
+  /// No description provided for @insights_map_reason_noGear.
+  ///
+  /// In en, this message translates to:
+  /// **'No gear logged'**
+  String get insights_map_reason_noGear;
+
+  /// No description provided for @insights_map_reason_noCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'No costs logged'**
+  String get insights_map_reason_noCosts;
+
+  /// No description provided for @insights_map_legend_ignoresDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignores the date range'**
+  String get insights_map_legend_ignoresDates;
+
+  /// No description provided for @insights_map_legend_money.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} ({currency})'**
+  String insights_map_legend_money(String measure, String currency);
+
+  /// No description provided for @insights_map_age_underMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 1 month'**
+  String get insights_map_age_underMonth;
+
+  /// No description provided for @insights_map_lastVisit_withinMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Within the last month'**
+  String get insights_map_lastVisit_withinMonth;
+
+  /// No description provided for @insights_map_legend_named.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure}: {name}'**
+  String insights_map_legend_named(String measure, String name);
+
+  /// No description provided for @insights_map_lastVisit_monthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month ago} other{{count} months ago}}'**
+  String insights_map_lastVisit_monthsAgo(int count);
+
+  /// No description provided for @insights_map_lastVisit_yearsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year ago} other{{count} years ago}}'**
+  String insights_map_lastVisit_yearsAgo(int count);
+
+  /// No description provided for @insights_map_age_monthsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} month} other{{from}–{count} months}}'**
+  String insights_map_age_monthsRange(int count, int from);
+
+  /// No description provided for @insights_map_age_yearsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} year} other{{from}–{count} years}}'**
+  String insights_map_age_yearsRange(int count, int from);
+
+  /// No description provided for @insights_map_change_fewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer dives'**
+  String get insights_map_change_fewer;
+
+  /// No description provided for @insights_map_change_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same number of dives'**
+  String get insights_map_change_same;
+
+  /// No description provided for @insights_map_change_more.
+  ///
+  /// In en, this message translates to:
+  /// **'More dives'**
+  String get insights_map_change_more;
+
+  /// No description provided for @insights_map_species_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} species} other{{count} species}}'**
+  String insights_map_species_count(int count);
+
+  /// No description provided for @insights_map_age_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month} other{{count} months}}'**
+  String insights_map_age_months(int count);
+
+  /// No description provided for @insights_map_age_years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year} other{{count} years}}'**
+  String insights_map_age_years(int count);
+
+  /// No description provided for @insights_map_change_manyFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{At least {count} fewer dive} other{At least {count} fewer dives}}'**
+  String insights_map_change_manyFewer(int count);
+
+  /// No description provided for @insights_map_change_manyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{At least {count} more dive} other{At least {count} more dives}}'**
+  String insights_map_change_manyMore(int count);
 
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
@@ -70690,6 +71762,12 @@ abstract class AppLocalizations {
     String signedIn,
   );
 
+  /// First paragraph of that dialog when the other account cannot be told apart by its address (the same email, or none on record); signedIn is the other account
+  ///
+  /// In en, this message translates to:
+  /// **'{signedIn} is a different account from the one Submersion uses, even if its email address is the same.'**
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn);
+
   /// Second paragraph of that dialog; signedIn is the other address
   ///
   /// In en, this message translates to:
@@ -71217,6 +72295,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection'**
   String get attrLabel_connection;
+
+  /// No description provided for @attrLabel_din_thread.
+  ///
+  /// In en, this message translates to:
+  /// **'DIN thread'**
+  String get attrLabel_din_thread;
 
   /// No description provided for @attrLabel_cold_water_rated.
   ///
@@ -72171,6 +73255,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yoke (INT)'**
   String get attrChoice_connection_yoke;
+
+  /// No description provided for @attrChoice_din_thread_g58_200.
+  ///
+  /// In en, this message translates to:
+  /// **'G 5/8\", 200 bar'**
+  String get attrChoice_din_thread_g58_200;
+
+  /// No description provided for @attrChoice_din_thread_g58_300.
+  ///
+  /// In en, this message translates to:
+  /// **'G 5/8\", 300 bar'**
+  String get attrChoice_din_thread_g58_300;
+
+  /// No description provided for @attrChoice_din_thread_m26x2.
+  ///
+  /// In en, this message translates to:
+  /// **'M26×2 (nitrox/O2)'**
+  String get attrChoice_din_thread_m26x2;
 
   /// No description provided for @attrChoice_hose_type_lp.
   ///
@@ -74500,6 +75602,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live decay since your last dive'**
   String get planning_card_cnsOtu_subtitle;
+
+  /// No description provided for @planning_card_unitConverter_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit converter'**
+  String get planning_card_unitConverter_title;
+
+  /// No description provided for @planning_card_unitConverter_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth, pressure, cylinders and gas use'**
+  String get planning_card_unitConverter_subtitle;
+
+  /// No description provided for @unitConverter_category_gasVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas volume'**
+  String get unitConverter_category_gasVolume;
+
+  /// No description provided for @unitConverter_category_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder'**
+  String get unitConverter_category_cylinder;
+
+  /// No description provided for @unitConverter_category_sacRmv.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC / RMV'**
+  String get unitConverter_category_sacRmv;
+
+  /// No description provided for @unitConverter_yourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unit'**
+  String get unitConverter_yourUnit;
+
+  /// No description provided for @unitConverter_error_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get unitConverter_error_number;
+
+  /// No description provided for @unitConverter_error_notNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter zero or more'**
+  String get unitConverter_error_notNegative;
+
+  /// No description provided for @unitConverter_error_positive.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be greater than 0'**
+  String get unitConverter_error_positive;
+
+  /// Screen reader label of a converter field: the quantity, then the unit name.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity}, {unit}'**
+  String unitConverter_fieldSemantics(String quantity, String unit);
+
+  /// No description provided for @unitConverter_cylinder_waterVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Water volume'**
+  String get unitConverter_cylinder_waterVolume;
+
+  /// No description provided for @unitConverter_cylinder_ratedCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated capacity'**
+  String get unitConverter_cylinder_ratedCapacity;
+
+  /// No description provided for @unitConverter_cylinder_workingPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Working pressure'**
+  String get unitConverter_cylinder_workingPressure;
+
+  /// Caption when the cylinder values match a known cylinder, e.g. Matches AL80.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches {name}'**
+  String unitConverter_cylinder_matches(String name);
+
+  /// Caption when a cuft figure divers use as a cylinder nickname (80 for an AL80) is read as that cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Read as {name}, rated {rated} cuft'**
+  String unitConverter_cylinder_readAs(String name, String rated);
+
+  /// No description provided for @unitConverter_cylinder_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get unitConverter_cylinder_custom;
+
+  /// No description provided for @unitConverter_rates_rmvHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV (volume per minute)'**
+  String get unitConverter_rates_rmvHeading;
+
+  /// No description provided for @unitConverter_rates_sacHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC (pressure per minute)'**
+  String get unitConverter_rates_sacHeading;
+
+  /// No description provided for @unitConverter_rates_measuredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on'**
+  String get unitConverter_rates_measuredOn;
+
+  /// No description provided for @unitConverter_unit_litersPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Liters per minute'**
+  String get unitConverter_unit_litersPerMinute;
+
+  /// No description provided for @unitConverter_unit_cuftPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Cubic feet per minute'**
+  String get unitConverter_unit_cuftPerMinute;
+
+  /// No description provided for @unitConverter_unit_barPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar per minute'**
+  String get unitConverter_unit_barPerMinute;
+
+  /// No description provided for @unitConverter_unit_psiPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'PSI per minute'**
+  String get unitConverter_unit_psiPerMinute;
+
+  /// No description provided for @unitConverter_commonValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Common values'**
+  String get unitConverter_commonValues;
+
+  /// Row naming the cylinder a SAC rate was measured on, e.g. Measured on AL80.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on {name}'**
+  String unitConverter_rates_measuredOnCylinder(String name);
+
+  /// No description provided for @unitConverter_rates_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get unitConverter_rates_change;
 
   /// No description provided for @settings_section_safety_title.
   ///
@@ -98246,23 +99504,53 @@ abstract class AppLocalizations {
   /// **'Merge Dive Computers'**
   String get diveComputer_merge_title;
 
-  /// No description provided for @diveComputer_merge_intro.
+  /// No description provided for @diveComputer_merge_itemsIntro.
   ///
   /// In en, this message translates to:
-  /// **'{count} records will become one. Dives, profiles and download history move to the record you keep. The other records are deleted.'**
-  String diveComputer_merge_intro(int count);
+  /// **'{count} items will become one. Dives, service history, documents and photos move to the item you keep, and the other items are deleted.'**
+  String diveComputer_merge_itemsIntro(int count);
 
-  /// No description provided for @diveComputer_merge_gearNote.
+  /// No description provided for @diveComputer_merge_recordsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Each other record\'s Equipment item is folded into this one: its service history, documents and photos move here, and the emptied item is deleted.'**
-  String get diveComputer_merge_gearNote;
+  /// **'This computer has {count} records for the same device. They will become one, and its dives, profiles and download history are kept.'**
+  String diveComputer_merge_recordsIntro(int count);
 
-  /// No description provided for @diveComputer_merge_keepLabel.
+  /// No description provided for @diveComputer_merge_keepItemLabel.
   ///
   /// In en, this message translates to:
-  /// **'Keep this record'**
-  String get diveComputer_merge_keepLabel;
+  /// **'Keep this item'**
+  String get diveComputer_merge_keepItemLabel;
+
+  /// No description provided for @diveComputer_merge_addedByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by hand'**
+  String get diveComputer_merge_addedByHand;
+
+  /// No description provided for @diveComputer_merge_noItem.
+  ///
+  /// In en, this message translates to:
+  /// **'No Equipment item'**
+  String get diveComputer_merge_noItem;
+
+  /// No description provided for @diveComputer_merge_recordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String diveComputer_merge_recordCount(int count);
+
+  /// No description provided for @diveComputer_merge_itemAffectedDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No dives are linked to the other items.} =1{1 dive will move to the item you keep.} other{{count} dives will move to the item you keep.}}'**
+  String diveComputer_merge_itemAffectedDives(int count);
+
+  /// No description provided for @diveComputer_merge_itemsSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item merged into {name}} other{{count} items merged into {name}}}'**
+  String diveComputer_merge_itemsSnackbar(int count, String name);
 
   /// No description provided for @diveComputer_merge_serialLabel.
   ///
@@ -98275,12 +99563,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No serial number'**
   String get diveComputer_merge_noSerial;
-
-  /// No description provided for @diveComputer_merge_affectedDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No dives are attached to the other records.} =1{1 dive will move to the record you keep.} other{{count} dives will move to the record you keep.}}'**
-  String diveComputer_merge_affectedDives(int count);
 
   /// No description provided for @diveComputer_merge_serialMismatchWarning.
   ///
@@ -114740,6 +116022,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete the group'**
   String get buddies_groups_deleteFailed;
+
+  /// Name of the Flags and shapes topic in Training > Reference
+  ///
+  /// In en, this message translates to:
+  /// **'Flags and shapes'**
+  String get training_reference_flags_title;
+
+  /// Line under the Flags and shapes topic in the Reference list: what it covers
+  ///
+  /// In en, this message translates to:
+  /// **'Dive, boat and beach flags, and dive boat signals'**
+  String get training_reference_flags_subtitle;
+
+  /// Note at the top of the Flags and shapes topic: learn to recognise them, follow local rules on the day
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to recognise them here, but on the day follow local rules and the lifeguards. Beach flags differ by country.'**
+  String get training_flags_briefingNote;
+
+  /// Closing line of the Flags and shapes topic: where each meaning and the artwork come from. Keep organisation names and the licence as they are
+  ///
+  /// In en, this message translates to:
+  /// **'Sources: International Code of Signals, COLREGS Rule 27, US state boating law (such as Florida Statutes 327.331), RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).'**
+  String get training_flags_sources;
+
+  /// Heading of the diveFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Dive flags'**
+  String get training_flags_group_diveFlags;
+
+  /// Heading of the boatSignals group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Dive boat signals'**
+  String get training_flags_group_boatSignals;
+
+  /// Heading of the codeFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Code flags'**
+  String get training_flags_group_codeFlags;
+
+  /// Heading of the beachFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Beach flags'**
+  String get training_flags_group_beachFlags;
+
+  /// Name of the alpha entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Code flag A (Alpha)'**
+  String get training_flags_alpha_name;
+
+  /// What the alpha entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.'**
+  String get training_flags_alpha_means;
+
+  /// Name of the diverDown entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Diver-down flag'**
+  String get training_flags_diverDown_name;
+
+  /// What the diverDown entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Divers in the water nearby; keep clear and slow down.'**
+  String get training_flags_diverDown_means;
+
+  /// Where the diverDown entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'North America and some other countries, often on a float'**
+  String get training_flags_diverDown_where;
+
+  /// Name of the dayShape entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Ball, diamond, ball'**
+  String get training_flags_dayShape_name;
+
+  /// What the dayShape entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'By day: a vessel that cannot easily manoeuvre, such as one with divers down. Keep clear.'**
+  String get training_flags_dayShape_means;
+
+  /// Name of the nightLights entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red, white, red lights'**
+  String get training_flags_nightLights_name;
+
+  /// What the nightLights entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'By night: the same as ball, diamond, ball. Keep clear.'**
+  String get training_flags_nightLights_means;
+
+  /// Name of the oscar entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'O (Oscar)'**
+  String get training_flags_oscar_name;
+
+  /// What the oscar entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Man overboard'**
+  String get training_flags_oscar_means;
+
+  /// Name of the victor entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'V (Victor)'**
+  String get training_flags_victor_name;
+
+  /// What the victor entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I require assistance (not distress)'**
+  String get training_flags_victor_means;
+
+  /// Name of the whiskey entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'W (Whiskey)'**
+  String get training_flags_whiskey_name;
+
+  /// What the whiskey entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I require medical assistance'**
+  String get training_flags_whiskey_means;
+
+  /// Name of the novemberCharlie entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'N over C (November, Charlie)'**
+  String get training_flags_novemberCharlie_name;
+
+  /// What the novemberCharlie entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I am in distress and require immediate assistance'**
+  String get training_flags_novemberCharlie_means;
+
+  /// Name of the beachRedYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red and yellow'**
+  String get training_flags_beachRedYellow_name;
+
+  /// What the beachRedYellow entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Lifeguarded area: the safest place to swim. Flown in pairs at its edges.'**
+  String get training_flags_beachRedYellow_means;
+
+  /// Where the beachRedYellow entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'UK, Australia and the US'**
+  String get training_flags_beachRedYellow_where;
+
+  /// Name of the beachRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get training_flags_beachRed_name;
+
+  /// What the beachRed entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Danger: do not enter the water (UK). High hazard from surf or currents (US).'**
+  String get training_flags_beachRed_means;
+
+  /// Where the beachRed entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning differs by country'**
+  String get training_flags_beachRed_where;
+
+  /// Name of the beachDoubleRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Double red'**
+  String get training_flags_beachDoubleRed_name;
+
+  /// What the beachDoubleRed entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Water closed to the public'**
+  String get training_flags_beachDoubleRed_means;
+
+  /// Where the beachDoubleRed entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US'**
+  String get training_flags_beachDoubleRed_where;
+
+  /// Name of the beachYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get training_flags_beachYellow_name;
+
+  /// What the beachYellow entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Medium hazard: take care in the water'**
+  String get training_flags_beachYellow_means;
+
+  /// Where the beachYellow entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US and others'**
+  String get training_flags_beachYellow_where;
+
+  /// Name of the beachChequered entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white chequered'**
+  String get training_flags_beachChequered_name;
+
+  /// What the beachChequered entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Zone for surfboards and other craft: swimmers stay out'**
+  String get training_flags_beachChequered_means;
+
+  /// Where the beachChequered entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'UK and others'**
+  String get training_flags_beachChequered_where;
+
+  /// Name of the beachPurple entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get training_flags_beachPurple_name;
+
+  /// What the beachPurple entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks'**
+  String get training_flags_beachPurple_means;
+
+  /// Where the beachPurple entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US'**
+  String get training_flags_beachPurple_where;
 }
 
 class _AppLocalizationsDelegate

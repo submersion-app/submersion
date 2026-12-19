@@ -88,9 +88,11 @@ void main() {
   });
 
   group('registry', () {
-    test('diver settings declare one listArrangement group', () {
+    test('diver settings declare the listArrangement group, beside the '
+        'naming level (issue #5844)', () {
       expect(SyncFactGroups.of('diverSettings').map((g) => g.name), [
         'listArrangement',
+        'namingLevel',
       ]);
       const g = SyncFactGroups.diverSettingsListArrangement;
       expect(g.clockKey, 'listArrangementHlc');

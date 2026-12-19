@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 455;
+  static const int currentSchemaVersion = 458;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2159,11 +2159,23 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Renumbered from 452 when main took
     // it (#5581): a database past a rung never runs it.
     453,
-    // v455: more_agencies_refresher loses 'vdst', which has its own
+    // v456: diver_settings.marine_life_naming_level, its own sync clock and
+    // the mark of a level carried over from an old preference (issue #5844).
+    // Nullable, no backfill; the floor does not move. Numbered 456: main
+    // holds 453 (#5851), and open #5737 claims 454 and #5738 and #5850 455.
+    456,
+    // v457: connected_accounts.provider_account_id, the provider's own id
+    // for the account a row signed in to (a Dropbox account_id). Additive
+    // and nullable, so the floor does not move. Renumbered from 450, 453 and
+    // then 455 as main passed them (#5836, #5853, #5844) while this was
+    // open; numbered 457: open #5737 claims 454 and #5738 455.
+    457,
+    // v458: more_agencies_refresher loses 'vdst', which has its own
     // vdst_refresher now (issue #5735). A built-in rule's scope, rewritten
-    // alike by every device, so the floor does not move. Numbered 455:
-    // main holds 453 (#5851) and #5737 claims 454.
-    455,
+    // alike by every device, so the floor does not move. Renumbered from
+    // 455 when main passed it (#5844, #5850): a database past a rung
+    // never runs it.
+    458,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

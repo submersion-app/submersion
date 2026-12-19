@@ -290,6 +290,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     ),
     n.setProfileMetricsFollowViewport(!d.profileMetricsFollowViewport),
     n.setProfileZoomMode(ProfileZoomMode.timeOnly),
+    n.setMarineLifeNamingLevel('surer'),
     n.setO2CellUnit(O2CellUnit.values.last),
     n.setCounterdiffusionShowAll(!d.counterdiffusionShowAll),
     n.setHapticFeedbackEnabled(!d.hapticFeedbackEnabled),

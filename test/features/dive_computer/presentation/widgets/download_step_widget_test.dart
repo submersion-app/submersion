@@ -87,7 +87,10 @@ class _FakeDiveComputerService implements pigeon.DiveComputerService {
 
 class _FakeDiveComputerRepository extends DiveComputerRepository {
   @override
-  Future<void> updateComputer(dynamic computer) async {}
+  Future<void> updateComputer(
+    dynamic computer, {
+    dynamic downloadStart,
+  }) async {}
 }
 
 // ---------------------------------------------------------------------------

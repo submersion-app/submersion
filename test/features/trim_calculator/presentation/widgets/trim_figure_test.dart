@@ -15,6 +15,7 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_ch
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_painter.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_level_line.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_space.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -642,6 +643,62 @@ void main() {
       }
     });
   });
+  group('a level line through the pivot (issue #5902)', () {
+    // Ankle weights tip the diver feet down.
+    TrimScene feetHeavy() =>
+        scene([lead('a', 3, TrimSpot.ankles, type: WeightType.ankleWeights)]);
+    const size = Size(400, 300);
+
+    Future<_RecordingCanvas> paintIn(WidgetTester tester) async {
+      final s = feetHeavy();
+      expect(s.trimIn(TrimPose.standard).tiltDeg, isNot(0));
+      await pump(tester, s);
+      final canvas = _RecordingCanvas();
+      painterOf(tester).paint(canvas, size);
+      return canvas;
+    }
+
+    testWidgets('it is level through the float point while the diver tilts', (
+      tester,
+    ) async {
+      final canvas = await paintIn(tester);
+      final painter = painterOf(tester);
+      final y = painter.geometry.toCanvas(painter.geometry.floatPoint).dy;
+      final level = canvas.lines
+          .where((l) => l.color == painter.levelColor.toARGB32())
+          .toList();
+      expect(level, isNotEmpty);
+      for (final l in level) {
+        expect(l.from.dy, closeTo(y, 1e-9));
+        expect(l.to.dy, closeTo(y, 1e-9));
+      }
+      // Across the whole canvas: the rhythm may end on a gap, never short
+      // of the last dash or past the edge.
+      expect(level.first.from.dx, 0);
+      expect(level.last.to.dx, greaterThan(size.width - 2 * kTrimLevelDash));
+      expect(level.last.to.dx, lessThanOrEqualTo(size.width));
+    });
+
+    testWidgets('it is painted before the diver and the chips', (tester) async {
+      final canvas = await paintIn(tester);
+      final levelArgb = painterOf(tester).levelColor.toARGB32();
+      final firstPath = canvas.calls.indexOf('path');
+      final lastLevel = canvas.calls.lastIndexOf('line $levelArgb');
+      expect(canvas.calls.first, 'line $levelArgb');
+      expect(firstPath, greaterThan(lastLevel));
+    });
+
+    testWidgets("it takes the theme's outline variant", (tester) async {
+      for (final brightness in Brightness.values) {
+        await pump(tester, feetHeavy(), brightness: brightness);
+        final scheme = Theme.of(
+          tester.element(find.byType(TrimFigure)),
+        ).colorScheme;
+        expect(scheme.brightness, brightness);
+        expect(painterOf(tester).levelColor, scheme.outlineVariant);
+      }
+    });
+  });
 }
 
 /// Records the colour (as ARGB, since a paint hands back a colour that is
@@ -651,11 +708,25 @@ class _RecordingCanvas implements Canvas {
   final List<int> fills = [];
   final List<int> strokes = [];
 
+  /// Every line drawn, with its colour.
+  final List<({Offset from, Offset to, int color})> lines = [];
+
+  /// Every path and line in the order drawn: `path`, or `line <argb>`.
+  final List<String> calls = [];
+
   @override
-  void drawPath(Path path, Paint paint) =>
-      (paint.style == PaintingStyle.stroke ? strokes : fills).add(
-        paint.color.toARGB32(),
-      );
+  void drawPath(Path path, Paint paint) {
+    calls.add('path');
+    (paint.style == PaintingStyle.stroke ? strokes : fills).add(
+      paint.color.toARGB32(),
+    );
+  }
+
+  @override
+  void drawLine(Offset p1, Offset p2, Paint paint) {
+    calls.add('line ${paint.color.toARGB32()}');
+    lines.add((from: p1, to: p2, color: paint.color.toARGB32()));
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

@@ -2322,6 +2322,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_story_dayMap_expand => 'عرض الخريطة بملء الشاشة';
 
   @override
+  String get trips_worldMap_semantics => 'خريطة رحلاتك';
+
+  @override
+  String get trips_worldMap_title => 'خريطة الرحلات';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رحلة هنا',
+      many: '$count رحلة هنا',
+      few: '$count رحلات هنا',
+      two: 'رحلتان هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'خريطة لـ$count مكان في هذه الرحلة',
+      many: 'خريطة لـ$count مكانًا في هذه الرحلة',
+      few: 'خريطة لـ$count أماكن في هذه الرحلة',
+      two: 'خريطة لمكانين في هذه الرحلة',
+      one: 'خريطة لمكان واحد في هذه الرحلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'ستظهر هنا على خريطة مواقع الغوص التي تريد الغوص فيها.';
+
+  @override
+  String get trips_planMap_inviteAction => 'إضافة مواقع';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكان هنا',
+      many: '$count مكانًا هنا',
+      few: '$count أماكن هنا',
+      two: 'مكانان هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'غوصة $number';
   }
@@ -11929,6 +11982,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'استهلاك الحلقة $rate';
+  }
+
+  @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $share من $total';
   }
 
   @override
@@ -21707,9 +21765,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'بدون تجميع';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'الفئة';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'سنة أول مشاهدة';
 
   @override
@@ -21719,13 +21774,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'موقع الغوص';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'بدون';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'الترتيب: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'التجميع: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count جديدة في $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'بدون رحلة';
 
   @override
   String get marineLife_speciesPage_noSite => 'بدون موقع';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'عرض الكل';
 
   @override
   String get marineLife_speciesPage_showList => 'العرض كقائمة';
@@ -22034,6 +22108,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'عرض أقل';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'عرض المزيد';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'عرض أقل';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'موقع غير معروف';
@@ -23487,6 +23567,294 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nav_courses => 'الدورات';
+
+  @override
+  String get nav_reference => 'المرجع';
+
+  @override
+  String get training_reference_handSignals_title => 'إشارات اليد';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'تحت الماء وعلى السطح وبالمصباح';
+
+  @override
+  String get training_reference_pickTopic => 'اختر موضوعًا لقراءته.';
+
+  @override
+  String get training_signals_briefingNote =>
+      'تختلف الإشارات بين الهيئات والمناطق. اتفق عليها مع زميل الغوص أثناء الإحاطة قبل الغوص.';
+
+  @override
+  String get training_signals_credit =>
+      'الرسوم التوضيحية: Peter Southwood وThomei08 عبر Wikimedia Commons، ومساهمو Submersion. CC BY-SA 3.0.';
+
+  @override
+  String get training_signals_group_basics => 'الأساسيات';
+
+  @override
+  String get training_signals_group_air => 'الهواء';
+
+  @override
+  String get training_signals_group_buddy => 'الزميل والاتجاه';
+
+  @override
+  String get training_signals_group_problems => 'المشكلات';
+
+  @override
+  String get training_signals_group_surface => 'على السطح';
+
+  @override
+  String get training_signals_group_light => 'إشارات المصباح';
+
+  @override
+  String get training_signals_ok_name => 'بخير';
+
+  @override
+  String get training_signals_ok_how =>
+      'اجعل الإبهام والسبابة حلقة، وأبقِ بقية الأصابع مستقيمة.';
+
+  @override
+  String get training_signals_ok_means => 'هل أنت بخير؟ أو كرد: أنا بخير.';
+
+  @override
+  String get training_signals_problem_name => 'مشكلة';
+
+  @override
+  String get training_signals_problem_how =>
+      'أبقِ اليد مسطحة وراحتها للأسفل والأصابع متباعدة، وأملها يمينًا ويسارًا.';
+
+  @override
+  String get training_signals_problem_means =>
+      'هناك خطب ما. أشر إلى المشكلة إن استطعت.';
+
+  @override
+  String get training_signals_up_name => 'صعود';
+
+  @override
+  String get training_signals_up_how => 'اقبض يدك مع توجيه الإبهام إلى الأعلى.';
+
+  @override
+  String get training_signals_up_means => 'اصعد، أو أنهِ الغوصة.';
+
+  @override
+  String get training_signals_down_name => 'نزول';
+
+  @override
+  String get training_signals_down_how =>
+      'اقبض يدك مع توجيه الإبهام إلى الأسفل.';
+
+  @override
+  String get training_signals_down_means => 'انزل.';
+
+  @override
+  String get training_signals_stop_name => 'توقف';
+
+  @override
+  String get training_signals_stop_how =>
+      'ارفع يدك مسطحة والأصابع متلاصقة، وراحتها نحو زميلك.';
+
+  @override
+  String get training_signals_stop_means => 'توقف، أو ابقَ في مكانك.';
+
+  @override
+  String get training_signals_slowDown_name => 'تمهّل';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'حرّك يدك المسطحة وراحتها للأسفل ببطء إلى الأعلى والأسفل.';
+
+  @override
+  String get training_signals_slowDown_means => 'تمهّل، على مهلك، استرخِ.';
+
+  @override
+  String get training_signals_levelOff_name => 'ثبّت العمق';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'حرّك يدك المسطحة وراحتها للأسفل والأصابع متباعدة ببطء يمينًا ويسارًا.';
+
+  @override
+  String get training_signals_levelOff_means => 'ابقَ على هذا العمق.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'الهواء منخفض';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'ارفع قبضة يدك المضمومة وثبّتها، وباطن اليد إلى الأمام.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'غازي منخفض، أو أنا على الاحتياطي.';
+
+  @override
+  String get training_signals_outOfAir_name => 'نفد الهواء';
+
+  @override
+  String get training_signals_outOfAir_how => 'مرّر يدك المسطحة عبر حلقك.';
+
+  @override
+  String get training_signals_outOfAir_means => 'نفد هوائي. حالة طارئة.';
+
+  @override
+  String get training_signals_shareAir_name => 'مشاركة الهواء';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'أشر إلى فمك بالأصابع والإبهام مضمومة، مع تحريك اليد ذهابًا وإيابًا.';
+
+  @override
+  String get training_signals_shareAir_means => 'أعطني هواءً الآن.';
+
+  @override
+  String get training_signals_checkGas_name => 'تحقق من غازك';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'أبقِ يدًا مسطحة وراحتها للأعلى، وضع عليها إصبعين من اليد الأخرى.';
+
+  @override
+  String get training_signals_checkGas_means => 'كم تبقى لديك من الغاز؟';
+
+  @override
+  String get training_signals_stayTogether_name => 'ابقيا معًا';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'ضع السبابتين جنبًا إلى جنب متلامستين.';
+
+  @override
+  String get training_signals_stayTogether_means => 'ابقَ مع زميلك.';
+
+  @override
+  String get training_signals_followMe_name => 'اتبعني';
+
+  @override
+  String get training_signals_followMe_how => 'أشر إلى الاتجاه بسبابتك.';
+
+  @override
+  String get training_signals_followMe_means => 'اتبعني في هذا الاتجاه.';
+
+  @override
+  String get training_signals_look_name => 'انظر';
+
+  @override
+  String get training_signals_look_how =>
+      'أشر بإصبعين إلى عينيك، ثم إلى ما يجب رؤيته.';
+
+  @override
+  String get training_signals_look_means => 'انظر إلى ذلك.';
+
+  @override
+  String get training_signals_turnAround_name => 'استدر';
+
+  @override
+  String get training_signals_turnAround_how => 'ارفع سبابتك وحرّكها في دائرة.';
+
+  @override
+  String get training_signals_turnAround_means => 'استدر، أو ارجع.';
+
+  @override
+  String get training_signals_earProblem_name => 'مشكلة في الأذن';
+
+  @override
+  String get training_signals_earProblem_how => 'أشر إلى أذنك.';
+
+  @override
+  String get training_signals_earProblem_means =>
+      'لا أستطيع معادلة الضغط في هذه الأذن.';
+
+  @override
+  String get training_signals_cramp_name => 'تشنج';
+
+  @override
+  String get training_signals_cramp_how =>
+      'اقبض يدك وافتحها، ثم أشر إلى موضع التشنج.';
+
+  @override
+  String get training_signals_cramp_means => 'لدي تشنج.';
+
+  @override
+  String get training_signals_cold_name => 'بارد';
+
+  @override
+  String get training_signals_cold_how => 'اعقد ذراعيك وافرك أعلاهما.';
+
+  @override
+  String get training_signals_cold_means => 'أشعر بالبرد.';
+
+  @override
+  String get training_signals_dizzy_name => 'دوار';
+
+  @override
+  String get training_signals_dizzy_how => 'حرّك سبابتك في دائرة بجانب رأسك.';
+
+  @override
+  String get training_signals_dizzy_means => 'أشعر بالدوار.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'بخير، اليد على الرأس';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'المس أعلى رأسك بيد واحدة، والمرفق إلى الجانب.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'أنا بخير. تُرى من مسافة أبعد من إشارة اليد.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'بخير، بالذراعين';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'اجمع يديك فوق رأسك على شكل حلقة كبيرة.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'أنا بخير. تُرى من بعيد، مثلًا من القارب.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'النجدة';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'لوّح بذراع واحدة أو بالذراعين في قوس واسع.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'حالة طارئة. تعالوا إلي الآن.';
+
+  @override
+  String get training_signals_lightOk_name => 'بخير بالمصباح';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'ارسم دائرة بطيئة بشعاع المصباح على القاع.';
+
+  @override
+  String get training_signals_lightOk_means => 'هل أنت بخير؟ أو كرد: أنا بخير.';
+
+  @override
+  String get training_signals_lightAttention_name => 'انتبه';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'حرّك الشعاع ببطء يمينًا ويسارًا.';
+
+  @override
+  String get training_signals_lightAttention_means => 'انظر إلي، أو انظر هنا.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'طوارئ';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'حرّك الشعاع بسرعة يمينًا ويسارًا حتى ينظر زميلك، ثم أبعده عن عينيه.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'أحتاج إلى مساعدة الآن.';
 
   @override
   String get nav_diveCenters => 'مراكز الغوص';
@@ -27141,6 +27509,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'فترة السطح';
 
   @override
+  String get navShortcut_short_unitConverter => 'الوحدات';
+
+  @override
   String get navShortcut_short_blender => 'الخلاط';
 
   @override
@@ -28720,6 +29091,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_listArrangementHlc => 'سجل ترتيب القوائم';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'ساعة اقتراح الأنواع';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'مستوى الاقتراح منقول من إعداد سابق';
 
   @override
   String settings_conflict_sortValue(String field, String direction) {
@@ -35080,6 +35459,391 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_category_geographic_title => 'جغرافي';
+
+  @override
+  String get insights_category_map_title => 'خريطة';
+
+  @override
+  String get insights_category_map_subtitle => 'غطساتك طبقةً طبقة';
+
+  @override
+  String get insights_map_layers_title => 'الطبقات';
+
+  @override
+  String get insights_map_layers_show => 'إظهار الطبقات';
+
+  @override
+  String get insights_map_layers_hide => 'إخفاء الطبقات';
+
+  @override
+  String get insights_map_legend_show => 'إظهار وسيلة الإيضاح';
+
+  @override
+  String get insights_map_legend_hide => 'إخفاء وسيلة الإيضاح';
+
+  @override
+  String get insights_map_group_yourDives => 'غطساتك';
+
+  @override
+  String get insights_map_layer_sites => 'المواقع';
+
+  @override
+  String get insights_map_layer_density => 'كثافة الغطس';
+
+  @override
+  String get insights_map_layer_journey => 'خطوط الرحلات';
+
+  @override
+  String get insights_map_sizeBy => 'الحجم حسب';
+
+  @override
+  String get insights_map_colorBy => 'التلوين حسب';
+
+  @override
+  String get insights_map_size_dives => 'الغطسات';
+
+  @override
+  String get insights_map_size_time => 'الوقت تحت الماء';
+
+  @override
+  String get insights_map_size_same => 'حجم موحد';
+
+  @override
+  String get insights_map_color_none => 'لون واحد';
+
+  @override
+  String get insights_map_color_measures => 'القياسات';
+
+  @override
+  String get insights_map_color_categories => 'الفئات';
+
+  @override
+  String get insights_map_measure_deepest => 'أعمق عمق';
+
+  @override
+  String get insights_map_measure_rating => 'التقييم';
+
+  @override
+  String get insights_map_category_circuit => 'الدائرة';
+
+  @override
+  String get insights_map_legend_noData => 'لا توجد بيانات';
+
+  @override
+  String get insights_map_legend_other => 'أخرى';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'الحجم: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'غطسات أقل';
+
+  @override
+  String get insights_map_legend_densityHigh => 'غطسات أكثر';
+
+  @override
+  String get insights_map_legend_journey =>
+      'الخطوط الأعرض قُطعت مرات أكثر. الخطوط الباهتة أقدم.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة ليست على الخريطة',
+      many: '$count غطسة ليست على الخريطة',
+      few: '$count غطسات ليست على الخريطة',
+      two: 'غطستان ليستا على الخريطة',
+      one: 'غطسة واحدة ليست على الخريطة',
+      zero: 'لا توجد غطسات خارج الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+      zero: 'لا غطسات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع',
+      many: '$count موقعًا',
+      few: '$count مواقع',
+      two: 'موقعان',
+      one: 'موقع واحد',
+      zero: 'لا مواقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'لا توجد غطسات على الخريطة بعد';
+
+  @override
+  String get insights_map_empty_body =>
+      'تظهر الغطسات هنا بعد أن تحصل مواقعها على إحداثيات.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name، $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'الأنواع المرصودة';
+
+  @override
+  String get insights_map_size_money => 'المبلغ المنفق';
+
+  @override
+  String get insights_map_measure_species => 'الأنواع المرصودة';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'الإنفاق لكل غطسة';
+
+  @override
+  String get insights_map_measure_firstVisit => 'أول زيارة';
+
+  @override
+  String get insights_map_measure_lastVisit => 'آخر زيارة';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'آخر 12 شهرًا مقابل الـ12 السابقة';
+
+  @override
+  String get insights_map_measure_gearShare => 'المعدات المستخدمة';
+
+  @override
+  String get insights_map_category_tide => 'المد والجزر';
+
+  @override
+  String get insights_map_category_tag => 'وسم';
+
+  @override
+  String get insights_map_category_customField => 'حقل مخصص';
+
+  @override
+  String get insights_map_category_course => 'دورة تدريبية';
+
+  @override
+  String get insights_map_noValue_species => 'لا أنواع مسجلة';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'لا إنفاق بعملة $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'لا غطسات في أي من الفترتين';
+
+  @override
+  String get insights_map_noValue_tide => 'لا مد وجزر مسجل';
+
+  @override
+  String get insights_map_noValue_tag => 'لا أوسمة';
+
+  @override
+  String get insights_map_noValue_customField => 'الحقل غير معيّن';
+
+  @override
+  String get insights_map_noValue_course => 'لا غطسات تدريبية';
+
+  @override
+  String get insights_map_option_field => 'الحقل';
+
+  @override
+  String get insights_map_option_item => 'القطعة';
+
+  @override
+  String get insights_map_option_currency => 'العملة';
+
+  @override
+  String get insights_map_reason_noFields => 'لا حقول مخصصة مسجلة';
+
+  @override
+  String get insights_map_reason_noGear => 'لا معدات مسجلة';
+
+  @override
+  String get insights_map_reason_noCosts => 'لا تكاليف مسجلة';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'يتجاهل نطاق التاريخ';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'أقل من شهر';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'خلال الشهر الماضي';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count شهر',
+      many: 'منذ $count شهرًا',
+      few: 'منذ $count أشهر',
+      two: 'منذ شهرين',
+      one: 'منذ شهر واحد',
+      zero: 'منذ أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count سنة',
+      many: 'منذ $count سنة',
+      few: 'منذ $count سنوات',
+      two: 'منذ سنتين',
+      one: 'منذ سنة واحدة',
+      zero: 'منذ أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count شهر',
+      many: '$from–$count شهرًا',
+      few: '$from–$count أشهر',
+      two: '$from–$count شهر',
+      one: '$from–$count شهر',
+      zero: '$from–$count شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count سنة',
+      many: '$from–$count سنة',
+      few: '$from–$count سنوات',
+      two: '$from–$count سنة',
+      one: '$from–$count سنة',
+      zero: '$from–$count سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'غطسات أقل';
+
+  @override
+  String get insights_map_change_same => 'العدد نفسه من الغطسات';
+
+  @override
+  String get insights_map_change_more => 'غطسات أكثر';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نوع',
+      many: '$count نوعًا',
+      few: '$count أنواع',
+      two: 'نوعان',
+      one: 'نوع واحد',
+      zero: 'لا أنواع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهرًا',
+      few: '$count أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+      zero: 'أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنة',
+      many: '$count سنة',
+      few: '$count سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+      zero: 'أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أقل بـ$count غطسة على الأقل',
+      many: 'أقل بـ$count غطسة على الأقل',
+      few: 'أقل بـ$count غطسات على الأقل',
+      two: 'أقل بغطستين على الأقل',
+      one: 'أقل بغطسة واحدة على الأقل',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أكثر بـ$count غطسة على الأقل',
+      many: 'أكثر بـ$count غطسة على الأقل',
+      few: 'أكثر بـ$count غطسات على الأقل',
+      two: 'أكثر بغطستين على الأقل',
+      one: 'أكثر بغطسة واحدة على الأقل',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle => 'رصد الأنواع';
@@ -46207,6 +46971,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn حساب مختلف عن الحساب الذي يستخدمه Submersion، حتى لو كان عنوان بريده الإلكتروني هو نفسه.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'لم تتم مزامنة أي شيء، ولم يتم ربط $signedIn.';
   }
@@ -46514,6 +47283,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'التوصيل';
+
+  @override
+  String get attrLabel_din_thread => 'لولب DIN';
 
   @override
   String get attrLabel_cold_water_rated => 'مخصص للمياه الباردة';
@@ -46997,6 +47769,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'يوك (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\"، 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\"، 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (نيتروكس/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'LP (ضغط منخفض)';
@@ -48352,6 +49133,93 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => 'تناقص مباشر منذ غطستك الأخيرة';
+
+  @override
+  String get planning_card_unitConverter_title => 'محول الوحدات';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'العمق والضغط والأسطوانات واستهلاك الغاز';
+
+  @override
+  String get unitConverter_category_gasVolume => 'حجم الغاز';
+
+  @override
+  String get unitConverter_category_cylinder => 'الأسطوانة';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'وحدتك';
+
+  @override
+  String get unitConverter_error_number => 'أدخل رقماً';
+
+  @override
+  String get unitConverter_error_notNegative => 'أدخل صفراً أو أكثر';
+
+  @override
+  String get unitConverter_error_positive => 'يجب أن يكون أكبر من 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity، $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'سعة الماء';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'السعة الاسمية';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'ضغط التشغيل';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'يطابق $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'يُعامل كـ $name، السعة الاسمية $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'مخصص';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (الحجم في الدقيقة)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (الضغط في الدقيقة)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'مُقاس على';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'لتر في الدقيقة';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'قدم مكعب في الدقيقة';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'بار في الدقيقة';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI في الدقيقة';
+
+  @override
+  String get unitConverter_commonValues => 'قيم شائعة';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'مُقاس على $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'تغيير';
 
   @override
   String get settings_section_safety_title => 'السلامة';
@@ -56222,7 +57090,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'مفترس فضي مخطط بأسنان خنجرية متشابكة، يصطاد في الأنهار الأفريقية السريعة مثل الزامبيزي.';
 
   @override
-  String get species_marbled_lungfish_name => 'Samak el teen';
+  String get species_marbled_lungfish_name => 'سمكة رئوية نمرية';
 
   @override
   String get species_marbled_lungfish_desc =>
@@ -64003,16 +64871,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveComputer_merge_title => 'دمج أجهزة كمبيوتر الغوص';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return 'ستصبح $count سجلات سجلاً واحداً. تنتقل الغطسات والملفات وسجل التنزيل إلى السجل الذي تحتفظ به، وتُحذف السجلات الأخرى.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return 'ستصبح $count عناصر عنصرًا واحدًا. تنتقل الغطسات وسجل الصيانة والمستندات والصور إلى العنصر الذي تحتفظ به، وتُحذف العناصر الأخرى.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'يُدمج عنصر المعدات لكل سجل آخر في هذا العنصر: ينتقل سجل الصيانة والمستندات والصور إلى هنا، ويُحذف العنصر الفارغ.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'لهذا الكمبيوتر $count سجلات للجهاز نفسه. ستصبح سجلًا واحدًا، وتبقى غطساته وملفاته الشخصية وسجل تنزيلاته.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'الاحتفاظ بهذا السجل';
+  String get diveComputer_merge_keepItemLabel => 'الاحتفاظ بهذا العنصر';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'أضيف يدويًا';
+
+  @override
+  String get diveComputer_merge_noItem => 'لا يوجد عنصر معدات';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستنتقل $count غطسة إلى العنصر الذي تحتفظ به.',
+      many: 'ستنتقل $count غطسة إلى العنصر الذي تحتفظ به.',
+      few: 'ستنتقل $count غطسات إلى العنصر الذي تحتفظ به.',
+      two: 'ستنتقل غطستان إلى العنصر الذي تحتفظ به.',
+      one: 'ستنتقل غطسة واحدة إلى العنصر الذي تحتفظ به.',
+      zero: 'لا توجد غطسات مرتبطة بالعناصر الأخرى.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم دمج $count عنصر في $name',
+      many: 'تم دمج $count عنصرًا في $name',
+      few: 'تم دمج $count عناصر في $name',
+      two: 'تم دمج عنصرين في $name',
+      one: 'تم دمج عنصر واحد في $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -64021,21 +64939,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'لا يوجد رقم تسلسلي';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ستنتقل $count غطسة إلى السجل المحتفظ به.',
-      many: 'ستنتقل $count غطسة إلى السجل المحتفظ به.',
-      few: 'ستنتقل $count غطسات إلى السجل المحتفظ به.',
-      two: 'ستنتقل غطستان إلى السجل المحتفظ به.',
-      one: 'ستنتقل غطسة واحدة إلى السجل المحتفظ به.',
-      zero: 'لا توجد غطسات مرتبطة بالسجلات الأخرى.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>
@@ -75153,4 +76056,150 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'تعذر حذف المجموعة';
+
+  @override
+  String get training_reference_flags_title => 'الأعلام والأشكال';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'أعلام الغوص والقوارب والشواطئ، وإشارات قوارب الغوص';
+
+  @override
+  String get training_flags_briefingNote =>
+      'تعلّم هنا التعرّف عليها، لكن اتبع في الموقع القواعد المحلية وتعليمات المنقذين. تختلف أعلام الشواطئ من بلد إلى آخر.';
+
+  @override
+  String get training_flags_sources =>
+      'المصادر: المدونة الدولية للإشارات، والقاعدة 27 من COLREGS، وقوانين الملاحة في الولايات الأمريكية (مثل Florida Statutes 327.331)، وRNLI، وUnited States Lifesaving Association. الرسوم: Wikimedia Commons (ملكية عامة) والمساهمون في Submersion (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'أعلام الغوص';
+
+  @override
+  String get training_flags_group_boatSignals => 'إشارات قوارب الغوص';
+
+  @override
+  String get training_flags_group_codeFlags => 'أعلام الشفرة';
+
+  @override
+  String get training_flags_group_beachFlags => 'أعلام الشواطئ';
+
+  @override
+  String get training_flags_alpha_name => 'علم الشفرة A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'لديّ غوّاص تحت الماء؛ ابتعد مسافة كافية وبسرعة منخفضة. يرفع قارب الغوص الصغير نسخة صلبة منه.';
+
+  @override
+  String get training_flags_diverDown_name => 'علم الغوّاص';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'غوّاصون في الماء قريبًا؛ ابتعد وخفّف السرعة.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'أمريكا الشمالية وبعض البلدان الأخرى، غالبًا على عوّامة';
+
+  @override
+  String get training_flags_dayShape_name => 'كرة، معيّن، كرة';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'نهارًا: سفينة مقيّدة في قدرتها على المناورة، مثل سفينة لديها غوّاصون في الماء. ابتعد عنها.';
+
+  @override
+  String get training_flags_nightLights_name => 'أضواء أحمر، أبيض، أحمر';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'ليلًا: المعنى نفسه لكرة، معيّن، كرة. ابتعد عنها.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'رجل في البحر';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => 'أحتاج إلى مساعدة (ليست استغاثة)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'أحتاج إلى مساعدة طبية';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N فوق C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'أنا في خطر وأحتاج إلى مساعدة فورية';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'أحمر وأصفر';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'منطقة يراقبها المنقذون: أكثر الأماكن أمانًا للسباحة. تُرفع أزواجًا عند حدودها.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'المملكة المتحدة وأستراليا والولايات المتحدة';
+
+  @override
+  String get training_flags_beachRed_name => 'أحمر';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'خطر: لا تدخل الماء (المملكة المتحدة). خطر مرتفع بسبب الأمواج أو التيارات (الولايات المتحدة).';
+
+  @override
+  String get training_flags_beachRed_where => 'يختلف المعنى من بلد إلى آخر';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'أحمر مزدوج';
+
+  @override
+  String get training_flags_beachDoubleRed_means => 'المياه مغلقة أمام العامة';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'الولايات المتحدة';
+
+  @override
+  String get training_flags_beachYellow_name => 'أصفر';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'خطر متوسط: توخَّ الحذر في الماء';
+
+  @override
+  String get training_flags_beachYellow_where => 'الولايات المتحدة وبلدان أخرى';
+
+  @override
+  String get training_flags_beachChequered_name => 'مربعات أبيض وأسود';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'منطقة لألواح ركوب الأمواج والمركبات الأخرى: يُمنع دخول السبّاحين';
+
+  @override
+  String get training_flags_beachChequered_where =>
+      'المملكة المتحدة وبلدان أخرى';
+
+  @override
+  String get training_flags_beachPurple_name => 'بنفسجي';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس المقصود به التحذير من أسماك القرش';
+
+  @override
+  String get training_flags_beachPurple_where => 'الولايات المتحدة';
 }

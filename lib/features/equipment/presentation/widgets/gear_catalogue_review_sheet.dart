@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_offer_dependencies.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
@@ -127,10 +128,11 @@ class _ReviewState extends ConsumerState<_Review> {
       if (row.startTicked) row.fieldName,
   };
 
+  // A DIN thread goes with a DIN connection (issue #5808): toggling one
+  // keeps the other in step, so the review never applies a value the save
+  // would drop.
   void _toggle(String field) => setState(() {
-    _ticked = _ticked.contains(field)
-        ? _ticked.difference({field})
-        : {..._ticked, field};
+    _ticked = catalogueTicksToggled(widget.offer, _ticked, field);
   });
 
   @override

@@ -72,6 +72,13 @@ class HomePanel extends StatefulWidget {
   static Color? accentOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_HomePanelScope>()?.accent;
 
+  /// The height a [HomePanelFit.clip] panel shows of the content
+  /// [context] sits in, or null outside one. Content there lays out at its
+  /// own height, so this is how a list can tell which rows the panel shows
+  /// whole (`HomeWholeRows`).
+  static double? bodyHeightOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HomePanelRoom>()?.height;
+
   @override
   State<HomePanel> createState() => _HomePanelState();
 }
