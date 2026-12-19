@@ -65041,7 +65041,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String navTrack_console_waypoint(String number) {
-    return 'Punto de paso $number';
+    return 'Punto intermedio $number';
   }
 
   @override

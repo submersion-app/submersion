@@ -18694,7 +18694,7 @@
   "navTrack_console_selectedTarget": "Objetivo seleccionado",
   "navTrack_console_plan": "Plan",
   "navTrack_console_planUnnamed": "Plan sin nombre",
-  "navTrack_console_waypoint": "Punto de paso {number}",
+  "navTrack_console_waypoint": "Punto intermedio {number}",
   "navTrack_console_waypointOffset": "{distance} a {bearing}°",
   "navTrack_console_planNoOrigin": "Este plan no tiene punto de inicio, por lo que no se dibuja en el mapa.",
   "navTrack_console_planStart": "Inicio",
