@@ -91,9 +91,17 @@ with, never against what is stored half way:
   and its other absorbed rows stay as stored too; the moved row is the other
   dive's now. Nothing stale is written; the diver's edits to that one
   sighting are dropped, which the next edit can redo.
-- **Duplicates in the sheet:** changing a second tag to a species another tag
-  is already changed to counts that tag as removed: the photo has the species
-  once.
+- **Duplicates in the sheet:** changing a second stored tag to a species
+  another tag is already changed to holds both origins as changed to it
+  (`SpeciesTagEdits.changed` has two entries with one target). The photo
+  shows the species once: its chip names the first origin in `changedFrom`
+  and the others in `alsoChangedFrom`, and is unconfirmed only when all were.
+  Save renames the first tag in place and merges the rest into it, as for a
+  target the photo keeps (`changeTagSpeciesAll` sees two free renames with
+  one target), so one row survives with the notes joined and confirmed if
+  either was; `renameDecided` maps every old species. Untagging the shown
+  species removes all origins; changing it again moves all. A tag the
+  sitting added (not stored) changed to a held target just goes away.
 - **Created species:** when the tag that made a species for the app is
   changed away from it, the species goes if nothing else uses it, by the same
   guards as a removal; another unconfirmed tag of it takes the mark otherwise.

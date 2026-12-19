@@ -68,7 +68,7 @@ List<MediaIdentification> decisionsRenamedAsHeld(
 ) {
   final renames = {
     for (final chip in speciesChipsShown(ref, mediaId, sitting))
-      ?chip.changedFrom: chip.speciesId,
+      for (final from in chip.changedFromAll) from: chip.speciesId,
   };
   if (renames.isEmpty) return stored;
   return [

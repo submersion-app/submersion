@@ -240,10 +240,12 @@ class PhotoEditSaveService {
     final had = {for (final chip in before.species) chip.speciesId: chip};
     // A tag the sitting changed to another species is rewritten in place
     // (issue #5884): one edit on the same row, not a removal and a new tag.
+    // Two stored tags changed to one species share the chip; Save then
+    // merges them, as it merges a change onto a species the photo keeps.
     final renamed = {
       for (final chip in after.species)
-        if (chip.changedFrom case final from? when had.containsKey(from))
-          from: chip,
+        for (final from in chip.changedFromAll)
+          if (had.containsKey(from)) from: chip,
     };
     final has = {
       for (final chip in after.species)
@@ -274,8 +276,8 @@ class PhotoEditSaveService {
     await _identifications.renameDecided(id, {
       for (final e in renamed.entries) e.key: e.value.speciesId,
     });
-    for (final chip in renamed.values) {
-      if (!chip.unconfirmed && (had[chip.changedFrom]?.unconfirmed ?? false)) {
+    for (final MapEntry(key: from, value: chip) in renamed.entries) {
+      if (!chip.unconfirmed && (had[from]?.unconfirmed ?? false)) {
         await _tagging.confirmTag(mediaId: id, speciesId: chip.speciesId);
       }
     }

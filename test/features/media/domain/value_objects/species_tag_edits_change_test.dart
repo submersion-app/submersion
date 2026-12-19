@@ -89,4 +89,71 @@ void main() {
     expect(edits.prunedTo([c]).isEmpty, isTrue);
     expect(edits.prunedTo([a]).changed.keys, ['a']);
   });
+
+  group('two stored tags changed to one species', () {
+    SpeciesTagEdits both() =>
+        SpeciesTagEdits.none.changing(a, c).changing(b, c);
+
+    test('both origins are held as changed, none as removed', () {
+      final edits = both();
+
+      expect(edits.changed.keys, unorderedEquals(['a', 'b']));
+      expect(edits.changed.values.every((e) => e.speciesId == 'c'), isTrue);
+      expect(edits.removed, isEmpty);
+    });
+
+    test('the photo shows the species once, naming both origins', () {
+      final shown = both().applyTo([a, b]);
+
+      expect(shown, hasLength(1));
+      expect(shown.single.speciesId, 'c');
+      expect(shown.single.changedFrom, 'a');
+      expect(shown.single.alsoChangedFrom, ['b']);
+    });
+
+    test('the merged tag is unconfirmed only when both were', () {
+      final appA = chip('a', unconfirmed: true);
+      final appB = chip('b', unconfirmed: true);
+      final edits = SpeciesTagEdits.none.changing(appA, c).changing(appB, c);
+
+      expect(edits.applyTo([appA, appB]).single.unconfirmed, isTrue);
+      final mixed = SpeciesTagEdits.none.changing(appA, c).changing(b, c);
+      expect(mixed.applyTo([appA, b]).single.unconfirmed, isFalse);
+    });
+
+    test('untagging the shown species removes both stored tags', () {
+      final edits = both().toggled(c, tagged: false, stored: [a, b]);
+
+      expect(edits.changed, isEmpty);
+      expect(edits.removed, {'a', 'b'});
+    });
+
+    test('changing the shown species again moves both origins', () {
+      final shown = both().applyTo([a, b]).single;
+      final edits = both().changing(shown, const _D().chip);
+
+      expect(edits.changed.keys, unorderedEquals(['a', 'b']));
+      expect(edits.changed.values.every((e) => e.speciesId == 'd'), isTrue);
+    });
+
+    test('a tag the sitting added going to a held target goes away', () {
+      final edits = SpeciesTagEdits.none
+          .changing(a, c)
+          .toggled(b, tagged: true, stored: const [])
+          .changing(b, c);
+
+      expect(edits.added, isEmpty);
+      expect(edits.changed.keys, ['a']);
+    });
+  });
+}
+
+class _D {
+  const _D();
+  SpeciesTagChip get chip => const SpeciesTagChip(
+    speciesId: 'd',
+    storedName: 'd',
+    category: SpeciesCategory.fish,
+    isBuiltIn: false,
+  );
 }

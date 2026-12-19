@@ -393,6 +393,49 @@ void main() {
       },
     );
 
+    test('two tags changed to one species merge into one: notes joined, '
+        'confirmed if either', () async {
+      final turtleTag = await tagging.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_turtle',
+      );
+      final rayTag = await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_ray');
+      await db.customStatement(
+        "UPDATE media_species SET notes = 'turtle note', unconfirmed = 1 "
+        'WHERE id = ?',
+        [turtleTag.id],
+      );
+      await db.customStatement(
+        "UPDATE media_species SET notes = 'ray note' WHERE id = ?",
+        [rayTag.id],
+      );
+      final session = await sitting('p1');
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits.none
+            .changing(turtle.copyWith(unconfirmed: true), eel)
+            .changing(ray, eel),
+      );
+
+      await save(session);
+
+      final tags = await MediaSpeciesRepository().getTagsForMedia('p1');
+      expect(tags, hasLength(1));
+      expect(tags.single.speciesId, 'sp_eel');
+      expect(tags.single.notes?.split('\n').toSet(), {
+        'turtle note',
+        'ray note',
+      });
+      expect(tags.single.unconfirmed, isFalse);
+      final gone = await db
+          .customSelect(
+            'SELECT record_id FROM deletion_log '
+            "WHERE entity_type = 'mediaSpecies'",
+          )
+          .get();
+      expect(gone, hasLength(1));
+    });
+
     test('a swap ends with the two tags swapped, not merged', () async {
       final turtleTag = await tagging.tagPhoto(
         mediaId: 'p1',

@@ -148,6 +148,12 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(sitting.working.species.map((c) => c.speciesId), ['turtle']);
+    // Both stored tags are held as changed, so Save merges them and keeps
+    // their notes, rather than deleting the second.
+    final edits = sitting.valueOf(photoSpeciesField);
+    expect(edits.changed.keys, unorderedEquals(['sp_whale_shark', 'sp_nurse']));
+    expect(edits.removed, isEmpty);
+    expect(sitting.working.species.single.alsoChangedFrom, ['sp_nurse']);
     expect(
       find.byKey(const ValueKey('media_change_species_row_sp_whale_shark')),
       findsOneWidget,
