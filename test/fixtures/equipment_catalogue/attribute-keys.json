@@ -7,6 +7,14 @@
         "yoke"
       ]
     },
+    "din_thread": {
+      "kind": "choice",
+      "choices": [
+        "g58_200",
+        "g58_300",
+        "m26x2"
+      ]
+    },
     "cold_water_rated": {
       "kind": "flag"
     },
@@ -32,6 +40,14 @@
       "choices": [
         "din",
         "yoke"
+      ]
+    },
+    "din_thread": {
+      "kind": "choice",
+      "choices": [
+        "g58_200",
+        "g58_300",
+        "m26x2"
       ]
     },
     "cold_water_rated": {

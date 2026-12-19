@@ -1,10 +1,10 @@
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
 import 'package:submersion/features/marine_life/domain/wall_clock.dart';
 
-/// How the Species page groups its cards (issue #5027).
-enum SpeciesGroupBy { none, category, firstSeen, trip, site }
+/// How the Species page groups its tiles (issue #5027). Category is not a
+/// grouping: the page's chips narrow to one instead (issue #5905).
+enum SpeciesGroupBy { none, firstSeen, trip, site }
 
 /// A trip or a site a species was seen on. A null [id] is "No trip" or
 /// "No site": dives without one.
@@ -61,13 +61,11 @@ class SpeciesPlaces {
   );
 }
 
-/// One section of the grouped Species page. Exactly one of [category],
-/// [year] and [place] is set, except for [SpeciesGroupBy.none], which sets
-/// none.
+/// One section of the grouped Species page. Exactly one of [year] and
+/// [place] is set, except for [SpeciesGroupBy.none], which sets neither.
 class SpeciesGroup {
   const SpeciesGroup({
     required this.key,
-    this.category,
     this.year,
     this.place,
     required this.entries,
@@ -75,7 +73,6 @@ class SpeciesGroup {
   });
 
   final String key;
-  final SpeciesCategory? category;
   final int? year;
   final SpeciesPlace? place;
   final List<SeenSpecies> entries;
@@ -85,14 +82,12 @@ class SpeciesGroup {
 
   SpeciesGroup copyWith({
     String? key,
-    SpeciesCategory? category,
     int? year,
     SpeciesPlace? place,
     List<SeenSpecies>? entries,
     Set<String>? firstSeenHere,
   }) => SpeciesGroup(
     key: key ?? this.key,
-    category: category ?? this.category,
     year: year ?? this.year,
     place: place ?? this.place,
     entries: entries ?? this.entries,
@@ -112,19 +107,6 @@ List<SpeciesGroup> groupSeenSpecies(
   switch (by) {
     case SpeciesGroupBy.none:
       return [SpeciesGroup(key: 'all', entries: sorted)];
-    case SpeciesGroupBy.category:
-      return [
-        for (final category in SpeciesCategory.values)
-          if (sorted.any((e) => e.species.category == category))
-            SpeciesGroup(
-              key: 'category:${category.name}',
-              category: category,
-              entries: [
-                for (final e in sorted)
-                  if (e.species.category == category) e,
-              ],
-            ),
-      ];
     case SpeciesGroupBy.firstSeen:
       final years = {
         for (final e in sorted) wallClock(e.firstSeen).year,

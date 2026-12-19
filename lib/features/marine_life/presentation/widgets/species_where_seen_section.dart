@@ -23,7 +23,7 @@ import 'package:submersion/features/maps/presentation/widgets/map_interaction_op
 class SpeciesWhereSeenSection extends ConsumerWidget {
   final String speciesId;
 
-  static const double mapHeight = 160;
+  static const double mapHeight = 120;
 
   /// The row width, at text scale 1, below which the sites and the Open full
   /// map button no longer share a line: the button's width plus room for a
@@ -58,14 +58,14 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
       key: const ValueKey('species_where_seen_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: Spacing.s24),
+        const SizedBox(height: Spacing.s16),
         Text(
           l10n.speciesMap_whereSeen_title,
-          style: theme.textTheme.titleMedium?.copyWith(
+          style: theme.textTheme.titleSmall?.copyWith(
             color: theme.colorScheme.primary,
           ),
         ),
-        const SizedBox(height: Spacing.s12),
+        const SizedBox(height: Spacing.s8),
         Card(
           clipBehavior: Clip.antiAlias,
           child: Column(

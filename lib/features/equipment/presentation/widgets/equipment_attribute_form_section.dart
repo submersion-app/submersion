@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/constants/focal_length.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_inputs.dart';
@@ -64,9 +65,16 @@ class EquipmentAttributeFormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defs = EquipmentAttributeCatalog.attributesFor(
-      type,
-    ).where((d) => d.group == group).toList();
+    // A field that depends on another, such as the DIN thread on a DIN
+    // connection (issue #5808), follows the values being edited: switching
+    // away hides it, switching back shows the value still held.
+    final defs = EquipmentAttributeCatalog.attributesFor(type)
+        .where(
+          (d) =>
+              d.group == group &&
+              attributeDependencyMet(d, (k) => values[k]?.valueText),
+        )
+        .toList();
     // The spots this item can be moved to on the figure, from the values
     // being edited: a computer's mount, say, decides whether there is a
     // choice at all (issue #4493).

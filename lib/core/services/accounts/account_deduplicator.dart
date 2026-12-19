@@ -217,6 +217,21 @@ class AccountDeduplicator {
         (await _accounts.getById(canonicalId))?.nickname == null) {
       await _accounts.setNickname(canonicalId, nickname);
     }
+    // So does the account it signed in to, which a sign-in is checked
+    // against, unless the canonical row already has its own. Without a
+    // clock: this runs at launch, before the first pull, where a fresh stamp
+    // would let a stale copy of a row a peer already published undo the
+    // peer's newer edit. Every device collapses the same rows, so each
+    // carries the id itself.
+    final providerAccountId = row.providerAccountId;
+    if (providerAccountId != null) {
+      await _accounts.setProviderAccountId(
+        canonicalId,
+        providerAccountId,
+        onlyIfUnset: true,
+        stamp: false,
+      );
+    }
     if (_established.contains(row.id)) {
       await _established.add(canonicalId);
     }

@@ -250,6 +250,10 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   final _altitudeController = TextEditingController();
   final _surfacePressureController = TextEditingController();
 
+  /// Temperatures in the diver's unit, saved as Celsius (#5888).
+  final _waterTempController = TextEditingController();
+  final _airTempController = TextEditingController();
+
   // Weather fields
   CurrentDirection? _windDirection;
   CloudCover? _cloudCover;
@@ -342,6 +346,8 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
       _visibilityController,
       _altitudeController,
       _surfacePressureController,
+      _waterTempController,
+      _airTempController,
       _windSpeedController,
       _humidityController,
       _weatherDescriptionController,
@@ -434,6 +440,8 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
     _visibilityController.dispose();
     _altitudeController.dispose();
     _surfacePressureController.dispose();
+    _waterTempController.dispose();
+    _airTempController.dispose();
     _windSpeedController.dispose();
     _humidityController.dispose();
     _weatherDescriptionController.dispose();

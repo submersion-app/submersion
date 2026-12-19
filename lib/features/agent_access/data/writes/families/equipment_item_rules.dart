@@ -12,6 +12,7 @@ import 'package:submersion/features/agent_access/data/writes/writable_entity.dar
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -128,6 +129,22 @@ String? attributeProblem(Object parsed, EquipmentType type) {
           ? 'attributes: $key has no unit to pick; leave value_unit out.'
           : 'attributes: $key takes value_unit one of '
                 '${choices.map((u) => u.name).join(', ')}.';
+    }
+  }
+  // A curated value kept only while another holds one choice, such as the
+  // DIN thread beside a DIN connection (issue #5808): the save would drop it,
+  // so the agent hears why instead.
+  final curatedText = {
+    for (final item in ObjectListCodec.items(parsed))
+      if (item['is_custom'] != true)
+        item['key']! as String: item['value_text'] as String?,
+  };
+  for (final key in curatedText.keys) {
+    final def = ofType.where((d) => d.key == key).firstOrNull;
+    if (def != null && !attributeDependencyMet(def, (k) => curatedText[k])) {
+      final dependency = def.shownWhen!;
+      return 'attributes: $key is kept only while '
+          '${dependency.key} is ${dependency.value}.';
     }
   }
   return null;

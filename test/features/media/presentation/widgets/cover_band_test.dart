@@ -21,6 +21,7 @@ void main() {
     VoidCallback? onTap,
     List<Widget> actions = const [],
     double width = 390,
+    int titleMaxLines = 1,
   }) async {
     tester.view.physicalSize = Size(width * 2, 900 * 2);
     tester.view.devicePixelRatio = 2;
@@ -35,6 +36,7 @@ void main() {
                 title: title,
                 onTap: onTap,
                 actions: actions,
+                titleMaxLines: titleMaxLines,
               ),
             ],
           ),
@@ -100,6 +102,47 @@ void main() {
     final text = tester.widget<Text>(find.textContaining('Lesser Antilles'));
     expect(text.maxLines, 1);
     expect(text.overflow, TextOverflow.ellipsis);
+  });
+
+  // A title allowed a second line (Site Details beside the map, issue
+  // #5906) starts higher up the band: the scrim reaches up with it, so its
+  // top line is as dark behind it as a one-line title's is.
+  testWidgets('the scrim reaches up to a two-line title', (tester) async {
+    const long =
+        'The Lesser Antilles Marine Park Northern Reef Wall Mooring 14';
+
+    /// The scrim's alpha behind the title's top edge.
+    double alphaAtTitleTop() {
+      final band = tester.getRect(find.byType(CoverBand));
+      final title = tester.getRect(find.textContaining('Lesser Antilles'));
+      final scrim =
+          tester
+                  .widgetList<DecoratedBox>(
+                    find.descendant(
+                      of: find.byType(CoverBand),
+                      matching: find.byType(DecoratedBox),
+                    ),
+                  )
+                  .map((d) => d.decoration)
+                  .whereType<BoxDecoration>()
+                  .firstWhere((d) => d.gradient is LinearGradient)
+                  .gradient!
+              as LinearGradient;
+      final reach = scrim.stops!.last * band.height;
+      final up = band.bottom - title.top;
+      final bottomAlpha = scrim.colors.first.a;
+      return up >= reach ? 0 : bottomAlpha * (1 - up / reach);
+    }
+
+    await pumpBand(tester, title: long);
+    final oneLine = alphaAtTitleTop();
+    await pumpBand(tester, title: long, titleMaxLines: 2);
+    expect(
+      tester.getSize(find.textContaining('Lesser Antilles')).height,
+      greaterThan(30),
+      reason: 'the title wraps to two lines',
+    );
+    expect(alphaAtTitleTop(), greaterThanOrEqualTo(oneLine - 0.02));
   });
 
   testWidgets('tapping the band calls onTap', (tester) async {
