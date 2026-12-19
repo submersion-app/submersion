@@ -614,6 +614,13 @@ opposite. In the rule builder, choose a field such as Trip, then **Trip is not s
 Night. A rule with the condition **Time of day is one of Dusk, Night** and an
 action that adds the **Night** dive type marks those dives after every import,
 or across your whole log when you run the rule.
+`altitude >= 800m` finds dives by height above sea level: the dive's own
+altitude, or its site's when the dive has none. Numbers are read in your
+altitude unit, which can differ from your depth unit, and **Refine >
+Conditions** has an **Altitude Range** under the depth range. A rule with the
+condition **Altitude at least 800 m** and an action that adds a **Mountain
+lake** dive type marks every dive at a mountain lake, wherever the altitude
+was recorded.
 You can also ask a question in plain words. The search can run **Within filters**
 or across **All dives**, **Refine** adds conditions to it, and your recent and
 saved searches are offered when you open it again. While you type, **Jump to dive**
