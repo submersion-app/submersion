@@ -174,17 +174,24 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
         SliverPersistentHeader(
           pinned: true,
           delegate: _SectionHeader(
-            child: CollapsibleGroupHeader(
-              key: ValueKey('species_section_${group.key}'),
-              label: _label(context, group),
-              countLabel: l10n.marineLife_speciesPage_speciesCount(
-                group.entries.length,
+            // A pinned header is one height, so a long trip or site name
+            // is shortened to one line rather than wrapping out of it. A
+            // screen reader still reads the whole name.
+            child: DefaultTextStyle.merge(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              child: CollapsibleGroupHeader(
+                key: ValueKey('species_section_${group.key}'),
+                label: _label(context, group),
+                countLabel: l10n.marineLife_speciesPage_speciesCount(
+                  group.entries.length,
+                ),
+                isExpanded: expanded,
+                isHeading: true,
+                onTap: () => setState(() {
+                  if (!_collapsed.remove(group.key)) _collapsed.add(group.key);
+                }),
               ),
-              isExpanded: expanded,
-              isHeading: true,
-              onTap: () => setState(() {
-                if (!_collapsed.remove(group.key)) _collapsed.add(group.key);
-              }),
             ),
             color: Theme.of(context).colorScheme.surface,
             height: math.max(48, MediaQuery.textScalerOf(context).scale(56)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/species_grouping.dart';
@@ -132,6 +133,37 @@ void main() {
       by: SpeciesGroupBy.firstSeen,
     );
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a long trip name stays in its header at ${scale}x text', (
+      tester,
+    ) async {
+      const name = 'Raja Ampat liveaboard, Misool and the Dampier Strait';
+      final places = SpeciesPlaces(
+        tripsBySpecies: {
+          'Grouper': [
+            SpeciesPlace(id: 't1', name: name, sortDate: DateTime.utc(2025)),
+          ],
+        },
+        sitesBySpecies: const {},
+        firstTripBySpecies: const {'Grouper': 't1'},
+        firstSiteBySpecies: const {},
+      );
+      if (scale != 1) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      }
+      await _pump(
+        tester,
+        groupSeenSpecies([_grouper], by: SpeciesGroupBy.trip, places: places),
+        by: SpeciesGroupBy.trip,
+      );
+      expect(tester.takeException(), isNull);
+      // Shortened to one line; the whole name is still what a screen
+      // reader hears.
+      expect(tester.renderObject<RenderParagraph>(find.text(name)).maxLines, 1);
+    });
+  }
 
   testWidgets('section tiles grow when the text size changes', (tester) async {
     final groups = groupSeenSpecies([
