@@ -267,7 +267,7 @@ bool unitFits(FieldDimension dimension, ClauseUnit? unit) {
     // model has no weight or volume unit, so on such a field any unit said
     // is of another kind and refused; a bare number takes the diver's unit.
     _ => switch (queryUnitOf(unit, dimension)) {
-      final q? => dimensionOfUnit(q) == dimension,
+      final q? => unitFitsDimension(q, dimension),
       null => false,
     },
   };
