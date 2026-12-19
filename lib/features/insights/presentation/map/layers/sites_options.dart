@@ -29,7 +29,9 @@ class SitesOptions extends ConsumerWidget {
     bool empty(AsyncValue<List<Object?>> list) => list.value?.isEmpty ?? false;
     final noGear = empty(ref.watch(siteMapGearItemsProvider));
     final noFields = empty(ref.watch(siteMapCustomFieldKeysProvider));
-    final noMoney = empty(ref.watch(siteMapCurrenciesProvider));
+    // An existence check, not the money itself: the options panel is open
+    // on every desktop map, whatever the diver colors by.
+    final noMoney = ref.watch(siteMapHasMoneyProvider).value == false;
 
     String? sizeReason(SiteMapSizeBy s) => s == SiteMapSizeBy.money && noMoney
         ? l10n.insights_map_reason_noCosts

@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/data/repositories/dive_spending_repository.dart';
+import 'package:submersion/features/insights/domain/dive_spending.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/providers/dive_spending_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -143,6 +148,46 @@ void main() {
     expect((await sitesOf(c)).single.values.money, const SumCount(90, 1));
   });
 
+  test('a burst of money writes reloads money once it settles', () async {
+    final spending = _CountingSpending();
+    addTearDown(spending.close);
+    final c = await containerWith([
+      validatedCurrentDiverIdProvider.overrideWith((ref) async => 'diver'),
+      diveSpendingRepositoryProvider.overrideWithValue(spending),
+    ]);
+    final sub = c.listen(siteMapMoneyByCurrencyProvider, (_, _) {});
+    addTearDown(sub.close);
+    await c.read(siteMapMoneyByCurrencyProvider.future);
+    expect(spending.loads, 1);
+
+    for (var i = 0; i < 5; i++) {
+      spending.tick();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await c.read(siteMapMoneyByCurrencyProvider.future);
+    expect(spending.loads, 2);
+  });
+
+  test('whether there is money reads only whether a cost exists', () async {
+    final diver = await seed.diver();
+    final s = await seed.site();
+    final c = await containerWith([
+      validatedCurrentDiverIdProvider.overrideWith((ref) async => diver),
+    ]);
+    expect(await c.read(siteMapHasMoneyProvider.future), isFalse);
+    expect(c.exists(siteMapMoneyByCurrencyProvider), isFalse);
+
+    final d = await seed.dive(siteId: s, diverId: diver);
+    await (db.update(db.dives)..where((t) => t.id.equals(d))).write(
+      const DivesCompanion(cost: Value(40)),
+    );
+    final c2 = await containerWith([
+      validatedCurrentDiverIdProvider.overrideWith((ref) async => diver),
+    ]);
+    expect(await c2.read(siteMapHasMoneyProvider.future), isTrue);
+  });
+
   test('money and categories refresh when their own tables change', () async {
     final diver = await seed.diver();
     final s = await seed.site();
@@ -207,4 +252,34 @@ void main() {
     );
     expect(refreshedTags[s], {'Night': 1});
   });
+}
+
+/// A spending store whose change stream the test drives, counting loads.
+class _CountingSpending extends DiveSpendingRepository {
+  final _changes = StreamController<void>.broadcast();
+  var loads = 0;
+
+  void tick() => _changes.add(null);
+
+  Future<void> close() => _changes.close();
+
+  @override
+  Stream<void> watchChanges() => _changes.stream;
+
+  @override
+  Future<
+    ({
+      List<SpendingSource> sources,
+      Map<String, int> loggedDivesByTrip,
+      Map<String, String> parentOfTrip,
+    })
+  >
+  load(String diverId) async {
+    loads++;
+    return (
+      sources: const <SpendingSource>[],
+      loggedDivesByTrip: const <String, int>{},
+      parentOfTrip: const <String, String>{},
+    );
+  }
 }

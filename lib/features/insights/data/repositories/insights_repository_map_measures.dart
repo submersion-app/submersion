@@ -277,4 +277,36 @@ extension InsightsRepositoryMapMeasures on InsightsRepository {
       rethrow;
     }
   }
+
+  /// Whether [diverId] has any money a map choice could show: a paid trip
+  /// line, a fill with a cost on one of their trips, or a cost on a dive
+  /// that happened. One existence check, for disabling the money choices
+  /// without reading or splitting any money.
+  Future<bool> getSiteMapHasMoney({required String diverId}) async {
+    try {
+      final row = await _db
+          .customSelect(
+            'SELECT EXISTS (SELECT 1 FROM trip_costs '
+            "WHERE diver_id = ?1 AND status = 'paid') "
+            'OR EXISTS (SELECT 1 FROM trip_cylinder_events e '
+            'JOIN trip_cylinders c ON c.id = e.trip_cylinder_id '
+            'JOIN trips t ON t.id = c.trip_id '
+            "WHERE t.diver_id = ?1 AND e.kind = 'fill' "
+            'AND e.cost IS NOT NULL AND e.is_package = 0) '
+            'OR EXISTS (SELECT 1 FROM dives WHERE diver_id = ?1 '
+            'AND cost IS NOT NULL AND is_planned = 0 AND is_draft = 0) '
+            'AS has_money',
+            variables: [Variable(diverId)],
+          )
+          .getSingle();
+      return row.read<bool>('has_money');
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to check for site map money',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
 }

@@ -24,6 +24,7 @@ void main() {
     ],
     List<({String key, int dives})> fields = const [(key: 'Boat', dives: 2)],
     List<String> currencies = const ['USD'],
+    bool hasMoney = true,
   }) async {
     // Tall enough for the whole Color by menu.
     tester.view.physicalSize = const Size(400, 2400);
@@ -39,6 +40,7 @@ void main() {
           siteMapGearItemsProvider.overrideWith((ref) async => gear),
           siteMapCustomFieldKeysProvider.overrideWith((ref) async => fields),
           siteMapCurrenciesProvider.overrideWith((ref) async => currencies),
+          siteMapHasMoneyProvider.overrideWith((ref) async => hasMoney),
         ],
         child: const Scaffold(body: SitesOptions()),
       ),
@@ -65,6 +67,14 @@ void main() {
     WidgetTester tester,
     SiteMapColorBy value,
   ) => colorItems(tester).singleWhere((i) => i.value == value);
+
+  testWidgets('the options decide the money choices without reading money', (
+    tester,
+  ) async {
+    final c = await pumpOptions(tester);
+    expect(c.exists(siteMapCurrenciesProvider), isFalse);
+    expect(c.exists(siteMapMoneyByCurrencyProvider), isFalse);
+  });
 
   testWidgets('the lists hold the new choices', (tester) async {
     await pumpOptions(tester);
@@ -123,7 +133,13 @@ void main() {
   testWidgets('empty pickers show the choice disabled with a reason', (
     tester,
   ) async {
-    await pumpOptions(tester, gear: const [], fields: const [], currencies: []);
+    await pumpOptions(
+      tester,
+      gear: const [],
+      fields: const [],
+      currencies: const [],
+      hasMoney: false,
+    );
     final gearUsed = colorItem(
       tester,
       const SiteMapColorMeasure(SiteMapMeasure.gearShare),

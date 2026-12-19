@@ -1,5 +1,7 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/providers/retain_for.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/site_map_money.dart';
@@ -57,7 +59,10 @@ final siteMapMoneyByCurrencyProvider =
       final filter = ref.watch(insightsFilterProvider);
       final defaultCurrency = ref.watch(defaultCurrencyProvider);
       ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
-      ref.invalidateSelfWhen(spending.watchChanges());
+      // Debounced as the Insights stream is: a sync writes dives in bursts.
+      ref.invalidateSelfWhen(
+        spending.watchChanges().debounce(DiveRepository.changeTickDebounce),
+      );
       retainFor(ref, const Duration(minutes: 5));
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
       if (diverId == null) return const {};
@@ -75,6 +80,20 @@ final siteMapMoneyByCurrencyProvider =
         defaultCurrency: defaultCurrency,
       );
     });
+
+/// Whether the active diver has any money at all, for disabling the money
+/// choices. A single existence check: it never reads or splits the money.
+final siteMapHasMoneyProvider = FutureProvider<bool>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final spending = ref.watch(diveSpendingRepositoryProvider);
+  ref.invalidateSelfWhen(
+    spending.watchChanges().debounce(DiveRepository.changeTickDebounce),
+  );
+  retainFor(ref, const Duration(minutes: 5));
+  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  if (diverId == null) return false;
+  return repository.getSiteMapHasMoney(diverId: diverId);
+});
 
 /// The currencies with money on the map, largest total first.
 final siteMapCurrenciesProvider = FutureProvider<List<String>>((ref) async {
