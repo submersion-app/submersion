@@ -248,6 +248,26 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets(
+    'the screen reader hears the scientific name the tile leaves out',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pumpTile(
+        tester,
+        SpeciesCard(
+          entry: _named('Grouper', scientific: 'Epinephelus sp.', dives: 12),
+          picture: const NoPicture(),
+          onTap: () {},
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byType(SpeciesCard)).label,
+        'Grouper, Epinephelus sp., 12 dives',
+      );
+      handle.dispose();
+    },
+  );
+
   testWidgets('text at 200% does not overflow at 90 wide', (tester) async {
     await _pumpTile(
       tester,

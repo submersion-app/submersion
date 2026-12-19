@@ -100,6 +100,7 @@ class SpeciesCard extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final name = entry.species.localizedCommonName(l10n);
+    final scientific = entry.species.scientificName?.trim();
     final badgeLabel = firstSeenHere
         ? l10n.marineLife_speciesPage_firstSeenHere
         : rarity == SpeciesRarity.newSpecies
@@ -109,9 +110,11 @@ class SpeciesCard extends StatelessWidget {
       child: Semantics(
         selected: selected,
         button: true,
-        // What the tile draws, and the dive count it leaves out.
+        // What the tile draws, and what it leaves out: the scientific name,
+        // which tells apart species sharing a common name, and the dives.
         label: [
           name,
+          if (scientific != null && scientific.isNotEmpty) scientific,
           l10n.marineLife_speciesPage_divesCount(entry.diveCount),
           ?badgeLabel,
         ].join(', '),
