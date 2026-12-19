@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Re-run a pull request's failed CI jobs when someone comments /rerun-failed.
+
+Runs from .github/workflows/rerun-failed.yml on every new PR comment that
+starts with the command. Contributors who work from a fork cannot re-run a
+job on their own pull request: GitHub wants write access for that. When one
+job failed for an infrastructure reason (a runner that timed out fetching an
+action, an iOS test runner that hung before connecting), their only way out
+was an empty commit, which re-runs everything for 45 to 60 minutes (#5926).
+
+  who      The pull request's author, or anyone whose collaborator role is
+           triage or higher. The comment's author_association is not used:
+           COLLABORATOR also covers read-only collaborators.
+  what     The newest run of each workflow on the PR's current head commit,
+           when it completed as failed, timed out or cancelled. Taking only
+           the newest run means one that a later run superseded (cancelled by
+           concurrency) is never picked. GitHub re-runs the failed jobs and
+           the jobs that depend on them, so CI Success reports again.
+  limit    A run already on attempt MAX_ATTEMPT (the first run plus three
+           re-runs) is skipped, so a genuinely failing PR is not retried
+           forever. GitHub keeps the count; re-runs from the UI count too.
+  reply    A reaction on the comment and one reply listing what was re-run,
+           what was skipped and why.
+
+This script never checks out or executes code from the pull request. It only
+calls the GitHub API, so a pull request cannot use it to run code with the
+repository's token. The workflow runs main's copy of this file.
+
+A re-run call that GitHub refuses for one run is reported in the reply and
+the other runs still go ahead. Any other failed call raises, failing the job,
+so a broken bot shows red rather than replying nothing.
+
+Pure stdlib plus the `gh` CLI, which every GitHub-hosted runner carries.
+
+Usage: rerun_failed_ci.py   (inputs come from the environment, see main)
+"""
+
+import json
+import os
+import subprocess
+import sys
+from typing import NamedTuple
+
+COMMAND = "/rerun-failed"
+ALLOWED_ROLES = frozenset({"triage", "write", "maintain", "admin"})
+RERUN_CONCLUSIONS = frozenset({"failure", "timed_out", "cancelled"})
+MAX_ATTEMPT = 4
+MAX_RERUNS = MAX_ATTEMPT - 1
+
+
+class RerunPlan(NamedTuple):
+    rerun: list
+    capped: list
+    in_progress: list
+
+
+def is_command(body):
+    """Return whether the comment's first line, trimmed, is the command."""
+    if not body:
+        return False
+    return body.splitlines()[0].strip() == COMMAND
+
+
+def is_allowed(commenter, pr_author, role_name):
+    """Return whether the commenter may re-run this pull request's jobs."""
+    if commenter.lower() == pr_author.lower():
+        return True
+    return role_name in ALLOWED_ROLES
+
+
+def latest_per_workflow(runs):
+    """Return the newest run (highest id) of each workflow."""
+    latest = {}
+    for run in runs:
+        current = latest.get(run["workflow_id"])
+        if current is None or run["id"] > current["id"]:
+            latest[run["workflow_id"]] = run
+    return sorted(latest.values(), key=lambda run: run["id"])
+
+
+def plan_reruns(runs):
+    """Sort the head commit's runs into re-run, capped and still running."""
+    rerun, capped, in_progress = [], [], []
+    for run in latest_per_workflow(runs):
+        if run["status"] != "completed":
+            in_progress.append(run)
+        elif run["conclusion"] not in RERUN_CONCLUSIONS:
+            continue
+        elif run["run_attempt"] >= MAX_ATTEMPT:
+            capped.append(run)
+        else:
+            rerun.append(run)
+    return RerunPlan(rerun, capped, in_progress)
+
+
+def _link(run):
+    return f"[{run['name']}]({run['html_url']})"
+
+
+def format_reply(plan, failures):
+    """Return the reply comment for a plan and the re-runs GitHub refused."""
+    started = [run for run in plan.rerun if run["id"] not in failures]
+    refused = [run for run in plan.rerun if run["id"] in failures]
+    lines = []
+    if started:
+        lines.append("Re-running the failed jobs in:")
+        lines.extend(f"- {_link(run)}" for run in started)
+    if refused:
+        lines.append("Could not re-run:")
+        lines.extend(f"- {_link(run)}: {failures[run['id']]}" for run in refused)
+    if plan.capped:
+        lines.append(f"Not re-run, reached the limit of {MAX_RERUNS} re-runs on this commit:")
+        lines.extend(f"- {_link(run)}" for run in plan.capped)
+        lines.append("Push a fix, or ask a maintainer to look at it.")
+    if plan.in_progress:
+        lines.append("Not touched, still running:")
+        lines.extend(f"- {_link(run)}" for run in plan.in_progress)
+    if not lines:
+        lines.append("Nothing to re-run: no workflow run on the head commit has failed.")
+    return "\n".join(lines)
