@@ -623,12 +623,78 @@ void main() {
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
       // The importer drops an ascent-rate event without a rate, and Diving
-      // Log stores only the flag, so the rate comes from the depth change
-      // since the previous sample: 8 m in 20 s, then 6 m in 20 s.
+      // Log stores only the flag, so the rate is the steepest ascent between
+      // two samples in the minute up to the flag: 8 m in 20 s each time,
+      // the slower 6 m that follow not lowering the second.
       expect(d['events'], [
         {'eventType': 'ascentRateWarning', 'timestamp': 20, 'value': 24.0},
-        {'eventType': 'ascentRateWarning', 'timestamp': 40, 'value': 18.0},
+        {'eventType': 'ascentRateWarning', 'timestamp': 40, 'value': 24.0},
       ]);
+    });
+
+    test('rates a warning flagged after the ascent by that ascent', () {
+      // Computers set the flag a little late: here the diver has already
+      // dropped back a metre when it appears.
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 30.0),
+              DivingLogRawSample(timeSeconds: 10, depthMeters: 25.0),
+              DivingLogRawSample(
+                timeSeconds: 20,
+                depthMeters: 26.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d['events'], [
+        {'eventType': 'ascentRateWarning', 'timestamp': 20, 'value': 30.0},
+      ]);
+    });
+
+    test('never rates a warning below zero', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 10.0),
+              DivingLogRawSample(
+                timeSeconds: 10,
+                depthMeters: 12.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect((d['events'] as List).single['value'], 0.0);
+    });
+
+    test('looks back no further than a minute', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              // A fast ascent two minutes earlier does not rate this one.
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 40.0),
+              DivingLogRawSample(timeSeconds: 10, depthMeters: 20.0),
+              DivingLogRawSample(timeSeconds: 130, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 140,
+                depthMeters: 18.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect((d['events'] as List).single['value'], 12.0);
     });
 
     test('rates a warning on the first sample as zero', () {

@@ -550,8 +550,7 @@ class DivingLogDiveMapper {
   /// writes them.
   ///
   /// The file stores only the flag, and the importer drops an ascent-rate
-  /// event that carries no rate, so the rate is the depth change since the
-  /// previous sample in metres per minute: 0 for a first sample.
+  /// event that carries no rate, so the rate is derived (see [_ascentRate]).
   static List<Map<String, dynamic>> _ascentWarnings(
     List<DivingLogRawSample> samples,
   ) => [
@@ -560,15 +559,32 @@ class DivingLogDiveMapper {
         <String, dynamic>{
           'eventType': 'ascentRateWarning',
           'timestamp': samples[i].timeSeconds,
-          'value': i == 0 ? 0.0 : _ascentRate(samples[i - 1], samples[i]),
+          'value': _ascentRate(samples, i),
         },
   ];
 
-  /// Metres per minute from [from] up to [to], negative when descending.
-  static double _ascentRate(DivingLogRawSample from, DivingLogRawSample to) {
-    final seconds = to.timeSeconds - from.timeSeconds;
-    if (seconds <= 0) return 0.0;
-    return (from.depthMeters - to.depthMeters) * 60 / seconds;
+  /// How far back [_ascentRate] looks for the ascent that set a flag.
+  static const _ascentLookbackSeconds = 60;
+
+  /// The steepest ascent between two consecutive samples in the minute up
+  /// to [index], in metres per minute; 0 when there was none.
+  ///
+  /// Computers set the flag a little after the fast stretch, by which time
+  /// the diver may have levelled off or dropped back, so the rate into the
+  /// flagged sample alone would often be small or negative.
+  static double _ascentRate(List<DivingLogRawSample> samples, int index) {
+    final windowStart = samples[index].timeSeconds - _ascentLookbackSeconds;
+    var steepest = 0.0;
+    for (var j = index; j >= 1; j--) {
+      final to = samples[j];
+      if (to.timeSeconds < windowStart) break;
+      final from = samples[j - 1];
+      final seconds = to.timeSeconds - from.timeSeconds;
+      if (seconds <= 0) continue;
+      final rate = (from.depthMeters - to.depthMeters) * 60 / seconds;
+      if (rate > steepest) steepest = rate;
+    }
+    return steepest;
   }
 
   static Map<String, dynamic> _point(
