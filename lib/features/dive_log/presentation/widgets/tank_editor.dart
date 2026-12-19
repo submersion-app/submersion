@@ -564,6 +564,10 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     final endPressureDisplay = _endPressure.resolve(
       _endPressureController.text,
     );
+    // A surface supply hose is no cylinder (issue #5753): its row reports no
+    // size, material, pressures, preset, slot or passport, while the fields
+    // keep what was typed in case the role goes back within this edit.
+    if (!_role.isCylinder) return _hoseTank();
 
     return DiveTank(
       id: widget.tank.id,
@@ -617,6 +621,24 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     ).withRegulators(_regulatorIds);
   }
 
+  /// The tank a surface supply row reports (issue #5753): the hose's gas,
+  /// role, name and regulators, and the computer identity it came with;
+  /// none of a cylinder's data.
+  DiveTank _hoseTank() => DiveTank(
+    id: widget.tank.id,
+    name: widget.tank.name,
+    gasMix: _currentGasMix(),
+    role: _role,
+    roleSource: _role == widget.tank.role ? widget.tank.roleSource : null,
+    order: widget.tank.order,
+    computerId: widget.tank.computerId,
+    sourceId: widget.tank.sourceId,
+    sourceTankIndex: widget.tank.sourceTankIndex,
+    sharedComputerIds: widget.tank.sharedComputerIds,
+    usageDuration: widget.tank.usageDuration,
+    hasPressureSeries: widget.tank.hasPressureSeries,
+  ).withRegulators(_regulatorIds);
+
   void _notifyChange() {
     final typed = _typedGasMix();
     if (typed.isPossible) _lastPossibleMix = typed;
@@ -651,24 +673,27 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           _buildPresetAndRoleRow(units),
           const SizedBox(height: 16),
 
-          // Volume, material, working pressure
-          _buildTankSpecsRow(units),
-          const SizedBox(height: 4),
-
-          // Save the current specs as a reusable custom preset.
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _saveAsPreset,
-              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-              label: Text(context.l10n.diveLog_tank_saveAsPreset),
+          // Volume, material, working pressure, and a save of them as a
+          // custom preset: a cylinder's alone, never a surface supply
+          // hose's (issue #5753).
+          if (_role.isCylinder) ...[
+            _buildTankSpecsRow(units),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _saveAsPreset,
+                icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                label: Text(context.l10n.diveLog_tank_saveAsPreset),
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 12),
 
           // Regulator breathed from this cylinder (v202), so high-O2
           // contact reaches the regulator's service clocks.
-          if (widget.tripCylinderStates case final states?)
+          if (widget.tripCylinderStates case final states?
+              when _role.isCylinder)
             _buildTripCylinderPicker(states),
           TankRegulatorPickers(
             regulatorIds: _regulatorIds,
@@ -699,7 +724,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
             ),
           ],
 
-          if (widget.showPressures) ...[
+          if (widget.showPressures && _role.isCylinder) ...[
             const SizedBox(height: 16),
 
             // Start/end pressure
@@ -754,7 +779,8 @@ class _TankEditorState extends ConsumerState<TankEditor> {
         // offered where the host records the cylinder as dive gear too.
         // Retired and sold cylinders count too: the picker offers them on
         // request, for a dive that used one (#3210).
-        if (widget.onOwnCylinderUsed != null &&
+        if (_role.isCylinder &&
+            widget.onOwnCylinderUsed != null &&
             (_ownCylinders().isNotEmpty || _leftKitCylinders().isNotEmpty))
           TankHeaderAction(
             key: const Key('tank-from-own-cylinder'),
@@ -762,12 +788,13 @@ class _TankEditorState extends ConsumerState<TankEditor> {
             label: context.l10n.diveLog_tank_fromOwnCylinder,
             onPressed: _pickOwnCylinder,
           ),
-        TankHeaderAction(
-          key: const Key('tank-scan-tag'),
-          icon: Icons.qr_code_scanner,
-          label: context.l10n.passport_scan_title,
-          onPressed: _scanCylinder,
-        ),
+        if (_role.isCylinder)
+          TankHeaderAction(
+            key: const Key('tank-scan-tag'),
+            icon: Icons.qr_code_scanner,
+            label: context.l10n.passport_scan_title,
+            onPressed: _scanCylinder,
+          ),
         if (widget.canRemove && onRemove != null)
           TankHeaderAction(
             key: const Key('tank-remove'),
@@ -784,29 +811,30 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     return TankFieldGrid(
       spacing: 16,
       children: [
-        TankPresetDropdown(
-          key: const Key('tank-preset-dropdown'),
-          presetName: _selectedPreset?.name ?? widget.tank.presetName,
-          // Like the "My cylinders" button, only where the host records
-          // the cylinder as dive gear too.
-          cylinders: widget.onOwnCylinderUsed == null
-              ? const []
-              : cylindersWithSpec(_ownCylinders()),
-          onPresetChanged: (preset) {
-            if (preset != null) {
-              _applyPreset(preset);
-            } else {
-              _specChoice++;
-              _leftStoredPreset = true;
-              setState(() {
-                _selectedPreset = null;
-                _nameCylinders(null);
-              });
-              _notifyChange();
-            }
-          },
-          onCylinderChosen: _chooseOwnCylinder,
-        ),
+        if (_role.isCylinder)
+          TankPresetDropdown(
+            key: const Key('tank-preset-dropdown'),
+            presetName: _selectedPreset?.name ?? widget.tank.presetName,
+            // Like the "My cylinders" button, only where the host records
+            // the cylinder as dive gear too.
+            cylinders: widget.onOwnCylinderUsed == null
+                ? const []
+                : cylindersWithSpec(_ownCylinders()),
+            onPresetChanged: (preset) {
+              if (preset != null) {
+                _applyPreset(preset);
+              } else {
+                _specChoice++;
+                _leftStoredPreset = true;
+                setState(() {
+                  _selectedPreset = null;
+                  _nameCylinders(null);
+                });
+                _notifyChange();
+              }
+            },
+            onCylinderChosen: _chooseOwnCylinder,
+          ),
         if (widget.showRole) _buildRoleDropdown(),
       ],
     );
