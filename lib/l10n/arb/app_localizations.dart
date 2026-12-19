@@ -100968,6 +100968,130 @@ abstract class AppLocalizations {
   /// **'Battery: {start} V → {end} V ({change} V)'**
   String navTrack_detail_battery(String start, String end, String change);
 
+  /// Heading of the route page's card with the Seacraft ENC console's settings and dive plan, read from the console's .T file.
+  ///
+  /// In en, this message translates to:
+  /// **'Console settings'**
+  String get navTrack_console_title;
+
+  /// Row label: when the dive plan was loaded onto the console.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan loaded'**
+  String get navTrack_console_planLoaded;
+
+  /// Row label: the console's operating mode, shown as the console wrote it.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get navTrack_console_mode;
+
+  /// Row label: the console's compass calibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass calibration'**
+  String get navTrack_console_calibration;
+
+  /// The compass calibration: its age as the console wrote it (e.g. 12d), its quality in percent and the magnetic field strength in microtesla.
+  ///
+  /// In en, this message translates to:
+  /// **'Age {age} · quality {quality} % · {field} µT'**
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  );
+
+  /// Row label: the magnetic declination set on the console, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Declination'**
+  String get navTrack_console_declination;
+
+  /// Row label: the compass deviation set on the console, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Deviation'**
+  String get navTrack_console_deviation;
+
+  /// Row label: how the console measures distance travelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance measurement'**
+  String get navTrack_console_distanceLog;
+
+  /// Distance measured by an external sensor wheel, with its number of pulses per 100 metres.
+  ///
+  /// In en, this message translates to:
+  /// **'External sensor, {pulses} pulses per 100 m'**
+  String navTrack_console_logExternal(String pulses);
+
+  /// Distance computed from a constant speed set on the console; the speed with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Constant speed, {speed}'**
+  String navTrack_console_logConstantSpeed(String speed);
+
+  /// Row label: the angle the console is mounted at on the scooter, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Mounting angle'**
+  String get navTrack_console_mountingAngle;
+
+  /// Row label: the plan waypoint selected as the console's target.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected target'**
+  String get navTrack_console_selectedTarget;
+
+  /// Sub-heading of the dive plan in the console card.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navTrack_console_plan;
+
+  /// Shown instead of the plan's name when the plan has none.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed plan'**
+  String get navTrack_console_planUnnamed;
+
+  /// A plan waypoint without a name, by its 1-based number.
+  ///
+  /// In en, this message translates to:
+  /// **'Waypoint {number}'**
+  String navTrack_console_waypoint(String number);
+
+  /// A waypoint's position from the plan's start point: the distance with its unit, and the bearing in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} at {bearing}°'**
+  String navTrack_console_waypointOffset(String distance, String bearing);
+
+  /// Note under a plan whose start point is missing or invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has no start point, so it is not drawn on the map.'**
+  String get navTrack_console_planNoOrigin;
+
+  /// Map label of the plan's start point.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get navTrack_console_planStart;
+
+  /// Tooltip of the route map's button that shows the planned course.
+  ///
+  /// In en, this message translates to:
+  /// **'Show planned course'**
+  String get navTrack_map_showPlan;
+
+  /// Tooltip of the route map's button that hides the planned course.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide planned course'**
+  String get navTrack_map_hidePlan;
+
   /// No description provided for @navTrack_detail_noDiveLinked.
   ///
   /// In en, this message translates to:
