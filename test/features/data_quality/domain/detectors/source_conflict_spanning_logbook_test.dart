@@ -204,4 +204,120 @@ void main() {
     final logFindings = out.where((f) => f.params['sourceId'] == 'log');
     expect(logFindings.single.params['sourceMaxDepth'], 25);
   });
+
+  test('a logbook whose duration is mistyped is still compared on duration '
+      'even when its exit time fits', () {
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          DiveDataSource(
+            id: 'log',
+            diveId: 'd1',
+            isPrimary: false,
+            maxDepth: 40,
+            duration: 9000,
+            entryTime: entry,
+            exitTime: entry.add(const Duration(seconds: 5500)),
+            importedAt: entry,
+            createdAt: entry,
+          ),
+          preDip,
+          main,
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log').single.params['sourceSeconds'], 9000);
+  });
+
+  test('a logbook that takes in an earlier dive after a surface interval '
+      'is still compared on duration', () {
+    // A first dive 0..3000, then two hours at the surface, then the
+    // primary: the logbook runtime has merged two dives.
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 13800, maxDepth: 30),
+          src(id: 'first', startOffset: 0, duration: 3000, maxDepth: 30),
+          src(
+            id: 'dc',
+            startOffset: 10200,
+            duration: 3600,
+            primary: true,
+            maxDepth: 30,
+            sourceFormat: 'dive_computer',
+          ),
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), hasLength(1));
+  });
+
+  test('a pause of twenty minutes after the pre-dip is part of the dive', () {
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 3100, maxDepth: 29),
+          src(id: 'pre', startOffset: 50, duration: 380, maxDepth: 4),
+          src(
+            id: 'dc',
+            startOffset: 1630,
+            duration: 1500,
+            primary: true,
+            maxDepth: 29,
+            sourceFormat: 'dive_computer',
+          ),
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), isEmpty);
+  });
+
+  test('a long first segment and a short surfacing before the primary are '
+      'part of the dive', () {
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 4100, maxDepth: 9),
+          src(id: 'first', startOffset: 20, duration: 2950, maxDepth: 9),
+          src(
+            id: 'dc',
+            startOffset: 3120,
+            duration: 970,
+            primary: true,
+            maxDepth: 9,
+            sourceFormat: 'dive_computer',
+          ),
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), isEmpty);
+  });
+
+  test('several pre-dips together account for a long lead-in', () {
+    // Each pause is under the limit; the first pre-dip alone would leave
+    // a longer stretch to the primary.
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 7000, maxDepth: 30),
+          src(id: 'pre1', startOffset: 0, duration: 300, maxDepth: 3),
+          src(id: 'pre2', startOffset: 1500, duration: 300, maxDepth: 5),
+          src(
+            id: 'dc',
+            startOffset: 3400,
+            duration: 3600,
+            primary: true,
+            maxDepth: 30,
+            sourceFormat: 'dive_computer',
+          ),
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), isEmpty);
+  });
 }

@@ -232,11 +232,13 @@ class SourceConflictDetector extends QualityDetector {
   /// its own and the download as primary.
   ///
   /// [s] spans [primary] when it starts no later and ends no earlier, each
-  /// within [QualityThresholds.sourceWindowSlackSeconds]. Each end where it
-  /// runs past by more than that is accounted for by another source that
-  /// starts (before) or ends (after) with [s] and lies in that extra part.
-  /// The pause between such a source and the primary needs none. Read from
-  /// entry and exit times, so a logbook without a trace of its own is
+  /// within [QualityThresholds.sourceWindowSlackSeconds]. Each part where it
+  /// runs past by more than that is accounted for by the other sources lying
+  /// in that part: one starts (before) or ends (after) with [s], and no pause
+  /// between them and the primary is longer than
+  /// [QualityThresholds.sourceSegmentMaxPauseSeconds], which would make it a
+  /// surface interval before a second dive. Read from entry times and the
+  /// lengths compared below, so a logbook without a trace of its own is
   /// covered; a source without known times takes no part.
   static bool _extraLengthAccountedFor(
     DiveDataSource primary,
@@ -258,35 +260,69 @@ class SourceConflictDetector extends QualityDetector {
         .nonNulls
         .toList();
     if (before &&
-        !others.any(
-          (o) => (o.from - sp.from).abs() <= slack && o.to <= p.from + slack,
+        !_partAccountedFor(
+          from: sp.from,
+          to: p.from,
+          parts: others
+              .where((o) => o.from >= sp.from - slack && o.to <= p.from + slack)
+              .toList(),
+          anchoredAtStart: true,
         )) {
       return false;
     }
     if (after &&
-        !others.any(
-          (o) => (o.to - sp.to).abs() <= slack && o.from >= p.to - slack,
+        !_partAccountedFor(
+          from: p.to,
+          to: sp.to,
+          parts: others
+              .where((o) => o.from >= p.to - slack && o.to <= sp.to + slack)
+              .toList(),
+          anchoredAtStart: false,
         )) {
       return false;
     }
     return true;
   }
 
-  /// [s]'s span in seconds since the epoch: from its entry to its exit, or
-  /// to entry plus its length without a usable exit; null without an entry
-  /// or a length.
+  /// Whether [parts] account for the stretch from [from] to [to]: the one at
+  /// the far end ([from] when [anchoredAtStart], else [to]) meets it within
+  /// [QualityThresholds.sourceWindowSlackSeconds], and no stretch between
+  /// them, or between them and the primary at the other end, is longer than
+  /// [QualityThresholds.sourceSegmentMaxPauseSeconds].
+  static bool _partAccountedFor({
+    required int from,
+    required int to,
+    required List<({int from, int to})> parts,
+    required bool anchoredAtStart,
+  }) {
+    if (parts.isEmpty) return false;
+    const slack = QualityThresholds.sourceWindowSlackSeconds;
+    const maxPause = QualityThresholds.sourceSegmentMaxPauseSeconds;
+    final sorted = parts.sortedBy<num>((o) => o.from);
+    final firstFrom = sorted.first.from;
+    final lastTo = sorted.map((o) => o.to).max;
+    if (anchoredAtStart ? firstFrom - from > slack : to - lastTo > slack) {
+      return false;
+    }
+    var reach = from;
+    for (final o in sorted) {
+      if (o.from - reach > maxPause) return false;
+      reach = math.max(reach, o.to);
+    }
+    return to - reach <= maxPause;
+  }
+
+  /// [s]'s span in seconds since the epoch: from its entry over its length
+  /// as the comparison reads it (the duration, else entry to exit), so a
+  /// mistyped duration is not excused by a right exit time; null without an
+  /// entry or a length.
   static ({int from, int to})? _span(DiveDataSource s) {
     final entry = s.entryTime;
     if (entry == null) return null;
     final length = _lengthOf(s);
     if (length == null) return null;
     final from = entry.millisecondsSinceEpoch ~/ 1000;
-    final exit = s.exitTime;
-    final exitSpan = exit?.difference(entry).inSeconds;
-    final to = exitSpan != null && exitSpan >= 0
-        ? from + exitSpan
-        : from + length;
-    return (from: from, to: to);
+    return (from: from, to: from + length);
   }
 
   /// The deepest of [samples] from [from] to [to], or null when none lies

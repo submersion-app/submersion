@@ -32,16 +32,21 @@ when both of these hold:
 1. **`s` spans `p`.** `s` starts no later than `p` and ends no earlier than
    `p`, each within `sourceWindowSlackSeconds` (120 s).
 2. **`s`'s extra length is accounted for by other sources of the dive.** For
-   each end where `s` runs past `p` by more than the slack:
-   - *before*: another source starts within the slack of `s`'s start and lies
-     in the part before `p` (it ends no later than `p`'s start plus the slack);
-   - *after*: another source ends within the slack of `s`'s end and lies in
-     the part after `p` (it starts no earlier than `p`'s end minus the slack).
+   each part where `s` runs past `p` by more than the slack, take the other
+   sources lying in that part (before: they end no later than `p`'s start
+   plus the slack; after: they start no earlier than `p`'s end minus the
+   slack). Then:
+   - one of them meets `s`'s outer end within the slack (before: starts with
+     `s`; after: ends with `s`), and
+   - no pause between them, or between them and `p`, is longer than
+     `sourceSegmentMaxPauseSeconds` (30 min). A longer pause is a surface
+     interval: the logbook has taken in a second dive.
 
    An end that does not run past `p` by more than the slack needs nothing.
 
-Everything is read from entry and exit times (exit time, else entry plus the
-source's length), so a logbook without a trace of its own is covered too.
+Everything is read from entry times and the length the comparison reads (the
+duration, else entry to exit), so a logbook without a trace of its own is
+covered too, and a mistyped duration is not excused by a right exit time.
 Depth and temperature are compared as before: a logbook that spans the whole
 dive should report the dive's maximum depth.
 
@@ -72,20 +77,37 @@ re-evaluated on the next scan.
    the pre-dip, i.e. an extra length nothing explains. The pause between the
    pre-dip and the main dive needs no source: it is the part the logbook
    counts and no computer records.
-3. **Which sources may explain.** All sources of the dive except `s` and the
+3. **How long a pause may be.** At most 30 minutes
+   (`sourceSegmentMaxPauseSeconds`), measured between the sources in the
+   extra part and the primary; several pre-dips may chain. Logbooks with this
+   pattern were seen with a pause of about 20 minutes after a pre-dip, and
+   with a long first segment (about 50 minutes) followed by a short surfacing
+   and a short main segment. Repetitive dives are typically 45 to 60 minutes
+   or more apart. Rejected: a cap on the explaining source's length (breaks
+   the long first segment) and `splitMaxGap` of 10 minutes (breaks the
+   20 minute pause). Without any cap, a logbook that merged an earlier dive
+   after a surface interval of hours would be excused, which is exactly what
+   the duration check should catch (code review finding).
+4. **Which sources may explain.** All sources of the dive except `s` and the
    primary, including fragments under a minute and copies the comparison
    leaves out: a 40 s pre-dip is still a recording of where the logbook
    starts. A copy of `s` itself cannot explain it, since it does not lie in
    the extra part.
-4. **Times, not placed traces.** The check compares sources with each other
+5. **Times, not placed traces.** The check compares sources with each other
    by their recorded times. A trace placed on the primary's timeline exists
    only for some sources, and mixing the two time bases would make the
    comparison inconsistent. A clock that is far off (a time zone mix-up)
    simply fails the check, and the finding stays: the conservative outcome.
-5. **Missing times.** A source, primary or candidate without an entry time,
+6. **Which length places a source's end.** The length the duration
+   comparison reads (the duration, else entry to exit), not the exit time
+   first. Otherwise a logbook with a right exit time but a mistyped duration
+   would pass the check on one length while the comparison it skips is about
+   another (code review finding; such duration/exit mismatches occur in real
+   imports).
+7. **Missing times.** A source, primary or candidate without an entry time,
    or without a length to derive its end from, takes no part: the duration is
    compared as before.
-6. **Severity and scope.** The finding is an info and the pattern is rare;
+8. **Severity and scope.** The finding is an info and the pattern is rare;
    the change touches only the duration branch, so no other finding changes.
 
 ## Stress test
