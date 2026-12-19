@@ -644,6 +644,7 @@ enum CertificationLevel {
         CertificationLevel.iartIdc ||
         CertificationLevel.iartDiveGuide ||
         CertificationLevel.vdstDtsa3 ||
+        CertificationLevel.vdstDtsa4 ||
         CertificationLevel.vdstAssistantInstructor => true,
         _ => false,
       };

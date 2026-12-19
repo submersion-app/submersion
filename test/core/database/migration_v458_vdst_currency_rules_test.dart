@@ -12,7 +12,9 @@ import 'package:submersion/features/certifications/domain/entities/currency_scop
 /// v458 (issue #5735): VDST has its own vdst_refresher, so the seeded
 /// more_agencies_refresher row of an existing database loses 'vdst', as a
 /// fresh install never had it. Without this, a VDST card saved with a CMAS
-/// star matches both refreshers on an upgraded database.
+/// star matches both refreshers on an upgraded database. The specialty
+/// currency rules gain VDST's own rebreather, cavern and decompression
+/// courses, as a fresh install seeds them.
 void main() {
   Future<void> setAgencies(AppDatabase db, String ruleId, String json) =>
       db.customStatement(
@@ -22,10 +24,11 @@ void main() {
       );
 
   /// A full database whose more_agencies_refresher row still lists 'vdst',
-  /// as every database seeded before v458 does, plus a diver's own rule
+  /// as every database seeded before v458 does, whose specialty rules lack
+  /// VDST's courses, plus a diver's own rule
   /// that names VDST. Closed, at [userVersion], ready to reopen.
   Future<File> databaseAt(int userVersion) async {
-    final dir = Directory.systemTemp.createTempSync('v458_vdst_refresher');
+    final dir = Directory.systemTemp.createTempSync('v458_vdst_currency_rules');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File(p.join(dir.path, 'submersion.db'));
 
@@ -34,6 +37,11 @@ void main() {
     );
     addTearDown(db.close);
     await setAgencies(db, 'more_agencies_refresher', '["idea","vdst","pdic"]');
+    await db.customStatement(
+      'UPDATE certification_currency_rules SET applicable_levels = ? '
+      "WHERE id = 'rebreather_currency'",
+      ['["rebreather"]'],
+    );
     await db.customStatement(
       'INSERT INTO certification_currency_rules '
       '(id, name, clock_kind, applicable_agencies, applicable_levels, '
@@ -92,6 +100,19 @@ void main() {
     };
   }
 
+  Future<List<String>> levelsOf(AppDatabase db, String ruleId) async {
+    final row = await db
+        .customSelect(
+          'SELECT applicable_levels FROM certification_currency_rules '
+          'WHERE id = ?',
+          variables: [Variable<String>(ruleId)],
+        )
+        .getSingle();
+    return CurrencyScopeCodec.decodeStrings(
+      row.read<String>('applicable_levels'),
+    );
+  }
+
   test('v458 is in the ladder', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(458));
     expect(AppDatabase.migrationVersions, contains(458));
@@ -102,7 +123,7 @@ void main() {
   });
 
   test('removes vdst from more_agencies_refresher, and only vdst', () async {
-    final db = reopen(await databaseAt(443));
+    final db = reopen(await databaseAt(457));
 
     expect(await agenciesOf(db, 'more_agencies_refresher'), ['idea', 'pdic']);
   });
@@ -110,7 +131,7 @@ void main() {
   test(
     'a VDST card saved with a CMAS star matches only vdst_refresher',
     () async {
-      final db = reopen(await databaseAt(443));
+      final db = reopen(await databaseAt(457));
 
       expect(await builtInRefreshersFor(db, 'vdst', 'cmas1StarDiver'), {
         'vdst_refresher',
@@ -119,10 +140,34 @@ void main() {
   );
 
   test("leaves a diver's own rule alone", () async {
-    final db = reopen(await databaseAt(443));
+    final db = reopen(await databaseAt(457));
 
     expect(await agenciesOf(db, 'custom-vdst'), ['vdst']);
   });
+
+  test('rebreather_currency gains the VDST rebreather courses', () async {
+    final db = reopen(await databaseAt(457));
+
+    expect(await levelsOf(db, 'rebreather_currency'), [
+      'rebreather',
+      'vdstScrRec',
+      'vdstCcrBasic',
+      'vdstCcrRec',
+      'vdstCcrNormoxicTrimix',
+      'vdstCcrAdvancedTrimix',
+    ]);
+  });
+
+  test(
+    'a VDST card saved with a generic tech level keeps a refresher',
+    () async {
+      final db = reopen(await databaseAt(457));
+
+      expect(await builtInRefreshersFor(db, 'vdst', 'trimix'), {
+        'vdst_refresher',
+      });
+    },
+  );
 
   test('a database already at v458 is not touched', () async {
     final db = reopen(await databaseAt(458));

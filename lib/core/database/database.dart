@@ -2170,11 +2170,12 @@ class AppDatabase extends _$AppDatabase {
     // then 455 as main passed them (#5836, #5853, #5844) while this was
     // open; numbered 457: open #5737 claims 454 and #5738 455.
     457,
-    // v458: more_agencies_refresher loses 'vdst', which has its own
-    // vdst_refresher now (issue #5735). A built-in rule's scope, rewritten
-    // alike by every device, so the floor does not move. Renumbered from
-    // 455 when main passed it (#5844, #5850): a database past a rung
-    // never runs it.
+    // v458: VDST's own course list (issue #5735). more_agencies_refresher
+    // loses 'vdst', which has its own vdst_refresher now, and the specialty
+    // currency rules gain VDST's rebreather, cavern and decompression
+    // courses. Built-in rules' scopes, rewritten alike by every device, so
+    // the floor does not move. Renumbered from 455 when main passed it
+    // (#5844, #5850): a database past a rung never runs it.
     458,
   ];
 

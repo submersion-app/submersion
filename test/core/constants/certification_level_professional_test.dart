@@ -56,8 +56,10 @@ void main() {
       CertificationLevel.iartIe,
       CertificationLevel.iartIdc,
       CertificationLevel.iartDiveGuide,
-      // VDST dive leader, assistant instructor and TL1-TL4 (issue #5735)
+      // VDST dive leader and up: GDL 3 and 4 star, the assistant instructor
+      // and TL1-TL4 (issue #5735)
       CertificationLevel.vdstDtsa3,
+      CertificationLevel.vdstDtsa4,
       CertificationLevel.vdstAssistantInstructor,
       CertificationLevel.vdstTl1,
       CertificationLevel.vdstTl2,

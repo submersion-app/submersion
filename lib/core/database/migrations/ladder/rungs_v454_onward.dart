@@ -36,11 +36,13 @@ extension RungsFromV454 on AppDatabase {
     if (from < 457) await _assertConnectedAccountsSchema();
     if (from < 457) await reportProgress();
 
-    // v458 (issue #5735): more_agencies_refresher loses 'vdst', now covered
-    // by vdst_refresher. A built-in rule's scope; the floor does not move.
-    // Renumbered from 455 when main passed it (#5844, #5850): a database
-    // past a rung never runs it.
-    if (from < 458) await _removeVdstFromMoreAgenciesRefresher();
+    // v458 (issue #5735): VDST's own course list. more_agencies_refresher
+    // loses 'vdst', now covered by vdst_refresher, and the built-in
+    // specialty currency rules gain VDST's rebreather, cavern and
+    // decompression courses. Built-in rules' scopes; the floor does not
+    // move. Renumbered from 455 when main passed it (#5844, #5850): a
+    // database past a rung never runs it.
+    if (from < 458) await _applyVdstCourseListToCurrencyRules();
     if (from < 458) await reportProgress();
   }
 }

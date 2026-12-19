@@ -76,16 +76,59 @@ void main() {
   });
 
   test('vdst_refresher covers its own DTSA ladder plus the CMAS star '
-      'ladder VDST borrowed before it had one (issue #5735)', () async {
+      'ladder and the generic tech levels VDST offered before it had its own '
+      'course list (issue #5735)', () async {
     final scope = await scopeOf('vdst_refresher');
     expect(scope.agencies, {CertificationAgency.vdst});
     expect(
       scope.levels,
-      laddersOf(scope.agencies).union(
-        // A VDST card saved before keeps a CMAS star level; it keeps the
-        // activity clock more_agencies_refresher gave it.
-        CertificationLevelCatalog.ladderFor(CertificationAgency.cmas).toSet(),
-      ),
+      laddersOf(scope.agencies)
+          .union(
+            // A VDST card saved before keeps a CMAS star level; it keeps the
+            // activity clock more_agencies_refresher gave it.
+            CertificationLevelCatalog.ladderFor(
+              CertificationAgency.cmas,
+            ).toSet(),
+          )
+          .union(const {
+            // The same for a card saved with a level of the old shared
+            // specialties pool that more_agencies_refresher covered.
+            CertificationLevel.nitrox,
+            CertificationLevel.advancedNitrox,
+            CertificationLevel.decompression,
+            CertificationLevel.trimix,
+            CertificationLevel.cavern,
+            CertificationLevel.cave,
+            CertificationLevel.rebreather,
+          }),
+    );
+  });
+
+  test("VDST's own rebreather, cavern and decompression courses join the "
+      'specialty currency rules (issue #5735)', () async {
+    expect(
+      (await scopeOf('rebreather_currency')).levels,
+      containsAll(const [
+        CertificationLevel.vdstScrRec,
+        CertificationLevel.vdstCcrBasic,
+        CertificationLevel.vdstCcrRec,
+        CertificationLevel.vdstCcrNormoxicTrimix,
+        CertificationLevel.vdstCcrAdvancedTrimix,
+      ]),
+    );
+    expect(
+      (await scopeOf('cave_currency')).levels,
+      contains(CertificationLevel.vdstCavern),
+    );
+    expect(
+      (await scopeOf('deco_currency')).levels,
+      containsAll(const [
+        CertificationLevel.vdstNitrox2,
+        CertificationLevel.vdstNitrox3,
+        CertificationLevel.vdstTecBasic,
+        CertificationLevel.vdstTrimix1,
+        CertificationLevel.vdstTrimix2,
+      ]),
     );
   });
 

@@ -136,12 +136,16 @@ class CertificationCurrencyEvents extends Table {
 /// it reaches existing databases too, as iart_refresher did. DAN's provider credentials renew
 /// with first aid, its instructors with membership.
 ///
-/// vdst_refresher (issue #5735) covers VDST's own DTSA ladder, and the CMAS
-/// star ladder VDST borrowed before it had one: a VDST card saved before
-/// keeps a CMAS level and must keep its activity clock, as tdi_refresher
+/// vdst_refresher (issue #5735) covers VDST's own DTSA ladder, the CMAS
+/// star ladder VDST borrowed before it had one, and the generic tech levels
+/// of the shared specialties pool VDST offered before (nitrox through
+/// rebreather): a VDST card saved before keeps its old level and must keep
+/// the activity clock more_agencies_refresher gave it, as tdi_refresher
 /// keeps TDI's old generic rungs. vdst left more_agencies_refresher at the
-/// same time; this seed never rewrites a built-in, so the v455 rung removes
-/// it from an existing database's more_agencies_refresher row.
+/// same time, and VDST's own rebreather, cavern and decompression courses
+/// joined rebreather_currency, cave_currency and deco_currency, where the
+/// generic levels they replace already were. This seed never rewrites a
+/// built-in, so the v458 rung makes both changes to an existing database.
 ///
 /// tdi_refresher's levels (issue #3072) also name 'cave', 'rebreather' and
 /// 'instructor': the three old generic TDI ladder rungs the migration
@@ -188,7 +192,7 @@ const String kSeedBuiltInCurrencyRulesSql = '''
       365, 185, '[]', '[]', 'currencyRule_iart_refresher_advisory'
     UNION ALL SELECT 'vdst_refresher', 'VDST refresher',
       'activity', '["vdst"]',
-      '["vdstGrundtauchschein","vdstBasic","vdstDtsa1","vdstDtsa2","vdstDtsa3","vdstDtsa4","vdstAssistantInstructor","vdstTl1","vdstTl2","vdstTl3","vdstTl4","cmas1StarDiver","cmas2StarDiver","cmas3StarDiver","cmas4StarDiver","cmas3StarDiverAssistantInstructor","cmas4StarDiverAssistantInstructor","cmas1StarInstructor","cmas2StarInstructor","cmas3StarInstructor"]',
+      '["vdstGrundtauchschein","vdstBasic","vdstDtsa1","vdstDtsa2","vdstDtsa3","vdstDtsa4","vdstAssistantInstructor","vdstTl1","vdstTl2","vdstTl3","vdstTl4","cmas1StarDiver","cmas2StarDiver","cmas3StarDiver","cmas4StarDiver","cmas3StarDiverAssistantInstructor","cmas4StarDiverAssistantInstructor","cmas1StarInstructor","cmas2StarInstructor","cmas3StarInstructor","nitrox","advancedNitrox","decompression","trimix","cavern","cave","rebreather"]',
       365, 185, '[]', '[]', 'currencyRule_generic_refresher_advisory'
     UNION ALL SELECT 'more_agencies_refresher', 'Refresher (more agencies)',
       'activity',
@@ -212,17 +216,17 @@ const String kSeedBuiltInCurrencyRulesSql = '''
       365, 45, '[]', '[]', 'currencyRule_ffessm_licence_advisory'
     UNION ALL SELECT 'cave_currency', 'Cave currency',
       'activity', '[]',
-      '["cave","cavern","gueCave1","gueCave2","tdiCavernDiver","tdiIntroToCaveDiver","tdiFullCaveDiver","tdiRebreatherCavernDiver","tdiRebreatherIntroCaveDiver","tdiRebreatherFullCaveDiver","tdiCaveSurveyingDiver","tdiStageCaveDiver","tdiDpvCaveDiver"]',
+      '["cave","cavern","gueCave1","gueCave2","tdiCavernDiver","tdiIntroToCaveDiver","tdiFullCaveDiver","tdiRebreatherCavernDiver","tdiRebreatherIntroCaveDiver","tdiRebreatherFullCaveDiver","tdiCaveSurveyingDiver","tdiStageCaveDiver","tdiDpvCaveDiver","vdstCavern"]',
       365, 90, '["cave","cavern"]', '[]',
       'currencyRule_cave_currency_advisory'
     UNION ALL SELECT 'rebreather_currency', 'Rebreather currency',
       'activity', '[]',
-      '["rebreather","tdiAirDiluentCcrDiver","tdiSemiClosedRebreatherDiver","tdiAirDiluentDecoCcrDiver","tdiHelitroxCcrDiver","tdiMixedGasCcrDiver","tdiAdvancedMixedGasCcrDiver","tdiRebreatherCavernDiver","tdiRebreatherIntroCaveDiver","tdiRebreatherFullCaveDiver"]',
+      '["rebreather","tdiAirDiluentCcrDiver","tdiSemiClosedRebreatherDiver","tdiAirDiluentDecoCcrDiver","tdiHelitroxCcrDiver","tdiMixedGasCcrDiver","tdiAdvancedMixedGasCcrDiver","tdiRebreatherCavernDiver","tdiRebreatherIntroCaveDiver","tdiRebreatherFullCaveDiver","vdstScrRec","vdstCcrBasic","vdstCcrRec","vdstCcrNormoxicTrimix","vdstCcrAdvancedTrimix"]',
       180, 90, '[]', '["ccr","scr"]',
       'currencyRule_rebreather_currency_advisory'
     UNION ALL SELECT 'deco_currency', 'Decompression currency',
       'activity', '[]',
-      '["decompression","trimix","advancedTrimix","advancedNitrox","techDiver","extendedRange","gueTech1","gueTech2","tdiDecompressionProceduresDiver","tdiTrimixDiver","tdiAdvancedTrimixDiver","tdiAdvancedNitroxDiver","tdiExtendedRangeDiver","tdiHelitroxDiver"]',
+      '["decompression","trimix","advancedTrimix","advancedNitrox","techDiver","extendedRange","gueTech1","gueTech2","tdiDecompressionProceduresDiver","tdiTrimixDiver","tdiAdvancedTrimixDiver","tdiAdvancedNitroxDiver","tdiExtendedRangeDiver","tdiHelitroxDiver","vdstNitrox2","vdstNitrox3","vdstTecBasic","vdstTrimix1","vdstTrimix2"]',
       365, 90, '["technical"]', '[]',
       'currencyRule_deco_currency_advisory'
   ) r

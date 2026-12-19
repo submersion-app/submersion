@@ -7,6 +7,7 @@ import 'package:submersion/features/certifications/domain/entities/currency_pref
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
 import 'package:submersion/features/certifications/domain/entities/dive_activity_index.dart';
 import 'package:submersion/features/certifications/domain/services/calendar_days.dart';
+import 'package:submersion/features/certifications/domain/services/inherited_currency_scopes.dart';
 
 /// The synthesized rule that keeps the old expiring-certifications warning
 /// for a dated card no catalog rule covers. Not a database row; a pref keyed
@@ -51,12 +52,14 @@ List<CredentialCurrency> evaluateCurrency({
   // multi-diver library another diver's refresher must not reset this
   // diver's rule.
   final certIds = {for (final c in certifications) c.id};
+  // A built-in that took an agency over from another (issue #5735) reads
+  // that rule's prefs and events on the agency's cards as its own.
   final prefByKey = {
-    for (final p in prefs)
+    for (final p in withInheritedPrefs(prefs, certifications))
       if (certIds.contains(p.certificationId)) (p.certificationId, p.ruleId): p,
   };
   final scopedEvents = [
-    for (final e in events)
+    for (final e in withInheritedEvents(events, certifications))
       if (certIds.contains(e.certificationId)) e,
   ];
   // A custom rule that supersedes a built-in inherits the built-in's prefs
@@ -70,10 +73,10 @@ List<CredentialCurrency> evaluateCurrency({
 
   final out = <CredentialCurrency>[];
   for (final cert in certifications) {
-    final matched = [
+    final matched = withoutInheritedDoubles(cert, [
       for (final r in live)
         if (cert.credentials.any((c) => _matches(r, c))) r,
-    ];
+    ], _matches);
     var dateCovered = false;
     for (final rule in matched) {
       final status = _evaluate(
