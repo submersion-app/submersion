@@ -44,10 +44,19 @@ final diveSightingsList = SittingList<Dive, Sighting>(
                 !currentIds.contains(id))
               id: survivor,
     };
+    // Rows folded into a survivor a sync moved to another dive meanwhile:
+    // the merge is skipped and they stay as stored, with their photo tags.
+    final orphaned = <String>{
+      for (final survivor in current)
+        if (loadedById.containsKey(survivor.id) &&
+            !onDive.contains(survivor.id))
+          ...survivor.mergedSightingIds,
+    };
     for (final sighting in loaded) {
       if (!currentIds.contains(sighting.id) &&
           onDive.contains(sighting.id) &&
-          !merges.containsKey(sighting.id)) {
+          !merges.containsKey(sighting.id) &&
+          !orphaned.contains(sighting.id)) {
         await repository.deleteSighting(sighting.id);
       }
     }

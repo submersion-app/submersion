@@ -289,6 +289,29 @@ void main() {
       },
     );
 
+    test('the survivor moved to another dive keeps the absorbed row and its '
+        'photo tags', () async {
+      final session = await mergedTurtleIntoRay();
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d2', 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE sightings SET dive_id = 'd2' WHERE id = ?",
+        [ray.id],
+      );
+
+      await session.runHeldWrites();
+
+      final kept = await repo.getSightingById(turtle.id);
+      expect(kept, isNotNull);
+      expect(kept!.diveId, 'd1');
+      expect(kept.speciesId, 'turtle');
+      expect(await deleted(), isNot(contains('sightings:${turtle.id}')));
+      expect(await tags.tagsForSighting(turtle.id), isNotEmpty);
+      expect(await repo.getSightingById(ray.id), isNotNull);
+    });
+
     test('the survivor removed afterwards removes both', () async {
       final session = await mergedTurtleIntoRay();
       diveSightingsList.set(session, const []);
