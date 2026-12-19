@@ -66,8 +66,16 @@ class ObjectListCodec extends FieldCodec {
       }
       final parsed = <String, Object?>{};
       for (final MapEntry(key: key, value: codec) in keys.entries) {
-        final value = item.containsKey(key) ? item[key] : defaults[key];
+        final given = item.containsKey(key);
+        final value = given ? item[key] : defaults[key];
         try {
+          // A key [itemSchema] requires is refused when left out, though a
+          // null sent for a text that may be blank clears it.
+          if (!given && !codec.nullable && !defaults.containsKey(key)) {
+            throw const FieldRefusal(
+              'This field is required and cannot be cleared.',
+            );
+          }
           parsed[key] = codec.wire(codec.parse(value));
         } on FieldRefusal catch (refusal) {
           throw FieldRefusal('Item $i $key: ${refusal.reason}');
