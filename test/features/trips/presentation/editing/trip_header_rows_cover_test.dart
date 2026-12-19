@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -144,6 +145,19 @@ void main() {
         tester.getSize(find.byType(CoverBand)).height,
         CoverBand.heightFor(tester.getSize(card).width),
       );
+    });
+
+    testWidgets('tapping the photo opens it in the viewer', (tester) async {
+      await pump(tester, located.copyWith(coverMediaId: 'm1'), cover: cover);
+
+      await tester.tap(find.byType(CoverBand));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final viewer = tester.widget<MediaViewerPage>(
+        find.byType(MediaViewerPage),
+      );
+      expect(viewer.mediaList.map((m) => m.id), ['m1']);
     });
   });
 }
