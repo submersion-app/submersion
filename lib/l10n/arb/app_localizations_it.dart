@@ -52612,7 +52612,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sagoma appiattita a metà tra razza e squalo, comune nelle secche sabbiose del Pacifico orientale.';
 
   @override
-  String get species_smalltooth_sawfish_name => 'Pesce sega dai denti piccoli';
+  String get species_smalltooth_sawfish_name => 'Pesce sega denti piccoli';
 
   @override
   String get species_smalltooth_sawfish_desc =>
@@ -53707,7 +53707,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Grande labride dell\'Atlantico occidentale con muso a grugno e spine dorsali allungate, presente vicino a barriere e relitti.';
 
   @override
-  String get species_tarpon_name => 'Tarpone atlantico';
+  String get species_tarpon_name => 'Tarpone';
 
   @override
   String get species_tarpon_desc =>
@@ -54315,7 +54315,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Grande ciprea maculata delle barriere tropicali, spesso parzialmente coperta dal proprio mantello.';
 
   @override
-  String get species_tritons_trumpet_name => 'Tromba di Tritone';
+  String get species_tritons_trumpet_name => 'Tritone lucido';
 
   @override
   String get species_tritons_trumpet_desc =>
@@ -54605,7 +54605,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riccio piatto a forma di disco, parzialmente sepolto nei fondali sabbiosi.';
 
   @override
-  String get species_moon_jellyfish_name => 'Medusa luna';
+  String get species_moon_jellyfish_name => 'Medusa quadrifoglio';
 
   @override
   String get species_moon_jellyfish_desc =>
@@ -54654,7 +54654,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Medusa bruno-dorata con lunghi tentacoli fluttuanti, presente lungo la costa del Pacifico.';
 
   @override
-  String get species_compass_jellyfish_name => 'Medusa bussola';
+  String get species_compass_jellyfish_name => 'Medusa bruna';
 
   @override
   String get species_compass_jellyfish_desc =>
@@ -54727,7 +54727,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Verme tubicolo con una corona a ventaglio di radioli piumati usata per filtrare il cibo.';
 
   @override
-  String get species_fire_worm_name => 'Verme di fuoco barbuto';
+  String get species_fire_worm_name => 'Vermocane';
 
   @override
   String get species_fire_worm_desc =>
@@ -54904,7 +54904,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è un vero corallo ma un idrozoo che infligge ai subacquei punture dolorose al contatto.';
 
   @override
-  String get species_by_the_wind_sailor_name => 'Velella';
+  String get species_by_the_wind_sailor_name => 'Barchetta di San Pietro';
 
   @override
   String get species_by_the_wind_sailor_desc =>
@@ -54932,7 +54932,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Grande lepre di mare a macchie verdi che rilascia inchiostro viola quando è disturbata.';
 
   @override
-  String get species_nudibranch_berghia_name => 'Nudibranco Berghia';
+  String get species_nudibranch_berghia_name => 'Bergia azzurra';
 
   @override
   String get species_nudibranch_berghia_desc =>
@@ -55059,7 +55059,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Attivo granchio nuotatore con macchie blu sul carapace, presente sui substrati sabbiosi indo-pacifici.';
 
   @override
-  String get species_sponge_crab_name => 'Granchio spugna';
+  String get species_sponge_crab_name => 'Granchio facchino';
 
   @override
   String get species_sponge_crab_desc =>
@@ -55741,7 +55741,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Alga piatta rosso-violacea che cresce su rocce e stipiti di kelp nelle fredde acque settentrionali.';
 
   @override
-  String get species_halimeda_name => 'Halimeda';
+  String get species_halimeda_name => 'Ficodindia di mare';
 
   @override
   String get species_halimeda_desc =>
@@ -55819,7 +55819,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il più grande rettile vivente, presente nelle acque costiere e negli estuari dell\'Indo-Pacifico.';
 
   @override
-  String get species_northern_pike_name => 'Luccio nordico';
+  String get species_northern_pike_name => 'Luccio';
 
   @override
   String get species_northern_pike_desc =>
@@ -56050,7 +56050,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Pesce argenteo gregario con pinne rosse e iride rossa, il più abbondante in molti laghi e canali europei.';
 
   @override
-  String get species_rudd_name => 'Scardola Europea';
+  String get species_rudd_name => 'Scardola';
 
   @override
   String get species_rudd_desc =>
