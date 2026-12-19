@@ -62,6 +62,13 @@ void main() {
     expect(find.text('Alice in Wonderland'), findsOneWidget);
   });
 
+  testWidgets('a long name takes two lines beside the map', (tester) async {
+    await pumpHero(tester, width: 900);
+
+    final title = tester.widget<Text>(find.text('Alice in Wonderland'));
+    expect(title.maxLines, 2);
+  });
+
   testWidgets('on a phone the map sits flush under the photo', (tester) async {
     await pumpHero(tester, width: 375);
 

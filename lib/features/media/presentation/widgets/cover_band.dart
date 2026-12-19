@@ -44,6 +44,7 @@ class CoverBand extends StatelessWidget {
     this.onTap,
     this.actions = const [],
     this.height,
+    this.titleMaxLines = 1,
   });
 
   final MediaItem item;
@@ -61,6 +62,10 @@ class CoverBand extends StatelessWidget {
   /// that shares a row with something else and matches its height, as Site
   /// Details' photo beside the map does (issue #5906).
   final double? height;
+
+  /// How many lines [title] may take: two where the band is narrowed, as
+  /// beside Site Details' map, so a long name still reads (issue #5906).
+  final int titleMaxLines;
 
   /// The band's height at [width].
   static double heightFor(double width) =>
@@ -129,7 +134,7 @@ class CoverBand extends StatelessWidget {
                     child: IgnorePointer(
                       child: Text(
                         title,
-                        maxLines: 1,
+                        maxLines: titleMaxLines,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: onScrim,

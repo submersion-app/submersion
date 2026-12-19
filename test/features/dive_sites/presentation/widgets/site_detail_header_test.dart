@@ -565,6 +565,23 @@ void main() {
       expect(find.byIcon(Icons.scuba_diving), findsNothing);
     });
 
+    testWidgets('with a cover and nothing above them, the chips lead the '
+        'header', (tester) async {
+      await pumpHeader(
+        tester,
+        site,
+        types: [builtIn('Reef')],
+        extra: [cover('m1')],
+        drawsCover: false,
+      );
+      // The header's own padding and the small gap, not a 16 px gap under
+      // an empty row.
+      final gap =
+          tester.getTopLeft(find.byType(Chip)).dy -
+          tester.getTopLeft(find.byType(SiteDetailHeader)).dy;
+      expect(gap, lessThanOrEqualTo(12.5));
+    });
+
     testWidgets('a cover the page draws still shows the rating', (
       tester,
     ) async {

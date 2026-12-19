@@ -386,6 +386,11 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   /// content.
   static const _cardPadding = EdgeInsets.all(12);
 
+  /// The map preview's key, so the map keeps its state (and its tiles) as
+  /// it moves between the cover band and the map card, or between the
+  /// band's two layouts (issue #5906).
+  final _mapPreviewKey = GlobalKey(debugLabel: 'site-map-preview');
+
   @override
   void dispose() {
     disposeEditing();
@@ -1182,6 +1187,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     );
 
     return Stack(
+      key: _mapPreviewKey,
       children: [
         LockedMapScrollPassthrough(
           child: LockedMapInteraction(

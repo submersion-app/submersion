@@ -46,6 +46,9 @@ class SiteHeroBand extends StatelessWidget {
     Widget band({double? height}) => CoverBand(
       item: cover,
       title: title,
+      // The header below does not repeat the name, so it gets a second
+      // line rather than being cut short.
+      titleMaxLines: 2,
       height: height,
       onTap: () => openCoverPhoto(context, cover),
     );

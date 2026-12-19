@@ -199,7 +199,13 @@ class SiteDetailHeader extends ConsumerWidget {
             ),
           ],
           if (labels.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            // Like the location line: the small gap when a cover leaves
+            // nothing above the chips.
+            SizedBox(
+              height: location.isEmpty && cover != null && subLines.isEmpty
+                  ? Spacing.s4
+                  : Spacing.s16,
+            ),
             // Every other block on this page is a Card, which is itself a
             // Material; the header is not one, so it carries the Material a
             // Chip needs rather than relying on the Scaffold hosting it.
