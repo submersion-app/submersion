@@ -4366,6 +4366,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART refresher';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST refresher';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Refresher (more agencies)';
 
@@ -4862,6 +4865,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professional';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'Gas and tec';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Specialty courses';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Instructor ratings';
 
   @override
   String get certifications_edit_help_expiryDate =>

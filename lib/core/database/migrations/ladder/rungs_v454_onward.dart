@@ -51,5 +51,14 @@ extension RungsFromV454 on AppDatabase {
     // holds 457, and open #5737 claims 454 and #5738 455.
     if (from < 458) await _assertDiveDetailOrderCustomisedColumn();
     if (from < 458) await reportProgress();
+
+    // v459 (issue #5735): VDST's own course list. more_agencies_refresher
+    // loses 'vdst', now covered by vdst_refresher, and the built-in
+    // specialty currency rules gain VDST's rebreather, cavern and
+    // decompression courses. Built-in rules' scopes; the floor does not
+    // move. Renumbered from 455 and then 458 as main passed them (#5844,
+    // #5850, #5940): a database past a rung never runs it.
+    if (from < 459) await _applyVdstCourseListToCurrencyRules();
+    if (from < 459) await reportProgress();
   }
 }

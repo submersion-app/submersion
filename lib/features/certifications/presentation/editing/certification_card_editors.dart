@@ -290,10 +290,7 @@ class _CertificationDetailsCardEditorState
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 key: const ValueKey('cert-edit-add-recognition'),
-                onPressed: () => _setRows([
-                  ..._rows,
-                  CertificationCredential(agency: _rows.first.agency),
-                ]),
+                onPressed: () => _setRows([..._rows, newCredentialRow(_rows)]),
                 icon: const Icon(Icons.add),
                 label: Text(l10n.certifications_edit_addRecognition),
               ),

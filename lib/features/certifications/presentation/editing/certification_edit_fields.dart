@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/vdst_cmas_equivalents.dart';
 import 'package:submersion/features/buddies/presentation/editing/instructor_card_editor.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -378,6 +379,18 @@ List<CertificationCredential> setCredentialLevel(
         ? CertificationCredential(agency: rows[i].agency, level: level)
         : rows[i],
 ];
+
+/// The row the add action appends to [rows]: the CMAS credential the
+/// primary row's level includes ([impliedCredentialOf]), when the card has
+/// no CMAS row yet, else a blank row in the primary row's agency (issue
+/// #5735). The diver can change or remove it like any other row.
+CertificationCredential newCredentialRow(List<CertificationCredential> rows) {
+  final implied = impliedCredentialOf(rows.first);
+  if (implied != null && !rows.any((r) => r.agency == implied.agency)) {
+    return implied;
+  }
+  return CertificationCredential(agency: rows.first.agency);
+}
 
 /// [rows] without row [index]; the card always keeps one, so the last row
 /// is not removed. Removing the first promotes the next, as the form does.
