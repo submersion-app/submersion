@@ -9884,6 +9884,7 @@
   "insights_gas_tankConfig_configurationHeading": "Konfiguráció",
   "insights_gas_tankConfig_extrasHeading": "Extrák",
   "insights_gas_tankConfig_rebreather": "Visszalélegeztető",
+  "insights_gas_tankConfig_surfaceSupply": "Felszíni ellátás",
   "insights_gas_tankConfig_sidemount": "Sidemount",
   "insights_gas_tankConfig_twinBackmount": "Ikerpalack",
   "insights_gas_tankConfig_singleBackmount": "Egy palack",

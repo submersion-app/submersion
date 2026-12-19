@@ -20986,6 +20986,7 @@
   "insights_gas_tankConfig_configurationHeading": "Configuration",
   "insights_gas_tankConfig_extrasHeading": "Extras",
   "insights_gas_tankConfig_rebreather": "Rebreather",
+  "insights_gas_tankConfig_surfaceSupply": "Surface supply",
   "insights_gas_tankConfig_sidemount": "Sidemount",
   "insights_gas_tankConfig_twinBackmount": "Twin backmount",
   "insights_gas_tankConfig_singleBackmount": "Single backmount",

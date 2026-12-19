@@ -9880,6 +9880,7 @@
   "insights_gas_tankConfig_configurationHeading": "Configurazione",
   "insights_gas_tankConfig_extrasHeading": "Extra",
   "insights_gas_tankConfig_rebreather": "Rebreather",
+  "insights_gas_tankConfig_surfaceSupply": "Alimentazione dalla superficie",
   "insights_gas_tankConfig_sidemount": "Sidemount",
   "insights_gas_tankConfig_twinBackmount": "Bibombola",
   "insights_gas_tankConfig_singleBackmount": "Monobombola",

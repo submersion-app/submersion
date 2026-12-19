@@ -56804,6 +56804,12 @@ abstract class AppLocalizations {
   /// **'Rebreather'**
   String get insights_gas_tankConfig_rebreather;
 
+  /// No description provided for @insights_gas_tankConfig_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface supply'**
+  String get insights_gas_tankConfig_surfaceSupply;
+
   /// No description provided for @insights_gas_tankConfig_sidemount.
   ///
   /// In en, this message translates to:

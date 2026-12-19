@@ -10403,6 +10403,7 @@
   "insights_gas_tankConfig_configurationHeading": "構成",
   "insights_gas_tankConfig_extrasHeading": "追加",
   "insights_gas_tankConfig_rebreather": "リブリーザー",
+  "insights_gas_tankConfig_surfaceSupply": "水面供給",
   "insights_gas_tankConfig_sidemount": "サイドマウント",
   "insights_gas_tankConfig_twinBackmount": "ツインタンク（バックマウント）",
   "insights_gas_tankConfig_singleBackmount": "シングルタンク（バックマウント）",

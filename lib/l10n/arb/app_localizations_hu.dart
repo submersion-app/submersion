@@ -35849,6 +35849,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => 'Visszalélegeztető';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Felszíni ellátás';
+
+  @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override

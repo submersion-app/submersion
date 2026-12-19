@@ -52,6 +52,11 @@ TankBaseConfiguration _base(TankConfigurationDive dive) {
       tanks.any((t) => _rebreatherRoles.contains(t.role))) {
     return TankBaseConfiguration.rebreather;
   }
+  // A surface supply hose is the dive's gas, whatever cylinders ride along
+  // as bailout or pony (issue #5753).
+  if (tanks.any((t) => t.role == TankRole.surfaceSupply)) {
+    return TankBaseConfiguration.surfaceSupply;
+  }
   if (tanks.isEmpty) return TankBaseConfiguration.noTanks;
   if (tanks.any((t) => sidemountRoles.contains(t.role))) {
     return TankBaseConfiguration.sidemount;

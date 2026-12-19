@@ -61,6 +61,35 @@ void main() {
       expect(r.base, TankBaseConfiguration.rebreather);
     });
 
+    test('hose only is surface supply (#5753)', () {
+      final r = classify([tank(TankRole.surfaceSupply)]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, isEmpty);
+    });
+
+    test('hose plus bailout is surface supply with no extras', () {
+      final r = classify([
+        tank(TankRole.surfaceSupply),
+        tank(TankRole.bailout, volume: 5.7),
+      ]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, isEmpty);
+    });
+
+    test('hose plus deco cylinder adds decoGas', () {
+      final r = classify([
+        tank(TankRole.surfaceSupply),
+        tank(TankRole.deco, o2: 50, volume: 5.7),
+      ]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, contains(TankConfigurationExtra.decoGas));
+    });
+
+    test('a CCR dive with a hose row stays rebreather', () {
+      final r = classify([tank(TankRole.surfaceSupply)], mode: DiveMode.ccr);
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
     test('oc mode with a diluent tank is a rebreather', () {
       final r = classify([tank(TankRole.diluent)]);
       expect(r.base, TankBaseConfiguration.rebreather);

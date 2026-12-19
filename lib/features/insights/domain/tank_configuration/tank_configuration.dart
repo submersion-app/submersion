@@ -7,6 +7,10 @@ import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 /// one; `classifyTankConfiguration` sets the order the rules are checked.
 enum TankBaseConfiguration {
   rebreather,
+
+  /// Breathed from a hose fed from the surface (issue #5753), with any
+  /// bailout or pony beside it.
+  surfaceSupply,
   sidemount,
   twinBackmount,
   singleBackmount,

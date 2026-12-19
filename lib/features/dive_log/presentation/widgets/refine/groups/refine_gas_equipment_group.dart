@@ -36,6 +36,7 @@ const _tankConfigurationOptions = [
   TankBaseConfiguration.twinBackmount,
   TankBaseConfiguration.sidemount,
   TankBaseConfiguration.rebreather,
+  TankBaseConfiguration.surfaceSupply,
   TankBaseConfiguration.other,
   TankBaseConfiguration.noTanks,
 ];

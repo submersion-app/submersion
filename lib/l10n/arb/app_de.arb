@@ -10329,6 +10329,7 @@
   "insights_gas_tankConfig_configurationHeading": "Konfiguration",
   "insights_gas_tankConfig_extrasHeading": "Extras",
   "insights_gas_tankConfig_rebreather": "Rebreather",
+  "insights_gas_tankConfig_surfaceSupply": "Oberflächenversorgung",
   "insights_gas_tankConfig_sidemount": "Sidemount",
   "insights_gas_tankConfig_twinBackmount": "Doppelgerät",
   "insights_gas_tankConfig_singleBackmount": "Einzelflasche",

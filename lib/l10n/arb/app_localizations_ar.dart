@@ -36463,6 +36463,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => 'جهاز إعادة تنفس';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply => 'إمداد سطحي';
+
+  @override
   String get insights_gas_tankConfig_sidemount => 'تعليق جانبي';
 
   @override

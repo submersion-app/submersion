@@ -35133,6 +35133,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => 'ריברידר';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply => 'אספקה מהשטח';
+
+  @override
   String get insights_gas_tankConfig_sidemount => 'סיידמאונט';
 
   @override

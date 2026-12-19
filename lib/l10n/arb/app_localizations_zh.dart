@@ -33856,6 +33856,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => '循环呼吸器';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply => '水面供气';
+
+  @override
   String get insights_gas_tankConfig_sidemount => '侧挂';
 
   @override

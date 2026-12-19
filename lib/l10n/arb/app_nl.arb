@@ -10166,6 +10166,7 @@
   "insights_gas_tankConfig_configurationHeading": "Configuratie",
   "insights_gas_tankConfig_extrasHeading": "Extra's",
   "insights_gas_tankConfig_rebreather": "Rebreather",
+  "insights_gas_tankConfig_surfaceSupply": "Oppervlaktevoorziening",
   "insights_gas_tankConfig_sidemount": "Sidemount",
   "insights_gas_tankConfig_twinBackmount": "Dubbelset",
   "insights_gas_tankConfig_singleBackmount": "Enkele fles",

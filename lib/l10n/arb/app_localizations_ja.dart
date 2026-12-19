@@ -34383,6 +34383,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => 'リブリーザー';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply => '水面供給';
+
+  @override
   String get insights_gas_tankConfig_sidemount => 'サイドマウント';
 
   @override

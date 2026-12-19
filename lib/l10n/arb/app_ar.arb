@@ -10166,6 +10166,7 @@
   "insights_gas_tankConfig_configurationHeading": "التكوين",
   "insights_gas_tankConfig_extrasHeading": "إضافات",
   "insights_gas_tankConfig_rebreather": "جهاز إعادة تنفس",
+  "insights_gas_tankConfig_surfaceSupply": "إمداد سطحي",
   "insights_gas_tankConfig_sidemount": "تعليق جانبي",
   "insights_gas_tankConfig_twinBackmount": "أسطوانتان على الظهر",
   "insights_gas_tankConfig_singleBackmount": "أسطوانة واحدة على الظهر",

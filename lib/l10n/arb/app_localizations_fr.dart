@@ -36122,6 +36122,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => 'Recycleur';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Alimentation de surface';
+
+  @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
