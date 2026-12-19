@@ -174,4 +174,40 @@ void main() {
     expect(find.text('No custom fields logged'), findsOneWidget);
     expect(find.text('No costs logged'), findsOneWidget);
   });
+
+  testWidgets('picking another gear item, field or currency records it', (
+    tester,
+  ) async {
+    final c = await pumpOptions(
+      tester,
+      color: const SiteMapColorMeasure(SiteMapMeasure.gearShare),
+      gear: const [
+        (id: 'g1', name: 'Fins', dives: 3),
+        (id: 'g2', name: 'Mask', dives: 2),
+      ],
+      fields: const [(key: 'Boat', dives: 2), (key: 'Guide', dives: 1)],
+      currencies: const ['EUR', 'USD'],
+    );
+    Future<void> pick(String key, String option) async {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await pick('insights_map_gearItem', 'Mask');
+    expect(c.read(siteMapGearItemChoiceProvider), 'g2');
+
+    c.read(siteMapColorByProvider.notifier).state = const SiteMapColorCategory(
+      SiteMapCategory.customField,
+    );
+    await tester.pumpAndSettle();
+    await pick('insights_map_fieldKey', 'Guide');
+    expect(c.read(siteMapCustomFieldKeyChoiceProvider), 'Guide');
+
+    c.read(siteMapSizeByProvider.notifier).state = SiteMapSizeBy.money;
+    await tester.pumpAndSettle();
+    await pick('insights_map_currency', 'USD');
+    expect(c.read(siteMapCurrencyChoiceProvider), 'USD');
+  });
 }

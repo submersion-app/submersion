@@ -125,6 +125,36 @@ void main() {
     },
   );
 
+  test(
+    'a failed extra read fails the sites, so the legend can say so',
+    () async {
+      final s = await seed.site();
+      await seed.dive(siteId: s);
+      final c = await containerWith([
+        siteMapSpeciesProvider.overrideWith(
+          (ref) async => throw StateError('x'),
+        ),
+      ]);
+      c.read(siteMapColorByProvider.notifier).state = const SiteMapColorMeasure(
+        SiteMapMeasure.species,
+      );
+      final sub = c.listen(siteMapSitesProvider, (_, _) {});
+      addTearDown(sub.close);
+      for (var i = 0; i < 50 && !c.read(siteMapSitesProvider).hasError; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(c.read(siteMapSitesProvider).hasError, isTrue);
+    },
+  );
+
+  test('money and the money check are empty with no diver', () async {
+    final c = await containerWith([
+      validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+    ]);
+    expect(await c.read(siteMapMoneyByCurrencyProvider.future), isEmpty);
+    expect(await c.read(siteMapHasMoneyProvider.future), isFalse);
+  });
+
   test('money size and spent per dive read one currency', () async {
     final s = await seed.site();
     await seed.dive(siteId: s);
