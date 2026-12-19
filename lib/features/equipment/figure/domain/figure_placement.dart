@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/services/rebreather_mount.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_zone.dart';
 
 /// Default artwork colours per type, ARGB. A diver's own colour attribute
@@ -81,7 +82,6 @@ abstract final class FigurePlacement {
 
   // Choice keys the catalog declares as literals rather than constants.
   static const String _mount = 'mount';
-  static const String _mountConfiguration = 'mount_configuration';
   static const String _pocketMount = 'pocket_mount';
 
   /// Every attribute combination the table reacts to, for tests that need
@@ -95,8 +95,8 @@ abstract final class FigurePlacement {
     {_mount: 'console'},
     {_mount: 'hud'},
     {_mount: 'naked'},
-    {_mountConfiguration: 'chest'},
-    {_mountConfiguration: 'sidemount'},
+    {EquipmentAttrKeys.mountConfiguration: 'chest'},
+    {EquipmentAttrKeys.mountConfiguration: kSidemountMountChoice},
     {EquipmentAttrKeys.weightStyle: 'integrated'},
     {EquipmentAttrKeys.weightStyle: 'trim'},
     {EquipmentAttrKeys.weightStyle: 'ankle'},
@@ -111,8 +111,7 @@ abstract final class FigurePlacement {
   ) =>
       (type == EquipmentType.bcd &&
           attributes[EquipmentAttrKeys.bcdStyle] == 'sidemount') ||
-      (type == EquipmentType.rebreather &&
-          attributes[_mountConfiguration] == 'sidemount');
+      isSidemountRebreather(type, attributes);
 
   static FigurePlacementSpec forType(
     EquipmentType type, {
@@ -480,7 +479,7 @@ abstract final class FigurePlacement {
               : FigureColors.aluminium,
         );
       case EquipmentType.rebreather:
-        return switch (attributes[_mountConfiguration]) {
+        return switch (attributes[EquipmentAttrKeys.mountConfiguration]) {
           'chest' => const FigurePlacementSpec(
             zones: [FigureZone.chest],
             piecesByZone: {

@@ -121,6 +121,9 @@ abstract final class EquipmentAttrKeys {
   // thread (issue #5808).
   static const connection = 'connection';
   static const dinThread = 'din_thread';
+  // How a rebreather is worn (issue #804): back, chest or sidemount. Read by
+  // the diver figure and by the tank configuration count (issue #5785).
+  static const mountConfiguration = 'mount_configuration';
 
   // The item's colour (issue #2326), read by the diver figure.
   static const color = 'color';
@@ -631,7 +634,7 @@ abstract final class EquipmentAttributeCatalog {
         ],
       ),
       EquipmentAttributeDef(
-        key: 'mount_configuration',
+        key: EquipmentAttrKeys.mountConfiguration,
         kind: AttributeKind.choice,
         choiceKeys: ['back', 'chest', 'sidemount'],
       ),
