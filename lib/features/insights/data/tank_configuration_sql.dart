@@ -8,7 +8,6 @@ import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
-import 'package:submersion/features/equipment/domain/services/rebreather_mount.dart';
 import 'package:submersion/features/insights/domain/counted_cylinders.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration_classifier.dart';

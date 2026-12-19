@@ -1,11 +1,7 @@
-import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/equipment/domain/services/gear_tree.dart';
-
-/// The `mount_configuration` choice for a rebreather worn at the diver's
-/// side.
-const String kSidemountMountChoice = 'sidemount';
 
 /// Whether an item of [type] with catalog [attributes] is a rebreather worn
 /// in sidemount (issue #5785).

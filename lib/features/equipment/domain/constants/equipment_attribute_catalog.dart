@@ -1,4 +1,4 @@
-import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 
 export 'package:submersion/core/util/web_link.dart' show parseWebLink;
 
@@ -98,6 +98,12 @@ enum AttributeDimension {
 const String kWornAsTwinSet = 'twin_set';
 
 /// Stable attribute keys referenced from more than one file.
+/// The `mount_configuration` choice for a rebreather worn at the diver's
+/// side (issue #5785). Here rather than beside `isSidemountRebreather` so the
+/// SQL copy of that test can read it without the gear entities, which the
+/// web database worker must not load.
+const String kSidemountMountChoice = 'sidemount';
+
 abstract final class EquipmentAttrKeys {
   static const size = 'size';
   static const thicknessMm = 'thickness_mm';
