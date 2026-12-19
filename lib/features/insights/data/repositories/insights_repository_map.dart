@@ -88,9 +88,16 @@ extension InsightsRepositoryMap on InsightsRepository {
     required VisibilityScales scales,
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
+    String? customFieldKey,
   }) async {
     try {
-      final q = _siteMapCategoryQuery(category, scales, diverId, filter);
+      final q = _siteMapCategoryQuery(
+        category,
+        scales,
+        diverId,
+        filter,
+        customFieldKey,
+      );
       final rows = await _db
           .customSelect(
             'SELECT site_id, k, COUNT(*) AS n FROM (${q.sql}) '
@@ -121,6 +128,7 @@ extension InsightsRepositoryMap on InsightsRepository {
     VisibilityScales scales,
     String? diverId,
     DiveFilterState filter,
+    String? customFieldKey,
   ) {
     final df = _diveFilter(filter, alias: 'd');
     final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
@@ -131,12 +139,58 @@ extension InsightsRepositoryMap on InsightsRepository {
         'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}';
 
     switch (category) {
-      case SiteMapCategory.tide ||
-          SiteMapCategory.tag ||
-          SiteMapCategory.customField ||
-          SiteMapCategory.course:
-        // Every dive is no value until these categories are read (Task 6).
-        return (sql: select('NULL'), params: where);
+      case SiteMapCategory.tide:
+        // One state per dive, the latest record's, so a dive whose tide was
+        // looked up twice still counts once.
+        return (
+          sql: select(
+            '(SELECT t.tide_state FROM tide_records t '
+            'WHERE t.dive_id = d.id ORDER BY t.created_at DESC, t.id LIMIT 1)',
+          ),
+          params: where,
+        );
+      case SiteMapCategory.course:
+        return (
+          sql: select(
+            'c.name',
+            joins: 'LEFT JOIN courses c ON c.id = d.course_id',
+          ),
+          params: where,
+        );
+      case SiteMapCategory.customField:
+        // The picked key's value, trimmed, one per dive; none picked leaves
+        // every dive without a value.
+        if (customFieldKey == null) {
+          return (sql: select('NULL'), params: where);
+        }
+        return (
+          sql: select(
+            "(SELECT NULLIF(TRIM(f.field_value), '') "
+            'FROM dive_custom_fields f WHERE f.dive_id = d.id '
+            "AND f.field_key = ? AND TRIM(f.field_value) <> '' "
+            'ORDER BY f.sort_order, f.id LIMIT 1)',
+          ),
+          params: [customFieldKey, ...where],
+        );
+      case SiteMapCategory.tag:
+        // Keyed by name, so tags with one name read as one; a dive with
+        // several tags counts once under each, as dive type does.
+        final tagged =
+            'SELECT DISTINCT d.id AS dive_id, s.id AS site_id, tg.name AS k '
+            'FROM dive_tags dt JOIN tags tg ON tg.id = dt.tag_id '
+            'JOIN dives d ON d.id = dt.dive_id '
+            'JOIN dive_sites s ON s.id = d.site_id '
+            'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}';
+        final untagged =
+            "SELECT d.id AS dive_id, s.id AS site_id, '' AS k "
+            'FROM dives d JOIN dive_sites s ON s.id = d.site_id '
+            'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause} '
+            'AND NOT EXISTS '
+            '(SELECT 1 FROM dive_tags x WHERE x.dive_id = d.id)';
+        return (
+          sql: '$tagged UNION ALL $untagged',
+          params: [...where, ...where],
+        );
       case SiteMapCategory.gas:
         return (
           sql: select(

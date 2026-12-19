@@ -77,6 +77,7 @@ class MapTestSeed {
     bool planned = false,
     bool draft = false,
     String? tripId,
+    String? courseId,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -105,6 +106,7 @@ class MapTestSeed {
             isPlanned: Value(planned),
             isDraft: Value(draft),
             tripId: Value(tripId),
+            courseId: Value(courseId),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),
@@ -226,5 +228,69 @@ class MapTestSeed {
             createdAt: const Value(0),
           ),
         );
+  }
+
+  /// A tag named [name].
+  Future<String> tag(String name) async {
+    final id = _id('tag');
+    await db
+        .into(db.tags)
+        .insert(
+          TagsCompanion(
+            id: Value(id),
+            name: Value(name),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// Tags [diveId] with [tagId].
+  Future<void> diveTag(String diveId, String tagId) async {
+    await db
+        .into(db.diveTags)
+        .insert(
+          DiveTagsCompanion(
+            id: Value(_id('dtag')),
+            diveId: Value(diveId),
+            tagId: Value(tagId),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A tide record of [state] on [diveId].
+  Future<void> tide(String diveId, String state) async {
+    await db
+        .into(db.tideRecords)
+        .insert(
+          TideRecordsCompanion(
+            id: Value(_id('tide')),
+            diveId: Value(diveId),
+            heightMeters: const Value(1),
+            tideState: Value(state),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A course named [name] for [diverId].
+  Future<String> course(String diverId, String name) async {
+    final id = _id('course');
+    await db
+        .into(db.courses)
+        .insert(
+          CoursesCompanion(
+            id: Value(id),
+            diverId: Value(diverId),
+            name: Value(name),
+            agency: const Value('padi'),
+            startDate: const Value(0),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
   }
 }

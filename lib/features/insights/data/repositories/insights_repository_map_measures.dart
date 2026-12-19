@@ -4,6 +4,21 @@ part of 'insights_repository.dart';
 /// be sized or colored by beyond the site aggregate. Each is read only while
 /// a choice needs it, and stays one row per site (or per site and key).
 extension InsightsRepositoryMapMeasures on InsightsRepository {
+  /// Emits when a table step 2 reads changes that [watchInsightsChanges]
+  /// does not follow: tags, tide records, custom fields and courses.
+  /// Debounced the same way, so a sync's burst of writes ticks once.
+  Stream<void> watchSiteMapMeasureChanges() => _db
+      .tableUpdates(
+        TableUpdateQuery.allOf([
+          TableUpdateQuery.onTable(_db.diveTags),
+          TableUpdateQuery.onTable(_db.tags),
+          TableUpdateQuery.onTable(_db.tideRecords),
+          TableUpdateQuery.onTable(_db.diveCustomFields),
+          TableUpdateQuery.onTable(_db.courses),
+        ]),
+      )
+      .debounce(DiveRepository.changeTickDebounce);
+
   /// The species sighted on each on-map site's dives under [filter].
   Future<Map<String, Set<String>>> getSiteMapSpecies({
     String? diverId,
