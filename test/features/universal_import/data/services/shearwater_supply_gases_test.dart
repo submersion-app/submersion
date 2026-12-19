@@ -159,6 +159,17 @@ void main() {
       expect(tanks, [meta]);
     });
 
+    test('off the loop, a usage tag changes nothing', () {
+      final meta = _meta('O2', serial: '222');
+      final tanks = withSupplyGases(
+        [meta],
+        parsed: _dive(tanks: [_tank(0, 222, _oxygen)], gasMixes: mixes),
+        onTheLoop: false,
+      );
+
+      expect(tanks, [meta]);
+    });
+
     test('a tank the raw log never paired falls back to its name', () {
       final tanks = withSupplyGases(
         [_meta('O2')],

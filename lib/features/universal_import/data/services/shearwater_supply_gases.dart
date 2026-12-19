@@ -26,10 +26,11 @@ const int _diluentUsage = 2;
 ///   export's gas when the raw log tags no diluent.
 /// * A tank without a pairing, or every tank when there is no raw log, is
 ///   read by its transmitter name the way libdivecomputer tags it, and only
-///   [onTheLoop]: a name starting with `O` is the oxygen cylinder (100/0), one
-///   starting with `D` the diluent (gas kept).
+///   on the loop: a name starting with `O` is the oxygen cylinder (100/0),
+///   one starting with `D` the diluent (gas kept).
 ///
-/// Every other tank is returned as it is.
+/// Every other tank is returned as it is, and every tank when the dive is
+/// not [onTheLoop].
 List<Map<String, dynamic>> withSupplyGases(
   List<Map<String, dynamic>> tanks, {
   pigeon.ParsedDive? parsed,
@@ -44,6 +45,10 @@ List<Map<String, dynamic>> withSupplyGases(
     return null;
   }
 
+  // Off the loop there is no supply cylinder: neither a usage tag nor a name
+  // makes one.
+  if (!onTheLoop) return tanks;
+
   return [
     for (final tank in tanks)
       switch (pairedTank(tank)) {
@@ -57,11 +62,7 @@ List<Map<String, dynamic>> withSupplyGases(
           ),
           gasMixes: parsed.gasMixes,
         ),
-        null when onTheLoop => _supplied(
-          tank,
-          _usageFromName(tank['name'] as String?),
-        ),
-        null => tank,
+        null => _supplied(tank, _usageFromName(tank['name'] as String?)),
       },
   ];
 }
