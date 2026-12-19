@@ -341,6 +341,15 @@ class UddfEntityImportResult {
   /// is how callers recover which dive id corresponds to which input index.
   final Map<int, String> diveIdByIndex;
 
+  /// The stored site id for each imported site's `uddfId`, created or
+  /// matched to an existing site, so a picture the file attached to a site
+  /// can follow it (#5944).
+  final Map<String, String> siteIdByUddfId;
+
+  /// The stored equipment id for each imported item's `uddfId`, created or
+  /// matched, for the same purpose (#5944).
+  final Map<String, String> equipmentIdByUddfId;
+
   /// How many `dive_data_sources` rows were restored from a Submersion
   /// export's `<source>` entries, rather than synthesised from the dive.
   final int restoredDataSources;
@@ -361,6 +370,8 @@ class UddfEntityImportResult {
     this.diveIds = const [],
     this.siteIds = const [],
     this.diveIdByIndex = const {},
+    this.siteIdByUddfId = const {},
+    this.equipmentIdByUddfId = const {},
     this.restoredDataSources = 0,
   });
 
@@ -1061,6 +1072,10 @@ class UddfEntityImporter {
       diveIds: divesResult.diveIds,
       siteIds: createdSiteIds,
       diveIdByIndex: divesResult.diveIdByIndex,
+      siteIdByUddfId: {
+        for (final entry in siteIdMapping.entries) entry.key: entry.value.id,
+      },
+      equipmentIdByUddfId: Map.of(equipmentIdMapping),
       restoredDataSources: divesResult.restoredDataSources,
     );
   }

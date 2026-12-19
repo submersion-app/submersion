@@ -220,6 +220,42 @@ class DivingLogEquipmentMapper {
         _uddfId(id),
   ];
 
+  static String _setUddfId(int id) => 'divinglog_set_$id';
+
+  /// DiveMate's sets as equipment sets (#5944). A dive using a set still
+  /// lists its members ([refsFor]); this keeps the set itself, so it can be
+  /// picked again for a new dive.
+  ///
+  /// A member that is gear rides in `equipmentRefs`, one that is a set in
+  /// `includedSetRefs`, as the importer links sets that include other sets.
+  /// A member id that reaches no importable row is left out.
+  static List<Map<String, dynamic>> sets(DivingLogLogbook book) => [
+    for (final item in book.equipmentById.values)
+      if (item.setMemberIds case final members?)
+        if (_nameOf(item) case final name?)
+          <String, dynamic>{
+            'name': name,
+            'uddfId': _setUddfId(item.id),
+            'equipmentRefs': [
+              for (final id in members)
+                if (book.equipmentById[id] case final member?
+                    when _isImportable(member))
+                  _uddfId(id),
+            ],
+            if (_includedSets(book, members) case final included
+                when included.isNotEmpty)
+              'includedSetRefs': included,
+            'description': ?item.comments,
+          },
+  ];
+
+  static List<String> _includedSets(DivingLogLogbook book, List<int> ids) => [
+    for (final id in ids)
+      if (book.equipmentById[id]?.setMemberIds != null &&
+          _nameOf(book.equipmentById[id]!) != null)
+        _setUddfId(id),
+  ];
+
   /// How many of [dive]'s equipment ids reach no importable row.
   ///
   /// Counted per id against the same predicate [refsFor] uses, rather than

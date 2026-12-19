@@ -85,6 +85,8 @@ import 'package:submersion/features/trips/presentation/providers/trip_providers.
 import 'package:submersion/features/universal_import/data/models/import_enums.dart'
     as ui;
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
+import 'package:submersion/features/universal_import/domain/services/diver_profile_fill.dart';
+import 'package:submersion/features/import_wizard/data/adapters/owner_media_attacher.dart';
 import 'package:submersion/features/universal_import/data/models/picked_import_file.dart';
 import 'package:submersion/features/universal_import/data/services/import_duplicate_checker.dart';
 import 'package:submersion/features/universal_import/presentation/providers/import_consolidation_service.dart'
@@ -1085,6 +1087,27 @@ class UniversalAdapter implements ImportSourceAdapter {
       ) ||
       _resolveSiteOverrides(review.duplicateActions, review.bundle).isNotEmpty;
 
+  /// Fills [diver]'s empty fields from the payload's diver profile (#5944),
+  /// keeping every value the diver already entered. A failure is logged and
+  /// swallowed: the dives are imported, and the profile is a detail of it.
+  Future<void> _fillDiverProfile(ImportPayload payload, Diver diver) async {
+    final profile = payload.metadata[ImportPayload.diverProfileKey];
+    if (profile is! Map<String, dynamic>) return;
+    final filled = DiverProfileFill.fillEmpty(diver, profile);
+    if (filled == null) return;
+    try {
+      await readProvider(
+        diverRepositoryProvider,
+      ).updateDiver(filled.copyWith(updatedAt: DateTime.now()));
+    } catch (e, stackTrace) {
+      _log.error(
+        'Could not fill the diver profile from the import',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Creates the profile a new-profile target asked for, seeded from what
   /// the source logbook knows about the diver.
   Future<String> _createProfile(SourceDiver source) async {
@@ -1186,6 +1209,13 @@ class UniversalAdapter implements ImportSourceAdapter {
       outcomes = run.outcomes;
       stoppedEarly = run.error;
       unreachedDives = run.unreachedDives;
+    }
+
+    // What the logbook knows about its own diver fills the empty fields of
+    // the profile the dives went to (#5944). Only for an import into the
+    // active profile alone: a split import has no single diver to fill.
+    if (slices.length == 1 && slices.single.targetKey == null) {
+      await _fillDiverProfile(payload, currentDiver);
     }
 
     // Fold consolidate-flagged dives (imported as standalone above) into their
@@ -1326,9 +1356,21 @@ class UniversalAdapter implements ImportSourceAdapter {
         cancelToken: cancelToken,
         onProgress: reportPhotos,
       );
+      // Pictures and documents the logbook attached to a site or a piece of
+      // gear rather than a dive (#5944), linked through the same linker so
+      // its already-linked count covers both.
+      final ownerAttached = await attachResolvedOwnerMedia(
+        media: payload.entitiesOf(ui.ImportEntityType.media),
+        resolvedPathByIndex: resolution.resolvedPathByIndex,
+        siteIdByUddfId: result.siteIdByUddfId,
+        equipmentIdByUddfId: result.equipmentIdByUddfId,
+        selectedIndices: selections[wizard.ImportEntityType.media],
+        attach: linker.linkResolvedOwner,
+        cancelToken: cancelToken,
+      );
       // Already-linked photos are successful no-ops to the attach loop;
       // keep them out of the summary's attached count.
-      resolvedPhotos = attached - linker.alreadyLinked;
+      resolvedPhotos = attached + ownerAttached - linker.alreadyLinked;
     }
 
     // Photos a remote source listed, downloaded now into the same folder

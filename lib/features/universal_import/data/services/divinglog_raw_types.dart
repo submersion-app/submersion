@@ -308,6 +308,14 @@ class DivingLogLogbook {
   /// Whether DiveMate wrote the file (see `DiveMateSchema`).
   final bool isDiveMate;
 
+  /// DiveMate's `Personal` row, the logbook's own diver (#5944).
+  final DiveMatePersonal? diveMatePersonal;
+
+  /// DiveMate pictures attached to a `Place` or an `Equipment` row, by its
+  /// id (#5944). Diving Log attaches pictures to dives only.
+  final Map<int, List<DiveMateOwnerPicture>> picturesByPlaceId;
+  final Map<int, List<DiveMateOwnerPicture>> picturesByEquipmentId;
+
   const DivingLogLogbook({
     required this.dives,
     required this.capabilities,
@@ -327,6 +335,9 @@ class DivingLogLogbook {
     this.picturesByLogId = const {},
     this.discardedDiveCount = 0,
     this.isDiveMate = false,
+    this.diveMatePersonal,
+    this.picturesByPlaceId = const {},
+    this.picturesByEquipmentId = const {},
   });
 }
 

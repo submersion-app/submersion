@@ -5,6 +5,7 @@ import 'package:submersion/features/universal_import/data/models/import_enums.da
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/universal_import/data/services/divemate_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_dive_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 
@@ -541,6 +542,32 @@ void main() {
       expect(
         payload.entitiesOf(ImportEntityType.tags).single['name'],
         'Nitrox',
+      );
+    });
+
+    test('tags a dive DiveMate marked as a deco dive (#5944)', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          const DivingLogRawDive(
+            id: 1,
+            diveDate: '2024-06-01',
+            supplyType: 'Nitrox',
+            diveMate: DiveMateDiveExtras(deco: 1),
+          ),
+          const DivingLogRawDive(
+            id: 2,
+            uuid: 'u2',
+            diveDate: '2024-06-02',
+            diveMate: DiveMateDiveExtras(deco: 0),
+          ),
+        ]),
+      );
+      final dives = payload.entitiesOf(ImportEntityType.dives);
+      expect(dives[0]['tagRefs'], ['Nitrox', 'Deco']);
+      expect(dives[1].containsKey('tagRefs'), isFalse);
+      expect(
+        payload.entitiesOf(ImportEntityType.tags).map((t) => t['name']),
+        unorderedEquals(['Nitrox', 'Deco']),
       );
     });
 

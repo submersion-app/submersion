@@ -170,4 +170,91 @@ class LocalFileLinkService {
     onMediaCreated?.call(saved.id);
     return saved;
   }
+
+  /// The local paths already linked to [siteId], the dedupe key for
+  /// [linkFileForOwner] on a site (#5944).
+  Future<Set<String>> linkedPathsForSite(String siteId) =>
+      _mediaRepository.getLinkedLocalPathsForSite(siteId);
+
+  /// The local paths already linked to [equipmentId], the dedupe key for
+  /// [linkFileForOwner] on a piece of gear (#5944).
+  Future<Set<String>> linkedPathsForEquipment(String equipmentId) =>
+      _mediaRepository.getLinkedLocalPathsForEquipment(equipmentId);
+
+  /// Extensions linked as a document rather than a photo: the formats the
+  /// app opens as an attachment (see `DocumentImportService`).
+  static const _documentExtensions = {'.pdf', '.doc', '.docx', '.txt'};
+
+  /// Links [path] in place to a site or a piece of gear, exactly one of
+  /// [siteId] and [equipmentId] (#5944). A logbook's site and gear pictures
+  /// are photos, and its gear files are often manuals: a document extension
+  /// is linked as a document, which the app opens rather than shows.
+  ///
+  /// Returns null when [linkedPaths] already holds the path, and throws a
+  /// [FileSystemException] when nothing exists at [path], as
+  /// [linkFileForDive] does.
+  Future<MediaItem?> linkFileForOwner({
+    required String path,
+    String? siteId,
+    String? equipmentId,
+    required Set<String> linkedPaths,
+    String? caption,
+  }) async {
+    if ((siteId == null) == (equipmentId == null)) {
+      throw ArgumentError(
+        'linkFileForOwner needs exactly one of siteId and equipmentId',
+      );
+    }
+    DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
+    if (linkedPaths.contains(path)) {
+      _log.info('Skipping already-linked $path');
+      return null;
+    }
+    final file = File(path);
+    if (!await file.exists()) {
+      throw FileSystemException('File not found', path);
+    }
+
+    final isDocument = _documentExtensions.contains(
+      p.extension(path).toLowerCase(),
+    );
+    MediaSourceMetadata? metadata;
+    if (!isDocument) {
+      try {
+        metadata = await _readMetadata(file);
+      } catch (e) {
+        _log.warning('Could not read metadata for $path: $e');
+      }
+    }
+
+    final handle = await _handles.create(path);
+    final now = DateTime.now();
+    final item = MediaItem(
+      // Empty id triggers UUID generation in MediaRepository.createMedia.
+      id: '',
+      siteId: siteId,
+      equipmentId: equipmentId,
+      mediaType: isDocument
+          ? MediaType.document
+          : _mediaTypeFor(path, metadata),
+      sourceType: MediaSourceType.localFile,
+      originalFilename: p.basename(path),
+      localPath: handle.localPath,
+      bookmarkRef: handle.bookmarkRef,
+      caption: caption,
+      takenAt: _capturedAt(metadata) ?? metadata?.takenAt ?? now,
+      latitude: metadata?.latitude,
+      longitude: metadata?.longitude,
+      width: metadata?.width,
+      height: metadata?.height,
+      durationSeconds: metadata?.durationSeconds,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    final saved = await _mediaRepository.createMedia(item);
+    linkedPaths.add(path);
+    onMediaCreated?.call(saved.id);
+    return saved;
+  }
 }
