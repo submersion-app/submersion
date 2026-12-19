@@ -15,6 +15,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_g
 import 'package:submersion/features/marine_life/presentation/widgets/species_hero.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
@@ -115,6 +116,7 @@ void main() {
     Future<List<MediaItem>>? mediaLater,
     bool openUnlocked = true,
     List<SpeciesCrop> crops = const [],
+    MediaItem? newestPhoto,
   }) async {
     covers = _Covers();
     adopter = _Adopter();
@@ -139,6 +141,12 @@ void main() {
           (ref) async => {'manta': storedPicture},
         ),
         speciesCropsProvider('manta').overrideWith((ref) async => crops),
+        if (newestPhoto != null) ...[
+          speciesBestCropsProvider.overrideWith((ref) async => const {}),
+          speciesCoverMediaProvider.overrideWith(
+            (ref) async => {'manta': newestPhoto},
+          ),
+        ],
         if (capabilities != null)
           deviceCapabilitiesProvider.overrideWithValue(capabilities),
       ],
@@ -232,9 +240,21 @@ void main() {
     expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
   });
 
-  testWidgets('the saved cover gives way to the stored pictures once they '
-      'reload', (tester) async {
-    await pump(tester);
+  /// Reloads the stored pictures with [picture], as a change notice would.
+  Future<void> reloadPictures(
+    WidgetTester tester,
+    SpeciesPicture picture,
+  ) async {
+    storedPicture = picture;
+    ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    ).invalidate(speciesPicturesProvider);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the saved cover outlasts a reload that does not show it yet, '
+      'and gives way once one does', (tester) async {
+    await pump(tester, picture: PhotoPicture(testPhoto('dark')));
     await choose(
       tester,
       find.byKey(const ValueKey('species_cover_sheet_tile_good')),
@@ -242,13 +262,90 @@ void main() {
     await save(tester);
     expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
 
-    // The cover repository's change notice reloads the pictures.
-    storedPicture = PhotoPicture(testPhoto('dark'));
-    ProviderScope.containerOf(
-      tester.element(find.byType(SpeciesDetailPage)),
-    ).invalidate(speciesPicturesProvider);
-    await tester.pumpAndSettle();
+    // A stale or partial reload still gives the old picture.
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+
+    // The reload that shows the saved cover confirms it...
+    await reloadPictures(tester, PhotoPicture(testPhoto('good')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+    // ...after which the stored pictures alone decide.
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
     expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('a saved crop cover is confirmed by a reload showing that crop', (
+    tester,
+  ) async {
+    final crop = testCrop('i1', mediaId: 'good');
+    await pump(tester, crops: [crop]);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_i1')),
+    );
+    await save(tester);
+    await reloadPictures(tester, PhotoPicture(testPhoto('good')));
+    expect(heroPicture(tester), CropPicture(crop), reason: 'not that crop');
+
+    await reloadPictures(tester, CropPicture(crop));
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('a cover from outside is confirmed by a reload showing the '
+      'media its save adopted', (tester) async {
+    await pump(tester, picks: [_asset('a1')]);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_outside')),
+    );
+    await save(tester);
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('preview-a1')));
+
+    await reloadPictures(tester, PhotoPicture(testPhoto('new')));
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('a cleared cover is confirmed by a reload showing the app\'s '
+      'own pick', (tester) async {
+    await pump(
+      tester,
+      cover: const SpeciesCover(speciesId: 'manta', mediaId: 'good'),
+      picture: PhotoPicture(testPhoto('good')),
+      newestPhoto: testPhoto('dark'),
+    );
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_automatic')),
+    );
+    await save(tester);
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+
+    // Still the old cover: the clear has not reached the pictures yet.
+    await reloadPictures(tester, PhotoPicture(testPhoto('good')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+
+    await reloadPictures(tester, PhotoPicture(testPhoto('dark')));
+    await reloadPictures(tester, PhotoPicture(testPhoto('good')));
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+  });
+
+  testWidgets('a sitting that ends while the sheet loads opens no sheet', (
+    tester,
+  ) async {
+    final media = Completer<List<MediaItem>>();
+    await pump(tester, mediaLater: media.future);
+    await tester.tap(chip);
+    await tester.pump();
+    await tester.tap(find.text(l.forms_cancel));
+    await tester.pumpAndSettle();
+    expect(find.text(l.forms_save), findsNothing, reason: 'locked again');
+
+    media.complete([testPhoto('good')]);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a cover'), findsNothing);
   });
 
   testWidgets('a held crop shows that crop on the hero', (tester) async {

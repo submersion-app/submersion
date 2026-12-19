@@ -131,11 +131,18 @@ mixin _SpeciesDetailPageLayout
         ? const NoPicture()
         : ref.watch(speciesPicturesProvider).value?[speciesId] ??
               const NoPicture();
-    // The saved cover gives way once the stored pictures reload with it.
+    // The saved cover gives way once the stored pictures reload with it,
+    // not on a stale or partial reload that still shows the old picture.
     ref.listen(speciesPicturesProvider, (previous, next) {
       if (_coverJustSaved == null || !next.hasValue || next.isLoading) return;
       if (identical(previous?.value, next.value)) return;
-      setState(() => _coverJustSaved = null);
+      if (!_showsSavedCover(next.value?[speciesId] ?? const NoPicture())) {
+        return;
+      }
+      setState(() {
+        _coverJustSaved = null;
+        _coverJustSavedMediaId = null;
+      });
     });
     // A cover chosen in the sitting shows at once, though only Save writes
     // it (issue #5916).
@@ -254,7 +261,7 @@ mixin _SpeciesDetailPageLayout
       ref.read(speciesCoversProvider.future),
       const <String, SpeciesCover>{},
     ))[speciesId];
-    if (!mounted) return;
+    if (!mounted || !_stillChoosing(session)) return;
     final shown = _shownCover(session, stored);
     final cropped = {for (final c in crops) c.mediaId};
     final choice = await showSpeciesCoverSheet(
@@ -271,7 +278,7 @@ mixin _SpeciesDetailPageLayout
       hasCover: shown.isChosen,
       canAddFromOutside: ref.read(deviceCapabilitiesProvider).mediaAttach,
     );
-    if (choice == null || !mounted) return;
+    if (choice == null || !mounted || !_stillChoosing(session)) return;
     switch (choice) {
       case CoverFromTile(:final mediaId, :final identificationId):
         _holdCover(
@@ -286,7 +293,7 @@ mixin _SpeciesDetailPageLayout
         final picks = await ref.read(speciesCoverPickerProvider)(context);
         // The picker takes several; the first photo is the cover.
         final asset = picks?.where((a) => !a.isVideo).firstOrNull;
-        if (!mounted) return;
+        if (!mounted || !_stillChoosing(session)) return;
         if (asset == null) {
           // Only videos picked: say why the cover stays as it was.
           if (picks != null && picks.isNotEmpty) {
@@ -305,6 +312,17 @@ mixin _SpeciesDetailPageLayout
         );
     }
   }
+
+  /// Whether [session] is still the open sitting that takes a cover. The
+  /// cover flow awaits loads, the sheet and the picker, and the page may be
+  /// saved or cancelled meanwhile: a sheet then would open on a locked page
+  /// and its choice go nowhere (issue #5916).
+  bool _stillChoosing(EditSession<Species> session) =>
+      mounted &&
+      identical(maybeEditController?.session, session) &&
+      _canChangeCover &&
+      !session.isFrozen &&
+      !session.isDisposed;
 
   /// Holds [cover] in [session] for Save; [stored] is the cover as written,
   /// which choosing again undoes the change.
@@ -391,6 +409,43 @@ mixin _SpeciesDetailPageLayout
         );
       case HeldOutsideCover(:final preview):
         return PhotoPicture(preview);
+    }
+  }
+
+  /// Whether [picture], as the stored pictures reloaded it, shows the cover
+  /// the last save wrote: the chosen tile, the media a pick from outside
+  /// became, or the app's own pick after a clear. Read in a listener, so it
+  /// reads rather than watches.
+  bool _showsSavedCover(SpeciesPicture picture) {
+    switch (_coverJustSaved) {
+      case null:
+        return true;
+      case HeldTileCover(:final mediaId, :final identificationId):
+        return switch (picture) {
+          CropPicture(:final crop) =>
+            identificationId == null
+                ? crop.mediaId == mediaId
+                : crop.identificationId == identificationId,
+          PhotoPicture(:final media) =>
+            identificationId == null && media.id == mediaId,
+          NoPicture() => false,
+        };
+      case HeldAutomaticCover():
+        return picture ==
+            chooseSpeciesPicture(
+              bestCrop: ref.read(speciesBestCropsProvider).value?[speciesId],
+              newestPhoto: ref
+                  .read(speciesCoverMediaProvider)
+                  .value?[speciesId],
+            );
+      case HeldOutsideCover():
+        final adopted = _coverJustSavedMediaId;
+        return adopted == null ||
+            switch (picture) {
+              CropPicture(:final crop) => crop.mediaId == adopted,
+              PhotoPicture(:final media) => media.id == adopted,
+              NoPicture() => false,
+            };
     }
   }
 

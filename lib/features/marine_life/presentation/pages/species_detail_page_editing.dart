@@ -23,7 +23,10 @@ mixin _SpeciesDetailPageEditing
   @override
   void onEditChanged() {
     // A new sitting shows its own choice, or the stored cover.
-    if (isSittingOpen) _coverJustSaved = null;
+    if (isSittingOpen) {
+      _coverJustSaved = null;
+      _coverJustSavedMediaId = null;
+    }
     noteOpenedSittingEnded();
     widget.onSittingOpenChanged?.call(isSittingOpen);
     super.onEditChanged();
@@ -79,12 +82,19 @@ mixin _SpeciesDetailPageEditing
     // Shown until the stored pictures reload with it, so the hero goes from
     // the held cover straight to the saved one, never back to the old one
     // while the cover repository's change notice is on its way.
-    if (heldCover != null) _coverJustSaved = heldCover;
+    if (heldCover != null) {
+      _coverJustSaved = heldCover;
+      _coverJustSavedMediaId = cover;
+    }
   }
 
   /// The cover the last save wrote, shown in place of the stored picture
-  /// until the stored pictures next reload (issue #5916).
+  /// until the stored pictures reload showing it (issue #5916).
   HeldSpeciesCover? _coverJustSaved;
+
+  /// The media id the last save made the cover, which a reload must show
+  /// before a cover from outside gives way; null when it cleared it.
+  String? _coverJustSavedMediaId;
 
   @override
   Future<Species?> rereadStored(ProviderContainer container, Species stored) {
