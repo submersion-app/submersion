@@ -73039,7 +73039,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'מקורות: קוד האותות הבין־לאומי, כלל 27 של COLREGS, RNLI ו־United States Lifesaving Association. איורים: Wikimedia Commons (נחלת הכלל) ותורמי Submersion (CC BY-SA 4.0).';
+      'מקורות: קוד האותות הבין־לאומי, כלל 27 של COLREGS, חוקי השיט של מדינות ארה״ב (למשל Florida Statutes 327.331), RNLI ו־United States Lifesaving Association. איורים: Wikimedia Commons (נחלת הכלל) ותורמי Submersion (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'דגלי צלילה';

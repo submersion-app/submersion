@@ -21328,7 +21328,7 @@
   "training_reference_flags_title": "旗と形象物",
   "training_reference_flags_subtitle": "ダイビング・船・ビーチの旗と、ダイビングボートの信号",
   "training_flags_briefingNote": "ここで見分け方を覚えておきましょう。ただし現地では地域のルールとライフガードの指示に従ってください。ビーチの旗の意味は国によって異なります。",
-  "training_flags_sources": "出典：国際信号書、COLREG 第27条、RNLI、United States Lifesaving Association。図版：Wikimedia Commons（パブリックドメイン）、Submersion コントリビューター（CC BY-SA 4.0）。",
+  "training_flags_sources": "出典：国際信号書、COLREG 第27条、米国各州の船舶法（例：Florida Statutes 327.331）、RNLI、United States Lifesaving Association。図版：Wikimedia Commons（パブリックドメイン）、Submersion コントリビューター（CC BY-SA 4.0）。",
   "training_flags_group_diveFlags": "ダイビングの旗",
   "training_flags_group_boatSignals": "ダイビングボートの信号",
   "training_flags_group_codeFlags": "信号旗",

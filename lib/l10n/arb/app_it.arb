@@ -21329,7 +21329,7 @@
   "training_reference_flags_title": "Bandiere e segnali",
   "training_reference_flags_subtitle": "Bandiere da immersione, da barca e da spiaggia, e segnali delle barche d'appoggio",
   "training_flags_briefingNote": "Imparate qui a riconoscerle, ma sul posto seguite le regole locali e i bagnini. Le bandiere da spiaggia variano da paese a paese.",
-  "training_flags_sources": "Fonti: Codice internazionale dei segnali, regola 27 del COLREG, RNLI e United States Lifesaving Association. Illustrazioni: Wikimedia Commons (pubblico dominio) e collaboratori di Submersion (CC BY-SA 4.0).",
+  "training_flags_sources": "Fonti: Codice internazionale dei segnali, regola 27 del COLREG, leggi nautiche degli stati USA (per esempio Florida Statutes 327.331), RNLI e United States Lifesaving Association. Illustrazioni: Wikimedia Commons (pubblico dominio) e collaboratori di Submersion (CC BY-SA 4.0).",
   "training_flags_group_diveFlags": "Bandiere da immersione",
   "training_flags_group_boatSignals": "Segnali delle barche d'appoggio",
   "training_flags_group_codeFlags": "Bandiere del codice",

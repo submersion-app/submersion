@@ -69881,7 +69881,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      '来源：《国际信号规则》、《国际海上避碰规则》（COLREGS）第 27 条、RNLI 和 United States Lifesaving Association。图片：Wikimedia Commons（公有领域）和 Submersion 贡献者（CC BY-SA 4.0）。';
+      '来源：《国际信号规则》、《国际海上避碰规则》（COLREGS）第 27 条、美国各州船舶法规（如 Florida Statutes 327.331）、RNLI 和 United States Lifesaving Association。图片：Wikimedia Commons（公有领域）和 Submersion 贡献者（CC BY-SA 4.0）。';
 
   @override
   String get training_flags_group_diveFlags => '潜水旗';

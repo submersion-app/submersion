@@ -115734,7 +115734,7 @@ abstract class AppLocalizations {
   /// Closing line of the Flags and shapes topic: where each meaning and the artwork come from. Keep organisation names and the licence as they are
   ///
   /// In en, this message translates to:
-  /// **'Sources: International Code of Signals, COLREGS Rule 27, RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).'**
+  /// **'Sources: International Code of Signals, COLREGS Rule 27, US state boating law (such as Florida Statutes 327.331), RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).'**
   String get training_flags_sources;
 
   /// Heading of the diveFlags group in the Flags and shapes topic

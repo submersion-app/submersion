@@ -146,5 +146,15 @@ void main() {
     ]) {
       expect(en.training_flags_sources, contains(source));
     }
+    // The diver-down flag's meaning comes from US state law; name it.
+    expect(en.training_flags_sources, contains('Florida Statutes 327.331'));
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = await AppLocalizations.delegate.load(locale);
+      expect(
+        l10n.training_flags_sources,
+        contains('327.331'),
+        reason: '$locale',
+      );
+    }
   });
 }

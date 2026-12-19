@@ -74573,7 +74573,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Fonti: Codice internazionale dei segnali, regola 27 del COLREG, RNLI e United States Lifesaving Association. Illustrazioni: Wikimedia Commons (pubblico dominio) e collaboratori di Submersion (CC BY-SA 4.0).';
+      'Fonti: Codice internazionale dei segnali, regola 27 del COLREG, leggi nautiche degli stati USA (per esempio Florida Statutes 327.331), RNLI e United States Lifesaving Association. Illustrazioni: Wikimedia Commons (pubblico dominio) e collaboratori di Submersion (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Bandiere da immersione';

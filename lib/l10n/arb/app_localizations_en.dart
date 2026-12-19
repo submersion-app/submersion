@@ -73447,7 +73447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Sources: International Code of Signals, COLREGS Rule 27, RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).';
+      'Sources: International Code of Signals, COLREGS Rule 27, US state boating law (such as Florida Statutes 327.331), RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Dive flags';

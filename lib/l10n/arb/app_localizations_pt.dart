@@ -74533,7 +74533,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Fontes: Código Internacional de Sinais, regra 27 do COLREG, RNLI e United States Lifesaving Association. Ilustrações: Wikimedia Commons (domínio público) e colaboradores do Submersion (CC BY-SA 4.0).';
+      'Fontes: Código Internacional de Sinais, regra 27 do COLREG, leis náuticas dos estados dos EUA (por exemplo, Florida Statutes 327.331), RNLI e United States Lifesaving Association. Ilustrações: Wikimedia Commons (domínio público) e colaboradores do Submersion (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Bandeiras de mergulho';

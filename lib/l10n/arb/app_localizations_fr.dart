@@ -74711,7 +74711,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Sources : Code international des signaux, règle 27 du COLREG, RNLI et United States Lifesaving Association. Illustrations : Wikimedia Commons (domaine public) et contributeurs de Submersion (CC BY-SA 4.0).';
+      'Sources : Code international des signaux, règle 27 du COLREG, lois nautiques des États américains (par exemple Florida Statutes 327.331), RNLI et United States Lifesaving Association. Illustrations : Wikimedia Commons (domaine public) et contributeurs de Submersion (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Pavillons de plongée';
