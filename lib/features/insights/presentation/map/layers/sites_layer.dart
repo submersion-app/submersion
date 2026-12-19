@@ -69,6 +69,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
   SiteMapPaint? _paint;
   AppLocalizations? _l10n;
   bool? _spiderfy;
+  List<Marker>? _markers;
   MarkerClusterLayerOptions? _options;
 
   @override
@@ -84,24 +85,61 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
     // every one of them, then fold them back as the camera moves). From
     // there in, spreading them in place is the only way to reach them.
     final spiderfy = MapCamera.of(context).zoom >= kInsightsClusterMaxZoom;
+    // The plugin re-clusters every marker whenever it gets a new marker
+    // list, so the list is rebuilt only for new data, paint or language;
+    // crossing the spread-in-place zoom swaps the options, not the list.
     if (!identical(sites, _sites) ||
         !identical(paint, _paint) ||
         l10n != _l10n ||
-        spiderfy != _spiderfy ||
-        _options == null) {
+        _markers == null) {
       _sites = sites;
       _paint = paint;
       _l10n = l10n;
+      _markers = _buildMarkers(sites, paint, l10n);
+      _options = null;
+    }
+    if (spiderfy != _spiderfy || _options == null) {
       _spiderfy = spiderfy;
-      _options = _buildOptions(sites, paint, l10n, spiderfy: spiderfy);
+      _options = _buildOptions(
+        sites,
+        paint,
+        l10n,
+        _markers!,
+        spiderfy: spiderfy,
+      );
     }
     return WorldWrappedMarkerClusterLayer(options: _options!);
   }
 
+  /// One marker per site, each holding its own selectable bubble.
+  List<Marker> _buildMarkers(
+    List<SiteMapAggregate> sites,
+    SiteMapPaint paint,
+    AppLocalizations l10n,
+  ) => [
+    for (final site in sites)
+      Marker(
+        key: ValueKey(site.siteId),
+        point: LatLng(site.latitude, site.longitude),
+        width: SiteBubble.extentFor(paint.radiusOf(site.values)),
+        height: SiteBubble.extentFor(paint.radiusOf(site.values)),
+        child: _SelectableSiteBubble(
+          siteId: site.siteId,
+          radius: paint.radiusOf(site.values),
+          color: paint.colorOf(site.values, paint.counts[site.siteId]),
+          semanticsLabel: l10n.insights_map_semantics_site(
+            site.name,
+            l10n.insights_map_card_dives(site.values.diveCount),
+          ),
+        ),
+      ),
+  ];
+
   MarkerClusterLayerOptions _buildOptions(
     List<SiteMapAggregate> sites,
     SiteMapPaint paint,
-    AppLocalizations l10n, {
+    AppLocalizations l10n,
+    List<Marker> markers, {
     required bool spiderfy,
   }) {
     final byId = {for (final s in sites) s.siteId: s};
@@ -118,25 +156,6 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
         for (final s in members) paint.counts[s.siteId] ?? const {},
       ]),
     );
-
-    final markers = [
-      for (final site in sites)
-        Marker(
-          key: ValueKey(site.siteId),
-          point: LatLng(site.latitude, site.longitude),
-          width: SiteBubble.extentFor(paint.radiusOf(site.values)),
-          height: SiteBubble.extentFor(paint.radiusOf(site.values)),
-          child: _SelectableSiteBubble(
-            siteId: site.siteId,
-            radius: paint.radiusOf(site.values),
-            color: paint.colorOf(site.values, paint.counts[site.siteId]),
-            semanticsLabel: l10n.insights_map_semantics_site(
-              site.name,
-              l10n.insights_map_card_dives(site.values.diveCount),
-            ),
-          ),
-        ),
-    ];
 
     return MarkerClusterLayerOptions(
       markers: markers,
