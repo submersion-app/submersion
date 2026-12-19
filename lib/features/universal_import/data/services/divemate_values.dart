@@ -214,4 +214,24 @@ abstract final class DiveMateValues {
     if (lower.contains('lycra')) return EquipmentType.rashGuard;
     return null;
   }
+
+  /// A last word that can only be a serial: six or more hex digits with at
+  /// least one digit, so a model name such as `Perdix2` or `D5` stays one.
+  static final _serialWord = RegExp(r'^(?=.*\d)[0-9A-Fa-f]{6,}$');
+
+  /// The model and serial in `Logbook.Computer`, which DiveMate writes as
+  /// one text, model then serial (#5943).
+  ///
+  /// The model name of one device changed between DiveMate versions, so
+  /// the serial is what tells devices apart; left in the model it made one
+  /// computer several. Null when the text ends in no serial, or is the
+  /// serial alone, so the caller keeps the text as the model.
+  static ({String model, String serial})? computerIdentity(String? raw) {
+    final words = raw?.trim().split(RegExp(r'\s+')) ?? const <String>[];
+    if (words.length < 2 || !_serialWord.hasMatch(words.last)) return null;
+    return (
+      model: words.sublist(0, words.length - 1).join(' '),
+      serial: words.last,
+    );
+  }
 }

@@ -194,6 +194,8 @@ class DivingLogDiveMapper {
 
       final profile = _profile(raw.samples, tanks);
       if (profile.isNotEmpty) map['profile'] = profile;
+      final events = _ascentWarnings(raw.samples);
+      if (events.isNotEmpty) map['events'] = events;
       final switches = _gasSwitches(raw.samples, tanks);
       if (switches.isNotEmpty) map['gasSwitches'] = switches;
       if (raw.samples.any((s) => s.otu != null)) sawOtu = true;
@@ -205,10 +207,11 @@ class DivingLogDiveMapper {
           trips.containsKey('divinglog_trip_${raw.tripId}')) {
         map['tripRef'] = 'divinglog_trip_${raw.tripId}';
       }
-      if (raw.shopId != null &&
-          diveCenters.containsKey('divinglog_shop_${raw.shopId}')) {
-        map['diveCenterRef'] = 'divinglog_shop_${raw.shopId}';
-      }
+      // A shop folded into a same-name one links that one's entity (#5943).
+      final center = raw.shopId == null
+          ? null
+          : diveCenters['divinglog_shop_${raw.shopId}'];
+      if (center != null) map['diveCenterRef'] = center['uddfId'];
       final typeIds = DivingLogReferenceMapper.diveTypeIdsFor(logbook, raw);
       if (typeIds.isNotEmpty) map['diveTypeIds'] = typeIds;
 
@@ -325,7 +328,11 @@ class DivingLogDiveMapper {
       entities[ImportEntityType.trips] = trips.values.toList();
     }
     if (diveCenters.isNotEmpty) {
-      entities[ImportEntityType.diveCenters] = diveCenters.values.toList();
+      // Folded shops share one entity (#5943); a Map compares by identity,
+      // so the set keeps each center once.
+      entities[ImportEntityType.diveCenters] = diveCenters.values
+          .toSet()
+          .toList();
     }
     if (referenceDiveTypes.isNotEmpty) {
       entities[ImportEntityType.diveTypes] = referenceDiveTypes.values.toList();
@@ -409,14 +416,18 @@ class DivingLogDiveMapper {
           as String,
   ];
 
-  /// Diving Log stores several buddies in one free-text column.
+  /// Diving Log stores several buddies in one free-text column. DiveMate
+  /// writes the buddies picked for a dive into it joined with " + ", and
+  /// now and then one per line (#5942).
   static List<String> _names(String? raw) {
     if (raw == null) return const [];
     return [
-      for (final part in raw.split(RegExp(r'[,;/]')))
+      for (final part in raw.split(_nameSeparators))
         if (part.trim().isNotEmpty) part.trim(),
     ];
   }
+
+  static final _nameSeparators = RegExp(r'[,;/+\r\n]');
 
   /// The notice for [count] dives DiveMate marked discarded, shared with the
   /// parser, which reports it when those were the only dives in the file.
@@ -533,6 +544,20 @@ class DivingLogDiveMapper {
         _point(samples[i], owners[i], tanks),
     ];
   }
+
+  /// One ascent-rate event per sample the computer flagged (#5942), the
+  /// event the DL7 parser emits for the same flag. Per sample rather than
+  /// per run of samples, as DiveMate's own UDDF export writes them.
+  static List<Map<String, dynamic>> _ascentWarnings(
+    List<DivingLogRawSample> samples,
+  ) => [
+    for (final s in samples)
+      if (s.ascentWarning)
+        <String, dynamic>{
+          'eventType': 'ascentRateWarning',
+          'timestamp': s.timeSeconds,
+        },
+  ];
 
   static Map<String, dynamic> _point(
     DivingLogRawSample s,

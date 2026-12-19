@@ -160,6 +160,56 @@ void main() {
       },
     );
 
+    test('splits buddies DiveMate joins with a plus sign (#5942)', () {
+      // DiveMate writes the buddies picked for a dive as one text, joined
+      // with " + " and now and then without the spaces.
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(id: 1, buddy: 'Alice + Bob'),
+          dive(id: 2, uuid: 'u2', buddy: 'Bob+Carol'),
+        ]),
+      );
+      final dives = payload.entitiesOf(ImportEntityType.dives);
+      expect(dives[0]['buddyRefs'], ['Alice', 'Bob']);
+      expect(dives[1]['buddyRefs'], ['Bob', 'Carol']);
+      final buddies = payload
+          .entitiesOf(ImportEntityType.buddies)
+          .map((b) => b['name'])
+          .toList();
+      expect(buddies, unorderedEquals(['Alice', 'Bob', 'Carol']));
+    });
+
+    test('splits buddies written one per line (#5942)', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([dive(buddy: 'Alice\r\nBob')]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d['buddyRefs'], ['Alice', 'Bob']);
+    });
+
+    test('links dives at same-name shops to one dive center (#5943)', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        const DivingLogLogbook(
+          dives: [
+            DivingLogRawDive(id: 1, diveDate: '2024-06-01', shopId: 40),
+            DivingLogRawDive(id: 2, diveDate: '2024-06-02', shopId: 41),
+          ],
+          capabilities: DivingLogCapabilities(tables: {}, columns: {}),
+          shopsById: {
+            40: DivingLogRawShop(id: 40, name: 'Dive Friends'),
+            41: DivingLogRawShop(id: 41, name: 'Dive Friends'),
+          },
+        ),
+      );
+      final centers = payload.entitiesOf(ImportEntityType.diveCenters);
+      expect(centers, hasLength(1));
+      final refs = payload
+          .entitiesOf(ImportEntityType.dives)
+          .map((d) => d['diveCenterRef'])
+          .toSet();
+      expect(refs, {centers.single['uddfId']});
+    });
+
     test('does not duplicate a buddy who is also the divemaster', () {
       final payload = DivingLogDiveMapper.toPayload(
         book([dive(buddy: 'Carol', divemaster: 'Carol')]),
@@ -545,6 +595,49 @@ void main() {
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
       expect(d.containsKey('gasSwitches'), isFalse);
+    });
+
+    test('turns each ascent-warning sample into an ascent-rate event '
+        '(#5942)', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 20,
+                depthMeters: 12.0,
+                ascentWarning: true,
+              ),
+              DivingLogRawSample(
+                timeSeconds: 40,
+                depthMeters: 6.0,
+                ascentWarning: true,
+              ),
+              DivingLogRawSample(timeSeconds: 60, depthMeters: 5.0),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d['events'], [
+        {'eventType': 'ascentRateWarning', 'timestamp': 20},
+        {'eventType': 'ascentRateWarning', 'timestamp': 40},
+      ]);
+    });
+
+    test('emits no events for a profile without warnings', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 20.0),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d.containsKey('events'), isFalse);
     });
 
     test('maps profile samples and raises one OTU warning per file', () {
