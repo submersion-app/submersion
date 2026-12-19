@@ -143,12 +143,17 @@ bool sectionHeaderHoldsInline(
 
 /// The phone app bar of a list titled by [header], [width] wide (#5947).
 ///
-/// [actions] sit beside the switch when they fit there, and on a row under
-/// it only when they do not. At compact height (see [isCompactHeaderHeight])
-/// the bar leaves out [subtitle], the list's entry count, and takes [inline],
-/// such as the list's filter chips or section tabs, into the room between
-/// the switch and the actions, when [sectionHeaderHoldsInline] says it fits.
-/// The bar is then a single toolbar row.
+/// At compact height (see [isCompactHeaderHeight]) the bar keeps to one
+/// toolbar row where it can: [actions] sit beside the switch when they fit,
+/// [subtitle], the list's entry count, is left out, and [inline], such as the
+/// list's filter chips or section tabs, takes the room between the switch and
+/// the actions when [sectionHeaderHoldsInline] says it fits.
+///
+/// Otherwise [actions] sit on a row under the switch, as they always did.
+/// Only the height decides, not the width, so the tabs of one host give
+/// their bars the same number of rows and the list under them does not jump
+/// across a switch: a portrait Documents tab with one action would otherwise
+/// drop a row that the Photos/Videos tab keeps.
 AppBar sectionHeaderPhoneAppBar(
   BuildContext context, {
   required SectionHeaderTitle header,
@@ -160,12 +165,14 @@ AppBar sectionHeaderPhoneAppBar(
   final compact = isCompactHeaderHeight(context);
   final shownSubtitle = compact ? null : subtitle;
   final title = header.build(context, SectionHeaderSlot.appBar, shownSubtitle);
-  final besideTitle = sectionHeaderActionsFit(
-    context,
-    header: header,
-    actionCount: actions.length,
-    width: width,
-  );
+  final besideTitle =
+      compact &&
+      sectionHeaderActionsFit(
+        context,
+        header: header,
+        actionCount: actions.length,
+        width: width,
+      );
   final holdsInline =
       inline != null &&
       sectionHeaderHoldsInline(

@@ -262,7 +262,9 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
     final room = maxWidth - tabsWidth - _rowEndGap;
     final fit = (room / kMinInteractiveDimension).floor();
     if (fit >= _actions.length) return _actionButtons(l10n, colors);
-    // One place goes to the menu button itself.
+    // One place goes to the menu button itself. Where not even that is left
+    // (a very narrow phone at a large text size) the menu still shows, and
+    // the tab strip scrolls to reach the last tab: no action is lost.
     final shown = (fit - 1).clamp(0, _actions.length);
     return [
       for (final action in _actions.take(shown))

@@ -178,8 +178,10 @@ void main() {
     Finder inAppBar(Finder matching) =>
         find.descendant(of: find.byType(AppBar), matching: matching);
 
-    testWidgets('portrait: actions that fit sit beside the switch, the chips '
-        'stay over the list', (tester) async {
+    testWidgets('portrait: the actions keep their row even where they would '
+        'fit beside the switch, the chips stay over the list', (tester) async {
+      // Only the height moves them, so Training's tabs, with different action
+      // counts, keep bars of the same height across a switch.
       await pumpPage(
         tester,
         size: const Size(400, 800),
@@ -187,8 +189,8 @@ void main() {
       );
 
       final appBar = tester.widget<AppBar>(find.byType(AppBar));
-      expect(appBar.bottom, isNull);
-      expect(appBar.actions, isNotEmpty);
+      expect(appBar.bottom, isNotNull);
+      expect(appBar.actions, isNull);
       expect(find.text('HEADER-appBar-count'), findsOneWidget);
       expect(inAppBar(find.byType(FilterChip)), findsNothing);
       expect(find.byType(FilterChip), findsNWidgets(3));

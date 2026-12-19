@@ -18,12 +18,12 @@ course card's status chip leaves its title and date only a few characters.
 builds the phone app bar for every list that shows a `SectionHeaderTitle`, so
 the three lists stop building it each on their own.
 
-- The actions sit **beside** the section switch whenever the switch's natural
-  width (measured with the toolbar style, `SectionHeaderTitle.appBarTitleWidth`)
-  plus one touch target per action fits the bar. Only when they do not fit do
-  they move to the row under the switch, as before. A portrait phone keeps two
-  rows for Training (4 or 5 actions); Documents (one action) and every
-  landscape phone get one row.
+- At **compact height** the actions sit **beside** the section switch when
+  the switch's natural width (measured with the toolbar style,
+  `SectionHeaderTitle.appBarTitleWidth`) plus one touch target per action fits
+  the bar. Otherwise, and always at normal height, they stay on the row under
+  the switch, as before. Only the height decides, so the tabs of one host get
+  the same number of rows and the list does not jump across a switch.
 - At **compact height** (`isCompactHeight`, window height below 480 dp, i.e. a
   phone in landscape), the entry count under the switch is left out, so the
   bar is one toolbar high.
@@ -37,14 +37,16 @@ the three lists stop building it each on their own.
 - **Portrait:** the sub-tab row ("Library | Equipment") keeps the tabs at their
   natural width and shows as many action buttons as fit after them. The others
   move into a "more" menu at the row's end, with the same icons and names. No
-  tab is clipped any more.
+  tab is clipped any more; only where not even the menu fits beside the tabs
+  (a very narrow phone at a large text size) does the tab strip scroll.
 - **Landscape (compact height):** the sub-tabs join the switch's row as the
   inline row of `sectionHeaderPhoneAppBar`, with the actions at its end, so the
   header is one toolbar row over the Library's own toolbar.
 
 ### 3. Course card on narrow widths
 
-Below 600 dp of card width the status chip is left out. The status word moves
+Below 600 dp of card width, outside the master-detail layout, the status chip
+is left out (the 440 dp master pane keeps it, as the desktop always did). The status word moves
 to the front of the subtitle, in the status colour, so the status still has an
 icon and a word (ui-conventions "Status is never colour alone"). The subtitle
 on narrow cards is status, date, agency; the instructor stays in the
@@ -57,7 +59,7 @@ took. Row height is unchanged (#3382).
 | Question | Chosen | Rejected | Why |
 | --- | --- | --- | --- |
 | Make the header scroll away with the list? | No | Floating `SliverAppBar` / `NestedScrollView` | The lists own their scroll controllers (keyboard navigation, scrubber, drag-select grid); a nested scroll view would touch every one. One-row headers already give the list about three times the room. |
-| When are actions beside the switch? | When they fit, by measured width | Only in landscape | A width rule also gives Documents one row in portrait and never clips the switch. |
+| When are actions beside the switch? | At compact height, when they fit by measured width | Whenever they fit by width | A width rule gave portrait Documents (one action) one row while Photos/Videos kept two, so the list jumped by a row on every switch between them; the same between Courses and Certifications at some widths. |
 | What is "compact height"? | Window height below 480 dp | Orientation | Orientation says nothing about the room; a tablet in landscape has plenty. 480 dp clears every phone in landscape and no tablet. |
 | Drop the course status chip outright? | Move the word into the subtitle | Icon only | The standing rule wants an icon and a word for every status. |
 | Media actions that do not fit in portrait | "More" menu | Second row / smaller icons | A row costs height; smaller icons break the 48 dp touch target. |

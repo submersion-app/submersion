@@ -648,6 +648,31 @@ void main() {
       });
     }
 
+    testWidgets('a 320px phone at a large text size still reaches both tabs '
+        'and every action', (tester) async {
+      // Not even the menu fits beside the tabs here: the menu shows anyway and
+      // the strip scrolls to its last tab (#5947).
+      setWidth(tester, 320);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final tapped = <MediaConsoleAction>[];
+      await tester.pumpWidget(
+        host(
+          selected: MediaConsoleSection.library,
+          onSelect: (_) {},
+          onAction: tapped.add,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      for (final a in MediaConsoleAction.values) {
+        await tapAction(tester, a);
+      }
+      expect(tapped, MediaConsoleAction.values);
+      await tester.ensureVisible(find.text('Equipment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Equipment').hitTestable(), findsOneWidget);
+    });
+
     testWidgets('at compact height the tabs and buttons join the switch row '
         '(#5947)', (tester) async {
       // A phone in landscape: low, and wide enough for switch, tabs and

@@ -199,6 +199,30 @@ void main() {
       expect(chevron.left - title.right, lessThan(48));
     });
 
+    testWidgets('the narrow master-detail list pane keeps the chip', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          overrides: await getBaseOverrides(),
+          locale: const Locale('en'),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 440,
+              child: CourseCard(course: completed, onTap: () {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Completed'), findsOneWidget);
+    });
+
     testWidgets('keeps the chip at a wider card', (tester) async {
       await pumpAt(tester, CourseCard.narrowWidth + 40, completed);
 

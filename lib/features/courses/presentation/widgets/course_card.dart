@@ -8,6 +8,7 @@ import 'package:submersion/features/courses/presentation/course_status_colors.da
 import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
@@ -16,9 +17,10 @@ import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Card widget for displaying a course in a list
 ///
-/// Narrower than [narrowWidth], the card leaves out its status chip and opens
-/// its subtitle with the status word instead, so the title and the date get
-/// the chip's room on a phone (#5947).
+/// On a phone, narrower than [narrowWidth], the card leaves out its status
+/// chip and opens its subtitle with the status word instead, so the title and
+/// the date get the chip's room (#5947). The master-detail list pane is
+/// narrower still but keeps the chip, as the desktop always showed it.
 class CourseCard extends ConsumerWidget {
   /// The card width under which the status moves from the chip into the
   /// subtitle.
@@ -77,7 +79,9 @@ class CourseCard extends ConsumerWidget {
     // rows match every other section's size and spacing (issue #3382).
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth < narrowWidth;
+        final narrow =
+            constraints.maxWidth < narrowWidth &&
+            !ResponsiveBreakpoints.isMasterDetail(context);
         return _buildTile(
           context,
           colorScheme: colorScheme,
