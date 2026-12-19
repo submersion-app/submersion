@@ -11,7 +11,8 @@ import 'package:submersion/features/certifications/domain/services/certification
 /// VDST left more_agencies_refresher for its own vdst_refresher (issue
 /// #5735). What a diver logged or set against the old rule on a VDST card
 /// still counts, and a diver's own copy of the old rule does not double up
-/// with the new one.
+/// with the new one. The CMAS brevet a VDST grade includes, added as a
+/// second credential, brings no rule of its own.
 final _t0 = DateTime(2026);
 
 Certification _cert(
@@ -158,6 +159,52 @@ void main() {
     final other = statuses.singleWhere((s) => s.certification.id == 's');
     expect(other.rule.id, 'more_agencies_refresher');
     expect(other.muted, isTrue);
+  });
+
+  test('the CMAS credential a VDST grade implies adds no refresher of its '
+      'own', () {
+    final generic = _rule(
+      'generic_refresher',
+      agencies: const [CertificationAgency.cmas],
+      levels: const [CertificationLevel.cmas2StarDiver],
+    );
+    final withPreset = Certification(
+      id: 'p',
+      name: 'p',
+      agency: CertificationAgency.vdst.name,
+      level: CertificationLevel.vdstDtsa2.name,
+      additionalCredentials: const [
+        CertificationCredential(agency: 'cmas', level: 'cmas2StarDiver'),
+      ],
+      createdAt: _t0,
+      updatedAt: _t0,
+    );
+    final statuses = run(certs: [withPreset], rules: [generic, vdstRefresher]);
+    expect(statuses.map((s) => s.rule.id), ['vdst_refresher']);
+  });
+
+  test('a CMAS credential the card does not imply still counts', () {
+    final generic = _rule(
+      'generic_refresher',
+      agencies: const [CertificationAgency.cmas],
+      levels: const [CertificationLevel.cmas3StarDiver],
+    );
+    final separate = Certification(
+      id: 'q',
+      name: 'q',
+      agency: CertificationAgency.vdst.name,
+      level: CertificationLevel.vdstDtsa2.name,
+      additionalCredentials: const [
+        CertificationCredential(agency: 'cmas', level: 'cmas3StarDiver'),
+      ],
+      createdAt: _t0,
+      updatedAt: _t0,
+    );
+    final statuses = run(certs: [separate], rules: [generic, vdstRefresher]);
+    expect(statuses.map((s) => s.rule.id).toSet(), {
+      'generic_refresher',
+      'vdst_refresher',
+    });
   });
 
   test("a diver's own copy of more_agencies_refresher that still lists VDST "

@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/certification_enums.dart';
 import 'package:submersion/core/constants/certification_levels.dart';
+import 'package:submersion/core/constants/vdst_cmas_equivalents.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/domain/entities/credential_currency.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_event.dart';
@@ -73,9 +74,10 @@ List<CredentialCurrency> evaluateCurrency({
 
   final out = <CredentialCurrency>[];
   for (final cert in certifications) {
+    final counted = _ownCredentials(cert);
     final matched = withoutInheritedDoubles(cert, [
       for (final r in live)
-        if (cert.credentials.any((c) => _matches(r, c))) r,
+        if (counted.any((c) => _matches(r, c))) r,
     ], _matches);
     var dateCovered = false;
     for (final rule in matched) {
@@ -104,6 +106,21 @@ List<CredentialCurrency> evaluateCurrency({
     }
   }
   return out;
+}
+
+/// [cert]'s credentials without one that another of them implies (issue
+/// #5735): the CMAS brevet a VDST grade includes is the same training, so
+/// it brings no rule the grade itself does not. Otherwise a VDST card with
+/// its CMAS recognition would show generic_refresher beside vdst_refresher,
+/// and a refresher logged against one would not reset the other.
+List<CertificationCredential> _ownCredentials(Certification cert) {
+  final credentials = cert.credentials;
+  final implied = {for (final c in credentials) ?impliedCredentialOf(c)};
+  if (implied.isEmpty) return credentials;
+  return [
+    for (final c in credentials)
+      if (!implied.contains(c)) c,
+  ];
 }
 
 bool _matches(CurrencyRule rule, CertificationCredential c) {
