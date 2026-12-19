@@ -57,7 +57,9 @@ without granting anyone extra rights on the repository.
   main, so a PR cannot edit the gate that judges it. Consequence: the feature
   can only be exercised live once this PR has merged.
 - Permissions: `actions: write` (re-run), `pull-requests: write` (reply and
-  reaction). Add `issues: write` only if the reply or reaction 403s without
+  reaction), `contents: read` (so `actions/checkout` can fetch main's
+  `scripts/`; a top-level `permissions:` block sets every scope it leaves out
+  to none). Add `issues: write` only if the reply or reaction 403s without
   it, as `artifact-links.yml` found.
 - Concurrency: one group per PR number, `cancel-in-progress: false`, so two
   quick comments do not race on the same runs.
@@ -82,7 +84,8 @@ the tests replace.
 3. **PR state.** A closed or merged PR gets a reply and nothing is re-run.
 4. **Which runs.** List workflow runs for the PR's current head SHA
    (`GET /actions/runs?head_sha=<sha>`, paginated). Keep only the latest run
-   of each workflow, so a run cancelled because a newer one superseded it is
+   of each workflow and trigger (some workflows run on push to any branch as
+   well as on pull_request), so a run cancelled because a newer one superseded it is
    never chosen. Of those, re-run the ones whose `status` is `completed` and
    whose `conclusion` is `failure`, `timed_out` or `cancelled`. Runs still in
    progress are listed in the reply as not touched.

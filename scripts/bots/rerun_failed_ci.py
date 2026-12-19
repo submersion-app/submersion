@@ -11,11 +11,12 @@ was an empty commit, which re-runs everything for 45 to 60 minutes (#5926).
   who      The pull request's author, or anyone whose collaborator role is
            triage or higher. The comment's author_association is not used:
            COLLABORATOR also covers read-only collaborators.
-  what     The newest run of each workflow on the PR's current head commit,
-           when it completed as failed, timed out or cancelled. Taking only
-           the newest run means one that a later run superseded (cancelled by
-           concurrency) is never picked. GitHub re-runs the failed jobs and
-           the jobs that depend on them, so CI Success reports again.
+  what     The newest run of each workflow and trigger on the PR's current
+           head commit, when it completed as failed, timed out or cancelled.
+           Taking only the newest run means one that a later run superseded
+           (cancelled by concurrency) is never picked. GitHub re-runs the
+           failed jobs and the jobs that depend on them, so CI Success
+           reports again.
   limit    A run already on attempt MAX_ATTEMPT (the first run plus three
            re-runs) is skipped, so a genuinely failing PR is not retried
            forever. GitHub keeps the count; re-runs from the UI count too.
@@ -69,12 +70,18 @@ def is_allowed(commenter, pr_author, role_name):
 
 
 def latest_per_workflow(runs):
-    """Return the newest run (highest id) of each workflow."""
+    """Return the newest run (highest id) of each workflow and trigger.
+
+    Keyed on the event too: some workflows run on push to any branch as well
+    as on pull_request, so a same-repo PR's head commit carries both, and a
+    green push run must not hide a failed pull_request run.
+    """
     latest = {}
     for run in runs:
-        current = latest.get(run["workflow_id"])
+        key = (run["workflow_id"], run.get("event"))
+        current = latest.get(key)
         if current is None or run["id"] > current["id"]:
-            latest[run["workflow_id"]] = run
+            latest[key] = run
     return sorted(latest.values(), key=lambda run: run["id"])
 
 

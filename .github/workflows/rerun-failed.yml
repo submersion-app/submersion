@@ -22,6 +22,7 @@ on:
 
 permissions:
   actions: write
+  contents: read
   pull-requests: write
 
 concurrency:

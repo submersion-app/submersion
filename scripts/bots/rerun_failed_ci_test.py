@@ -27,10 +27,12 @@ WORKFLOW = os.path.join(ROOT, ".github", "workflows", "rerun-failed.yml")
 CI = os.path.join(ROOT, ".github", "workflows", "ci.yaml")
 
 
-def run_(run_id, workflow_id, conclusion, status="completed", attempt=1, name=None):
+def run_(run_id, workflow_id, conclusion, status="completed", attempt=1, name=None,
+         event="pull_request"):
     return {
         "id": run_id,
         "workflow_id": workflow_id,
+        "event": event,
         "name": name or f"Workflow {workflow_id}",
         "status": status,
         "conclusion": conclusion,
@@ -93,6 +95,13 @@ class PlanRerunsTest(unittest.TestCase):
     def test_attempt_below_cap_is_rerun(self):
         plan = bot.plan_reruns([run_(1, 1, "failure", attempt=3)])
         self.assertEqual([r["id"] for r in plan.rerun], [1])
+
+    def test_push_run_does_not_hide_pull_request_run(self):
+        # Native Plugin Tests runs on push to any branch and on pull_request,
+        # so a same-repo PR branch has both on its head commit.
+        runs = [run_(100, 1, "failure"), run_(101, 1, "success", event="push")]
+        plan = bot.plan_reruns(runs)
+        self.assertEqual([r["id"] for r in plan.rerun], [100])
 
     def test_superseded_failure_is_not_rerun(self):
         plan = bot.plan_reruns([run_(10, 1, "failure"), run_(12, 1, "success")])
@@ -313,7 +322,10 @@ class WorkflowTest(unittest.TestCase):
         granted = sorted(
             line.strip() for line in block.splitlines() if line.strip()
         )
-        self.assertEqual(granted, ["actions: write", "pull-requests: write"])
+        # contents: read lets actions/checkout fetch main's scripts/.
+        self.assertEqual(
+            granted, ["actions: write", "contents: read", "pull-requests: write"]
+        )
         self.assertEqual(self.text.count("permissions:"), 1)
 
     def test_untrusted_fields_only_in_env(self):
