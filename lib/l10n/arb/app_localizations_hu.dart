@@ -21261,9 +21261,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Nincs csoportosítás';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Kategória';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'Az első észlelés éve';
 
   @override
@@ -21299,9 +21296,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_noSite => 'Nincs merülőhely';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Összes';
 
   @override
   String get marineLife_speciesPage_showList => 'Megjelenítés listaként';

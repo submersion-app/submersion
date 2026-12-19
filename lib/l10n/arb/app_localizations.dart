@@ -33566,12 +33566,6 @@ abstract class AppLocalizations {
   /// **'No grouping'**
   String get marineLife_speciesPage_groupBy_none;
 
-  /// No description provided for @marineLife_speciesPage_groupBy_category.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get marineLife_speciesPage_groupBy_category;
-
   /// No description provided for @marineLife_speciesPage_groupBy_firstSeen.
   ///
   /// In en, this message translates to:
@@ -33629,12 +33623,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No site'**
   String get marineLife_speciesPage_noSite;
-
-  /// No description provided for @marineLife_speciesPage_seeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get marineLife_speciesPage_seeAll;
 
   /// No description provided for @marineLife_speciesPage_showList.
   ///

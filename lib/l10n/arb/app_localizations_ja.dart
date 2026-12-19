@@ -20540,9 +20540,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'グループ化しない';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'カテゴリ';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => '初めて見た年';
 
   @override
@@ -20578,9 +20575,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_noSite => 'ダイブサイトなし';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'すべて表示';
 
   @override
   String get marineLife_speciesPage_showList => 'リスト表示';

@@ -21022,9 +21022,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'No grouping';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Category';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'Year first seen';
 
   @override
@@ -21060,9 +21057,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_noSite => 'No site';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'See all';
 
   @override
   String get marineLife_speciesPage_showList => 'Show as list';

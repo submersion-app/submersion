@@ -2,12 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/domain/species_grouping.dart';
 import 'package:submersion/features/marine_life/domain/species_rarity.dart';
-import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/seen_species_tile.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
@@ -15,13 +13,10 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/collapsible_group_header.dart';
 
-/// Width of a card on a category shelf.
-const kSpeciesShelfCardWidth = 160.0;
-
-/// The Species page's cards, grouped (issue #5027): one grid for no
-/// grouping, a shelf per category, and stacked sections with pinned,
-/// foldable headers for First seen, Trip and Site. In list mode every
-/// grouping is stacked sections of today's rows.
+/// The Species page's tiles, grouped (issues #5027, #5905): one grid for no
+/// grouping, and stacked sections with pinned, foldable headers for First
+/// seen, Trip and Site. It scrolls one way only. In list mode every
+/// grouping is stacked sections of rows.
 class SpeciesGroupedView extends StatefulWidget {
   const SpeciesGroupedView({
     super.key,
@@ -31,7 +26,6 @@ class SpeciesGroupedView extends StatefulWidget {
     required this.pictures,
     required this.rarityOf,
     required this.onOpen,
-    required this.onSeeAllCategory,
     this.covers = const {},
     this.header,
     this.selectedId,
@@ -45,7 +39,6 @@ class SpeciesGroupedView extends StatefulWidget {
   final Map<String, SpeciesPicture> pictures;
   final SpeciesRarity? Function(SeenSpecies entry) rarityOf;
   final ValueChanged<SeenSpecies> onOpen;
-  final ValueChanged<SpeciesCategory> onSeeAllCategory;
 
   /// The newest tagged photo of each species, for list rows.
   final Map<String, MediaItem> covers;
@@ -80,18 +73,11 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
       final entries = widget.groups.expand((g) => g.entries).toList();
       return [_entries(entries, const {})];
     }
-    if (widget.by == SpeciesGroupBy.category && widget.grid) {
-      return [
-        for (final group in widget.groups)
-          SliverToBoxAdapter(child: _shelf(context, group)),
-      ];
-    }
     return [for (final group in widget.groups) _section(context, group)];
   }
 
   String _label(BuildContext context, SpeciesGroup group) {
     final l10n = context.l10n;
-    if (group.category != null) return group.category!.localizedName(l10n);
     if (group.year != null) return '${group.year}';
     final place = group.place;
     if (place == null) return '';
@@ -166,51 +152,6 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
           );
         },
       ),
-    );
-  }
-
-  Widget _shelf(BuildContext context, SpeciesGroup group) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final cardHeight = SpeciesCard.heightFor(context, kSpeciesShelfCardWidth);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${_label(context, group)} · '
-                  '${l10n.marineLife_speciesPage_speciesCount(group.entries.length)}',
-                  style: theme.textTheme.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              TextButton(
-                onPressed: () => widget.onSeeAllCategory(group.category!),
-                child: Text(l10n.marineLife_speciesPage_seeAll),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: cardHeight,
-          child: ListView.separated(
-            key: PageStorageKey('species_shelf_${group.key}'),
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: group.entries.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, index) => SizedBox(
-              width: kSpeciesShelfCardWidth,
-              child: _card(group.entries[index]),
-            ),
-          ),
-        ),
-      ],
     );
   }
 

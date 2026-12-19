@@ -303,7 +303,7 @@ void main() {
 
   testWidgets('the sort survives a selection', (tester) async {
     await _pump(tester);
-    await tester.tap(find.byIcon(Icons.sort));
+    await tester.tap(find.byKey(const ValueKey('species_sort_menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l.marineLife_speciesPage_sort_name).last);
     await tester.pumpAndSettle();

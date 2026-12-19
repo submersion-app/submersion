@@ -20,7 +20,6 @@ Future<void> _pump(
   List<SpeciesGroup> groups, {
   required SpeciesGroupBy by,
   bool grid = true,
-  ValueChanged<SpeciesCategory>? onSeeAll,
   Map<String, SpeciesPicture> pictures = const {},
   String? selectedId,
   double width = 390,
@@ -37,7 +36,6 @@ Future<void> _pump(
       pictures: pictures,
       rarityOf: (_) => null,
       onOpen: (_) {},
-      onSeeAllCategory: onSeeAll ?? (_) {},
       selectedId: selectedId,
     ),
   );
@@ -51,22 +49,17 @@ void main() {
     expect(find.byType(SpeciesCard), findsNWidgets(2));
   });
 
-  testWidgets('shelves per category with See all', (tester) async {
-    SpeciesCategory? opened;
-    await _pump(
-      tester,
-      groupSeenSpecies([
-        _grouper,
-        _snapper,
-        _manta,
-      ], by: SpeciesGroupBy.category),
-      by: SpeciesGroupBy.category,
-      onSeeAll: (c) => opened = c,
-    );
-    expect(find.text('Fish · 2 species'), findsOneWidget);
-    expect(find.text('Ray · 1 species'), findsOneWidget);
-    await tester.tap(find.text('See all').first);
-    expect(opened, SpeciesCategory.fish);
+  testWidgets('one grid scrolling one way: no shelf, no See all', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      SpeciesGroup(key: 'all', entries: [_grouper, _snapper, _manta]),
+    ], by: SpeciesGroupBy.none);
+    expect(find.text('See all'), findsNothing);
+    final horizontal = tester
+        .widgetList<Scrollable>(find.byType(Scrollable))
+        .where((s) => s.axisDirection == AxisDirection.right);
+    expect(horizontal, isEmpty);
   });
 
   testWidgets('trip sections include No trip and collapse', (tester) async {
@@ -219,15 +212,5 @@ void main() {
     );
     final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
     expect(tiles.map((t) => t.selected), [true, false]);
-  });
-
-  testWidgets('shelf cards are plates', (tester) async {
-    await _pump(
-      tester,
-      groupSeenSpecies([_grouper, _manta], by: SpeciesGroupBy.category),
-      by: SpeciesGroupBy.category,
-    );
-    final size = tester.getSize(find.byType(SpeciesCard).first);
-    expect(size.width, kSpeciesShelfCardWidth);
   });
 }
