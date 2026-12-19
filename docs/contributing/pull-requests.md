@@ -405,6 +405,13 @@ git push origin feature/your-feature --force
 3. Run analyzer: `flutter analyze`
 4. Fix issues and push again
 
+If a job failed for a reason that has nothing to do with your change (a
+runner that timed out downloading an action, a simulator that hung before
+the tests started), comment `/rerun-failed` on the pull request instead of
+pushing an empty commit. It re-runs only the failed jobs on the latest
+commit and replies with what it re-ran. The pull request's author and
+anyone with triage access can use it, at most three re-runs per commit.
+
 ### Stale PRs
 
 PRs inactive for 30+ days may be closed. To reopen:

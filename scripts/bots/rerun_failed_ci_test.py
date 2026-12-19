@@ -22,6 +22,9 @@ def _load(name):
 bot = _load("rerun_failed_ci")
 
 REPO = "submersion-app/submersion"
+ROOT = os.path.join(_HERE, "..", "..")
+WORKFLOW = os.path.join(ROOT, ".github", "workflows", "rerun-failed.yml")
+CI = os.path.join(ROOT, ".github", "workflows", "ci.yaml")
 
 
 def run_(run_id, workflow_id, conclusion, status="completed", attempt=1, name=None):
@@ -291,6 +294,45 @@ class MainTest(unittest.TestCase):
         gh = FakeGh({PR_PATH: error("HTTP 502: Bad Gateway")})
         with self.assertRaises(subprocess.CalledProcessError):
             bot.main(env(), gh=gh)
+
+
+class WorkflowTest(unittest.TestCase):
+    """Pins the rules that keep this workflow from running PR code."""
+
+    def setUp(self):
+        with open(WORKFLOW, encoding="utf-8") as fh:
+            self.text = fh.read()
+
+    def test_workflow_never_checks_out_pr_code(self):
+        self.assertNotIn("ref:", self.text)
+        self.assertIn("persist-credentials: false", self.text)
+        self.assertIn("sparse-checkout: scripts", self.text)
+
+    def test_workflow_permissions_minimal(self):
+        block = self.text.split("permissions:", 1)[1].split("\n\n", 1)[0]
+        granted = sorted(
+            line.strip() for line in block.splitlines() if line.strip()
+        )
+        self.assertEqual(granted, ["actions: write", "pull-requests: write"])
+        self.assertEqual(self.text.count("permissions:"), 1)
+
+    def test_untrusted_fields_only_in_env(self):
+        for block in self.text.split("run:")[1:]:
+            step = block.split("\n      - ", 1)[0]
+            self.assertNotIn("github.event", step)
+
+    def test_runs_on_pr_comments_only(self):
+        self.assertIn("issue_comment:", self.text)
+        self.assertIn("github.event.issue.pull_request", self.text)
+
+
+class CiWiringTest(unittest.TestCase):
+    def test_ci_runs_this_test(self):
+        with open(CI, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("scripts/bots/rerun_failed_ci_test.py", text)
+        guards = text.split("guards='", 1)[1].split("'", 1)[0].split(",")
+        self.assertIn("scripts/bots/rerun_failed_ci.py", guards)
 
 
 if __name__ == "__main__":
