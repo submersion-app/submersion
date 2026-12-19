@@ -25958,6 +25958,31 @@ class AppLocalizationsAr extends AppLocalizations {
       'خالف تبديل غاز قاعدة الأخماس';
 
   @override
+  String get safetySettings_rule_gasSharing => 'مشاركة الغاز';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'أعطى الغاز لرفيق لمدة $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'تنفّس من غاز رفيق لمدة $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '$ratio ضعف المعتاد';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'الأسطوانة غير مستخدمة';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'يتنفس غواصان من أسطوانة واحدة، مثلاً في تمرين نفاد الغاز أو لموازنة غاز الفريق. تكتشف المراجعة ذلك عندما يسجل ملفا غواصين الغطسة نفسها مع ضغط الأسطوانة: يتوقف ضغط إحدى الأسطوانتين عن الهبوط بينما يهبط ضغط الأخرى أسرع بكثير من المعتاد، والغواصان على العمق نفسه.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf => 'عامل تدرج مرتفع عند الصعود';
 
   @override

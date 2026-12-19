@@ -51,13 +51,17 @@ class _StoringRepo extends SafetyFindingsRepository {
 /// A review of [diveId] carrying only a missed-deco-stop finding, which the
 /// rapid-ascent fixture never produces: a sweep that really recomputes
 /// replaces it, one that serves it back leaves it.
-SafetyReview _staleReview(String diveId, {required int engineVersion}) {
+SafetyReview _staleReview(
+  String diveId, {
+  required int engineVersion,
+  String? inputsHash,
+}) {
   final at = DateTime.utc(2026, 8, 1);
   return SafetyReview(
     diveId: diveId,
     engineVersion: engineVersion,
     reviewedAt: at,
-    inputsHash: _defaultFingerprint(),
+    inputsHash: inputsHash ?? _defaultFingerprint(),
     findings: [
       SafetyFinding(
         id: 'stale-$diveId',
@@ -370,6 +374,13 @@ void main() {
       repo.stored['d1'] = _staleReview(
         'd1',
         engineVersion: SafetyReviewService.engineVersion,
+        // d2 is another diver's dive with the same start, so the gas sharing
+        // rule reads it and its revision is part of d1's inputs (#5709).
+        inputsHash: safetyReviewInputsHash(
+          _defaultFingerprint(),
+          0,
+          companionRevision: 'd2@${now.millisecondsSinceEpoch}',
+        ),
       );
 
       await makeContainer(repo).read(safetyReviewSweepProvider).run();

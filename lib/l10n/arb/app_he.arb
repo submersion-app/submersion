@@ -13482,6 +13482,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "החלפת גז הפרה את כלל החמישיות",
+  "safetySettings_rule_gasSharing": "שיתוף גז",
+  "safetyReview_gasSharing_donor_title": "נתן גז לבן זוג למשך {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "נשם מהגז של בן זוג למשך {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "פי {ratio} מהרגיל",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "המכל לא בשימוש",
+  "info_term_gasSharing_body": "שני צוללים נושמים ממכל אחד, למשל בתרגול אוזל גז או כדי לאזן את הגז בצוות. הסקירה מזהה זאת כאשר שני פרופילי צולל תיעדו את אותה צלילה עם לחץ מכל: לחץ מכל אחד מפסיק לרדת בעוד השני יורד מהר בהרבה מהרגיל, ושני הצוללים באותו עומק.",
   "safetySettings_rule_highSurfaceGf": "פקטור גרדיאנט גבוה בעלייה לפני השטח",
   "safetySettings_analyzeAll": "נתח את כל הצלילות",
   "safetySettings_analyzeAll_subtitle": "הרצת סקירת הבטיחות על כל צלילה עם פרופיל שטרם נותחה",
