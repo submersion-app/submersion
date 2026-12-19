@@ -45894,6 +45894,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get attrLabel_connection => 'Aansluiting';
 
   @override
+  String get attrLabel_din_thread => 'DIN-schroefdraad';
+
+  @override
   String get attrLabel_cold_water_rated => 'Geschikt voor koud water';
 
   @override
@@ -46376,6 +46379,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Beugel (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'MD (middendruk)';

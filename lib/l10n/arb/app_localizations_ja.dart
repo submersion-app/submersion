@@ -44145,6 +44145,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrLabel_connection => '接続';
 
   @override
+  String get attrLabel_din_thread => 'DINネジ';
+
+  @override
   String get attrLabel_cold_water_rated => '寒冷水対応';
 
   @override
@@ -44626,6 +44629,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'ヨーク（INT）';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\"、200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\"、300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2（ナイトロックス/O2）';
 
   @override
   String get attrChoice_hose_type_lp => 'LP（中圧）';

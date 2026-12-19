@@ -45437,6 +45437,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrLabel_connection => 'Connection';
 
   @override
+  String get attrLabel_din_thread => 'DIN thread';
+
+  @override
   String get attrLabel_cold_water_rated => 'Cold-water rated';
 
   @override
@@ -45919,6 +45922,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Yoke (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'LP (low pressure)';

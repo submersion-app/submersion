@@ -46097,6 +46097,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get attrLabel_connection => 'Anschluss';
 
   @override
+  String get attrLabel_din_thread => 'DIN-Gewinde';
+
+  @override
   String get attrLabel_cold_water_rated => 'Kaltwassergeeignet';
 
   @override
@@ -46582,6 +46585,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Bügel (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (Nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'MD (Mitteldruck)';

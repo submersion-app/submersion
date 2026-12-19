@@ -32,6 +32,9 @@ const _germanSerial =
     'S/N is the usual German abbreviation for a serial number';
 const _placeName =
     'Proper name of a place, wreck or structure, written the same way in this language';
+const _threadDesignation =
+    'DIN thread designation (EN 144-3) with its rated pressure or gas; '
+    'G 5/8", bar, M26x2 and nitrox read the same in these languages';
 
 const Map<String, String> keptEnglishValues = {
   'insights_landmark_benNevis': _placeName,
@@ -55,6 +58,10 @@ const Map<String, String> keptEnglishValues = {
   'info_term_rockBottom_label': _method,
   'settings_agentAccess_claudeCode': _brand,
   'settings_agentAccess_claudeDesktop': _brand,
+  // A regulator's DIN thread (issue #5808).
+  'attrChoice_din_thread_g58_200': _threadDesignation,
+  'attrChoice_din_thread_g58_300': _threadDesignation,
+  'attrChoice_din_thread_m26x2': _threadDesignation,
   'attrChoice_battery_type_lithium_ion@fr': _sameWord,
   'attrChoice_battery_type_lithium_ion@nl': _sameWord,
   'attrChoice_bcd_style_back_inflate@de': _loanword,
