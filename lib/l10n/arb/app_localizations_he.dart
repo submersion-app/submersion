@@ -20916,9 +20916,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'ללא קיבוץ';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'קטגוריה';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'שנת התצפית הראשונה';
 
   @override
@@ -20928,13 +20925,38 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'אתר צלילה';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'ללא';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'מיון: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'קיבוץ: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חדשים',
+      one: '$count חדש',
+    );
+    return '$species · $_temp0 ב-$year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'ללא טיול';
 
   @override
   String get marineLife_speciesPage_noSite => 'ללא אתר';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'הצג הכל';
 
   @override
   String get marineLife_speciesPage_showList => 'הצג כרשימה';
@@ -21215,6 +21237,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'הצגת פחות';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'הצג עוד';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'הצג פחות';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'אתר לא ידוע';
@@ -34306,6 +34334,211 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String insights_map_semantics_site(String name, String dives) {
     return '$name, $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'מינים שנצפו';
+
+  @override
+  String get insights_map_size_money => 'כסף שהוצא';
+
+  @override
+  String get insights_map_measure_species => 'מינים שנצפו';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'הוצאה לצלילה';
+
+  @override
+  String get insights_map_measure_firstVisit => 'ביקור ראשון';
+
+  @override
+  String get insights_map_measure_lastVisit => 'ביקור אחרון';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      '12 החודשים האחרונים מול 12 הקודמים';
+
+  @override
+  String get insights_map_measure_gearShare => 'ציוד בשימוש';
+
+  @override
+  String get insights_map_category_tide => 'גאות ושפל';
+
+  @override
+  String get insights_map_category_tag => 'תגית';
+
+  @override
+  String get insights_map_category_customField => 'שדה מותאם';
+
+  @override
+  String get insights_map_category_course => 'קורס הדרכה';
+
+  @override
+  String get insights_map_noValue_species => 'לא נרשמו מינים';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'אין הוצאות ב-$currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'אין צלילות באף אחת מהתקופות';
+
+  @override
+  String get insights_map_noValue_tide => 'לא נרשמה גאות';
+
+  @override
+  String get insights_map_noValue_tag => 'אין תגיות';
+
+  @override
+  String get insights_map_noValue_customField => 'השדה לא הוגדר';
+
+  @override
+  String get insights_map_noValue_course => 'אין צלילות קורס';
+
+  @override
+  String get insights_map_option_field => 'שדה';
+
+  @override
+  String get insights_map_option_item => 'פריט';
+
+  @override
+  String get insights_map_option_currency => 'מטבע';
+
+  @override
+  String get insights_map_reason_noFields => 'לא נרשמו שדות מותאמים';
+
+  @override
+  String get insights_map_reason_noGear => 'לא נרשם ציוד';
+
+  @override
+  String get insights_map_reason_noCosts => 'לא נרשמו עלויות';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'מתעלם מטווח התאריכים';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'פחות מחודש';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'בחודש האחרון';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count חודשים',
+      one: 'לפני חודש',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count שנים',
+      one: 'לפני שנה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count חודשים',
+      one: '$from–$count חודש',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count שנים',
+      one: '$from–$count שנה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'פחות צלילות';
+
+  @override
+  String get insights_map_change_same => 'אותו מספר צלילות';
+
+  @override
+  String get insights_map_change_more => 'יותר צלילות';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מינים',
+      one: 'מין אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חודשים',
+      one: 'חודש',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שנים',
+      one: 'שנה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפחות $count צלילות פחות',
+      one: 'לפחות צלילה אחת פחות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפחות $count צלילות יותר',
+      one: 'לפחות צלילה אחת יותר',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -73025,4 +73258,147 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'לא ניתן היה למחוק את הקבוצה';
+
+  @override
+  String get training_reference_flags_title => 'דגלים וצורות';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'דגלי צלילה, סירות וחופים, ואותות של סירות צלילה';
+
+  @override
+  String get training_flags_briefingNote =>
+      'כאן תלמדו לזהות אותם, אבל במקום עצמו פעלו לפי הכללים המקומיים והמצילים. משמעות דגלי החוף משתנה ממדינה למדינה.';
+
+  @override
+  String get training_flags_sources =>
+      'מקורות: קוד האותות הבין־לאומי, כלל 27 של COLREGS, חוקי השיט של מדינות ארה״ב (למשל Florida Statutes 327.331), RNLI ו־United States Lifesaving Association. איורים: Wikimedia Commons (נחלת הכלל) ותורמי Submersion (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'דגלי צלילה';
+
+  @override
+  String get training_flags_group_boatSignals => 'אותות של סירות צלילה';
+
+  @override
+  String get training_flags_group_codeFlags => 'דגלי קוד';
+
+  @override
+  String get training_flags_group_beachFlags => 'דגלי חוף';
+
+  @override
+  String get training_flags_alpha_name => 'דגל קוד A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'יש לי צולל במים; שמרו מרחק רב ושוטו במהירות נמוכה. סירת צלילה קטנה מניפה העתק קשיח.';
+
+  @override
+  String get training_flags_diverDown_name => 'דגל צולל';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'צוללים במים בקרבת מקום; שמרו מרחק והאטו.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'צפון אמריקה וכמה מדינות נוספות, לרוב על מצוף';
+
+  @override
+  String get training_flags_dayShape_name => 'כדור, מעוין, כדור';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'ביום: כלי שיט מוגבל ביכולת התמרון, למשל עם צוללים במים. שמרו מרחק.';
+
+  @override
+  String get training_flags_nightLights_name => 'אורות אדום, לבן, אדום';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'בלילה: אותה משמעות כמו כדור, מעוין, כדור. שמרו מרחק.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'אדם נפל למים';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => 'אני זקוק לסיוע (לא מצוקה)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'אני זקוק לסיוע רפואי';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N מעל C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'אני במצוקה וזקוק לסיוע מיידי';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'אדום וצהוב';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'אזור בהשגחת מצילים: המקום הבטוח ביותר לשחייה. מונפים בזוגות בגבולותיו.';
+
+  @override
+  String get training_flags_beachRedYellow_where => 'בריטניה, אוסטרליה וארה״ב';
+
+  @override
+  String get training_flags_beachRed_name => 'אדום';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'סכנה: אין להיכנס למים (בריטניה). סכנה גבוהה בגלל גלים או זרמים (ארה״ב).';
+
+  @override
+  String get training_flags_beachRed_where => 'המשמעות משתנה ממדינה למדינה';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'אדום כפול';
+
+  @override
+  String get training_flags_beachDoubleRed_means => 'המים סגורים לציבור';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'ארה״ב';
+
+  @override
+  String get training_flags_beachYellow_name => 'צהוב';
+
+  @override
+  String get training_flags_beachYellow_means => 'סכנה בינונית: היזהרו במים';
+
+  @override
+  String get training_flags_beachYellow_where => 'ארה״ב ומדינות נוספות';
+
+  @override
+  String get training_flags_beachChequered_name => 'משבצות שחור ולבן';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'אזור לגלשנים ולכלי שיט אחרים: אסור לשחיינים';
+
+  @override
+  String get training_flags_beachChequered_where => 'בריטניה ומדינות נוספות';
+
+  @override
+  String get training_flags_beachPurple_name => 'סגול';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'בעלי חיים ימיים מסוכנים כמו מדוזות או טריגונים; לא נועד להתריע על כרישים';
+
+  @override
+  String get training_flags_beachPurple_where => 'ארה״ב';
 }

@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/router/training_locations.dart';
+import 'package:submersion/features/training/presentation/pages/flags_page.dart';
 import 'package:submersion/features/training/presentation/pages/hand_signals_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The topics Training's Reference tab lists (#5864), in their on-screen
 /// order. A new topic adds an entry here, its words and its page below.
 enum ReferenceTopic {
-  handSignals('hand-signals', Icons.front_hand);
+  handSignals('hand-signals', Icons.front_hand),
+  flags('flags-and-shapes', Icons.flag_outlined);
 
   const ReferenceTopic(this.id, this.icon);
 
@@ -34,6 +36,7 @@ enum ReferenceTopic {
 String referenceTopicTitle(AppLocalizations l10n, ReferenceTopic topic) =>
     switch (topic) {
       ReferenceTopic.handSignals => l10n.training_reference_handSignals_title,
+      ReferenceTopic.flags => l10n.training_reference_flags_title,
     };
 
 /// The line under [topic]'s name in the list: what it covers.
@@ -41,12 +44,14 @@ String referenceTopicSubtitle(AppLocalizations l10n, ReferenceTopic topic) =>
     switch (topic) {
       ReferenceTopic.handSignals =>
         l10n.training_reference_handSignals_subtitle,
+      ReferenceTopic.flags => l10n.training_reference_flags_subtitle,
     };
 
 /// [topic]'s page: [embedded] in the desktop detail pane, or on its own.
 Widget referenceTopicPage(ReferenceTopic topic, {bool embedded = false}) =>
     switch (topic) {
       ReferenceTopic.handSignals => HandSignalsPage(embedded: embedded),
+      ReferenceTopic.flags => FlagsPage(embedded: embedded),
     };
 
 /// The route under the Reference tab's that opens one topic as a page of its

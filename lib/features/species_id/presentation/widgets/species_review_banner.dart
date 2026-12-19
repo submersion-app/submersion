@@ -20,8 +20,11 @@ class SpeciesReviewBanner extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.secondaryContainer,
+      // One slim line: it is a way in, not the page's headline.
       child: ListTile(
         key: const ValueKey('species_review_banner'),
+        dense: true,
+        visualDensity: VisualDensity.compact,
         leading: Icon(
           Icons.fact_check_outlined,
           color: scheme.onSecondaryContainer,

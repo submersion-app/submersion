@@ -21382,9 +21382,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Nessun raggruppamento';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Categoria';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen =>
       'Anno del primo avvistamento';
 
@@ -21395,13 +21392,38 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Sito';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Nessuno';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Ordine: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Raggruppa: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuove',
+      one: '$count nuova',
+    );
+    return '$species · $_temp0 nel $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Nessun viaggio';
 
   @override
   String get marineLife_speciesPage_noSite => 'Nessun sito';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Vedi tutte';
 
   @override
   String get marineLife_speciesPage_showList => 'Mostra come elenco';
@@ -21687,6 +21709,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Mostra meno';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Mostra altre';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Mostra meno';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Sito sconosciuto';
@@ -35186,6 +35214,214 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String insights_map_semantics_site(String name, String dives) {
     return '$name, $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'Specie viste';
+
+  @override
+  String get insights_map_size_money => 'Spesa';
+
+  @override
+  String get insights_map_measure_species => 'Specie viste';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Spesa per immersione';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Prima visita';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Ultima visita';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Ultimi 12 mesi rispetto ai 12 precedenti';
+
+  @override
+  String get insights_map_measure_gearShare => 'Attrezzatura usata';
+
+  @override
+  String get insights_map_category_tide => 'Marea';
+
+  @override
+  String get insights_map_category_tag => 'Etichetta';
+
+  @override
+  String get insights_map_category_customField => 'Campo personalizzato';
+
+  @override
+  String get insights_map_category_course => 'Corso di formazione';
+
+  @override
+  String get insights_map_noValue_species => 'Nessuna specie registrata';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Nessuna spesa in $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange =>
+      'Nessuna immersione in nessuno dei periodi';
+
+  @override
+  String get insights_map_noValue_tide => 'Nessuna marea registrata';
+
+  @override
+  String get insights_map_noValue_tag => 'Nessuna etichetta';
+
+  @override
+  String get insights_map_noValue_customField => 'Campo non impostato';
+
+  @override
+  String get insights_map_noValue_course => 'Nessuna immersione di corso';
+
+  @override
+  String get insights_map_option_field => 'Campo';
+
+  @override
+  String get insights_map_option_item => 'Elemento';
+
+  @override
+  String get insights_map_option_currency => 'Valuta';
+
+  @override
+  String get insights_map_reason_noFields =>
+      'Nessun campo personalizzato registrato';
+
+  @override
+  String get insights_map_reason_noGear => 'Nessuna attrezzatura registrata';
+
+  @override
+  String get insights_map_reason_noCosts => 'Nessun costo registrato';
+
+  @override
+  String get insights_map_legend_ignoresDates =>
+      'Non considera l’intervallo di date';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'Meno di 1 mese';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'Nell’ultimo mese';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesi fa',
+      one: '$count mese fa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni fa',
+      one: '$count anno fa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count mesi',
+      one: '$from–$count mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count anni',
+      one: '$from–$count anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Meno immersioni';
+
+  @override
+  String get insights_map_change_same => 'Stesso numero di immersioni';
+
+  @override
+  String get insights_map_change_more => 'Più immersioni';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count specie',
+      one: '$count specie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesi',
+      one: '$count mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni',
+      one: '$count anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Almeno $count immersioni in meno',
+      one: 'Almeno $count immersione in meno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Almeno $count immersioni in più',
+      one: 'Almeno $count immersione in più',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -74559,4 +74795,152 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'Impossibile eliminare il gruppo';
+
+  @override
+  String get training_reference_flags_title => 'Bandiere e segnali';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Bandiere da immersione, da barca e da spiaggia, e segnali delle barche d\'appoggio';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Imparate qui a riconoscerle, ma sul posto seguite le regole locali e i bagnini. Le bandiere da spiaggia variano da paese a paese.';
+
+  @override
+  String get training_flags_sources =>
+      'Fonti: Codice internazionale dei segnali, regola 27 del COLREG, leggi nautiche degli stati USA (per esempio Florida Statutes 327.331), RNLI e United States Lifesaving Association. Illustrazioni: Wikimedia Commons (pubblico dominio) e collaboratori di Submersion (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'Bandiere da immersione';
+
+  @override
+  String get training_flags_group_boatSignals =>
+      'Segnali delle barche d\'appoggio';
+
+  @override
+  String get training_flags_group_codeFlags => 'Bandiere del codice';
+
+  @override
+  String get training_flags_group_beachFlags => 'Bandiere da spiaggia';
+
+  @override
+  String get training_flags_alpha_name => 'Bandiera A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'Ho un sommozzatore in immersione; tenetevi a distanza e a bassa velocità. Una piccola barca d\'appoggio espone una riproduzione rigida.';
+
+  @override
+  String get training_flags_diverDown_name => 'Bandiera subacqueo';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Subacquei in acqua nelle vicinanze; tenetevi a distanza e rallentate.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Nord America e alcuni altri paesi, spesso su un galleggiante';
+
+  @override
+  String get training_flags_dayShape_name => 'Palla, rombo, palla';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'Di giorno: una nave con capacità di manovra limitata, per esempio con subacquei in acqua. Tenetevi a distanza.';
+
+  @override
+  String get training_flags_nightLights_name => 'Luci rossa, bianca, rossa';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'Di notte: lo stesso di palla, rombo, palla. Tenetevi a distanza.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Uomo in mare';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means =>
+      'Ho bisogno di assistenza (non pericolo)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'Ho bisogno di assistenza medica';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N sopra C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Sono in pericolo e ho bisogno di assistenza immediata';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Rossa e gialla';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Zona sorvegliata dai bagnini: il posto più sicuro per nuotare. Issate in coppia ai suoi limiti.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Regno Unito, Australia e Stati Uniti';
+
+  @override
+  String get training_flags_beachRed_name => 'Rossa';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Pericolo: non entrate in acqua (Regno Unito). Pericolo elevato per onde o correnti (Stati Uniti).';
+
+  @override
+  String get training_flags_beachRed_where =>
+      'Il significato varia da paese a paese';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Doppia rossa';
+
+  @override
+  String get training_flags_beachDoubleRed_means => 'Acqua chiusa al pubblico';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'Stati Uniti';
+
+  @override
+  String get training_flags_beachYellow_name => 'Gialla';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Pericolo moderato: fate attenzione in acqua';
+
+  @override
+  String get training_flags_beachYellow_where => 'Stati Uniti e altri paesi';
+
+  @override
+  String get training_flags_beachChequered_name => 'A scacchi bianchi e neri';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Zona per tavole da surf e altri mezzi: vietata ai bagnanti';
+
+  @override
+  String get training_flags_beachChequered_where => 'Regno Unito e altri paesi';
+
+  @override
+  String get training_flags_beachPurple_name => 'Viola';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Fauna marina pericolosa come meduse o razze; non pensata per segnalare squali';
+
+  @override
+  String get training_flags_beachPurple_where => 'Stati Uniti';
 }

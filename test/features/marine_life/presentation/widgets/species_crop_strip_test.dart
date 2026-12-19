@@ -128,6 +128,17 @@ void main() {
     expect(log, [('set', 'p9', null)]);
   });
 
+  testWidgets('tiles are 64 square', (tester) async {
+    await pump(tester);
+    expect(tester.getSize(find.byType(SpeciesCropStrip)).height, 64);
+    final first = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('species_strip_'),
+    );
+    expect(tester.getSize(first.first), const Size(64, 64));
+  });
+
   testWidgets('nothing to show draws nothing', (tester) async {
     await pumpPictures(
       tester,

@@ -33608,12 +33608,6 @@ abstract class AppLocalizations {
   /// **'No grouping'**
   String get marineLife_speciesPage_groupBy_none;
 
-  /// No description provided for @marineLife_speciesPage_groupBy_category.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get marineLife_speciesPage_groupBy_category;
-
   /// No description provided for @marineLife_speciesPage_groupBy_firstSeen.
   ///
   /// In en, this message translates to:
@@ -33632,6 +33626,34 @@ abstract class AppLocalizations {
   /// **'Site'**
   String get marineLife_speciesPage_groupBy_site;
 
+  /// The value shown in the Group menu label while the species list is not grouped
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get marineLife_speciesPage_groupBy_noneShort;
+
+  /// Label of the sort menu over the species list, carrying the current order
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {value}'**
+  String marineLife_speciesPage_sortLabel(String value);
+
+  /// Label of the grouping menu over the species list, carrying the current grouping
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {value}'**
+  String marineLife_speciesPage_groupLabel(String value);
+
+  /// One line over the species list: the species count, already formatted, and how many were first seen this year
+  ///
+  /// In en, this message translates to:
+  /// **'{species} · {count} new in {year}'**
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  );
+
   /// No description provided for @marineLife_speciesPage_noTrip.
   ///
   /// In en, this message translates to:
@@ -33643,12 +33665,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No site'**
   String get marineLife_speciesPage_noSite;
-
-  /// No description provided for @marineLife_speciesPage_seeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get marineLife_speciesPage_seeAll;
 
   /// No description provided for @marineLife_speciesPage_showList.
   ///
@@ -34051,6 +34067,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show fewer'**
   String get marineLife_speciesDetail_showFewer;
+
+  /// Button that unfolds a long species description
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get marineLife_speciesDetail_descriptionMore;
+
+  /// Button that folds a long species description again
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get marineLife_speciesDetail_descriptionLess;
 
   /// No description provided for @marineLife_speciesDetail_unknownSite.
   ///
@@ -55572,6 +55600,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, {dives}'**
   String insights_map_semantics_site(String name, String dives);
+
+  /// No description provided for @insights_map_size_species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species seen'**
+  String get insights_map_size_species;
+
+  /// No description provided for @insights_map_size_money.
+  ///
+  /// In en, this message translates to:
+  /// **'Money spent'**
+  String get insights_map_size_money;
+
+  /// No description provided for @insights_map_measure_species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species seen'**
+  String get insights_map_measure_species;
+
+  /// No description provided for @insights_map_measure_spentPerDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent per dive'**
+  String get insights_map_measure_spentPerDive;
+
+  /// No description provided for @insights_map_measure_firstVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'First visit'**
+  String get insights_map_measure_firstVisit;
+
+  /// No description provided for @insights_map_measure_lastVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit'**
+  String get insights_map_measure_lastVisit;
+
+  /// No description provided for @insights_map_measure_yearChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months vs the 12 before'**
+  String get insights_map_measure_yearChange;
+
+  /// No description provided for @insights_map_measure_gearShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear used'**
+  String get insights_map_measure_gearShare;
+
+  /// No description provided for @insights_map_category_tide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tide'**
+  String get insights_map_category_tide;
+
+  /// No description provided for @insights_map_category_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get insights_map_category_tag;
+
+  /// No description provided for @insights_map_category_customField.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom field'**
+  String get insights_map_category_customField;
+
+  /// No description provided for @insights_map_category_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Training course'**
+  String get insights_map_category_course;
+
+  /// No description provided for @insights_map_noValue_species.
+  ///
+  /// In en, this message translates to:
+  /// **'No species logged'**
+  String get insights_map_noValue_species;
+
+  /// No description provided for @insights_map_noValue_money.
+  ///
+  /// In en, this message translates to:
+  /// **'No money in {currency}'**
+  String insights_map_noValue_money(String currency);
+
+  /// No description provided for @insights_map_noValue_yearChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives in either period'**
+  String get insights_map_noValue_yearChange;
+
+  /// No description provided for @insights_map_noValue_tide.
+  ///
+  /// In en, this message translates to:
+  /// **'No tide recorded'**
+  String get insights_map_noValue_tide;
+
+  /// No description provided for @insights_map_noValue_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get insights_map_noValue_tag;
+
+  /// No description provided for @insights_map_noValue_customField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field not set'**
+  String get insights_map_noValue_customField;
+
+  /// No description provided for @insights_map_noValue_course.
+  ///
+  /// In en, this message translates to:
+  /// **'No course dives'**
+  String get insights_map_noValue_course;
+
+  /// No description provided for @insights_map_option_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get insights_map_option_field;
+
+  /// No description provided for @insights_map_option_item.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get insights_map_option_item;
+
+  /// No description provided for @insights_map_option_currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get insights_map_option_currency;
+
+  /// No description provided for @insights_map_reason_noFields.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom fields logged'**
+  String get insights_map_reason_noFields;
+
+  /// No description provided for @insights_map_reason_noGear.
+  ///
+  /// In en, this message translates to:
+  /// **'No gear logged'**
+  String get insights_map_reason_noGear;
+
+  /// No description provided for @insights_map_reason_noCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'No costs logged'**
+  String get insights_map_reason_noCosts;
+
+  /// No description provided for @insights_map_legend_ignoresDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignores the date range'**
+  String get insights_map_legend_ignoresDates;
+
+  /// No description provided for @insights_map_legend_money.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} ({currency})'**
+  String insights_map_legend_money(String measure, String currency);
+
+  /// No description provided for @insights_map_age_underMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 1 month'**
+  String get insights_map_age_underMonth;
+
+  /// No description provided for @insights_map_lastVisit_withinMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Within the last month'**
+  String get insights_map_lastVisit_withinMonth;
+
+  /// No description provided for @insights_map_legend_named.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure}: {name}'**
+  String insights_map_legend_named(String measure, String name);
+
+  /// No description provided for @insights_map_lastVisit_monthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month ago} other{{count} months ago}}'**
+  String insights_map_lastVisit_monthsAgo(int count);
+
+  /// No description provided for @insights_map_lastVisit_yearsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year ago} other{{count} years ago}}'**
+  String insights_map_lastVisit_yearsAgo(int count);
+
+  /// No description provided for @insights_map_age_monthsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} month} other{{from}–{count} months}}'**
+  String insights_map_age_monthsRange(int count, int from);
+
+  /// No description provided for @insights_map_age_yearsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} year} other{{from}–{count} years}}'**
+  String insights_map_age_yearsRange(int count, int from);
+
+  /// No description provided for @insights_map_change_fewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer dives'**
+  String get insights_map_change_fewer;
+
+  /// No description provided for @insights_map_change_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same number of dives'**
+  String get insights_map_change_same;
+
+  /// No description provided for @insights_map_change_more.
+  ///
+  /// In en, this message translates to:
+  /// **'More dives'**
+  String get insights_map_change_more;
+
+  /// No description provided for @insights_map_species_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} species} other{{count} species}}'**
+  String insights_map_species_count(int count);
+
+  /// No description provided for @insights_map_age_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month} other{{count} months}}'**
+  String insights_map_age_months(int count);
+
+  /// No description provided for @insights_map_age_years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year} other{{count} years}}'**
+  String insights_map_age_years(int count);
+
+  /// No description provided for @insights_map_change_manyFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{At least {count} fewer dive} other{At least {count} fewer dives}}'**
+  String insights_map_change_manyFewer(int count);
+
+  /// No description provided for @insights_map_change_manyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{At least {count} more dive} other{At least {count} more dives}}'**
+  String insights_map_change_manyMore(int count);
 
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
@@ -115712,6 +115992,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete the group'**
   String get buddies_groups_deleteFailed;
+
+  /// Name of the Flags and shapes topic in Training > Reference
+  ///
+  /// In en, this message translates to:
+  /// **'Flags and shapes'**
+  String get training_reference_flags_title;
+
+  /// Line under the Flags and shapes topic in the Reference list: what it covers
+  ///
+  /// In en, this message translates to:
+  /// **'Dive, boat and beach flags, and dive boat signals'**
+  String get training_reference_flags_subtitle;
+
+  /// Note at the top of the Flags and shapes topic: learn to recognise them, follow local rules on the day
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to recognise them here, but on the day follow local rules and the lifeguards. Beach flags differ by country.'**
+  String get training_flags_briefingNote;
+
+  /// Closing line of the Flags and shapes topic: where each meaning and the artwork come from. Keep organisation names and the licence as they are
+  ///
+  /// In en, this message translates to:
+  /// **'Sources: International Code of Signals, COLREGS Rule 27, US state boating law (such as Florida Statutes 327.331), RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).'**
+  String get training_flags_sources;
+
+  /// Heading of the diveFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Dive flags'**
+  String get training_flags_group_diveFlags;
+
+  /// Heading of the boatSignals group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Dive boat signals'**
+  String get training_flags_group_boatSignals;
+
+  /// Heading of the codeFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Code flags'**
+  String get training_flags_group_codeFlags;
+
+  /// Heading of the beachFlags group in the Flags and shapes topic
+  ///
+  /// In en, this message translates to:
+  /// **'Beach flags'**
+  String get training_flags_group_beachFlags;
+
+  /// Name of the alpha entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Code flag A (Alpha)'**
+  String get training_flags_alpha_name;
+
+  /// What the alpha entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.'**
+  String get training_flags_alpha_means;
+
+  /// Name of the diverDown entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Diver-down flag'**
+  String get training_flags_diverDown_name;
+
+  /// What the diverDown entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Divers in the water nearby; keep clear and slow down.'**
+  String get training_flags_diverDown_means;
+
+  /// Where the diverDown entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'North America and some other countries, often on a float'**
+  String get training_flags_diverDown_where;
+
+  /// Name of the dayShape entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Ball, diamond, ball'**
+  String get training_flags_dayShape_name;
+
+  /// What the dayShape entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'By day: a vessel that cannot easily manoeuvre, such as one with divers down. Keep clear.'**
+  String get training_flags_dayShape_means;
+
+  /// Name of the nightLights entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red, white, red lights'**
+  String get training_flags_nightLights_name;
+
+  /// What the nightLights entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'By night: the same as ball, diamond, ball. Keep clear.'**
+  String get training_flags_nightLights_means;
+
+  /// Name of the oscar entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'O (Oscar)'**
+  String get training_flags_oscar_name;
+
+  /// What the oscar entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Man overboard'**
+  String get training_flags_oscar_means;
+
+  /// Name of the victor entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'V (Victor)'**
+  String get training_flags_victor_name;
+
+  /// What the victor entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I require assistance (not distress)'**
+  String get training_flags_victor_means;
+
+  /// Name of the whiskey entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'W (Whiskey)'**
+  String get training_flags_whiskey_name;
+
+  /// What the whiskey entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I require medical assistance'**
+  String get training_flags_whiskey_means;
+
+  /// Name of the novemberCharlie entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'N over C (November, Charlie)'**
+  String get training_flags_novemberCharlie_name;
+
+  /// What the novemberCharlie entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'I am in distress and require immediate assistance'**
+  String get training_flags_novemberCharlie_means;
+
+  /// Name of the beachRedYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red and yellow'**
+  String get training_flags_beachRedYellow_name;
+
+  /// What the beachRedYellow entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Lifeguarded area: the safest place to swim. Flown in pairs at its edges.'**
+  String get training_flags_beachRedYellow_means;
+
+  /// Where the beachRedYellow entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'UK, Australia and the US'**
+  String get training_flags_beachRedYellow_where;
+
+  /// Name of the beachRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get training_flags_beachRed_name;
+
+  /// What the beachRed entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Danger: do not enter the water (UK). High hazard from surf or currents (US).'**
+  String get training_flags_beachRed_means;
+
+  /// Where the beachRed entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning differs by country'**
+  String get training_flags_beachRed_where;
+
+  /// Name of the beachDoubleRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Double red'**
+  String get training_flags_beachDoubleRed_name;
+
+  /// What the beachDoubleRed entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Water closed to the public'**
+  String get training_flags_beachDoubleRed_means;
+
+  /// Where the beachDoubleRed entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US'**
+  String get training_flags_beachDoubleRed_where;
+
+  /// Name of the beachYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get training_flags_beachYellow_name;
+
+  /// What the beachYellow entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Medium hazard: take care in the water'**
+  String get training_flags_beachYellow_means;
+
+  /// Where the beachYellow entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US and others'**
+  String get training_flags_beachYellow_where;
+
+  /// Name of the beachChequered entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white chequered'**
+  String get training_flags_beachChequered_name;
+
+  /// What the beachChequered entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Zone for surfboards and other craft: swimmers stay out'**
+  String get training_flags_beachChequered_means;
+
+  /// Where the beachChequered entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'UK and others'**
+  String get training_flags_beachChequered_where;
+
+  /// Name of the beachPurple entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get training_flags_beachPurple_name;
+
+  /// What the beachPurple entry means, from its named source
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks'**
+  String get training_flags_beachPurple_means;
+
+  /// Where the beachPurple entry's meaning applies
+  ///
+  /// In en, this message translates to:
+  /// **'US'**
+  String get training_flags_beachPurple_where;
 }
 
 class _AppLocalizationsDelegate

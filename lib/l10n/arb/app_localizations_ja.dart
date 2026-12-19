@@ -20582,9 +20582,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'グループ化しない';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'カテゴリ';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => '初めて見た年';
 
   @override
@@ -20594,13 +20591,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'ダイブサイト';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'なし';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return '並べ替え: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'グループ化: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year年の新種 $count';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => '旅行なし';
 
   @override
   String get marineLife_speciesPage_noSite => 'ダイブサイトなし';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'すべて表示';
 
   @override
   String get marineLife_speciesPage_showList => 'リスト表示';
@@ -20879,6 +20895,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => '表示を減らす';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'さらに表示';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => '表示を減らす';
 
   @override
   String get marineLife_speciesDetail_unknownSite => '不明なサイト';
@@ -33591,6 +33613,201 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String insights_map_semantics_site(String name, String dives) {
     return '$name、$dives';
+  }
+
+  @override
+  String get insights_map_size_species => '見た種';
+
+  @override
+  String get insights_map_size_money => '支出額';
+
+  @override
+  String get insights_map_measure_species => '見た種';
+
+  @override
+  String get insights_map_measure_spentPerDive => '1本あたりの支出';
+
+  @override
+  String get insights_map_measure_firstVisit => '初訪問';
+
+  @override
+  String get insights_map_measure_lastVisit => '最終訪問';
+
+  @override
+  String get insights_map_measure_yearChange => '直近12か月と前の12か月の比較';
+
+  @override
+  String get insights_map_measure_gearShare => '使用した器材';
+
+  @override
+  String get insights_map_category_tide => '潮汐';
+
+  @override
+  String get insights_map_category_tag => 'タグ';
+
+  @override
+  String get insights_map_category_customField => 'カスタム項目';
+
+  @override
+  String get insights_map_category_course => '講習コース';
+
+  @override
+  String get insights_map_noValue_species => '記録された種なし';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return '$currencyでの支出なし';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'どちらの期間にもダイビングなし';
+
+  @override
+  String get insights_map_noValue_tide => '潮汐の記録なし';
+
+  @override
+  String get insights_map_noValue_tag => 'タグなし';
+
+  @override
+  String get insights_map_noValue_customField => '項目未設定';
+
+  @override
+  String get insights_map_noValue_course => '講習ダイビングなし';
+
+  @override
+  String get insights_map_option_field => '項目';
+
+  @override
+  String get insights_map_option_item => '器材';
+
+  @override
+  String get insights_map_option_currency => '通貨';
+
+  @override
+  String get insights_map_reason_noFields => 'カスタム項目の記録なし';
+
+  @override
+  String get insights_map_reason_noGear => '器材の記録なし';
+
+  @override
+  String get insights_map_reason_noCosts => '費用の記録なし';
+
+  @override
+  String get insights_map_legend_ignoresDates => '期間指定は無視されます';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure（$currency）';
+  }
+
+  @override
+  String get insights_map_age_underMonth => '1か月未満';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'この1か月以内';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure：$name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$countか月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => '本数が減少';
+
+  @override
+  String get insights_map_change_same => '本数は同じ';
+
+  @override
+  String get insights_map_change_more => '本数が増加';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count種',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本以上減少',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本以上増加',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -71437,4 +71654,141 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'グループを削除できませんでした';
+
+  @override
+  String get training_reference_flags_title => '旗と形象物';
+
+  @override
+  String get training_reference_flags_subtitle => 'ダイビング・船・ビーチの旗と、ダイビングボートの信号';
+
+  @override
+  String get training_flags_briefingNote =>
+      'ここで見分け方を覚えておきましょう。ただし現地では地域のルールとライフガードの指示に従ってください。ビーチの旗の意味は国によって異なります。';
+
+  @override
+  String get training_flags_sources =>
+      '出典：国際信号書、COLREG 第27条、米国各州の船舶法（例：Florida Statutes 327.331）、RNLI、United States Lifesaving Association。図版：Wikimedia Commons（パブリックドメイン）、Submersion コントリビューター（CC BY-SA 4.0）。';
+
+  @override
+  String get training_flags_group_diveFlags => 'ダイビングの旗';
+
+  @override
+  String get training_flags_group_boatSignals => 'ダイビングボートの信号';
+
+  @override
+  String get training_flags_group_codeFlags => '信号旗';
+
+  @override
+  String get training_flags_group_beachFlags => 'ビーチの旗';
+
+  @override
+  String get training_flags_alpha_name => 'A 旗 (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      '潜水者がいます。十分に距離をとり、低速で通過してください。小型のダイビングボートは硬質の複製を掲げます。';
+
+  @override
+  String get training_flags_diverDown_name => 'ダイバーダウン旗';
+
+  @override
+  String get training_flags_diverDown_means => '近くの水中にダイバーがいます。距離をとり、減速してください。';
+
+  @override
+  String get training_flags_diverDown_where => '北米など一部の国。ブイに掲げることが多い';
+
+  @override
+  String get training_flags_dayShape_name => '球形・ひし形・球形';
+
+  @override
+  String get training_flags_dayShape_means =>
+      '昼間：ダイバーが潜水中など、操縦性能が制限されている船。距離をとってください。';
+
+  @override
+  String get training_flags_nightLights_name => '紅・白・紅の灯火';
+
+  @override
+  String get training_flags_nightLights_means =>
+      '夜間：球形・ひし形・球形と同じ意味。距離をとってください。';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => '人が海中に落ちた';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => '援助を求める（遭難ではない）';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => '医療援助を求める';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N の下に C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means => '遭難しており、直ちに援助を求める';
+
+  @override
+  String get training_flags_beachRedYellow_name => '赤と黄';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'ライフガードが監視する区域：最も安全に泳げる場所。区域の両端に一対で掲げられます。';
+
+  @override
+  String get training_flags_beachRedYellow_where => 'イギリス、オーストラリア、アメリカ';
+
+  @override
+  String get training_flags_beachRed_name => '赤';
+
+  @override
+  String get training_flags_beachRed_means =>
+      '危険：海に入らないでください（イギリス）。波や潮流による高い危険（アメリカ）。';
+
+  @override
+  String get training_flags_beachRed_where => '意味は国によって異なる';
+
+  @override
+  String get training_flags_beachDoubleRed_name => '赤旗 2 枚';
+
+  @override
+  String get training_flags_beachDoubleRed_means => '一般の遊泳禁止';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'アメリカ';
+
+  @override
+  String get training_flags_beachYellow_name => '黄';
+
+  @override
+  String get training_flags_beachYellow_means => '中程度の危険：水中では注意してください';
+
+  @override
+  String get training_flags_beachYellow_where => 'アメリカなど';
+
+  @override
+  String get training_flags_beachChequered_name => '白黒の市松模様';
+
+  @override
+  String get training_flags_beachChequered_means => 'サーフボードなどの区域：遊泳者は入らないでください';
+
+  @override
+  String get training_flags_beachChequered_where => 'イギリスなど';
+
+  @override
+  String get training_flags_beachPurple_name => '紫';
+
+  @override
+  String get training_flags_beachPurple_means => 'クラゲやエイなど危険な海洋生物（サメの警告用ではない）';
+
+  @override
+  String get training_flags_beachPurple_where => 'アメリカ';
 }

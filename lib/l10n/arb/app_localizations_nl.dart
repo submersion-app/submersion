@@ -21249,9 +21249,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Geen groepering';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Categorie';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen =>
       'Jaar van eerste waarneming';
 
@@ -21262,13 +21259,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Duikstek';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Geen';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Sortering: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Groepering: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count nieuw in $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Geen reis';
 
   @override
   String get marineLife_speciesPage_noSite => 'Geen duikstek';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Alles tonen';
 
   @override
   String get marineLife_speciesPage_showList => 'Als lijst tonen';
@@ -21555,6 +21571,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Minder tonen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Meer tonen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Minder tonen';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Onbekende duikstek';
@@ -34953,6 +34975,211 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String insights_map_semantics_site(String name, String dives) {
     return '$name, $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'Geziene soorten';
+
+  @override
+  String get insights_map_size_money => 'Uitgegeven geld';
+
+  @override
+  String get insights_map_measure_species => 'Geziene soorten';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Uitgaven per duik';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Eerste bezoek';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Laatste bezoek';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Laatste 12 maanden tegenover de 12 ervoor';
+
+  @override
+  String get insights_map_measure_gearShare => 'Gebruikte uitrusting';
+
+  @override
+  String get insights_map_category_tide => 'Getij';
+
+  @override
+  String get insights_map_category_tag => 'Label';
+
+  @override
+  String get insights_map_category_customField => 'Eigen veld';
+
+  @override
+  String get insights_map_category_course => 'Opleiding';
+
+  @override
+  String get insights_map_noValue_species => 'Geen soorten vastgelegd';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Geen uitgaven in $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'Geen duiken in beide periodes';
+
+  @override
+  String get insights_map_noValue_tide => 'Geen getij vastgelegd';
+
+  @override
+  String get insights_map_noValue_tag => 'Geen labels';
+
+  @override
+  String get insights_map_noValue_customField => 'Veld niet ingevuld';
+
+  @override
+  String get insights_map_noValue_course => 'Geen opleidingsduiken';
+
+  @override
+  String get insights_map_option_field => 'Veld';
+
+  @override
+  String get insights_map_option_item => 'Onderdeel';
+
+  @override
+  String get insights_map_option_currency => 'Valuta';
+
+  @override
+  String get insights_map_reason_noFields => 'Geen eigen velden vastgelegd';
+
+  @override
+  String get insights_map_reason_noGear => 'Geen uitrusting vastgelegd';
+
+  @override
+  String get insights_map_reason_noCosts => 'Geen kosten vastgelegd';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'Zonder het datumbereik';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'Minder dan 1 maand';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'In de afgelopen maand';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maanden geleden',
+      one: '$count maand geleden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jaar geleden',
+      one: '$count jaar geleden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count maanden',
+      one: '$from–$count maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count jaar',
+      one: '$from–$count jaar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Minder duiken';
+
+  @override
+  String get insights_map_change_same => 'Evenveel duiken';
+
+  @override
+  String get insights_map_change_more => 'Meer duiken';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count soorten',
+      one: '$count soort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maanden',
+      one: '$count maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jaar',
+      one: '$count jaar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Minstens $count duiken minder',
+      one: 'Minstens $count duik minder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Minstens $count duiken meer',
+      one: 'Minstens $count duik meer',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -74110,4 +74337,150 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get buddies_groups_deleteFailed =>
       'De groep kon niet worden verwijderd';
+
+  @override
+  String get training_reference_flags_title => 'Vlaggen en dagmerken';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Duik-, boot- en strandvlaggen, en signalen van duikschepen';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Leer ze hier herkennen, maar volg ter plaatse de lokale regels en de strandwacht. Strandvlaggen verschillen per land.';
+
+  @override
+  String get training_flags_sources =>
+      'Bronnen: Internationaal Seinboek, regel 27 van de COLREGS, Amerikaanse vaarwetgeving per staat (zoals Florida Statutes 327.331), RNLI en United States Lifesaving Association. Afbeeldingen: Wikimedia Commons (publiek domein) en bijdragers aan Submersion (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'Duikvlaggen';
+
+  @override
+  String get training_flags_group_boatSignals => 'Signalen van duikschepen';
+
+  @override
+  String get training_flags_group_codeFlags => 'Seinvlaggen';
+
+  @override
+  String get training_flags_group_beachFlags => 'Strandvlaggen';
+
+  @override
+  String get training_flags_alpha_name => 'Seinvlag A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'Ik heb een duiker onder water; blijf op ruime afstand en vaar langzaam. Een klein duikschip voert een starre replica.';
+
+  @override
+  String get training_flags_diverDown_name => 'Duikersvlag';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Duikers in het water in de buurt; blijf op afstand en minder vaart.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Noord-Amerika en enkele andere landen, vaak op een boei';
+
+  @override
+  String get training_flags_dayShape_name => 'Bol, ruit, bol';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'Overdag: een schip dat beperkt is in zijn manoeuvreerbaarheid, bijvoorbeeld met duikers in het water. Blijf op afstand.';
+
+  @override
+  String get training_flags_nightLights_name => 'Lichten rood, wit, rood';
+
+  @override
+  String get training_flags_nightLights_means =>
+      '\'s Nachts: hetzelfde als bol, ruit, bol. Blijf op afstand.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Man over boord';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => 'Ik heb hulp nodig (geen nood)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'Ik heb medische hulp nodig';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N boven C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Ik ben in nood en heb onmiddellijk hulp nodig';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Rood en geel';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Bewaakt gebied: de veiligste plek om te zwemmen. In paren aan de randen gehesen.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Verenigd Koninkrijk, Australië en de VS';
+
+  @override
+  String get training_flags_beachRed_name => 'Rood';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Gevaar: ga niet het water in (VK). Groot gevaar door branding of stroming (VS).';
+
+  @override
+  String get training_flags_beachRed_where => 'Betekenis verschilt per land';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Dubbel rood';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'Water gesloten voor het publiek';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'VS';
+
+  @override
+  String get training_flags_beachYellow_name => 'Geel';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Matig gevaar: wees voorzichtig in het water';
+
+  @override
+  String get training_flags_beachYellow_where => 'VS en andere landen';
+
+  @override
+  String get training_flags_beachChequered_name => 'Zwart-wit geblokt';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Zone voor surfplanken en andere vaartuigen: zwemmers blijven weg';
+
+  @override
+  String get training_flags_beachChequered_where => 'VK en andere landen';
+
+  @override
+  String get training_flags_beachPurple_name => 'Paars';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing';
+
+  @override
+  String get training_flags_beachPurple_where => 'VS';
 }

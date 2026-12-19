@@ -75,6 +75,9 @@ class MapTestSeed {
     bool excluded = false,
     bool excludedFromGas = false,
     bool planned = false,
+    bool draft = false,
+    String? tripId,
+    String? courseId,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -101,6 +104,9 @@ class MapTestSeed {
             excludedFromStats: Value(excluded),
             excludedFromGasStats: Value(excludedFromGas),
             isPlanned: Value(planned),
+            isDraft: Value(draft),
+            tripId: Value(tripId),
+            courseId: Value(courseId),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),
@@ -134,5 +140,157 @@ class MapTestSeed {
             createdAt: const Value(0),
           ),
         );
+  }
+
+  /// A species named [name].
+  Future<String> species(String name) async {
+    final id = _id('species');
+    await db
+        .into(db.species)
+        .insert(
+          SpeciesCompanion(
+            id: Value(id),
+            commonName: Value(name),
+            category: const Value('fish'),
+          ),
+        );
+    return id;
+  }
+
+  /// A sighting of [speciesId] on [diveId].
+  Future<void> sighting(String diveId, String speciesId) async {
+    await db
+        .into(db.sightings)
+        .insert(
+          SightingsCompanion(
+            id: Value(_id('sighting')),
+            diveId: Value(diveId),
+            speciesId: Value(speciesId),
+          ),
+        );
+  }
+
+  /// A trip named [name].
+  Future<String> trip({String name = 'Trip'}) async {
+    final id = _id('trip');
+    await db
+        .into(db.trips)
+        .insert(
+          TripsCompanion(
+            id: Value(id),
+            name: Value(name),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A piece of gear named [name].
+  Future<String> equipment(String name) async {
+    final id = _id('gear');
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion(
+            id: Value(id),
+            name: Value(name),
+            type: const Value('regulator'),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// Records [equipmentId] as used on [diveId].
+  Future<void> gear(String diveId, String equipmentId) async {
+    await db
+        .into(db.diveEquipment)
+        .insert(
+          DiveEquipmentCompanion(
+            diveId: Value(diveId),
+            equipmentId: Value(equipmentId),
+          ),
+        );
+  }
+
+  /// Sets custom field [key] to [value] on [diveId].
+  Future<void> customField(String diveId, String key, String value) async {
+    await db
+        .into(db.diveCustomFields)
+        .insert(
+          DiveCustomFieldsCompanion(
+            id: Value(_id('field')),
+            diveId: Value(diveId),
+            fieldKey: Value(key),
+            fieldValue: Value(value),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A tag named [name].
+  Future<String> tag(String name) async {
+    final id = _id('tag');
+    await db
+        .into(db.tags)
+        .insert(
+          TagsCompanion(
+            id: Value(id),
+            name: Value(name),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// Tags [diveId] with [tagId].
+  Future<void> diveTag(String diveId, String tagId) async {
+    await db
+        .into(db.diveTags)
+        .insert(
+          DiveTagsCompanion(
+            id: Value(_id('dtag')),
+            diveId: Value(diveId),
+            tagId: Value(tagId),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A tide record of [state] on [diveId].
+  Future<void> tide(String diveId, String state) async {
+    await db
+        .into(db.tideRecords)
+        .insert(
+          TideRecordsCompanion(
+            id: Value(_id('tide')),
+            diveId: Value(diveId),
+            heightMeters: const Value(1),
+            tideState: Value(state),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A course named [name] for [diverId].
+  Future<String> course(String diverId, String name) async {
+    final id = _id('course');
+    await db
+        .into(db.courses)
+        .insert(
+          CoursesCompanion(
+            id: Value(id),
+            diverId: Value(diverId),
+            name: Value(name),
+            agency: const Value('padi'),
+            startDate: const Value(0),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
   }
 }

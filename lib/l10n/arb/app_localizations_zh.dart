@@ -20304,9 +20304,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => '不分组';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => '类别';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => '首次看到的年份';
 
   @override
@@ -20316,13 +20313,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => '潜点';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => '无';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return '排序：$value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return '分组：$value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year年新增$count种';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => '无行程';
 
   @override
   String get marineLife_speciesPage_noSite => '无潜点';
-
-  @override
-  String get marineLife_speciesPage_seeAll => '查看全部';
 
   @override
   String get marineLife_speciesPage_showList => '以列表显示';
@@ -20593,6 +20609,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => '显示更少';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => '显示更多';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => '收起';
 
   @override
   String get marineLife_speciesDetail_unknownSite => '未知潜点';
@@ -33072,6 +33094,201 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String insights_map_semantics_site(String name, String dives) {
     return '$name，$dives';
+  }
+
+  @override
+  String get insights_map_size_species => '见到的物种';
+
+  @override
+  String get insights_map_size_money => '花费金额';
+
+  @override
+  String get insights_map_measure_species => '见到的物种';
+
+  @override
+  String get insights_map_measure_spentPerDive => '每次潜水花费';
+
+  @override
+  String get insights_map_measure_firstVisit => '首次到访';
+
+  @override
+  String get insights_map_measure_lastVisit => '最近到访';
+
+  @override
+  String get insights_map_measure_yearChange => '近12个月与之前12个月对比';
+
+  @override
+  String get insights_map_measure_gearShare => '使用的装备';
+
+  @override
+  String get insights_map_category_tide => '潮汐';
+
+  @override
+  String get insights_map_category_tag => '标签';
+
+  @override
+  String get insights_map_category_customField => '自定义字段';
+
+  @override
+  String get insights_map_category_course => '培训课程';
+
+  @override
+  String get insights_map_noValue_species => '未记录物种';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return '没有以$currency计的花费';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => '两个时期均无潜水';
+
+  @override
+  String get insights_map_noValue_tide => '未记录潮汐';
+
+  @override
+  String get insights_map_noValue_tag => '无标签';
+
+  @override
+  String get insights_map_noValue_customField => '字段未填写';
+
+  @override
+  String get insights_map_noValue_course => '无课程潜水';
+
+  @override
+  String get insights_map_option_field => '字段';
+
+  @override
+  String get insights_map_option_item => '装备';
+
+  @override
+  String get insights_map_option_currency => '货币';
+
+  @override
+  String get insights_map_reason_noFields => '未记录自定义字段';
+
+  @override
+  String get insights_map_reason_noGear => '未记录装备';
+
+  @override
+  String get insights_map_reason_noCosts => '未记录费用';
+
+  @override
+  String get insights_map_legend_ignoresDates => '不受日期范围限制';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure（$currency）';
+  }
+
+  @override
+  String get insights_map_age_underMonth => '不到1个月';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => '最近一个月内';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure：$name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count个月前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => '潜水次数减少';
+
+  @override
+  String get insights_map_change_same => '潜水次数相同';
+
+  @override
+  String get insights_map_change_more => '潜水次数增加';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count种',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '减少至少$count次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '增加至少$count次潜水',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -69868,4 +70085,137 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => '无法删除群组';
+
+  @override
+  String get training_reference_flags_title => '旗帜与号型';
+
+  @override
+  String get training_reference_flags_subtitle => '潜水、船舶和海滩旗帜，以及潜水船信号';
+
+  @override
+  String get training_flags_briefingNote =>
+      '在这里学会辨认它们，但到了现场请遵守当地规定和救生员的指示。海滩旗帜的含义因国家而异。';
+
+  @override
+  String get training_flags_sources =>
+      '来源：《国际信号规则》、《国际海上避碰规则》（COLREGS）第 27 条、美国各州船舶法规（如 Florida Statutes 327.331）、RNLI 和 United States Lifesaving Association。图片：Wikimedia Commons（公有领域）和 Submersion 贡献者（CC BY-SA 4.0）。';
+
+  @override
+  String get training_flags_group_diveFlags => '潜水旗';
+
+  @override
+  String get training_flags_group_boatSignals => '潜水船信号';
+
+  @override
+  String get training_flags_group_codeFlags => '信号旗';
+
+  @override
+  String get training_flags_group_beachFlags => '海滩旗';
+
+  @override
+  String get training_flags_alpha_name => 'A 字旗 (Alpha)';
+
+  @override
+  String get training_flags_alpha_means => '我有潜水员在水下；请远离并慢速通过。小型潜水船会悬挂硬质复制品。';
+
+  @override
+  String get training_flags_diverDown_name => '潜水员旗';
+
+  @override
+  String get training_flags_diverDown_means => '附近水中有潜水员；请远离并减速。';
+
+  @override
+  String get training_flags_diverDown_where => '北美及部分其他国家，常挂在浮标上';
+
+  @override
+  String get training_flags_dayShape_name => '球体、菱形体、球体';
+
+  @override
+  String get training_flags_dayShape_means => '白天：操纵能力受限的船舶，例如有潜水员在水中。请远离。';
+
+  @override
+  String get training_flags_nightLights_name => '红、白、红灯';
+
+  @override
+  String get training_flags_nightLights_means => '夜间：与球体、菱形体、球体含义相同。请远离。';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => '有人落水';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => '我需要援助（非遇险）';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => '我需要医疗援助';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N 在 C 之上 (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means => '我遇险，需要立即援助';
+
+  @override
+  String get training_flags_beachRedYellow_name => '红黄旗';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      '有救生员值守的区域：最安全的游泳地点。成对插在区域两端。';
+
+  @override
+  String get training_flags_beachRedYellow_where => '英国、澳大利亚和美国';
+
+  @override
+  String get training_flags_beachRed_name => '红旗';
+
+  @override
+  String get training_flags_beachRed_means => '危险：不要下水（英国）。浪大或水流急，危险程度高（美国）。';
+
+  @override
+  String get training_flags_beachRed_where => '含义因国家而异';
+
+  @override
+  String get training_flags_beachDoubleRed_name => '双红旗';
+
+  @override
+  String get training_flags_beachDoubleRed_means => '水域禁止公众进入';
+
+  @override
+  String get training_flags_beachDoubleRed_where => '美国';
+
+  @override
+  String get training_flags_beachYellow_name => '黄旗';
+
+  @override
+  String get training_flags_beachYellow_means => '中等危险：在水中请小心';
+
+  @override
+  String get training_flags_beachYellow_where => '美国及其他国家';
+
+  @override
+  String get training_flags_beachChequered_name => '黑白格旗';
+
+  @override
+  String get training_flags_beachChequered_means => '冲浪板及其他水上器具区域：游泳者请勿进入';
+
+  @override
+  String get training_flags_beachChequered_where => '英国及其他国家';
+
+  @override
+  String get training_flags_beachPurple_name => '紫旗';
+
+  @override
+  String get training_flags_beachPurple_means => '有水母或魟鱼等危险海洋生物（并非用于警示鲨鱼）';
+
+  @override
+  String get training_flags_beachPurple_where => '美国';
 }

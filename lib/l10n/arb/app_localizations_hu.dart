@@ -21304,9 +21304,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Nincs csoportosítás';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Kategória';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'Az első észlelés éve';
 
   @override
@@ -21316,13 +21313,32 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Merülőhely';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Nincs';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Rendezés: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Csoportosítás: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year: $count új';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Nincs út';
 
   @override
   String get marineLife_speciesPage_noSite => 'Nincs merülőhely';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Összes';
 
   @override
   String get marineLife_speciesPage_showList => 'Megjelenítés listaként';
@@ -21609,6 +21625,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Kevesebb mutatása';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore =>
+      'Továbbiak megjelenítése';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess =>
+      'Kevesebb megjelenítése';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Ismeretlen merülőhely';
@@ -34998,6 +35022,212 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String insights_map_semantics_site(String name, String dives) {
     return '$name, $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'Látott fajok';
+
+  @override
+  String get insights_map_size_money => 'Elköltött pénz';
+
+  @override
+  String get insights_map_measure_species => 'Látott fajok';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Költés merülésenként';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Első látogatás';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Utolsó látogatás';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Utolsó 12 hónap az előző 12-höz képest';
+
+  @override
+  String get insights_map_measure_gearShare => 'Használt felszerelés';
+
+  @override
+  String get insights_map_category_tide => 'Árapály';
+
+  @override
+  String get insights_map_category_tag => 'Címke';
+
+  @override
+  String get insights_map_category_customField => 'Egyéni mező';
+
+  @override
+  String get insights_map_category_course => 'Tanfolyam';
+
+  @override
+  String get insights_map_noValue_species => 'Nincs rögzített faj';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Nincs költés ebben: $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange =>
+      'Egyik időszakban sincs merülés';
+
+  @override
+  String get insights_map_noValue_tide => 'Nincs rögzített árapály';
+
+  @override
+  String get insights_map_noValue_tag => 'Nincs címke';
+
+  @override
+  String get insights_map_noValue_customField => 'A mező üres';
+
+  @override
+  String get insights_map_noValue_course => 'Nincs tanfolyami merülés';
+
+  @override
+  String get insights_map_option_field => 'Mező';
+
+  @override
+  String get insights_map_option_item => 'Felszerelés';
+
+  @override
+  String get insights_map_option_currency => 'Pénznem';
+
+  @override
+  String get insights_map_reason_noFields => 'Nincs rögzített egyéni mező';
+
+  @override
+  String get insights_map_reason_noGear => 'Nincs rögzített felszerelés';
+
+  @override
+  String get insights_map_reason_noCosts => 'Nincs rögzített költség';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'A dátumtartomány nélkül';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => '1 hónapon belül';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'Az elmúlt hónapban';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónapja',
+      one: '$count hónapja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éve',
+      one: '$count éve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count hónap',
+      one: '$from–$count hónap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count év',
+      one: '$from–$count év',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Kevesebb merülés';
+
+  @override
+  String get insights_map_change_same => 'Ugyanannyi merülés';
+
+  @override
+  String get insights_map_change_more => 'Több merülés';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faj',
+      one: '$count faj',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónap',
+      one: '$count hónap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count év',
+      one: '$count év',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legalább $count merüléssel kevesebb',
+      one: 'Legalább $count merüléssel kevesebb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legalább $count merüléssel több',
+      one: 'Legalább $count merüléssel több',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -74101,4 +74331,152 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'Nem sikerült törölni a csoportot';
+
+  @override
+  String get training_reference_flags_title => 'Zászlók és jelzőalakzatok';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Merülő-, hajó- és strandzászlók, valamint merülőhajók jelzései';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Itt megtanulhatja felismerni őket, de a helyszínen kövesse a helyi szabályokat és a vízimentők utasításait. A strandzászlók országonként eltérnek.';
+
+  @override
+  String get training_flags_sources =>
+      'Források: Nemzetközi Jelzőkönyv, COLREG 27. szabály, az amerikai államok hajózási törvényei (például Florida Statutes 327.331), RNLI és United States Lifesaving Association. Képek: Wikimedia Commons (közkincs) és a Submersion közreműködői (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'Merülőzászlók';
+
+  @override
+  String get training_flags_group_boatSignals => 'Merülőhajók jelzései';
+
+  @override
+  String get training_flags_group_codeFlags => 'Kódzászlók';
+
+  @override
+  String get training_flags_group_beachFlags => 'Strandzászlók';
+
+  @override
+  String get training_flags_alpha_name => 'A kódzászló (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'Búvárom van a víz alatt; tartson nagy távolságot, és haladjon lassan. Egy kis merülőhajó merev másolatot tűz ki.';
+
+  @override
+  String get training_flags_diverDown_name => 'Búvárzászló';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Búvárok vannak a közelben a vízben; tartson távolságot és lassítson.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Észak-Amerika és néhány más ország, gyakran bóján';
+
+  @override
+  String get training_flags_dayShape_name => 'Gömb, rombusz, gömb';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'Nappal: korlátozottan manőverezőképes hajó, például búvárokkal a vízben. Tartson távolságot.';
+
+  @override
+  String get training_flags_nightLights_name => 'Piros, fehér, piros fények';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'Éjjel: ugyanaz, mint a gömb, rombusz, gömb. Tartson távolságot.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Ember a vízben';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means =>
+      'Segítségre van szükségem (nem vészhelyzet)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'Orvosi segítségre van szükségem';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N a C fölött (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Vészhelyzetben vagyok, azonnali segítségre van szükségem';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Piros-sárga';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Vízimentők által felügyelt terület: itt a legbiztonságosabb úszni. Párban tűzik ki a szélein.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Egyesült Királyság, Ausztrália és USA';
+
+  @override
+  String get training_flags_beachRed_name => 'Piros';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Veszély: ne menjen a vízbe (Egyesült Királyság). Nagy veszély a hullámzás vagy az áramlás miatt (USA).';
+
+  @override
+  String get training_flags_beachRed_where => 'A jelentés országonként eltér';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Dupla piros';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'A víz le van zárva a nyilvánosság elől';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'USA';
+
+  @override
+  String get training_flags_beachYellow_name => 'Sárga';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Közepes veszély: legyen óvatos a vízben';
+
+  @override
+  String get training_flags_beachYellow_where => 'USA és más országok';
+
+  @override
+  String get training_flags_beachChequered_name => 'Fekete-fehér kockás';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Szörfdeszkák és más vízi járművek zónája: úszóknak tilos';
+
+  @override
+  String get training_flags_beachChequered_where =>
+      'Egyesült Királyság és más országok';
+
+  @override
+  String get training_flags_beachPurple_name => 'Lila';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál';
+
+  @override
+  String get training_flags_beachPurple_where => 'USA';
 }

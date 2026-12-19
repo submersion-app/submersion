@@ -21,7 +21,7 @@ mixin _SpeciesDetailPageLayout
   });
 
   /// The tallest the hero grows, however wide its column.
-  static const _heroMaxHeight = 420.0;
+  static const _heroMaxHeight = 320.0;
 
   /// The narrowest details pane that takes two columns. A pane beside the
   /// list (issue #5531) measures the space it is given, so it gets one
@@ -70,14 +70,16 @@ mixin _SpeciesDetailPageLayout
         ),
       );
     }
+    // One spacing step between blocks. The blocks on the right open with
+    // their own step, as each one draws nothing when it has nothing to show.
     final left = <Widget>[
       header,
-      const SizedBox(height: 12),
+      const SizedBox(height: Spacing.s16),
       _calculated(_strip()),
-      const SizedBox(height: 12),
+      const SizedBox(height: Spacing.s16),
       _calculated(_facts()),
       if (descriptionCard != null) ...[
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s16),
         descriptionCard,
       ],
     ];
@@ -117,11 +119,7 @@ mixin _SpeciesDetailPageLayout
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...left,
-                  const SizedBox(height: Spacing.s12),
-                  ...right,
-                ],
+                children: [...left, ...right],
               ),
       ),
     );

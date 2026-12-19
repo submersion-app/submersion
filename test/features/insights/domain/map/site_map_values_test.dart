@@ -157,4 +157,114 @@ void main() {
       );
     });
   });
+
+  group('step 2 values', () {
+    final first = DateTime.utc(2014, 3, 1);
+    final last = DateTime.utc(2025, 6, 1);
+
+    test('measure reads the new values', () {
+      final v = SiteMapValues(
+        diveCount: 4,
+        runtimeSeconds: 0,
+        speciesIds: const {'a', 'b', 'c'},
+        money: const SumCount(300, 2),
+        firstDive: first,
+        lastDive: last,
+        recentDives: 5,
+        priorDives: 2,
+        gearDives: 3,
+      );
+      expect(v.measure(SiteMapMeasure.species), 3);
+      expect(v.measure(SiteMapMeasure.spentPerDive), 150);
+      expect(
+        v.measure(SiteMapMeasure.firstVisit),
+        first.millisecondsSinceEpoch.toDouble(),
+      );
+      expect(
+        v.measure(SiteMapMeasure.lastVisit),
+        last.millisecondsSinceEpoch.toDouble(),
+      );
+      expect(v.measure(SiteMapMeasure.yearChange), 3);
+      expect(v.measure(SiteMapMeasure.gearShare), 75);
+    });
+
+    test('measure is null without the new values', () {
+      const v = SiteMapValues(diveCount: 4, runtimeSeconds: 0);
+      for (final m in [
+        SiteMapMeasure.species,
+        SiteMapMeasure.spentPerDive,
+        SiteMapMeasure.firstVisit,
+        SiteMapMeasure.lastVisit,
+        SiteMapMeasure.yearChange,
+        SiteMapMeasure.gearShare,
+      ]) {
+        expect(v.measure(m), isNull, reason: m.name);
+      }
+      expect(
+        const SiteMapValues(
+          diveCount: 1,
+          runtimeSeconds: 0,
+          recentDives: 0,
+          priorDives: 0,
+        ).measure(SiteMapMeasure.yearChange),
+        isNull,
+      );
+    });
+
+    test('combine treats empty extras as zero', () {
+      final c = SiteMapValues.combine([
+        const SiteMapValues(
+          diveCount: 1,
+          runtimeSeconds: 0,
+          speciesIds: {'a'},
+          recentDives: 2,
+        ),
+        const SiteMapValues(diveCount: 1, runtimeSeconds: 0, priorDives: 1),
+      ]);
+      expect(c.speciesIds, {'a'});
+      expect(c.recentDives, 2);
+      expect(c.priorDives, 1);
+      expect(c.measure(SiteMapMeasure.yearChange), 1);
+      expect(c.gearDives, isNull);
+    });
+
+    test('combine takes earliest first visit, latest last visit, union of '
+        'species, summed money', () {
+      final c = SiteMapValues.combine([
+        SiteMapValues(
+          diveCount: 1,
+          runtimeSeconds: 0,
+          firstDive: DateTime.utc(2016),
+          lastDive: DateTime.utc(2020),
+          speciesIds: const {'a', 'b'},
+          money: const SumCount(100, 1),
+          gearDives: 1,
+        ),
+        SiteMapValues(
+          diveCount: 1,
+          runtimeSeconds: 0,
+          firstDive: DateTime.utc(2012),
+          lastDive: DateTime.utc(2024),
+          speciesIds: const {'b', 'c'},
+          money: const SumCount(50, 1),
+        ),
+      ]);
+      expect(c.firstDive, DateTime.utc(2012));
+      expect(c.lastDive, DateTime.utc(2024));
+      expect(c.speciesIds, {'a', 'b', 'c'});
+      expect(c.money, const SumCount(150, 2));
+      expect(c.gearDives, 1);
+    });
+
+    test('size reads species and money', () {
+      const v = SiteMapValues(
+        diveCount: 1,
+        runtimeSeconds: 0,
+        speciesIds: {'a', 'b'},
+        money: SumCount(80, 1),
+      );
+      expect(v.size(SiteMapSizeBy.species), 2);
+      expect(v.size(SiteMapSizeBy.money), 80);
+    });
+  });
 }

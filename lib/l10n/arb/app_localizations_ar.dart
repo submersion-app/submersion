@@ -21749,9 +21749,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'بدون تجميع';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'الفئة';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'سنة أول مشاهدة';
 
   @override
@@ -21761,13 +21758,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'موقع الغوص';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'بدون';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'الترتيب: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'التجميع: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count جديدة في $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'بدون رحلة';
 
   @override
   String get marineLife_speciesPage_noSite => 'بدون موقع';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'عرض الكل';
 
   @override
   String get marineLife_speciesPage_showList => 'العرض كقائمة';
@@ -22076,6 +22092,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'عرض أقل';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'عرض المزيد';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'عرض أقل';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'موقع غير معروف';
@@ -35564,6 +35586,247 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String insights_map_semantics_site(String name, String dives) {
     return '$name، $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'الأنواع المرصودة';
+
+  @override
+  String get insights_map_size_money => 'المبلغ المنفق';
+
+  @override
+  String get insights_map_measure_species => 'الأنواع المرصودة';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'الإنفاق لكل غطسة';
+
+  @override
+  String get insights_map_measure_firstVisit => 'أول زيارة';
+
+  @override
+  String get insights_map_measure_lastVisit => 'آخر زيارة';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'آخر 12 شهرًا مقابل الـ12 السابقة';
+
+  @override
+  String get insights_map_measure_gearShare => 'المعدات المستخدمة';
+
+  @override
+  String get insights_map_category_tide => 'المد والجزر';
+
+  @override
+  String get insights_map_category_tag => 'وسم';
+
+  @override
+  String get insights_map_category_customField => 'حقل مخصص';
+
+  @override
+  String get insights_map_category_course => 'دورة تدريبية';
+
+  @override
+  String get insights_map_noValue_species => 'لا أنواع مسجلة';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'لا إنفاق بعملة $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'لا غطسات في أي من الفترتين';
+
+  @override
+  String get insights_map_noValue_tide => 'لا مد وجزر مسجل';
+
+  @override
+  String get insights_map_noValue_tag => 'لا أوسمة';
+
+  @override
+  String get insights_map_noValue_customField => 'الحقل غير معيّن';
+
+  @override
+  String get insights_map_noValue_course => 'لا غطسات تدريبية';
+
+  @override
+  String get insights_map_option_field => 'الحقل';
+
+  @override
+  String get insights_map_option_item => 'القطعة';
+
+  @override
+  String get insights_map_option_currency => 'العملة';
+
+  @override
+  String get insights_map_reason_noFields => 'لا حقول مخصصة مسجلة';
+
+  @override
+  String get insights_map_reason_noGear => 'لا معدات مسجلة';
+
+  @override
+  String get insights_map_reason_noCosts => 'لا تكاليف مسجلة';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'يتجاهل نطاق التاريخ';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'أقل من شهر';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'خلال الشهر الماضي';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count شهر',
+      many: 'منذ $count شهرًا',
+      few: 'منذ $count أشهر',
+      two: 'منذ شهرين',
+      one: 'منذ شهر واحد',
+      zero: 'منذ أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count سنة',
+      many: 'منذ $count سنة',
+      few: 'منذ $count سنوات',
+      two: 'منذ سنتين',
+      one: 'منذ سنة واحدة',
+      zero: 'منذ أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count شهر',
+      many: '$from–$count شهرًا',
+      few: '$from–$count أشهر',
+      two: '$from–$count شهر',
+      one: '$from–$count شهر',
+      zero: '$from–$count شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count سنة',
+      many: '$from–$count سنة',
+      few: '$from–$count سنوات',
+      two: '$from–$count سنة',
+      one: '$from–$count سنة',
+      zero: '$from–$count سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'غطسات أقل';
+
+  @override
+  String get insights_map_change_same => 'العدد نفسه من الغطسات';
+
+  @override
+  String get insights_map_change_more => 'غطسات أكثر';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نوع',
+      many: '$count نوعًا',
+      few: '$count أنواع',
+      two: 'نوعان',
+      one: 'نوع واحد',
+      zero: 'لا أنواع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهرًا',
+      few: '$count أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+      zero: 'أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنة',
+      many: '$count سنة',
+      few: '$count سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+      zero: 'أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أقل بـ$count غطسة على الأقل',
+      many: 'أقل بـ$count غطسة على الأقل',
+      few: 'أقل بـ$count غطسات على الأقل',
+      two: 'أقل بغطستين على الأقل',
+      one: 'أقل بغطسة واحدة على الأقل',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أكثر بـ$count غطسة على الأقل',
+      many: 'أكثر بـ$count غطسة على الأقل',
+      few: 'أكثر بـ$count غطسات على الأقل',
+      two: 'أكثر بغطستين على الأقل',
+      one: 'أكثر بغطسة واحدة على الأقل',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -75777,4 +76040,150 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'تعذر حذف المجموعة';
+
+  @override
+  String get training_reference_flags_title => 'الأعلام والأشكال';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'أعلام الغوص والقوارب والشواطئ، وإشارات قوارب الغوص';
+
+  @override
+  String get training_flags_briefingNote =>
+      'تعلّم هنا التعرّف عليها، لكن اتبع في الموقع القواعد المحلية وتعليمات المنقذين. تختلف أعلام الشواطئ من بلد إلى آخر.';
+
+  @override
+  String get training_flags_sources =>
+      'المصادر: المدونة الدولية للإشارات، والقاعدة 27 من COLREGS، وقوانين الملاحة في الولايات الأمريكية (مثل Florida Statutes 327.331)، وRNLI، وUnited States Lifesaving Association. الرسوم: Wikimedia Commons (ملكية عامة) والمساهمون في Submersion (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'أعلام الغوص';
+
+  @override
+  String get training_flags_group_boatSignals => 'إشارات قوارب الغوص';
+
+  @override
+  String get training_flags_group_codeFlags => 'أعلام الشفرة';
+
+  @override
+  String get training_flags_group_beachFlags => 'أعلام الشواطئ';
+
+  @override
+  String get training_flags_alpha_name => 'علم الشفرة A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'لديّ غوّاص تحت الماء؛ ابتعد مسافة كافية وبسرعة منخفضة. يرفع قارب الغوص الصغير نسخة صلبة منه.';
+
+  @override
+  String get training_flags_diverDown_name => 'علم الغوّاص';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'غوّاصون في الماء قريبًا؛ ابتعد وخفّف السرعة.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'أمريكا الشمالية وبعض البلدان الأخرى، غالبًا على عوّامة';
+
+  @override
+  String get training_flags_dayShape_name => 'كرة، معيّن، كرة';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'نهارًا: سفينة مقيّدة في قدرتها على المناورة، مثل سفينة لديها غوّاصون في الماء. ابتعد عنها.';
+
+  @override
+  String get training_flags_nightLights_name => 'أضواء أحمر، أبيض، أحمر';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'ليلًا: المعنى نفسه لكرة، معيّن، كرة. ابتعد عنها.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'رجل في البحر';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => 'أحتاج إلى مساعدة (ليست استغاثة)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'أحتاج إلى مساعدة طبية';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N فوق C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'أنا في خطر وأحتاج إلى مساعدة فورية';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'أحمر وأصفر';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'منطقة يراقبها المنقذون: أكثر الأماكن أمانًا للسباحة. تُرفع أزواجًا عند حدودها.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'المملكة المتحدة وأستراليا والولايات المتحدة';
+
+  @override
+  String get training_flags_beachRed_name => 'أحمر';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'خطر: لا تدخل الماء (المملكة المتحدة). خطر مرتفع بسبب الأمواج أو التيارات (الولايات المتحدة).';
+
+  @override
+  String get training_flags_beachRed_where => 'يختلف المعنى من بلد إلى آخر';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'أحمر مزدوج';
+
+  @override
+  String get training_flags_beachDoubleRed_means => 'المياه مغلقة أمام العامة';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'الولايات المتحدة';
+
+  @override
+  String get training_flags_beachYellow_name => 'أصفر';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'خطر متوسط: توخَّ الحذر في الماء';
+
+  @override
+  String get training_flags_beachYellow_where => 'الولايات المتحدة وبلدان أخرى';
+
+  @override
+  String get training_flags_beachChequered_name => 'مربعات أبيض وأسود';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'منطقة لألواح ركوب الأمواج والمركبات الأخرى: يُمنع دخول السبّاحين';
+
+  @override
+  String get training_flags_beachChequered_where =>
+      'المملكة المتحدة وبلدان أخرى';
+
+  @override
+  String get training_flags_beachPurple_name => 'بنفسجي';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس المقصود به التحذير من أسماك القرش';
+
+  @override
+  String get training_flags_beachPurple_where => 'الولايات المتحدة';
 }

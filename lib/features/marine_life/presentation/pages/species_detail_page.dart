@@ -12,6 +12,7 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/domain/services/species_suggestion_url.dart';
 import 'package:submersion/features/marine_life/presentation/helpers/species_suggestion_launcher.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_description_fold.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_sightings_section.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_where_seen_section.dart';
 import 'package:submersion/features/media/presentation/pages/species_tag_picker_page.dart';
@@ -337,7 +338,10 @@ class _SpeciesDetailPageState extends ConsumerState<SpeciesDetailPage>
                 ],
               ),
             const SizedBox(height: 8),
-            MarkdownNotesView(description),
+            SpeciesDescriptionFold(
+              text: description,
+              child: MarkdownNotesView(description),
+            ),
           ],
         ),
       ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -12,7 +14,6 @@ import 'package:submersion/features/marine_life/presentation/providers/seen_spec
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/species_grouped_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The header tiles' height here: taller than above the phone grid, so the
@@ -41,6 +42,9 @@ class LifeListSummaryPane extends ConsumerWidget {
     final practice = ref.watch(speciesPracticeStatesProvider).value ?? const {};
     final now = DateTime.now();
     final newest = newestSpecies(entries);
+    // Measured once per build, not in the grid's layout callback, which
+    // reruns on every scroll frame.
+    final caption = SpeciesCard.captionHeight(context);
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -86,16 +90,29 @@ class LifeListSummaryPane extends ConsumerWidget {
               Spacing.s16,
               Spacing.s24,
             ),
-            sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: kSpeciesCardMaxWidth,
-                mainAxisSpacing: Spacing.s8,
-                crossAxisSpacing: Spacing.s8,
-                childAspectRatio: kSpeciesPlateAspect,
-              ),
-              itemCount: newest.length,
-              itemBuilder: (context, index) =>
-                  _plate(newest[index], pictures, practice, now),
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) {
+                // The list's own rule: as many columns as fit at most
+                // kSpeciesCardMaxWidth each.
+                final width = constraints.crossAxisExtent;
+                final columns = math.max(
+                  1,
+                  ((width + Spacing.s8) / (kSpeciesCardMaxWidth + Spacing.s8))
+                      .ceil(),
+                );
+                final cell = (width - Spacing.s8 * (columns - 1)) / columns;
+                return SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: Spacing.s8,
+                    crossAxisSpacing: Spacing.s8,
+                    mainAxisExtent: cell + caption,
+                  ),
+                  itemCount: newest.length,
+                  itemBuilder: (context, index) =>
+                      _plate(newest[index], pictures, practice, now),
+                );
+              },
             ),
           ),
         ],
