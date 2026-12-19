@@ -38,34 +38,45 @@ class LifeListLine extends StatelessWidget {
       style: theme.textTheme.titleSmall,
     );
     final onTap = this.onTap;
-    if (onTap == null) return text;
-    final line = InkWell(
-      key: const ValueKey('species_life_list_line'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Radii.r8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
-        child: Row(
-          children: [
-            Flexible(child: text),
-            Icon(
-              Icons.chevron_right,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ],
+    // The chevron's room is kept even when it is not drawn, so the line is
+    // as tall either way and a list under it does not move when the line
+    // becomes tappable (a species opened beside it).
+    final row = Row(
+      children: [
+        Flexible(child: text),
+        Visibility(
+          visible: onTap != null,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: Icon(
+            Icons.chevron_right,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+    final padded = Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
+      child: row,
+    );
+    if (onTap == null) return padded;
+    final hint = this.hint;
+    // One node: the line read out as a button, with where it goes.
+    final line = MergeSemantics(
+      child: Semantics(
+        button: true,
+        hint: hint,
+        child: InkWell(
+          key: const ValueKey('species_life_list_line'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Radii.r8),
+          child: padded,
         ),
       ),
     );
-    final hint = this.hint;
     if (hint == null) return line;
-    // One node: the line read out as a button, with where it goes.
-    return Tooltip(
-      message: hint,
-      excludeFromSemantics: true,
-      child: MergeSemantics(
-        child: Semantics(button: true, hint: hint, child: line),
-      ),
-    );
+    return Tooltip(message: hint, excludeFromSemantics: true, child: line);
   }
 }
 

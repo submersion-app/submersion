@@ -48,10 +48,46 @@ void main() {
     expect(text.overflow, TextOverflow.ellipsis);
   });
 
+  testWidgets('it is a button to a screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, onTap: () {});
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('species_life_list_line'))),
+      matchesSemantics(
+        isButton: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+        label: '60 species · 8 new in 2026',
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('as tall without a tap as with one, so nothing shifts', (
+    tester,
+  ) async {
+    await _pump(tester, onTap: () {});
+    final tappable = tester.getSize(find.byType(LifeListLine)).height;
+    await _pump(tester);
+    expect(tester.getSize(find.byType(LifeListLine)).height, tappable);
+  });
+
+  testWidgets('at 200% text the line is as tall as its text needs', (
+    tester,
+  ) async {
+    await _pump(tester, scale: 2, onTap: () {});
+    final text = tester.getSize(find.text('60 species · 8 new in 2026'));
+    expect(
+      tester.getSize(find.byType(LifeListLine)).height,
+      greaterThanOrEqualTo(text.height),
+    );
+  });
+
   testWidgets('without onTap it is plain text, with no chevron', (
     tester,
   ) async {
     await _pump(tester);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(tester.widget<Visibility>(find.byType(Visibility)).visible, isFalse);
   });
 }
