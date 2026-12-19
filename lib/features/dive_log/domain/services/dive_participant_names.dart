@@ -1,4 +1,5 @@
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/buddies_by_role_order.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 
@@ -31,14 +32,22 @@ extension DiveParticipantNames on Dive {
   /// [resolvedBuddyNames] with each buddy's name suffix, as the dive list
   /// shows them so same-named buddies can be told apart (issue #5795). The
   /// exports keep [resolvedBuddyNames]: the suffix is never part of a name.
-  String? get resolvedBuddyLabels => buddies.isEmpty
+  ///
+  /// [roleRanks] (`diveRoleRanksProvider`: each role id's place in the
+  /// diver's own order) lists people by role, then by name, as the dive
+  /// detail's Buddies card does (issue #5938); see [buddiesInRoleOrder].
+  /// Without it they keep the order [Dive.buddies] holds.
+  String? resolvedBuddyLabels({Map<String, int> roleRanks = const {}}) =>
+      buddies.isEmpty
       ? _nonBlank(buddy)
-      : _joinedNames(guides: false, labelOf: _label);
+      : _joinedNames(guides: false, labelOf: _label, roleRanks: roleRanks);
 
-  /// [resolvedDiveMasterNames] with each guide's name suffix (issue #5795).
-  String? get resolvedDiveMasterLabels => buddies.isEmpty
+  /// [resolvedDiveMasterNames] with each guide's name suffix (issue #5795),
+  /// in the diver's role order when [roleRanks] is given (issue #5938).
+  String? resolvedDiveMasterLabels({Map<String, int> roleRanks = const {}}) =>
+      buddies.isEmpty
       ? _nonBlank(diveMaster)
-      : _joinedNames(guides: true, labelOf: _label);
+      : _joinedNames(guides: true, labelOf: _label, roleRanks: roleRanks);
 
   /// The linked participants [resolvedBuddyNames] lists: no guide or
   /// divemaster role (#2984, the buddy column's cell filters).
@@ -48,9 +57,12 @@ extension DiveParticipantNames on Dive {
   String? _joinedNames({
     required bool guides,
     String Function(Buddy buddy) labelOf = _name,
+    Map<String, int> roleRanks = const {},
   }) {
-    final names = buddies
-        .where((b) => b.roleIds.any(_guideRoleIds.contains) == guides)
+    final people = buddies.where(
+      (b) => b.roleIds.any(_guideRoleIds.contains) == guides,
+    );
+    final names = buddiesInRoleOrder(people, roleRanks)
         .where((b) => b.buddy.name.trim().isNotEmpty)
         .map((b) => labelOf(b.buddy))
         .toList();
