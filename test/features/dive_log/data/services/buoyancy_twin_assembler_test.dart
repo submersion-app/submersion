@@ -218,6 +218,23 @@ void main() {
       );
     });
 
+    test('a hose dive is modelled without the hose (#5753)', () {
+      // A surface supply hose holds no water and weighs nothing on the
+      // diver: the dive keeps its line, from the bailout cylinder alone.
+      final hose = tank(
+        'h',
+      ).copyWith(role: TankRole.surfaceSupply, presetName: null);
+      final dive = diveWith(tanks: [hose, tank('b')], equipment: [wetsuit]);
+      expect(BuoyancyTwinAssembler.isModelable(dive), isTrue);
+      final input = BuoyancyTwinAssembler.assemble(
+        dive: dive,
+        tankPressures: const {},
+        model: emptyModel(),
+        bodyWeightKg: null,
+      );
+      expect(input!.tanks.map((t) => t.id), ['b']);
+    });
+
     test('true with an exposure suit and no tank', () {
       expect(
         BuoyancyTwinAssembler.isModelable(diveWith(equipment: [wetsuit])),

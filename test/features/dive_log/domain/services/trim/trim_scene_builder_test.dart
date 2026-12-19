@@ -308,6 +308,30 @@ void main() {
     expect(only(start, TrimElementKind.tank).spot, TrimSpot.backTank);
   });
 
+  test('a hose row adds no trim element (#5753)', () {
+    // Even with a stale size in the twin's input, a surface supply hose is
+    // no cylinder on the diver.
+    const hose = TwinTankInput(
+      id: 'h',
+      label: 'hose',
+      volumeL: 11.1,
+      workingPressureBar: 207,
+      material: TankMaterial.aluminum,
+      startPressureBar: 200,
+      endPressureBar: 50,
+    );
+    final dive = Dive(
+      id: 'd1',
+      dateTime: when,
+      tanks: const [DiveTank(id: 'h', role: TankRole.surfaceSupply)],
+    );
+    final scene = build(dive, tanks: const [hose], timestamp: 0);
+    expect(
+      scene.elements.where((e) => e.kind == TrimElementKind.tank),
+      isEmpty,
+    );
+  });
+
   test('the model net follows the timestamp, the anchor without one', () {
     final dive = Dive(id: 'd1', dateTime: when);
     expect(build(dive, timestamp: 0).modelNetKg, 2);
