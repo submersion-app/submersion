@@ -57052,7 +57052,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'مفترس فضي مخطط بأسنان خنجرية متشابكة، يصطاد في الأنهار الأفريقية السريعة مثل الزامبيزي.';
 
   @override
-  String get species_marbled_lungfish_name => 'Samak el teen';
+  String get species_marbled_lungfish_name => 'سمكة رئوية نمرية';
 
   @override
   String get species_marbled_lungfish_desc =>

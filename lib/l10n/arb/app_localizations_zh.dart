@@ -52914,7 +52914,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '微小的脂鲤，霓虹蓝色条纹下是贯穿全身的红带，成群游弋在内格罗河的黑水中。';
 
   @override
-  String get species_mexican_tetra_name => '墨西哥麗脂鯉';
+  String get species_mexican_tetra_name => '墨西哥丽脂鲤';
 
   @override
   String get species_mexican_tetra_desc =>
@@ -53399,7 +53399,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '体长近两米的水獭，喉部有乳白色斑块，在亚马逊河流和牛轭湖中以喧闹的家族群体生活。';
 
   @override
-  String get species_north_american_beaver_name => '北美河貍';
+  String get species_north_american_beaver_name => '北美河狸';
 
   @override
   String get species_north_american_beaver_desc =>
