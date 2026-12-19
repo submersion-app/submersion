@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_cylinder_role.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The O2 share from which a cylinder is a deco gas rather than a bottom
 /// gas, as the download path infers roles (parsed_tank_resolver's
@@ -32,6 +33,10 @@ enum _Slot { bottomGas, diluent, oxygen }
 ///    mix), a diluent or an oxygen supply. On a [rebreather] dive each row
 ///    takes the role the CCR figures read it as ([ccrCylinderRole]): a back
 ///    gas row is the diluent, or the oxygen supply when it is pure O2.
+///
+/// Neither makes a copy of a cylinder the two tell apart ([_toldApart]): two
+/// transmitters are two cylinders, and so are the two sides of a sidemount
+/// pair (issue #5810: each side logged by its own computer, on one gas).
 ///
 /// A recording is the tank's computer, and a tank that names no computer
 /// belongs to its source. The primary's are those [primaryComputerId] uses
@@ -79,13 +84,36 @@ Set<String> countedCylinderIds(
         final slot = _slotOf(tank, rebreather: rebreather);
         final copy = others.any(
           (c) =>
-              _sameGas(c, tank) ||
-              (slot != null && _slotOf(c, rebreather: rebreather) == slot),
+              _oneTransmitter(c, tank) ||
+              (!_toldApart(c, tank) &&
+                  (_sameGas(c, tank) ||
+                      (slot != null &&
+                          _slotOf(c, rebreather: rebreather) == slot))),
         );
         return copy ? counted : [...counted, tank];
       })
       .map((t) => t.id)
       .toSet();
+}
+
+/// Whether [a] and [b] carry one transmitter: one cylinder, whatever gas or
+/// role each computer gave it, since the serial is its identity.
+bool _oneTransmitter(DiveTank a, DiveTank b) {
+  final serialA = normalizeTransmitterSerial(a.transmitterSerial);
+  return serialA != null &&
+      serialA == normalizeTransmitterSerial(b.transmitterSerial);
+}
+
+/// Whether [a] and [b] are two cylinders whatever their gases say: they
+/// carry two different transmitters, or, when a serial is missing, are the
+/// left and right side of a sidemount pair.
+bool _toldApart(DiveTank a, DiveTank b) {
+  final serialA = normalizeTransmitterSerial(a.transmitterSerial);
+  final serialB = normalizeTransmitterSerial(b.transmitterSerial);
+  if (serialA != null && serialB != null) return serialA != serialB;
+  return sidemountRoles.contains(a.role) &&
+      sidemountRoles.contains(b.role) &&
+      a.role != b.role;
 }
 
 bool _sameGas(DiveTank a, DiveTank b) =>

@@ -53,7 +53,9 @@ String tankConfigHasExtraSql(String dive, TankConfigurationExtra extra) =>
 
 /// The six arguments both functions take: dive mode, whether a primary
 /// profile exists, the primary source's id and computer, and the dive's
-/// cylinders and gas switches as JSON.
+/// cylinders and gas switches as JSON. A cylinder carries its computer and
+/// parsed tank index so the classifier can tell a cylinder the diver added
+/// by hand from one the computer recorded (issue #5730).
 String _argumentsSql(String dive) =>
     '$dive.dive_mode, '
     'EXISTS (SELECT 1 FROM dive_profile_series s '
@@ -65,7 +67,8 @@ String _argumentsSql(String dive) =>
     '(SELECT json_group_array(json_array(t.id, t.tank_role, t.volume, '
     't.start_pressure, t.end_pressure, t.o2_percent, t.he_percent, '
     't.tank_order, t.tank_name, t.preset_name, t.computer_id, '
-    't.shared_computer_ids, t.source_id)) '
+    't.shared_computer_ids, t.source_id, t.source_tank_index, '
+    't.transmitter_serial)) '
     'FROM dive_tanks t WHERE t.dive_id = $dive.id), '
     '(SELECT json_group_array(json_array(g.tank_id, g.timestamp)) '
     'FROM gas_switches g WHERE g.dive_id = $dive.id)';
@@ -162,6 +165,9 @@ List<domain.DiveTank> _decodeTanks(String json) => [
       computerId: row[10] as String?,
       sharedComputerIds: decodeSharedComputerIds(row[11] as String?),
       sourceId: row[12] as String?,
+      sourceTankIndex: row[13] is num ? (row[13]! as num).toInt() : null,
+      // Two transmitters are two cylinders to countedCylinderIds (#5810).
+      transmitterSerial: row[14] as String?,
     ),
 ].sorted((a, b) => a.order.compareTo(b.order));
 

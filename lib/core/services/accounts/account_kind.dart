@@ -1,8 +1,8 @@
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 
 /// The kinds of endpoints a ConnectedAccount can represent. All but
-/// [adobeLightroom] mirror [CloudProviderType]; connector kinds (Lightroom now, Immich/SMB
-/// later per the program spec) have no cloud provider equivalent.
+/// [adobeLightroom] and [immich] mirror [CloudProviderType]; media-source
+/// connector kinds have no cloud provider equivalent.
 enum AccountKind {
   dropbox,
   googledrive,
@@ -10,7 +10,8 @@ enum AccountKind {
   s3,
   webdav,
   git,
-  adobeLightroom;
+  adobeLightroom,
+  immich;
 
   /// The sync/media-store provider this kind corresponds to, or null for
   /// media-source connector kinds.
@@ -21,8 +22,12 @@ enum AccountKind {
     AccountKind.s3 => CloudProviderType.s3,
     AccountKind.webdav => CloudProviderType.webdav,
     AccountKind.git => CloudProviderType.git,
-    AccountKind.adobeLightroom => null,
+    AccountKind.adobeLightroom || AccountKind.immich => null,
   };
+
+  /// A media-source connector (Lightroom, Immich), not a sync or store
+  /// provider.
+  bool get isMediaConnector => cloudProviderType == null;
 
   static AccountKind fromCloudProviderType(CloudProviderType type) =>
       switch (type) {

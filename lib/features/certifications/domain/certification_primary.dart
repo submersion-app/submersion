@@ -12,16 +12,24 @@ import 'package:submersion/features/certifications/domain/entities/certification
 ///
 /// Cross-agency note: ladder indices are compared directly (best effort) when
 /// certs come from different agencies — see the #553 design's non-goals.
+///
+/// An archived card (issue #5601) no longer counts: it is primary only when
+/// every card is archived, so a holder with cards still has one.
 Certification? primaryCertification(
   List<Certification> certs, {
   CertificationCatalog? catalog,
 }) {
   if (certs.isEmpty) return null;
   final c = catalog ?? CertificationCatalog.builtInOnly;
+  final active = [
+    for (final cert in certs)
+      if (!cert.isArchived) cert,
+  ];
+  final candidates = active.isEmpty ? certs : active;
 
   int rank(Certification cert) => c.rankOf(cert.agency, cert.level);
 
-  final sorted = [...certs]
+  final sorted = [...candidates]
     ..sort((a, b) {
       final byRank = rank(b).compareTo(rank(a));
       if (byRank != 0) return byRank;

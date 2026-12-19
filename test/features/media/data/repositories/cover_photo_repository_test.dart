@@ -149,17 +149,23 @@ void main() {
     expect(await covers.coverFor(CoverOwner.trip, tripId, ofOtherDive), isNull);
   });
 
-  test('a photo on the trip itself may stand for the trip', () async {
-    final onTrip = await addMedia(tripId: tripId);
+  test('a photo or video on the trip itself may stand for the trip', () async {
+    final onTrip = await addMedia(
+      tripId: tripId,
+      takenAt: DateTime.utc(2027, 3, 8),
+    );
     final onTripVideo = await addMedia(tripId: tripId, type: MediaType.video);
     expect(
       (await covers.coverFor(CoverOwner.trip, tripId, onTrip))?.id,
       onTrip,
     );
-    expect(await covers.coverFor(CoverOwner.trip, tripId, onTripVideo), isNull);
+    expect(
+      (await covers.coverFor(CoverOwner.trip, tripId, onTripVideo))?.id,
+      onTripVideo,
+    );
     expect(
       [for (final m in await covers.candidates(CoverOwner.trip, tripId)) m.id],
-      [onTrip],
+      [onTrip, onTripVideo],
     );
     await covers.setCover(CoverOwner.trip, tripId, onTrip);
     expect(await covers.validCovers(CoverOwner.trip), {tripId: onTrip});
@@ -201,12 +207,68 @@ void main() {
     expect(await covers.validCovers(CoverOwner.trip), {tripId: ofSideDive});
   });
 
-  test('a video or document never qualifies', () async {
+  // Most dive media is video (issue #5767): a trip filmed on a GoPro had
+  // almost nothing to choose from, and one with only videos no cover at
+  // all. A video stands for a record through its poster frame.
+  test('a video of the record may stand for it', () async {
     final video = await addMedia(diveId: diveId, type: MediaType.video);
+    final siteVideo = await addMedia(siteId: siteId, type: MediaType.video);
+    for (final (owner, ownerId, mediaId) in [
+      (CoverOwner.dive, diveId, video),
+      (CoverOwner.site, siteId, video),
+      (CoverOwner.site, siteId, siteVideo),
+      (CoverOwner.trip, tripId, video),
+    ]) {
+      expect(
+        (await covers.coverFor(owner, ownerId, mediaId))?.id,
+        mediaId,
+        reason: '$owner',
+      );
+    }
+    await covers.setCover(CoverOwner.trip, tripId, video);
+    expect(await covers.validCovers(CoverOwner.trip), {tripId: video});
+  });
+
+  test('a document or signature never qualifies', () async {
     final doc = await addMedia(siteId: siteId, type: MediaType.document);
-    expect(await covers.coverFor(CoverOwner.dive, diveId, video), isNull);
+    final diveDoc = await addMedia(diveId: diveId, type: MediaType.document);
+    final signature = await addMedia(
+      diveId: diveId,
+      type: MediaType.instructorSignature,
+    );
+    // A buddy signature and the legacy camelCase instructor spelling have
+    // no MediaType of their own: written here as stored.
+    final buddy = await addMedia(diveId: diveId);
+    final legacySignature = await addMedia(diveId: diveId);
+    for (final (id, type) in [
+      (buddy, 'buddy_signature'),
+      (legacySignature, 'instructorSignature'),
+    ]) {
+      await db.customStatement('UPDATE media SET file_type = ? WHERE id = ?', [
+        type,
+        id,
+      ]);
+    }
     expect(await covers.coverFor(CoverOwner.site, siteId, doc), isNull);
-    expect(await covers.coverFor(CoverOwner.trip, tripId, video), isNull);
+    for (final mediaId in [diveDoc, signature, buddy, legacySignature]) {
+      expect(await covers.coverFor(CoverOwner.dive, diveId, mediaId), isNull);
+      expect(await covers.coverFor(CoverOwner.trip, tripId, mediaId), isNull);
+    }
+    expect(await covers.candidates(CoverOwner.trip, tripId), isEmpty);
+  });
+
+  // parseMediaType reads any file_type it does not know as a photo, so a row
+  // stored under an older spelling is a photo everywhere else in the app.
+  test('a photo stored under a legacy file_type spelling qualifies', () async {
+    final legacy = await addMedia(diveId: diveId);
+    await db.customStatement(
+      "UPDATE media SET file_type = 'image' WHERE id = ?",
+      [legacy],
+    );
+    expect(
+      (await covers.coverFor(CoverOwner.trip, tripId, legacy))?.id,
+      legacy,
+    );
   });
 
   test('setCover refuses a photo that fails the rule', () async {
@@ -330,7 +392,7 @@ void main() {
     },
   );
 
-  test('candidates lists qualifying photos newest first', () async {
+  test('candidates lists qualifying photos and videos newest first', () async {
     final older = await addMedia(
       siteId: siteId,
       takenAt: DateTime.utc(2027, 3, 6),
@@ -339,15 +401,16 @@ void main() {
       diveId: diveId,
       takenAt: DateTime.utc(2027, 3, 9),
     );
-    await addMedia(diveId: diveId, type: MediaType.video);
+    final video = await addMedia(diveId: diveId, type: MediaType.video);
+    await addMedia(diveId: diveId, type: MediaType.document);
     await addMedia(diveId: otherDiveId);
     expect(
       [for (final m in await covers.candidates(CoverOwner.site, siteId)) m.id],
-      [newer, older],
+      [newer, video, older],
     );
     expect(
       [for (final m in await covers.candidates(CoverOwner.trip, tripId)) m.id],
-      [newer],
+      [newer, video],
     );
   });
 }

@@ -8,6 +8,7 @@ import 'package:submersion/features/maps/presentation/providers/offline_map_prov
 import 'package:submersion/features/maps/presentation/widgets/offline_map_tiles_section.dart';
 import 'package:submersion/features/settings/presentation/widgets/terrain_data_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Settings page for everything the app keeps for use without a connection:
 /// downloaded map tile regions, then cached 3D terrain (bathymetry) data,
@@ -24,7 +25,7 @@ class OfflineMapsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.maps_offline_title)),
       body: RefreshIndicator(
-        onRefresh: () async {
+        onRefresh: AppHaptics.of(context).refreshing(() async {
           ref.invalidate(cachedRegionsProvider);
           ref.invalidate(cacheStatsProvider);
           if (lakeMapOffered) {
@@ -32,7 +33,7 @@ class OfflineMapsPage extends ConsumerWidget {
               ..invalidate(lakeStorageUsageProvider)
               ..invalidate(lakeOfflineLakesProvider);
           }
-        },
+        }),
         // Not a lazy ListView: each section holds state that must outlive
         // being scrolled out of view (the terrain section's busy flags for an
         // action still running, the tile section's once-per-open store sweep),

@@ -28,6 +28,28 @@ constexpr UINT kRunPendingTasksMessage = WM_APP;
 
 namespace libdivecomputer_plugin {
 
+// The libdc_set_log_callback target. Runs on whichever thread logs, mostly
+// the download thread; NativeLogger posts each line to the platform thread.
+// libdc_log_level_exported keeps it to a few lines per download.
+static void ForwardLibdcLog(int level, const char* message, void*) {
+    if (message == nullptr || !libdc_log_level_exported(level)) return;
+    // An exception must not unwind into libdivecomputer's C frames.
+    try {
+        switch (level) {
+            case 1:
+                NativeLogger::Error("LDC", message);
+                break;
+            case 2:
+                NativeLogger::Warn("LDC", message);
+                break;
+            default:
+                NativeLogger::Info("LDC", message);
+                break;
+        }
+    } catch (...) {
+    }
+}
+
 DiveComputerHostApiImpl::DiveComputerHostApiImpl(
     flutter::BinaryMessenger* messenger)
     : flutter_api_(
@@ -55,6 +77,12 @@ DiveComputerHostApiImpl::DiveComputerHostApiImpl(
         flutter_api_.get(), [this](std::function<void()> task) {
             PostToPlatformThread(std::move(task));
         });
+    // libdivecomputer's errors and warnings and the wrapper's
+    // once-per-download summary lines (where a download resumed, the
+    // cutoff that ended it; issue #5820) reach the debug log the way they
+    // do on the other platforms. The per-packet INFO dumps stay out:
+    // each line queues a platform-thread task.
+    libdc_set_log_callback(ForwardLibdcLog, nullptr);
     garmin_mtp_ = std::make_unique<garmin_mtp::GarminMtpHostApiImpl>(
         [this](std::function<void()> task) {
             PostToPlatformThread(std::move(task));
@@ -94,6 +122,7 @@ DiveComputerHostApiImpl::~DiveComputerHostApiImpl() {
     }
     // After the download thread is joined, so nothing can be mid-log, and
     // before flutter_api_ is destroyed with this object.
+    libdc_set_log_callback(nullptr, nullptr);
     NativeLogger::SetFlutterApi(nullptr);
 }
 
@@ -282,6 +311,7 @@ void DiveComputerHostApiImpl::StartDownload(
     const DiscoveredDevice& device,
     const std::string* fingerprint,
     bool sync_clock,
+    const int64_t* cutoff_seconds,
     std::function<void(std::optional<FlutterError> reply)> result) {
     // Acknowledge start immediately.
     result(std::nullopt);
@@ -300,9 +330,12 @@ void DiveComputerHostApiImpl::StartDownload(
     DiscoveredDevice device_copy = device;
     std::optional<std::string> fp_copy =
         fingerprint ? std::optional<std::string>(*fingerprint) : std::nullopt;
+    std::optional<int64_t> cutoff_copy =
+        cutoff_seconds ? std::optional<int64_t>(*cutoff_seconds) : std::nullopt;
     download_thread_ = std::thread(
-        [this, dev = std::move(device_copy), fp = std::move(fp_copy), sync_clock]() {
-            PerformDownload(dev, fp, sync_clock);
+        [this, dev = std::move(device_copy), fp = std::move(fp_copy), sync_clock,
+         cutoff_copy]() {
+            PerformDownload(dev, fp, sync_clock, cutoff_copy);
         });
 }
 
@@ -375,7 +408,8 @@ ErrorOr<std::string> DiveComputerHostApiImpl::GetLibdivecomputerVersion() {
 void DiveComputerHostApiImpl::PerformDownload(
     const DiscoveredDevice& device,
     const std::optional<std::string>& fingerprint,
-    bool sync_clock) {
+    bool sync_clock,
+    std::optional<int64_t> cutoff_seconds) {
     // Only the serial/USB and BLE paths below have a byte pipe, and the
     // routing further down treats everything that is not serial or USB as
     // BLE, so an infrared device would try to connect over Bluetooth.
@@ -405,6 +439,12 @@ void DiveComputerHostApiImpl::PerformDownload(
         return;
     }
     download_session_ = session;
+    // A newest-first download ends once its dives reach the cutoff
+    // (issue #5820); every run of a multi-port probe honours it.
+    if (cutoff_seconds) {
+        libdc_download_session_set_cutoff(
+            session, static_cast<long long>(*cutoff_seconds));
+    }
 
     // Set up download callbacks.
     // When probing multiple serial ports, dives are buffered to avoid

@@ -23,6 +23,10 @@ class Buddies extends Table {
   TextColumn get linkedDiverId =>
       text().nullable().references(Divers, #id, onDelete: KeyAction.setNull)();
   TextColumn get name => text()();
+
+  /// An optional label shown after the name to tell buddies with the same
+  /// name apart (v447, issue #5795). Never part of the name.
+  TextColumn get nameSuffix => text().nullable()();
   TextColumn get email => text().nullable()();
   TextColumn get phone => text().nullable()();
 
@@ -146,6 +150,10 @@ class Certifications extends Table {
   /// v324: the buddy card that created this row (issue #3728). Null for a
   /// certification entered by hand, which a later card never touches.
   TextColumn get cardId => text().nullable()();
+
+  /// v438: set when the diver keeps the card as a record that no longer
+  /// warns or counts (issue #5601).
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

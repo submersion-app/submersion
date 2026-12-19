@@ -420,6 +420,10 @@ class DiverSettings extends Table {
   TextColumn get siteListGroupBy => text().nullable()();
   TextColumn get certificationListGroupBy => text().nullable()();
 
+  /// v451: the Buddies list's grouping (none, group, tag; issue #5814).
+  /// Null reads as none.
+  TextColumn get buddyListGroupBy => text().nullable()();
+
   /// v323: the gear arrangement as JSON, moved here from the app-wide
   /// `equipment_arrangement` settings key. Null falls back to that key.
   TextColumn get equipmentArrangement => text().nullable()();
@@ -455,6 +459,27 @@ class DiverSettings extends Table {
   /// value, adopted from this device's pref like the pair above. Null reads
   /// as off.
   BoolColumn get profileZoomTimeOnly => boolean().nullable()();
+
+  /// v456 (issue #5844): how readily marine life identification suggests a
+  /// species, a NamingLevel id. It was a per-device preference, so two
+  /// synced devices named, and counted to review, different species.
+  /// Nullable ON PURPOSE, like the columns above: null marks a row that has
+  /// never held a value, which adopts this device's pref. Null reads as the
+  /// default level.
+  TextColumn get marineLifeNamingLevel => text().nullable()();
+
+  /// v456 (issue #5844): the clock [marineLifeNamingLevel] syncs under, its
+  /// own rather than the row's (SyncFactGroups.diverSettingsNamingLevel), so
+  /// a device whose row is newer for another setting still takes a level
+  /// chosen elsewhere. Null while the level has never been chosen.
+  TextColumn get marineLifeNamingLevelHlc => text().nullable()();
+
+  /// v456 (issue #5844): true when [marineLifeNamingLevel] was carried over
+  /// from this device's old preference rather than chosen. A chosen level
+  /// outranks a carried-over one whatever the clocks say, so a device that
+  /// upgrades late never lets its old preference beat a level picked on
+  /// another device. Syncs with the level, under its clock.
+  BoolColumn get marineLifeNamingLevelAdopted => boolean().nullable()();
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();
@@ -546,6 +571,9 @@ class DiverSettings extends Table {
   // v420: this diver's own order of dive types, a JSON list of ids (issue
   // #5418). Null means alphabetical by the name shown on screen.
   TextColumn get diveTypeOrder => text().nullable()();
+  // v452: this diver's own order of dive roles, a JSON list of ids (issue
+  // #5581). Null means the default order: built-ins, then custom roles.
+  TextColumn get diveRoleOrder => text().nullable()();
   // v163: whether synthesized ("(est.)") tank pressure lines are drawn on the
   // profile chart at all (issue #731). Defaults to true, preserving the
   // behavior estimates shipped with. Ignored for coverage for the reason

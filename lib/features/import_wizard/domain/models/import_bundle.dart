@@ -113,12 +113,20 @@ class ImportSourceInfo {
   /// What the Review step shows about this source (issue #161).
   final ImportSourceDetails details;
 
+  /// Whether the import saves where the next download from this source
+  /// starts: a dive computer's fingerprint, or a Garmin watch's marker. Such
+  /// an import must be able to run with every item skipped, or the position
+  /// never moves and the next download offers everything again (issue
+  /// #5820).
+  final bool savesDownloadPosition;
+
   const ImportSourceInfo({
     required this.type,
     required this.displayName,
     this.metadata,
     this.currentComputerId,
     this.details = const ImportSourceDetails(),
+    this.savesDownloadPosition = false,
   });
 }
 

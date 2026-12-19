@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter_map/flutter_map.dart' show TileProvider;
 import 'package:go_router/go_router.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'package:submersion/core/database/database.dart'
     hide EquipmentSet, EquipmentSetGeofence;
@@ -17,8 +22,11 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set_geof
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_detail_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/fake_hosts.dart';
+import '../../../../helpers/fake_path_provider.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/pump_until.dart';
+import '../../../../helpers/temp_dir.dart';
 import '../../../../helpers/test_database.dart';
 
 /// The set page's tests' database: diver d1 with a drysuit (e1), a
@@ -27,6 +35,22 @@ import '../../../../helpers/test_database.dart';
 /// diver's default.
 Future<void> seedSetPage({bool showFigure = false}) async {
   await setUpTestDatabase();
+  // The set's geofence map (issue #5380) draws through flutter_map's built-in
+  // tile cache, an isolate-wide singleton that asks the path provider for a
+  // cache directory when the first tile loads. Without a fake, whichever test
+  // draws a map first in the isolate fails (issue #5855). The cache reads its
+  // directory once, so the provider can be put back after the test.
+  final cache = Directory.systemTemp.createTempSync('set_page_cache');
+  addTearDown(() => deleteTempDir(cache));
+  useFakePathProvider(_CachePath(cache.path));
+  // Its tiles come from the OSM tile server, answered with a blank tile
+  // (issue #5857). A failure would not do: a 503 leaves the tile client's
+  // retry timers pending, and a 404 reaches the test as an image error
+  // whenever the map drops a tile that is still loading.
+  serveFakeHost(
+    'tile.openstreetmap.org',
+    FakeResponse.bytes(TileProvider.transparentImage, contentType: 'image/png'),
+  );
   // A sitting's Save tells sync; CI runs many files in one isolate.
   addTearDown(SyncCoordinator.reset);
   final db = DatabaseService.instance.database;
@@ -262,4 +286,16 @@ Future<NewSetHarness> pumpNewSetPage(
   );
   await tester.pumpAndSettle();
   return harness;
+}
+
+/// A path provider whose cache directory is [path].
+class _CachePath extends Fake
+    with MockPlatformInterfaceMixin
+    implements PathProviderPlatform {
+  _CachePath(this.path);
+
+  final String path;
+
+  @override
+  Future<String?> getApplicationCachePath() async => path;
 }

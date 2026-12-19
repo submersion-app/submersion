@@ -16,7 +16,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 const String kLakePackManifestUrl = String.fromEnvironment(
   'LAKE_PACK_MANIFEST_URL',
   defaultValue:
-      'https://github.com/alpheios-one/submersion-bathymetry-pack/releases/download/v0/manifest.json',
+      'https://github.com/submersion-app/submersion-bathymetry-pack/releases/download/v0/manifest.json',
 );
 
 enum LakePackFailure {

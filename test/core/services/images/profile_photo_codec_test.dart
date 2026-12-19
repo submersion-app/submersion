@@ -349,10 +349,10 @@ void main() {
     expect(out.width, out.height, reason: 'avatars are square');
   });
 
-  test('a wrong declared extension is why contact photos declare none', () {
-    // decodeNamedImage picks the decoder purely by extension and does NOT
-    // fall back when that decoder fails, so calling PNG bytes '.jpg' hands
-    // them to the JPEG decoder. This pins the hazard the contacts paths avoid.
+  test('a file whose extension does not match its bytes is read by its '
+      'signature', () {
+    // decodeNamedImage picks the decoder by extension alone, so PNG bytes
+    // called '.jpg' (common in Downloads) once failed in the JPEG decoder.
     final image = img.Image(width: 120, height: 120);
     img.fill(image, color: img.ColorRgb8(20, 90, 160));
     final png = Uint8List.fromList(img.encodePng(image));
@@ -364,15 +364,71 @@ void main() {
         declaredName: 'contact.jpg',
       ),
     );
-    final probed = runImageEncodeRequest(
-      ImageEncodeRequest.fromBytes(bytes: png, spec: ImageEncodeSpec.avatar),
+
+    expect(mislabelled.outcome, ImageEncodeOutcome.encoded);
+    final out = _decode(mislabelled.bytes!);
+    expect(out.width, 120);
+    final centre = out.getPixel(60, 60);
+    expect(centre.b, greaterThan(centre.r));
+  });
+
+  test('the signature fallback trusts no permissive format', () {
+    // TGA has no magic number and its probe accepts loose bytes, so the
+    // generic probe reads a TGA that the fallback must not: arbitrary bytes
+    // named .jpg would otherwise be stored as a garbage picture.
+    final image = img.Image(width: 8, height: 8);
+    img.fill(image, color: img.ColorRgb8(200, 40, 40));
+    final tga = Uint8List.fromList(img.encodeTga(image));
+    expect(
+      img.decodeImage(tga),
+      isNotNull,
+      reason:
+          'the generic probe reads it, so only the fallback list can '
+          'refuse it',
     );
 
-    expect(probed.outcome, ImageEncodeOutcome.encoded);
-    expect(
-      mislabelled.outcome,
-      isNot(ImageEncodeOutcome.encoded),
-      reason: 'a wrong extension must not be trusted over the actual bytes',
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: tga,
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'card.jpg',
+      ),
     );
+
+    expect(result.outcome, ImageEncodeOutcome.undecodable);
+  });
+
+  test('an unknown extension is read by signature alone, never by a '
+      'permissive format', () {
+    final image = img.Image(width: 8, height: 8);
+    img.fill(image, color: img.ColorRgb8(200, 40, 40));
+    final tga = Uint8List.fromList(img.encodeTga(image));
+    final jpeg = Uint8List.fromList(img.encodeJpg(image));
+
+    ImageEncodeOutcome outcome(Uint8List bytes, String name) =>
+        runImageEncodeRequest(
+          ImageEncodeRequest.fromBytes(
+            bytes: bytes,
+            spec: ImageEncodeSpec.avatar,
+            declaredName: name,
+          ),
+        ).outcome;
+
+    // A browser download can end in .jpeg_large or similar.
+    expect(outcome(jpeg, 'card.jpeg_large'), ImageEncodeOutcome.encoded);
+    expect(outcome(tga, 'card.jpeg_large'), ImageEncodeOutcome.undecodable);
+  });
+
+  test('the fallback skips the format the name already tried', () {
+    // A corrupt card.jpg fails in the JPEG decoder; the fallback must not
+    // decode it as JPEG a second time, but still tries every other format.
+    final image = img.Image(width: 16, height: 16);
+    img.fill(image, color: img.ColorRgb8(10, 120, 200));
+    final jpeg = Uint8List.fromList(img.encodeJpg(image));
+    final png = Uint8List.fromList(img.encodePng(image));
+
+    expect(decodeImageBySignature(jpeg), isNotNull);
+    expect(decodeImageBySignature(jpeg, skip: img.ImageFormat.jpg), isNull);
+    expect(decodeImageBySignature(png, skip: img.ImageFormat.jpg), isNotNull);
   });
 }

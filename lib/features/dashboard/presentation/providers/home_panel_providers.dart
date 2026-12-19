@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/local_day_changes.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
@@ -283,7 +284,8 @@ final homeComingDueProvider = FutureProvider<List<ComingDueItem>>((ref) async {
     clocks: clocks,
     insurance: gauges.insurance,
     certifications: [
-      for (final c in certs)
+      // Archived and superseded cards never come due (issue #5601).
+      for (final c in activeCertifications(certs))
         if (c.expiryDate != null)
           (id: c.id, name: c.name, expiry: c.expiryDate!),
     ],

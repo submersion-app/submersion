@@ -1,5 +1,6 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
+import 'package:submersion/features/dive_log/presentation/providers/card_photo_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
@@ -65,13 +66,22 @@ final coverPhotosByOwnerProvider =
 /// The cover behind one record's detailed list card, or null (also while
 /// loading). Watches only this record's entry, so a refresh that leaves it
 /// unchanged does not rebuild the card.
+///
+/// Null too once the card failed to draw it (a video with no poster frame
+/// here, a missing file), so the card falls back to its other photos, map or
+/// colour rather than staying blank under a cover's colours (issue #5767).
 final coverCardPhotoProvider = Provider.family<CardPhoto?, CoverOwnerRef>((
   ref,
   key,
 ) {
-  return ref.watch(
+  final cover = ref.watch(
     coverPhotosByOwnerProvider(
       key.owner,
     ).select((async) => async.value?[key.ownerId]),
   );
+  if (cover == null) return null;
+  final failed = ref.watch(
+    failedCardPhotosProvider.select((ids) => ids.contains(cover.mediaId)),
+  );
+  return failed ? null : cover;
 });

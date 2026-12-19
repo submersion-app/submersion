@@ -66,18 +66,21 @@ class DiveTissueLoadingSection extends ConsumerWidget {
     super.key,
     required this.dive,
     required this.retention,
-    required this.expand,
+    required this.fillHeight,
   });
 
   final Dive dive;
   final DiveDetailAnalysisRetention retention;
-  final bool expand;
+
+  /// Fill the height the parent gives the card, matching the Deco Status
+  /// column beside it. The heat map keeps its own height (issue #5792).
+  final bool fillHeight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cards = _decoPanelCards(context, ref, dive, retention);
     if (cards == null) return const SizedBox.shrink();
-    return cards.tissue(expand: expand);
+    return cards.tissue(fillHeight: fillHeight);
   }
 }
 
@@ -92,7 +95,7 @@ class DiveTissueLoadingSection extends ConsumerWidget {
   Widget deco,
   Widget o2,
   Widget? gasSwitches,
-  Widget Function({bool expand}) tissue,
+  Widget Function({bool fillHeight}) tissue,
 })?
 _decoPanelCards(
   BuildContext context,
@@ -187,7 +190,7 @@ _decoPanelCards(
       deco: withheld(context.l10n.diveLog_detail_section_decoStatus),
       o2: o2Card,
       gasSwitches: null,
-      tissue: ({bool expand = false}) =>
+      tissue: ({bool fillHeight = false}) =>
           withheld(context.l10n.diveLog_deco_sectionTissueLoading),
     );
   }
@@ -200,7 +203,7 @@ _decoPanelCards(
       : analysis.decoStatuses.length - 1;
   final status = analysis.decoStatuses[index];
 
-  Widget buildTissueCard({bool expand = false}) {
+  Widget buildTissueCard({bool fillHeight = false}) {
     return CompactTissueLoadingCard(
       status: status,
       decoStatuses: analysis.decoStatuses,
@@ -209,7 +212,7 @@ _decoPanelCards(
       // The times this analysis's deco statuses were computed at, so a
       // retained analysis keeps its own clock while the profile changes.
       profileTimestamps: analysis.sampleTimestamps,
-      expandVisualization: expand,
+      fillHeight: fillHeight,
       onHeatMapHover: (index) {
         ref.read(profileTrackingIndexProvider(dive.id).notifier).state = index;
       },

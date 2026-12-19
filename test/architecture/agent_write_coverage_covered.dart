@@ -158,11 +158,16 @@ final reachedThrough = <String, String>{
       'setColorAdjustment',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointMediaPeopleForMerge':
       'mergeBuddies',
+  // The memberships and tags a buddy merge moves (issue #5814).
+  'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:repointBuddyAffiliationsForMerge':
+      'mergeBuddies',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointSmartAlbumBuddies':
       'mergeBuddies',
   'lib/features/media/data/repositories/media_repository.dart:deleteMedia':
       'deleteMediaItems',
   'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMedia':
+      'deleteMediaItems',
+  'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMediaSparing':
       'deleteMediaItems',
   'lib/features/media/data/repositories/site_attachment_repository.dart:setSiteCategory':
       'setAttachmentDetails',
@@ -520,6 +525,8 @@ final covered = <String, String>{
     'createCertification',
     'updateCertification',
     'deleteCertification',
+    // Archive and Restore (issue #5601), through the write family's update.
+    'setArchived',
   ])
     '$certs/certification_repository.dart:$method': 'certifications',
   for (final (method, entity) in const [
@@ -749,6 +756,7 @@ final covered = <String, String>{
     ('media_repository.dart', 'unlinkFromDive'),
     ('media_repository.dart', 'deleteMedia'),
     ('media_repository.dart', 'deleteMultipleMedia'),
+    ('media_repository.dart', 'deleteMultipleMediaSparing'),
     ('media_people_repository.dart', 'addTag'),
     ('media_people_repository.dart', 'updateTag'),
     ('media_people_repository.dart', 'removeTag'),
@@ -782,6 +790,18 @@ final covered = <String, String>{
     'repointSmartAlbumBuddies',
   ])
     '$media/media_people_buddy_merge.dart:$method': 'buddies',
+  'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:'
+          'repointBuddyAffiliationsForMerge':
+      'buddies',
+  // Buddy groups (issue #5814).
+  for (final method in const [
+    'createGroup',
+    'updateGroup',
+    'deleteGroup',
+    'setMembers',
+  ])
+    'lib/features/buddies/data/repositories/buddy_group_repository.dart:$method':
+        'buddy_groups',
   '$diveLog/dive_computer_merge_repository.dart:mergeComputers':
       'dive_computers',
   for (final method in const ['cloneTemplate', 'updateItemEquipment'])

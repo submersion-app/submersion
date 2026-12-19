@@ -22,6 +22,7 @@ import 'package:submersion/features/maps/presentation/widgets/my_location_button
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 
 import '../../../../helpers/glyph_contrast.dart';
 import '../../../../helpers/mock_providers.dart';
@@ -140,7 +141,7 @@ void main() {
     );
 
     expect(find.byType(FlutterMap), findsOneWidget);
-    expect(find.byIcon(Icons.zoom_out_map), findsOneWidget);
+    expect(find.byIcon(kFitAllIcon), findsOneWidget);
     expect(find.byType(MyLocationButton), findsOneWidget);
 
     // Tapping empty map (a corner, away from the centered marker) clears the
@@ -330,7 +331,7 @@ void main() {
     await tester.pump();
     expect(_camera(tester).zoom, closeTo(8, 1e-6));
 
-    await tester.tap(find.byIcon(Icons.zoom_out_map));
+    await tester.tap(find.byIcon(kFitAllIcon));
     await tester.pump();
 
     final camera = _camera(tester);

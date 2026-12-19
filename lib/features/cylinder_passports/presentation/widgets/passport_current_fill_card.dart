@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/gas_percent.dart';
@@ -159,12 +160,23 @@ class _FillSummary extends StatelessWidget {
       o2Narcotic: units.settings.o2Narcotic,
     );
     String ppo2(double v) => formatFixedForDisplay(v, 1);
+    final workingMod = l10n.passport_fill_mod(
+      units.formatDepth(limits.modWorkingM),
+      ppo2(units.settings.ppO2MaxWorking),
+    );
+    final decoMod = l10n.passport_fill_mod(
+      units.formatDepth(limits.modDecoM),
+      ppo2(units.settings.ppO2MaxDeco),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text(fill.gasMix.name, style: theme.textTheme.headlineSmall),
+            Text(
+              fill.gasMix.localizedName(l10n),
+              style: theme.textTheme.headlineSmall,
+            ),
             const SizedBox(width: 12),
             if (fill.pressureBar != null)
               Text(units.formatPressure(fill.pressureBar)),
@@ -196,18 +208,11 @@ class _FillSummary extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         const SizedBox(height: 8),
-        Text(
-          l10n.passport_fill_mod(
-            units.formatDepth(limits.modWorkingM),
-            ppo2(units.settings.ppO2MaxWorking),
-          ),
-        ),
-        Text(
-          l10n.passport_fill_mod(
-            units.formatDepth(limits.modDecoM),
-            ppo2(units.settings.ppO2MaxDeco),
-          ),
-        ),
+        Text(workingMod),
+        // Limits that read the same give one MOD line, not two identical
+        // ones (issue #5744); compared as shown, so float noise in a stored
+        // limit cannot bring the duplicate back.
+        if (decoMod != workingMod) Text(decoMod),
         if (limits.endAtWorkingModM != null)
           Text(
             l10n.passport_fill_end(units.formatDepth(limits.endAtWorkingModM)),

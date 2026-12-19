@@ -2244,6 +2244,14 @@ class SyncService {
             records: data.diveCenterPrices,
             hasUpdatedAt: false,
           ),
+          // After its parents: the diver, the buddies and the centre (v451,
+          // issue #5814); its members follow it.
+          (type: 'buddyGroups', records: data.buddyGroups, hasUpdatedAt: true),
+          (
+            type: 'buddyGroupMembers',
+            records: data.buddyGroupMembers,
+            hasUpdatedAt: false,
+          ),
           // Quality findings FK dives + diveComputers (both applied above);
           // deferred FKs cover ordering, but keep the logical sequence.
           (
@@ -2492,6 +2500,8 @@ class SyncService {
             records: data.diveCenterTags,
             hasUpdatedAt: false,
           ),
+          // After both parents (buddies and tags), issue #5814.
+          (type: 'buddyTags', records: data.buddyTags, hasUpdatedAt: false),
           (
             type: 'serviceRecords',
             records: data.serviceRecords,
@@ -3563,6 +3573,8 @@ class SyncService {
     'diveCenters': true,
     'diveCenterGearNotes': false,
     'diveCenterPrices': false,
+    'buddyGroups': true,
+    'buddyGroupMembers': false,
     'trips': true,
     'liveaboardDetails': true,
     'itineraryDays': true,
@@ -3672,6 +3684,7 @@ class SyncService {
     'mediaOwnerLinks': false,
     'documentOwnerLinks': false,
     'diveCenterTags': false,
+    'buddyTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
     'tripHides': false,
@@ -3944,6 +3957,18 @@ class SyncService {
     ],
     'diveCenterTags': [
       (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
+      (field: 'tagId', parent: 'tags', nullable: false),
+    ],
+    'buddyGroups': [
+      (field: 'diverId', parent: 'divers', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
+    ],
+    'buddyGroupMembers': [
+      (field: 'groupId', parent: 'buddyGroups', nullable: false),
+      (field: 'buddyId', parent: 'buddies', nullable: false),
+    ],
+    'buddyTags': [
+      (field: 'buddyId', parent: 'buddies', nullable: false),
       (field: 'tagId', parent: 'tags', nullable: false),
     ],
     'qualityFindings': [
@@ -6276,12 +6301,23 @@ class SyncService {
           (cloudIds[entityType] ??= <String>{}).add(id);
           // A later copy wins for the keys it carries; a column an older
           // build omits keeps the earlier copy's value (#2553), as the
-          // streaming path's upserts do.
+          // streaming path's upserts do. A group ordered by its own clock
+          // (the naming level, issue #5844) is taken from a later copy only
+          // when its clock is newer, as the live merge decides.
           final byId = restored[entityType] ??= {};
-          byId[id] = overlayOntoLocal(entityType, record, byId[id]);
+          final earlier = byId[id];
+          byId[id] = overlayOntoLocal(
+            entityType,
+            withoutOlderFactChoices(entityType, record, earlier),
+            earlier,
+          );
         }
       }
     }
+
+    // This device's tombstones are replaced too, before any row lands, as
+    // the streaming path does (#5727).
+    await _syncRepository.clearAllDeletions();
 
     // Delete local rows the restored library does not contain.
     for (final entry in localSnapshot.data.toJson().entries) {
@@ -6467,6 +6503,13 @@ class SyncService {
     // `tank_pressure_profiles`; an inbound row now stages in a per-connection
     // staging table instead), so the clear loop skips them; the series tables,
     // which [entityHasUpdatedAt] already lists, get no special treatment.
+    //
+    // This device's tombstones go first: the library replaces them along
+    // with the rows. Cleared after the apply, they still blocked whatever
+    // reads them as rows land, such as the v433 owner-column fold, which
+    // then skipped a filing removed here that the library has (#5727).
+    // Inside the caller's transaction, so a failed adopt keeps them.
+    await _syncRepository.clearAllDeletions();
     for (final entity in _baseApplyEntityFlags.keys) {
       if (inboundOnlyLegacyEntities.containsKey(entity)) continue;
       await _serializer.deleteAllRecords(entity);
@@ -6482,10 +6525,25 @@ class SyncService {
       String table,
       List<Map<String, dynamic>> records,
     ) async {
-      final valid = [
-        for (final r in records)
-          if (recordIdForEntity(table, r) != null) r,
-      ];
+      // A group ordered by its own clock (the naming level, issue #5844) is
+      // taken from this copy only when its clock is newer than the copy an
+      // earlier unit inserted, as the live merge decides. The tables were
+      // cleared, so a row no earlier unit inserted takes this copy as is.
+      // The rows earlier units inserted, read in one batch, not one query
+      // per record.
+      final applied = hasUnsetValueFactGroups(table)
+          ? await _serializer.fetchRecords(table, [
+              for (final r in records) ?recordIdForEntity(table, r),
+            ])
+          : null;
+      final valid = <Map<String, dynamic>>[];
+      for (final r in records) {
+        final id = recordIdForEntity(table, r);
+        if (id == null) continue;
+        valid.add(
+          applied == null ? r : withoutOlderFactChoices(table, r, applied[id]),
+        );
+      }
       if (valid.isEmpty) return;
       await _serializer.upsertRecords(table, valid);
       await _landAdoptedFactClears(table, valid);

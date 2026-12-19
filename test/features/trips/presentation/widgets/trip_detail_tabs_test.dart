@@ -184,9 +184,10 @@ void main() {
       expect(tester.widget<TabBar>(find.byType(TabBar)), same(before));
     });
 
-    testWidgets('a trip that has not started does not read its plans', (
-      tester,
-    ) async {
+    // A trip with dates that has not started has the day strip too (issue
+    // #5886), which draws its planned dives: it reads its plans once.
+    testWidgets('a trip that has not started reads its plans once, for its '
+        'day strip', (tester) async {
       final reads = <String>[];
       final now = DateTime.now();
       await pumpTabs(
@@ -195,8 +196,8 @@ void main() {
         first: trip('c', start: DateTime(now.year, now.month, now.day + 30)),
       );
 
-      // Its Overview is the Prepare page, which draws no day picker.
-      expect(reads, isEmpty);
+      expect(find.byType(TripDayPicker), findsOneWidget);
+      expect(reads, ['c']);
     });
 
     testWidgets('a different trip starts from its own opening page', (
