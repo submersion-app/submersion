@@ -2948,6 +2948,7 @@
   "diveLog_detail_label_boatName": "Boot",
   "diveLog_detail_label_boatCaptain": "Kapitein",
   "diveLog_detail_label_diveType": "Duiktype",
+  "diveLog_detail_label_rebreatherMount": "Rebreather-montage",
   "diveLog_detail_label_elevation": "Hoogte",
   "diveLog_detail_label_entry": "Instap:",
   "diveLog_detail_label_entryMethod": "Instapmethode",

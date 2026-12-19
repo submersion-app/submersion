@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/info/dive_details_info.dart';
@@ -15,6 +16,9 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_course_ro
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_details_derived_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/services/rebreather_mount.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -84,6 +88,12 @@ class DiveDetailsSection extends ConsumerWidget {
                 label: context.l10n.diveLog_diveMode_title,
                 value: diveModeLabel(context.l10n, dive.diveMode),
               ),
+              // How the rebreather was worn, from its item (issue #5785).
+              if (_rebreatherMountText(context, dive) case final mount?)
+                DiveDetailRow(
+                  label: context.l10n.diveLog_detail_label_rebreatherMount,
+                  value: mount,
+                ),
               if (dive.trip != null) _buildTripRow(context),
               if (dive.trip != null)
                 PartOfTripLink(
@@ -222,4 +232,23 @@ class DiveDetailsSection extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The mounts of the rebreathers [dive] carries, as the catalog labels them
+/// and joined with commas, or null when the dive is not a rebreather dive or
+/// its rebreather records none (issue #5785).
+String? _rebreatherMountText(BuildContext context, Dive dive) {
+  if (dive.diveMode != DiveMode.ccr && dive.diveMode != DiveMode.scr) {
+    return null;
+  }
+  final mounts = rebreatherMountsOf(dive.gear);
+  if (mounts.isEmpty) return null;
+  return [
+    for (final m in mounts)
+      attributeChoiceLabel(
+        context.l10n,
+        EquipmentAttrKeys.mountConfiguration,
+        m,
+      ),
+  ].join(', ');
 }

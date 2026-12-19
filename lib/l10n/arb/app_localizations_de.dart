@@ -8327,6 +8327,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tauchgangart';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather-Montage';
+
+  @override
   String get diveLog_detail_label_elevation => 'Höhe';
 
   @override

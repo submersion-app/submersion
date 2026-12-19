@@ -8009,6 +8009,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'ダイブの種類';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'リブリーザーの取り付け';
+
+  @override
   String get diveLog_detail_label_elevation => '標高';
 
   @override

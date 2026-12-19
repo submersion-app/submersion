@@ -8309,6 +8309,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Merülés típusa';
 
   @override
+  String get diveLog_detail_label_rebreatherMount =>
+      'Visszalélegeztető rögzítése';
+
+  @override
   String get diveLog_detail_label_elevation => 'Magasság';
 
   @override

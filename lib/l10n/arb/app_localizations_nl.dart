@@ -8280,6 +8280,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Duiktype';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather-montage';
+
+  @override
   String get diveLog_detail_label_elevation => 'Hoogte';
 
   @override

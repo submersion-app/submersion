@@ -8495,6 +8495,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'نوع الغوصة';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'تثبيت جهاز إعادة التنفس';
+
+  @override
   String get diveLog_detail_label_elevation => 'الارتفاع';
 
   @override

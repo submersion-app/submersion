@@ -2666,6 +2666,7 @@
   "diveLog_detail_label_boatName": "Hajó",
   "diveLog_detail_label_boatCaptain": "Kapitány",
   "diveLog_detail_label_diveType": "Merülés típusa",
+  "diveLog_detail_label_rebreatherMount": "Visszalélegeztető rögzítése",
   "diveLog_detail_label_elevation": "Magasság",
   "diveLog_detail_label_entry": "Beszállás:",
   "diveLog_detail_label_entryMethod": "Beszállási mód",

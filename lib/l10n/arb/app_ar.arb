@@ -2948,6 +2948,7 @@
   "diveLog_detail_label_boatName": "القارب",
   "diveLog_detail_label_boatCaptain": "القبطان",
   "diveLog_detail_label_diveType": "نوع الغوصة",
+  "diveLog_detail_label_rebreatherMount": "تثبيت جهاز إعادة التنفس",
   "diveLog_detail_label_elevation": "الارتفاع",
   "diveLog_detail_label_entry": "الدخول:",
   "diveLog_detail_label_entryMethod": "طريقة الدخول",

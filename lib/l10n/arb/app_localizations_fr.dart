@@ -8345,6 +8345,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Type de plongée';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Montage du recycleur';
+
+  @override
   String get diveLog_detail_label_elevation => 'Altitude';
 
   @override

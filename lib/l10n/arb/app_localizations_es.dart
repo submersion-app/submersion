@@ -8327,6 +8327,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tipo de inmersión';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Montaje del rebreather';
+
+  @override
   String get diveLog_detail_label_elevation => 'Elevación';
 
   @override

@@ -2974,6 +2974,7 @@
   "diveLog_detail_label_boatName": "Boot",
   "diveLog_detail_label_boatCaptain": "Kapitän",
   "diveLog_detail_label_diveType": "Tauchgangart",
+  "diveLog_detail_label_rebreatherMount": "Rebreather-Montage",
   "diveLog_detail_label_elevation": "Höhe",
   "diveLog_detail_label_entry": "Einstieg:",
   "diveLog_detail_label_entryMethod": "Einstiegsmethode",

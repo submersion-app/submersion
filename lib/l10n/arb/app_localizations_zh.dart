@@ -7892,6 +7892,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_label_diveType => '潜水类型';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => '循环呼吸器安装方式';
+
+  @override
   String get diveLog_detail_label_elevation => '海拔';
 
   @override

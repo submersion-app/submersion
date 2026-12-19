@@ -3037,6 +3037,7 @@
   "diveLog_detail_label_boatName": "船",
   "diveLog_detail_label_boatCaptain": "船长",
   "diveLog_detail_label_diveType": "潜水类型",
+  "diveLog_detail_label_rebreatherMount": "循环呼吸器安装方式",
   "diveLog_detail_label_elevation": "海拔",
   "diveLog_detail_label_entry": "入水：",
   "diveLog_detail_label_entryMethod": "入水方式",

@@ -2666,6 +2666,7 @@
   "diveLog_detail_label_boatName": "Bateau",
   "diveLog_detail_label_boatCaptain": "Capitaine",
   "diveLog_detail_label_diveType": "Type de plongée",
+  "diveLog_detail_label_rebreatherMount": "Montage du recycleur",
   "diveLog_detail_label_elevation": "Altitude",
   "diveLog_detail_label_entry": "Entrée :",
   "diveLog_detail_label_entryMethod": "Méthode d'entrée",

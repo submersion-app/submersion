@@ -8154,6 +8154,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'סוג צלילה';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'נשיאת הריברידר';
+
+  @override
   String get diveLog_detail_label_elevation => 'גובה';
 
   @override

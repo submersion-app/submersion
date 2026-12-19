@@ -2666,6 +2666,7 @@
   "diveLog_detail_label_boatName": "Barca",
   "diveLog_detail_label_boatCaptain": "Capitano",
   "diveLog_detail_label_diveType": "Tipo di immersione",
+  "diveLog_detail_label_rebreatherMount": "Montaggio del rebreather",
   "diveLog_detail_label_elevation": "Altitudine",
   "diveLog_detail_label_entry": "Ingresso:",
   "diveLog_detail_label_entryMethod": "Metodo di ingresso",

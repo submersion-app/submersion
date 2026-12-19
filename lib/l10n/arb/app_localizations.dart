@@ -12892,6 +12892,12 @@ abstract class AppLocalizations {
   /// **'Dive Type'**
   String get diveLog_detail_label_diveType;
 
+  /// No description provided for @diveLog_detail_label_rebreatherMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebreather mount'**
+  String get diveLog_detail_label_rebreatherMount;
+
   /// No description provided for @diveLog_detail_label_elevation.
   ///
   /// In en, this message translates to:

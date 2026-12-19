@@ -2548,6 +2548,7 @@
   "diveLog_detail_label_boatName": "ボート",
   "diveLog_detail_label_boatCaptain": "船長",
   "diveLog_detail_label_diveType": "ダイブの種類",
+  "diveLog_detail_label_rebreatherMount": "リブリーザーの取り付け",
   "diveLog_detail_label_elevation": "標高",
   "diveLog_detail_label_entry": "エントリー：",
   "diveLog_detail_label_entryMethod": "エントリー方法",
