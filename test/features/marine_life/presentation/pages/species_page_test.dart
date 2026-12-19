@@ -656,14 +656,20 @@ void main() {
     await _pumpPage(tester, manySpecies());
     final chips = find.byType(SpeciesCategoryChips);
     final before = tester.getTopLeft(chips).dy;
-    expect(find.text('Fish 0'), findsOneWidget);
+    // A tile's name on screen, not a chip's label (the Fish chip reads
+    // 'Fish 30') and not a tile built off screen ahead of the scroll.
+    Finder tile(String name) => find
+        .ancestor(of: find.text(name), matching: find.byType(SpeciesCard))
+        .hitTestable();
+    expect(tile('Fish 0'), findsOneWidget);
+    expect(tile('Fish 18'), findsNothing);
 
-    await tester.drag(find.text('Fish 0'), const Offset(0, -600));
+    await tester.drag(tile('Fish 0'), const Offset(0, -600));
     await tester.pumpAndSettle();
 
-    expect(find.text('Fish 0'), findsNothing);
+    expect(tile('Fish 0'), findsNothing);
     expect(tester.getTopLeft(chips).dy, before);
-    expect(find.text('Fish 30'), findsOneWidget);
+    expect(tile('Fish 18'), findsOneWidget);
   });
 
   testWidgets('a category chip narrows the grid, and All restores it', (
