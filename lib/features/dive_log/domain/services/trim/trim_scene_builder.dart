@@ -248,11 +248,19 @@ List<TrimElement> _gear(Dive dive, List<TwinStaticTerm> terms) {
     ),
     sidemountRig: sidemountRigFromTanks(dive.tanks),
   );
+  // A camera tray sits where its own housing (or camera) is drawn, so a
+  // second camera in the other hand cannot move it; loose accessories, and
+  // a tray with nothing drawn for it, follow the first camera drawn.
   TrimPlacement? camera;
+  final cameraByAssembly = <String, TrimPlacement>{};
   for (final placed in model.placed) {
     final type = placed.item.type;
     if (type == EquipmentType.camera || type == EquipmentType.housing) {
-      camera ??= trimPlacementForZone(placed.zone);
+      final at = trimPlacementForZone(placed.zone);
+      camera ??= at;
+      if (placed.item.partOf case final assembly?) {
+        cameraByAssembly.putIfAbsent(assembly, () => at);
+      }
     }
   }
   return [
@@ -261,7 +269,7 @@ List<TrimElement> _gear(Dive dive, List<TwinStaticTerm> terms) {
         node,
         priorById,
         model.byId(node.link.item.id)?.zone,
-        camera,
+        cameraByAssembly[node.link.item.id] ?? camera,
         model.byId(node.link.item.id)?.color ?? TrimElement.defaultColor,
         trimPieceIdsForGearPieces(
           model.byId(node.link.item.id)?.pieceIds ?? const [],

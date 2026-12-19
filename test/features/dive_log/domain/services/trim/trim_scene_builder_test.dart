@@ -284,6 +284,42 @@ void main() {
     expect(trayElement.lateral, camElement.lateral);
   });
 
+  test('a camera tray follows its own housing, not another camera', () {
+    // A second camera held in the left hand sorts ahead of the housing, so
+    // the tray must still anchor to the housing it holds, in the right hand.
+    final spare = item(
+      'spare',
+      EquipmentType.camera,
+      choices: {EquipmentAttrKeys.figurePosition: 'hand_left'},
+    );
+    final tray = item('tray', EquipmentType.trayHandle);
+    final housing = item('housing', EquipmentType.housing);
+    final rig = build(
+      Dive(
+        id: 'd1',
+        dateTime: when,
+        gear: [
+          GearLink(item: spare),
+          GearLink(item: tray),
+          GearLink(item: housing, viaEquipmentId: 'tray'),
+        ],
+      ),
+    );
+    final held = build(
+      Dive(
+        id: 'd2',
+        dateTime: when,
+        gear: [GearLink(item: item('loose', EquipmentType.housing))],
+      ),
+    );
+    final trayElement = rig.elements.singleWhere((e) => e.itemId == 'tray');
+    final spareElement = rig.elements.singleWhere((e) => e.itemId == 'spare');
+    final housingHeld = held.elements.singleWhere((e) => e.itemId == 'loose');
+    expect(trayElement.spot, housingHeld.spot);
+    expect(trayElement.lateral, housingHeld.lateral);
+    expect(spareElement.lateral, isNot(housingHeld.lateral));
+  });
+
   test("an assembly's parts weigh as one element at its spot", () {
     final reg = item('reg', EquipmentType.regulator);
     final second = item('second', EquipmentType.secondStage);
