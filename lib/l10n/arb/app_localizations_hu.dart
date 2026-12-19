@@ -2253,6 +2253,49 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Térkép teljes képernyőn';
 
   @override
+  String get trips_worldMap_semantics => 'Utazásaid térképe';
+
+  @override
+  String get trips_worldMap_title => 'Utazások térképe';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count utazás itt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az utazás $count helyének térképe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'A merülőhelyek, ahol merülni szeretnél, itt jelennek meg egy térképen.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Merülőhelyek hozzáadása';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hely itt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return '$number. merülés';
   }

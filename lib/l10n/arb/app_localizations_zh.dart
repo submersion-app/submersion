@@ -2159,6 +2159,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_story_dayMap_expand => '全屏查看地图';
 
   @override
+  String get trips_worldMap_semantics => '你的旅行地图';
+
+  @override
+  String get trips_worldMap_title => '旅行地图';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此处有 $count 次旅行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此次旅行 $count 个地点的地图',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite => '你想潜的潜点会显示在这里的地图上。';
+
+  @override
+  String get trips_planMap_inviteAction => '添加潜点';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此处有 $count 个地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return '第 $number 次潜水';
   }

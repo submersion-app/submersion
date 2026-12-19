@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "Kaart op volledig scherm",
+  "trips_worldMap_semantics": "Kaart van je reizen",
+  "trips_worldMap_title": "Reiskaart",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} reizen hier}}",
+  "trips_planMap_semantics": "{count, plural, =1{Kaart met {count} plek van deze reis} other{Kaart met {count} plekken van deze reis}}",
+  "trips_planMap_invite": "De duikstekken waar je wilt duiken verschijnen hier op een kaart.",
+  "trips_planMap_inviteAction": "Duikstekken toevoegen",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} plekken hier}}",
   "trips_story_dayMap_divePin": "Duik {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

@@ -2259,6 +2259,50 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Ver mapa em ecrã inteiro';
 
   @override
+  String get trips_worldMap_semantics => 'Mapa das suas viagens';
+
+  @override
+  String get trips_worldMap_title => 'Mapa de viagens';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count viagens aqui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mapa de $count locais desta viagem',
+      one: 'Mapa de $count local desta viagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'Os pontos onde você quer mergulhar vão aparecer aqui em um mapa.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Adicionar pontos';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locais aqui',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Mergulho $number';
   }

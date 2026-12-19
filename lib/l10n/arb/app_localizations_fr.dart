@@ -2262,6 +2262,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Afficher la carte en plein écran';
 
   @override
+  String get trips_worldMap_semantics => 'Carte de vos voyages';
+
+  @override
+  String get trips_worldMap_title => 'Carte des voyages';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voyages ici',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Carte de $count lieux de ce voyage',
+      one: 'Carte de $count lieu de ce voyage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'Les sites où vous voulez plonger s\'afficheront ici sur une carte.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Ajouter des sites';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lieux ici',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Plongée $number';
   }

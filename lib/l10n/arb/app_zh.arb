@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "全屏查看地图",
+  "trips_worldMap_semantics": "你的旅行地图",
+  "trips_worldMap_title": "旅行地图",
+  "trips_worldMap_tripGroup": "{count, plural, other{此处有 {count} 次旅行}}",
+  "trips_planMap_semantics": "{count, plural, other{此次旅行 {count} 个地点的地图}}",
+  "trips_planMap_invite": "你想潜的潜点会显示在这里的地图上。",
+  "trips_planMap_inviteAction": "添加潜点",
+  "trips_planMap_placeGroup": "{count, plural, other{此处有 {count} 个地点}}",
   "trips_story_dayMap_divePin": "第 {number} 次潜水",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

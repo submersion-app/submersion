@@ -2228,6 +2228,50 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_story_dayMap_expand => 'הצגת מפה במסך מלא';
 
   @override
+  String get trips_worldMap_semantics => 'מפת הטיולים שלך';
+
+  @override
+  String get trips_worldMap_title => 'מפת טיולים';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count טיולים כאן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מפה של $count מקומות בטיול הזה',
+      one: 'מפה של מקום אחד בטיול הזה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'אתרי הצלילה שבהם תרצה לצלול יופיעו כאן על מפה.';
+
+  @override
+  String get trips_planMap_inviteAction => 'הוספת אתרים';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מקומות כאן',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'צלילה $number';
   }

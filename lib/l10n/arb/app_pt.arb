@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "Ver mapa em ecrã inteiro",
+  "trips_worldMap_semantics": "Mapa das suas viagens",
+  "trips_worldMap_title": "Mapa de viagens",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} viagens aqui}}",
+  "trips_planMap_semantics": "{count, plural, =1{Mapa de {count} local desta viagem} other{Mapa de {count} locais desta viagem}}",
+  "trips_planMap_invite": "Os pontos onde você quer mergulhar vão aparecer aqui em um mapa.",
+  "trips_planMap_inviteAction": "Adicionar pontos",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} locais aqui}}",
   "trips_story_dayMap_divePin": "Mergulho {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

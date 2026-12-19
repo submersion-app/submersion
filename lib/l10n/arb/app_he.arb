@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "הצגת מפה במסך מלא",
+  "trips_worldMap_semantics": "מפת הטיולים שלך",
+  "trips_worldMap_title": "מפת טיולים",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} טיולים כאן}}",
+  "trips_planMap_semantics": "{count, plural, =1{מפה של מקום אחד בטיול הזה} other{מפה של {count} מקומות בטיול הזה}}",
+  "trips_planMap_invite": "אתרי הצלילה שבהם תרצה לצלול יופיעו כאן על מפה.",
+  "trips_planMap_inviteAction": "הוספת אתרים",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} מקומות כאן}}",
   "trips_story_dayMap_divePin": "צלילה {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

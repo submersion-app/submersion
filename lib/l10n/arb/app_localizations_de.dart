@@ -2255,6 +2255,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Karte im Vollbild anzeigen';
 
   @override
+  String get trips_worldMap_semantics => 'Karte deiner Reisen';
+
+  @override
+  String get trips_worldMap_title => 'Reisekarte';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reisen hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Karte mit $count Orten dieser Reise',
+      one: 'Karte mit $count Ort dieser Reise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'Die Tauchplätze, an denen du tauchen möchtest, erscheinen hier auf einer Karte.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Tauchplätze hinzufügen';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Orte hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Tauchgang $number';
   }

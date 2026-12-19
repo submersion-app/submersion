@@ -173,7 +173,13 @@ mixin _TripDetailPageCreating
               parentId: parentId,
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             ),
-          Expanded(child: TripPrepareOverview(story: story, tabRows: false)),
+          Expanded(
+            child: TripPrepareOverview(
+              story: story,
+              tabRows: false,
+              showMap: false,
+            ),
+          ),
         ],
       ),
     );

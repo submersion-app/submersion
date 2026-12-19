@@ -500,6 +500,13 @@
     }
   },
   "trips_story_dayMap_expand": "Afficher la carte en plein écran",
+  "trips_worldMap_semantics": "Carte de vos voyages",
+  "trips_worldMap_title": "Carte des voyages",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} voyages ici}}",
+  "trips_planMap_semantics": "{count, plural, =1{Carte de {count} lieu de ce voyage} other{Carte de {count} lieux de ce voyage}}",
+  "trips_planMap_invite": "Les sites où vous voulez plonger s'afficheront ici sur une carte.",
+  "trips_planMap_inviteAction": "Ajouter des sites",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} lieux ici}}",
   "trips_story_dayMap_divePin": "Plongée {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {

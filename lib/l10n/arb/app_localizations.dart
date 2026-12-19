@@ -3437,6 +3437,48 @@ abstract class AppLocalizations {
   /// **'View fullscreen map'**
   String get trips_story_dayMap_expand;
 
+  /// No description provided for @trips_worldMap_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of your trips'**
+  String get trips_worldMap_semantics;
+
+  /// No description provided for @trips_worldMap_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips map'**
+  String get trips_worldMap_title;
+
+  /// No description provided for @trips_worldMap_tripGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} trips here}}'**
+  String trips_worldMap_tripGroup(int count);
+
+  /// No description provided for @trips_planMap_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Map of {count} place on this trip} other{Map of {count} places on this trip}}'**
+  String trips_planMap_semantics(int count);
+
+  /// No description provided for @trips_planMap_invite.
+  ///
+  /// In en, this message translates to:
+  /// **'The sites you want to dive will show on a map here.'**
+  String get trips_planMap_invite;
+
+  /// No description provided for @trips_planMap_inviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sites'**
+  String get trips_planMap_inviteAction;
+
+  /// No description provided for @trips_planMap_placeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} places here}}'**
+  String trips_planMap_placeGroup(int count);
+
   /// No description provided for @trips_story_dayMap_divePin.
   ///
   /// In en, this message translates to:
