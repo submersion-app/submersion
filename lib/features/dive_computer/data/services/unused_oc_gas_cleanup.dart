@@ -1,3 +1,4 @@
+import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
@@ -44,6 +45,7 @@ UnusedOcGasDrop dropUnusedOcGases(
   List<TankData> parsedTanks,
   Map<int, DiveTank> matches, {
   TankPresetEntity? defaultPreset,
+  pigeon.ParsedDive? dive,
 }) {
   final edited = <int>{};
   final importers = <int>{};
@@ -51,7 +53,12 @@ UnusedOcGasDrop dropUnusedOcGases(
     if (!tank.unusedOcGas) continue;
     final row = matches[tank.index];
     if (row == null || row.sourceTankIndex != tank.index) continue;
-    unusedOcGasEditedByDiver(row, tank, defaultPreset: defaultPreset)
+    unusedOcGasEditedByDiver(
+          row,
+          tank,
+          defaultPreset: defaultPreset,
+          dive: dive,
+        )
         ? edited.add(tank.index)
         : importers.add(tank.index);
   }
@@ -64,13 +71,16 @@ UnusedOcGasDrop dropUnusedOcGases(
 /// Wider than the bailout claim's test: deleting is worse than merging, so a
 /// hand-entered pressure, a regulator, a trip cylinder or a passport all keep
 /// the row. What the importer itself wrote is excused: the role it gave the
-/// gas before #2319 ([openCircuitGasRole]), and on a back-gas row the size,
-/// working pressure, material and name of the diver's [defaultPreset], but
-/// only when all four match it.
+/// gas before #2319 ([openCircuitGasRole]), the Deco or Stage it gave an
+/// open-circuit gas of the CCR [dive] before #5801
+/// ([rankedCcrGasRoleBefore5801]), and on a back-gas row the size, working
+/// pressure, material and name of the diver's [defaultPreset], but only when
+/// all four match it.
 bool unusedOcGasEditedByDiver(
   DiveTank row,
   TankData parsed, {
   TankPresetEntity? defaultPreset,
+  pigeon.ParsedDive? dive,
 }) {
   final extraRegulators = row.extraRegulatorIds?.trim();
   final carriesDiverData =
@@ -93,7 +103,14 @@ bool unusedOcGasEditedByDiver(
 
   final parsedRole = parsed.role ?? TankRole.backGas.name;
   if (row.tankRole != parsedRole &&
-      row.tankRole != openCircuitGasRole(row.o2Percent)) {
+      row.tankRole != openCircuitGasRole(row.o2Percent) &&
+      (dive == null ||
+          row.tankRole !=
+              rankedCcrGasRoleBefore5801(
+                dive,
+                o2Percent: row.o2Percent,
+                hePercent: row.hePercent,
+              ))) {
     return true;
   }
 

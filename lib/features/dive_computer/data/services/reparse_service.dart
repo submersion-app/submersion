@@ -1840,6 +1840,10 @@ class ReparseService {
     // diver's registry, or from the configuration its dive fits, even when
     // it agrees with the O2 guess. A transmitter on configurations none of
     // which fits this dive (issue #5323) set nothing up, so it is not.
+    //
+    // The same holds for the Deco or Stage an older import gave an
+    // open-circuit gas of a CCR dive (issue #5801): every such gas is now a
+    // bailout, and a stored role the old ranking gave that gas follows it.
     final computerRoles = {for (final t in resolvedTanks) t.index: t.role};
     final registrySetUp = transmitterRegistryReach(
       computerTanks,
@@ -1875,7 +1879,12 @@ class ReparseService {
           parsedRole: computerRoles[index],
         ) ||
         (parsedByIndex[index] != null &&
-            roleGuessedForCorrectedGas(existing, parsedByIndex[index]!));
+            (roleGuessedForCorrectedGas(existing, parsedByIndex[index]!) ||
+                roleRankedBeforeCcrBailout(
+                  existing,
+                  parsedByIndex[index]!,
+                  parsed,
+                )));
 
     // With the diver's switch on, sort the stored rows of unused open-circuit
     // gases before the claim (issue #3668), judged against this parse rather
@@ -1890,6 +1899,7 @@ class ReparseService {
             parsedTanks,
             matches,
             defaultPreset: await _loadCleanupTankPreset(),
+            dive: parsed,
           )
         : (edited: const <int>{}, importers: const <int>{});
 
@@ -1949,7 +1959,8 @@ class ReparseService {
           if (matches[tank.index] case final row?)
             // A regulator, trip cylinder or passport link is the diver's
             // too, whether or not the unused-gas switch below looks at it.
-            if ((_isDiverEdited(row, tank) || _carriesDiverOnlyData(row)) &&
+            if ((_isDiverEdited(row, tank, dive: parsed) ||
+                    _carriesDiverOnlyData(row)) &&
                 !unusedRows.importers.contains(tank.index))
               tank.index,
         // The wider unused-gas test: a hand-entered pressure, regulator, trip
@@ -2208,15 +2219,22 @@ class ReparseService {
 
   /// A stored cylinder that carries something only the diver adds, or a mix
   /// or role that differs from what this parse reads for it (the diver
-  /// corrected the analysis or the role).
-  static bool _isDiverEdited(DiveTank row, TankData parsed) =>
+  /// corrected the analysis or the role). The Deco or Stage an older import
+  /// gave an open-circuit gas of the CCR [dive] is no correction (issue
+  /// #5801): this parse makes that gas a bailout.
+  static bool _isDiverEdited(
+    DiveTank row,
+    TankData parsed, {
+    required pigeon.ParsedDive dive,
+  }) =>
       (row.volume ?? 0) > 0 ||
       row.tankName != null ||
       row.equipmentId != null ||
       row.presetName != null ||
       (row.o2Percent - parsed.o2Percent).abs() > 0.5 ||
       (row.hePercent - parsed.hePercent).abs() > 0.5 ||
-      row.tankRole != (parsed.role ?? TankRole.backGas.name);
+      (row.tankRole != (parsed.role ?? TankRole.backGas.name) &&
+          !roleRankedBeforeCcrBailout(row, parsed, dive));
 
   /// Re-inserts per-tank pressure time-series from parsed samples, and backfills
   /// each tank's start/end pressure from the profile when the parsed tank
