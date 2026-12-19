@@ -36,14 +36,11 @@ the three lists stop building it each on their own.
 
 - **Portrait:** the sub-tab row ("Library | Equipment") keeps the tabs at their
   natural width and shows as many action buttons as fit after them. The others
-  move into a "more" menu at the row's end, with the same icons and labels. No
+  move into a "more" menu at the row's end, with the same icons and names. No
   tab is clipped any more.
-- **Landscape (compact height):** the scaffold uses the two-row layout it
-  already uses at master-detail widths (switch and actions on the first row,
-  sub-tabs and the Library toolbar on the second), instead of three rows.
-  `MediaConsoleScaffold.hostsTabRowTrailing` answers true there as well, so the
-  Library page drops its own toolbar row in step. The header is pinned for the
-  tab slide like the phone app bar and keeps the status bar inset.
+- **Landscape (compact height):** the sub-tabs join the switch's row as the
+  inline row of `sectionHeaderPhoneAppBar`, with the actions at its end, so the
+  header is one toolbar row over the Library's own toolbar.
 
 ### 3. Course card on narrow widths
 
@@ -55,12 +52,6 @@ semantics label. Upcoming courses get their own icon (`event_outlined`), so the
 icon tells all three states apart. Title and subtitle get the width the chip
 took. Row height is unchanged (#3382).
 
-### 4. Bottom padding of the course and certification lists
-
-The fixed 80 px becomes the extended FAB's height plus its margin and the
-spacing scale's gap, so the last card scrolls clear of the button at any text
-scale.
-
 ## Decisions
 
 | Question | Chosen | Rejected | Why |
@@ -70,5 +61,7 @@ scale.
 | What is "compact height"? | Window height below 480 dp | Orientation | Orientation says nothing about the room; a tablet in landscape has plenty. 480 dp clears every phone in landscape and no tablet. |
 | Drop the course status chip outright? | Move the word into the subtitle | Icon only | The standing rule wants an icon and a word for every status. |
 | Media actions that do not fit in portrait | "More" menu | Second row / smaller icons | A row costs height; smaller icons break the 48 dp touch target. |
-| Landscape Media layout | Reuse the master-detail two-row layout | New one-row layout | The two-row layout exists and is tested; one row cannot hold switch, tabs, toolbar and actions in 750 dp. |
+| Landscape Media layout | Sub-tabs inline in the app bar row | The master-detail two-row pane layout | The pane layout uses the smaller pane title style, so the switch would change size when moving to Documents, which keeps the app bar; it would also need its own status bar inset and tab-slide pin. Inline tabs give the same row count with the existing app bar. |
+| Bottom padding under the course list | Unchanged (80 px) | Derived from the FAB | The extended FAB is a fixed 56 dp plus a 16 dp margin, so 80 px already lets the last card clear it; the screenshot showed the list mid-scroll. |
+| Empty course list at compact height | Scrolls | Fixed column | Under a two-row header (large text) the empty state overflowed a landscape phone. |
 | Bottom navigation in landscape | Out of scope | Rail on landscape phones | App-wide change, noted in the issue. |
