@@ -4822,14 +4822,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String certifications_ecard_credentialWithNumber(
-    String credential,
-    String number,
-  ) {
-    return '$credential ($number)';
-  }
-
-  @override
   String get certifications_ecard_label_cardNumber => 'KAARTNR.';
 
   @override

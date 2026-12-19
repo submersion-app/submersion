@@ -1279,7 +1279,6 @@
   "certifications_ecardStack_empty_subtitle": "Voeg je eerste certificering toe om deze hier te zien",
   "certifications_ecardStack_empty_title": "Nog geen certificeringen",
   "certifications_ecard_alsoRecognized": "Ook: {recognitions}",
-  "certifications_ecard_credentialWithNumber": "{credential} ({number})",
   "certifications_ecard_label_cardNumber": "KAARTNR.",
   "certifications_ecard_label_credentialCardNumber": "{agency}-NR.",
   "certifications_ecard_label_certifiedBy": "Gecertificeerd door {agency}",

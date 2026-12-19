@@ -7356,15 +7356,6 @@ abstract class AppLocalizations {
   /// **'Also: {recognitions}'**
   String certifications_ecard_alsoRecognized(String recognitions);
 
-  /// One extra agency recognition on the wallet card's Also line, followed by that recognition's own card number
-  ///
-  /// In en, this message translates to:
-  /// **'{credential} ({number})'**
-  String certifications_ecard_credentialWithNumber(
-    String credential,
-    String number,
-  );
-
   /// Uppercase field label above the certification card number on the generated wallet card
   ///
   /// In en, this message translates to:

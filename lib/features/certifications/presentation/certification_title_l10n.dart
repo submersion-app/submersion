@@ -120,28 +120,13 @@ String _credentialLine(
 /// joined with " · "), or null for a single-agency card. The first credential
 /// is already the card's title, so surfaces that show a headline plus a
 /// secondary line use this for the line.
-///
-/// With [withNumbers], the first recognition of each agency that has its own
-/// card number (issue #5734) carries it, as the wallet card shows it.
 String? additionalCredentialsLineL10n(
   Certification cert,
   AppLocalizations l10n, {
   CertificationCatalog? catalog,
-  bool withNumbers = false,
 }) {
   if (!cert.hasMultipleCredentials) return null;
-  final numbers = {
-    if (withNumbers)
-      for (final extra in cert.additionalCardNumbers)
-        extra.agency: extra.number,
-  };
   return cert.additionalCredentials
-      .map((c) {
-        final line = _credentialLine(c, l10n, catalog);
-        final number = numbers.remove(c.agency);
-        return number == null
-            ? line
-            : l10n.certifications_ecard_credentialWithNumber(line, number);
-      })
+      .map((c) => _credentialLine(c, l10n, catalog))
       .join(' · ');
 }

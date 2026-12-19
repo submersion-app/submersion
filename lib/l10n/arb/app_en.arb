@@ -2941,7 +2941,6 @@
   "certifications_ecardStack_empty_subtitle": "Add your first certification to see it here",
   "certifications_ecardStack_empty_title": "No certifications yet",
   "certifications_ecard_alsoRecognized": "Also: {recognitions}",
-  "certifications_ecard_credentialWithNumber": "{credential} ({number})",
   "certifications_ecard_label_cardNumber": "CARD NO.",
   "certifications_ecard_label_credentialCardNumber": "{agency} NO.",
   "certifications_ecard_label_certifiedBy": "Certified by {agency}",
@@ -3233,19 +3232,6 @@
       "agency": {
         "type": "String",
         "example": "CMAS"
-      }
-    }
-  },
-  "@certifications_ecard_credentialWithNumber": {
-    "description": "One extra agency recognition on the wallet card's Also line, followed by that recognition's own card number",
-    "placeholders": {
-      "credential": {
-        "type": "String",
-        "example": "CMAS 1 Star Diver"
-      },
-      "number": {
-        "type": "String",
-        "example": "GER/F00-123456"
       }
     }
   },

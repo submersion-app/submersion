@@ -1279,7 +1279,6 @@
   "certifications_ecardStack_empty_subtitle": "Adja hozzá első képesítését, hogy itt megjelenjen",
   "certifications_ecardStack_empty_title": "Még nincsenek képesítések",
   "certifications_ecard_alsoRecognized": "Továbbá: {recognitions}",
-  "certifications_ecard_credentialWithNumber": "{credential} ({number})",
   "certifications_ecard_label_cardNumber": "KÁRTYASZÁM",
   "certifications_ecard_label_credentialCardNumber": "{agency} KÁRTYASZÁM",
   "certifications_ecard_label_certifiedBy": "Képesítette: {agency}",

@@ -436,22 +436,68 @@ void main() {
             credentialCardNumbers: const {'cmas': 'GER-1'},
           );
 
-      testWidgets('the Also line carries an extra credential number', (
+      Certification many({Uint8List? photoFront}) =>
+          dual(photoFront: photoFront).copyWith(
+            instructorName: 'Claire Martin',
+            additionalCredentials: const [
+              CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+              CertificationCredential(agency: 'ssi'),
+              CertificationCredential(agency: 'padi'),
+              CertificationCredential(agency: 'naui'),
+            ],
+            credentialCardNumbers: const {
+              'cmas': 'GER/F00-123456',
+              'ssi': 'SSI-123456789',
+              'padi': 'PADI-1802G4921',
+              'naui': 'NAUI-55120934',
+            },
+          );
+
+      testWidgets('the front keeps the numbers off the Also line', (
         tester,
       ) async {
         await _pumpCard(tester, certification: dual());
 
-        expect(find.text('Also: CMAS 1★ Diver (GER-1)'), findsOneWidget);
+        expect(find.text('Also: CMAS 1★ Diver'), findsOneWidget);
+        expect(find.textContaining('GER-1'), findsNothing);
         expect(find.text('FF-1'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('the photo strip lists an extra credential number', (
+      testWidgets('the back lists each extra credential number', (
         tester,
       ) async {
-        await _pumpCard(tester, certification: dual(photoFront: _onePixelPng));
+        await _pumpCard(tester, certification: dual(), showBack: true);
 
-        expect(find.text('CMAS NO. GER-1'), findsOneWidget);
+        expect(find.text('CMAS NO.'), findsOneWidget);
+        expect(find.text('GER-1'), findsOneWidget);
+      });
+
+      testWidgets('four numbers and an instructor fit a narrow back', (
+        tester,
+      ) async {
+        await _pumpCard(
+          tester,
+          width: 280,
+          certification: many(),
+          showBack: true,
+        );
+
+        expect(tester.takeException(), isNull);
+        for (final number in ['GER/F00-123456', 'NAUI-55120934']) {
+          expect(find.text(number), findsOneWidget);
+        }
+      });
+
+      testWidgets('the photo strip gives each extra number its own line', (
+        tester,
+      ) async {
+        await _pumpCard(tester, certification: many(photoFront: _onePixelPng));
+
+        // One line each: joined, the second number was cut off at the end
+        // of a single strip line.
+        expect(find.text('CMAS NO. GER/F00-123456'), findsOneWidget);
+        expect(find.text('SSI NO. SSI-123456789'), findsOneWidget);
       });
 
       testWidgets('a number for an agency the card no longer lists is not '

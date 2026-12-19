@@ -1279,7 +1279,6 @@
   "certifications_ecardStack_empty_subtitle": "הוסף את ההסמכה הראשונה שלך כדי לראות אותה כאן",
   "certifications_ecardStack_empty_title": "אין עדיין הסמכות",
   "certifications_ecard_alsoRecognized": "גם: {recognitions}",
-  "certifications_ecard_credentialWithNumber": "{credential} ({number})",
   "certifications_ecard_label_cardNumber": "מספר כרטיס",
   "certifications_ecard_label_credentialCardNumber": "מספר כרטיס {agency}",
   "certifications_ecard_label_certifiedBy": "הוסמך על ידי {agency}",

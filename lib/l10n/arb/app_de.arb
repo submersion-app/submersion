@@ -1305,7 +1305,6 @@
   "certifications_ecardStack_empty_subtitle": "Füge deine erste Zertifizierung hinzu, um sie hier zu sehen",
   "certifications_ecardStack_empty_title": "Noch keine Zertifizierungen",
   "certifications_ecard_alsoRecognized": "Auch: {recognitions}",
-  "certifications_ecard_credentialWithNumber": "{credential} ({number})",
   "certifications_ecard_label_cardNumber": "KARTEN-NR.",
   "certifications_ecard_label_credentialCardNumber": "{agency}-NR.",
   "certifications_ecard_label_certifiedBy": "Zertifiziert von {agency}",

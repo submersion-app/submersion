@@ -74,17 +74,14 @@ class CertificationEcardFront extends StatelessWidget {
       if (cardNumber != null && cardNumber.isNotEmpty) cardNumber,
     ].where((value) => value.isNotEmpty).join('  -  ');
 
-    // The extra credentials' own numbers (issue #5734), which the printed
-    // card may not carry.
-    final extraNumbers = [
-      for (final extra in certification.additionalCardNumbers)
-        '${l10n.certifications_ecard_label_credentialCardNumber(catalog.agency(extra.agency).localizedName(l10n))} ${extra.number}',
-    ].join('  -  ');
-
     return [
       if (headline.isNotEmpty) headline,
       if (detail.isNotEmpty) detail,
-      if (extraNumbers.isNotEmpty) extraNumbers,
+      // The extra credentials' own numbers (issue #5734), which the printed
+      // card may not carry: one line each, as a strip line is cut at one
+      // line and a second number would be cut off.
+      for (final extra in certification.additionalCardNumbers)
+        '${l10n.certifications_ecard_label_credentialCardNumber(catalog.agency(extra.agency).localizedName(l10n))} ${extra.number}',
     ];
   }
 
@@ -186,13 +183,10 @@ class CertificationEcardFront extends StatelessWidget {
       l10n,
       catalog: catalog,
     );
-    // With the extra credentials' own numbers (issue #5734): the card has
-    // no room for more cells, and this line is the one that names them.
     final alsoRecognized = additionalCredentialsLineL10n(
       certification,
       l10n,
       catalog: catalog,
-      withNumbers: true,
     );
 
     return Column(

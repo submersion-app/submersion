@@ -1345,7 +1345,6 @@
   "certifications_ecardStack_empty_subtitle": "最初の認定を追加すると、ここに表示されます",
   "certifications_ecardStack_empty_title": "認定はまだありません",
   "certifications_ecard_alsoRecognized": "同等：{recognitions}",
-  "certifications_ecard_credentialWithNumber": "{credential}（{number}）",
   "certifications_ecard_label_cardNumber": "カード番号",
   "certifications_ecard_label_credentialCardNumber": "{agency} カード番号",
   "certifications_ecard_label_certifiedBy": "認定団体：{agency}",

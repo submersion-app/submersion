@@ -1279,7 +1279,6 @@
   "certifications_ecardStack_empty_subtitle": "Adicione sua primeira certificação para vê-la aqui",
   "certifications_ecardStack_empty_title": "Nenhuma certificação ainda",
   "certifications_ecard_alsoRecognized": "Também: {recognitions}",
-  "certifications_ecard_credentialWithNumber": "{credential} ({number})",
   "certifications_ecard_label_cardNumber": "N.º DO CARTÃO",
   "certifications_ecard_label_credentialCardNumber": "N.º {agency}",
   "certifications_ecard_label_certifiedBy": "Certificado por {agency}",
