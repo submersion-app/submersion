@@ -8,10 +8,12 @@ final mediaDiverDismissalRepositoryProvider =
       (ref) => MediaDiverDismissalRepository(),
     );
 
-/// The found divers not to be asked about on one photo (issue #5887), as
-/// they change. Auto-disposed: one exists per photo shown.
-final diverDismissalsProvider = StreamProvider.autoDispose
-    .family<List<DiverDismissal>, String>(
-      (ref, mediaId) =>
-          ref.watch(mediaDiverDismissalRepositoryProvider).watch(mediaId),
-    );
+/// The found divers not to be asked about on one photo (issue #5887).
+/// Ticks on every change to the table, as the people tag chips do.
+/// Auto-disposed: one exists per photo shown.
+final diverDismissalsProvider = FutureProvider.autoDispose
+    .family<List<DiverDismissal>, String>((ref, mediaId) {
+      final repository = ref.watch(mediaDiverDismissalRepositoryProvider);
+      ref.invalidateSelfWhen(repository.watchChanges());
+      return repository.forMedia(mediaId);
+    });

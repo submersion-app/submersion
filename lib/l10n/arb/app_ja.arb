@@ -18022,6 +18022,7 @@
   "media_people_withoutSpot": "位置を指定せずにタグ付け",
   "media_people_done": "完了",
   "media_people_pickerTitle": "この人は誰ですか？",
+  "media_people_dismissMark": "この人については尋ねない",
   "media_people_searchHint": "バディを検索",
   "media_people_onThisDive": "このダイブの参加者",
   "media_people_everyoneElse": "その他の人",

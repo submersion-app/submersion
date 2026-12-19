@@ -60356,6 +60356,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_people_pickerTitle => 'מי זה?';
 
   @override
+  String get media_people_dismissMark => 'אל תשאל על האדם הזה';
+
+  @override
   String get media_people_searchHint => 'חיפוש חברי צוללים';
 
   @override

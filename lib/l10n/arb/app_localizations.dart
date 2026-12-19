@@ -95919,6 +95919,12 @@ abstract class AppLocalizations {
   /// **'Who is this?'**
   String get media_people_pickerTitle;
 
+  /// Action in the Who is this? picker opened from a diver the app found on a photo (issue #5887): stop asking about this person, on every device.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask about this one'**
+  String get media_people_dismissMark;
+
   /// No description provided for @media_people_searchHint.
   ///
   /// In en, this message translates to:

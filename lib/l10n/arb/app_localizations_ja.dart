@@ -59061,6 +59061,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_people_pickerTitle => 'この人は誰ですか？';
 
   @override
+  String get media_people_dismissMark => 'この人については尋ねない';
+
+  @override
   String get media_people_searchHint => 'バディを検索';
 
   @override

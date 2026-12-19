@@ -61295,6 +61295,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_people_pickerTitle => 'Ki ez?';
 
   @override
+  String get media_people_dismissMark => 'Ne kérdezz rá többé';
+
+  @override
   String get media_people_searchHint => 'Búvártársak keresése';
 
   @override

@@ -61770,6 +61770,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_people_pickerTitle => 'Qui est-ce ?';
 
   @override
+  String get media_people_dismissMark => 'Ne plus demander pour cette personne';
+
+  @override
   String get media_people_searchHint => 'Rechercher des binômes';
 
   @override

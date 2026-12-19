@@ -66,9 +66,7 @@ void main() {
         overrides: [
           ...overrides,
           diverMarksProvider('m1').overrideWith((ref) => Stream.value(marks)),
-          diverDismissalsProvider(
-            'm1',
-          ).overrideWith((ref) => Stream.value(dismissals)),
+          diverDismissalsProvider('m1').overrideWith((ref) async => dismissals),
           mediaPeopleChipsProvider('m1').overrideWith((ref) async => const []),
           labelModeNotifierProvider.overrideWith(
             (ref) => LabelModeNotifier.unstored(mode),

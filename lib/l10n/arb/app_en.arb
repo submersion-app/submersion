@@ -36902,6 +36902,8 @@
   "media_people_withoutSpot": "Tag without a spot",
   "media_people_done": "Done",
   "media_people_pickerTitle": "Who is this?",
+  "media_people_dismissMark": "Don't ask about this one",
+  "@media_people_dismissMark": {"description": "Action in the Who is this? picker opened from a diver the app found on a photo (issue #5887): stop asking about this person, on every device."},
   "media_people_searchHint": "Search buddies",
   "media_people_onThisDive": "On this dive",
   "media_people_everyoneElse": "Everyone else",

@@ -23,7 +23,11 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   /// Opens the picker for [diveId]; the chosen value lands in [result].
-  Future<List<PersonChoice?>> open(WidgetTester tester, String? diveId) async {
+  Future<List<PersonChoice?>> open(
+    WidgetTester tester,
+    String? diveId, {
+    bool allowDismiss = false,
+  }) async {
     final result = <PersonChoice?>[];
     await tester.runAsync(() async {
       await tester.pumpWidget(
@@ -32,7 +36,11 @@ void main() {
             body: Builder(
               builder: (context) => TextButton(
                 onPressed: () async => result.add(
-                  await showPersonPickerSheet(context, diveId: diveId),
+                  await showPersonPickerSheet(
+                    context,
+                    diveId: diveId,
+                    allowDismiss: allowDismiss,
+                  ),
                 ),
                 child: const Text('open'),
               ),
@@ -59,6 +67,25 @@ void main() {
     expect(y('Everyone else'), lessThan(y('Alex')));
     expect(y('Alex'), lessThan(y('Bea')));
     expect(find.text('Cal'), findsOneWidget);
+  });
+
+  testWidgets('a found diver can be dismissed from the picker (issue #5887)', (
+    tester,
+  ) async {
+    final result = await open(tester, 'd1', allowDismiss: true);
+
+    await tester.ensureVisible(find.text("Don't ask about this one"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Don't ask about this one"));
+    await tester.pumpAndSettle();
+
+    expect(result.single, isA<DismissChoice>());
+  });
+
+  testWidgets('a hand-placed tag offers no dismissal', (tester) async {
+    await open(tester, 'd1');
+
+    expect(find.text("Don't ask about this one"), findsNothing);
   });
 
   testWidgets('without a dive there is no On this dive group', (tester) async {

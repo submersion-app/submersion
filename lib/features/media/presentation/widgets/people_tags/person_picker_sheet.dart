@@ -21,6 +21,12 @@ class MeChoice extends PersonChoice {
   const MeChoice(this.diverId);
 }
 
+/// Not to be asked about again (issue #5887): offered only for a diver the
+/// app found ([showPersonPickerSheet]'s `allowDismiss`).
+class DismissChoice extends PersonChoice {
+  const DismissChoice();
+}
+
 /// A buddy; [isNew] when the picker just created them.
 class BuddyChoice extends PersonChoice {
   final Buddy buddy;
@@ -35,19 +41,22 @@ class BuddyChoice extends PersonChoice {
 Future<PersonChoice?> showPersonPickerSheet(
   BuildContext context, {
   required String? diveId,
+  bool allowDismiss = false,
 }) {
   return showModalBottomSheet<PersonChoice>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _PersonPickerSheet(diveId: diveId),
+    builder: (_) =>
+        _PersonPickerSheet(diveId: diveId, allowDismiss: allowDismiss),
   );
 }
 
 class _PersonPickerSheet extends ConsumerStatefulWidget {
   final String? diveId;
+  final bool allowDismiss;
 
-  const _PersonPickerSheet({required this.diveId});
+  const _PersonPickerSheet({required this.diveId, this.allowDismiss = false});
 
   @override
   ConsumerState<_PersonPickerSheet> createState() => _PersonPickerSheetState();
@@ -214,6 +223,15 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
                           ),
                         ],
                       ),
+                    ),
+                  if (widget.allowDismiss)
+                    ListTile(
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.visibility_off_outlined),
+                      ),
+                      title: Text(l10n.media_people_dismissMark),
+                      onTap: () =>
+                          Navigator.of(context).pop(const DismissChoice()),
                     ),
                 ],
               ),

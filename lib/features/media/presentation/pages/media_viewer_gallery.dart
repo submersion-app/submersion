@@ -401,6 +401,15 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
             sitting: people.sitting,
             editable: widget.identificationsEditable,
             bottomInset: widget.controlsInset,
+            onTapMark: (mark, _) => people.onNameDiver?.call(
+              item,
+              FaceBox(
+                x: mark.box.x,
+                y: mark.box.y,
+                width: mark.box.width,
+                height: mark.box.height,
+              ),
+            ),
           ),
       ],
     );

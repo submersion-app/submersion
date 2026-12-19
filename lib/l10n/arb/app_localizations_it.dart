@@ -61649,6 +61649,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_people_pickerTitle => 'Chi è?';
 
   @override
+  String get media_people_dismissMark => 'Non chiedere di questa persona';
+
+  @override
   String get media_people_searchHint => 'Cerca compagni';
 
   @override

@@ -61268,6 +61268,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_people_pickerTitle => 'Wie is dit?';
 
   @override
+  String get media_people_dismissMark => 'Niet meer naar vragen';
+
+  @override
   String get media_people_searchHint => 'Buddies zoeken';
 
   @override

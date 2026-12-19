@@ -1,4 +1,5 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
 import 'package:submersion/features/media/presentation/providers/media_diver_dismissal_providers.dart';
@@ -34,9 +35,24 @@ List<DetectedBox> diverMarksShown(
       for (final chip in peopleChipsShown(ref, mediaId, sitting)) ?chip.tag.box,
     ],
     dismissals: [
-      for (final d
-          in ref.watch(diverDismissalsProvider(mediaId)).value ?? const [])
-        d.box,
+      for (final d in diverDismissalsShown(ref, mediaId, sitting)) d.box,
     ],
   );
+}
+
+/// The photo's dismissals as the viewer shows them: the open [sitting]'s,
+/// held ones included, else the stored ones.
+List<DiverDismissal> diverDismissalsShown(
+  WidgetRef ref,
+  String mediaId,
+  EditSession<PhotoRecord>? sitting,
+) {
+  final stored = ref.watch(diverDismissalsProvider(mediaId)).value ?? const [];
+  if (!sittingIsOver(sitting, mediaId)) return stored;
+  final held = sitting!.working.diverDismissals;
+  return [
+    ...stored,
+    for (final d in held)
+      if (!stored.any((s) => s.id == d.id)) d,
+  ];
 }

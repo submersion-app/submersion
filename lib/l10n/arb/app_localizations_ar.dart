@@ -62641,6 +62641,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_people_pickerTitle => 'من هذا؟';
 
   @override
+  String get media_people_dismissMark => 'لا تسأل عن هذا الشخص';
+
+  @override
   String get media_people_searchHint => 'البحث عن رفاق';
 
   @override

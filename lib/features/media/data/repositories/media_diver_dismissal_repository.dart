@@ -22,10 +22,9 @@ class MediaDiverDismissalRepository {
     for (final row in await _query(mediaId).get()) _read(row),
   ];
 
-  /// The dismissals on [mediaId] as they change.
-  Stream<List<DiverDismissal>> watch(String mediaId) => _query(
-    mediaId,
-  ).watch().map((rows) => [for (final row in rows) _read(row)]);
+  /// Ticks whenever `media_diver_dismissals` changes, from any writer.
+  Stream<void> watchChanges() =>
+      _db.tableUpdates(TableUpdateQuery.onTable(_db.mediaDiverDismissals));
 
   /// Records a dismissal of the mark at [box] on [mediaId]. A caller that
   /// writes the same dismissal on several devices gives it one [id].

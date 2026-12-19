@@ -60711,6 +60711,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_people_pickerTitle => 'Who is this?';
 
   @override
+  String get media_people_dismissMark => 'Don\'t ask about this one';
+
+  @override
   String get media_people_searchHint => 'Search buddies';
 
   @override

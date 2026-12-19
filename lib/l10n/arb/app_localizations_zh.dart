@@ -57780,6 +57780,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_people_pickerTitle => '这是谁？';
 
   @override
+  String get media_people_dismissMark => '不再询问此人';
+
+  @override
   String get media_people_searchHint => '搜索潜伴';
 
   @override

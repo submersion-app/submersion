@@ -17837,6 +17837,7 @@
   "media_people_withoutSpot": "Identifier sans emplacement",
   "media_people_done": "Terminé",
   "media_people_pickerTitle": "Qui est-ce ?",
+  "media_people_dismissMark": "Ne plus demander pour cette personne",
   "media_people_searchHint": "Rechercher des binômes",
   "media_people_onThisDive": "Sur cette plongée",
   "media_people_everyoneElse": "Tous les autres",

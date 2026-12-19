@@ -145,9 +145,7 @@ void main() {
           diverMarksProvider(
             'm1',
           ).overrideWith((ref) => Stream.value(diverMarks)),
-          diverDismissalsProvider(
-            'm1',
-          ).overrideWith((ref) => Stream.value(const [])),
+          diverDismissalsProvider('m1').overrideWith((ref) async => const []),
         ],
         child: Align(
           alignment: Alignment.topLeft,

@@ -60,13 +60,10 @@ void main() {
     expect(await repository.forMedia('p1'), isEmpty);
   });
 
-  test('watch emits as dismissals are added', () async {
-    final expectation = expectLater(
-      repository.watch('p1').map((d) => d.length),
-      emitsInOrder([0, 1]),
-    );
+  test('watchChanges ticks when a dismissal is added', () async {
+    final ticked = expectLater(repository.watchChanges(), emits(anything));
     await Future<void>.delayed(Duration.zero);
     await repository.add('p1', box);
-    await expectation;
+    await ticked;
   });
 }
