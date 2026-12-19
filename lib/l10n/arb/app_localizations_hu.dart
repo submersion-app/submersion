@@ -11771,6 +11771,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A Hydrotank nyomása nem méri az elhasznált gázt';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'A felszínről ellátva, ezért nincs gázfogyasztási érték.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override

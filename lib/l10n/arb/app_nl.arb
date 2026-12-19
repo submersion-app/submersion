@@ -3876,6 +3876,7 @@
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "De druk van de Hydrotank meet het verbruikte gas niet",
+  "diveLog_cylinders_surfaceSupplyNote": "Vanaf het oppervlak gevoed, dus zonder gasverbruik.",
   "diveLog_cylinders_aveloTitle": "Avelo",
   "diveLog_cylinders_aveloGasRemaining": "Resterend gas {start}% tot {end}%",
   "diveLog_cylinders_aveloBuoyancy": "Avelo-drijfvermogen {min} tot {max}, gemiddeld {mean}",

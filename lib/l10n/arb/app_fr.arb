@@ -3594,6 +3594,7 @@
   "diveLog_cylinders_mod": "PMU {depth}",
   "diveLog_cylinders_mnd": "PNM {depth}",
   "diveLog_cylinders_hydrotankNote": "La pression du Hydrotank ne mesure pas le gaz consommé",
+  "diveLog_cylinders_surfaceSupplyNote": "Alimenté depuis la surface : aucune valeur de gaz consommé.",
   "diveLog_cylinders_aveloTitle": "Avelo",
   "diveLog_cylinders_aveloGasRemaining": "Gaz restant de {start} % à {end} %",
   "diveLog_cylinders_aveloBuoyancy": "Flottabilité Avelo de {min} à {max}, moyenne {mean}",

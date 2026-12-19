@@ -11729,6 +11729,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De druk van de Hydrotank meet het verbruikte gas niet';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Vanaf het oppervlak gevoed, dus zonder gasverbruik.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override

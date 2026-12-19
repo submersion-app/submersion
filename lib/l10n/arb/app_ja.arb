@@ -3570,6 +3570,7 @@
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "ハイドロタンクの圧力では使用ガス量を測定できません",
+  "diveLog_cylinders_surfaceSupplyNote": "水面から供給されるため、ガス使用量はありません。",
   "diveLog_cylinders_aveloTitle": "Avelo",
   "diveLog_cylinders_aveloGasRemaining": "残りガス{start}%〜{end}%",
   "diveLog_cylinders_aveloBuoyancy": "Avelo浮力{min}〜{max}、平均{mean}",

@@ -510,4 +510,54 @@ void main() {
       },
     );
   });
+
+  test('draws no pressure line for a hose row (#5753)', () async {
+    // A downloaded cylinder the diver made a surface supply hose keeps its
+    // recorded series in the database, but a hose has no pressure to draw.
+    final dive = Dive(
+      id: 'd1',
+      dateTime: DateTime(2026, 1, 1),
+      tanks: const [
+        DiveTank(id: 'h', gasMix: GasMix(o2: 21), role: TankRole.surfaceSupply),
+        DiveTank(
+          id: 'b',
+          gasMix: GasMix(o2: 21),
+          role: TankRole.bailout,
+          startPressure: 200,
+          endPressure: 195,
+        ),
+      ],
+      profile: const [
+        DiveProfilePoint(timestamp: 0, depth: 0),
+        DiveProfilePoint(timestamp: 1800, depth: 0),
+      ],
+    );
+    const series = <String, List<TankPressurePoint>>{
+      'h': [
+        TankPressurePoint(tankId: 'h', timestamp: 0, pressure: 200),
+        TankPressurePoint(tankId: 'h', timestamp: 1800, pressure: 170),
+      ],
+    };
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        tankPressuresProvider('d1').overrideWith((ref) async => series),
+        diveProvider('d1').overrideWith((ref) async => dive),
+        gasSwitchesProvider(
+          'd1',
+        ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final measured = await container.read(
+      activeSourceTankPressuresProvider('d1').future,
+    );
+    expect(measured.containsKey('h'), isFalse);
+    final result = await container.read(
+      estimatedTankPressuresProvider('d1').future,
+    );
+    expect(result.pressures.containsKey('h'), isFalse);
+    expect(result.estimatedTankIds, {'b'});
+  });
 }

@@ -3594,6 +3594,7 @@
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "A Hydrotank nyomása nem méri az elhasznált gázt",
+  "diveLog_cylinders_surfaceSupplyNote": "A felszínről ellátva, ezért nincs gázfogyasztási érték.",
   "diveLog_cylinders_aveloTitle": "Avelo",
   "diveLog_cylinders_aveloGasRemaining": "Maradék gáz {start}% és {end}% között",
   "diveLog_cylinders_aveloBuoyancy": "Avelo felhajtóerő {min} és {max} között, átlag {mean}",

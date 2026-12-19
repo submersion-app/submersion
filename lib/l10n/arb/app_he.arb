@@ -3594,6 +3594,7 @@
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "הלחץ ב-Hydrotank אינו מודד את הגז שנצרך",
+  "diveLog_cylinders_surfaceSupplyNote": "מסופק מהשטח, ולכן אין נתון של גז שנוצל.",
   "diveLog_cylinders_aveloTitle": "Avelo",
   "diveLog_cylinders_aveloGasRemaining": "גז נותר {start}% עד {end}%",
   "diveLog_cylinders_aveloBuoyancy": "ציפה של Avelo {min} עד {max}, ממוצע {mean}",

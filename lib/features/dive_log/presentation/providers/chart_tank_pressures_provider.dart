@@ -1,7 +1,7 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/estimated_tank_pressure_synthesizer.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
-    show TankPressurePoint;
+    show DiveTank, TankPressurePoint;
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -30,22 +30,52 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// any stretch two sources recorded (#2440); only the exports keep every
 /// reading the dive holds.
 final activeSourceTankPressuresProvider = FutureProvider.autoDispose
-    .family<Map<String, List<TankPressurePoint>>, String>((ref, diveId) {
+    .family<Map<String, List<TankPressurePoint>>, String>((ref, diveId) async {
+      // Read before the first await, so both dependencies are registered.
+      final diveFuture = ref.watch(diveProvider(diveId).future);
       final active = ref.watch(activeSourceProfileProvider(diveId));
+      final Future<Map<String, List<TankPressurePoint>>> series;
       if (active == null) {
-        return ref.watch(tankPressuresProvider(diveId).future);
+        series = ref.watch(tankPressuresProvider(diveId).future);
+      } else {
+        final repository = ref.watch(tankPressureRepositoryProvider);
+        // Same tick as tankPressuresProvider: tank_pressure_series writes.
+        ref.invalidateSelfWhen(
+          ref.watch(diveRepositoryProvider).watchAnalysisInputChanges(),
+        );
+        series = repository.getTankPressuresForComputer(
+          diveId,
+          active.computerId,
+          sourceId: active.sourceId,
+        );
       }
-      final repository = ref.watch(tankPressureRepositoryProvider);
-      // Same tick as tankPressuresProvider: tank_pressure_series writes.
-      ref.invalidateSelfWhen(
-        ref.watch(diveRepositoryProvider).watchAnalysisInputChanges(),
+      // The chart's fallback when the estimates fail (chartTankSeries), so
+      // a dive that cannot load leaves the series as recorded rather than
+      // taking the measured lines down with it.
+      final tanks = await diveFuture.then<List<DiveTank>?>(
+        (dive) => dive?.tanks,
+        onError: (Object _) => null,
       );
-      return repository.getTankPressuresForComputer(
-        diveId,
-        active.computerId,
-        sourceId: active.sourceId,
-      );
+      return withoutHoseSeries(await series, tanks);
     });
+
+/// [series] less any on a surface supply hose (issue #5753): a downloaded
+/// cylinder the diver made a hose keeps its recorded series in the
+/// database, but a hose has no pressure for a chart to draw.
+Map<String, List<TankPressurePoint>> withoutHoseSeries(
+  Map<String, List<TankPressurePoint>> series,
+  List<DiveTank>? tanks,
+) {
+  final hoses = {
+    for (final tank in tanks ?? const <DiveTank>[])
+      if (!tank.role.isCylinder) tank.id,
+  };
+  if (hoses.isEmpty || !series.keys.any(hoses.contains)) return series;
+  return {
+    for (final MapEntry(:key, :value) in series.entries)
+      if (!hoses.contains(key)) key: value,
+  };
+}
 
 /// Real per-tank pressures augmented with in-memory linear estimates for tanks
 /// that have start/end pressures but no transmitter data. Chart-only; the

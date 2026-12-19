@@ -11540,6 +11540,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'הלחץ ב-Hydrotank אינו מודד את הגז שנצרך';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'מסופק מהשטח, ולכן אין נתון של גז שנוצל.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override

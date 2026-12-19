@@ -246,7 +246,12 @@ class CylindersCard extends ConsumerWidget {
           builder: (context) {
             final rows = rowsAt(
               context,
-              sharedFigureWidth(context, figureLabels.values),
+              // A surface supply hose draws no figure (issue #5753), so its
+              // labels do not widen the column.
+              sharedFigureWidth(context, [
+                for (final tank in dive.tanks)
+                  if (tank.role.isCylinder) figureLabels[tank.id]!,
+              ]),
             );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,7 +573,9 @@ class CylindersCard extends ConsumerWidget {
     final breathing = tank.role.isBreathingGas;
 
     return CylinderBlock(
-      figure: figure,
+      // A surface supply hose is no cylinder (issue #5753): nothing is drawn,
+      // and the block keeps the card's figure column so the rows align.
+      figure: tank.role.isCylinder ? figure : const SizedBox.shrink(),
       figureWidth: figureWidth,
       icon: tank.role.icon,
       title: title,
@@ -638,6 +645,14 @@ class CylindersCard extends ConsumerWidget {
           Text(
             l10n.diveLog_cylinders_hydrotankNote,
             key: Key('tank-hydrotank-note-${tank.id}'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        if (!tank.role.isCylinder)
+          Text(
+            l10n.diveLog_cylinders_surfaceSupplyNote,
+            key: Key('tank-surface-supply-note-${tank.id}'),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

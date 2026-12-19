@@ -11194,6 +11194,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_cylinders_hydrotankNote => 'Hydrotank 压力不代表已用气量';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote => '由水面供气，因此没有用气量数据。';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override

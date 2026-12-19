@@ -11349,6 +11349,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_cylinders_hydrotankNote => 'ハイドロタンクの圧力では使用ガス量を測定できません';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote => '水面から供給されるため、ガス使用量はありません。';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override

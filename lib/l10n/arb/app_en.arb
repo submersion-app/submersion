@@ -6724,6 +6724,7 @@
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "Hydrotank pressure does not measure gas used",
+  "diveLog_cylinders_surfaceSupplyNote": "Fed from the surface, so it has no gas used figure.",
   "diveLog_cylinders_aveloTitle": "Avelo",
   "diveLog_cylinders_aveloGasRemaining": "Gas remaining {start}% to {end}%",
   "diveLog_cylinders_aveloBuoyancy": "Avelo buoyancy {min} to {max}, average {mean}",

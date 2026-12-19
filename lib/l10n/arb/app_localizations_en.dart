@@ -11619,6 +11619,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hydrotank pressure does not measure gas used';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Fed from the surface, so it has no gas used figure.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
