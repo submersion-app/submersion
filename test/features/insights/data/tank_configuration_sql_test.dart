@@ -169,8 +169,11 @@ void main() {
     String mode = 'oc',
     bool profile = false,
     List<(int, int)> switches = const [],
+    bool sidemountRebreather = false,
+    Future<void> Function()? gear,
   }) async {
     await insertDive(id, mode: mode);
+    await gear?.call();
     for (final (i, t) in tanks.indexed) {
       await insertTank('$id-$i', id, i, t);
     }
@@ -203,6 +206,7 @@ void main() {
             (tankId: '$id-$tank', timestamp: at),
         ],
         hasProfile: profile,
+        hasSidemountRebreather: sidemountRebreather,
       ),
     );
     expect(direct.base, base, reason: 'classifier, base');
@@ -211,6 +215,200 @@ void main() {
     expect(sql.base, base, reason: 'SQL, base');
     expect(sql.extras, extras, reason: 'SQL, extras');
   }
+
+  // Issue #5785: the linked rebreather item's mount, read the way the gear
+  // figure reads it.
+  group('sidemount rebreather (issue #5785)', () {
+    Future<void> insertEquipment(
+      String id, {
+      String type = 'rebreather',
+      String? parent,
+    }) => db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion(
+            id: Value(id),
+            name: Value(id),
+            type: Value(type),
+            parentEquipmentId: Value(parent),
+            createdAt: const Value(now),
+            updatedAt: const Value(now),
+          ),
+        );
+
+    Future<void> insertMount(
+      String equipmentId,
+      String value, {
+      bool custom = false,
+    }) => db
+        .into(db.equipmentAttributes)
+        .insert(
+          EquipmentAttributesCompanion(
+            id: Value('attr_${equipmentId}_$custom'),
+            equipmentId: Value(equipmentId),
+            attrKey: const Value('mount_configuration'),
+            isCustom: Value(custom),
+            valueText: Value(value),
+            createdAt: const Value(now),
+            updatedAt: const Value(now),
+          ),
+        );
+
+    Future<void> linkGear(String diveId, String equipmentId, {String? via}) =>
+        db
+            .into(db.diveEquipment)
+            .insert(
+              DiveEquipmentCompanion(
+                diveId: Value(diveId),
+                equipmentId: Value(equipmentId),
+                viaEquipmentId: Value(via),
+              ),
+            );
+
+    /// Classifies a dive with no gear yet, then links [gear] and classifies
+    /// it again, so each case proves the link is what moved it.
+    Future<TankConfigurationResult> afterLinking(
+      String diveId,
+      Future<void> Function() gear,
+    ) async {
+      await gear();
+      return viaSql(diveId);
+    }
+
+    test('ccr dive with a sidemount rebreather linked', () async {
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      await expectClassified(
+        'a',
+        const [_Tank('diluent'), _Tank('oxygenSupply', o2: 100)],
+        mode: 'ccr',
+        sidemountRebreather: true,
+        gear: () => linkGear('a', 'r'),
+        base: TankBaseConfiguration.sidemountRebreather,
+      );
+    });
+
+    test('back mounted rebreather stays rebreather', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('r');
+      await insertMount('r', 'back');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('a sidemount link moves a rebreather dive', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test(
+      'back and sidemount rebreathers count as sidemount rebreather',
+      () async {
+        await expectClassified(
+          'a',
+          const [_Tank('diluent')],
+          mode: 'scr',
+          base: TankBaseConfiguration.rebreather,
+        );
+        await insertEquipment('back');
+        await insertMount('back', 'back');
+        await insertEquipment('side');
+        await insertMount('side', 'sidemount');
+        final r = await afterLinking('a', () async {
+          await linkGear('a', 'back');
+          await linkGear('a', 'side');
+        });
+        expect(r.base, TankBaseConfiguration.sidemountRebreather);
+      },
+    );
+
+    test('custom attribute row does not count', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount', custom: true);
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('assembly part does not count', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('rig', type: 'other');
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () async {
+        await linkGear('a', 'rig');
+        await linkGear('a', 'r', via: 'rig');
+      });
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('installed child does not count', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('host', type: 'other');
+      await insertEquipment('r', parent: 'host');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('another type with a sidemount mount does not count', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('w', type: 'bcd');
+      await insertMount('w', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'w'));
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('oc dive with item stays single', () async {
+      await expectClassified('a', const [
+        _Tank('backGas'),
+      ], base: TankBaseConfiguration.singleBackmount);
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.singleBackmount);
+    });
+
+    test('kTankConfigurationTables lists the equipment tables', () {
+      expect(
+        kTankConfigurationTables,
+        containsAll(['dive_equipment', 'equipment', 'equipment_attributes']),
+      );
+    });
+  });
 
   group('bases', () {
     test('rebreather by dive mode', () async {
@@ -494,7 +692,7 @@ void main() {
     test('a NULL mode reads as open circuit', () async {
       final row = await db
           .customSelect(
-            "SELECT $kTankConfigBaseFunction(NULL, 0, NULL, NULL, '[]', '[]') "
+            "SELECT $kTankConfigBaseFunction(NULL, 0, NULL, NULL, '[]', '[]', 0) "
             'AS base',
           )
           .getSingle();
