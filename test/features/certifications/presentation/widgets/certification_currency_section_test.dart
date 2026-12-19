@@ -444,6 +444,25 @@ void main() {
     expect(find.text('Edit interval'), findsOneWidget);
   });
 
+  testWidgets('an archived card shows no currency rows or history (#5601)', (
+    tester,
+  ) async {
+    await currency.createEvent(
+      CurrencyEvent(
+        id: '',
+        certificationId: aow.id,
+        ruleId: 'padi_reactivate',
+        eventType: CurrencyEventType.refresher,
+        eventDate: DateTime(2023, 1, 1),
+        createdAt: t0,
+        updatedAt: t0,
+      ),
+    );
+    await pump(tester, aow.copyWith(isArchived: true));
+    expect(find.text('Currency history'), findsNothing);
+    expect(find.byKey(const ValueKey('currencyEventTile')), findsNothing);
+  });
+
   testWidgets('history lists events newest first', (tester) async {
     for (final d in [DateTime(2023, 1, 1), DateTime(2023, 6, 1)]) {
       await currency.createEvent(

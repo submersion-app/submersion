@@ -59,6 +59,8 @@ import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_altitude_enricher.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_download_save.dart';
+import 'package:submersion/features/equipment/data/services/computer_item_relabel.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_linker.dart';
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_resolver.dart';
@@ -492,45 +494,54 @@ class DiveComputerRepository {
     }
   }
 
-  /// Update an existing dive computer
-  Future<void> updateComputer(domain.DiveComputer computer) async {
+  /// Update an existing dive computer. For a download, [downloadStart] is
+  /// the computer as the download loaded it, so a column written while it
+  /// ran is kept (see [diveComputerSaveColumns]).
+  Future<void> updateComputer(
+    domain.DiveComputer computer, {
+    domain.DiveComputer? downloadStart,
+  }) async {
     try {
       _log.info('Updating dive computer: ${computer.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
-      final stored = await (_db.select(
-        _db.diveComputers,
-      )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
-
-      await (_db.update(
-        _db.diveComputers,
-      )..where((t) => t.id.equals(computer.id))).write(
-        DiveComputersCompanion(
-          name: Value(computer.name),
-          manufacturer: Value(computer.manufacturer),
-          model: Value(computer.model),
-          serialNumber: Value(computer.serialNumber),
-          firmwareVersion: Value(computer.firmwareVersion),
-          connectionType: Value(computer.connectionType),
-          bluetoothAddress: Value(computer.bluetoothAddress),
-          lastDownloadTimestamp: Value(
-            computer.lastDownload?.millisecondsSinceEpoch,
-          ),
-          diveCount: Value(computer.diveCount),
-          isFavorite: Value(computer.isFavorite),
-          autoDownloadDisabled: Value(computer.autoDownloadDisabled),
-          sidemountStandIn: Value(computer.sidemountStandIn),
-          standInRealSlot: Value(computer.standInRealSlot),
-          standInLeftSlot: Value(computer.standInLeftSlot),
-          notes: Value(computer.notes),
-          updatedAt: Value(now),
-        ),
-      );
-
-      await _syncRepository.markRecordPending(
-        entityType: 'diveComputers',
-        recordId: computer.id,
-        localUpdatedAt: now,
-      );
+      // One transaction (issue #5877): a relabel that reached the computer
+      // but not its gear item would never be carried later, since every
+      // later save already reads the new model as the stored one.
+      final stored = await _db.transaction(() async {
+        final row = await (_db.select(
+          _db.diveComputers,
+        )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
+        final columns = diveComputerSaveColumns(
+          computer: computer,
+          stored: row,
+          downloadStart: downloadStart,
+          now: now,
+        );
+        await (_db.update(
+          _db.diveComputers,
+        )..where((t) => t.id.equals(computer.id))).write(columns);
+        await _syncRepository.markRecordPending(
+          entityType: 'diveComputers',
+          recordId: computer.id,
+          localUpdatedAt: now,
+        );
+        // A download that relabeled the computer to the model it reports
+        // relabels the gear item the app seeded with it.
+        if (row != null) {
+          await carryRelabelToItemAndDevices(
+            _db,
+            stored: row,
+            saved: columns,
+            now: now,
+            stage: (entityType, id) => _syncRepository.markRecordPending(
+              entityType: entityType,
+              recordId: id,
+              localUpdatedAt: now,
+            ),
+          );
+        }
+        return row;
+      });
       SyncEventBus.notifyLocalChange();
       await _healSnapshotSerials(computer.id);
       // A serial given now, by hand or by a download that learned it, can
@@ -2335,10 +2346,68 @@ class DiveComputerRepository {
               );
             }
           }
-          // Its gas switches go to its own cylinders only: on a dive other
-          // computers recorded too, a stored cylinder of the same mix can be
-          // one of theirs (#2582).
-          final claimed = {for (final row in matches.values) row.id};
+          // A cylinder the diver removed is not added back, as a re-parse
+          // does not add it (issue #5520): its entry names this computer's
+          // index, which a re-download reads again.
+          final removed = (await RemovedCylinders.read(_db, diveId)).removed;
+          bool wasRemoved(TankData tank) => removed.any(
+            (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+          );
+          // A gas with no row of its own may be one a combine folded into
+          // another computer's cylinder, which records this computer as
+          // sharing it: the reading goes there, not to a second copy of
+          // the cylinder (issue #5799). The cylinders still on the dive are
+          // matched first, through every rule, so a removed one never takes
+          // a shared row one of them fits; alone, a removed one still pairs,
+          // as the diver may have removed the duplicate this bug left.
+          final unmatched = [
+            for (final tank in tanks)
+              if (!matches.containsKey(tank.index)) tank,
+          ];
+          Map<int, db.DiveTank> matchShared(
+            Iterable<TankData> group,
+            Iterable<db.DiveTank> taken,
+          ) => matchSharedTanks(
+            existingTanks,
+            [
+              for (final tank in group)
+                (
+                  index: tank.index,
+                  o2Percent: tank.o2Percent,
+                  hePercent: tank.hePercent,
+                  role: tank.role,
+                  transmitterSerial: tank.transmitterSerial,
+                  startPressure: tank.startPressure,
+                  endPressure: tank.endPressure,
+                ),
+            ],
+            computerId: computerId,
+            taken: {for (final row in taken) row.id},
+            readingSerials: [for (final tank in tanks) tank.transmitterSerial],
+          );
+          final keptMatches = matchShared(
+            unmatched.where((t) => !wasRemoved(t)),
+            matches.values,
+          );
+          final sharedMatches = {
+            ...keptMatches,
+            ...matchShared(unmatched.where(wasRemoved), [
+              ...matches.values,
+              ...keptMatches.values,
+            ]),
+          };
+          for (final MapEntry(key: index, value: row)
+              in sharedMatches.entries) {
+            tankIdsByIndex[index] = row.id;
+            slotMatched.add(index);
+          }
+          // Its gas switches go to its own cylinders and those it shares
+          // only: on a dive other computers recorded too, a stored cylinder
+          // of the same mix can be one of theirs alone (#2582).
+          final claimed = {
+            for (final row in matches.values) row.id,
+            for (final row in sharedMatches.values) row.id,
+          };
           for (final tank in existingTanks) {
             if (!claimed.contains(tank.id)) continue;
             tankIdByGas.putIfAbsent((
@@ -2346,19 +2415,9 @@ class DiveComputerRepository {
               tank.hePercent,
             ), () => tank.id);
           }
-          // A cylinder the diver removed is not added back, as a re-parse
-          // does not add it (issue #5520): its entry names this computer's
-          // index, which a re-download reads again.
-          final removed = (await RemovedCylinders.read(_db, diveId)).removed;
           final missing = [
             for (final tank in tanks)
-              if (!tankIdsByIndex.containsKey(tank.index) &&
-                  !removed.any(
-                    (c) => c.isParsedTank(
-                      computerId: computerId,
-                      index: tank.index,
-                    ),
-                  ))
+              if (!tankIdsByIndex.containsKey(tank.index) && !wasRemoved(tank))
                 tank,
           ];
           if (missing.isNotEmpty) {

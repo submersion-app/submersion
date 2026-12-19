@@ -70,6 +70,7 @@ class EquipmentItemRow extends EquipmentListRow {
     this.foldKey,
     this.isExpanded = false,
     this.partCount = 0,
+    this.parts = const [],
   }) : _navKey = navKey;
 
   final EquipmentItem item;
@@ -95,6 +96,10 @@ class EquipmentItemRow extends EquipmentListRow {
 
   /// The parts listed under the row, folded or not.
   final int partCount;
+
+  /// Those parts themselves, the row's direct parts only, in the order the
+  /// open row lists them: what a folded assembly's card names (#5869).
+  final List<EquipmentItem> parts;
 }
 
 /// The rows of one build, plus what the page needs to fold, reveal and
@@ -260,6 +265,7 @@ EquipmentRowLayout layoutEquipmentRows({
             foldKey: info.foldKey,
             isExpanded: info.isExpanded,
             partCount: info.partCount,
+            parts: info.parts,
           ),
         );
         navStops.addRow(info.navKey, header: header);

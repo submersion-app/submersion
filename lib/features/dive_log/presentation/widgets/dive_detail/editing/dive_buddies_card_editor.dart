@@ -8,6 +8,7 @@ import 'package:submersion/features/buddies/presentation/widgets/legacy_buddy_re
 import 'package:submersion/features/buddies/presentation/widgets/legacy_buddy_text_section.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_buddies_sitting.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_signatures_sitting.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
@@ -107,6 +108,9 @@ class _DiveBuddiesCardEditorState extends ConsumerState<DiveBuddiesCardEditor> {
               LegacyBuddyTextSection(dive: working, onLink: _linkLegacy),
             BuddyPicker(
               diveId: session.stored.id,
+              // The dive's centre as the sitting holds it, so picking a
+              // centre first brings its people to the top (issue #5814).
+              diveCenterId: session.valueOf(diveCenterField)?.id,
               selectedBuddies: current,
               onChanged: (buddies) {
                 diveBuddiesList.set(session, buddies);

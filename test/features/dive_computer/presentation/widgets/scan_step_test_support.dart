@@ -32,6 +32,7 @@ class FakeDiveComputerService implements pigeon.DiveComputerService {
     pigeon.DiscoveredDevice device, {
     String? fingerprint,
     bool syncClock = false,
+    DateTime? cutoff,
   }) async {}
   @override
   Future<void> cancelDownload() async {}

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_strip_tiles.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_launcher.dart';
-import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
-import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
 
@@ -64,44 +63,15 @@ class SpeciesCropStrip extends StatelessWidget {
   final VoidCallback onClearCover;
   final SpeciesViewerOpener openViewer;
 
-  /// Whether a tile is the cover. A cover may name a smaller animal on a
-  /// photo than the one its tile shows (one tile per photo): then the photo
-  /// is the cover.
-  bool _isCover({String? identificationId, required String mediaId}) {
-    if (coverMediaId != mediaId) return false;
-    final inStrip = crops.any(
-      (c) => c.identificationId == coverIdentificationId,
-    );
-    return inStrip ? coverIdentificationId == identificationId : true;
-  }
-
   @override
   Widget build(BuildContext context) {
     if (crops.isEmpty && uncropped.isEmpty) return const SizedBox.shrink();
-    final tiles = <_StripEntry>[
-      for (final crop in crops)
-        _StripEntry(
-          key: crop.identificationId,
-          mediaId: crop.mediaId,
-          crop: crop,
-          isCover: _isCover(
-            identificationId: crop.identificationId,
-            mediaId: crop.mediaId,
-          ),
-        ),
-      for (final item in uncropped)
-        _StripEntry(
-          key: item.id,
-          mediaId: item.id,
-          photo: item,
-          isCover: _isCover(mediaId: item.id),
-        ),
-    ];
-    // The cover leads; the rest keep their order.
-    final ordered = [
-      ...tiles.where((t) => t.isCover),
-      ...tiles.where((t) => !t.isCover),
-    ];
+    final ordered = speciesStripEntries(
+      crops: crops,
+      uncropped: uncropped,
+      coverMediaId: coverMediaId,
+      coverIdentificationId: coverIdentificationId,
+    );
     return SizedBox(
       height: kSpeciesStripTile,
       child: ListView.separated(
@@ -114,10 +84,8 @@ class SpeciesCropStrip extends StatelessWidget {
     );
   }
 
-  Widget _tile(BuildContext context, _StripEntry entry) {
+  Widget _tile(BuildContext context, SpeciesStripEntry entry) {
     final l10n = context.l10n;
-    final crop = entry.crop;
-    final photo = entry.photo;
     return Semantics(
       button: true,
       label: l10n.marineLife_speciesDetail_openMedia,
@@ -132,53 +100,14 @@ class SpeciesCropStrip extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           child: SizedBox.square(
             dimension: kSpeciesStripTile,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (crop != null)
-                  IdentificationCrop(
-                    mediaId: crop.mediaId,
-                    identificationId: crop.identificationId,
-                  )
-                else if (photo != null)
-                  MediaItemView(
-                    item: photo,
-                    fit: BoxFit.cover,
-                    thumbnail: true,
-                    targetSize: const Size(200, 200),
-                  ),
-                if (crop != null && crop.isVideo)
-                  const PositionedDirectional(
-                    bottom: 4,
-                    end: 4,
-                    child: Icon(
-                      Icons.play_circle_fill,
-                      size: 20,
-                      color: Colors.white,
-                    ),
-                  ),
-                if (entry.isCover)
-                  PositionedDirectional(
-                    top: 4,
-                    start: 4,
-                    child: Tooltip(
-                      message: l10n.marineLife_speciesDetail_cover,
-                      child: const Icon(
-                        Icons.star,
-                        size: 18,
-                        color: Colors.amber,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            child: SpeciesStripThumb(entry: entry),
           ),
         ),
       ),
     );
   }
 
-  void _open(BuildContext context, _StripEntry entry) {
+  void _open(BuildContext context, SpeciesStripEntry entry) {
     if (!media.any((m) => m.id == entry.mediaId)) return;
     final crop = entry.crop;
     final at = crop != null && crop.isVideo && crop.bestMs != null
@@ -187,7 +116,11 @@ class SpeciesCropStrip extends StatelessWidget {
     openViewer(context, media, entry.mediaId, initialVideoPosition: at);
   }
 
-  Future<void> _menu(BuildContext context, _StripEntry entry, Offset at) async {
+  Future<void> _menu(
+    BuildContext context,
+    SpeciesStripEntry entry,
+    Offset at,
+  ) async {
     final l10n = context.l10n;
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     final choice = await showMenu<bool>(
@@ -215,20 +148,4 @@ class SpeciesCropStrip extends StatelessWidget {
       onClearCover();
     }
   }
-}
-
-class _StripEntry {
-  const _StripEntry({
-    required this.key,
-    required this.mediaId,
-    this.crop,
-    this.photo,
-    required this.isCover,
-  });
-
-  final String key;
-  final String mediaId;
-  final SpeciesCrop? crop;
-  final MediaItem? photo;
-  final bool isCover;
 }

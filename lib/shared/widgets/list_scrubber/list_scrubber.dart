@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/haptics/scrubber_haptics.dart';
 import 'package:submersion/shared/widgets/list_scrubber/list_scrubber_geometry.dart';
 import 'package:submersion/shared/widgets/list_scrubber/list_scrubber_mapping.dart';
 import 'package:submersion/shared/widgets/list_scrubber/list_scrubber_panel.dart';
@@ -145,6 +147,9 @@ class _ListScrubberState extends State<ListScrubber> {
   /// The slot the drag last scrolled the list to, or found it showing.
   int? _followedSlot;
   double _dragTop = 0;
+
+  /// The feedback of the drag in progress, null between drags.
+  ScrubberHaptics? _haptics;
   Timer? _hideTimer;
   bool _active = false;
   bool _reportedActive = false;
@@ -162,6 +167,14 @@ class _ListScrubberState extends State<ListScrubber> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_onScroll);
       widget.controller.addListener(_onScroll);
+    }
+    if (_haptics != null &&
+        (!identical(oldWidget.markers, widget.markers) ||
+            oldWidget.slotCount != widget.slotCount)) {
+      _haptics!.track(
+        boundaries: [for (final m in widget.markers) m.slot],
+        lastSlot: _maxSlot,
+      );
     }
     if (oldWidget.busyLabel != null && widget.busyLabel == null) {
       _scheduleHide();
@@ -513,6 +526,13 @@ class _ListScrubberState extends State<ListScrubber> {
                                 _followedSlot = widget.busyLabel == null
                                     ? slot
                                     : null;
+                                _haptics = ScrubberHaptics(
+                                  AppHaptics.of(context),
+                                  boundaries: [
+                                    for (final m in widget.markers) m.slot,
+                                  ],
+                                  lastSlot: _maxSlot,
+                                )..grab();
                                 setState(() => _dragSlot = slot);
                               },
                               onVerticalDragUpdate: (details) =>
@@ -591,6 +611,8 @@ class _ListScrubberState extends State<ListScrubber> {
 
   void _dragTo(double dy, double trackExtent) {
     final top = (_dragTop + dy).clamp(0.0, trackExtent);
+    // What the thumb travelled, not the finger past either end.
+    _haptics?.dragged(top - _dragTop);
     final position = slotPositionForTrack(
       dy: top,
       trackExtent: trackExtent,
@@ -608,6 +630,8 @@ class _ListScrubberState extends State<ListScrubber> {
       return;
     }
     _dragTop = top;
+    final from = _dragSlot;
+    if (from != null) _haptics?.moved(from, slot);
     // The thumb moves with every update, even within one slot.
     setState(() => _dragSlot = slot);
     _follow(position);
@@ -641,6 +665,7 @@ class _ListScrubberState extends State<ListScrubber> {
   }
 
   void _endDrag() {
+    _haptics = null;
     final slot = _dragSlot;
     if (slot == null) return;
     final clamped = math.min(slot, _maxSlot);

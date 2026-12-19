@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
 
 /// A junction participant with the given display [name] and dive_roles [roleId].
 BuddyWithRole _person(String name, String roleId) => BuddyWithRole(
@@ -1161,6 +1162,27 @@ void main() {
       expect(DiveField.summaryFields, contains(DiveField.diveName));
       expect(DiveField.diveName.category, DiveFieldCategory.core);
       expect(DiveField.diveName.displayName, 'Dive Name');
+    });
+  });
+  group('gas columns (issue #5744)', () {
+    final airDive = Dive(
+      id: 'dive-air',
+      dateTime: DateTime(2024, 1, 1),
+      tanks: const [DiveTank(id: 'tank-air')],
+    );
+
+    test('name air in the app language when given one', () {
+      expect(
+        DiveField.primaryGas.extractFromDive(
+          airDive,
+          l10n: AppLocalizationsDe(),
+        ),
+        'Luft',
+      );
+    });
+
+    test('keep the English name without one', () {
+      expect(DiveField.primaryGas.extractFromDive(airDive), 'Air');
     });
   });
 }

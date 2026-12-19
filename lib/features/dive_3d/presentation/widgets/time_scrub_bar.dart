@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Scrubber + play/pause. Owns no state: the page owns the ValueNotifier
 /// and the ScenePlayer so viewport, readout, and bar all observe the same
@@ -42,7 +43,9 @@ class TimeScrubBar extends StatelessWidget {
               onChangeStart: onScrubStart == null
                   ? null
                   : (_) => onScrubStart!(),
-              onChanged: (v) => position.value = v,
+              onChanged: AppHaptics.of(
+                context,
+              ).slider((v) => position.value = v),
             ),
           ),
         ),

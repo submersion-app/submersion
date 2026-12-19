@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_3d/domain/spatial/vertical_exaggeration.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 /// Opens the terrain-appearance editor for the seascape views. [siteId],
@@ -239,10 +240,14 @@ class TerrainAppearanceSheet extends ConsumerWidget {
                 min: 5,
                 max: 200,
                 value: (rampMax / unitInMeters).clamp(5.0, 200.0),
-                onChanged: (v) => update(
-                  appearance.copyWith(
-                    rampMaxDepthMeters: v.roundToDouble() * unitInMeters,
+                onChanged: AppHaptics.of(context).slider(
+                  (v) => update(
+                    appearance.copyWith(
+                      rampMaxDepthMeters: v.roundToDouble() * unitInMeters,
+                    ),
                   ),
+                  min: 5,
+                  max: 200,
                 ),
               ),
               trailing: Text(depthText(rampMax)),
@@ -310,8 +315,14 @@ class TerrainAppearanceSheet extends ConsumerWidget {
               max: 90,
               divisions: 85,
               value: appearance.wallAngleDeg.clamp(5.0, 90.0),
-              onChanged: (v) =>
-                  update(appearance.copyWith(wallAngleDeg: v.roundToDouble())),
+              onChanged: AppHaptics.of(context).slider(
+                (v) => update(
+                  appearance.copyWith(wallAngleDeg: v.roundToDouble()),
+                ),
+                min: 5,
+                max: 90,
+                stepped: true,
+              ),
             ),
             trailing: Text('${appearance.wallAngleDeg.round()}°'),
           ),
@@ -422,7 +433,11 @@ class _ExaggerationSectionState extends ConsumerState<_ExaggerationSection> {
             max: maxManualVerticalExaggeration,
             value: effective,
             label: '${effective.toStringAsFixed(1)}×',
-            onChanged: setOverride,
+            onChanged: AppHaptics.of(context).slider(
+              setOverride,
+              min: minManualVerticalExaggeration,
+              max: maxManualVerticalExaggeration,
+            ),
           ),
           trailing: Text('${effective.toStringAsFixed(1)}×'),
         ),

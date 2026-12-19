@@ -16,8 +16,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
-/// A standard buddy row draws the buddy's flag as a badge on the avatar
-/// (issue #5001); a compact row, with no avatar, draws it beside a Country
+/// A standard buddy row draws the buddy's flag after the name, as a trip
+/// row does (issue #5542, replacing #5001's avatar badge); a compact row, with no avatar, draws it beside a Country
 /// subtitle (issue #4457).
 void main() {
   EntityCardViewConfig<BuddyField> config(
@@ -79,25 +79,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  // A standard row shows the buddy's flag as a badge on the avatar, whatever
-  // its subtitle shows (issue #5001).
-  testWidgets('a row with an email subtitle draws one flag on the avatar', (
+  // A standard row shows the buddy's flag after the name, whatever its
+  // subtitle shows, as a trip row does (issue #5542).
+  testWidgets('a row with an email subtitle draws one flag after the name', (
     tester,
   ) async {
     await pumpStandard(tester);
     expect(find.byType(CountryFlag), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('buddy-avatar-flag')),
-        matching: find.byType(CountryFlag),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('buddy-name-flag')), findsOneWidget);
     final avatar = tester.getRect(find.byType(ProfileAvatar));
+    final name = tester.getRect(find.textContaining('Marco'));
     final flag = tester.getRect(find.byType(CountryFlag));
-    expect(flag.overlaps(avatar), isTrue);
-    expect(flag.center.dx, greaterThan(avatar.center.dx));
-    expect(flag.center.dy, greaterThan(avatar.center.dy));
+    expect(flag.overlaps(avatar), isFalse);
+    expect(flag.left, greaterThan(name.left));
+    expect(flag.center.dy, inInclusiveRange(name.top, name.bottom));
   });
 
   testWidgets('a row with a Country subtitle still draws exactly one flag', (
@@ -106,7 +101,7 @@ void main() {
     await pumpStandard(tester, subtitle: BuddyField.country);
     expect(find.text('Italy'), findsOneWidget);
     expect(find.byType(CountryFlag), findsOneWidget);
-    expect(find.byKey(const ValueKey('buddy-avatar-flag')), findsOneWidget);
+    expect(find.byKey(const ValueKey('buddy-name-flag')), findsOneWidget);
   });
 
   testWidgets('a buddy with no country draws no badge', (tester) async {
@@ -124,7 +119,7 @@ void main() {
       ),
     );
     expect(find.byType(CountryFlag), findsNothing);
-    expect(find.byKey(const ValueKey('buddy-avatar-flag')), findsNothing);
+    expect(find.byKey(const ValueKey('buddy-name-flag')), findsNothing);
   });
 
   testWidgets('a stored code with no country text draws no badge', (
@@ -149,7 +144,7 @@ void main() {
     expect(find.byType(CountryFlag), findsNothing);
   });
 
-  testWidgets('the badge sits on the trailing corner in a right-to-left row', (
+  testWidgets('the flag follows the name in a right-to-left row', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -164,9 +159,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     final avatar = tester.getRect(find.byType(ProfileAvatar));
+    final name = tester.getRect(find.textContaining('Marco'));
     final flag = tester.getRect(find.byType(CountryFlag));
-    expect(flag.center.dx, lessThan(avatar.center.dx));
-    expect(flag.center.dy, greaterThan(avatar.center.dy));
+    expect(flag.right, lessThan(avatar.left));
+    expect(flag.right, lessThan(name.right));
   });
 
   testWidgets('the Buddies switch off hides the badge', (tester) async {
@@ -189,7 +185,7 @@ void main() {
       'subtitle', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpStandard(tester, subtitle: BuddyField.country);
-    expect(find.byKey(const ValueKey('buddy-avatar-flag')), findsOneWidget);
+    expect(find.byKey(const ValueKey('buddy-name-flag')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Italy')), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(r'Italy[\s\S]*Italy')),

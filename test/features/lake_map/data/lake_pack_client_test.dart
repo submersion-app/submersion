@@ -85,6 +85,18 @@ Matcher _fails(LakePackFailure reason) =>
     throwsA(isA<LakePackException>().having((e) => e.reason, 'reason', reason));
 
 void main() {
+  test('the app reads the pack from the organization release', () {
+    // Never from a personal account (issue #1511): the pack lives in
+    // submersion-app/submersion-bathymetry-pack.
+    final url = Uri.parse(kLakePackManifestUrl);
+    expect(url.host, 'github.com');
+    expect(
+      url.path,
+      '/submersion-app/submersion-bathymetry-pack/releases/download/v0/'
+      'manifest.json',
+    );
+  });
+
   test('fetches the manifest and reads names as UTF-8', () async {
     final client = _client(
       // Release assets come without a charset.

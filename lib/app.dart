@@ -58,6 +58,9 @@ import 'package:submersion/features/cylinder_passports/presentation/providers/cy
 import 'package:submersion/features/cylinder_passports/presentation/services/passport_link_dispatcher.dart';
 import 'package:submersion/features/cylinder_passports/presentation/services/recent_passport_tags.dart';
 import 'package:submersion/features/cylinder_passports/presentation/utils/scan_cylinder_tag.dart';
+import 'package:submersion/features/dive_computer/presentation/services/dive_cable_attach_dispatcher.dart';
+import 'package:submersion/features/dive_computer/presentation/services/dive_cable_attach_source.dart';
+import 'package:submersion/features/dive_computer/presentation/services/open_dive_cable_import.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
 import 'package:submersion/features/media/presentation/providers/subscription_polling.dart';
@@ -97,6 +100,8 @@ import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_mode_ribbon.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/haptics/scroll_edge_haptics.dart';
 
 const Locale _defaultFallbackLocale = Locale('en');
 const Set<String> _invalidSystemLocaleLanguageCodes = {'c', 'posix'};
@@ -160,6 +165,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final PassportLinkDispatcher _passportLinks;
   late final SharedIncomingLinks _incomingLinks;
   late final BuddyCardLinkDispatcher _buddyCardLinks;
+
+  /// Download cables plugged in (issue #5689), Android only.
+  late final DiveCableAttachDispatcher _diveCables;
   late final GoRouter _linkRouter;
   bool _hasDivers = false;
   bool _navigationReadyRetryScheduled = false;
@@ -238,6 +246,14 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       alreadyHandled: (text) =>
           ref.read(recentPassportTagsProvider).takeJustHandled(text),
     );
+    _diveCables = DiveCableAttachDispatcher(
+      source: ref.read(diveCableAttachSourceProvider),
+      open: (cable) => openDiveCableImport(
+        container: ref.container,
+        router: _linkRouter,
+        cable: cable,
+      ),
+    );
     // A tag tapped or a file shared on a fresh install waits until setup is
     // over, and one arriving with the app closed waits for the navigator.
     _linkRouter = ref.read(appRouterProvider);
@@ -298,6 +314,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
+      _diveCables.start();
       _incomingLinks.connect();
       // Fill the per-dive sensor summary cache for dives that predate it or
       // changed since. Single-flight, oldest first, no-op when current.
@@ -343,6 +360,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _shares.release();
     unawaited(_passportLinks.dispose());
     unawaited(_buddyCardLinks.dispose());
+    unawaited(_diveCables.dispose());
     unawaited(_incomingLinks.dispose());
     _fileShareHandler.dispose();
     _lifecycleListener.dispose();
@@ -846,6 +864,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     final ready = settled && navigatorBuilt;
     _passportLinks.setReady(ready);
     _buddyCardLinks.setReady(ready);
+    _diveCables.setReady(ready);
     _shares.setReady(ready);
     // One pending retry at most, however many updates arrive meanwhile.
     if (settled && !navigatorBuilt && !_navigationReadyRetryScheduled) {
@@ -1041,7 +1060,19 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         );
         // Here rather than through MaterialApp.scaffoldMessengerKey, which
         // would give the key MaterialApp's plain messenger instead of this one.
-        return AppScaffoldMessenger(key: _scaffoldMessengerKey, child: app);
+        // The haptics scope sits above it, so snack bars and dialogs reach the
+        // setting, and the edge bump hears every list in the app (#5715).
+        return Consumer(
+          builder: (context, ref, child) => HapticsScope(
+            enabled: ref.watch(
+              settingsProvider.select((s) => s.hapticFeedbackEnabled),
+            ),
+            child: child!,
+          ),
+          child: ScrollEdgeHaptics(
+            child: AppScaffoldMessenger(key: _scaffoldMessengerKey, child: app),
+          ),
+        );
       },
     );
   }

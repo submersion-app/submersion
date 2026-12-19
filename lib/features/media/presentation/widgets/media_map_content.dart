@@ -388,7 +388,7 @@ class _MediaMapContentState extends ConsumerState<MediaMapContent>
                       onPressed: () => ref.invalidate(mediaMapPointsProvider),
                     ),
                   IconButton(
-                    icon: const Icon(Icons.zoom_out_map, size: 20),
+                    icon: const Icon(kFitAllIcon, size: 20),
                     tooltip: l10n.diveLog_map_tooltip_fitAllSites,
                     onPressed: () => _animator.fitAll(
                       state.points.map((p) => p.point).toList(),

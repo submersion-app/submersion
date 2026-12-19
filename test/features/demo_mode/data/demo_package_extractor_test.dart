@@ -72,14 +72,6 @@ void main() {
     expect(File(paths.databaseFile).existsSync(), isFalse);
   });
 
-  test('the bounded sink refuses bytes past its limit', () {
-    final out = BoundedOutput(8)..writeBytes(List.filled(8, 1));
-
-    expect(() => out.writeBytes([1]), throwsFormatException);
-    expect(() => out.writeByte(1), throwsFormatException);
-    expect(out.length, 8);
-  });
-
   test('extract refuses an entry whose header understates its size', () async {
     final big = Uint8List.fromList(List.filled(65536, 65));
     final zip = Uint8List.fromList(

@@ -162,7 +162,8 @@ class BuddyGearSection extends ConsumerWidget {
 
     // Only worth saying when it tells the rows apart.
     final namePlaces = rows.map((r) => r.gear.place.id).toSet().length > 1;
-    final title = l10n.buddies_gear_title(buddy.name);
+    // With the suffix, as the page header shows it (issue #5795).
+    final title = l10n.buddies_gear_title(buddy.labelWithSuffix);
 
     final content = <Widget>[
       if (editing != null)
@@ -202,7 +203,7 @@ class BuddyGearSection extends ConsumerWidget {
           title: Text([for (final item in lend.items) item.name].join(', ')),
           subtitle: Text(switch (lend.pick) {
             PlacePick(:final location) => location.name,
-            BuddyPick(:final buddy) => buddy.name,
+            BuddyPick(:final buddy) => buddy.labelWithSuffix,
             NoLocationPick() => l10n.equipment_location_noLocation,
           }),
           trailing: IconButton(

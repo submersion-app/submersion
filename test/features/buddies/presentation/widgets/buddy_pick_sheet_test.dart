@@ -108,6 +108,23 @@ void main() {
     expect(find.text('Sam Okafor'), findsOneWidget);
   });
 
+  testWidgets('search matches a buddy\'s name suffix (issue #5795)', (
+    tester,
+  ) async {
+    final egypt = buddy('eg', 'Test Buddy').copyWith(nameSuffix: 'Egypt');
+    final mexico = buddy('mx', 'Test Buddy').copyWith(nameSuffix: 'Mexico');
+    Buddy? picked;
+    await pump(tester, [egypt, mexico], (b) => picked = b);
+
+    await tester.enterText(find.byType(TextField), 'egy');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Test Buddy'), findsOneWidget);
+    await tester.tap(find.textContaining('Test Buddy'));
+    await tester.pumpAndSettle();
+    expect(picked, egypt);
+  });
+
   testWidgets('a search that matches nobody says so', (tester) async {
     await pump(tester, [anna], (_) {});
 

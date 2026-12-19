@@ -11,6 +11,9 @@ class SyncFactGroup {
     required this.clockColumn,
     required this.columns,
     this.nullClockIsUnset = false,
+    this.rowClockFallback = true,
+    this.nullValueIsUnset = false,
+    this.adoptedKey,
   });
 
   final String name;
@@ -36,6 +39,38 @@ class SyncFactGroup {
   /// settings save. Only a key the side does not send at all (an older peer)
   /// still falls back to the row clock.
   final bool nullClockIsUnset;
+
+  /// Whether a side that sends no clock key at all (a peer on an older
+  /// build) is ordered by its row clock.
+  ///
+  /// On for groups whose columns an older build also wrote, through the row
+  /// clock. Off for a group whose columns are as new as its clock (the
+  /// marine life naming level, issue #5844): such a peer never wrote them,
+  /// and its row clock taking the group would let this device's unchanged
+  /// value beat a level chosen elsewhere before it.
+  final bool rowClockFallback;
+
+  /// Whether a null column value means "never chosen" rather than a clear.
+  ///
+  /// Off where an explicit null is a clear that must travel. On for a value
+  /// that is never unset once chosen (the marine life naming level, issue
+  /// #5844): a winning side's null then keeps this device's value, so a
+  /// payload pairing a newer clock with no value never erases a choice.
+  final bool nullValueIsUnset;
+
+  /// JSON key of one of [columns] that is true when the value was carried
+  /// over from an older setting rather than chosen, or null for a group
+  /// with no such mark.
+  ///
+  /// A chosen value outranks a carried-over one whatever the clocks say,
+  /// and either outranks no value at all; only between two of the same kind
+  /// does the clock decide (the marine life naming level, issue #5844: a
+  /// device that upgrades late must not let its old preference beat a level
+  /// the diver picked on another device).
+  final String? adoptedKey;
+
+  /// The group's value columns' JSON keys: [columns] without [adoptedKey].
+  Iterable<String> get valueKeys => columns.keys.where((k) => k != adoptedKey);
 }
 
 /// Which entities carry fact groups: media's device observations, and a
@@ -91,6 +126,7 @@ abstract final class SyncFactGroups {
       'equipmentListSort': 'equipment_list_sort',
       'siteListGroupBy': 'site_list_group_by',
       'certificationListGroupBy': 'certification_list_group_by',
+      'buddyListGroupBy': 'buddy_list_group_by',
       'equipmentArrangement': 'equipment_arrangement',
       'equipmentGroupByLocation': 'equipment_group_by_location',
       'equipmentCollapsedGroups': 'equipment_collapsed_groups',
@@ -104,8 +140,33 @@ abstract final class SyncFactGroups {
       'certificationListViewMode': 'certification_list_view_mode',
       'courseListViewMode': 'course_list_view_mode',
       'groupTripsInDiveList': 'group_trips_in_dive_list',
+      // The diver's order of dive roles (issue #5581): dragged as often as
+      // a sort is tapped while a diver arranges the list.
+      'diveRoleOrder': 'dive_role_order',
     },
     nullClockIsUnset: true,
+  );
+
+  /// How readily marine life identification suggests a species (issue
+  /// #5844), the diver's choice of naming level. Under the row clock a device
+  /// whose row was newer for any other setting refused the older row that
+  /// carried the level, while the other device kept it, so the two counted
+  /// different species to review for good; and adopting a device's old level
+  /// stamped the row clock, letting its stale copy of every other setting
+  /// win. Under its own clock neither happens. Null is unset, and a peer that
+  /// sends no clock never chose one.
+  static const SyncFactGroup diverSettingsNamingLevel = SyncFactGroup(
+    name: 'namingLevel',
+    clockKey: 'marineLifeNamingLevelHlc',
+    clockColumn: 'marine_life_naming_level_hlc',
+    columns: {
+      'marineLifeNamingLevel': 'marine_life_naming_level',
+      'marineLifeNamingLevelAdopted': 'marine_life_naming_level_adopted',
+    },
+    nullClockIsUnset: true,
+    rowClockFallback: false,
+    nullValueIsUnset: true,
+    adoptedKey: 'marineLifeNamingLevelAdopted',
   );
 
   /// The diver's decision on one of the marine life model's identifications
@@ -130,7 +191,7 @@ abstract final class SyncFactGroups {
 
   static const Map<String, List<SyncFactGroup>> byEntity = {
     'media': [mediaUpload, mediaVerification],
-    'diverSettings': [diverSettingsListArrangement],
+    'diverSettings': [diverSettingsListArrangement, diverSettingsNamingLevel],
     'mediaIdentifications': [identificationDecision],
   };
 
@@ -160,12 +221,49 @@ typedef FactResolution = ({
 /// through the row clock).
 String? _effectiveClock(Map<String, dynamic>? side, SyncFactGroup g) {
   if (side == null) return null;
+  // A side that never chose a value carries no choice, so no clock either:
+  // it can neither win the group nor move this device's clock on, or a later
+  // real choice older than that empty clock would lose
+  // (SyncFactGroup.nullValueIsUnset).
+  if (g.nullValueIsUnset && g.valueKeys.every((k) => side[k] == null)) {
+    return null;
+  }
   final own = side[g.clockKey];
   if (own is String && own.isNotEmpty) return own;
   // Sent, and null: never written (see SyncFactGroup.nullClockIsUnset).
   if (g.nullClockIsUnset && side.containsKey(g.clockKey)) return null;
+  // Not sent: a peer on an older build, which never wrote a group as new as
+  // its clock (see SyncFactGroup.rowClockFallback).
+  if (!g.rowClockFallback) return null;
   final row = side['hlc'];
   return row is String && row.isNotEmpty ? row : null;
+}
+
+/// How [side]'s value for [g] ranks before any clock is compared: 2 for a
+/// chosen value, 1 for one carried over ([SyncFactGroup.adoptedKey]), 0 for
+/// none. Every side ranks alike for a group with no adopted mark.
+int _choiceRank(Map<String, dynamic>? side, SyncFactGroup g) {
+  final key = g.adoptedKey;
+  if (key == null || side == null) return 0;
+  if (g.valueKeys.every((k) => side[k] == null)) return 0;
+  final adopted = side[key];
+  return adopted == true || adopted == 1 ? 1 : 2;
+}
+
+/// Whether [incoming] wins [g] over [held]: by [_choiceRank] first, then by
+/// a strictly newer effective clock.
+bool _winsGroup(
+  Map<String, dynamic> incoming,
+  Map<String, dynamic>? held,
+  SyncFactGroup g,
+) {
+  final incomingRank = _choiceRank(incoming, g);
+  final heldRank = _choiceRank(held, g);
+  if (incomingRank != heldRank) return incomingRank > heldRank;
+  final incomingClock = _effectiveClock(incoming, g);
+  final heldClock = _effectiveClock(held, g);
+  return incomingClock != null &&
+      (heldClock == null || incomingClock.compareTo(heldClock) > 0);
 }
 
 /// Applies each fact group's winner onto [base], the row that won the user
@@ -193,13 +291,16 @@ FactResolution mergeFactGroups({
     final remoteClock = _effectiveClock(remote, g);
     final Map<String, dynamic> winner;
     final String? clock;
+    final rankDecides = _choiceRank(remote, g) != _choiceRank(local, g);
     if (local == null ||
-        (remoteClock != null &&
+        (rankDecides && _winsGroup(remote, local, g)) ||
+        (!rankDecides &&
+            remoteClock != null &&
             (localClock == null || remoteClock.compareTo(localClock) > 0))) {
       winner = remote;
       clock = remoteClock;
       fromRemote.add(g);
-    } else if (localClock == null && remoteClock == null) {
+    } else if (!rankDecides && localClock == null && remoteClock == null) {
       winner = base;
       clock = null;
     } else {
@@ -210,10 +311,19 @@ FactResolution mergeFactGroups({
     // key for a column it does not know, and writing null for it would
     // erase a fact this device legitimately holds; an explicit null IS a
     // clear and must travel. Same distinction the row overlay makes.
+    // A null that means "never chosen" keeps this device's value too
+    // (SyncFactGroup.nullValueIsUnset).
+    // Only when the winner holds no value at all: a winning value takes
+    // its own marks with it.
+    bool keepsLocal(String key) =>
+        g.nullValueIsUnset &&
+        g.valueKeys.every((k) => winner[k] == null) &&
+        local != null &&
+        local[key] != null;
     row = {
       ...row,
       for (final key in g.columns.keys)
-        if (winner.containsKey(key))
+        if (winner.containsKey(key) && !keepsLocal(key))
           key: winner[key]
         else if (local != null && local.containsKey(key))
           key: local[key],
@@ -221,4 +331,55 @@ FactResolution mergeFactGroups({
     };
   }
   return (row: row, fromRemote: fromRemote);
+}
+
+/// [incoming] without each [SyncFactGroup.nullValueIsUnset] group it does
+/// not win over [existing], the copy of the same row a wholesale apply
+/// (adopt) has already taken. Adopt resolves a row by latest export wins;
+/// the live merge orders such a group by its own clock instead, and a copy
+/// that never chose carries no clock at all (issue #5844). Dropped, the keys
+/// leave [existing]'s choice in place, so an adopting device ends where the
+/// devices it joins did. With no [existing] copy, [incoming] stands as it
+/// is, so a library whose only copy never chose still replaces this
+/// device's value. Other groups are left alone: adopt's sequence is their
+/// resolution, and their explicit nulls are clears that must land.
+Map<String, dynamic> withoutOlderFactChoices(
+  String entityType,
+  Map<String, dynamic> incoming,
+  Map<String, dynamic>? existing,
+) {
+  if (existing == null) return incoming;
+  final dropped = <String>{};
+  for (final g in SyncFactGroups.of(entityType)) {
+    if (!g.nullValueIsUnset) continue;
+    if (!_winsGroup(incoming, existing, g)) {
+      dropped.addAll({...g.columns.keys, g.clockKey});
+    }
+  }
+  if (dropped.isEmpty) return incoming;
+  return {
+    for (final e in incoming.entries)
+      if (!dropped.contains(e.key)) e.key: e.value,
+  };
+}
+
+/// Whether [entityType] carries a [SyncFactGroup.nullValueIsUnset] group,
+/// so adopt must compare each copy with the one it already took
+/// ([withoutOlderFactChoices]).
+bool hasUnsetValueFactGroups(String entityType) =>
+    SyncFactGroups.of(entityType).any((g) => g.nullValueIsUnset);
+
+/// The copy among [rows] whose [g] wins over every other's, by the same rule
+/// as a merge: a chosen value over a carried-over one, then the newer clock.
+/// Null for an empty list. Used to keep a fact group when twin rows of one
+/// record collapse (issue #5844).
+Map<String, dynamic>? winningFactCopy(
+  List<Map<String, dynamic>> rows,
+  SyncFactGroup g,
+) {
+  Map<String, dynamic>? best;
+  for (final row in rows) {
+    if (best == null || _winsGroup(row, best, g)) best = row;
+  }
+  return best;
 }
