@@ -160,11 +160,11 @@ void main() {
     // The key carries the request span and the selection generation, so a
     // change to either refetches instead of serving the old cached answer
     // forever.
-    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v6');
+    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v7');
     // Nearby coordinates share the key.
     expect(
       BathymetryRepository.keyFor(const GeoPoint(12.171, -68.281)),
-      '12.16,-68.30@8000v6',
+      '12.16,-68.30@8000v7',
     );
   });
 
@@ -427,7 +427,7 @@ void main() {
       final baseKey = BathymetryRepository.keyFor(bonaire);
       final patchKey = BathymetryRepository.keyFor(bonaire, spanMeters: 500);
       expect(patchKey, isNot(baseKey));
-      expect(patchKey, endsWith('@500v6'));
+      expect(patchKey, endsWith('@500v7'));
       // Omitting spanMeters must reproduce the exact base-square key, so
       // every already-cached base row keeps matching untouched.
       expect(
@@ -569,7 +569,7 @@ void main() {
 
   test('the cache key carries the selection generation', () {
     final key = BathymetryRepository.keyFor(const GeoPoint(12.16, -68.29));
-    expect(key, endsWith('@8000v6'));
+    expect(key, endsWith('@8000v7'));
   });
 
   test('a row written under the previous generation is not reused', () {
@@ -631,6 +631,57 @@ void main() {
 
       expect(await swissSite.hasCachedAnswer(betlis), isFalse);
       expect(await otherSite.hasCachedAnswer(bonaire), isTrue);
+    });
+  });
+
+  group('BathymetryRepository lake pack rows (#1511)', () {
+    BathymetryRepository withSource(String sourceId) => repo(
+      ScriptedSource(() {
+        final g = wetGrid();
+        return BathymetryResolution.ok(
+          BathymetryGrid(
+            originLat: g.originLat,
+            originLon: g.originLon,
+            cellSizeLatDeg: g.cellSizeLatDeg,
+            cellSizeLonDeg: g.cellSizeLonDeg,
+            rows: g.rows,
+            cols: g.cols,
+            depthsMeters: g.depthsMeters,
+            sourceId: sourceId,
+            resolutionMeters: g.resolutionMeters,
+            fetchedAt: g.fetchedAt,
+          ),
+        );
+      }),
+    );
+
+    test(
+      'stale revisions go, the published one and other sources stay',
+      () async {
+        final old = withSource(
+          'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa',
+        );
+        final current = withSource(
+          'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
+        );
+        final other = repo(
+          ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+        );
+        await old.getGrid(betlis);
+        await other.getGrid(bonaire);
+        await old.clearStaleLakePackRows({
+          'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
+        });
+        expect(await current.hasCachedAnswer(betlis), isFalse);
+        expect(await other.hasCachedAnswer(bonaire), isTrue);
+      },
+    );
+
+    test('the Swiss reset clears every lake pack row', () async {
+      final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
+      await pack.getGrid(betlis);
+      await pack.clearLakePackRows();
+      expect(await pack.hasCachedAnswer(betlis), isFalse);
     });
   });
 

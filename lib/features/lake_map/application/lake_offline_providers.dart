@@ -1,0 +1,155 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+/// How a lake is kept for offline use.
+enum LakeOfflineState {
+  /// The current revision is on the device.
+  current,
+
+  /// An older revision is on the device: it still serves the lake offline,
+  /// and a download updates it.
+  outdated,
+}
+
+/// The lakes kept for offline use, by id; lakes without a copy are absent.
+/// Empty without a manifest or an offline store.
+final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
+  ref,
+) async {
+  final manifest = await ref.watch(lakePackManifestProvider.future);
+  final store = await ref.watch(lakeOfflineStoreProvider.future);
+  if (manifest == null || store == null) return const {};
+  final states = <String, LakeOfflineState>{};
+  for (final water in manifest.waters) {
+    if (await store.fileFor(water) != null) {
+      states[water.id] = LakeOfflineState.current;
+    } else if (await store.anyFileFor(water) != null) {
+      states[water.id] = LakeOfflineState.outdated;
+    }
+  }
+  return states;
+});
+
+/// Bytes the lake map keeps on this device: tiles cached while viewing, and
+/// whole lakes downloaded for offline use (partial downloads included).
+typedef LakeStorageUsage = ({int cacheBytes, int offlineBytes});
+
+final lakeStorageUsageProvider = FutureProvider<LakeStorageUsage>((ref) async {
+  final cache = await ref.watch(lakeTileCacheProvider.future);
+  final store = await ref.watch(lakeOfflineStoreProvider.future);
+  return (
+    cacheBytes: await cache?.sizeBytes() ?? 0,
+    offlineBytes: await store?.sizeBytes() ?? 0,
+  );
+});
+
+/// One running lake download: bytes on disk of the archive's total.
+class LakeDownloadProgress {
+  const LakeDownloadProgress(this.received, this.total);
+
+  final int received;
+  final int total;
+
+  /// 0..1, or null while the size is unknown.
+  double? get fraction =>
+      total <= 0 ? null : (received / total).clamp(0.0, 1.0).toDouble();
+}
+
+/// The running offline downloads by lake id, and the actions on offline
+/// lakes and the tile cache (issue #5327). Downloads go on when the
+/// settings page closes; the state lives as long as the app.
+class LakeDownloadsNotifier
+    extends Notifier<Map<String, LakeDownloadProgress>> {
+  final Set<String> _cancelled = {};
+
+  @override
+  Map<String, LakeDownloadProgress> build() => const {};
+
+  /// Downloads [water] for offline use. Returns null when done, or why it
+  /// failed ([LakeDownloadFailure.cancelled] after [cancel]).
+  Future<LakeDownloadFailure?> download(LakeWater water) async {
+    if (state.containsKey(water.id)) return null; // already running
+    final store = await ref.read(lakeOfflineStoreProvider.future);
+    if (store == null) return LakeDownloadFailure.storage;
+    _cancelled.remove(water.id);
+    _set(water.id, LakeDownloadProgress(0, water.asset.size));
+    try {
+      await store.download(
+        water,
+        onProgress: (received, total) {
+          // A step per half percent: a chunk arrives every few kilobytes,
+          // and a rebuild for each would keep the page busy for nothing.
+          final shown = state[water.id]?.received ?? 0;
+          if (received - shown >= total / 200 || received >= total) {
+            _set(water.id, LakeDownloadProgress(received, total));
+          }
+        },
+        cancelled: () => _cancelled.contains(water.id),
+      );
+      // Open the lake from the new copy from now on.
+      final repository = await ref.read(lakeTileRepositoryProvider.future);
+      await repository?.reopen(water);
+      return null;
+    } on LakeDownloadException catch (e) {
+      return e.reason;
+    } finally {
+      _cancelled.remove(water.id);
+      state = {
+        for (final e in state.entries)
+          if (e.key != water.id) e.key: e.value,
+      };
+      ref
+        ..invalidate(lakeOfflineLakesProvider)
+        ..invalidate(lakeStorageUsageProvider);
+    }
+  }
+
+  /// Stops the download of lake [waterId] at its next chunk; what is on disk
+  /// stays, so a new download resumes from there.
+  void cancel(String waterId) {
+    if (state.containsKey(waterId)) _cancelled.add(waterId);
+  }
+
+  /// Removes the offline copy of [water]; the lake is read over the network
+  /// again.
+  Future<void> remove(LakeWater water) async {
+    // Close the open archive first: a file in use cannot be deleted on
+    // Windows.
+    final repository = await ref.read(lakeTileRepositoryProvider.future);
+    await repository?.reopen(water);
+    final store = await ref.read(lakeOfflineStoreProvider.future);
+    await store?.remove(water);
+    ref
+      ..invalidate(lakeOfflineLakesProvider)
+      ..invalidate(lakeStorageUsageProvider);
+  }
+
+  /// Removes every tile cached while viewing lakes. False when some could
+  /// not be removed (in use); what is left stays counted.
+  Future<bool> clearCache() async {
+    try {
+      final cache = await ref.read(lakeTileCacheProvider.future);
+      await cache?.clear();
+      return true;
+    } on FileSystemException {
+      return false;
+    } finally {
+      ref.invalidate(lakeStorageUsageProvider);
+    }
+  }
+
+  void _set(String waterId, LakeDownloadProgress progress) {
+    state = {...state, waterId: progress};
+  }
+}
+
+final lakeDownloadsProvider =
+    NotifierProvider<LakeDownloadsNotifier, Map<String, LakeDownloadProgress>>(
+      LakeDownloadsNotifier.new,
+    );

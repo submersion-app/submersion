@@ -115641,6 +115641,204 @@ abstract class AppLocalizations {
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
 
+  /// 3D lake map page: title while the lake's name is not known yet
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_title;
+
+  /// Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_action_open;
+
+  /// Title of the list of lake pack lakes that open in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'Lakes in 3D'**
+  String get lakeMap_lakes_title;
+
+  /// 3D lake map: tooltip of the button returning the camera to its start pose
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the start view'**
+  String get lakeMap_action_home;
+
+  /// 3D lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get lakeMap_controls_title;
+
+  /// 3D lake map controls sheet: how touch, mouse and keyboard move the view
+  ///
+  /// In en, this message translates to:
+  /// **'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.'**
+  String get lakeMap_controls_help;
+
+  /// 3D lake map controls sheet: switch reversing the horizontal drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse left and right when looking'**
+  String get lakeMap_controls_invertX;
+
+  /// 3D lake map controls sheet: switch reversing the vertical drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse up and down when looking'**
+  String get lakeMap_controls_invertY;
+
+  /// 3D lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse dragging the map'**
+  String get lakeMap_controls_invertGrab;
+
+  /// 3D lake map legend: label of the deepest colour, the given depth and deeper
+  ///
+  /// In en, this message translates to:
+  /// **'{depth}+'**
+  String lakeMap_legend_deeper(String depth);
+
+  /// 3D lake map: credit line naming the depth data's licence holders, a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Depth data: {sources}'**
+  String lakeMap_attribution(String sources);
+
+  /// 3D lake map: the lake or the lake list could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The lake could not be loaded. Check the connection and try again.'**
+  String get lakeMap_error_load;
+
+  /// 3D lake map: no lake data is published or the lake is not in it
+  ///
+  /// In en, this message translates to:
+  /// **'No lake data is available.'**
+  String get lakeMap_error_noPack;
+
+  /// 3D lake map: the device lacks the graphics support the 3D map needs
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot draw the 3D lake map.'**
+  String get lakeMap_error_unsupported;
+
+  /// Offline maps page: header of the 3D lake map section
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_offline_section;
+
+  /// Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles'**
+  String get lakeMap_offline_cache_title;
+
+  /// Offline maps page, 3D lake map section: size of the cached lake tiles on this device
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on this device'**
+  String lakeMap_offline_cache_subtitle(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button deleting the cached lake tiles
+  ///
+  /// In en, this message translates to:
+  /// **'Delete viewed lake tiles'**
+  String get lakeMap_offline_cache_clear;
+
+  /// Offline maps page, 3D lake map section: confirmation after the cached lake tiles were deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles deleted'**
+  String get lakeMap_offline_cache_cleared;
+
+  /// Offline maps page, 3D lake map section: explanation above the list of lakes to download
+  ///
+  /// In en, this message translates to:
+  /// **'Download a lake to view it in 3D without a connection.'**
+  String get lakeMap_offline_hint;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · {size}'**
+  String lakeMap_offline_saved(String size);
+
+  /// Offline maps page, 3D lake map section: progress of a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String lakeMap_offline_progress(String received, String total);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading a lake for offline use
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline use'**
+  String get lakeMap_offline_download;
+
+  /// Offline maps page, 3D lake map section: tooltip of the button stopping a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'Stop download'**
+  String get lakeMap_offline_cancel;
+
+  /// Offline maps page, 3D lake map section: tooltip and confirm button removing a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove offline copy'**
+  String get lakeMap_offline_remove;
+
+  /// Offline maps page, 3D lake map section: title of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {lake}?'**
+  String lakeMap_offline_removeTitle(String lake);
+
+  /// Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'The offline copy is deleted. The lake loads over the network again.'**
+  String get lakeMap_offline_removeMessage;
+
+  /// Offline maps page, 3D lake map section: a lake download failed
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
+  String lakeMap_offline_failed(String lake);
+
+  /// Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the 3D lake map'**
+  String get lakeMap_action_openFull;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
+  ///
+  /// In en, this message translates to:
+  /// **'Older offline copy · update: {size}'**
+  String lakeMap_offline_outdated(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline
+  ///
+  /// In en, this message translates to:
+  /// **'Update offline copy'**
+  String get lakeMap_offline_update;
+
+  /// Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use
+  ///
+  /// In en, this message translates to:
+  /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
+  String get lakeMap_offline_cache_clearFailed;
+
+  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} in 3D'**
+  String lakeMap_overlay_open(String lake);
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:
