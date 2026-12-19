@@ -7,6 +7,7 @@ import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 
 /// The radius every bubble takes under "Same size": the middle of the
 /// single-site range, so the bubbles neither crowd nor vanish.
@@ -163,7 +164,7 @@ class SiteMapPaint {
 /// The Sites layer's paint for the data in scope. Keeps the last paint while
 /// a filter change reloads, so the map does not blank.
 final siteMapPaintProvider = Provider<AsyncValue<SiteMapPaint>>((ref) {
-  final sites = ref.watch(siteMapAggregatesProvider);
+  final sites = ref.watch(siteMapSitesProvider);
   final sizeBy = ref.watch(siteMapSizeByProvider);
   final colorBy = ref.watch(siteMapColorByProvider);
   final counts = switch (colorBy) {

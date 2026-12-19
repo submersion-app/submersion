@@ -6,6 +6,7 @@ import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// The Insights map's data (issue #5871). Each provider ticks on the tables
@@ -39,7 +40,12 @@ final siteMapCategoryCountsProvider =
       final scales = ref.watch(
         settingsProvider.select((s) => s.visibilityScales),
       );
+      final fieldKey = category == SiteMapCategory.customField
+          ? await ref.watch(siteMapCustomFieldKeyProvider.future)
+          : null;
       ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      // Tags, tides, custom fields and courses are not in that stream.
+      ref.invalidateSelfWhen(repository.watchSiteMapMeasureChanges());
       retainFor(ref, const Duration(minutes: 5));
       await awaitInsightsFilterCaches(ref);
       return repository.getSiteMapCategoryCounts(
@@ -47,6 +53,7 @@ final siteMapCategoryCountsProvider =
         scales: scales,
         diverId: diverId,
         filter: filter,
+        customFieldKey: fieldKey,
       );
     });
 
@@ -85,6 +92,24 @@ final siteMapSizeByProvider = StateProvider<SiteMapSizeBy>(
 final siteMapColorByProvider = StateProvider<SiteMapColorBy>(
   (ref) => const SiteMapColorNone(),
 );
+
+/// The currency, gear item and custom field the diver picked for the money,
+/// Gear used and Custom field choices; null until they pick one.
+final siteMapCurrencyChoiceProvider = StateProvider<String?>((ref) => null);
+final siteMapGearItemChoiceProvider = StateProvider<String?>((ref) => null);
+final siteMapCustomFieldKeyChoiceProvider = StateProvider<String?>(
+  (ref) => null,
+);
+
+/// The time the 12-month comparison and Last visit read, as a function so
+/// each read takes the time afresh. In the dives' own convention: the wall
+/// clock written as UTC.
+final siteMapClockProvider = Provider<DateTime Function()>((ref) {
+  return () {
+    final n = DateTime.now();
+    return DateTime.utc(n.year, n.month, n.day, n.hour, n.minute, n.second);
+  };
+});
 
 /// The site whose card is open, if any.
 final selectedMapSiteIdProvider = StateProvider<String?>((ref) => null);

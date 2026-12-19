@@ -1,0 +1,193 @@
+import 'package:drift/drift.dart' hide isNull;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+import '../../data/repositories/map_test_seed.dart';
+
+/// The step 2 map providers (issue #5896) against the real repository.
+void main() {
+  late AppDatabase db;
+  late MapTestSeed seed;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    seed = MapTestSeed(db);
+  });
+
+  tearDown(tearDownTestDatabase);
+
+  Future<ProviderContainer> containerWith([
+    List<Object> extra = const [],
+  ]) async {
+    final c = ProviderContainer(
+      overrides: [...await getBaseOverrides(), ...extra].cast(),
+    );
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  /// The enriched sites once every part has loaded.
+  Future<List<SiteMapAggregate>> sitesOf(ProviderContainer c) async {
+    final sub = c.listen(siteMapSitesProvider, (_, _) {});
+    addTearDown(sub.close);
+    for (var i = 0; i < 50 && !c.read(siteMapSitesProvider).hasValue; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    return c.read(siteMapSitesProvider).requireValue;
+  }
+
+  test('sites carry only the extras the choices need', () async {
+    final s = await seed.site();
+    final grouper = await seed.species('Grouper');
+    final d = await seed.dive(siteId: s);
+    await seed.sighting(d, grouper);
+    final c = await containerWith();
+    c.read(siteMapColorByProvider.notifier).state = const SiteMapColorMeasure(
+      SiteMapMeasure.species,
+    );
+
+    final sites = await sitesOf(c);
+    expect(sites.single.values.speciesIds, {grouper});
+    expect(sites.single.values.money, SumCount.zero);
+    expect(c.exists(siteMapMoneyByCurrencyProvider), isFalse);
+    expect(c.exists(siteMapYearChangeProvider), isFalse);
+  });
+
+  test('currency defaults to the largest when the default has none', () async {
+    final c = await containerWith([
+      defaultCurrencyProvider.overrideWithValue('USD'),
+      siteMapMoneyByCurrencyProvider.overrideWith(
+        (ref) async => {
+          'EUR': {'s': const SumCount(100, 1)},
+          'AUD': {'s': const SumCount(300, 1)},
+        },
+      ),
+    ]);
+    expect(await c.read(siteMapCurrencyProvider.future), 'AUD');
+  });
+
+  test('currency prefers the default while it has money', () async {
+    final c = await containerWith([
+      defaultCurrencyProvider.overrideWithValue('EUR'),
+      siteMapMoneyByCurrencyProvider.overrideWith(
+        (ref) async => {
+          'EUR': {'s': const SumCount(100, 1)},
+          'AUD': {'s': const SumCount(300, 1)},
+        },
+      ),
+    ]);
+    expect(await c.read(siteMapCurrencyProvider.future), 'EUR');
+  });
+
+  test('a vanished choice falls back to the first present', () async {
+    final c = await containerWith([
+      siteMapGearItemsProvider.overrideWith(
+        (ref) async => [
+          (id: 'a', name: 'Fins', dives: 4),
+          (id: 'b', name: 'Mask', dives: 2),
+        ],
+      ),
+    ]);
+    c.read(siteMapGearItemChoiceProvider.notifier).state = 'x';
+    expect(await c.read(siteMapGearItemProvider.future), 'a');
+    c.read(siteMapGearItemChoiceProvider.notifier).state = 'b';
+    expect(await c.read(siteMapGearItemProvider.future), 'b');
+  });
+
+  test('money size and spent per dive read one currency', () async {
+    final s = await seed.site();
+    await seed.dive(siteId: s);
+    final c = await containerWith([
+      defaultCurrencyProvider.overrideWithValue('USD'),
+      siteMapMoneyByCurrencyProvider.overrideWith(
+        (ref) async => {
+          'USD': {s: const SumCount(200, 2)},
+          'EUR': {s: const SumCount(90, 1)},
+        },
+      ),
+    ]);
+    c.read(siteMapSizeByProvider.notifier).state = SiteMapSizeBy.money;
+    c.read(siteMapColorByProvider.notifier).state = const SiteMapColorMeasure(
+      SiteMapMeasure.spentPerDive,
+    );
+    expect((await sitesOf(c)).single.values.money, const SumCount(200, 2));
+
+    c.read(siteMapCurrencyChoiceProvider.notifier).state = 'EUR';
+    await c.read(siteMapCurrencyProvider.future);
+    expect((await sitesOf(c)).single.values.money, const SumCount(90, 1));
+  });
+
+  test('money and categories refresh when their own tables change', () async {
+    final diver = await seed.diver();
+    final s = await seed.site();
+    final t = await seed.trip();
+    final d = await seed.dive(siteId: s, diverId: diver, tripId: t);
+    final c = await containerWith([
+      validatedCurrentDiverIdProvider.overrideWith((ref) async => diver),
+      defaultCurrencyProvider.overrideWithValue('USD'),
+    ]);
+    final money = c.listen(siteMapMoneyByCurrencyProvider, (_, _) {});
+    addTearDown(money.close);
+    final tags = c.listen(
+      siteMapCategoryCountsProvider(SiteMapCategory.tag),
+      (_, _) {},
+    );
+    addTearDown(tags.close);
+    expect(await c.read(siteMapMoneyByCurrencyProvider.future), isEmpty);
+    expect(
+      (await c.read(
+        siteMapCategoryCountsProvider(SiteMapCategory.tag).future,
+      ))[s],
+      {'': 1},
+    );
+
+    await db
+        .into(db.tripCosts)
+        .insert(
+          TripCostsCompanion(
+            id: const Value('cost-1'),
+            tripId: Value(t),
+            diverId: Value(diver),
+            kind: const Value('package'),
+            unitAmount: const Value(500),
+            currency: const Value('USD'),
+            status: const Value('paid'),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    await seed.diveTag(d, await seed.tag('Night'));
+
+    Future<T> settled<T>(
+      Future<T> Function() read,
+      bool Function(T) done,
+    ) async {
+      for (var i = 0; i < 100; i++) {
+        final v = await read();
+        if (done(v)) return v;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      return read();
+    }
+
+    final refreshedMoney = await settled(
+      () => c.read(siteMapMoneyByCurrencyProvider.future),
+      (m) => m.isNotEmpty,
+    );
+    expect(refreshedMoney['USD']?[s], const SumCount(500, 1));
+    final refreshedTags = await settled(
+      () => c.read(siteMapCategoryCountsProvider(SiteMapCategory.tag).future),
+      (m) => m[s]?.containsKey('Night') ?? false,
+    );
+    expect(refreshedTags[s], {'Night': 1});
+  });
+}

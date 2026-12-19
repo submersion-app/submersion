@@ -1,0 +1,259 @@
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/providers/retain_for.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/domain/map/site_map_money.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/providers/dive_spending_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+/// The Insights map's step 2 data (issue #5896): what a site can be sized
+/// or colored by beyond its aggregate. Each provider follows the Insights
+/// filter like step 1's, and also ticks on the tables it reads that the
+/// Insights change stream does not follow. None is watched unless a choice
+/// needs it, so a diver coloring by depth reads none of them.
+
+/// The species sighted at each site.
+final siteMapSpeciesProvider = FutureProvider<Map<String, Set<String>>>((
+  ref,
+) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getSiteMapSpecies(diverId: diverId, filter: filter);
+});
+
+/// Each site's dives in the last 12 months and in the 12 before, read at
+/// the clock's time whenever it refreshes.
+final siteMapYearChangeProvider =
+    FutureProvider<Map<String, ({int recent, int prior})>>((ref) async {
+      final repository = ref.watch(insightsRepositoryProvider);
+      final diverId = ref.watch(currentDiverIdProvider);
+      final filter = ref.watch(insightsFilterProvider);
+      final now = ref.watch(siteMapClockProvider)();
+      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      retainFor(ref, const Duration(minutes: 5));
+      await awaitInsightsFilterCaches(ref);
+      return repository.getSiteMapYearChange(
+        now: now,
+        diverId: diverId,
+        filter: filter,
+      );
+    });
+
+/// The money on each site, per currency, for the active diver. Empty with
+/// no diver.
+final siteMapMoneyByCurrencyProvider =
+    FutureProvider<Map<String, Map<String, SumCount>>>((ref) async {
+      final repository = ref.watch(insightsRepositoryProvider);
+      final spending = ref.watch(diveSpendingRepositoryProvider);
+      final filter = ref.watch(insightsFilterProvider);
+      final defaultCurrency = ref.watch(defaultCurrencyProvider);
+      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      ref.invalidateSelfWhen(spending.watchChanges());
+      retainFor(ref, const Duration(minutes: 5));
+      final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+      if (diverId == null) return const {};
+      await awaitInsightsFilterCaches(ref);
+      final data = await spending.load(diverId);
+      final dives = await repository.getSiteMapMoneyDives(
+        diverId: diverId,
+        filter: filter,
+      );
+      return siteMoneyByCurrency(
+        sources: data.sources,
+        loggedDivesByTrip: data.loggedDivesByTrip,
+        parentOfTrip: data.parentOfTrip,
+        dives: dives,
+        defaultCurrency: defaultCurrency,
+      );
+    });
+
+/// The currencies with money on the map, largest total first.
+final siteMapCurrenciesProvider = FutureProvider<List<String>>((ref) async {
+  return currenciesByTotal(
+    await ref.watch(siteMapMoneyByCurrencyProvider.future),
+  );
+});
+
+/// The currency the money choices read: the diver's pick while it has
+/// money, else the default currency while it has money, else the largest.
+/// Null when there is no money at all.
+final siteMapCurrencyProvider = FutureProvider<String?>((ref) async {
+  final present = await ref.watch(siteMapCurrenciesProvider.future);
+  return _pick(
+    ref.watch(siteMapCurrencyChoiceProvider),
+    present,
+    preferred: ref.watch(defaultCurrencyProvider),
+  );
+});
+
+/// The gear used on the map, most dives first.
+final siteMapGearItemsProvider =
+    FutureProvider<List<({String id, String name, int dives})>>((ref) async {
+      final repository = ref.watch(insightsRepositoryProvider);
+      final diverId = ref.watch(currentDiverIdProvider);
+      final filter = ref.watch(insightsFilterProvider);
+      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      retainFor(ref, const Duration(minutes: 5));
+      await awaitInsightsFilterCaches(ref);
+      return repository.getSiteMapGearItems(diverId: diverId, filter: filter);
+    });
+
+/// The gear item Gear used reads: the pick while it is still on the map,
+/// else the most used.
+final siteMapGearItemProvider = FutureProvider<String?>((ref) async {
+  final items = await ref.watch(siteMapGearItemsProvider.future);
+  return _pick(ref.watch(siteMapGearItemChoiceProvider), [
+    for (final i in items) i.id,
+  ]);
+});
+
+/// Each site's dives that used the gear item; empty with none to read.
+final siteMapGearDivesProvider = FutureProvider<Map<String, int>>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  final item = await ref.watch(siteMapGearItemProvider.future);
+  if (item == null) return const {};
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getSiteMapGearDives(
+    equipmentId: item,
+    diverId: diverId,
+    filter: filter,
+  );
+});
+
+/// The custom field keys on the map, most dives first.
+final siteMapCustomFieldKeysProvider =
+    FutureProvider<List<({String key, int dives})>>((ref) async {
+      final repository = ref.watch(insightsRepositoryProvider);
+      final diverId = ref.watch(currentDiverIdProvider);
+      final filter = ref.watch(insightsFilterProvider);
+      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      ref.invalidateSelfWhen(repository.watchSiteMapMeasureChanges());
+      retainFor(ref, const Duration(minutes: 5));
+      await awaitInsightsFilterCaches(ref);
+      return repository.getSiteMapCustomFieldKeys(
+        diverId: diverId,
+        filter: filter,
+      );
+    });
+
+/// The custom field Custom field reads: the pick while it is still on the
+/// map, else the most used.
+final siteMapCustomFieldKeyProvider = FutureProvider<String?>((ref) async {
+  final keys = await ref.watch(siteMapCustomFieldKeysProvider.future);
+  return _pick(ref.watch(siteMapCustomFieldKeyChoiceProvider), [
+    for (final k in keys) k.key,
+  ]);
+});
+
+/// [choice] while it is in [present], else [preferred] while it is, else
+/// the first present; null with none present.
+String? _pick(String? choice, List<String> present, {String? preferred}) {
+  if (present.isEmpty) return null;
+  if (choice != null && present.contains(choice)) return choice;
+  if (preferred != null && present.contains(preferred)) return preferred;
+  return present.first;
+}
+
+/// The extras the current Size by and Color by need.
+({bool species, bool money, bool gear, bool yearChange}) _needs(
+  SiteMapSizeBy size,
+  SiteMapColorBy color,
+) {
+  final measure = color is SiteMapColorMeasure ? color.measure : null;
+  return (
+    species: size == SiteMapSizeBy.species || measure == SiteMapMeasure.species,
+    money:
+        size == SiteMapSizeBy.money || measure == SiteMapMeasure.spentPerDive,
+    gear: measure == SiteMapMeasure.gearShare,
+    yearChange: measure == SiteMapMeasure.yearChange,
+  );
+}
+
+/// The sites with the extras the current choices need merged in; a site an
+/// extra does not mention gets none (no species, no money, no gear dives,
+/// no dives in either period). Keeps the last value while anything reloads,
+/// so the map does not blank.
+final siteMapSitesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>((
+  ref,
+) {
+  final base = ref.watch(siteMapAggregatesProvider);
+  final needs = _needs(
+    ref.watch(siteMapSizeByProvider),
+    ref.watch(siteMapColorByProvider),
+  );
+  final species = needs.species ? ref.watch(siteMapSpeciesProvider) : null;
+  final money = needs.money ? ref.watch(siteMapMoneyByCurrencyProvider) : null;
+  final currency = needs.money ? ref.watch(siteMapCurrencyProvider) : null;
+  final gear = needs.gear ? ref.watch(siteMapGearDivesProvider) : null;
+  final years = needs.yearChange ? ref.watch(siteMapYearChangeProvider) : null;
+
+  final parts = <AsyncValue<Object?>>[
+    base,
+    ?species,
+    ?money,
+    ?currency,
+    ?gear,
+    ?years,
+  ];
+  for (final part in parts) {
+    if (part case AsyncError(
+      :final error,
+      :final stackTrace,
+    ) when !part.hasValue) {
+      return AsyncError(error, stackTrace);
+    }
+  }
+  if (parts.any((p) => !p.hasValue)) return const AsyncLoading();
+
+  final sites = base.requireValue;
+  final speciesBySite = species?.requireValue;
+  final moneyBySite = money == null
+      ? null
+      : money.requireValue[currency!.requireValue] ??
+            const <String, SumCount>{};
+  final gearBySite = gear?.requireValue;
+  final yearsBySite = years?.requireValue;
+  if (speciesBySite == null &&
+      moneyBySite == null &&
+      gearBySite == null &&
+      yearsBySite == null) {
+    return AsyncData(sites);
+  }
+  return AsyncData([
+    for (final s in sites)
+      SiteMapAggregate(
+        siteId: s.siteId,
+        name: s.name,
+        latitude: s.latitude,
+        longitude: s.longitude,
+        values: s.values.copyWith(
+          speciesIds: speciesBySite == null
+              ? null
+              : speciesBySite[s.siteId] ?? const <String>{},
+          money: moneyBySite == null
+              ? null
+              : moneyBySite[s.siteId] ?? SumCount.zero,
+          gearDives: gearBySite == null ? null : gearBySite[s.siteId] ?? 0,
+          recentDives: yearsBySite == null
+              ? null
+              : yearsBySite[s.siteId]?.recent ?? 0,
+          priorDives: yearsBySite == null
+              ? null
+              : yearsBySite[s.siteId]?.prior ?? 0,
+        ),
+      ),
+  ]);
+});
