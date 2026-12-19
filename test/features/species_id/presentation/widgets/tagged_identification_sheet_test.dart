@@ -10,6 +10,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
@@ -225,6 +226,45 @@ void changeSpeciesTests() {
     expect(edits.changed.keys, ['sp_whale_shark']);
     expect(edits.changed['sp_whale_shark']!.speciesId, 'manta');
     expect(edits.changed['sp_whale_shark']!.changedFrom, 'sp_whale_shark');
+  });
+
+  testWidgets('in a swap the label edits the tag that now has its species, '
+      'not the one changed away from it', (tester) async {
+    const turtleTag = SpeciesTagChip(
+      speciesId: 'turtle',
+      storedName: 'Green Turtle',
+      category: SpeciesCategory.turtle,
+      isBuiltIn: false,
+    );
+    final session = await pump(tester, tags: const [turtleTag, whale]);
+    // The swap as the species sheet holds it: each stored tag changed to
+    // the other's species.
+    session.set(
+      photoSpeciesField,
+      SpeciesTagEdits(
+        changed: {
+          'sp_whale_shark': turtleTag.copyWith(changedFrom: 'sp_whale_shark'),
+          'turtle': whale.copyWith(changedFrom: 'turtle'),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('tagged_label_change_species')));
+    await tester.pumpAndSettle();
+    tester
+        .widget<SpeciesPickerSheet>(find.byType(SpeciesPickerSheet))
+        .onSpeciesSelected(manta, (
+          abundance: SightingAbundance.seen,
+          count: 1,
+        ), '');
+    await tester.pumpAndSettle();
+
+    final edits = session.valueOf(photoSpeciesField);
+    // The label names the whale shark: the tag that is the whale shark now
+    // (the turtle's) changes, the one changed to the turtle keeps its pick.
+    expect(edits.changed['turtle']!.speciesId, 'manta');
+    expect(edits.changed['sp_whale_shark']!.speciesId, 'turtle');
   });
 
   testWidgets('no Change species when the animal has no tag on the photo', (

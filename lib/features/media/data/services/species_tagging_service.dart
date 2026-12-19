@@ -124,7 +124,13 @@ class SpeciesTaggingService {
             sighting: sighting,
             otherTagsPointingAtIt: 0,
           )) {
-        await _changer.change(oldSightingId, toSpeciesId);
+        // The photo viewer's Save renames the photo's accepted animals
+        // once for all its changes (issue #5884).
+        await _changer.change(
+          oldSightingId,
+          toSpeciesId,
+          renameAccepted: false,
+        );
         return await _tags.findTagById(tag.id) ??
             await _tags.findTag(mediaId, toSpeciesId);
       }

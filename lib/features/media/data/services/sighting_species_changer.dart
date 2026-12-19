@@ -78,8 +78,18 @@ class SightingSpeciesChanger {
   /// that holds the animals afterwards: [sightingId], or the dive's own
   /// sighting of the species when they were merged. Null when there is no
   /// such sighting.
-  Future<String?> change(String sightingId, String speciesId) async =>
-      (await changeAll({sightingId: speciesId}))[sightingId];
+  ///
+  /// [renameAccepted] off leaves the animals accepted on the photos as they
+  /// are, for a caller that renames them itself, all at once: the photo
+  /// viewer's Save, where a chain of changes renamed one by one would move
+  /// an animal twice.
+  Future<String?> change(
+    String sightingId,
+    String speciesId, {
+    bool renameAccepted = true,
+  }) async => (await _tags.inTransaction(
+    () => _changeAll({sightingId: speciesId}, renameAccepted: renameAccepted),
+  ))[sightingId];
 
   /// Gives every sighting in [finalSpecies] (id to the species it ends
   /// with) its species, as one plan. Merges are decided against the species
@@ -132,6 +142,7 @@ class SightingSpeciesChanger {
   Future<Map<String, String>> _changeAll(
     Map<String, String> finalSpecies, {
     Set<String> keep = const {},
+    bool renameAccepted = true,
   }) async {
     final rows = <Sighting>[];
     for (final id in finalSpecies.keys) {
@@ -169,8 +180,10 @@ class SightingSpeciesChanger {
 
     // The animals accepted as the old species are the new one's, so the
     // label on the photo names it.
-    for (final MapEntry(key: mediaId, value: map) in renames.entries) {
-      await _identifications.renameDecided(mediaId, map);
+    if (renameAccepted) {
+      for (final MapEntry(key: mediaId, value: map) in renames.entries) {
+        await _identifications.renameDecided(mediaId, map);
+      }
     }
 
     // One sighting per species and dive.

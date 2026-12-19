@@ -58,10 +58,17 @@ class TaggedIdentificationSheet extends ConsumerWidget {
     final tag = id == null
         ? null
         : speciesChipsShown(
-            ref,
-            item.id,
-            sitting,
-          ).where((c) => c.speciesId == id || c.changedFrom == id).firstOrNull;
+                ref,
+                item.id,
+                sitting,
+              ).where((c) => c.speciesId == id).firstOrNull ??
+              // A change held on the tag: the label may still name the species
+              // it was changed from.
+              speciesChipsShown(
+                ref,
+                item.id,
+                sitting,
+              ).where((c) => c.changedFrom == id).firstOrNull;
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.all(Spacing.s16),

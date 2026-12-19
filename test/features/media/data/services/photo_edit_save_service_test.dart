@@ -348,6 +348,51 @@ void main() {
       expect(await repo.getTagsForMedia('p1'), hasLength(2));
     });
 
+    test(
+      'a chain renames each accepted animal once: B to C, then A to B',
+      () async {
+        await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_turtle');
+        await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_ray');
+        final identifications = MediaIdentificationRepository();
+        await identifications.storeRun(
+          run(mediaId: 'p1', count: 2),
+          insert: [
+            identification(
+              'i_turtle',
+              mediaId: 'p1',
+              decision: IdentificationDecision.accepted,
+              decidedSpeciesId: 'sp_turtle',
+            ),
+            identification(
+              'i_ray',
+              mediaId: 'p1',
+              decision: IdentificationDecision.accepted,
+              decidedSpeciesId: 'sp_ray',
+            ),
+          ],
+          deleteIds: const [],
+        );
+        final session = await sitting('p1');
+        session.set(
+          photoSpeciesField,
+          SpeciesTagEdits(
+            changed: {
+              'sp_ray': eel.copyWith(changedFrom: 'sp_ray'),
+              'sp_turtle': ray.copyWith(changedFrom: 'sp_turtle'),
+            },
+          ),
+        );
+
+        await save(session);
+
+        final rows = {
+          for (final i in await identifications.forMedia('p1')) i.id: i,
+        };
+        expect(rows['i_turtle']!.decidedSpeciesId, 'sp_ray');
+        expect(rows['i_ray']!.decidedSpeciesId, 'sp_eel');
+      },
+    );
+
     test('a swap ends with the two tags swapped, not merged', () async {
       final turtleTag = await tagging.tagPhoto(
         mediaId: 'p1',
