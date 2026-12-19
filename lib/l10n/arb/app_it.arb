@@ -21367,6 +21367,6 @@
   "training_flags_beachChequered_means": "Zona per tavole da surf e altri mezzi: vietata ai bagnanti",
   "training_flags_beachChequered_where": "Regno Unito e altri paesi",
   "training_flags_beachPurple_name": "Viola",
-  "training_flags_beachPurple_means": "Fauna marina pericolosa come meduse o razze, non squali",
+  "training_flags_beachPurple_means": "Fauna marina pericolosa come meduse o razze; non pensata per segnalare squali",
   "training_flags_beachPurple_where": "Stati Uniti"
 }

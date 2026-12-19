@@ -74844,7 +74844,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'Faune marine dangereuse, comme les méduses ou les raies, pas les requins';
+      'Faune marine dangereuse, comme les méduses ou les raies ; pas destiné à signaler les requins';
 
   @override
   String get training_flags_beachPurple_where => 'États-Unis';

@@ -42990,7 +42990,7 @@
   "@training_flags_group_beachFlags": {"description": "Heading of the beachFlags group in the Flags and shapes topic"},
   "training_flags_alpha_name": "Code flag A (Alpha)",
   "@training_flags_alpha_name": {"description": "Name of the alpha entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
-  "training_flags_alpha_means": "I have a diver down; keep well clear at slow speed. A small dive boat flies a rigid copy.",
+  "training_flags_alpha_means": "I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.",
   "@training_flags_alpha_means": {"description": "What the alpha entry means, from its named source"},
   "training_flags_diverDown_name": "Diver-down flag",
   "@training_flags_diverDown_name": {"description": "Name of the diverDown entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
@@ -43054,7 +43054,7 @@
   "@training_flags_beachChequered_where": {"description": "Where the beachChequered entry's meaning applies"},
   "training_flags_beachPurple_name": "Purple",
   "@training_flags_beachPurple_name": {"description": "Name of the beachPurple entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
-  "training_flags_beachPurple_means": "Dangerous marine life such as jellyfish or stingrays, not sharks",
+  "training_flags_beachPurple_means": "Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks",
   "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
   "training_flags_beachPurple_where": "US",
   "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"}

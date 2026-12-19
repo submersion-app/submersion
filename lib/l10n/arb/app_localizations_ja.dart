@@ -71570,7 +71570,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get training_flags_beachPurple_name => '紫';
 
   @override
-  String get training_flags_beachPurple_means => 'クラゲやエイなど危険な海洋生物（サメは含まない）';
+  String get training_flags_beachPurple_means => 'クラゲやエイなど危険な海洋生物（サメの警告用ではない）';
 
   @override
   String get training_flags_beachPurple_where => 'アメリカ';

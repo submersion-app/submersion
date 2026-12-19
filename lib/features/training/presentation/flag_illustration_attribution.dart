@@ -3,8 +3,9 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart' show rootBundle;
 
 /// The credits for the flag and shape artwork in Training's Reference tab,
-/// under Flags and shapes. The artwork comes from Wikimedia Commons; each
-/// file's author and licence are listed in the notice.
+/// under Flags and shapes. Half the pictures come from Wikimedia Commons and
+/// half were drawn for Submersion; the notice lists each file's author and
+/// licence.
 abstract final class FlagIllustrationAttribution {
   /// The heading the credits are filed under on the license page.
   static const String packageName = 'Flag and shape artwork';

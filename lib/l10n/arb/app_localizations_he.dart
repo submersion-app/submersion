@@ -73164,7 +73164,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'בעלי חיים ימיים מסוכנים כמו מדוזות או טריגונים, לא כרישים';
+      'בעלי חיים ימיים מסוכנים כמו מדוזות או טריגונים; לא נועד להתריע על כרישים';
 
   @override
   String get training_flags_beachPurple_where => 'ארה״ב';

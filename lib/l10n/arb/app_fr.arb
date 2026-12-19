@@ -21367,6 +21367,6 @@
   "training_flags_beachChequered_means": "Zone réservée aux planches de surf et autres engins : interdite aux nageurs",
   "training_flags_beachChequered_where": "Royaume-Uni et autres pays",
   "training_flags_beachPurple_name": "Violet",
-  "training_flags_beachPurple_means": "Faune marine dangereuse, comme les méduses ou les raies, pas les requins",
+  "training_flags_beachPurple_means": "Faune marine dangereuse, comme les méduses ou les raies ; pas destiné à signaler les requins",
   "training_flags_beachPurple_where": "États-Unis"
 }

@@ -73466,7 +73466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_flags_alpha_means =>
-      'I have a diver down; keep well clear at slow speed. A small dive boat flies a rigid copy.';
+      'I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.';
 
   @override
   String get training_flags_diverDown_name => 'Diver-down flag';
@@ -73575,7 +73575,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'Dangerous marine life such as jellyfish or stingrays, not sharks';
+      'Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks';
 
   @override
   String get training_flags_beachPurple_where => 'US';

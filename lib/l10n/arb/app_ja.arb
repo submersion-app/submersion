@@ -21366,6 +21366,6 @@
   "training_flags_beachChequered_means": "サーフボードなどの区域：遊泳者は入らないでください",
   "training_flags_beachChequered_where": "イギリスなど",
   "training_flags_beachPurple_name": "紫",
-  "training_flags_beachPurple_means": "クラゲやエイなど危険な海洋生物（サメは含まない）",
+  "training_flags_beachPurple_means": "クラゲやエイなど危険な海洋生物（サメの警告用ではない）",
   "training_flags_beachPurple_where": "アメリカ"
 }

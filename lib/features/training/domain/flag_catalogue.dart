@@ -33,8 +33,9 @@ class FlagEntry {
 
 /// Every entry, grouped, in on-screen order. Sources for each meaning:
 /// International Code of Signals (Alpha and the code flags), COLREGS Rule 27
-/// (Alpha on a dive boat, the day shape and the lights), and the RNLI and
-/// the United States Lifesaving Association (beach flags).
+/// (Alpha on a dive boat, the day shape and the lights), US state boating law
+/// such as Florida Statutes section 327.331 (the diver-down flag), and the
+/// RNLI and the United States Lifesaving Association (beach flags).
 const List<FlagEntry> kFlagCatalogue = [
   FlagEntry('alpha', FlagGroup.diveFlags),
   FlagEntry('diver_down', FlagGroup.diveFlags, regional: true),

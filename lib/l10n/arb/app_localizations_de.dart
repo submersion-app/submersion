@@ -74449,7 +74449,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ich habe einen Taucher unten; halten Sie bei langsamer Fahrt gut Abstand. Ein kleines Tauchboot führt eine feste Nachbildung.';
 
   @override
-  String get training_flags_diverDown_name => 'Taucherflagge';
+  String get training_flags_diverDown_name => 'Rot-weiße Taucherflagge';
 
   @override
   String get training_flags_diverDown_means =>
@@ -74556,7 +74556,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'Gefährliche Meerestiere wie Quallen oder Stachelrochen, keine Haie';
+      'Gefährliche Meerestiere wie Quallen oder Stachelrochen; nicht als Haiwarnung gedacht';
 
   @override
   String get training_flags_beachPurple_where => 'USA';

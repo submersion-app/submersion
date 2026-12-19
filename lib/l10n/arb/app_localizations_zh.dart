@@ -69997,7 +69997,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get training_flags_beachPurple_name => '紫旗';
 
   @override
-  String get training_flags_beachPurple_means => '有水母或魟鱼等危险海洋生物（不指鲨鱼）';
+  String get training_flags_beachPurple_means => '有水母或魟鱼等危险海洋生物（并非用于警示鲨鱼）';
 
   @override
   String get training_flags_beachPurple_where => '美国';

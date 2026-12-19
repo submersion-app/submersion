@@ -74529,7 +74529,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_briefingNote =>
-      'Aprenda aqui a reconhecê-las, mas no local siga as regras locais e os salva-vidas. As bandeiras de praia variam de país para país.';
+      'Aprenda aqui a reconhecê-las, mas no local siga as regras locais e os nadadores-salvadores. As bandeiras de praia variam de país para país.';
 
   @override
   String get training_flags_sources =>
@@ -74612,7 +74612,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_beachRedYellow_means =>
-      'Área vigiada por salva-vidas: o lugar mais seguro para nadar. Hasteadas em pares nos seus limites.';
+      'Área vigiada por nadadores-salvadores: o lugar mais seguro para nadar. Hasteadas em pares nos seus limites.';
 
   @override
   String get training_flags_beachRedYellow_where =>
@@ -74653,7 +74653,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_beachChequered_means =>
-      'Zona para pranchas de surfe e outras embarcações: banhistas não entram';
+      'Zona para pranchas de surf e outras embarcações: banhistas não entram';
 
   @override
   String get training_flags_beachChequered_where =>
@@ -74664,7 +74664,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'Animais marinhos perigosos, como águas-vivas ou raias, não tubarões';
+      'Animais marinhos perigosos, como alforrecas ou raias; não se destina a assinalar tubarões';
 
   @override
   String get training_flags_beachPurple_where => 'EUA';

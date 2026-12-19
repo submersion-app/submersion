@@ -160,6 +160,9 @@ void main() {
         )
         .top;
     expect(titleTop('night_lights'), titleTop('day_shape'));
+    // A tall N over C beside a square flag in the code flags group.
+    await _scrollTo(tester, _card('november_charlie'));
+    expect(titleTop('november_charlie'), titleTop('whiskey'));
   });
 
   testWidgets('phone at text scale 2 in German lays out without overflow', (

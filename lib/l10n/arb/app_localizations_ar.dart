@@ -75919,7 +75919,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس أسماك القرش';
+      'كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس المقصود به التحذير من أسماك القرش';
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';

@@ -21461,7 +21461,7 @@
   "training_flags_group_beachFlags": "Strandflaggen",
   "training_flags_alpha_name": "Signalflagge A (Alpha)",
   "training_flags_alpha_means": "Ich habe einen Taucher unten; halten Sie bei langsamer Fahrt gut Abstand. Ein kleines Tauchboot führt eine feste Nachbildung.",
-  "training_flags_diverDown_name": "Taucherflagge",
+  "training_flags_diverDown_name": "Rot-weiße Taucherflagge",
   "training_flags_diverDown_means": "Taucher in der Nähe im Wasser; Abstand halten und langsam fahren.",
   "training_flags_diverDown_where": "Nordamerika und einige andere Länder, oft an einer Boje",
   "training_flags_dayShape_name": "Ball, Rhombus, Ball",
@@ -21492,6 +21492,6 @@
   "training_flags_beachChequered_means": "Bereich für Surfbretter und andere Wasserfahrzeuge: Schwimmer bleiben draußen",
   "training_flags_beachChequered_where": "Großbritannien und andere",
   "training_flags_beachPurple_name": "Violett",
-  "training_flags_beachPurple_means": "Gefährliche Meerestiere wie Quallen oder Stachelrochen, keine Haie",
+  "training_flags_beachPurple_means": "Gefährliche Meerestiere wie Quallen oder Stachelrochen; nicht als Haiwarnung gedacht",
   "training_flags_beachPurple_where": "USA"
 }

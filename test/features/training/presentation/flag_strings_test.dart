@@ -70,7 +70,9 @@ void main() {
     }
   });
 
-  test('code flag names keep their Latin letter', () async {
+  test('code flag names keep their letter as a word of its own', () async {
+    // The phonetic names already hold the letters, so match the letter alone.
+    RegExp alone(String letter) => RegExp('(^|[^A-Za-z])$letter([^A-Za-z]|\$)');
     const letters = {
       'alpha': ['A'],
       'oscar': ['O'],
@@ -83,9 +85,36 @@ void main() {
       letters.forEach((id, expected) {
         final name = flagText(l10n, _entry(id)).name;
         for (final letter in expected) {
-          expect(name, contains(letter), reason: '$locale $id');
+          expect(name, matches(alone(letter)), reason: '$locale $id');
         }
       });
+    }
+  });
+
+  test('wording a diver can rely on', () async {
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    // Rule 27(e): a small dive boat exhibits a rigid replica of flag A.
+    expect(
+      flagText(en, _entry('alpha')).means,
+      contains('shows a rigid replica'),
+    );
+    // USLA: purple is not intended for sharks, but some beaches fly it so.
+    expect(
+      flagText(en, _entry('beach_purple')).means,
+      contains('not meant to signal sharks'),
+    );
+    final nl = await AppLocalizations.delegate.load(const Locale('nl'));
+    for (final s in _allStrings(nl)) {
+      expect(s.toLowerCase(), isNot(contains('duikboot')), reason: 'submarine');
+    }
+    final de = await AppLocalizations.delegate.load(const Locale('de'));
+    // Plain "Taucherflagge" is also used for flag A.
+    expect(flagText(de, _entry('diver_down')).name, 'Rot-weiße Taucherflagge');
+    final pt = await AppLocalizations.delegate.load(const Locale('pt'));
+    for (final s in _allStrings(pt)) {
+      for (final brazilian in ['salva-vidas', 'águas-vivas', 'surfe']) {
+        expect(s, isNot(contains(brazilian)), reason: 'the app uses pt-PT');
+      }
     }
   });
 

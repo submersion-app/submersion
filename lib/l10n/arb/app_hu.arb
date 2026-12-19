@@ -21367,6 +21367,6 @@
   "training_flags_beachChequered_means": "Szörfdeszkák és más vízi járművek zónája: úszóknak tilos",
   "training_flags_beachChequered_where": "Egyesült Királyság és más országok",
   "training_flags_beachPurple_name": "Lila",
-  "training_flags_beachPurple_means": "Veszélyes tengeri élőlények, például medúzák vagy ráják, nem cápák",
+  "training_flags_beachPurple_means": "Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál",
   "training_flags_beachPurple_where": "USA"
 }

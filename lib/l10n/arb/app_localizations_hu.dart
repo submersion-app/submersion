@@ -74245,7 +74245,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'Veszélyes tengeri élőlények, például medúzák vagy ráják, nem cápák';
+      'Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál';
 
   @override
   String get training_flags_beachPurple_where => 'USA';

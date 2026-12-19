@@ -115770,7 +115770,7 @@ abstract class AppLocalizations {
   /// What the alpha entry means, from its named source
   ///
   /// In en, this message translates to:
-  /// **'I have a diver down; keep well clear at slow speed. A small dive boat flies a rigid copy.'**
+  /// **'I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.'**
   String get training_flags_alpha_means;
 
   /// Name of the diverDown entry in Flags and shapes. Code flags keep their Latin letter and phonetic name
@@ -115962,7 +115962,7 @@ abstract class AppLocalizations {
   /// What the beachPurple entry means, from its named source
   ///
   /// In en, this message translates to:
-  /// **'Dangerous marine life such as jellyfish or stingrays, not sharks'**
+  /// **'Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks'**
   String get training_flags_beachPurple_means;
 
   /// Where the beachPurple entry's meaning applies

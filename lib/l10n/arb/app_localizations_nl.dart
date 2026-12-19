@@ -74116,7 +74116,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_reference_flags_subtitle =>
-      'Duik-, boot- en strandvlaggen, en signalen van duikboten';
+      'Duik-, boot- en strandvlaggen, en signalen van duikschepen';
 
   @override
   String get training_flags_briefingNote =>
@@ -74130,7 +74130,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get training_flags_group_diveFlags => 'Duikvlaggen';
 
   @override
-  String get training_flags_group_boatSignals => 'Signalen van duikboten';
+  String get training_flags_group_boatSignals => 'Signalen van duikschepen';
 
   @override
   String get training_flags_group_codeFlags => 'Seinvlaggen';
@@ -74143,7 +74143,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_alpha_means =>
-      'Ik heb een duiker onder water; blijf op ruime afstand en vaar langzaam. Een kleine duikboot voert een stijve kopie.';
+      'Ik heb een duiker onder water; blijf op ruime afstand en vaar langzaam. Een klein duikschip voert een starre replica.';
 
   @override
   String get training_flags_diverDown_name => 'Duikersvlag';
@@ -74252,7 +74252,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_means =>
-      'Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen, geen haaien';
+      'Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing';
 
   @override
   String get training_flags_beachPurple_where => 'VS';
