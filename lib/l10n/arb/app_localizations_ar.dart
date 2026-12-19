@@ -9217,9 +9217,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_row_exit => 'الخروج';
 
   @override
-  String get diveLog_edit_row_notSet => 'غير محدد';
-
-  @override
   String get diveLog_edit_row_site => 'الموقع';
 
   @override

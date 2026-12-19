@@ -8575,9 +8575,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_row_exit => '出水';
 
   @override
-  String get diveLog_edit_row_notSet => '未设置';
-
-  @override
   String get diveLog_edit_row_site => '潜点';
 
   @override

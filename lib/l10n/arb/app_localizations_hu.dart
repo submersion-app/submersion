@@ -9019,9 +9019,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Kiszállás';
 
   @override
-  String get diveLog_edit_row_notSet => 'Nincs megadva';
-
-  @override
   String get diveLog_edit_row_site => 'Merülőhely';
 
   @override

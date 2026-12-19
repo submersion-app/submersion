@@ -9037,9 +9037,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Ausstieg';
 
   @override
-  String get diveLog_edit_row_notSet => 'Nicht gesetzt';
-
-  @override
   String get diveLog_edit_row_site => 'Tauchplatz';
 
   @override

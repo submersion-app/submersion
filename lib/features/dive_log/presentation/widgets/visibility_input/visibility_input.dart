@@ -54,7 +54,11 @@ class _VisibilityInputState extends State<VisibilityInput> {
 
   void _pick(VisibilityInputMode mode) {
     _tapped = mode;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tapped = null);
+    // A frame is asked for too: an owner that refuses the tap rebuilds
+    // nothing, and the tap must not wait to open a later Precise row.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _tapped = null)
+      ..ensureVisualUpdate();
     widget.onModeChanged(mode);
   }
 
@@ -156,6 +160,6 @@ class _VisibilityInputState extends State<VisibilityInput> {
   }
 }
 
-/// The widget.caption row's side inset, matching the form row's label: off the
+/// The caption row's side inset, matching the form row's label: off the
 /// spacing scale because `FormRow` places its label 14 in.
 const double _captionInset = 14;

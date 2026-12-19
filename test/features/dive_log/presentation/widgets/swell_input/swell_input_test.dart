@@ -82,6 +82,45 @@ void main() {
       expect(find.text('Not set'), findsOneWidget);
     });
 
+    testWidgets('a tap the owner ignores does not open a later Precise', (
+      tester,
+    ) async {
+      // The owner refuses the tap, then shows Precise on its own (a sitting
+      // swapped in, say): that row rests, as any form opening in Precise.
+      final mode = ValueNotifier(SwellInputMode.range);
+      addTearDown(mode.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ValueListenableBuilder<SwellInputMode>(
+              valueListenable: mode,
+              builder: (context, current, _) => SwellInput(
+                mode: current,
+                onModeChanged: (_) {},
+                controller: controller,
+                depthSymbol: 'm',
+                inputValidator: null,
+                onPreciseChanged: (_) {},
+                band: null,
+                onBandChanged: (_) {},
+                caption: null,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Precise'));
+      await tester.pumpAndSettle();
+
+      mode.value = SwellInputMode.precise;
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EditableText), findsNothing);
+    });
+
     testWidgets('coming back to Precise after Range opens it again', (
       tester,
     ) async {

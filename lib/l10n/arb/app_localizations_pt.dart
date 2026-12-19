@@ -9043,9 +9043,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Saída';
 
   @override
-  String get diveLog_edit_row_notSet => 'Não definido';
-
-  @override
   String get diveLog_edit_row_site => 'Ponto de mergulho';
 
   @override

@@ -8855,9 +8855,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_row_exit => 'יציאה';
 
   @override
-  String get diveLog_edit_row_notSet => 'לא הוגדר';
-
-  @override
   String get diveLog_edit_row_site => 'אתר';
 
   @override

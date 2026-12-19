@@ -8909,9 +8909,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Exit';
 
   @override
-  String get diveLog_edit_row_notSet => 'Not set';
-
-  @override
   String get diveLog_edit_row_site => 'Site';
 
   @override

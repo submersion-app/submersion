@@ -8701,9 +8701,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_row_exit => 'エキジット';
 
   @override
-  String get diveLog_edit_row_notSet => '未設定';
-
-  @override
   String get diveLog_edit_row_site => 'サイト';
 
   @override

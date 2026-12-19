@@ -14026,12 +14026,6 @@ abstract class AppLocalizations {
   /// **'Exit'**
   String get diveLog_edit_row_exit;
 
-  /// Placeholder for unset picker rows
-  ///
-  /// In en, this message translates to:
-  /// **'Not set'**
-  String get diveLog_edit_row_notSet;
-
   /// Row label: dive site picker
   ///
   /// In en, this message translates to:

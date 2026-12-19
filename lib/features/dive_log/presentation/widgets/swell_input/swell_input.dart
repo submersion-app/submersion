@@ -53,7 +53,11 @@ class _SwellInputState extends State<SwellInput> {
 
   void _pick(SwellInputMode mode) {
     _tapped = mode;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tapped = null);
+    // A frame is asked for too: an owner that refuses the tap rebuilds
+    // nothing, and the tap must not wait to open a later Precise row.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _tapped = null)
+      ..ensureVisualUpdate();
     widget.onModeChanged(mode);
   }
 

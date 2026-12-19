@@ -9041,9 +9041,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Salida';
 
   @override
-  String get diveLog_edit_row_notSet => 'Sin definir';
-
-  @override
   String get diveLog_edit_row_site => 'Punto de buceo';
 
   @override

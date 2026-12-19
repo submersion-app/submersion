@@ -257,7 +257,7 @@ String cylinderHandSetValueText(
     ),
     _ => null,
   };
-  return text ?? l10n.diveLog_edit_row_notSet;
+  return text ?? l10n.common_placeholder_notSet;
 }
 
 /// A cylinder volume as the review reads it. Precise, it shows more
@@ -383,7 +383,7 @@ String handSetValueText(
     (_, null) || (HandSetField.diluent, _) => null,
     (_, final Object other) => '$other',
   };
-  return text ?? l10n.diveLog_edit_row_notSet;
+  return text ?? l10n.common_placeholder_notSet;
 }
 
 /// A mix by its name, "EAN32", and with [decimals] its percentages too,

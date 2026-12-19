@@ -9059,9 +9059,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Sortie';
 
   @override
-  String get diveLog_edit_row_notSet => 'Non défini';
-
-  @override
   String get diveLog_edit_row_site => 'Site';
 
   @override

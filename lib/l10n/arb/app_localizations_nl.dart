@@ -8994,9 +8994,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Uit het water';
 
   @override
-  String get diveLog_edit_row_notSet => 'Niet ingesteld';
-
-  @override
   String get diveLog_edit_row_site => 'Duikstek';
 
   @override

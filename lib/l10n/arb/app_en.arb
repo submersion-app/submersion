@@ -5417,10 +5417,6 @@
   "@diveLog_edit_row_exit": {
     "description": "Row label: exit date and time"
   },
-  "diveLog_edit_row_notSet": "Not set",
-  "@diveLog_edit_row_notSet": {
-    "description": "Placeholder for unset picker rows"
-  },
   "diveLog_edit_row_site": "Site",
   "@diveLog_edit_row_site": {
     "description": "Row label: dive site picker"

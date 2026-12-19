@@ -373,7 +373,7 @@ void main() {
     test('reads a missing value as not set', () {
       expect(
         cylinder(CylinderHandSetField.volume, null),
-        l10n.diveLog_edit_row_notSet,
+        l10n.common_placeholder_notSet,
       );
     });
 

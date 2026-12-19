@@ -72,10 +72,30 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
   final _focusNode = FocusNode();
 
   @override
+  void initState() {
+    super.initState();
+    // The default cue gives way to the caret while the field is focused
+    // ([blankRowPlaceholder]).
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
-    _focusNode.dispose();
+    _focusNode
+      ..removeListener(_onFocusChange)
+      ..dispose();
     super.dispose();
   }
+
+  String? get _hint => blankRowPlaceholder(
+    context,
+    widget.placeholder,
+    focused: _focusNode.hasFocus,
+  );
 
   Iterable<String> _optionsFor(String text) {
     final query = text.trim();
@@ -138,7 +158,7 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
               errorBorder: InputBorder.none,
               focusedErrorBorder: InputBorder.none,
               contentPadding: EdgeInsets.zero,
-              hintText: blankRowPlaceholder(context, widget.placeholder),
+              hintText: _hint,
             ),
           ),
           if (widget.caption != null) _caption(theme),
@@ -193,10 +213,7 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
                               errorBorder: InputBorder.none,
                               focusedErrorBorder: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
-                              hintText: blankRowPlaceholder(
-                                context,
-                                widget.placeholder,
-                              ),
+                              hintText: _hint,
                             ),
                             onFieldSubmitted: (_) => onFieldSubmitted(),
                           ),

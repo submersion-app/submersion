@@ -9043,9 +9043,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_edit_row_exit => 'Uscita';
 
   @override
-  String get diveLog_edit_row_notSet => 'Non impostato';
-
-  @override
   String get diveLog_edit_row_site => 'Sito';
 
   @override

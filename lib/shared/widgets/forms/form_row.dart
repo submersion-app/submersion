@@ -317,6 +317,23 @@ class _FormRowState extends State<FormRow> {
   /// to the sheet; resting it would unmount the field the answer lands in.
   bool _annotating = false;
 
+  /// Whether focus is in the open field, where the default cue gives way to
+  /// the caret ([blankRowPlaceholder]). Read off a [Focus] around the field,
+  /// which sees its focus whichever node the field was given.
+  bool _fieldFocused = false;
+
+  Widget _trackingFieldFocus(Widget field) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (focused) {
+      if (mounted && focused != _fieldFocused) {
+        setState(() => _fieldFocused = focused);
+      }
+    },
+    child: field,
+  );
+
   Future<AnnotationRequestResult?> _annotate(String selectedWords) async {
     _annotating = true;
     try {
@@ -401,7 +418,11 @@ class _FormRowState extends State<FormRow> {
       focusedErrorBorder: InputBorder.none,
       disabledBorder: InputBorder.none,
       contentPadding: EdgeInsets.zero,
-      hintText: blankRowPlaceholder(context, widget.placeholder),
+      hintText: blankRowPlaceholder(
+        context,
+        widget.placeholder,
+        focused: _fieldFocused,
+      ),
       suffixText: widget.suffixText,
     );
   }
@@ -486,19 +507,21 @@ class _FormRowState extends State<FormRow> {
           children: [
             _visibleLabel(context),
             const SizedBox(height: Spacing.s4),
-            MarkdownNotesField(
-              controller: widget.controller!,
-              focusNode: _fieldFocusNode,
-              autofocus: _editing && !_alwaysMounted,
-              maxLines: widget.maxLines,
-              validator: widget.validator ?? widget.inputValidator,
-              onChanged: widget.onChanged,
-              textCapitalization: widget.textCapitalization,
-              style: Theme.of(context).textTheme.bodyMedium,
-              decoration: widget.decoration ?? _bareDecoration(context),
-              onPreviewChanged: (on) => _previewing = on,
-              onAnnotate: widget.onAnnotate == null ? null : _annotate,
-              semanticsLabel: widget.label,
+            _trackingFieldFocus(
+              MarkdownNotesField(
+                controller: widget.controller!,
+                focusNode: _fieldFocusNode,
+                autofocus: _editing && !_alwaysMounted,
+                maxLines: widget.maxLines,
+                validator: widget.validator ?? widget.inputValidator,
+                onChanged: widget.onChanged,
+                textCapitalization: widget.textCapitalization,
+                style: Theme.of(context).textTheme.bodyMedium,
+                decoration: widget.decoration ?? _bareDecoration(context),
+                onPreviewChanged: (on) => _previewing = on,
+                onAnnotate: widget.onAnnotate == null ? null : _annotate,
+                semanticsLabel: widget.label,
+              ),
             ),
           ],
         ),
@@ -527,27 +550,30 @@ class _FormRowState extends State<FormRow> {
                 Expanded(
                   child: namedFormField(
                     widget.label,
-                    TextFormField(
-                      controller: widget.controller,
-                      focusNode: _fieldFocusNode,
-                      autofocus: _editing && !_alwaysMounted,
-                      maxLines: widget.maxLines,
-                      keyboardType: widget.keyboardType,
-                      textCapitalization: widget.textCapitalization,
-                      inputFormatters: widget.inputFormatters,
-                      validator: widget.validator ?? widget.inputValidator,
-                      autovalidateMode: widget.inputValidator != null
-                          ? AutovalidateMode.onUserInteraction
-                          : null,
-                      onChanged: widget.onChanged,
-                      textAlign: widget.maxLines > 1
-                          ? TextAlign.start
-                          : TextAlign.end,
-                      style: theme.textTheme.bodyMedium,
-                      decoration: widget.decoration ?? _bareDecoration(context),
-                      onFieldSubmitted: _alwaysMounted
-                          ? null
-                          : (_) => setState(() => _editing = false),
+                    _trackingFieldFocus(
+                      TextFormField(
+                        controller: widget.controller,
+                        focusNode: _fieldFocusNode,
+                        autofocus: _editing && !_alwaysMounted,
+                        maxLines: widget.maxLines,
+                        keyboardType: widget.keyboardType,
+                        textCapitalization: widget.textCapitalization,
+                        inputFormatters: widget.inputFormatters,
+                        validator: widget.validator ?? widget.inputValidator,
+                        autovalidateMode: widget.inputValidator != null
+                            ? AutovalidateMode.onUserInteraction
+                            : null,
+                        onChanged: widget.onChanged,
+                        textAlign: widget.maxLines > 1
+                            ? TextAlign.start
+                            : TextAlign.end,
+                        style: theme.textTheme.bodyMedium,
+                        decoration:
+                            widget.decoration ?? _bareDecoration(context),
+                        onFieldSubmitted: _alwaysMounted
+                            ? null
+                            : (_) => setState(() => _editing = false),
+                      ),
                     ),
                   ),
                 ),
@@ -555,6 +581,9 @@ class _FormRowState extends State<FormRow> {
             ),
           );
         }
+        // At rest no field is on show, so none is focused; the [Focus] that
+        // reported it went with the field, before it could say it lost it.
+        _fieldFocused = false;
         return AnimatedBuilder(
           animation: widget.controller!,
           builder: (context, _) {

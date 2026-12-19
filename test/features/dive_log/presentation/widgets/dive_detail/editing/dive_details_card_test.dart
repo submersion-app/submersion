@@ -505,7 +505,9 @@ void main() {
       await tester.tap(find.text(l.diveLog_edit_label_waterType));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(l.diveLog_edit_notSpecified));
+      await tester.tap(
+        find.widgetWithText(ListTile, l.common_placeholder_notSet),
+      );
       await tester.pumpAndSettle();
 
       expect(working(controller).waterType, isNull);
