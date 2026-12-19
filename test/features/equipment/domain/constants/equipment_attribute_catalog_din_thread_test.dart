@@ -1,9 +1,12 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribute_keys.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The DIN thread of a regulator or first stage (issue #5808): offered right
 /// after Connection, and kept only while Connection is DIN.
@@ -92,5 +95,29 @@ void main() {
     expect(attributeDependencyMet(def, (k) => null), isFalse);
     final connection = EquipmentAttributeCatalog.defFor('connection')!;
     expect(attributeDependencyMet(connection, (k) => null), isTrue);
+  });
+
+  test('din_thread has English labels', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(attributeLabel(l10n, 'din_thread'), 'DIN thread');
+    expect(
+      [
+        for (final option in ['g58_200', 'g58_300', 'm26x2'])
+          attributeChoiceLabel(l10n, 'din_thread', option),
+      ],
+      ['G 5/8", 200 bar', 'G 5/8", 300 bar', 'M26×2 (nitrox/O2)'],
+    );
+  });
+
+  test('din_thread is labelled in every locale', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      expect(attributeLabel(l10n, 'din_thread'), isNot('din_thread'));
+      expect(
+        attributeChoiceLabel(l10n, 'din_thread', 'm26x2'),
+        contains('M26'),
+        reason: locale.toLanguageTag(),
+      );
+    }
   });
 }

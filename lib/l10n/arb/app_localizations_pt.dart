@@ -46106,6 +46106,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get attrLabel_connection => 'Conexão';
 
   @override
+  String get attrLabel_din_thread => 'Rosca DIN';
+
+  @override
   String get attrLabel_cold_water_rated => 'Adequado para água fria';
 
   @override
@@ -46591,6 +46594,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Garra (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'LP (baixa pressão)';

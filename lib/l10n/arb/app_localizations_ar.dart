@@ -46796,6 +46796,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrLabel_connection => 'التوصيل';
 
   @override
+  String get attrLabel_din_thread => 'لولب DIN';
+
+  @override
   String get attrLabel_cold_water_rated => 'مخصص للمياه الباردة';
 
   @override
@@ -47277,6 +47280,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'يوك (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\"، 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\"، 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (نيتروكس/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'LP (ضغط منخفض)';

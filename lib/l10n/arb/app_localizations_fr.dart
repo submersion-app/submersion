@@ -46249,6 +46249,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get attrLabel_connection => 'Raccord';
 
   @override
+  String get attrLabel_din_thread => 'Filetage DIN';
+
+  @override
   String get attrLabel_cold_water_rated => 'Adapté à l\'eau froide';
 
   @override
@@ -46733,6 +46736,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Étrier (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'MP (moyenne pression)';

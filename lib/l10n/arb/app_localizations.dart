@@ -71722,6 +71722,12 @@ abstract class AppLocalizations {
   /// **'Connection'**
   String get attrLabel_connection;
 
+  /// No description provided for @attrLabel_din_thread.
+  ///
+  /// In en, this message translates to:
+  /// **'DIN thread'**
+  String get attrLabel_din_thread;
+
   /// No description provided for @attrLabel_cold_water_rated.
   ///
   /// In en, this message translates to:
@@ -72675,6 +72681,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yoke (INT)'**
   String get attrChoice_connection_yoke;
+
+  /// No description provided for @attrChoice_din_thread_g58_200.
+  ///
+  /// In en, this message translates to:
+  /// **'G 5/8\", 200 bar'**
+  String get attrChoice_din_thread_g58_200;
+
+  /// No description provided for @attrChoice_din_thread_g58_300.
+  ///
+  /// In en, this message translates to:
+  /// **'G 5/8\", 300 bar'**
+  String get attrChoice_din_thread_g58_300;
+
+  /// No description provided for @attrChoice_din_thread_m26x2.
+  ///
+  /// In en, this message translates to:
+  /// **'M26×2 (nitrox/O2)'**
+  String get attrChoice_din_thread_m26x2;
 
   /// No description provided for @attrChoice_hose_type_lp.
   ///
