@@ -35132,6 +35132,166 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => 'Especies vistas';
+
+  @override
+  String get insights_map_size_money => 'Dinero gastado';
+
+  @override
+  String get insights_map_measure_species => 'Especies vistas';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Gasto por inmersión';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Primera visita';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Última visita';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Últimos 12 meses frente a los 12 anteriores';
+
+  @override
+  String get insights_map_measure_gearShare => 'Equipo usado';
+
+  @override
+  String get insights_map_category_tide => 'Marea';
+
+  @override
+  String get insights_map_category_tag => 'Etiqueta';
+
+  @override
+  String get insights_map_category_customField => 'Campo personalizado';
+
+  @override
+  String get insights_map_category_course => 'Curso de formación';
+
+  @override
+  String get insights_map_noValue_species => 'Sin especies registradas';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Sin gastos en $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange =>
+      'Sin inmersiones en ninguno de los periodos';
+
+  @override
+  String get insights_map_noValue_tide => 'Sin marea registrada';
+
+  @override
+  String get insights_map_noValue_tag => 'Sin etiquetas';
+
+  @override
+  String get insights_map_noValue_customField => 'Campo sin valor';
+
+  @override
+  String get insights_map_noValue_course => 'Sin inmersiones de curso';
+
+  @override
+  String get insights_map_option_field => 'Campo';
+
+  @override
+  String get insights_map_option_item => 'Elemento';
+
+  @override
+  String get insights_map_option_currency => 'Moneda';
+
+  @override
+  String get insights_map_reason_noFields => 'Sin campos personalizados';
+
+  @override
+  String get insights_map_reason_noGear => 'Sin equipo registrado';
+
+  @override
+  String get insights_map_reason_noCosts => 'Sin costes registrados';
+
+  @override
+  String get insights_map_legend_ignoresDates =>
+      'No tiene en cuenta el intervalo de fechas';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'Menos de 1 mes';
+
+  @override
+  String insights_map_age_ago(String age) {
+    return 'hace $age';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Menos inmersiones';
+
+  @override
+  String get insights_map_change_same => 'Mismo número de inmersiones';
+
+  @override
+  String get insights_map_change_more => 'Más inmersiones';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count especies',
+      one: '$count especie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '$count mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '$count año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Al menos $count inmersiones menos',
+      one: 'Al menos $count inmersión menos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Al menos $count inmersiones más',
+      one: 'Al menos $count inmersión más',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle =>
       'Avistamientos de especies';
 

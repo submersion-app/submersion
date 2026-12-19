@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/presentation/formatters/dive_type_l
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -44,6 +45,7 @@ class SitesLegend extends ConsumerWidget {
     final paint = paintAsync.value;
     if (paint == null) return const SizedBox.shrink();
     final units = ref.watch(unitFormatterProvider);
+    final format = watchSiteMapFormat(ref, context);
     final colorBy = paint.colorBy;
     final typesById =
         colorBy is SiteMapColorCategory &&
@@ -98,7 +100,7 @@ class SitesLegend extends ConsumerWidget {
             colorRows.add(
               swatchRow(
                 MapDataColors.sequentialAt(i, paint.classCount),
-                _range(measure, from, to, units),
+                formatSiteMapRange(measure, from, to, format),
               ),
             );
           }
@@ -173,7 +175,7 @@ class SitesLegend extends ConsumerWidget {
                 ),
                 const SizedBox(width: Spacing.s8),
                 Text(
-                  formatSiteMapSize(paint.sizeBy, value, l10n),
+                  formatSiteMapSize(paint.sizeBy, value, format),
                   style: textTheme.bodySmall,
                 ),
               ],
@@ -205,16 +207,4 @@ class SitesLegend extends ConsumerWidget {
       border: Border.all(color: MapDataColors.outline),
     ),
   );
-
-  /// One class's span, "12m" or "12m–40m".
-  static String _range(
-    SiteMapMeasure measure,
-    double from,
-    double to,
-    UnitFormatter units,
-  ) {
-    final a = formatSiteMapMeasure(measure, from, units);
-    final b = formatSiteMapMeasure(measure, to, units);
-    return a == b ? a : '$a–$b';
-  }
 }

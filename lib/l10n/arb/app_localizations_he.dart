@@ -34257,6 +34257,164 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => 'מינים שנצפו';
+
+  @override
+  String get insights_map_size_money => 'כסף שהוצא';
+
+  @override
+  String get insights_map_measure_species => 'מינים שנצפו';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'הוצאה לצלילה';
+
+  @override
+  String get insights_map_measure_firstVisit => 'ביקור ראשון';
+
+  @override
+  String get insights_map_measure_lastVisit => 'ביקור אחרון';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      '12 החודשים האחרונים מול 12 הקודמים';
+
+  @override
+  String get insights_map_measure_gearShare => 'ציוד בשימוש';
+
+  @override
+  String get insights_map_category_tide => 'גאות ושפל';
+
+  @override
+  String get insights_map_category_tag => 'תגית';
+
+  @override
+  String get insights_map_category_customField => 'שדה מותאם';
+
+  @override
+  String get insights_map_category_course => 'קורס הדרכה';
+
+  @override
+  String get insights_map_noValue_species => 'לא נרשמו מינים';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'אין הוצאות ב-$currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'אין צלילות באף אחת מהתקופות';
+
+  @override
+  String get insights_map_noValue_tide => 'לא נרשמה גאות';
+
+  @override
+  String get insights_map_noValue_tag => 'אין תגיות';
+
+  @override
+  String get insights_map_noValue_customField => 'השדה לא הוגדר';
+
+  @override
+  String get insights_map_noValue_course => 'אין צלילות קורס';
+
+  @override
+  String get insights_map_option_field => 'שדה';
+
+  @override
+  String get insights_map_option_item => 'פריט';
+
+  @override
+  String get insights_map_option_currency => 'מטבע';
+
+  @override
+  String get insights_map_reason_noFields => 'לא נרשמו שדות מותאמים';
+
+  @override
+  String get insights_map_reason_noGear => 'לא נרשם ציוד';
+
+  @override
+  String get insights_map_reason_noCosts => 'לא נרשמו עלויות';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'מתעלם מטווח התאריכים';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'פחות מחודש';
+
+  @override
+  String insights_map_age_ago(String age) {
+    return 'לפני $age';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'פחות צלילות';
+
+  @override
+  String get insights_map_change_same => 'אותו מספר צלילות';
+
+  @override
+  String get insights_map_change_more => 'יותר צלילות';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מינים',
+      one: 'מין אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חודשים',
+      one: 'חודש',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שנים',
+      one: 'שנה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפחות $count צלילות פחות',
+      one: 'לפחות צלילה אחת פחות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפחות $count צלילות יותר',
+      one: 'לפחות צלילה אחת יותר',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
 
   @override

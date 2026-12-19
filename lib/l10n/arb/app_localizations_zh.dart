@@ -33026,6 +33026,158 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get insights_map_size_species => '见到的物种';
+
+  @override
+  String get insights_map_size_money => '花费金额';
+
+  @override
+  String get insights_map_measure_species => '见到的物种';
+
+  @override
+  String get insights_map_measure_spentPerDive => '每次潜水花费';
+
+  @override
+  String get insights_map_measure_firstVisit => '首次到访';
+
+  @override
+  String get insights_map_measure_lastVisit => '最近到访';
+
+  @override
+  String get insights_map_measure_yearChange => '近12个月与之前12个月对比';
+
+  @override
+  String get insights_map_measure_gearShare => '使用的装备';
+
+  @override
+  String get insights_map_category_tide => '潮汐';
+
+  @override
+  String get insights_map_category_tag => '标签';
+
+  @override
+  String get insights_map_category_customField => '自定义字段';
+
+  @override
+  String get insights_map_category_course => '培训课程';
+
+  @override
+  String get insights_map_noValue_species => '未记录物种';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return '没有以$currency计的花费';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => '两个时期均无潜水';
+
+  @override
+  String get insights_map_noValue_tide => '未记录潮汐';
+
+  @override
+  String get insights_map_noValue_tag => '无标签';
+
+  @override
+  String get insights_map_noValue_customField => '字段未填写';
+
+  @override
+  String get insights_map_noValue_course => '无课程潜水';
+
+  @override
+  String get insights_map_option_field => '字段';
+
+  @override
+  String get insights_map_option_item => '装备';
+
+  @override
+  String get insights_map_option_currency => '货币';
+
+  @override
+  String get insights_map_reason_noFields => '未记录自定义字段';
+
+  @override
+  String get insights_map_reason_noGear => '未记录装备';
+
+  @override
+  String get insights_map_reason_noCosts => '未记录费用';
+
+  @override
+  String get insights_map_legend_ignoresDates => '不受日期范围限制';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure（$currency）';
+  }
+
+  @override
+  String get insights_map_age_underMonth => '不到1个月';
+
+  @override
+  String insights_map_age_ago(String age) {
+    return '$age前';
+  }
+
+  @override
+  String get insights_map_change_fewer => '潜水次数减少';
+
+  @override
+  String get insights_map_change_same => '潜水次数相同';
+
+  @override
+  String get insights_map_change_more => '潜水次数增加';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count种',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '减少至少$count次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '增加至少$count次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override

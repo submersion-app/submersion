@@ -1,8 +1,12 @@
 import 'dart:ui';
 
+import 'package:intl/intl.dart';
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/core/theme/map_data_colors.dart';
+import 'package:submersion/core/tide/entities/tide_extremes.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
@@ -12,6 +16,7 @@ import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/formatters/distribution_labels.dart';
 import 'package:submersion/features/insights/presentation/widgets/time_at_depth_format.dart';
+import 'package:submersion/features/tides/presentation/tide_state_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The visibility bands in the order they color, worst to best.
@@ -22,11 +27,38 @@ const List<String> _visibilityBandOrder = [
   'excellent',
 ];
 
+/// The tide states in the order they color: the flood, its slack, the ebb,
+/// its slack.
+const List<String> _tideOrder = ['rising', 'slackHigh', 'falling', 'slackLow'];
+
+/// Days in an average month and year, for ages.
+const double _daysPerMonth = 30.4375;
+const double _daysPerYear = 365.25;
+
+/// What the map's values are formatted against: the diver's units and
+/// language, the time ages are counted to, and the currency money is in.
+class SiteMapFormat {
+  const SiteMapFormat({
+    required this.units,
+    required this.l10n,
+    required this.now,
+    this.currency,
+  });
+
+  final UnitFormatter units;
+  final AppLocalizations l10n;
+
+  /// In the dives' own convention: the wall clock written as UTC.
+  final DateTime now;
+  final String? currency;
+}
+
 String siteMapSizeByLabel(SiteMapSizeBy s, AppLocalizations l10n) =>
     switch (s) {
       SiteMapSizeBy.dives => l10n.insights_map_size_dives,
       SiteMapSizeBy.time => l10n.insights_map_size_time,
-      SiteMapSizeBy.species || SiteMapSizeBy.money => s.name,
+      SiteMapSizeBy.species => l10n.insights_map_size_species,
+      SiteMapSizeBy.money => l10n.insights_map_size_money,
       SiteMapSizeBy.same => l10n.insights_map_size_same,
     };
 
@@ -36,12 +68,12 @@ String siteMapMeasureLabel(SiteMapMeasure m, AppLocalizations l10n) =>
       SiteMapMeasure.averageDepth => l10n.insights_focus_metric_avgDepth,
       SiteMapMeasure.waterTemperature => l10n.insights_focus_metric_waterTemp,
       SiteMapMeasure.rating => l10n.insights_map_measure_rating,
-      SiteMapMeasure.species ||
-      SiteMapMeasure.spentPerDive ||
-      SiteMapMeasure.firstVisit ||
-      SiteMapMeasure.lastVisit ||
-      SiteMapMeasure.yearChange ||
-      SiteMapMeasure.gearShare => m.name,
+      SiteMapMeasure.species => l10n.insights_map_measure_species,
+      SiteMapMeasure.spentPerDive => l10n.insights_map_measure_spentPerDive,
+      SiteMapMeasure.firstVisit => l10n.insights_map_measure_firstVisit,
+      SiteMapMeasure.lastVisit => l10n.insights_map_measure_lastVisit,
+      SiteMapMeasure.yearChange => l10n.insights_map_measure_yearChange,
+      SiteMapMeasure.gearShare => l10n.insights_map_measure_gearShare,
     };
 
 String siteMapCategoryLabel(SiteMapCategory c, AppLocalizations l10n) =>
@@ -52,49 +84,131 @@ String siteMapCategoryLabel(SiteMapCategory c, AppLocalizations l10n) =>
       SiteMapCategory.entry => l10n.insights_focus_factor_entryMethod,
       SiteMapCategory.waterType => l10n.insights_focus_factor_waterType,
       SiteMapCategory.visibility => l10n.insights_focus_factor_visibility,
-      SiteMapCategory.tide ||
-      SiteMapCategory.tag ||
-      SiteMapCategory.customField ||
-      SiteMapCategory.course => c.name,
+      SiteMapCategory.tide => l10n.insights_map_category_tide,
+      SiteMapCategory.tag => l10n.insights_map_category_tag,
+      SiteMapCategory.customField => l10n.insights_map_category_customField,
+      SiteMapCategory.course => l10n.insights_map_category_course,
     };
 
-/// A measure's value in the diver's units: whole metres or feet, whole
-/// degrees, a rating to one decimal.
-String formatSiteMapMeasure(
-  SiteMapMeasure m,
-  double value,
-  UnitFormatter units,
-) => switch (m) {
-  SiteMapMeasure.deepest ||
-  SiteMapMeasure.averageDepth => units.formatDepth(value, decimals: 0),
-  SiteMapMeasure.waterTemperature => units.formatTemperature(
-    value,
-    decimals: 0,
-  ),
-  SiteMapMeasure.rating => formatFixedForDisplay(value, 1),
-  SiteMapMeasure.species ||
-  SiteMapMeasure.spentPerDive ||
-  SiteMapMeasure.firstVisit ||
-  SiteMapMeasure.lastVisit ||
-  SiteMapMeasure.yearChange ||
-  SiteMapMeasure.gearShare => formatFixedForDisplay(value, 0),
-};
+/// A measure's value as the legend and the card show it: depth and
+/// temperature in the diver's units, a rating to one decimal, species as a
+/// count, money in [SiteMapFormat.currency], a first visit as its month, a
+/// last visit as its age, the 12-month change signed, gear as a percentage.
+String formatSiteMapMeasure(SiteMapMeasure m, double value, SiteMapFormat f) =>
+    switch (m) {
+      SiteMapMeasure.deepest ||
+      SiteMapMeasure.averageDepth => f.units.formatDepth(value, decimals: 0),
+      SiteMapMeasure.waterTemperature => f.units.formatTemperature(
+        value,
+        decimals: 0,
+      ),
+      SiteMapMeasure.rating => formatFixedForDisplay(value, 1),
+      SiteMapMeasure.species => f.l10n.insights_map_species_count(
+        value.round(),
+      ),
+      SiteMapMeasure.spentPerDive => _money(value, f),
+      SiteMapMeasure.firstVisit => DateFormat.yMMM(
+        f.l10n.localeName,
+      ).format(_date(value)),
+      SiteMapMeasure.lastVisit => f.l10n.insights_map_age_ago(
+        _age(_date(value), f),
+      ),
+      SiteMapMeasure.yearChange => _signed(value),
+      SiteMapMeasure.gearShare => NumberFormat.percentPattern(
+        f.l10n.localeName,
+      ).format(value / 100),
+    };
 
-/// A size value: a dive count, or time underwater in hours and minutes.
-String formatSiteMapSize(
-  SiteMapSizeBy s,
-  double value,
-  AppLocalizations l10n,
-) => switch (s) {
-  SiteMapSizeBy.dives ||
-  SiteMapSizeBy.same => l10n.insights_map_card_dives(value.round()),
-  SiteMapSizeBy.species ||
-  SiteMapSizeBy.money => formatFixedForDisplay(value, 0),
-  SiteMapSizeBy.time => formatTimeAtDepth(
-    l10n,
-    (value / Duration.secondsPerMinute).round(),
-    hours: true,
-  ),
+/// One legend row's span of [m], from [from] to [to]: first visits as years
+/// (months when the span is under two years), last visits as ages, the rest
+/// as two formatted values. One value when both ends read the same.
+String formatSiteMapRange(
+  SiteMapMeasure m,
+  double from,
+  double to,
+  SiteMapFormat f,
+) {
+  final (a, b) = switch (m) {
+    SiteMapMeasure.firstVisit => _firstVisitSpan(_date(from), _date(to), f),
+    // Older first: the larger age names the start of the span.
+    SiteMapMeasure.lastVisit => (_age(_date(to), f), _age(_date(from), f)),
+    _ => (formatSiteMapMeasure(m, from, f), formatSiteMapMeasure(m, to, f)),
+  };
+  return a == b ? a : '$a\u2013$b';
+}
+
+(String, String) _firstVisitSpan(DateTime from, DateTime to, SiteMapFormat f) {
+  if (to.difference(from).inDays < 2 * _daysPerYear) {
+    final month = DateFormat.yMMM(f.l10n.localeName);
+    return (month.format(from), month.format(to));
+  }
+  return ('${from.year}', '${to.year}');
+}
+
+DateTime _date(double ms) =>
+    DateTime.fromMillisecondsSinceEpoch(ms.round(), isUtc: true);
+
+/// How long before [SiteMapFormat.now] [when] was: under a month, months
+/// up to two years, then years.
+String _age(DateTime when, SiteMapFormat f) {
+  final days = f.now.difference(when).inDays;
+  final months = (days / _daysPerMonth).floor();
+  if (months < 1) return f.l10n.insights_map_age_underMonth;
+  if (months < 24) return f.l10n.insights_map_age_months(months);
+  return f.l10n.insights_map_age_years((days / _daysPerYear).floor());
+}
+
+String _signed(double value) {
+  final n = value.round();
+  return n > 0 ? '+$n' : '$n';
+}
+
+String _money(double value, SiteMapFormat f) {
+  final currency = f.currency;
+  return currency == null
+      ? formatFixedForDisplay(value, 0)
+      : formatMoney(value, currency);
+}
+
+/// A size value: a dive count, time underwater in hours and minutes, a
+/// species count or money.
+String formatSiteMapSize(SiteMapSizeBy s, double value, SiteMapFormat f) =>
+    switch (s) {
+      SiteMapSizeBy.dives ||
+      SiteMapSizeBy.same => f.l10n.insights_map_card_dives(value.round()),
+      SiteMapSizeBy.time => formatTimeAtDepth(
+        f.l10n,
+        (value / Duration.secondsPerMinute).round(),
+        hours: true,
+      ),
+      SiteMapSizeBy.species => f.l10n.insights_map_species_count(value.round()),
+      SiteMapSizeBy.money => _money(value, f),
+    };
+
+/// What a bubble with no value under [colorBy] is called in the legend and
+/// the card, in the choice's own words where it has them.
+String siteMapNoValueLabel(
+  SiteMapColorBy colorBy,
+  AppLocalizations l10n, {
+  String? currency,
+}) => switch (colorBy) {
+  SiteMapColorMeasure(measure: SiteMapMeasure.species) =>
+    l10n.insights_map_noValue_species,
+  SiteMapColorMeasure(measure: SiteMapMeasure.spentPerDive) =>
+    currency == null
+        ? l10n.insights_map_legend_noData
+        : l10n.insights_map_noValue_money(currency),
+  SiteMapColorMeasure(measure: SiteMapMeasure.yearChange) =>
+    l10n.insights_map_noValue_yearChange,
+  SiteMapColorCategory(category: SiteMapCategory.tide) =>
+    l10n.insights_map_noValue_tide,
+  SiteMapColorCategory(category: SiteMapCategory.tag) =>
+    l10n.insights_map_noValue_tag,
+  SiteMapColorCategory(category: SiteMapCategory.customField) =>
+    l10n.insights_map_noValue_customField,
+  SiteMapColorCategory(category: SiteMapCategory.course) =>
+    l10n.insights_map_noValue_course,
+  _ => l10n.insights_map_legend_noData,
 };
 
 /// The display name of [key] within [category]. The empty key reads "No
@@ -128,7 +242,12 @@ String siteMapKeyLabel(
     SiteMapCategory.entry => entryMethodDistributionLabel(key, l10n),
     SiteMapCategory.waterType => waterTypeDistributionLabel(key, l10n),
     SiteMapCategory.visibility => visibilityDistributionLabel(key, l10n, units),
-    SiteMapCategory.tide ||
+    SiteMapCategory.tide => switch (TideState.values
+        .where((t) => t.name == key)
+        .firstOrNull) {
+      final state? => state.localizedName(l10n),
+      null => key,
+    },
     SiteMapCategory.tag ||
     SiteMapCategory.customField ||
     SiteMapCategory.course => key,
@@ -151,6 +270,9 @@ Color siteMapKeyColor(
         'trimix' => AppColors.trimix,
         _ => MapDataColors.other,
       };
+    case SiteMapCategory.tide:
+      final state = _tideOrder.indexOf(key);
+      return state < 0 ? MapDataColors.other : MapDataColors.categorical[state];
     case SiteMapCategory.visibility:
       final band = _visibilityBandOrder.indexOf(key);
       return band < 0
@@ -160,7 +282,6 @@ Color siteMapKeyColor(
         SiteMapCategory.circuit ||
         SiteMapCategory.entry ||
         SiteMapCategory.waterType ||
-        SiteMapCategory.tide ||
         SiteMapCategory.tag ||
         SiteMapCategory.customField ||
         SiteMapCategory.course:
@@ -177,5 +298,6 @@ List<String>? siteMapFixedKeyOrder(SiteMapCategory category) =>
     switch (category) {
       SiteMapCategory.gas => const ['air', 'nitrox', 'trimix'],
       SiteMapCategory.visibility => _visibilityBandOrder,
+      SiteMapCategory.tide => _tideOrder,
       _ => null,
     };
