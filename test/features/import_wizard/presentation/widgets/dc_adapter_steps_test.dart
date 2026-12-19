@@ -95,7 +95,10 @@ class _FakeDiveComputerService implements pigeon.DiveComputerService {
 
 class _FakeDiveComputerRepository extends DiveComputerRepository {
   @override
-  Future<void> updateComputer(dynamic computer) async {}
+  Future<void> updateComputer(
+    dynamic computer, {
+    dynamic downloadStart,
+  }) async {}
   @override
   Future<DiveComputer?> findByBluetoothAddress(
     String address, {
@@ -115,7 +118,10 @@ class _RecordingDiveComputerRepository extends DiveComputerRepository {
   }
 
   @override
-  Future<void> updateComputer(dynamic computer) async {}
+  Future<void> updateComputer(
+    dynamic computer, {
+    dynamic downloadStart,
+  }) async {}
 
   @override
   Future<DiveComputer?> findByBluetoothAddress(
@@ -141,7 +147,10 @@ class _FailingCreateDiveComputerRepository extends DiveComputerRepository {
   }
 
   @override
-  Future<void> updateComputer(dynamic computer) async {}
+  Future<void> updateComputer(
+    dynamic computer, {
+    dynamic downloadStart,
+  }) async {}
 
   @override
   Future<DiveComputer?> findByBluetoothAddress(
@@ -170,7 +179,10 @@ class _FlakyCreateDiveComputerRepository extends DiveComputerRepository {
       onCreate();
 
   @override
-  Future<void> updateComputer(dynamic computer) async {}
+  Future<void> updateComputer(
+    dynamic computer, {
+    dynamic downloadStart,
+  }) async {}
 
   @override
   Future<DiveComputer?> findByBluetoothAddress(
@@ -209,7 +221,10 @@ class _NeverResolveDiveComputerRepository extends DiveComputerRepository {
   }
 
   @override
-  Future<void> updateComputer(dynamic computer) async {}
+  Future<void> updateComputer(
+    dynamic computer, {
+    dynamic downloadStart,
+  }) async {}
 }
 
 // ---------------------------------------------------------------------------
