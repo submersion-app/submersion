@@ -74,7 +74,13 @@ class RecordEditAction extends StatelessWidget {
               ),
             ),
           )
-        : Text(label);
+        // One line, scaled down only when the action is given less room
+        // than its word needs (a narrow bar at a large text size, issue
+        // #5916); at full size wherever it fits.
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, softWrap: false),
+          );
 
     if (filled) {
       return FilledButton(

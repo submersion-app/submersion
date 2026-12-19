@@ -49,10 +49,22 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
+  /// The most of the bar's width Cancel or Save may take. The title gives
+  /// way first; past this a label scales down instead of running the bar
+  /// off its edge, as at phone width and a large text size (issue #5916).
+  static const double _maxActionShare = 0.35;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _bar(context, constraints),
+  );
+
+  Widget _bar(BuildContext context, BoxConstraints constraints) {
     final style = unlockedRecordBarStyle(Theme.of(context).colorScheme);
     final l10n = context.l10n;
+    // Measured from the bar, not the window: a pane beside a list is
+    // narrower than the window it sits in.
+    final actionMaxWidth = constraints.maxWidth * _maxActionShare;
     return AppBar(
       automaticallyImplyLeading: false,
       titleSpacing: 4,
@@ -64,10 +76,13 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
       // translation takes the width it needs instead of a fixed slot.
       title: Row(
         children: [
-          RecordEditAction(
-            label: l10n.forms_cancel,
-            onPressed: isSaving || isBusy ? null : onCancel,
-            style: RecordEditActionStyle.ring,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: actionMaxWidth),
+            child: RecordEditAction(
+              label: l10n.forms_cancel,
+              onPressed: isSaving || isBusy ? null : onCancel,
+              style: RecordEditActionStyle.ring,
+            ),
           ),
           const SizedBox(width: Spacing.s8),
           Expanded(
@@ -77,10 +92,13 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         ...actions,
-        RecordEditAction(
-          label: saveLabel ?? l10n.forms_save,
-          onPressed: canSave && !isSaving && !isBusy ? onSave : null,
-          busy: isSaving,
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: actionMaxWidth),
+          child: RecordEditAction(
+            label: saveLabel ?? l10n.forms_save,
+            onPressed: canSave && !isSaving && !isBusy ? onSave : null,
+            busy: isSaving,
+          ),
         ),
         const SizedBox(width: Spacing.s4),
       ],
