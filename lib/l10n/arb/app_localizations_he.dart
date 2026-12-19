@@ -34346,8 +34346,55 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_map_age_underMonth => 'פחות מחודש';
 
   @override
-  String insights_map_age_ago(String age) {
-    return 'לפני $age';
+  String get insights_map_lastVisit_withinMonth => 'בחודש האחרון';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count חודשים',
+      one: 'לפני חודש',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count שנים',
+      one: 'לפני שנה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count חודשים',
+      one: '$from–$count חודש',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count שנים',
+      one: '$from–$count שנה',
+    );
+    return '$_temp0';
   }
 
   @override

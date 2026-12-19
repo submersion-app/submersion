@@ -35040,8 +35040,55 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_map_age_underMonth => '1 hónapon belül';
 
   @override
-  String insights_map_age_ago(String age) {
-    return '$age ezelőtt';
+  String get insights_map_lastVisit_withinMonth => 'Az elmúlt hónapban';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónapja',
+      one: '$count hónapja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éve',
+      one: '$count éve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count hónap',
+      one: '$from–$count hónap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count év',
+      one: '$from–$count év',
+    );
+    return '$_temp0';
   }
 
   @override

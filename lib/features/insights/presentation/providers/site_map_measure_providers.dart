@@ -116,13 +116,14 @@ final siteMapGearItemProvider = FutureProvider<String?>((ref) async {
   ]);
 });
 
-/// Each site's dives that used the gear item; empty with none to read.
-final siteMapGearDivesProvider = FutureProvider<Map<String, int>>((ref) async {
+/// Each site's dives that used the gear item; null with no item to read,
+/// so Gear used shows every site without a value rather than as 0%.
+final siteMapGearDivesProvider = FutureProvider<Map<String, int>?>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
   final filter = ref.watch(insightsFilterProvider);
   final item = await ref.watch(siteMapGearItemProvider.future);
-  if (item == null) return const {};
+  if (item == null) return null;
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
@@ -224,11 +225,13 @@ final siteMapSitesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>((
       ? null
       : money.requireValue[currency!.requireValue] ??
             const <String, SumCount>{};
+  // Gear needed but no item to read: leave gear dives unset (no value).
   final gearBySite = gear?.requireValue;
+  final gearRead = gearBySite != null;
   final yearsBySite = years?.requireValue;
   if (speciesBySite == null &&
       moneyBySite == null &&
-      gearBySite == null &&
+      !gearRead &&
       yearsBySite == null) {
     return AsyncData(sites);
   }

@@ -35595,8 +35595,71 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_map_age_underMonth => 'أقل من شهر';
 
   @override
-  String insights_map_age_ago(String age) {
-    return 'منذ $age';
+  String get insights_map_lastVisit_withinMonth => 'خلال الشهر الماضي';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count شهر',
+      many: 'منذ $count شهرًا',
+      few: 'منذ $count أشهر',
+      two: 'منذ شهرين',
+      one: 'منذ شهر واحد',
+      zero: 'منذ أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count سنة',
+      many: 'منذ $count سنة',
+      few: 'منذ $count سنوات',
+      two: 'منذ سنتين',
+      one: 'منذ سنة واحدة',
+      zero: 'منذ أقل من سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count شهر',
+      many: '$from–$count شهرًا',
+      few: '$from–$count أشهر',
+      two: '$from–$count شهر',
+      one: '$from–$count شهر',
+      zero: '$from–$count شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count سنة',
+      many: '$from–$count سنة',
+      few: '$from–$count سنوات',
+      two: '$from–$count سنة',
+      one: '$from–$count سنة',
+      zero: '$from–$count سنة',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -185,8 +185,10 @@ extension InsightsRepositoryMap on InsightsRepository {
             "SELECT d.id AS dive_id, s.id AS site_id, '' AS k "
             'FROM dives d JOIN dive_sites s ON s.id = d.site_id '
             'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause} '
-            'AND NOT EXISTS '
-            '(SELECT 1 FROM dive_tags x WHERE x.dive_id = d.id)';
+            // A link whose tag has not synced in yet tags nothing, so the
+            // dive still counts here.
+            'AND NOT EXISTS (SELECT 1 FROM dive_tags x '
+            'JOIN tags xt ON xt.id = x.tag_id WHERE x.dive_id = d.id)';
         return (
           sql: '$tagged UNION ALL $untagged',
           params: [...where, ...where],

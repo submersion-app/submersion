@@ -33633,8 +33633,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_map_age_underMonth => '1か月未満';
 
   @override
-  String insights_map_age_ago(String age) {
-    return '$age前';
+  String get insights_map_lastVisit_withinMonth => 'この1か月以内';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure：$name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$countか月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count年',
+    );
+    return '$_temp0';
   }
 
   @override

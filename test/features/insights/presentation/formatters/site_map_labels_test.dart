@@ -123,7 +123,15 @@ void main() {
         ),
         isNotEmpty,
       );
-      for (final c in SiteMapCategory.values) {
+      // Step 1's categories; step 2's speak in their own words (below).
+      for (final c in [
+        SiteMapCategory.diveType,
+        SiteMapCategory.gas,
+        SiteMapCategory.circuit,
+        SiteMapCategory.entry,
+        SiteMapCategory.waterType,
+        SiteMapCategory.visibility,
+      ]) {
         expect(siteMapKeyLabel(c, kSiteMapNoValueKey, l10n, metric), 'No data');
       }
     });
@@ -231,7 +239,7 @@ void main() {
       final f = fmt(metric);
       expect(
         formatSiteMapMeasure(SiteMapMeasure.lastVisit, daysAgo(5), f),
-        'Under 1 month ago',
+        'Within the last month',
       );
       expect(
         formatSiteMapMeasure(SiteMapMeasure.lastVisit, daysAgo(400), f),
@@ -271,12 +279,75 @@ void main() {
           ms(DateTime.utc(2024, 6, 1)),
           f,
         ),
-        '2 years\u20135 years',
+        '2\u20135 years',
       );
       expect(
         formatSiteMapRange(SiteMapMeasure.deepest, 10, 22, f),
         '10m\u201322m',
       );
+    });
+
+    test('a short last-visit span reads in months from 0', () {
+      double ms(DateTime d) => d.millisecondsSinceEpoch.toDouble();
+      expect(
+        formatSiteMapRange(
+          SiteMapMeasure.lastVisit,
+          ms(DateTime.utc(2026, 6, 1)),
+          ms(DateTime.utc(2026, 12, 10)),
+          fmt(metric),
+        ),
+        '0\u20136 months',
+      );
+    });
+
+    test('German reads the card in the dative and the legend in the '
+        'nominative', () {
+      final de = lookupAppLocalizations(const Locale('de'));
+      final f = SiteMapFormat(units: metric, l10n: de, now: now);
+      double daysAgo(int days) =>
+          now.subtract(Duration(days: days)).millisecondsSinceEpoch.toDouble();
+      expect(
+        formatSiteMapMeasure(SiteMapMeasure.lastVisit, daysAgo(5), f),
+        'Im letzten Monat',
+      );
+      expect(
+        formatSiteMapMeasure(SiteMapMeasure.lastVisit, daysAgo(1200), f),
+        'vor 3 Jahren',
+      );
+      expect(
+        formatSiteMapRange(
+          SiteMapMeasure.lastVisit,
+          DateTime.utc(2021).millisecondsSinceEpoch.toDouble(),
+          DateTime.utc(2024, 6).millisecondsSinceEpoch.toDouble(),
+          f,
+        ),
+        '2\u20135 Jahre',
+      );
+    });
+
+    test('first visit rows read in years whenever the whole range is two '
+        'years or more', () {
+      double ms(DateTime d) => d.millisecondsSinceEpoch.toDouble();
+      expect(
+        formatSiteMapRange(
+          SiteMapMeasure.firstVisit,
+          ms(DateTime.utc(2016, 3)),
+          ms(DateTime.utc(2017, 8)),
+          fmt(metric),
+          rangeMin: ms(DateTime.utc(2010)),
+          rangeMax: ms(DateTime.utc(2024)),
+        ),
+        '2016\u20132017',
+      );
+    });
+
+    test('the empty key reads in the category\'s own words', () {
+      expect(
+        siteMapKeyLabel(SiteMapCategory.course, '', l10n, metric),
+        'No course dives',
+      );
+      expect(siteMapKeyLabel(SiteMapCategory.tag, '', l10n, metric), 'No tags');
+      expect(siteMapKeyLabel(SiteMapCategory.gas, '', l10n, metric), 'No data');
     });
 
     test('species and money sizes format as counts and money', () {

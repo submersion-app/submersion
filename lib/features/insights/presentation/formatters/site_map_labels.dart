@@ -110,52 +110,92 @@ String formatSiteMapMeasure(SiteMapMeasure m, double value, SiteMapFormat f) =>
       SiteMapMeasure.firstVisit => DateFormat.yMMM(
         f.l10n.localeName,
       ).format(_date(value)),
-      SiteMapMeasure.lastVisit => f.l10n.insights_map_age_ago(
-        _age(_date(value), f),
-      ),
+      SiteMapMeasure.lastVisit => _ago(_age(_date(value), f), f),
       SiteMapMeasure.yearChange => _signed(value),
       SiteMapMeasure.gearShare => NumberFormat.percentPattern(
         f.l10n.localeName,
       ).format(value / 100),
     };
 
-/// One legend row's span of [m], from [from] to [to]: first visits as years
-/// (months when the span is under two years), last visits as ages, the rest
-/// as two formatted values. One value when both ends read the same.
+/// One legend row's span of [m], from [from] to [to]: first visits as years,
+/// or as months when the whole range ([rangeMin] to [rangeMax], the row's
+/// own span when not given) is under two years; last visits as ages; the
+/// rest as two formatted values. One value when both ends read the same.
 String formatSiteMapRange(
   SiteMapMeasure m,
   double from,
   double to,
-  SiteMapFormat f,
-) {
-  final (a, b) = switch (m) {
-    SiteMapMeasure.firstVisit => _firstVisitSpan(_date(from), _date(to), f),
-    // Older first: the larger age names the start of the span.
-    SiteMapMeasure.lastVisit => (_age(_date(to), f), _age(_date(from), f)),
-    _ => (formatSiteMapMeasure(m, from, f), formatSiteMapMeasure(m, to, f)),
-  };
-  return a == b ? a : '$a\u2013$b';
+  SiteMapFormat f, {
+  double? rangeMin,
+  double? rangeMax,
+}) {
+  switch (m) {
+    case SiteMapMeasure.firstVisit:
+      final inMonths =
+          _date(rangeMax ?? to).difference(_date(rangeMin ?? from)).inDays <
+          2 * _daysPerYear;
+      final format = inMonths
+          ? DateFormat.yMMM(f.l10n.localeName).format
+          : (DateTime d) => '${d.year}';
+      return _span(format(_date(from)), format(_date(to)));
+    case SiteMapMeasure.lastVisit:
+      // The later visit is the smaller age, so it names the start.
+      return _ageSpan(_age(_date(to), f), _age(_date(from), f), f);
+    default:
+      return _span(
+        formatSiteMapMeasure(m, from, f),
+        formatSiteMapMeasure(m, to, f),
+      );
+  }
 }
 
-(String, String) _firstVisitSpan(DateTime from, DateTime to, SiteMapFormat f) {
-  if (to.difference(from).inDays < 2 * _daysPerYear) {
-    final month = DateFormat.yMMM(f.l10n.localeName);
-    return (month.format(from), month.format(to));
-  }
-  return ('${from.year}', '${to.year}');
-}
+String _span(String a, String b) => a == b ? a : '$a\u2013$b';
 
 DateTime _date(double ms) =>
     DateTime.fromMillisecondsSinceEpoch(ms.round(), isUtc: true);
 
-/// How long before [SiteMapFormat.now] [when] was: under a month, months
-/// up to two years, then years.
-String _age(DateTime when, SiteMapFormat f) {
+/// How long ago something was, in the unit it reads best in.
+enum _AgeUnit { underMonth, months, years }
+
+typedef _Age = ({_AgeUnit unit, int count});
+
+/// How long before [SiteMapFormat.now] [when] was: under a month, months up
+/// to two years, then years.
+_Age _age(DateTime when, SiteMapFormat f) {
   final days = f.now.difference(when).inDays;
   final months = (days / _daysPerMonth).floor();
-  if (months < 1) return f.l10n.insights_map_age_underMonth;
-  if (months < 24) return f.l10n.insights_map_age_months(months);
-  return f.l10n.insights_map_age_years((days / _daysPerYear).floor());
+  if (months < 1) return (unit: _AgeUnit.underMonth, count: 0);
+  if (months < 24) return (unit: _AgeUnit.months, count: months);
+  return (unit: _AgeUnit.years, count: (days / _daysPerYear).floor());
+}
+
+/// An age as the card says it: "Within the last month", "3 months ago".
+String _ago(_Age age, SiteMapFormat f) => switch (age.unit) {
+  _AgeUnit.underMonth => f.l10n.insights_map_lastVisit_withinMonth,
+  _AgeUnit.months => f.l10n.insights_map_lastVisit_monthsAgo(age.count),
+  _AgeUnit.years => f.l10n.insights_map_lastVisit_yearsAgo(age.count),
+};
+
+/// An age on its own, as a legend row names it.
+String _ageAlone(_Age age, SiteMapFormat f) => switch (age.unit) {
+  _AgeUnit.underMonth => f.l10n.insights_map_age_underMonth,
+  _AgeUnit.months => f.l10n.insights_map_age_months(age.count),
+  _AgeUnit.years => f.l10n.insights_map_age_years(age.count),
+};
+
+/// A legend row's span of ages, "2\u20135 years" when both ends share a unit
+/// (an age under a month counts as 0 months), else the two ages joined.
+String _ageSpan(_Age a, _Age b, SiteMapFormat f) {
+  if (a == b) return _ageAlone(a, f);
+  final aMonths = a.unit == _AgeUnit.underMonth ? 0 : a.count;
+  if (b.unit == _AgeUnit.months &&
+      (a.unit == _AgeUnit.months || a.unit == _AgeUnit.underMonth)) {
+    return f.l10n.insights_map_age_monthsRange(b.count, aMonths);
+  }
+  if (a.unit == _AgeUnit.years && b.unit == _AgeUnit.years) {
+    return f.l10n.insights_map_age_yearsRange(b.count, a.count);
+  }
+  return _span(_ageAlone(a, f), _ageAlone(b, f));
 }
 
 String _signed(double value) {
@@ -220,7 +260,9 @@ String siteMapKeyLabel(
   UnitFormatter units, {
   Map<String, DiveTypeEntity>? typesById,
 }) {
-  if (key == kSiteMapNoValueKey) return l10n.insights_map_legend_noData;
+  if (key == kSiteMapNoValueKey) {
+    return siteMapNoValueLabel(SiteMapColorCategory(category), l10n);
+  }
   return switch (category) {
     SiteMapCategory.diveType => diveTypeDistributionLabel(
       key,

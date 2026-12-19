@@ -187,6 +187,19 @@ void main() {
       });
     });
 
+    test('a dive whose only tag link is orphaned counts as untagged', () async {
+      final a = await seed.site();
+      final d = await seed.dive(siteId: a);
+      // A link can sync in before its tag; foreign keys are off for sync.
+      await seed.db.customStatement('PRAGMA foreign_keys = OFF');
+      addTearDown(() => seed.db.customStatement('PRAGMA foreign_keys = ON'));
+      await seed.db.customStatement(
+        "INSERT INTO dive_tags (id, dive_id, tag_id, created_at) "
+        "VALUES ('orphan', '$d', 'missing-tag', 0)",
+      );
+      expect((await counts(SiteMapCategory.tag))[a], {kSiteMapNoValueKey: 1});
+    });
+
     test(
       'custom field counts the picked key, blank or missing as no value',
       () async {

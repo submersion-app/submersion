@@ -11,6 +11,7 @@ import 'package:submersion/features/insights/presentation/formatters/site_map_la
 import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -89,10 +90,15 @@ class SitesLegend extends ConsumerWidget {
       case SiteMapColorMeasure(:final measure):
         final currency = format.currency;
         final title = siteMapMeasureLabel(measure, l10n);
+        final gearName = measure == SiteMapMeasure.gearShare
+            ? _gearName(ref)
+            : null;
         colorRows.add(
           Text(
             measure == SiteMapMeasure.spentPerDive && currency != null
                 ? l10n.insights_map_legend_money(title, currency)
+                : gearName != null
+                ? l10n.insights_map_legend_named(title, gearName)
                 : title,
             style: textTheme.labelMedium,
           ),
@@ -123,7 +129,14 @@ class SitesLegend extends ConsumerWidget {
             colorRows.add(
               swatchRow(
                 MapDataColors.sequentialAt(i, paint.classCount),
-                formatSiteMapRange(measure, from, to, format),
+                formatSiteMapRange(
+                  measure,
+                  from,
+                  to,
+                  format,
+                  rangeMin: lo,
+                  rangeMax: hi,
+                ),
               ),
             );
           }
@@ -137,9 +150,17 @@ class SitesLegend extends ConsumerWidget {
           );
         }
       case SiteMapColorCategory(:final category):
+        final fieldKey = category == SiteMapCategory.customField
+            ? ref.watch(siteMapCustomFieldKeyProvider).value
+            : null;
         colorRows.add(
           Text(
-            siteMapCategoryLabel(category, l10n),
+            fieldKey == null
+                ? siteMapCategoryLabel(category, l10n)
+                : l10n.insights_map_legend_named(
+                    siteMapCategoryLabel(category, l10n),
+                    fieldKey,
+                  ),
             style: textTheme.labelMedium,
           ),
         );
@@ -170,7 +191,14 @@ class SitesLegend extends ConsumerWidget {
     if (paint.sizeBy != SiteMapSizeBy.same && paint.maxSize > 0) {
       sizeRows.add(
         Text(
-          l10n.insights_map_legend_size(siteMapSizeByLabel(paint.sizeBy, l10n)),
+          l10n.insights_map_legend_size(
+            paint.sizeBy == SiteMapSizeBy.money && format.currency != null
+                ? l10n.insights_map_legend_money(
+                    siteMapSizeByLabel(paint.sizeBy, l10n),
+                    format.currency!,
+                  )
+                : siteMapSizeByLabel(paint.sizeBy, l10n),
+          ),
           style: textTheme.labelMedium,
         ),
       );
@@ -225,6 +253,13 @@ class SitesLegend extends ConsumerWidget {
         ...sizeRows,
       ],
     );
+  }
+
+  /// The picked gear item's name, once the items have loaded.
+  static String? _gearName(WidgetRef ref) {
+    final id = ref.watch(siteMapGearItemProvider).value;
+    final items = ref.watch(siteMapGearItemsProvider).value ?? const [];
+    return items.where((i) => i.id == id).firstOrNull?.name;
   }
 
   /// The two-sided legend's five rows, many fewer to many more.

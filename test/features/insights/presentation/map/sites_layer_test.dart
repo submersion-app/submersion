@@ -445,6 +445,73 @@ void main() {
       expect(find.text('No money in EUR'), findsOneWidget);
     });
 
+    testWidgets('the legend reads no money unless a money choice is made', (
+      tester,
+    ) async {
+      await pumpLegend(
+        tester,
+        sites: spread,
+        color: const SiteMapColorMeasure(SiteMapMeasure.deepest),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SitesLegend)),
+      );
+      expect(container.exists(siteMapMoneyByCurrencyProvider), isFalse);
+      expect(container.exists(siteMapCurrencyProvider), isFalse);
+    });
+
+    testWidgets('gear used names the item in its title', (tester) async {
+      await pumpLegend(
+        tester,
+        sites: spread,
+        size: SiteMapSizeBy.same,
+        color: const SiteMapColorMeasure(SiteMapMeasure.gearShare),
+        extra: [
+          siteMapGearItemsProvider.overrideWith(
+            (ref) async => [(id: 'g1', name: 'Fins', dives: 9)],
+          ),
+          siteMapGearDivesProvider.overrideWith((ref) async => {'a': 9}),
+        ],
+      );
+      expect(find.text('Gear used: Fins'), findsOneWidget);
+    });
+
+    testWidgets('custom field names the field in its title', (tester) async {
+      await pumpLegend(
+        tester,
+        sites: spread,
+        size: SiteMapSizeBy.same,
+        color: const SiteMapColorCategory(SiteMapCategory.customField),
+        counts: {
+          SiteMapCategory.customField: {
+            'a': {'Nautilus': 3},
+          },
+        },
+        extra: [
+          siteMapCustomFieldKeysProvider.overrideWith(
+            (ref) async => [(key: 'Boat', dives: 3)],
+          ),
+        ],
+      );
+      expect(find.text('Custom field: Boat'), findsOneWidget);
+    });
+
+    testWidgets('size by money names the currency', (tester) async {
+      await pumpLegend(
+        tester,
+        sites: spread,
+        size: SiteMapSizeBy.money,
+        extra: [
+          siteMapMoneyByCurrencyProvider.overrideWith(
+            (ref) async => {
+              'EUR': {'a': const SumCount(300, 2)},
+            },
+          ),
+        ],
+      );
+      expect(find.text('Size: Money spent (EUR)'), findsOneWidget);
+    });
+
     testWidgets('size by dives shows reference sizes', (tester) async {
       await pumpLegend(tester, sites: spread);
       expect(find.text('Size: Dives'), findsOneWidget);
@@ -506,6 +573,23 @@ void main() {
       expect(find.text('4'), findsOneWidget);
       expect(find.text('Air'), findsOneWidget);
       expect(find.text('Trimix'), findsOneWidget);
+    });
+
+    testWidgets('the card names the no-value bucket in the category\'s words', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        site: _site('a', 0, 0, dives: 11),
+        color: const SiteMapColorCategory(SiteMapCategory.course),
+        counts: {
+          SiteMapCategory.course: {
+            'a': {kSiteMapNoValueKey: 9, 'Open Water': 2},
+          },
+        },
+      );
+      expect(find.text('No course dives'), findsOneWidget);
+      expect(find.text('No data'), findsNothing);
     });
 
     testWidgets('the card shows species seen', (tester) async {

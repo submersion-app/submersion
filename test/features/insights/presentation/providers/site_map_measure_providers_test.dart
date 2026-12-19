@@ -103,6 +103,23 @@ void main() {
     expect(await c.read(siteMapGearItemProvider.future), 'b');
   });
 
+  test(
+    'gear share stays without a value when there is no gear to read',
+    () async {
+      final s = await seed.site();
+      await seed.dive(siteId: s);
+      final c = await containerWith([
+        siteMapGearItemsProvider.overrideWith((ref) async => const []),
+      ]);
+      c.read(siteMapColorByProvider.notifier).state = const SiteMapColorMeasure(
+        SiteMapMeasure.gearShare,
+      );
+      final site = (await sitesOf(c)).single;
+      expect(site.values.gearDives, isNull);
+      expect(site.values.measure(SiteMapMeasure.gearShare), isNull);
+    },
+  );
+
   test('money size and spent per dive read one currency', () async {
     final s = await seed.site();
     await seed.dive(siteId: s);

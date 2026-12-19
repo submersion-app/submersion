@@ -55687,11 +55687,41 @@ abstract class AppLocalizations {
   /// **'Under 1 month'**
   String get insights_map_age_underMonth;
 
-  /// No description provided for @insights_map_age_ago.
+  /// No description provided for @insights_map_lastVisit_withinMonth.
   ///
   /// In en, this message translates to:
-  /// **'{age} ago'**
-  String insights_map_age_ago(String age);
+  /// **'Within the last month'**
+  String get insights_map_lastVisit_withinMonth;
+
+  /// No description provided for @insights_map_legend_named.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure}: {name}'**
+  String insights_map_legend_named(String measure, String name);
+
+  /// No description provided for @insights_map_lastVisit_monthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} month ago} other{{count} months ago}}'**
+  String insights_map_lastVisit_monthsAgo(int count);
+
+  /// No description provided for @insights_map_lastVisit_yearsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} year ago} other{{count} years ago}}'**
+  String insights_map_lastVisit_yearsAgo(int count);
+
+  /// No description provided for @insights_map_age_monthsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} month} other{{from}–{count} months}}'**
+  String insights_map_age_monthsRange(int count, int from);
+
+  /// No description provided for @insights_map_age_yearsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{from}–{count} year} other{{from}–{count} years}}'**
+  String insights_map_age_yearsRange(int count, int from);
 
   /// No description provided for @insights_map_change_fewer.
   ///

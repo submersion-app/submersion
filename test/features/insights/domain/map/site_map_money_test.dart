@@ -59,6 +59,20 @@ void main() {
     expect(money['USD']!['s1'], const SumCount(100, 1));
   });
 
+  test("a trip none of whose dives is kept lands nothing, and leaves other "
+      "trips' shares alone", () {
+    final money = siteMoneyByCurrency(
+      sources: [_trip('t1', 200), _trip('t2', 100)],
+      loggedDivesByTrip: const {'t1': 2, 't2': 2},
+      parentOfTrip: const {},
+      dives: [_d('d3', 's2', 't2')],
+      defaultCurrency: 'USD',
+    );
+    expect(money, {
+      'USD': {'s2': const SumCount(50, 1)},
+    });
+  });
+
   test("a side trip's dive takes shares of its own and its parent's money", () {
     // P's count holds S's dives too, as the spending report counts them.
     final money = siteMoneyByCurrency(

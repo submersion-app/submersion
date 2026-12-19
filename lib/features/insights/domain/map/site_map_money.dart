@@ -32,6 +32,18 @@ Map<String, Map<String, SumCount>> siteMoneyByCurrency({
     perDive[diveId] = (perDive[diveId] ?? 0) + amount;
   }
 
+  // The dives each trip's money is shared over: a dive belongs under its
+  // own trip and under that trip's parent. Built once, so each source walks
+  // only its own trip's dives, not the whole log.
+  final byOwner = <String, List<String>>{};
+  for (final d in dives) {
+    final t = d.tripId;
+    if (t == null) continue;
+    (byOwner[t] ??= []).add(d.diveId);
+    final parent = parentOfTrip[t];
+    if (parent != null && parent != t) (byOwner[parent] ??= []).add(d.diveId);
+  }
+
   for (final s in sources) {
     final currency = s.currency ?? defaultCurrency;
     final diveId = s.diveId;
@@ -44,12 +56,8 @@ Map<String, Map<String, SumCount>> siteMoneyByCurrency({
     final logged = loggedDivesByTrip[tripId] ?? 0;
     if (logged <= 0) continue;
     final share = s.amount / logged;
-    for (final d in dives) {
-      final t = d.tripId;
-      if (t == null) continue;
-      if (t == tripId || parentOfTrip[t] == tripId) {
-        land(currency, d.diveId, share);
-      }
+    for (final diveId in byOwner[tripId] ?? const <String>[]) {
+      land(currency, diveId, share);
     }
   }
 

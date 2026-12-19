@@ -35146,8 +35146,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_map_age_underMonth => 'Unter 1 Monat';
 
   @override
-  String insights_map_age_ago(String age) {
-    return 'vor $age';
+  String get insights_map_lastVisit_withinMonth => 'Im letzten Monat';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vor $count Monaten',
+      one: 'vor $count Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vor $count Jahren',
+      one: 'vor $count Jahr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count Monate',
+      one: '$from–$count Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count Jahre',
+      one: '$from–$count Jahr',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -35175,7 +35222,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Monaten',
+      other: '$count Monate',
       one: '$count Monat',
     );
     return '$_temp0';
@@ -35186,7 +35233,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Jahren',
+      other: '$count Jahre',
       one: '$count Jahr',
     );
     return '$_temp0';
