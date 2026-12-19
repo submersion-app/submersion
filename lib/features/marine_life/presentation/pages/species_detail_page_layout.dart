@@ -133,6 +133,12 @@ mixin _SpeciesDetailPageLayout
         ? const NoPicture()
         : ref.watch(speciesPicturesProvider).value?[speciesId] ??
               const NoPicture();
+    // The saved cover gives way once the stored pictures reload with it.
+    ref.listen(speciesPicturesProvider, (previous, next) {
+      if (_coverJustSaved == null || !next.hasValue || next.isLoading) return;
+      if (identical(previous?.value, next.value)) return;
+      setState(() => _coverJustSaved = null);
+    });
     // A cover chosen in the sitting shows at once, though only Save writes
     // it (issue #5916).
     final picture = _heldCoverPicture() ?? stored;
@@ -174,7 +180,7 @@ mixin _SpeciesDetailPageLayout
               // Changing the cover is editing, so it waits for the page to
               // be unlocked, as the pencils do (issue #5916).
               if (!isCreating &&
-                  isSittingOpen &&
+                  _canChangeCover &&
                   ref.watch(currentDiverIdProvider) != null)
                 PositionedDirectional(
                   top: Spacing.s8,
@@ -309,13 +315,14 @@ mixin _SpeciesDetailPageLayout
     HeldSpeciesCover cover,
     SpeciesCover? stored,
   ) {
-    final diverId = ref.read(currentDiverIdProvider);
-    if (diverId == null) return;
+    if (ref.read(currentDiverIdProvider) == null) return;
+    // Read again at Save, which may come after a switch of diver.
+    final container = ProviderScope.containerOf(context, listen: false);
     holdSpeciesCover(
       session,
       cover,
       stored: stored,
-      diverId: diverId,
+      diverId: () => container.read(currentDiverIdProvider),
       adopter: ref.read(speciesCoverAdopterProvider),
       covers: ref.read(speciesCoverRepositoryProvider),
     );
@@ -349,11 +356,17 @@ mixin _SpeciesDetailPageLayout
     ),
   };
 
-  /// The picture of the cover held in the sitting, null when none is held
-  /// (or its picture has not loaded): the stored picture shows then.
+  /// Whether the cover may be changed now: on an unlocked page, and not
+  /// while its save runs, which would take no new choice (issue #5916).
+  bool get _canChangeCover =>
+      isSittingOpen && !(maybeEditController?.isSaving ?? false);
+
+  /// The picture of the cover held in the sitting, or of the one its save
+  /// just wrote; null when there is neither (or its picture has not
+  /// loaded): the stored picture shows then.
   SpeciesPicture? _heldCoverPicture() {
     final session = maybeEditController?.session;
-    final held = session == null ? null : heldSpeciesCover(session);
+    final held = session == null ? _coverJustSaved : heldSpeciesCover(session);
     switch (held) {
       case null:
         return null;
@@ -404,7 +417,9 @@ mixin _SpeciesDetailPageLayout
     // A locked page offers no cover menu, only the photos; unlocked, the
     // menu holds its choice for Save, as the sheet does (issue #5916).
     final canChangeCover =
-        session != null && ref.watch(currentDiverIdProvider) != null;
+        session != null &&
+        _canChangeCover &&
+        ref.watch(currentDiverIdProvider) != null;
     return SpeciesCropStrip(
       crops: crops,
       uncropped: [

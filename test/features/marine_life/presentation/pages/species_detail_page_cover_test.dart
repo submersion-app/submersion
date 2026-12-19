@@ -99,6 +99,11 @@ void main() {
   /// committed write would.
   late SpeciesPicture storedPicture;
 
+  late SpeciesPageHarness harness;
+
+  /// How often the page built the cover adopter.
+  late int adopterBuilds;
+
   Future<void> pump(
     WidgetTester tester, {
     SpeciesCover? cover,
@@ -109,11 +114,13 @@ void main() {
     Locale locale = const Locale('en'),
     Future<List<MediaItem>>? mediaLater,
     bool openUnlocked = true,
+    List<SpeciesCrop> crops = const [],
   }) async {
     covers = _Covers();
     adopter = _Adopter();
+    adopterBuilds = 0;
     storedPicture = picture;
-    await pumpSpeciesPage(
+    harness = await pumpSpeciesPage(
       tester,
       size: size,
       locale: locale,
@@ -122,13 +129,16 @@ void main() {
       openUnlocked: openUnlocked,
       extra: [
         speciesCoverRepositoryProvider.overrideWithValue(covers),
-        speciesCoverAdopterProvider.overrideWithValue(adopter),
+        speciesCoverAdopterProvider.overrideWith((ref) {
+          adopterBuilds++;
+          return adopter;
+        }),
         speciesCoverPickerProvider.overrideWithValue((context) async => picks),
         speciesCoversProvider.overrideWith((ref) async => {'manta': ?cover}),
         speciesPicturesProvider.overrideWith(
           (ref) async => {'manta': storedPicture},
         ),
-        speciesCropsProvider('manta').overrideWith((ref) async => const []),
+        speciesCropsProvider('manta').overrideWith((ref) async => crops),
         if (capabilities != null)
           deviceCapabilitiesProvider.overrideWithValue(capabilities),
       ],
@@ -220,6 +230,95 @@ void main() {
     await save(tester);
     expect(find.text(l.forms_save), findsNothing, reason: 'locked again');
     expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+  });
+
+  testWidgets('the saved cover gives way to the stored pictures once they '
+      'reload', (tester) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await save(tester);
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
+
+    // The cover repository's change notice reloads the pictures.
+    storedPicture = PhotoPicture(testPhoto('dark'));
+    ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    ).invalidate(speciesPicturesProvider);
+    await tester.pumpAndSettle();
+    expect(heroPicture(tester), PhotoPicture(testPhoto('dark')));
+  });
+
+  testWidgets('a held crop shows that crop on the hero', (tester) async {
+    final crop = testCrop('i1', mediaId: 'good');
+    await pump(tester, crops: [crop]);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_i1')),
+    );
+
+    expect(heroPicture(tester), CropPicture(crop));
+    await save(tester);
+    expect(adopter.tiles, [('d1', 'manta', 'good', 'i1')]);
+  });
+
+  testWidgets('the cover is written for the diver active at Save', (
+    tester,
+  ) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    await ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesDetailPage)),
+    ).read(currentDiverIdProvider.notifier).setCurrentDiver('d2');
+    await tester.pumpAndSettle();
+
+    await save(tester);
+    expect(adopter.tiles, [('d2', 'manta', 'good', null)]);
+  });
+
+  testWidgets('while a save runs the cover can be neither changed nor '
+      'offered', (tester) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    final gate = harness.save.gate = Completer<void>();
+    await tester.tap(find.text(l.forms_save));
+    await tester.pump();
+
+    expect(chip, findsNothing);
+    await tester.longPress(find.byKey(const ValueKey('species_strip_dark')));
+    await tester.pump();
+    expect(find.text('Use as cover'), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a save with no cover held builds no cover adopter', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(
+      find.byTooltip(
+        l.recordEdit_editCardTooltip(
+          l.marineLife_speciesDetail_descriptionTitle,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Huge');
+    await tester.pumpAndSettle();
+    await save(tester);
+
+    expect(harness.save.calls, hasLength(1));
+    expect(adopterBuilds, 0);
   });
 
   testWidgets('Cancel drops a chosen cover (issue #5916)', (tester) async {

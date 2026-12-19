@@ -66,14 +66,15 @@ String? speciesCoverWritten(EditSession<Species> session) =>
 /// Holds [cover] as the species' cover, replacing any held before: one
 /// change of the header. A choice that is the [stored] cover (or the app's
 /// pick with none stored) holds nothing, so choosing back undoes the
-/// change. At Save it is written inside the sitting's transaction with its
+/// change. [diverId] reads the active diver, at Save. At Save it is written
+/// inside the sitting's transaction with its
 /// upload left for after the commit, so a failed save leaves the old cover
 /// and queues nothing.
 void holdSpeciesCover(
   EditSession<Species> session,
   HeldSpeciesCover cover, {
   SpeciesCover? stored,
-  required String diverId,
+  required String? Function() diverId,
   required SpeciesCoverAdopter adopter,
   required SpeciesCoverRepository covers,
 }) {
@@ -89,9 +90,15 @@ void holdSpeciesCover(
     cardId: SpeciesCardId.header.name,
     write: () async {
       session.remember(_writtenKey, null);
+      // The diver active at Save, whose cover it becomes, whoever was
+      // active when it was chosen.
+      final diver = diverId();
+      if (diver == null) {
+        throw StateError('No active diver to set the species cover for');
+      }
       final written = await _write(
         cover,
-        diverId: diverId,
+        diverId: diver,
         speciesId: speciesId,
         adopter: adopter,
         covers: covers,

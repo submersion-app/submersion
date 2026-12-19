@@ -75,8 +75,10 @@ void main() {
   late EditSession<Species> session;
   late _Covers covers;
   late _Adopter adopter;
+  String? diver;
 
   setUp(() {
+    diver = 'd1';
     session = EditSession(
       const Species(
         id: 'manta',
@@ -93,7 +95,7 @@ void main() {
     session,
     cover,
     stored: stored,
-    diverId: 'd1',
+    diverId: () => diver,
     adopter: adopter,
     covers: covers,
   );
@@ -141,6 +143,23 @@ void main() {
 
     expect(adopter.calls, [('adopt', 'd1', 'manta', 'a1')]);
     expect(speciesCoverWritten(session), 'new-a1');
+  });
+
+  test('the diver is read at Save, not when the cover was chosen', () async {
+    hold(const HeldTileCover(mediaId: 'p1'));
+    diver = 'd2';
+
+    await session.runHeldWrites();
+
+    expect(adopter.calls, [('tile', 'd2', 'manta', 'p1', null)]);
+  });
+
+  test('no diver at Save fails the save and writes nothing', () async {
+    hold(const HeldTileCover(mediaId: 'p1'));
+    diver = null;
+
+    await expectLater(session.runHeldWrites(), throwsStateError);
+    expect(adopter.calls, isEmpty);
   });
 
   test('a later choice replaces the held one', () async {
@@ -191,7 +210,7 @@ void main() {
     holdSpeciesCover(
       other,
       const HeldTileCover(mediaId: 'p1'),
-      diverId: 'd1',
+      diverId: () => 'd1',
       adopter: adopter,
       covers: covers,
     );
