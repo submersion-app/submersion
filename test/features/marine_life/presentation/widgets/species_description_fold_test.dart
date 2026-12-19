@@ -12,7 +12,7 @@ const _long =
     'rock as sand. Seen from the shallows to about 50 m, most often over reef '
     'crests during the day. It sleeps wedged into the reef at night.';
 
-Future<void> _pump(WidgetTester tester, String text) async {
+Future<void> _pump(WidgetTester tester, String text, {Widget? child}) async {
   tester.view.physicalSize = const Size(390, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -22,11 +22,13 @@ Future<void> _pump(WidgetTester tester, String text) async {
       child: SingleChildScrollView(
         child: SpeciesDescriptionFold(
           text: text,
-          child: Text(text, key: const ValueKey('body')),
+          child: child ?? Text(text, key: const ValueKey('body')),
         ),
       ),
     ),
   );
+  // The fold learns the drawn height after the first frame.
+  await tester.pumpAndSettle();
 }
 
 final _toggle = find.byKey(const ValueKey('species_description_toggle'));
@@ -55,6 +57,37 @@ void main() {
     expect(
       tester.getSize(find.byType(SpeciesDescriptionFold)).height,
       greaterThan(whole),
+    );
+  });
+
+  testWidgets('decides by what is drawn, not by the raw text', (tester) async {
+    // Markdown whose link URL makes the raw text long, drawn as one line.
+    await _pump(
+      tester,
+      'See [the guide](https://example.org/${'a' * 400}).',
+      child: const Text('See the guide.'),
+    );
+    expect(_toggle, findsNothing);
+  });
+
+  testWidgets('a folded description fades out at its edge', (tester) async {
+    await _pump(tester, _long);
+    expect(
+      find.descendant(
+        of: find.byType(SpeciesDescriptionFold),
+        matching: find.byType(ShaderMask),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(_toggle);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(SpeciesDescriptionFold),
+        matching: find.byType(ShaderMask),
+      ),
+      findsNothing,
     );
   });
 

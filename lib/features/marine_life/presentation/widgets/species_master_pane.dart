@@ -167,6 +167,7 @@ class SpeciesMasterPane extends ConsumerWidget {
                   summary: summary,
                   year: now.year,
                   onTap: MasterDetailSummaryScope.of(context),
+                  hint: l10n.common_hint_backToSummary,
                 )
               : LifeListLine(
                   summary: summary,

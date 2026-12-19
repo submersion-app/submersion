@@ -7,18 +7,21 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The life list's totals in one line over the Species list (issue #5905):
 /// "300 species · 12 new in 2026". With [onTap], a chevron says it opens
-/// the life list summary.
+/// the life list summary, and [hint] says where it goes to a screen reader
+/// and in a pointer tooltip.
 class LifeListLine extends StatelessWidget {
   const LifeListLine({
     super.key,
     required this.summary,
     required this.year,
     this.onTap,
+    this.hint,
   });
 
   final LifeListSummary summary;
   final int year;
   final VoidCallback? onTap;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +39,7 @@ class LifeListLine extends StatelessWidget {
     );
     final onTap = this.onTap;
     if (onTap == null) return text;
-    return InkWell(
+    final line = InkWell(
       key: const ValueKey('species_life_list_line'),
       onTap: onTap,
       borderRadius: BorderRadius.circular(Radii.r8),
@@ -51,6 +54,16 @@ class LifeListLine extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+    final hint = this.hint;
+    if (hint == null) return line;
+    // One node: the line read out as a button, with where it goes.
+    return Tooltip(
+      message: hint,
+      excludeFromSemantics: true,
+      child: MergeSemantics(
+        child: Semantics(button: true, hint: hint, child: line),
       ),
     );
   }

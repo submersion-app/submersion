@@ -290,6 +290,35 @@ void main() {
     expect(find.byType(LifeListSummaryPane), findsOneWidget);
   });
 
+  testWidgets('the life list line says it goes back to the summary', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+
+    final line = _inMaster(
+      find.byKey(const ValueKey('species_life_list_line')),
+    );
+    expect(
+      tester.getSemantics(line),
+      matchesSemantics(
+        hint: l.common_hint_backToSummary,
+        isButton: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+        label: '2 species · 0 new in ${DateTime.now().year}',
+      ),
+    );
+    expect(
+      find.ancestor(of: line, matching: find.byType(Tooltip)),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   testWidgets('tapping a newest addition selects it', (tester) async {
     await _pump(tester);
 
