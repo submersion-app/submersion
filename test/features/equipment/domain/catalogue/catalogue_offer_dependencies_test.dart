@@ -80,6 +80,21 @@ void main() {
     });
   });
 
+  test('a DIN item keeps the thread when the record says yoke', () {
+    // The record's own connection would not meet the thread, but the
+    // item's DIN connection does while the Connection row stays unticked.
+    const yokeRecord = EquipmentCatalogueRecord(
+      id: 'yoke-record',
+      manufacturer: 'Apeks',
+      model: 'DST',
+      type: EquipmentType.firstStage,
+      attributes: {'connection': 'yoke', 'din_thread': 'g58_300'},
+    );
+    final offer = offerFor(firstStage(connection: 'din'), yokeRecord);
+    expect(row(offer, 'connection').startTicked, isFalse);
+    expect(row(offer, 'din_thread').startTicked, isTrue);
+  });
+
   group('catalogueTicksToggled', () {
     final offer = offerFor(firstStage(connection: 'yoke'), dst);
 
