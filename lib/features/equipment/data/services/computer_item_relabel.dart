@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
+    as domain;
 
 /// Carries a dive computer's relabel to its gear item [itemId] (issue
 /// #5877), returning whether the item was written.
@@ -16,9 +18,17 @@ import 'package:submersion/core/database/database.dart';
 /// is still [fromModel], so a model the diver typed is kept. Its name moves
 /// while it is still [fromName], whatever became of its model, because a
 /// device's item and its computer share one name (issue #3676).
+///
+/// Only a relabel's own rename is carried: the default name for the old make
+/// and model ([fromManufacturer], [fromModel]) to the default for the new
+/// ones. A download saves the computer it loaded when it began, so any other
+/// name change it carries would be an older name than one the diver gave
+/// while it ran.
 Future<bool> carryComputerRelabelToItem(
   AppDatabase db, {
   required String itemId,
+  required String? fromManufacturer,
+  required String? toManufacturer,
   required String? fromModel,
   required String? toModel,
   required String? fromName,
@@ -27,12 +37,9 @@ Future<bool> carryComputerRelabelToItem(
 }) async {
   final oldModel = fromModel?.trim() ?? '';
   final newModel = toModel?.trim() ?? '';
-  final oldName = fromName?.trim() ?? '';
-  final newName = toName?.trim() ?? '';
-  final modelMoved = oldModel.isNotEmpty && newModel.isNotEmpty;
-  final nameMoved = oldName.isNotEmpty && newName.isNotEmpty;
-  if (!(modelMoved && _key(oldModel) != _key(newModel)) &&
-      !(nameMoved && oldName != newName)) {
+  if (oldModel.isEmpty ||
+      newModel.isEmpty ||
+      _key(oldModel) == _key(newModel)) {
     return false;
   }
 
@@ -41,12 +48,22 @@ Future<bool> carryComputerRelabelToItem(
   )..where((t) => t.id.equals(itemId))).getSingleOrNull();
   if (item == null || item.type != EquipmentType.computer.name) return false;
 
-  final takesModel =
-      modelMoved &&
-      _key(oldModel) != _key(newModel) &&
-      _key(item.model) == _key(oldModel);
+  final oldName = fromName?.trim() ?? '';
+  final newName = toName?.trim() ?? '';
+  final takesModel = _key(item.model) == _key(oldModel);
   final takesName =
-      nameMoved && oldName != newName && item.name.trim() == oldName;
+      oldName.isNotEmpty &&
+      newName.isNotEmpty &&
+      oldName != newName &&
+      oldName ==
+          domain.DiveComputer.fullNameOf(
+            oldName,
+            fromManufacturer,
+            fromModel,
+          ) &&
+      newName ==
+          domain.DiveComputer.fullNameOf(newName, toManufacturer, toModel) &&
+      item.name.trim() == oldName;
   if (!takesModel && !takesName) return false;
 
   await (db.update(db.equipment)..where((t) => t.id.equals(itemId))).write(

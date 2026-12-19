@@ -146,6 +146,65 @@ void main() {
     expect(await item(itemId), (name: 'Backup computer', model: 'Perdix AI'));
   });
 
+  // A download saves the computer it loaded when it began, so the name it
+  // saves can be older than a rename the diver made while it ran, which the
+  // equipment repository mirrored onto the computer row.
+  Future<void> renameDuringDownload(String itemId, String name) async {
+    await editItem(itemId, name: name);
+    await db.customStatement(
+      'UPDATE dive_computers SET name = ? WHERE id = ?',
+      [name, 'c1'],
+    );
+  }
+
+  test('a stale save keeps a rename made during the download', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await renameDuringDownload(itemId, 'My Perdix');
+
+    await repo.updateComputer(saved.copyWith(firmwareVersion: '102'));
+
+    expect(await item(itemId), (name: 'My Perdix', model: 'Perdix'));
+  });
+
+  test('a stale relabel moves the model and keeps the rename', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    await renameDuringDownload(itemId, 'My Perdix');
+
+    await repo.updateComputer(
+      saved.copyWith(model: 'Perdix AI', name: 'Shearwater Perdix AI'),
+    );
+
+    expect(await item(itemId), (name: 'My Perdix', model: 'Perdix AI'));
+  });
+
+  // The save never writes the computer's item link, so the stored row holds
+  // the real one; the entity's may predate a merge or relink.
+  test('the relabel reaches the item the computer is linked to now', () async {
+    final saved = await savedPerdix();
+    final itemId = saved.equipmentId!;
+    final other = await repo.createComputer(
+      DiveComputer(
+        id: 'c2',
+        diverId: 'd1',
+        name: 'Shearwater Perdix',
+        manufacturer: 'Shearwater',
+        model: 'Perdix',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
+    final otherItemId = other.equipmentId!;
+
+    await repo.updateComputer(
+      saved.copyWith(equipmentId: otherItemId, model: 'Perdix AI'),
+    );
+
+    expect((await item(itemId)).model, 'Perdix AI');
+    expect((await item(otherItemId)).model, 'Perdix');
+  });
+
   // A relabel that reached the computer but not its item would never be
   // carried later: every later save reads the new model as the stored one.
   test('a failed item write leaves the computer unrelabeled too', () async {

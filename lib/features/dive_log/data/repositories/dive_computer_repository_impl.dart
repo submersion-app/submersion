@@ -537,13 +537,17 @@ class DiveComputerRepository {
           localUpdatedAt: now,
         );
         // A download that relabeled the computer to the model it reports
-        // (issue #5877) relabels the gear item the app seeded with it.
-        final itemId = computer.equipmentId ?? row?.equipmentId;
+        // (issue #5877) relabels the gear item the app seeded with it. The
+        // save never writes the item link, so the stored row holds the real
+        // one; the entity's may predate a merge or relink.
+        final itemId = row?.equipmentId;
         if (row != null &&
             itemId != null &&
             await carryComputerRelabelToItem(
               _db,
               itemId: itemId,
+              fromManufacturer: row.manufacturer,
+              toManufacturer: computer.manufacturer,
               fromModel: row.model,
               toModel: computer.model,
               fromName: row.name,
