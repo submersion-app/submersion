@@ -14,8 +14,8 @@ const double _storedMixTolerancePercent = 0.5;
 /// gas at or above 41% O2 Deco, and the rest Stage. A stored role carries no
 /// mark of who set it, so a re-parse reads a stored Deco or Stage that this
 /// ranking gives the same gas as the importer's guess, not the diver's
-/// choice. A stored gas is matched to a gas of [parsed] within half a
-/// percent; null when none matches, when the gas carries a reported usage,
+/// choice. A stored gas is matched to the closest gas of [parsed] within half
+/// a percent; null when none matches, when the gas carries a reported usage,
 /// when the ranking made it the bailout, and on any dive the ranking did not
 /// apply to.
 String? rankedCcrGasRoleBefore5801(
@@ -36,17 +36,26 @@ String? rankedCcrGasRoleBefore5801(
       if (!_hasReportedUsage(gasMixes[i])) i,
   ];
   if (candidates.isEmpty) return null;
-  final ranked = _rankedBailoutCandidates(gasMixes, candidates);
+  // The stored gas is the candidate closest to it, so a role the diver set
+  // on one gas is never read against a near neighbour's ranking.
+  int? closest;
+  double? closestDistance;
   for (final i in candidates) {
-    final gas = gasMixes[i];
-    if ((gas.o2Percent - o2Percent).abs() > _storedMixTolerancePercent ||
-        (gas.hePercent - hePercent).abs() > _storedMixTolerancePercent) {
+    final o2Off = (gasMixes[i].o2Percent - o2Percent).abs();
+    final heOff = (gasMixes[i].hePercent - hePercent).abs();
+    if (o2Off > _storedMixTolerancePercent ||
+        heOff > _storedMixTolerancePercent) {
       continue;
     }
-    final role = ranked[i];
-    if (role != TankRole.bailout.name) return role;
+    final distance = o2Off + heOff;
+    if (closestDistance == null || distance < closestDistance) {
+      closest = i;
+      closestDistance = distance;
+    }
   }
-  return null;
+  if (closest == null) return null;
+  final role = _rankedBailoutCandidates(gasMixes, candidates)[closest];
+  return role == TankRole.bailout.name ? null : role;
 }
 
 /// The pre-#5801 ranking of [candidates] (positions into [gasMixes], every

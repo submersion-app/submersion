@@ -8,9 +8,10 @@ import 'package:submersion/features/dive_computer/data/services/reparse_service.
 
 /// Issue #5801: on a CCR dive with a known diluent every open-circuit gas is
 /// a bailout, but an older import ranked them (leanest Bailout, 41% O2 or
-/// more Deco, the rest Stage). A re-parse gives a stored role that is only
-/// that ranking's guess the bailout role; a role the diver chose that the
-/// ranking would not have given stays.
+/// more Deco, the rest Stage), and before #2319 gave each the open-circuit
+/// guess for its O2. A re-parse gives a stored role that is only one of
+/// those guesses the bailout role; a role the diver chose that neither
+/// importer would have given stays.
 void main() {
   late AppDatabase db;
   final nowMs = DateTime.utc(2026, 12, 16, 9).millisecondsSinceEpoch;
@@ -142,9 +143,22 @@ void main() {
     expect(await roleOf('tank-3'), 'bailout');
   });
 
+  test('a re-parse makes the Back Gas and Deco an import before #2319 gave '
+      'bailouts', () async {
+    // That importer gave every pressureless gas the open-circuit guess for
+    // its O2: Back Gas below 41%, Deco from there.
+    await storeOldImport(bottomRole: 'backGas', ean32Role: 'backGas');
+
+    await reparse();
+
+    expect(await roleOf('tank-1'), 'bailout');
+    expect(await roleOf('tank-2'), 'bailout');
+    expect(await roleOf('tank-3'), 'bailout');
+  });
+
   test('a role the old ranking would not have given stays', () async {
-    // The ranking gave EAN50 Deco, EAN32 Stage and the 18/48 Bailout, so
-    // each of these is the diver's.
+    // Neither older importer gave EAN50 Stage, EAN32 Deco or the 18/48
+    // Stage, so each of these is the diver's.
     await storeOldImport(
       bottomRole: 'stage',
       ean32Role: 'deco',

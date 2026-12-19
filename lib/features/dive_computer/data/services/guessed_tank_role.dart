@@ -41,25 +41,30 @@ bool roleGuessedForStandIn(DiveTank row, TankData parsed) =>
     row.roleSource == null &&
     row.tankRole == openCircuitGasRole(row.o2Percent);
 
-/// Whether [row]'s stored role is only the Deco or Stage the importer gave an
+/// Whether [row]'s stored role is only a role an older import guessed for an
 /// open-circuit gas of a CCR dive before every such gas became a bailout
 /// (issue #5801), so a re-parse whose [parsed] tank is now a bailout may give
 /// it that role.
 ///
-/// The row must have no role source, [parsed] must be a bailout, and the
-/// stored role must be exactly what the old ranking gave the stored gas on
-/// [dive] ([rankedCcrGasRoleBefore5801]). A diver who chose that same role
-/// cannot be told apart from the guess, so the guess wins.
-bool roleRankedBeforeCcrBailout(
+/// Two importers guessed: before #2319 every pressureless gas of a
+/// rebreather dive took the open-circuit guess for its O2
+/// ([openCircuitGasRole]: Back Gas or Deco), and from then until #5801 the
+/// gases were ranked into Bailout, Deco and Stage
+/// ([rankedCcrGasRoleBefore5801]). The row must have no role source,
+/// [parsed] must be a bailout, and the stored role must be exactly one of
+/// those guesses for the stored gas on [dive]. A diver who chose that same
+/// role cannot be told apart from the guess, so the guess wins.
+bool roleGuessedBeforeCcrBailout(
   DiveTank row,
   TankData parsed,
   pigeon.ParsedDive dive,
 ) =>
     row.roleSource == null &&
     parsed.role == TankRole.bailout.name &&
-    row.tankRole ==
-        rankedCcrGasRoleBefore5801(
-          dive,
-          o2Percent: row.o2Percent,
-          hePercent: row.hePercent,
-        );
+    (row.tankRole == openCircuitGasRole(row.o2Percent) ||
+        row.tankRole ==
+            rankedCcrGasRoleBefore5801(
+              dive,
+              o2Percent: row.o2Percent,
+              hePercent: row.hePercent,
+            ));

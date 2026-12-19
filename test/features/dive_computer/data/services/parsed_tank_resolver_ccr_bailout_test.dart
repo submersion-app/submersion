@@ -215,7 +215,21 @@ void main() {
         ],
       );
 
+      expect(ranked(parsed, o2: 18.0 + 4e-14, he: 48.0 - 4e-14), isNull);
+    });
+
+    test('reads a stored gas against the closest gas, not a near '
+        'neighbour', () {
+      final parsed = makeParsedDive(
+        gasMixes: [
+          ...perdixGases(),
+          pigeon.GasMix(index: 5, o2Percent: 18.3, hePercent: 48.0),
+        ],
+      );
+
+      // 18/48 was the bottom Bailout; 18.3/48 was a Stage.
       expect(ranked(parsed, o2: 18.0, he: 48.0), isNull);
+      expect(ranked(parsed, o2: 18.3, he: 48.0), TankRole.stage.name);
     });
 
     test('matches a stored gas within half a percent', () {

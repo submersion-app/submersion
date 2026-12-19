@@ -1841,9 +1841,10 @@ class ReparseService {
     // it agrees with the O2 guess. A transmitter on configurations none of
     // which fits this dive (issue #5323) set nothing up, so it is not.
     //
-    // The same holds for the Deco or Stage an older import gave an
+    // The same holds for the role an older import guessed for an
     // open-circuit gas of a CCR dive (issue #5801): every such gas is now a
-    // bailout, and a stored role the old ranking gave that gas follows it.
+    // bailout, and a stored role either older importer gave that gas
+    // follows it.
     final computerRoles = {for (final t in resolvedTanks) t.index: t.role};
     final registrySetUp = transmitterRegistryReach(
       computerTanks,
@@ -1880,7 +1881,7 @@ class ReparseService {
         ) ||
         (parsedByIndex[index] != null &&
             (roleGuessedForCorrectedGas(existing, parsedByIndex[index]!) ||
-                roleRankedBeforeCcrBailout(
+                roleGuessedBeforeCcrBailout(
                   existing,
                   parsedByIndex[index]!,
                   parsed,
@@ -2219,9 +2220,9 @@ class ReparseService {
 
   /// A stored cylinder that carries something only the diver adds, or a mix
   /// or role that differs from what this parse reads for it (the diver
-  /// corrected the analysis or the role). The Deco or Stage an older import
-  /// gave an open-circuit gas of the CCR [dive] is no correction (issue
-  /// #5801): this parse makes that gas a bailout.
+  /// corrected the analysis or the role). A role an older import guessed for
+  /// an open-circuit gas of the CCR [dive] is no correction (issue #5801):
+  /// this parse makes that gas a bailout.
   static bool _isDiverEdited(
     DiveTank row,
     TankData parsed, {
@@ -2234,7 +2235,7 @@ class ReparseService {
       (row.o2Percent - parsed.o2Percent).abs() > 0.5 ||
       (row.hePercent - parsed.hePercent).abs() > 0.5 ||
       (row.tankRole != (parsed.role ?? TankRole.backGas.name) &&
-          !roleRankedBeforeCcrBailout(row, parsed, dive));
+          !roleGuessedBeforeCcrBailout(row, parsed, dive));
 
   /// Re-inserts per-tank pressure time-series from parsed samples, and backfills
   /// each tank's start/end pressure from the profile when the parsed tank
