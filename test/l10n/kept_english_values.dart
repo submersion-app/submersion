@@ -36,7 +36,14 @@ const _threadDesignation =
     'DIN thread designation (EN 144-3) with its rated pressure or gas; '
     'G 5/8", bar, M26x2 and nitrox read the same in these languages';
 
+const _phoneticFlag =
+    'Code flag letter with its phonetic name, which the International Code '
+    'of Signals spells the same in every language';
+
 const Map<String, String> keptEnglishValues = {
+  'training_flags_oscar_name': _phoneticFlag,
+  'training_flags_victor_name': _phoneticFlag,
+  'training_flags_whiskey_name': _phoneticFlag,
   'insights_landmark_benNevis': _placeName,
   'insights_landmark_burjKhalifa': _placeName,
   'insights_landmark_craterLake': _placeName,

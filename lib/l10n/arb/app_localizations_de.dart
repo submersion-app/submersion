@@ -74423,7 +74423,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_briefingNote =>
-      'Hier lernen Sie, sie zu erkennen. Vor Ort gelten aber die örtlichen Regeln und die Anweisungen der Rettungsschwimmer. Strandflaggen unterscheiden sich von Land zu Land.';
+      'Hier lernst du, sie zu erkennen. Vor Ort gelten aber die örtlichen Regeln und die Anweisungen der Rettungsschwimmer. Strandflaggen unterscheiden sich von Land zu Land.';
 
   @override
   String get training_flags_sources =>
@@ -74446,7 +74446,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_alpha_means =>
-      'Ich habe einen Taucher unten; halten Sie bei langsamer Fahrt gut Abstand. Ein kleines Tauchboot führt eine feste Nachbildung.';
+      'Ich habe einen Taucher unten; halte bei langsamer Fahrt gut Abstand. Ein kleines Tauchboot zeigt eine feste Nachbildung.';
 
   @override
   String get training_flags_diverDown_name => 'Rot-weiße Taucherflagge';
