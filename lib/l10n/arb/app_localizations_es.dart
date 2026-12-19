@@ -74597,7 +74597,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Fuentes: Código Internacional de Señales, regla 27 del COLREG, RNLI y United States Lifesaving Association. Ilustraciones: Wikimedia Commons, FairHelm (CC BY-SA 4.0) y colaboradores de Submersion.';
+      'Fuentes: Código Internacional de Señales, regla 27 del COLREG, RNLI y United States Lifesaving Association. Ilustraciones: Wikimedia Commons (dominio público) y colaboradores de Submersion (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Banderas de buceo';

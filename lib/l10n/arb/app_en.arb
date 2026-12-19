@@ -42978,7 +42978,7 @@
   "@training_reference_flags_subtitle": {"description": "Line under the Flags and shapes topic in the Reference list: what it covers"},
   "training_flags_briefingNote": "Learn to recognise them here, but on the day follow local rules and the lifeguards. Beach flags differ by country.",
   "@training_flags_briefingNote": {"description": "Note at the top of the Flags and shapes topic: learn to recognise them, follow local rules on the day"},
-  "training_flags_sources": "Sources: International Code of Signals, COLREGS Rule 27, RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons, FairHelm (CC BY-SA 4.0) and Submersion contributors.",
+  "training_flags_sources": "Sources: International Code of Signals, COLREGS Rule 27, RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).",
   "@training_flags_sources": {"description": "Closing line of the Flags and shapes topic: where each meaning and the artwork come from. Keep organisation names and the licence as they are"},
   "training_flags_group_diveFlags": "Dive flags",
   "@training_flags_group_diveFlags": {"description": "Heading of the diveFlags group in the Flags and shapes topic"},

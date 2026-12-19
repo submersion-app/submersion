@@ -74115,7 +74115,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Források: Nemzetközi Jelzőkönyv, COLREG 27. szabály, RNLI és United States Lifesaving Association. Képek: Wikimedia Commons, FairHelm (CC BY-SA 4.0) és a Submersion közreműködői.';
+      'Források: Nemzetközi Jelzőkönyv, COLREG 27. szabály, RNLI és United States Lifesaving Association. Képek: Wikimedia Commons (közkincs) és a Submersion közreműködői (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Merülőzászlók';

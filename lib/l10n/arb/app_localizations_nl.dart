@@ -74124,7 +74124,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Bronnen: Internationaal Seinboek, regel 27 van de COLREGS, RNLI en United States Lifesaving Association. Afbeeldingen: Wikimedia Commons, FairHelm (CC BY-SA 4.0) en bijdragers aan Submersion.';
+      'Bronnen: Internationaal Seinboek, regel 27 van de COLREGS, RNLI en United States Lifesaving Association. Afbeeldingen: Wikimedia Commons (publiek domein) en bijdragers aan Submersion (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Duikvlaggen';

@@ -75791,7 +75791,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'المصادر: المدونة الدولية للإشارات، والقاعدة 27 من COLREGS، وRNLI، وUnited States Lifesaving Association. الرسوم: Wikimedia Commons وFairHelm (CC BY-SA 4.0) والمساهمون في Submersion.';
+      'المصادر: المدونة الدولية للإشارات، والقاعدة 27 من COLREGS، وRNLI، وUnited States Lifesaving Association. الرسوم: Wikimedia Commons (ملكية عامة) والمساهمون في Submersion (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'أعلام الغوص';

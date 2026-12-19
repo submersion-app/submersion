@@ -71450,7 +71450,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      '出典：国際信号書、COLREG 第27条、RNLI、United States Lifesaving Association。図版：Wikimedia Commons、FairHelm（CC BY-SA 4.0）、Submersion コントリビューター。';
+      '出典：国際信号書、COLREG 第27条、RNLI、United States Lifesaving Association。図版：Wikimedia Commons（パブリックドメイン）、Submersion コントリビューター（CC BY-SA 4.0）。';
 
   @override
   String get training_flags_group_diveFlags => 'ダイビングの旗';

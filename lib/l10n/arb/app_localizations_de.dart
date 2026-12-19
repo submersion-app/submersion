@@ -74427,7 +74427,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_sources =>
-      'Quellen: Internationales Signalbuch, KVR (COLREGS) Regel 27, RNLI und United States Lifesaving Association. Bilder: Wikimedia Commons, FairHelm (CC BY-SA 4.0) und Submersion-Mitwirkende.';
+      'Quellen: Internationales Signalbuch, KVR (COLREGS) Regel 27, RNLI und United States Lifesaving Association. Bilder: Wikimedia Commons (gemeinfrei) und Submersion-Mitwirkende (CC BY-SA 4.0).';
 
   @override
   String get training_flags_group_diveFlags => 'Tauchflaggen';
