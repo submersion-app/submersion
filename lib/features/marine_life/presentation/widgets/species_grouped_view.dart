@@ -59,21 +59,27 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
   @override
   Widget build(BuildContext context) {
     final header = widget.header;
+    // Measured here, once, not in each section's layout callback: those
+    // rerun on every scroll frame for each section above the viewport, and
+    // a diver with hundreds of trips or sites has hundreds of sections.
+    final caption = SpeciesCard.captionHeight(context);
     return CustomScrollView(
       slivers: [
         if (header != null) SliverToBoxAdapter(child: header),
-        ..._body(context),
+        ..._body(context, caption),
         const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
       ],
     );
   }
 
-  List<Widget> _body(BuildContext context) {
+  List<Widget> _body(BuildContext context, double caption) {
     if (widget.by == SpeciesGroupBy.none) {
       final entries = widget.groups.expand((g) => g.entries).toList();
-      return [_entries(entries, const {})];
+      return [_entries(entries, const {}, caption)];
     }
-    return [for (final group in widget.groups) _section(context, group)];
+    return [
+      for (final group in widget.groups) _section(context, group, caption),
+    ];
   }
 
   String _label(BuildContext context, SpeciesGroup group) {
@@ -98,7 +104,12 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
     onTap: () => widget.onOpen(entry),
   );
 
-  Widget _entries(List<SeenSpecies> entries, Set<String> firstSeenHere) {
+  /// [caption] is [SpeciesCard.captionHeight], measured by [build].
+  Widget _entries(
+    List<SeenSpecies> entries,
+    Set<String> firstSeenHere,
+    double caption,
+  ) {
     if (!widget.grid) {
       return SliverList.builder(
         itemCount: entries.length,
@@ -139,7 +150,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
               crossAxisCount: columns,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              mainAxisExtent: SpeciesCard.heightFor(context, cell),
+              mainAxisExtent: cell + caption,
             ),
             itemCount: entries.length,
             itemBuilder: (context, index) {
@@ -155,7 +166,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
     );
   }
 
-  Widget _section(BuildContext context, SpeciesGroup group) {
+  Widget _section(BuildContext context, SpeciesGroup group, double caption) {
     final expanded = !_collapsed.contains(group.key);
     final l10n = context.l10n;
     return SliverMainAxisGroup(
@@ -179,7 +190,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
             height: math.max(48, MediaQuery.textScalerOf(context).scale(56)),
           ),
         ),
-        if (expanded) _entries(group.entries, group.firstSeenHere),
+        if (expanded) _entries(group.entries, group.firstSeenHere, caption),
       ],
     );
   }

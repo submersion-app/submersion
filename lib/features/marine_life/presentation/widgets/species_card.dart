@@ -89,11 +89,18 @@ class SpeciesCard extends StatelessWidget {
     return height;
   }
 
-  /// The height of a tile [width] wide: the square picture, a gap, and the
-  /// name's lines at the current text size. Every tile is this tall
-  /// whatever its name, so a grid can lay them out without measuring each.
+  /// The height under a tile's square picture: a gap and the name's lines
+  /// at the current text size. It measures text, so a grid measures it once
+  /// per build and adds it to each cell's width, rather than in a layout
+  /// callback that reruns on every scroll frame.
+  static double captionHeight(BuildContext context) =>
+      Spacing.s4 + _nameHeight(context);
+
+  /// The height of a tile [width] wide: the square picture and its
+  /// [captionHeight]. Every tile is this tall whatever its name, so a grid
+  /// can lay them out without measuring each.
   static double heightFor(BuildContext context, double width) =>
-      width + Spacing.s4 + _nameHeight(context);
+      width + captionHeight(context);
 
   @override
   Widget build(BuildContext context) {

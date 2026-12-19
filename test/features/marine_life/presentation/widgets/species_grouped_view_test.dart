@@ -133,6 +133,27 @@ void main() {
     );
   });
 
+  testWidgets('section tiles grow when the text size changes', (tester) async {
+    final groups = groupSeenSpecies([
+      _grouper,
+      _snapper,
+    ], by: SpeciesGroupBy.firstSeen);
+    await _pump(tester, groups, by: SpeciesGroupBy.firstSeen);
+    final card = find.byType(SpeciesCard).first;
+    final before = tester.getSize(card).height;
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+
+    final size = tester.getSize(card);
+    expect(size.height, greaterThan(before));
+    expect(
+      size.height,
+      SpeciesCard.heightFor(tester.element(card), size.width),
+    );
+  });
+
   testWidgets('list rows show the species picture, not only the newest photo', (
     tester,
   ) async {

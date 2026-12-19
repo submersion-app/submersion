@@ -42,6 +42,9 @@ class LifeListSummaryPane extends ConsumerWidget {
     final practice = ref.watch(speciesPracticeStatesProvider).value ?? const {};
     final now = DateTime.now();
     final newest = newestSpecies(entries);
+    // Measured once per build, not in the grid's layout callback, which
+    // reruns on every scroll frame.
+    final caption = SpeciesCard.captionHeight(context);
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -103,7 +106,7 @@ class LifeListSummaryPane extends ConsumerWidget {
                     crossAxisCount: columns,
                     mainAxisSpacing: Spacing.s8,
                     crossAxisSpacing: Spacing.s8,
-                    mainAxisExtent: SpeciesCard.heightFor(context, cell),
+                    mainAxisExtent: cell + caption,
                   ),
                   itemCount: newest.length,
                   itemBuilder: (context, index) =>
