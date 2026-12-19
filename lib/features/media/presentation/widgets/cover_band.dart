@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/foreground_on.dart';
@@ -43,6 +45,8 @@ class CoverBand extends StatelessWidget {
     this.title,
     this.onTap,
     this.actions = const [],
+    this.height,
+    this.titleMaxLines = 1,
   });
 
   final MediaItem item;
@@ -55,6 +59,15 @@ class CoverBand extends StatelessWidget {
 
   /// Controls over the photo's top end.
   final List<Widget> actions;
+
+  /// The band's height in place of [heightFor] its own width: for a band
+  /// that shares a row with something else and matches its height, as Site
+  /// Details' photo beside the map does (issue #5906).
+  final double? height;
+
+  /// How many lines [title] may take: two where the band is narrowed, as
+  /// beside Site Details' map, so a long name still reads (issue #5906).
+  final int titleMaxLines;
 
   /// The band's height at [width].
   static double heightFor(double width) =>
@@ -69,8 +82,13 @@ class CoverBand extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final height = heightFor(width);
+        final height = this.height ?? heightFor(width);
         final decodeWidth = (width / _decodeStep).ceil() * _decodeStep;
+        // A height given from outside moves in the same steps as the width,
+        // so a resize resolves the cover no more often than it does without.
+        final decodeHeight = this.height == null
+            ? heightFor(decodeWidth)
+            : (height / _decodeStep).ceil() * _decodeStep;
         return Semantics(
           label: context.l10n.media_cover_semanticLabel,
           image: true,
@@ -90,7 +108,7 @@ class CoverBand extends StatelessWidget {
                   // keeps the poster at the band's size.
                   thumbnail: item.isVideo,
                   fit: BoxFit.cover,
-                  targetSize: Size(decodeWidth, heightFor(decodeWidth)),
+                  targetSize: Size(decodeWidth, decodeHeight),
                 ),
                 if (title != null)
                   DecoratedBox(
@@ -98,7 +116,9 @@ class CoverBand extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.bottomCenter,
                         end: Alignment.topCenter,
-                        stops: const [0, _scrimReach],
+                        // A title allowed more lines starts higher up, so
+                        // the scrim reaches up with it (issue #5906).
+                        stops: [0, math.min(1, _scrimReach * titleMaxLines)],
                         colors: [
                           scrim.withValues(alpha: _scrimAlpha),
                           scrim.withValues(alpha: 0),
@@ -118,7 +138,7 @@ class CoverBand extends StatelessWidget {
                     child: IgnorePointer(
                       child: Text(
                         title,
-                        maxLines: 1,
+                        maxLines: titleMaxLines,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: onScrim,
