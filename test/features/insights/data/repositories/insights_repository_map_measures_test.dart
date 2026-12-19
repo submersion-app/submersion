@@ -173,6 +173,17 @@ void main() {
       expect(await repository.getSiteMapHasMoney(diverId: diver), isFalse);
     });
 
+    test('a cost at a site with no bubble does not count, until the site '
+        'has a counted dive', () async {
+      final diver = await seed.diver();
+      final s = await seed.site();
+      final d = await seed.dive(siteId: s, diverId: diver, excluded: true);
+      await setCost(d, 40);
+      expect(await repository.getSiteMapHasMoney(diverId: diver), isFalse);
+      await seed.dive(siteId: s, diverId: diver);
+      expect(await repository.getSiteMapHasMoney(diverId: diver), isTrue);
+    });
+
     test('a cost the filter leaves out does not count', () async {
       final diver = await seed.diver();
       final s = await seed.site();

@@ -202,11 +202,18 @@ class SitesLegend extends ConsumerWidget {
           style: textTheme.labelMedium,
         ),
       );
-      final references = <double>{
-        paint.maxSize,
-        ((paint.maxSize + paint.minSize) / 2).roundToDouble(),
-        paint.minSize,
-      }.where((v) => v > 0).toList()..sort((a, b) => b.compareTo(a));
+      // Largest, middle and smallest, at their true values (rounding a
+      // money midpoint drew a bubble for an amount no site has); a row
+      // whose label repeats the one before is left out.
+      final seen = <String>{};
+      final references = [
+        for (final v in {
+          paint.maxSize,
+          (paint.maxSize + paint.minSize) / 2,
+          paint.minSize,
+        })
+          if (v > 0 && seen.add(formatSiteMapSize(paint.sizeBy, v, format))) v,
+      ]..sort((a, b) => b.compareTo(a));
       for (final value in references) {
         final r = bubbleRadius(value, paint.maxSize);
         sizeRows.add(

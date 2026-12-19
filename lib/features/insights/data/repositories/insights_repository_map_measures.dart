@@ -289,6 +289,9 @@ extension InsightsRepositoryMapMeasures on InsightsRepository {
   }) async {
     try {
       final view = _viewFilterOnly(filter, alias: 'd');
+      // The site must have a bubble: a dive there that the statistics scope
+      // and the filter keep, as the site aggregate counts.
+      final counted = _diveFilter(filter, alias: 'v');
       // The trips whose money a dive shares: its own, and that trip's parent.
       const owners =
           '(d.trip_id, (SELECT p.parent_trip_id FROM trips p '
@@ -299,6 +302,8 @@ extension InsightsRepositoryMapMeasures on InsightsRepository {
             'JOIN dive_sites s ON s.id = d.site_id '
             'WHERE d.diver_id = ? AND ${_siteOnMapSql('s')} '
             'AND d.is_planned = 0 AND d.is_draft = 0 ${view.clause} '
+            'AND EXISTS (SELECT 1 FROM dives v WHERE v.site_id = d.site_id '
+            'AND v.diver_id = ? ${counted.clause}) '
             'AND (d.cost IS NOT NULL '
             'OR EXISTS (SELECT 1 FROM trip_costs c WHERE c.diver_id = ? '
             "AND c.status = 'paid' AND c.trip_id IN $owners) "
@@ -307,7 +312,14 @@ extension InsightsRepositoryMapMeasures on InsightsRepository {
             "WHERE e.kind = 'fill' AND e.cost IS NOT NULL "
             'AND e.is_package = 0 AND tc.trip_id IN $owners))) AS has_money',
             variables: [
-              for (final p in [diverId, ...view.params, diverId]) Variable(p),
+              for (final p in [
+                diverId,
+                ...view.params,
+                diverId,
+                ...counted.params,
+                diverId,
+              ])
+                Variable(p),
             ],
           )
           .getSingle();

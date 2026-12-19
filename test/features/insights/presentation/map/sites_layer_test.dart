@@ -530,6 +530,35 @@ void main() {
       expect(find.text('Size: Money spent (EUR)'), findsOneWidget);
     });
 
+    testWidgets('a single money value draws one size row, at its own amount', (
+      tester,
+    ) async {
+      await pumpLegend(
+        tester,
+        sites: [_site('a', 0, 0)],
+        size: SiteMapSizeBy.money,
+        extra: [
+          defaultCurrencyProvider.overrideWithValue('USD'),
+          siteMapMoneyByCurrencyProvider.overrideWith(
+            (ref) async => {
+              'USD': {'a': const SumCount(7.75, 1)},
+            },
+          ),
+        ],
+      );
+      expect(find.text('\$7.75'), findsOneWidget);
+      expect(find.text('\$8.00'), findsNothing);
+    });
+
+    testWidgets('the size rows never repeat a label', (tester) async {
+      await pumpLegend(
+        tester,
+        sites: [_site('a', 0, 0, dives: 3), _site('b', 10, 10, dives: 2)],
+      );
+      expect(find.text('3 dives'), findsOneWidget);
+      expect(find.text('2 dives'), findsOneWidget);
+    });
+
     testWidgets('size by dives shows reference sizes', (tester) async {
       await pumpLegend(tester, sites: spread);
       expect(find.text('Size: Dives'), findsOneWidget);

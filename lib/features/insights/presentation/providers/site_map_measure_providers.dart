@@ -99,11 +99,21 @@ final siteMapHasMoneyProvider = FutureProvider<bool>((ref) async {
   return repository.getSiteMapHasMoney(diverId: diverId, filter: filter);
 });
 
-/// The currencies with money on the map, largest total first.
+/// The currencies with money at sites that have a bubble, largest total
+/// first. A site whose dives are all excluded from statistics has no bubble,
+/// so money there must not pick the currency the map shows.
 final siteMapCurrenciesProvider = FutureProvider<List<String>>((ref) async {
-  return currenciesByTotal(
-    await ref.watch(siteMapMoneyByCurrencyProvider.future),
-  );
+  final money = await ref.watch(siteMapMoneyByCurrencyProvider.future);
+  final shown = {
+    for (final s in await ref.watch(siteMapAggregatesProvider.future)) s.siteId,
+  };
+  return currenciesByTotal({
+    for (final MapEntry(key: currency, value: sites) in money.entries)
+      currency: {
+        for (final MapEntry(key: site, value: amount) in sites.entries)
+          if (shown.contains(site)) site: amount,
+      },
+  });
 });
 
 /// The currency the money choices read: the diver's pick while it has

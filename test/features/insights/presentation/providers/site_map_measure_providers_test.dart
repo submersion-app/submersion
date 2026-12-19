@@ -68,25 +68,46 @@ void main() {
   });
 
   test('currency defaults to the largest when the default has none', () async {
+    final s = await seed.site();
+    await seed.dive(siteId: s);
     final c = await containerWith([
       defaultCurrencyProvider.overrideWithValue('USD'),
       siteMapMoneyByCurrencyProvider.overrideWith(
         (ref) async => {
-          'EUR': {'s': const SumCount(100, 1)},
-          'AUD': {'s': const SumCount(300, 1)},
+          'EUR': {s: const SumCount(100, 1)},
+          'AUD': {s: const SumCount(300, 1)},
         },
       ),
     ]);
     expect(await c.read(siteMapCurrencyProvider.future), 'AUD');
   });
 
+  test('currencies come only from sites that have a bubble', () async {
+    final shown = await seed.site();
+    await seed.dive(siteId: shown);
+    final c = await containerWith([
+      defaultCurrencyProvider.overrideWithValue('USD'),
+      siteMapMoneyByCurrencyProvider.overrideWith(
+        (ref) async => {
+          // USD only at a site with no bubble (its dives all excluded).
+          'USD': {'hidden': const SumCount(900, 3)},
+          'EUR': {shown: const SumCount(120, 1)},
+        },
+      ),
+    ]);
+    expect(await c.read(siteMapCurrenciesProvider.future), ['EUR']);
+    expect(await c.read(siteMapCurrencyProvider.future), 'EUR');
+  });
+
   test('currency prefers the default while it has money', () async {
+    final s = await seed.site();
+    await seed.dive(siteId: s);
     final c = await containerWith([
       defaultCurrencyProvider.overrideWithValue('EUR'),
       siteMapMoneyByCurrencyProvider.overrideWith(
         (ref) async => {
-          'EUR': {'s': const SumCount(100, 1)},
-          'AUD': {'s': const SumCount(300, 1)},
+          'EUR': {s: const SumCount(100, 1)},
+          'AUD': {s: const SumCount(300, 1)},
         },
       ),
     ]);
