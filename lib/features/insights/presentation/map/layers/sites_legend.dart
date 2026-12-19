@@ -10,7 +10,9 @@ import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A color swatch's diameter in the legend.
@@ -85,15 +87,36 @@ class SitesLegend extends ConsumerWidget {
           swatchRow(MapDataColors.single, l10n.insights_map_layer_sites),
         );
       case SiteMapColorMeasure(:final measure):
+        final currency = format.currency;
+        final title = siteMapMeasureLabel(measure, l10n);
         colorRows.add(
           Text(
-            siteMapMeasureLabel(measure, l10n),
+            measure == SiteMapMeasure.spentPerDive && currency != null
+                ? l10n.insights_map_legend_money(title, currency)
+                : title,
             style: textTheme.labelMedium,
           ),
         );
         final lo = paint.measureMin;
         final hi = paint.measureMax;
-        if (lo != null && hi != null) {
+        final split = paint.split;
+        if (split != null) {
+          colorRows.addAll([
+            for (final (i, label) in _changeLabels(split, l10n).indexed)
+              swatchRow(MapDataColors.diverging[i], label),
+          ]);
+          final filter = ref.watch(insightsFilterProvider);
+          if (filter.startDate != null || filter.endDate != null) {
+            colorRows.add(
+              Text(
+                l10n.insights_map_legend_ignoresDates,
+                style: textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            );
+          }
+        } else if (lo != null && hi != null) {
           for (var i = 0; i < paint.classCount; i++) {
             final from = i == 0 ? lo : paint.breaks[i - 1];
             final to = i == paint.classCount - 1 ? hi : paint.breaks[i];
@@ -107,7 +130,10 @@ class SitesLegend extends ConsumerWidget {
         }
         if (paint.hasNoData) {
           colorRows.add(
-            swatchRow(MapDataColors.noData, l10n.insights_map_legend_noData),
+            swatchRow(
+              MapDataColors.noData,
+              siteMapNoValueLabel(colorBy, l10n, currency: format.currency),
+            ),
           );
         }
       case SiteMapColorCategory(:final category):
@@ -132,7 +158,10 @@ class SitesLegend extends ConsumerWidget {
         }
         if (paint.hasNoData) {
           colorRows.add(
-            swatchRow(MapDataColors.noData, l10n.insights_map_legend_noData),
+            swatchRow(
+              MapDataColors.noData,
+              siteMapNoValueLabel(colorBy, l10n, currency: format.currency),
+            ),
           );
         }
     }
@@ -197,6 +226,15 @@ class SitesLegend extends ConsumerWidget {
       ],
     );
   }
+
+  /// The two-sided legend's five rows, many fewer to many more.
+  static List<String> _changeLabels(int split, AppLocalizations l10n) => [
+    l10n.insights_map_change_manyFewer(split),
+    l10n.insights_map_change_fewer,
+    l10n.insights_map_change_same,
+    l10n.insights_map_change_more,
+    l10n.insights_map_change_manyMore(split),
+  ];
 
   static Widget _dot(Color color) => Container(
     width: _swatch,

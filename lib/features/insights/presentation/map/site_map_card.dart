@@ -55,7 +55,7 @@ class SiteMapCard extends ConsumerWidget {
         detail.add((
           siteMapMeasureLabel(measure, l10n),
           v == null
-              ? l10n.insights_map_legend_noData
+              ? siteMapNoValueLabel(colorBy, l10n, currency: format.currency)
               : formatSiteMapMeasure(measure, v, format),
         ));
       case SiteMapColorCategory(:final category):

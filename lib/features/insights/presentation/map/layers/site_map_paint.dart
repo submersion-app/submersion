@@ -29,6 +29,7 @@ class SiteMapPaint {
     required this.counts,
     required this.hasOther,
     required this.hasNoData,
+    this.split,
   });
 
   /// Paint for [sites] under the two choices. [counts] is the category's
@@ -47,6 +48,7 @@ class SiteMapPaint {
     var ranked = const <String>[];
     var hasOther = false;
     var hasNoData = false;
+    int? split;
 
     switch (colorBy) {
       case SiteMapColorNone():
@@ -61,7 +63,11 @@ class SiteMapPaint {
             values.add(v);
           }
         }
-        breaks = quantileBreaks(values);
+        if (measure == SiteMapMeasure.yearChange) {
+          split = divergingSplit(values);
+        } else {
+          breaks = quantileBreaks(values);
+        }
         if (values.isNotEmpty) {
           lo = values.reduce((a, b) => a < b ? a : b);
           hi = values.reduce((a, b) => a > b ? a : b);
@@ -108,6 +114,7 @@ class SiteMapPaint {
       counts: counts,
       hasOther: hasOther,
       hasNoData: hasNoData,
+      split: split,
     );
   }
 
@@ -137,6 +144,10 @@ class SiteMapPaint {
   final bool hasOther;
   final bool hasNoData;
 
+  /// For the two-sided 12-month change: the size at which a site takes the
+  /// strongest class either side. Null for every other choice.
+  final int? split;
+
   int get classCount => breaks.length + 1;
 
   double radiusOf(SiteMapValues values) => sizeBy == SiteMapSizeBy.same
@@ -152,6 +163,10 @@ class SiteMapPaint {
       case SiteMapColorMeasure(:final measure):
         final v = values.measure(measure);
         if (v == null) return MapDataColors.noData;
+        final split = this.split;
+        if (split != null) {
+          return MapDataColors.diverging[divergingClass(v, split)];
+        }
         return MapDataColors.sequentialAt(quantileClass(v, breaks), classCount);
       case SiteMapColorCategory(:final category):
         final key = dominantKey(keyCounts ?? const {});
