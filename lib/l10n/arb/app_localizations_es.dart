@@ -8330,6 +8330,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tipo de inmersión';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Montaje del rebreather';
+
+  @override
   String get diveLog_detail_label_elevation => 'Elevación';
 
   @override
@@ -36057,6 +36060,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Rebreather sidemount';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Bibotella';
@@ -71301,6 +71308,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Cuenta las inmersiones en las que se respiraron dos mezclas distintas en circuito abierto. Una botella cuenta como respirada si la inmersión empieza con ella, un cambio de gas la nombra, su presión baja o se añadió a mano a una inmersión descargada (salvo que sea un pony o un bailout, o que sus presiones inicial y final coincidan), y en una inmersión sin perfil, cambio de gas ni bajada de presión cuentan todas las botellas.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Cuenta las inmersiones con rebreather cuyo rebreather, en el equipo de la inmersión, tiene montaje sidemount. Las demás inmersiones con rebreather cuentan en Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

@@ -12898,6 +12898,12 @@ abstract class AppLocalizations {
   /// **'Dive Type'**
   String get diveLog_detail_label_diveType;
 
+  /// No description provided for @diveLog_detail_label_rebreatherMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebreather Mount'**
+  String get diveLog_detail_label_rebreatherMount;
+
   /// No description provided for @diveLog_detail_label_elevation.
   ///
   /// In en, this message translates to:
@@ -56827,6 +56833,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sidemount'**
   String get insights_gas_tankConfig_sidemount;
+
+  /// No description provided for @insights_gas_tankConfig_sidemountRebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidemount rebreather'**
+  String get insights_gas_tankConfig_sidemountRebreather;
 
   /// No description provided for @insights_gas_tankConfig_twinBackmount.
   ///
@@ -110798,6 +110810,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.'**
   String get info_insights_tankConfig_multiGasBody;
+
+  /// No description provided for @info_insights_tankConfig_sidemountRebreatherBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts rebreather dives whose rebreather, in the dive\'s equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.'**
+  String get info_insights_tankConfig_sidemountRebreatherBody;
 
   /// No description provided for @info_insights_sacRecords_summary.
   ///

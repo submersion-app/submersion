@@ -8283,6 +8283,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Duiktype';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather-montage';
+
+  @override
   String get diveLog_detail_label_elevation => 'Hoogte';
 
   @override
@@ -35810,6 +35813,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount-rebreather';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Dubbelset';
@@ -70826,6 +70833,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Telt rebreatherduiken waarvan de rebreather in de uitrusting van de duik op sidemount-montage staat. Andere rebreatherduiken tellen onder Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

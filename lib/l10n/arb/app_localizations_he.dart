@@ -8157,6 +8157,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'סוג צלילה';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'הרכבת הריברידר';
+
+  @override
   String get diveLog_detail_label_elevation => 'גובה';
 
   @override
@@ -35149,6 +35152,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'סיידמאונט';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'ריברידר סיידמאונט';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'בלונים תאומים על הגב';
@@ -69798,6 +69804,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו, כשהלחץ שלו יורד או כשהוא נוסף ידנית לצלילה שהורדה (אלא אם הוא בלון פוני או בלון חירום, או שלחץ ההתחלה והסיום שלו זהים), ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'סופר צלילות ריברידר שבהן הריברידר, בציוד הצלילה, מוגדר להרכבה בצד. צלילות ריברידר אחרות נספרות תחת ריברידר.';
 
   @override
   String get info_insights_sacRecords_summary =>

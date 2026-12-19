@@ -8209,6 +8209,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Dive Type';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather Mount';
+
+  @override
   String get diveLog_detail_label_elevation => 'Elevation';
 
   @override
@@ -35464,6 +35467,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount rebreather';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Twin backmount';
@@ -70176,6 +70183,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Counts rebreather dives whose rebreather, in the dive\'s equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

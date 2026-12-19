@@ -8348,6 +8348,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Type de plongée';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Montage du recycleur';
+
+  @override
   String get diveLog_detail_label_elevation => 'Altitude';
 
   @override
@@ -36138,6 +36141,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Recycleur sidemount';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Bi-bouteille';
@@ -71401,6 +71408,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne, si sa pression baisse ou s\'il a été ajouté à la main à une plongée téléchargée (sauf s\'il s\'agit d\'un pony ou d\'un bailout, ou si ses pressions de début et de fin sont égales), et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Compte les plongées au recycleur dont le recycleur, dans l\'équipement de la plongée, est monté en sidemount. Les autres plongées au recycleur comptent sous Recycleur.';
 
   @override
   String get info_insights_sacRecords_summary =>

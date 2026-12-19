@@ -8334,6 +8334,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tipo de Mergulho';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Montagem do Rebreather';
+
+  @override
   String get diveLog_detail_label_elevation => 'Elevação';
 
   @override
@@ -36025,6 +36028,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Rebreather sidemount';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Bicilindro';
@@ -71230,6 +71237,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Conta os mergulhos em que duas misturas diferentes foram respiradas em circuito aberto. Um cilindro conta como respirado se o mergulho começa com ele, se uma troca de gás o indica, se sua pressão cai ou se foi adicionado à mão a um mergulho baixado (a menos que seja um pony ou bailout, ou que as pressões inicial e final coincidam), e num mergulho sem perfil, troca de gás ou queda de pressão contam todos os cilindros.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Conta os mergulhos com rebreather cujo rebreather, no equipamento do mergulho, tem montagem sidemount. Os outros mergulhos com rebreather contam em Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

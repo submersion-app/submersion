@@ -8012,6 +8012,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'ダイブの種類';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'リブリーザーの取り付け';
+
+  @override
   String get diveLog_detail_label_elevation => '標高';
 
   @override
@@ -34400,6 +34403,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'サイドマウント';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'サイドマウント・リブリーザー';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'ツインタンク（バックマウント）';
@@ -68295,6 +68301,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンク、ガス切り替えで指定されたタンク、圧力が下がったタンク、ダウンロードしたダイブに手動で追加されたタンク（ポニーボトル、ベイルアウト、開始圧と終了圧が同じものを除く）を呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'ダイブの器材に登録されたリブリーザーの取り付けがサイドマウントに設定されているリブリーザーダイブを数えます。その他のリブリーザーダイブはリブリーザーに数えられます。';
 
   @override
   String get info_insights_sacRecords_summary =>

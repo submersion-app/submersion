@@ -8330,6 +8330,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tauchgangart';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather-Montage';
+
+  @override
   String get diveLog_detail_label_elevation => 'Höhe';
 
   @override
@@ -35969,6 +35972,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount-Rebreather';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Doppelgerät';
@@ -71116,6 +71123,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt, ihr Druck sinkt oder sie einem heruntergeladenen Tauchgang von Hand hinzugefügt wurde (außer es ist eine Pony- oder Bailout-Flasche, oder Anfangs- und Enddruck sind gleich), und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Zählt Rebreather-Tauchgänge, deren Rebreather in der Ausrüstung des Tauchgangs die Montage „Seitenmontage“ hat. Andere Rebreather-Tauchgänge zählen unter Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

@@ -8498,6 +8498,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'نوع الغوصة';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'تثبيت جهاز إعادة التنفس';
+
+  @override
   String get diveLog_detail_label_elevation => 'الارتفاع';
 
   @override
@@ -36479,6 +36482,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'تعليق جانبي';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'جهاز إعادة تنفس بتعليق جانبي';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'أسطوانتان على الظهر';
@@ -72451,6 +72458,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها أو تُضاف يدويًا إلى غوصة منزّلة (ما لم تكن أسطوانة احتياطية أو غاز طوارئ، أو يتساوَ ضغطها في البداية والنهاية)، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'يحسب غطسات جهاز إعادة التنفس التي تكون فيها طريقة تثبيت جهاز إعادة التنفس، في معدات الغطسة، تثبيتًا جانبيًا. تُحسب غطسات جهاز إعادة التنفس الأخرى ضمن جهاز إعادة تنفس.';
 
   @override
   String get info_insights_sacRecords_summary =>
