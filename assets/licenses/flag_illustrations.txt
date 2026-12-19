@@ -1,0 +1,49 @@
+Flag and shape artwork (Training > Reference > Flags and shapes)
+
+Most pictures come from Wikimedia Commons. Each was rendered from its SVG at
+960 pixels by Commons, scaled to 600 pixels on its long side and
+colour-quantised to reduce its size. Where marked, a thin grey edge was added
+so a flag with white at its border keeps its outline on a white plate.
+
+Public domain, from Wikimedia Commons:
+
+  alpha.png
+    "ICS Alpha.svg" by Denelson83, public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Alpha.svg
+  oscar.png
+    "ICS Oscar.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Oscar.svg
+  victor.png (grey edge added)
+    "ICS Victor.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Victor.svg
+  whiskey.png
+    "ICS Whiskey.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Whiskey.svg
+  november_charlie.png (N stacked above C, grey edges added)
+    "ICS November.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_November.svg
+    "ICS Charlie.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Charlie.svg
+  diver_down.png (grey edge added)
+    "Diver Down Flag.svg" by Giulio Alfieri, public domain
+    https://commons.wikimedia.org/wiki/File:Diver_Down_Flag.svg
+
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+from Wikimedia Commons:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+  day_shape.png
+    "COLREGS day shape ball diamond ball RAM FairHelm.svg" by FairHelm
+    (Arviser Sp. z o.o.), CC BY-SA 4.0
+    https://commons.wikimedia.org/wiki/File:COLREGS_day_shape_ball_diamond_ball_RAM_FairHelm.svg
+    Scaled and colour-quantised only. The adapted image remains under
+    CC BY-SA 4.0.
+
+Drawn for Submersion, with no source image (Wikimedia Commons holds no plain
+beach flags or night lights):
+
+  beach_red_yellow.png, beach_red.png, beach_double_red.png,
+  beach_yellow.png, beach_chequered.png, beach_purple.png, night_lights.png
+    By Submersion Contributors, CC BY-SA 4.0
+    Source: https://github.com/submersion-app/submersion (assets/flags/)
+    Plain colour fields and, for the night lights, three discs in a line.
