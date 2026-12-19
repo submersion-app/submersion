@@ -393,6 +393,44 @@ class MediaIdentificationRepository {
     if (count > 0) await _marks?.decisionsWritten([identificationId]);
   }
 
+  /// A tag on [mediaId] changed species (issue #5884): the animals accepted
+  /// as a key of [renames] are accepted as its value instead, so the label
+  /// on the photo names the new species. Every row is read before any is
+  /// written, so changes that swap species do not undo each other. Returns
+  /// the ids written.
+  Future<List<String>> renameDecided(
+    String mediaId,
+    Map<String, String> renames,
+  ) async {
+    final moves = {...renames}..removeWhere((from, to) => from == to);
+    if (moves.isEmpty) return const [];
+    final written = await _transaction((db) async {
+      final table = db.mediaIdentifications;
+      final rows =
+          await (db.select(table)..where(
+                (r) =>
+                    r.mediaId.equals(mediaId) &
+                    r.decision.equals(IdentificationDecision.accepted.name) &
+                    r.decidedSpeciesId.isIn(moves.keys),
+              ))
+              .get();
+      final ids = <String>[];
+      for (final row in rows) {
+        final to = moves[row.decidedSpeciesId];
+        if (to == null) continue;
+        await _writeOver(
+          db,
+          row.id,
+          MediaIdentificationsCompanion(decidedSpeciesId: Value(to)),
+        );
+        ids.add(row.id);
+      }
+      return ids;
+    });
+    await _marks?.decisionsWritten(written);
+    return written;
+  }
+
   /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
   /// are [toSpeciesId] (issue #5854): each is undecided again and claimed
   /// for it, so reconcile accepts it as that species once its tag is

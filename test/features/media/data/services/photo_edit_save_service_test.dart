@@ -44,7 +44,11 @@ import 'package:submersion/features/tags/data/repositories/tag_link_repository.d
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import '../../../../helpers/test_database.dart';
+import '../../../species_id/data/identification_fixtures.dart'
+    show identification, run;
 import '../repositories/species_photo_fixtures.dart';
 
 /// Dives whose media time shift cannot be written.
@@ -242,6 +246,57 @@ void main() {
     final sightings = await species.getSightingsForDive('d1');
     expect(sightings.single.id, tag.sightingId);
     expect(sightings.single.speciesId, 'sp_ray');
+  });
+
+  test('a changed tag moves the animals accepted as its species to the new '
+      'one, so the label names it after Save (issue #5884)', () async {
+    final tagging = SpeciesTaggingService(
+      tags: MediaSpeciesRepository(),
+      media: media,
+      species: species,
+    );
+    await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_turtle');
+    final identifications = MediaIdentificationRepository();
+    await identifications.storeRun(
+      run(mediaId: 'p1', count: 2),
+      insert: [
+        identification(
+          'i1',
+          mediaId: 'p1',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_turtle',
+        ),
+        identification(
+          'i2',
+          mediaId: 'p1',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_other',
+        ),
+      ],
+      deleteIds: const [],
+    );
+    final session = await sitting('p1');
+    session.set(
+      photoSpeciesField,
+      SpeciesTagEdits.none.changing(
+        session.stored.species.single,
+        const SpeciesTagChip(
+          speciesId: 'sp_ray',
+          storedName: 'Ray',
+          category: SpeciesCategory.fish,
+          isBuiltIn: false,
+        ),
+      ),
+    );
+
+    await save(session);
+
+    final rows = {
+      for (final i in await identifications.forMedia('p1')) i.id: i,
+    };
+    expect(rows['i1']!.decidedSpeciesId, 'sp_ray');
+    expect(rows['i1']!.decision, IdentificationDecision.accepted);
+    expect(rows['i2']!.decidedSpeciesId, 'sp_other');
   });
 
   group('several species changes in one sitting (issue #5884)', () {

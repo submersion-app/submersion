@@ -17,6 +17,7 @@ import 'package:submersion/features/media/data/services/species_tagging_service.
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/attachment_details_edit.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 
 /// Thrown by [PhotoEditSaveService.save] when the photo has been moved to
@@ -54,7 +55,9 @@ class PhotoEditSaveService {
     required DiveRepository dives,
     required TagLinkRepository tags,
     MediaGearRepository? gear,
+    MediaIdentificationRepository? identifications,
   }) : _tags = tags,
+       _identifications = identifications ?? MediaIdentificationRepository(),
        _gear = gear ?? MediaGearRepository(),
        _reader = reader,
        _tagging = tagging,
@@ -73,6 +76,7 @@ class PhotoEditSaveService {
   final DiveRepository _dives;
   final TagLinkRepository _tags;
   final MediaGearRepository _gear;
+  final MediaIdentificationRepository _identifications;
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -265,6 +269,11 @@ class PhotoEditSaveService {
       mediaId: id,
       renames: {for (final e in renamed.entries) e.key: e.value.speciesId},
     );
+    // The animals accepted as the old species are the new one's, so the
+    // label on the photo names it (issue #5884).
+    await _identifications.renameDecided(id, {
+      for (final e in renamed.entries) e.key: e.value.speciesId,
+    });
     for (final chip in renamed.values) {
       if (!chip.unconfirmed && (had[chip.changedFrom]?.unconfirmed ?? false)) {
         await _tagging.confirmTag(mediaId: id, speciesId: chip.speciesId);
