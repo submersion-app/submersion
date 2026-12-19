@@ -47,6 +47,7 @@ void main() {
     List<String>? withdrawalsAsked,
     List<Uri>? opened,
     List<Override> extra = const [],
+    bool drawsCover = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -76,10 +77,10 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: width == null
-                ? SiteDetailHeader(site: site)
+                ? SiteDetailHeader(site: site, drawsCover: drawsCover)
                 : SizedBox(
                     width: width,
-                    child: SiteDetailHeader(site: site),
+                    child: SiteDetailHeader(site: site, drawsCover: drawsCover),
                   ),
           ),
         ),
@@ -551,6 +552,29 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Salt Pier'), findsOneWidget);
+      // The band stands for the site: no icon tile beside an empty name
+      // row under it (issue #5906).
+      expect(find.byIcon(Icons.scuba_diving), findsNothing);
+    });
+
+    testWidgets('a cover the page draws leaves no band, tile or name in the '
+        'header', (tester) async {
+      await pumpHeader(tester, site, extra: [cover('m1')], drawsCover: false);
+      expect(find.byType(CoverBand), findsNothing);
+      expect(find.text('Salt Pier'), findsNothing);
+      expect(find.byIcon(Icons.scuba_diving), findsNothing);
+    });
+
+    testWidgets('a cover the page draws still shows the rating', (
+      tester,
+    ) async {
+      await pumpHeader(
+        tester,
+        site.copyWith(rating: 4),
+        extra: [cover('m1')],
+        drawsCover: false,
+      );
+      expect(find.byIcon(Icons.star), findsNWidgets(4));
     });
 
     testWidgets('a cover that no longer qualifies shows the header as '

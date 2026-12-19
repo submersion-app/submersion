@@ -41,9 +41,15 @@ class SiteDetailHeader extends ConsumerWidget {
     this.types,
     this.offerReviewable = true,
     this.showOffer = true,
+    this.drawsCover = true,
   });
 
   final DiveSite site;
+
+  /// Whether the header draws the cover band itself. Site Details draws it
+  /// beside the map instead (issue #5906); either way a site with a cover
+  /// leaves the icon tile and the name to the band.
+  final bool drawsCover;
 
   /// Whether the catalogue offer line offers Review: not on a page that
   /// edits in place, whose header block's editor reviews (issue #4527).
@@ -88,68 +94,94 @@ class SiteDetailHeader extends ConsumerWidget {
       field: siteCoverField,
     );
 
+    // The lines beside the name: the library, then the rating.
+    final subLines = <Widget>[
+      if (site.isLibrarySite) _LibraryLine(site: site),
+      if (rating != null && rating > 0) _Rating(rating: rating),
+    ];
+    // The header block's pencil while the page is unlocked; nothing while
+    // locked (issue #4527).
+    final pencil = RecordCardPencil(
+      cardTitle: context.l10n.diveSites_detail_section_header,
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (cover != null) ...[
+          if (cover != null && drawsCover) ...[
             HeaderCoverBand(item: cover, title: site.name),
             const SizedBox(height: Spacing.s16),
           ],
-          Row(
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.scuba_diving,
-                  size: 32,
-                  color: colorScheme.onPrimaryContainer,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: cover != null
-                              ? const SizedBox.shrink()
-                              : Text(
-                                  site.name,
-                                  style: theme.textTheme.headlineSmall,
-                                ),
-                        ),
-                        // The header block's pencil while the page is
-                        // unlocked; nothing while locked (issue #4527).
-                        RecordCardPencil(
-                          cardTitle:
-                              context.l10n.diveSites_detail_section_header,
-                        ),
+          // With a cover the band is the site's picture and carries its
+          // name, so no icon tile stands beside an empty name row
+          // (issue #5906): the lines and the pencil lead the header.
+          if (cover != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final (i, line) in subLines.indexed) ...[
+                        if (i > 0) const SizedBox(height: Spacing.s4),
+                        line,
                       ],
-                    ),
-                    if (site.isLibrarySite) ...[
-                      const SizedBox(height: 4),
-                      _LibraryLine(site: site),
                     ],
-                    if (rating != null && rating > 0) ...[
-                      const SizedBox(height: 4),
-                      _Rating(rating: rating),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+                pencil,
+              ],
+            )
+          else
+            Row(
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.scuba_diving,
+                    size: 32,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              site.name,
+                              style: theme.textTheme.headlineSmall,
+                            ),
+                          ),
+                          pencil,
+                        ],
+                      ),
+                      for (final line in subLines) ...[
+                        const SizedBox(height: Spacing.s4),
+                        line,
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           if (location.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            // Under the cover's lines; straight under the band's own gap
+            // when a cover leaves none.
+            SizedBox(
+              height: cover != null && subLines.isEmpty ? Spacing.s4 : 16,
+            ),
             // The flag takes the pin's place; the pin returns when there is
             // no flag (issue #4426).
             LocationWithFlag(

@@ -43,6 +43,7 @@ class CoverBand extends StatelessWidget {
     this.title,
     this.onTap,
     this.actions = const [],
+    this.height,
   });
 
   final MediaItem item;
@@ -55,6 +56,11 @@ class CoverBand extends StatelessWidget {
 
   /// Controls over the photo's top end.
   final List<Widget> actions;
+
+  /// The band's height in place of [heightFor] its own width: for a band
+  /// that shares a row with something else and matches its height, as Site
+  /// Details' photo beside the map does (issue #5906).
+  final double? height;
 
   /// The band's height at [width].
   static double heightFor(double width) =>
@@ -69,8 +75,13 @@ class CoverBand extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final height = heightFor(width);
+        final height = this.height ?? heightFor(width);
         final decodeWidth = (width / _decodeStep).ceil() * _decodeStep;
+        // A height given from outside moves in the same steps as the width,
+        // so a resize resolves the cover no more often than it does without.
+        final decodeHeight = this.height == null
+            ? heightFor(decodeWidth)
+            : (height / _decodeStep).ceil() * _decodeStep;
         return Semantics(
           label: context.l10n.media_cover_semanticLabel,
           image: true,
@@ -90,7 +101,7 @@ class CoverBand extends StatelessWidget {
                   // keeps the poster at the band's size.
                   thumbnail: item.isVideo,
                   fit: BoxFit.cover,
-                  targetSize: Size(decodeWidth, heightFor(decodeWidth)),
+                  targetSize: Size(decodeWidth, decodeHeight),
                 ),
                 if (title != null)
                   DecoratedBox(
