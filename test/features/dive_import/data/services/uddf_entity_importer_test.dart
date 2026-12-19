@@ -148,6 +148,11 @@ void main() {
     mockTripRepo = MockTripRepository();
     mockEquipmentRepo = MockEquipmentRepository();
     mockEquipmentSetRepo = MockEquipmentSetRepository();
+    // The set import looks up the diver's sets by name (#5944); none by
+    // default.
+    when(
+      mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+    ).thenAnswer((_) async => const []);
     mockBuddyRepo = MockBuddyRepository();
     mockDiveCenterRepo = MockDiveCenterRepository();
     mockCertificationRepo = MockCertificationRepository();
@@ -2180,6 +2185,57 @@ void main() {
       expect(set.equipmentIds, hasLength(2));
       expect(set.equipmentIds.toSet(), hasLength(2));
     });
+
+    test(
+      'reuses a set of the same name instead of a second copy (#5944)',
+      () async {
+        // Importing the same logbook again, say to pick up its photos, must
+        // not add every set a second time.
+        when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
+          (invocation) async =>
+              invocation.positionalArguments[0] as EquipmentItem,
+        );
+        when(
+          mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+        ).thenAnswer(
+          (_) async => [
+            EquipmentSet(
+              id: 'existing-set',
+              diverId: diverId,
+              name: 'my set',
+              createdAt: DateTime.utc(2025),
+              updatedAt: DateTime.utc(2025),
+            ),
+          ],
+        );
+
+        const data = UddfImportResult(
+          equipment: [
+            {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+          ],
+          equipmentSets: [
+            {
+              'name': ' My Set ',
+              'uddfId': 'set-1',
+              'equipmentRefs': ['eq-1'],
+            },
+          ],
+        );
+
+        final result = await importer.import(
+          data: data,
+          selections: const UddfImportSelections(
+            equipment: {0},
+            equipmentSets: {0},
+          ),
+          repositories: repos,
+          diverId: diverId,
+        );
+
+        verifyNever(mockEquipmentSetRepo.createSet(any));
+        expect(result.equipmentSets, 0);
+      },
+    );
 
     test('returns the stored id of each imported item (#5944)', () async {
       when(mockEquipmentRepo.createEquipment(any)).thenAnswer(

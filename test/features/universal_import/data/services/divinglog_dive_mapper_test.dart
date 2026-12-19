@@ -571,6 +571,22 @@ void main() {
       );
     });
 
+    test('a supply type that is itself Deco tags the dive once', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          const DivingLogRawDive(
+            id: 1,
+            diveDate: '2024-06-01',
+            supplyType: 'deco',
+            diveMate: DiveMateDiveExtras(deco: 1),
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d['tagRefs'], hasLength(1));
+      expect(payload.entitiesOf(ImportEntityType.tags), hasLength(1));
+    });
+
     test('doubles the volume of a twinset', () {
       final payload = DivingLogDiveMapper.toPayload(
         book([

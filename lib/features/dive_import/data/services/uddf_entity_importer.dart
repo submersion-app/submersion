@@ -2489,12 +2489,27 @@ class UddfEntityImporter {
     // The sets a set includes are linked once every set exists, since a
     // file may list an outer set before the one it includes (issue #4525).
     final includedRefs = <({EquipmentSet set, List<String> refs})>[];
+    // The diver's sets by name, case and outer spaces aside: importing the
+    // same logbook again, say to pick up its photos, reuses a set rather
+    // than adding a second copy of it (#5944).
+    final existingByName = {
+      for (final set in await repository.getAllSets(diverId: diverId))
+        set.name.trim().toLowerCase(): set.id,
+    };
 
     for (var i = 0; i < items.length; i++) {
       if (!selected.contains(i)) continue;
       final setData = items[i];
       final name = setData['name'] as String?;
       if (name == null || name.isEmpty) continue;
+
+      final existingId = existingByName[name.trim().toLowerCase()];
+      if (existingId != null) {
+        if (setData['uddfId'] case final String uddfId) {
+          setIdMapping[uddfId] = existingId;
+        }
+        continue;
+      }
 
       final newId = _uuid.v4();
 

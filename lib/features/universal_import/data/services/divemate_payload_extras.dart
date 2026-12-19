@@ -46,13 +46,13 @@ abstract final class DiveMatePayloadExtras {
     required Set<String> siteKeys,
     required Set<String> equipmentKeys,
   }) {
-    final siteKeyByPlace = _siteKeysByPlace(book);
+    final siteKeysByPlace = _siteKeysByPlace(book);
     return [
       for (final entry in book.picturesByPlaceId.entries)
-        if (siteKeyByPlace[entry.key] case final siteKey?
-            when siteKeys.contains(siteKey))
-          for (final picture in entry.value)
-            _entry(picture, '_siteRef', siteKey),
+        for (final siteKey in siteKeysByPlace[entry.key] ?? const <String>{})
+          if (siteKeys.contains(siteKey))
+            for (final picture in entry.value)
+              _entry(picture, '_siteRef', siteKey),
       for (final entry in book.picturesByEquipmentId.entries)
         if ('divinglog_gear_${entry.key}' case final gearKey
             when equipmentKeys.contains(gearKey))
@@ -71,17 +71,18 @@ abstract final class DiveMatePayloadExtras {
     refKey: ref,
   };
 
-  /// The site key the dives at each place were filed under, so a picture
-  /// lands on the very site those dives link. A place no dive visited falls
-  /// back to the key [DivingLogReferenceMapper.siteKeyFor] gives the place
-  /// alone.
-  static Map<int, String> _siteKeysByPlace(DivingLogLogbook book) {
-    final out = <int, String>{};
+  /// Every site key the dives at each place were filed under, so a picture
+  /// lands on each site those dives link: the dives at one place can split
+  /// over several sites when their own city or country text differs. A
+  /// place no dive visited falls back to the key
+  /// [DivingLogReferenceMapper.siteKeyFor] gives the place alone.
+  static Map<int, Set<String>> _siteKeysByPlace(DivingLogLogbook book) {
+    final out = <int, Set<String>>{};
     for (final dive in book.dives) {
       final placeId = dive.placeId;
-      if (placeId == null || out.containsKey(placeId)) continue;
+      if (placeId == null) continue;
       final key = DivingLogReferenceMapper.siteKeyFor(book, dive);
-      if (key != null) out[placeId] = key;
+      if (key != null) (out[placeId] ??= <String>{}).add(key);
     }
     for (final placeId in book.picturesByPlaceId.keys) {
       if (out.containsKey(placeId)) continue;
@@ -89,7 +90,7 @@ abstract final class DiveMatePayloadExtras {
         book,
         DivingLogRawDive(id: 0, placeId: placeId),
       );
-      if (key != null) out[placeId] = key;
+      if (key != null) out[placeId] = {key};
     }
     return out;
   }

@@ -1213,8 +1213,13 @@ class UniversalAdapter implements ImportSourceAdapter {
 
     // What the logbook knows about its own diver fills the empty fields of
     // the profile the dives went to (#5944). Only for an import into the
-    // active profile alone: a split import has no single diver to fill.
-    if (slices.length == 1 && slices.single.targetKey == null) {
+    // active profile alone, a split import having no single diver to fill,
+    // and only once dives actually came in: a cancelled run or one with
+    // every dive deselected leaves the profile alone.
+    if (slices.length == 1 &&
+        slices.single.targetKey == null &&
+        result.dives > 0 &&
+        !(cancelToken?.isCancelled ?? false)) {
       await _fillDiverProfile(payload, currentDiver);
     }
 

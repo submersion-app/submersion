@@ -190,10 +190,11 @@ class DivingLogDiveMapper {
       // findable without adding a profile event, which would hide the
       // computed events on the dive's chart (#5944).
       if (raw.diveMate?.deco == 1) {
-        map['tagRefs'] = [
+        // A set: a supply type that is itself "Deco" names the same tag.
+        map['tagRefs'] = {
           ...?map['tagRefs'] as List<String>?,
           ..._refs([_decoTag], tagsByName),
-        ];
+        }.toList();
       }
 
       // Built before the profile because the gas-switch builder resolves

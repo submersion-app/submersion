@@ -27,6 +27,7 @@ abstract final class DiveMateExtrasReader {
   ];
 
   static const _pictureColumns = [
+    'LogID',
     'Path',
     'Description',
     'PlaceID',
@@ -65,8 +66,8 @@ abstract final class DiveMateExtrasReader {
   }
 
   /// `Pictures` rows attached to a place and to a piece of gear, each keyed
-  /// by that row's id. A row naming neither, or with no path, is skipped;
-  /// dive pictures are read with the dives.
+  /// by that row's id. A row naming neither, or with no path, is skipped,
+  /// and so is a dive's picture (`LogID`), which is read with the dives.
   static ({
     Map<int, List<DiveMateOwnerPicture>> byPlace,
     Map<int, List<DiveMateOwnerPicture>> byEquipment,
@@ -90,6 +91,9 @@ abstract final class DiveMateExtrasReader {
     final byPlace = <int, List<DiveMateOwnerPicture>>{};
     final byEquipment = <int, List<DiveMateOwnerPicture>>{};
     for (final row in rows) {
+      // A dive's picture is read with the dives; one that also names its
+      // place or gear would otherwise be linked twice.
+      if (_id(rowInt(row, 'LogID')) != null) continue;
       final path = _text(rowString(row, 'Path'));
       if (path == null) continue;
       final picture = DiveMateOwnerPicture(

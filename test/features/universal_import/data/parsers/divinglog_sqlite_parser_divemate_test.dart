@@ -125,6 +125,11 @@ INSERT INTO Pictures VALUES (
 INSERT INTO Pictures VALUES (
   2, 0, '/storage/DiveMate/Media/fins.pdf', NULL, 0, 9
 )''');
+  // A dive's picture that also names its place stays a dive picture.
+  db.execute('''
+INSERT INTO Pictures VALUES (
+  3, 11, '/storage/DiveMate/Media/dive.jpg', NULL, 7, 0
+)''');
   db.close();
   final bytes = File(path).readAsBytesSync();
   dir.deleteSync(recursive: true);
@@ -171,6 +176,16 @@ void main() {
         media.singleWhere((m) => m['_equipmentRef'] != null)['filename'],
         '/storage/DiveMate/Media/fins.pdf',
       );
+    });
+
+    test('a dive picture that names its place is linked to the dive only', () {
+      final media = payload
+          .entitiesOf(ImportEntityType.media)
+          .where((m) => m['filename'] == '/storage/DiveMate/Media/dive.jpg')
+          .toList();
+      expect(media, hasLength(1));
+      expect(media.single['_diveIndex'], isA<int>());
+      expect(media.single.containsKey('_siteRef'), isFalse);
     });
   });
 

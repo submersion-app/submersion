@@ -138,6 +138,47 @@ void main() {
       );
     });
 
+    test(
+      'a place whose dives split over two sites puts the picture on both',
+      () {
+        // Dives at one place filed with different city text become two sites.
+        const split = DivingLogLogbook(
+          dives: [
+            DivingLogRawDive(
+              id: 1,
+              diveDate: '2024-06-01',
+              place: 'Reef',
+              city: 'North',
+              placeId: 7,
+            ),
+            DivingLogRawDive(
+              id: 2,
+              uuid: 'u2',
+              diveDate: '2024-06-02',
+              place: 'Reef',
+              city: 'South',
+              placeId: 7,
+            ),
+          ],
+          capabilities: _caps,
+          placesById: {7: DivingLogRawPlace(id: 7, place: 'Reef')},
+          picturesByPlaceId: {
+            7: [DiveMateOwnerPicture(path: '/Media/reef.jpg')],
+          },
+        );
+        final payload = DivingLogDiveMapper.toPayload(split);
+        final siteKeys = payload
+            .entitiesOf(ImportEntityType.dives)
+            .map((d) => d['site']['uddfId'] as String)
+            .toSet();
+        final refs = payload
+            .entitiesOf(ImportEntityType.media)
+            .map((m) => m['_siteRef'])
+            .toSet();
+        expect(refs, siteKeys);
+      },
+    );
+
     test('leaves out a picture whose owner the payload does not import', () {
       final media = DiveMatePayloadExtras.ownerMedia(
         book,
