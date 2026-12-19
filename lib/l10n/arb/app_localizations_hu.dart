@@ -63078,6 +63078,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveComputer_merge_addedByHand => 'Kézzel hozzáadva';
 
   @override
+  String get diveComputer_merge_noItem => 'Nincs felszereléselem';
+
+  @override
   String diveComputer_merge_recordCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

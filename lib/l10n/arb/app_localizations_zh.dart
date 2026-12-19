@@ -59456,6 +59456,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_merge_addedByHand => '手动添加';
 
   @override
+  String get diveComputer_merge_noItem => '无装备条目';
+
+  @override
   String diveComputer_merge_recordCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

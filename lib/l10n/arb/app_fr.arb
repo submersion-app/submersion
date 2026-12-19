@@ -18344,6 +18344,7 @@
   "diveComputer_merge_recordsIntro": "Cet ordinateur a {count} fiches pour le même appareil. Elles n'en feront plus qu'une, et ses plongées, profils et historique de téléchargement sont conservés.",
   "diveComputer_merge_keepItemLabel": "Conserver cet élément",
   "diveComputer_merge_addedByHand": "Ajouté à la main",
+  "diveComputer_merge_noItem": "Aucun élément d'équipement",
   "diveComputer_merge_recordCount": "{count, plural, =1{{count} fiche} other{{count} fiches}}",
   "diveComputer_merge_itemAffectedDives": "{count, plural, =0{Aucune plongée n'est liée aux autres éléments.} =1{{count} plongée passera à l'élément que vous conservez.} other{{count} plongées passeront à l'élément que vous conservez.}}",
   "diveComputer_merge_itemsSnackbar": "{count, plural, =1{{count} élément fusionné dans {name}} other{{count} éléments fusionnés dans {name}}}",

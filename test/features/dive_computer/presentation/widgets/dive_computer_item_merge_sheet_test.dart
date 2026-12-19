@@ -13,26 +13,34 @@ import 'package:submersion/features/equipment/presentation/providers/device_item
 import '../../../../helpers/test_app.dart';
 
 class _FakeMerger implements ComputerItemMerger {
-  _FakeMerger({this.counts = const {}, this.failWith});
+  _FakeMerger({this.counts = const {}, this.failWith, this.itemDives = 0});
 
   final Map<String, int> counts;
   final Object? failWith;
+  final int itemDives;
   List<String>? mergedItemIds;
+  List<String>? looseComputerIds;
   String? keptItemId;
 
   @override
   Future<int> countAffectedDives({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async => counts[keepItemId] ?? 0;
+
+  @override
+  Future<int> countItemDives(List<String> computerIds) async => itemDives;
 
   @override
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async {
     if (failWith != null) throw failWith!;
     mergedItemIds = itemIds;
+    this.looseComputerIds = looseComputerIds;
     keptItemId = keepItemId;
     return DiveComputerItemMergeResult(
       keptItemId: keepItemId,
@@ -90,6 +98,7 @@ void main() {
     List<ComputerItem> items, {
     _FakeMerger? fake,
     Map<String, List<DiveComputerConnection>> connections = const {},
+    List<DiveComputer> loose = const [],
   }) async {
     merger = fake ?? _FakeMerger(counts: const {'ti': 84, 'hand': 85});
     popped = null;
@@ -105,7 +114,11 @@ void main() {
         child: Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              popped = await DiveComputerItemMergeSheet.show(context, items);
+              popped = await DiveComputerItemMergeSheet.show(
+                context,
+                items,
+                loose: loose,
+              );
             },
             child: const Text('open'),
           ),
@@ -298,5 +311,38 @@ void main() {
     expect(find.byType(DiveComputerItemMergeSheet), findsNothing);
     expect(merger.mergedItemIds, isNull);
     expect(popped, isNull);
+  });
+  testWidgets('a record with no item is listed and merged into the kept one', (
+    tester,
+  ) async {
+    await open(tester, [_ti], loose: [_computer('c2', diveCount: 3)]);
+
+    expect(find.byKey(const ValueKey('merge_loose_c2')), findsOneWidget);
+    expect(find.textContaining('No Equipment item'), findsOneWidget);
+    expect(find.textContaining('2 items will become one'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('merge_confirm')));
+    await tester.pumpAndSettle();
+
+    expect(merger.mergedItemIds, ['ti']);
+    expect(merger.looseComputerIds, ['c2']);
+  });
+
+  testWidgets('an item with two records shows its distinct dive count', (
+    tester,
+  ) async {
+    await open(tester, [
+      _hand,
+      _item(
+        'x',
+        computers: [
+          _computer('c1', diveCount: 40),
+          _computer('c2', diveCount: 40),
+        ],
+      ),
+    ], fake: _FakeMerger(itemDives: 41));
+
+    expect(find.textContaining('41 dives'), findsOneWidget);
+    expect(find.textContaining('80 dives'), findsNothing);
   });
 }

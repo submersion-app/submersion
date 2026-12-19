@@ -9,6 +9,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_computer/domain/services/computer_item_merge_rules.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_merge_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/equipment/data/services/equipment_item_fold.dart';
 
 /// What an item merge did, for the snackbar and for navigation.
@@ -70,23 +71,29 @@ class DiveComputerItemMerge {
   /// to different divers, [keepItemId] is not among them, or there is
   /// nothing to merge. Throws [StateError] after the registrations merged
   /// when an item cannot be folded.
+  ///
+  /// [looseComputerIds] are registrations with no item that join the merge
+  /// (see [planComputerItemMerge]); one that has an item throws
+  /// [ArgumentError].
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) =>
       // One Merge in the change log: the registration merge and the folds
       // open their own scopes, which join this one.
       ChangeLogScope.bulk(
         DatabaseService.instance.databaseOrNull,
         label: ChangeLogLabels.merge,
-        body: () => _merge(itemIds, keepItemId),
+        body: () => _merge(itemIds, keepItemId, looseComputerIds),
       );
 
   Future<DiveComputerItemMergeResult> _merge(
     List<String> itemIds,
     String keepItemId,
+    List<String> looseComputerIds,
   ) async {
-    final plan = await _plan(itemIds, keepItemId);
+    final plan = await _plan(itemIds, keepItemId, looseComputerIds);
     final survivor = plan.survivorComputerId;
     _log.info(
       'Merging computer items ${plan.foldItemIds} into $keepItemId '
@@ -129,8 +136,9 @@ class DiveComputerItemMerge {
   Future<int> countAffectedDives({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async {
-    final plan = await _plan(itemIds, keepItemId);
+    final plan = await _plan(itemIds, keepItemId, looseComputerIds);
     final survivor = plan.survivorComputerId;
     final dives = <String>{
       if (survivor != null && plan.duplicateComputerIds.isNotEmpty)
@@ -151,10 +159,32 @@ class DiveComputerItemMerge {
     return dives.length;
   }
 
+  /// Distinct dives recorded by [computerIds] together: a dive two of them
+  /// both hold a source for counts once, unlike the sum of their per-record
+  /// counts.
+  Future<int> countItemDives(List<String> computerIds) async {
+    final ids = computerIds.toSet().toList();
+    if (ids.isEmpty) return 0;
+    final marks = List.filled(ids.length, '?').join(', ');
+    final row = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS dives FROM ('
+          'SELECT dive_id FROM dive_data_sources WHERE computer_id IN ($marks) '
+          'UNION SELECT id FROM dives WHERE computer_id IN ($marks))',
+          variables: [
+            for (final id in [...ids, ...ids]) Variable<String>(id),
+          ],
+          readsFrom: {_db.diveDataSources, _db.dives},
+        )
+        .getSingle();
+    return row.read<int>('dives');
+  }
+
   /// Loads and validates the items, then plans the merge. Writes nothing.
   Future<ComputerItemMergePlan> _plan(
     List<String> itemIds,
     String keepItemId,
+    List<String> looseComputerIds,
   ) async {
     final candidates = <MergeCandidate>[];
     final owners = <String?>{};
@@ -170,12 +200,22 @@ class DiveComputerItemMerge {
         computers: await _computers.getComputersForEquipment(itemId),
       ));
     }
+    final loose = <DiveComputer>[];
+    for (final id in looseComputerIds.toSet()) {
+      final computer = await _computers.getComputerById(id);
+      if (computer == null) throw StateError('Dive computer $id not found');
+      if (computer.equipmentId != null) {
+        throw ArgumentError.value(id, 'looseComputerIds', 'has an item');
+      }
+      loose.add(computer);
+    }
     if (owners.length > 1) {
       throw ArgumentError('Items belong to different divers');
     }
     return planComputerItemMerge(
       candidates: candidates,
       keepItemId: keepItemId,
+      loose: loose,
     );
   }
 

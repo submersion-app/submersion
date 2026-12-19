@@ -95,6 +95,32 @@ void main() {
       expect(plan.foldItemIds, ['B']);
     });
 
+    test('a record with no item joins the merge as a duplicate', () {
+      final plan = planComputerItemMerge(
+        candidates: [
+          _item('A', [_computer('c1', diveCount: 9)]),
+        ],
+        loose: [_computer('c2')],
+        keepItemId: 'A',
+      );
+
+      expect(plan.survivorComputerId, 'c1');
+      expect(plan.duplicateComputerIds, ['c2']);
+      expect(plan.foldItemIds, isEmpty);
+    });
+
+    test('a record with no item survives into a kept hand-added item', () {
+      final plan = planComputerItemMerge(
+        candidates: [_item('H')],
+        loose: [_computer('c2')],
+        keepItemId: 'H',
+      );
+
+      expect(plan.survivorComputerId, 'c2');
+      expect(plan.duplicateComputerIds, isEmpty);
+      expect(plan.foldItemIds, isEmpty);
+    });
+
     test('throws when keep is not a candidate', () {
       expect(
         () => planComputerItemMerge(

@@ -64386,6 +64386,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveComputer_merge_addedByHand => 'أضيف يدويًا';
 
   @override
+  String get diveComputer_merge_noItem => 'لا يوجد عنصر معدات';
+
+  @override
   String diveComputer_merge_recordCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -18521,6 +18521,7 @@
   "diveComputer_merge_recordsIntro": "このダイブコンピューターには同じ機器の記録が{count}件あります。1つにまとめられ、ダイブ、プロファイル、ダウンロード履歴は保持されます。",
   "diveComputer_merge_keepItemLabel": "この項目を残す",
   "diveComputer_merge_addedByHand": "手動で追加",
+  "diveComputer_merge_noItem": "装備項目なし",
   "diveComputer_merge_recordCount": "{count, plural, =1{1件の記録} other{{count}件の記録}}",
   "diveComputer_merge_itemAffectedDives": "{count, plural, =0{ほかの項目にリンクされたダイブはありません。} =1{1件のダイブが残す項目に移ります。} other{{count}件のダイブが残す項目に移ります。}}",
   "diveComputer_merge_itemsSnackbar": "{count, plural, =1{1件の項目を{name}に統合しました} other{{count}件の項目を{name}に統合しました}}",

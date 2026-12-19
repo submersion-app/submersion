@@ -241,6 +241,24 @@ Future<bool> applyStandInToPastDives(
 
 /// The section title, with the favourite star and the merge action that
 /// were on the computer page's app bar.
+/// How the page's Merge opens, or null where it offers none: for a record
+/// with an item, the item picker when the item can be merged; for a record
+/// whose gear item was deleted, the picker that joins it to an item (#5840).
+Future<bool> Function()? _openMerge(
+  BuildContext context,
+  WidgetRef ref,
+  DiveComputer computer,
+) {
+  final itemId = computer.equipmentId;
+  if (itemId == null) {
+    return () => showLooseComputerMergePicker(context, ref, computer);
+  }
+  final mergeable =
+      ref.watch(computerItemMergeableProvider(itemId)).value ?? false;
+  if (!mergeable) return null;
+  return () => showComputerItemMergePicker(context, ref, itemId);
+}
+
 class _Header extends ConsumerWidget {
   const _Header({required this.computer, this.control, this.operations});
 
@@ -301,18 +319,11 @@ class _Header extends ConsumerWidget {
             },
             tooltip: l10n.diveComputer_action_setFavorite,
           ),
-        // A record whose item was deleted has nothing to merge items with
-        // until the gear heal mints it a new one.
-        if (computer.equipmentId case final itemId?
-            when ref.watch(computerItemMergeableProvider(itemId)).value ??
-                false)
+        if (_openMerge(context, ref, computer) case final open?)
           RecordOperationButton(
             reason: operations?.reason,
-            onPressed: () => runDiveComputerOperation(
-              operations,
-              () => showComputerItemMergePicker(context, ref, itemId),
-              'open merge picker',
-            ),
+            onPressed: () =>
+                runDiveComputerOperation(operations, open, 'open merge picker'),
             builder: (onPressed) => IconButton(
               key: const ValueKey('dive_computer_merge'),
               icon: const Icon(Icons.merge_type),

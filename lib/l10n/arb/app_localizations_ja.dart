@@ -60750,6 +60750,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_merge_addedByHand => '手動で追加';
 
   @override
+  String get diveComputer_merge_noItem => '装備項目なし';
+
+  @override
   String diveComputer_merge_recordCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

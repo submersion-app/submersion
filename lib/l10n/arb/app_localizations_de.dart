@@ -63299,6 +63299,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveComputer_merge_addedByHand => 'Von Hand hinzugefügt';
 
   @override
+  String get diveComputer_merge_noItem => 'Kein Ausrüstungsteil';
+
+  @override
   String diveComputer_merge_recordCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -167,6 +167,17 @@ a single item with two or more registrations, merges them into the
 the only Keep row, with the number of records being combined, so the banner
 never opens a sheet that cannot merge. The banner's trigger is unchanged.
 
+### Records with no item (review)
+
+Deleting a computer's gear item leaves the record registered with a null
+`equipment_id`, permanently: only a genuine computer insert mints a twin.
+Such a record joins a merge as a loose record (`looseComputerIds`): it can
+be the surviving registration when the kept item was added by hand, and is
+then bound to it. The sheet lists it below the items as "No Equipment item"
+and it cannot be kept. Its page offers Merge through a picker of items, and
+the same-serial banner includes it; the banner offers no Merge when none of
+its records has an item.
+
 ### Which items qualify (my call)
 
 An item qualifies for merging when it is type `computer`, belongs to the

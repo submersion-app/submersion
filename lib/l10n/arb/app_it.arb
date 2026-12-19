@@ -18344,6 +18344,7 @@
   "diveComputer_merge_recordsIntro": "Questo computer ha {count} schede per lo stesso dispositivo. Diventeranno una sola, e le sue immersioni, i profili e lo storico dei download vengono conservati.",
   "diveComputer_merge_keepItemLabel": "Conserva questo elemento",
   "diveComputer_merge_addedByHand": "Aggiunto a mano",
+  "diveComputer_merge_noItem": "Nessun elemento dell'attrezzatura",
   "diveComputer_merge_recordCount": "{count, plural, =1{1 scheda} other{{count} schede}}",
   "diveComputer_merge_itemAffectedDives": "{count, plural, =0{Nessuna immersione è collegata agli altri elementi.} =1{1 immersione passerà all'elemento che conservi.} other{{count} immersioni passeranno all'elemento che conservi.}}",
   "diveComputer_merge_itemsSnackbar": "{count, plural, =1{1 elemento unito in {name}} other{{count} elementi uniti in {name}}}",

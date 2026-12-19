@@ -37,6 +37,10 @@ class DiveComputerDuplicateBanner extends ConsumerWidget {
         ref.watch(possibleDuplicateComputersProvider(computer.id)).value ??
         const <DiveComputer>[];
     if (duplicates.isEmpty) return const SizedBox.shrink();
+    final canMerge = [
+      computer,
+      ...duplicates,
+    ].any((c) => c.equipmentId != null);
 
     final colorScheme = Theme.of(context).colorScheme;
     // One duplicate is named; several are counted. Joining names into the
@@ -71,30 +75,32 @@ class DiveComputerDuplicateBanner extends ConsumerWidget {
                   ),
                 ],
               ),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: RecordOperationButton(
-                  reason: operations?.reason,
-                  onPressed: () => runDiveComputerOperation(
-                    operations,
-                    () => mergeDuplicateComputers(
-                      context,
-                      ref,
-                      computer,
-                      duplicates,
+              // The merge keeps an item, so it needs one among the records.
+              if (canMerge)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: RecordOperationButton(
+                    reason: operations?.reason,
+                    onPressed: () => runDiveComputerOperation(
+                      operations,
+                      () => mergeDuplicateComputers(
+                        context,
+                        ref,
+                        computer,
+                        duplicates,
+                      ),
+                      'merge from the duplicate banner',
                     ),
-                    'merge from the duplicate banner',
-                  ),
-                  builder: (onPressed) => TextButton.icon(
-                    key: const ValueKey('duplicate_banner_merge'),
-                    onPressed: onPressed,
-                    icon: const Icon(Icons.merge_type),
-                    label: Text(
-                      context.l10n.diveComputer_detail_duplicateBannerAction,
+                    builder: (onPressed) => TextButton.icon(
+                      key: const ValueKey('duplicate_banner_merge'),
+                      onPressed: onPressed,
+                      icon: const Icon(Icons.merge_type),
+                      label: Text(
+                        context.l10n.diveComputer_detail_duplicateBannerAction,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -106,7 +112,8 @@ class DiveComputerDuplicateBanner extends ConsumerWidget {
 /// Opens the merge sheet for the items behind [computer] and the records
 /// that share its serial, [duplicates] (#645). When they all stand behind
 /// one item, the same unit saved on two hosts, the sheet combines that
-/// item's records. Whether a merge was made.
+/// item's records. A record whose gear item was deleted joins as a record
+/// with no item (#5840). Whether a merge was made.
 Future<bool> mergeDuplicateComputers(
   BuildContext context,
   WidgetRef ref,
@@ -120,14 +127,66 @@ Future<bool> mergeDuplicateComputers(
     for (final entry in all)
       if (entry.computers.any((c) => ids.contains(c.id))) entry,
   ];
-  // A record whose item was deleted, until the gear heal mints it a new one.
+  final loose = [
+    for (final c in [computer, ...duplicates])
+      if (c.equipmentId == null) c,
+  ];
   final registrations = items.fold<int>(0, (n, e) => n + e.computers.length);
-  if (items.length < 2 && registrations < 2) return false;
+  if (items.isEmpty) return false;
+  if (items.length + loose.length < 2 && registrations < 2) return false;
   return mergeComputerItems(
     context,
     ref,
     items,
+    loose: loose,
     currentItemId: computer.equipmentId,
+    currentComputerId: computer.id,
+  );
+}
+
+/// Lists the diver's Dive Computer items so record [computer], whose gear
+/// item was deleted, can join one of them (#5840). Items whose records share
+/// its serial are listed first. Whether a merge was made.
+Future<bool> showLooseComputerMergePicker(
+  BuildContext context,
+  WidgetRef ref,
+  DiveComputer computer,
+) async {
+  final all = await ref.read(computerItemsProvider.future);
+  final activeDiverId = await ref.read(validatedCurrentDiverIdProvider.future);
+  if (!context.mounted) return false;
+
+  final registrations = [for (final e in all) ...e.computers];
+  final sameSerial = {
+    for (final duplicate in duplicateCandidatesFor(computer, registrations))
+      ?duplicate.equipmentId,
+  };
+  final candidates = [
+    for (final e in all)
+      if (computerItemQualifies(
+        item: e.item,
+        hasRegistration: e.computers.isNotEmpty,
+        activeDiverId: activeDiverId,
+      ))
+        e,
+  ];
+  final chosen = await showModalBottomSheet<ComputerItem>(
+    context: context,
+    builder: (sheetContext) => _MergePicker(
+      others: [
+        ...candidates.where((e) => sameSerial.contains(e.item.id)),
+        ...candidates.where((e) => !sameSerial.contains(e.item.id)),
+      ],
+      sameSerial: sameSerial,
+    ),
+  );
+  if (chosen == null || !context.mounted) return false;
+  return mergeComputerItems(
+    context,
+    ref,
+    [chosen],
+    loose: [computer],
+    currentComputerId: computer.id,
   );
 }
 
@@ -184,17 +243,25 @@ Future<bool> showComputerItemMergePicker(
   ], currentItemId: itemId);
 }
 
-/// Opens the item merge sheet for [items] and reports the outcome. When the
-/// page's own item, [currentItemId], was folded away, the page moves to the
-/// kept item (issue #3676). Whether a merge was made.
+/// Opens the item merge sheet for [items], with records that have no item
+/// ([loose]), and reports the outcome. When the page's own item,
+/// [currentItemId], was folded away, or the page's record
+/// ([currentComputerId]) was one with no item, the page moves to the kept
+/// item (issue #3676). Whether a merge was made.
 Future<bool> mergeComputerItems(
   BuildContext context,
   WidgetRef ref,
   List<ComputerItem> items, {
+  List<DiveComputer> loose = const [],
   String? currentItemId,
+  String? currentComputerId,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
-  final result = await DiveComputerItemMergeSheet.show(context, items);
+  final result = await DiveComputerItemMergeSheet.show(
+    context,
+    items,
+    loose: loose,
+  );
   if (result == null) return false;
   if (!context.mounted) return true;
 
@@ -203,19 +270,22 @@ Future<bool> mergeComputerItems(
   messenger.showSnackBar(
     SnackBar(
       content: Text(
-        result.foldedItemIds.isEmpty
+        result.foldedItemIds.isEmpty && loose.isEmpty
             ? l10n.diveComputer_merge_snackbar(
                 result.mergedComputerIds.length,
                 kept.item.name,
               )
             : l10n.diveComputer_merge_itemsSnackbar(
-                result.foldedItemIds.length,
+                result.foldedItemIds.length + loose.length,
                 kept.item.name,
               ),
       ),
     ),
   );
-  if (currentItemId != null && result.foldedItemIds.contains(currentItemId)) {
+  final pageItemFolded =
+      currentItemId != null && result.foldedItemIds.contains(currentItemId);
+  final pageRecordJoined = loose.any((c) => c.id == currentComputerId);
+  if (pageItemFolded || pageRecordJoined) {
     context.pushReplacement('/equipment/${result.keptItemId}');
   }
   return true;

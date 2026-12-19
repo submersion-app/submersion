@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_computer/domain/services/dive_computer_
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_item_merge_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/utils/connection_presentation.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/equipment/presentation/providers/device_item_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -19,23 +20,34 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Each item is a row, with the serial, dives and connections of the
 /// registrations behind it, or "Added by hand" when it has none; any row can
 /// be kept. A single item with several registrations (the same unit saved on
-/// two hosts) is shown alone, and the merge combines its records.
+/// two hosts) is shown alone, and the merge combines its records. A record
+/// whose gear item was deleted ([loose]) is listed below the items: it has no
+/// item to keep, so it only joins the merge.
 class DiveComputerItemMergeSheet extends ConsumerStatefulWidget {
-  const DiveComputerItemMergeSheet({super.key, required this.items});
+  const DiveComputerItemMergeSheet({
+    super.key,
+    required this.items,
+    this.loose = const [],
+  });
 
-  /// The items to merge: two or more, or one with two or more registrations.
+  /// The items to merge: two or more, or one with two or more registrations,
+  /// or one alongside [loose].
   final List<ComputerItem> items;
+
+  /// Records with no Equipment item that join the merge.
+  final List<DiveComputer> loose;
 
   /// Opens the sheet. Resolves to the merge result, or null when dismissed.
   static Future<DiveComputerItemMergeResult?> show(
     BuildContext context,
-    List<ComputerItem> items,
-  ) {
+    List<ComputerItem> items, {
+    List<DiveComputer> loose = const [],
+  }) {
     return showModalBottomSheet<DiveComputerItemMergeResult>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => DiveComputerItemMergeSheet(items: items),
+      builder: (_) => DiveComputerItemMergeSheet(items: items, loose: loose),
     );
   }
 
@@ -50,7 +62,12 @@ class _DiveComputerItemMergeSheetState
   int? _affectedDives;
   bool _isMerging = false;
 
+  /// Distinct dives of each item with two or more records: their own counts
+  /// would count a dive both hold a source for twice.
+  final _itemDives = <String, int>{};
+
   List<String> get _itemIds => [for (final c in widget.items) c.item.id];
+  List<String> get _looseIds => [for (final c in widget.loose) c.id];
 
   @override
   void initState() {
@@ -59,6 +76,21 @@ class _DiveComputerItemMergeSheetState
       for (final c in widget.items) (itemId: c.item.id, computers: c.computers),
     ]);
     _reloadAffectedDives();
+    for (final entry in widget.items) {
+      if (entry.computers.length < 2) continue;
+      logFailure(
+        _loadItemDives(entry),
+        _DiveComputerItemMergeSheetState,
+        'count item dives',
+      );
+    }
+  }
+
+  Future<void> _loadItemDives(ComputerItem entry) async {
+    final count = await ref.read(computerItemMergerProvider).countItemDives([
+      for (final c in entry.computers) c.id,
+    ]);
+    if (mounted) setState(() => _itemDives[entry.item.id] = count);
   }
 
   void _reloadAffectedDives() {
@@ -73,7 +105,11 @@ class _DiveComputerItemMergeSheetState
   Future<void> _loadAffectedDives(String keepItemId) async {
     final count = await ref
         .read(computerItemMergerProvider)
-        .countAffectedDives(itemIds: _itemIds, keepItemId: keepItemId);
+        .countAffectedDives(
+          itemIds: _itemIds,
+          keepItemId: keepItemId,
+          looseComputerIds: _looseIds,
+        );
     // The kept item may have changed while the count was in flight.
     if (mounted && keepItemId == _keepItemId) {
       setState(() => _affectedDives = count);
@@ -85,7 +121,11 @@ class _DiveComputerItemMergeSheetState
     try {
       final result = await ref
           .read(computerItemMergerProvider)
-          .merge(itemIds: _itemIds, keepItemId: _keepItemId);
+          .merge(
+            itemIds: _itemIds,
+            keepItemId: _keepItemId,
+            looseComputerIds: _looseIds,
+          );
       if (mounted) Navigator.of(context).pop(result);
     } catch (e) {
       if (!mounted) return;
@@ -101,7 +141,10 @@ class _DiveComputerItemMergeSheetState
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final registrations = [for (final c in widget.items) ...c.computers];
+    final registrations = [
+      for (final c in widget.items) ...c.computers,
+      ...widget.loose,
+    ];
     final conflict = serialNumbersConflict(registrations);
     // Which way each record came in (issue #3106), so the diver can tell a
     // Bluetooth record from a file import before choosing the one to keep.
@@ -130,9 +173,11 @@ class _DiveComputerItemMergeSheetState
             ),
             const SizedBox(height: Spacing.s8),
             Text(
-              widget.items.length == 1
+              widget.items.length == 1 && widget.loose.isEmpty
                   ? l10n.diveComputer_merge_recordsIntro(registrations.length)
-                  : l10n.diveComputer_merge_itemsIntro(widget.items.length),
+                  : l10n.diveComputer_merge_itemsIntro(
+                      widget.items.length + widget.loose.length,
+                    ),
               style: secondary,
             ),
             if (conflict) ...[
@@ -170,6 +215,13 @@ class _DiveComputerItemMergeSheetState
                 ],
               ),
             ),
+            for (final record in widget.loose)
+              ListTile(
+                key: ValueKey('merge_loose_${record.id}'),
+                leading: const Icon(Icons.link_off),
+                title: Text(record.displayName),
+                subtitle: Text(_looseSubtitle(context, record, connections)),
+              ),
             const SizedBox(height: Spacing.s8),
             if (_affectedDives != null)
               Text(
@@ -220,7 +272,10 @@ class _DiveComputerItemMergeSheetState
 
     final newest = computers.first;
     final serial = newest.serialNumber?.trim();
-    final dives = computers.fold<int>(0, (sum, c) => sum + c.diveCount);
+    // One record's own count; several records' distinct count once loaded.
+    final dives = computers.length == 1
+        ? newest.diveCount
+        : _itemDives[entry.item.id];
     final labels = [
       for (final c in computers)
         for (final connection in connections[c.id] ?? const [])
@@ -231,10 +286,29 @@ class _DiveComputerItemMergeSheetState
       serial != null && serial.isNotEmpty
           ? l10n.diveComputer_merge_serialLabel(serial)
           : l10n.diveComputer_merge_noSerial,
-      l10n.diveComputer_list_diveCount(dives),
+      if (dives != null) l10n.diveComputer_list_diveCount(dives),
       if (computers.length > 1)
         l10n.diveComputer_merge_recordCount(computers.length),
       if (labels.isNotEmpty) labels.join(', '),
+    ].join(' · ');
+  }
+
+  /// A record with no item: that, then its identity, dives and connections.
+  String _looseSubtitle(
+    BuildContext context,
+    DiveComputer record,
+    Map<String, List<DiveComputerConnection>> connections,
+  ) {
+    final l10n = context.l10n;
+    final serial = record.serialNumber?.trim();
+    return [
+      l10n.diveComputer_merge_noItem,
+      serial != null && serial.isNotEmpty
+          ? l10n.diveComputer_merge_serialLabel(serial)
+          : l10n.diveComputer_merge_noSerial,
+      l10n.diveComputer_list_diveCount(record.diveCount),
+      for (final connection in connections[record.id] ?? const [])
+        connectionLabel(l10n, connection),
     ].join(' · ');
   }
 }

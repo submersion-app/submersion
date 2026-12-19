@@ -38028,6 +38028,7 @@
   "@diveComputer_merge_recordsIntro": {"placeholders": {"count": {"type": "int"}}},
   "diveComputer_merge_keepItemLabel": "Keep this item",
   "diveComputer_merge_addedByHand": "Added by hand",
+  "diveComputer_merge_noItem": "No Equipment item",
   "diveComputer_merge_recordCount": "{count, plural, =1{1 record} other{{count} records}}",
   "@diveComputer_merge_recordCount": {"placeholders": {"count": {"type": "int"}}},
   "diveComputer_merge_itemAffectedDives": "{count, plural, =0{No dives are linked to the other items.} =1{1 dive will move to the item you keep.} other{{count} dives will move to the item you keep.}}",

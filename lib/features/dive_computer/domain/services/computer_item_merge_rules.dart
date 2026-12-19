@@ -39,23 +39,33 @@ class ComputerItemMergePlan {
 
 /// Plans the merge of [candidates] keeping [keepItemId].
 ///
+/// [loose] are registrations with no item: the diver deleted the computer's
+/// gear item and kept the device, and only a genuine computer insert ever
+/// mints it another. They join the merge as registrations and bring no item.
+///
 /// The surviving registration is the [defaultSurvivor] among the kept
 /// item's own registrations, or, when it was added by hand, among every
-/// registration behind the candidates. A repeated item counts once.
+/// registration, [loose] included. A repeated item counts once.
 ///
 /// Throws [ArgumentError] when [keepItemId] is not a candidate or there is
-/// nothing to merge: fewer than two items and fewer than two registrations.
+/// nothing to merge: one item, no loose registration and fewer than two
+/// registrations.
 ComputerItemMergePlan planComputerItemMerge({
   required List<MergeCandidate> candidates,
   required String keepItemId,
+  List<DiveComputer> loose = const [],
 }) {
   final unique = _distinct(candidates);
   final kept = unique.where((c) => c.itemId == keepItemId).firstOrNull;
   if (kept == null) {
     throw ArgumentError.value(keepItemId, 'keepItemId', 'is not a candidate');
   }
-  final all = [for (final c in unique) ...c.computers];
-  if (unique.length < 2 && all.length < 2) {
+  final all = [
+    for (final c in unique) ...c.computers,
+    for (final c in loose)
+      if (!unique.any((u) => u.computers.any((r) => r.id == c.id))) c,
+  ];
+  if (unique.length + loose.length < 2 && all.length < 2) {
     throw ArgumentError('Nothing to merge: one item with one registration');
   }
 

@@ -429,5 +429,153 @@ void main() {
 
       expect(merger.itemIds, ['gear-a']);
     });
+    testWidgets('a record with no item offers Merge into an item', (
+      tester,
+    ) async {
+      final loose = DiveComputer(
+        id: 'a',
+        name: 'Petrel 3',
+        diverId: 'diver-1',
+        serialNumber: '3101949313',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      final other = _computer(id: 'b', name: 'Perdix', serialNumber: '7');
+      final router = GoRouter(
+        initialLocation: '/dive-computers/a',
+        routes: [
+          GoRoute(
+            path: '/equipment/:id',
+            builder: (context, state) =>
+                Scaffold(body: Text('ITEM ${state.pathParameters['id']}')),
+          ),
+          GoRoute(
+            path: '/dive-computers/:id',
+            builder: (context, state) => const Scaffold(
+              body: SingleChildScrollView(
+                child: DiveComputerControls(computerId: 'a'),
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            computerItemMergerProvider.overrideWithValue(merger),
+            validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+            allDiveComputersProvider.overrideWith(
+              (ref) async => [loose, other],
+            ),
+            diveComputerByIdProvider('a').overrideWith((ref) async => loose),
+            computerItemsProvider.overrideWith(
+              (ref) async => [
+                (
+                  item: const EquipmentItem(
+                    id: 'gear-b',
+                    name: 'Perdix',
+                    type: EquipmentType.computer,
+                  ),
+                  computers: [other],
+                ),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('dive_computer_merge')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('merge_pick_gear-b')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('merge_loose_a')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('merge_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(merger.itemIds, ['gear-b']);
+      expect(merger.looseComputerIds, ['a']);
+      // This record now belongs to the kept item, so the page moves there.
+      expect(find.text('ITEM gear-b'), findsOneWidget);
+    });
+
+    testWidgets('the banner on a record with no item merges it into the '
+        'duplicate\'s item', (tester) async {
+      final loose = DiveComputer(
+        id: 'a',
+        name: 'Petrel 3',
+        diverId: 'diver-1',
+        manufacturer: 'Shearwater',
+        model: 'Petrel 3',
+        serialNumber: '3101949313',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      final twin = _computer(id: 'b', name: 'Petrel 3 (iPad)');
+      final router = GoRouter(
+        initialLocation: '/dive-computers/a',
+        routes: [
+          GoRoute(
+            path: '/equipment/:id',
+            builder: (context, state) =>
+                Scaffold(body: Text('ITEM ${state.pathParameters['id']}')),
+          ),
+          GoRoute(
+            path: '/dive-computers/:id',
+            builder: (context, state) => const Scaffold(
+              body: SingleChildScrollView(
+                child: DiveComputerControls(computerId: 'a'),
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            computerItemMergerProvider.overrideWithValue(merger),
+            validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+            allDiveComputersProvider.overrideWith((ref) async => [loose, twin]),
+            diveComputerByIdProvider('a').overrideWith((ref) async => loose),
+            computerItemsProvider.overrideWith(
+              (ref) async => [
+                (
+                  item: const EquipmentItem(
+                    id: 'gear-b',
+                    name: 'Petrel 3 (iPad)',
+                    type: EquipmentType.computer,
+                  ),
+                  computers: [twin],
+                ),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('duplicate_banner_merge')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('merge_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(merger.itemIds, ['gear-b']);
+      expect(merger.looseComputerIds, ['a']);
+      expect(find.text('ITEM gear-b'), findsOneWidget);
+    });
   });
 }

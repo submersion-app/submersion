@@ -58,7 +58,7 @@ void main() {
 
   Future<void> computer(
     String id, {
-    required String equipmentId,
+    required String? equipmentId,
     String name = 'Shearwater Research Perdix 2 Ti',
     int diveCount = 0,
   }) => db
@@ -369,5 +369,72 @@ void main() {
       throwsStateError,
     );
     expect(await itemIds(), {'hand-1', 'hand-2'});
+  });
+
+  test('a record with no item is bound to the kept item', () async {
+    await item('hand');
+    await computer('c1', equipmentId: null);
+    await dive('d1', computerId: 'c1');
+
+    final result = await service.merge(
+      itemIds: ['hand'],
+      keepItemId: 'hand',
+      looseComputerIds: ['c1'],
+    );
+
+    expect(result.survivorComputerId, 'c1');
+    expect((await computerRow('c1'))!.equipmentId, 'hand');
+    expect((await computerRow('c1'))!.name, 'Perdix');
+  });
+
+  test('a record with no item folds into the kept item\'s record', () async {
+    await item('ti');
+    await computer('c1', equipmentId: 'ti', diveCount: 9);
+    await dive('d1', computerId: 'c1');
+    await computer('c2', equipmentId: null);
+
+    final result = await service.merge(
+      itemIds: ['ti'],
+      keepItemId: 'ti',
+      looseComputerIds: ['c2'],
+    );
+
+    expect(result.mergedComputerIds, ['c2']);
+    expect(await computerIds(), {'c1'});
+  });
+
+  test('a record that has an item is refused as a loose record', () async {
+    await item('ti');
+    await item('other');
+    await computer('c1', equipmentId: 'other');
+
+    await expectLater(
+      service.merge(
+        itemIds: ['ti'],
+        keepItemId: 'ti',
+        looseComputerIds: ['c1'],
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('countItemDives counts a dive two records share once', () async {
+    await item('ti');
+    await computer('c1', equipmentId: 'ti');
+    await computer('c2', equipmentId: 'ti');
+    await dive('d1', computerId: 'c1');
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion.insert(
+            id: 'src-2',
+            diveId: 'd1',
+            computerId: const Value('c2'),
+            importedAt: DateTime(2026),
+            createdAt: DateTime(2026),
+          ),
+        );
+
+    expect(await service.countItemDives(['c1', 'c2']), 1);
   });
 }

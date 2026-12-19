@@ -17,6 +17,7 @@ class _FakeService implements DiveComputerItemMerge {
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async {
     mergedItemIds = itemIds;
     return DiveComputerItemMergeResult(
@@ -33,7 +34,11 @@ class _FakeService implements DiveComputerItemMerge {
   Future<int> countAffectedDives({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async => 7;
+
+  @override
+  Future<int> countItemDives(List<String> computerIds) async => 3;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -102,6 +107,16 @@ void main() {
         expect(equipment.refreshes, 1);
       },
     );
+
+    test('counts an item\'s dives through the service', () async {
+      expect(
+        await container.read(computerItemMergerProvider).countItemDives([
+          'c1',
+          'c2',
+        ]),
+        3,
+      );
+    });
 
     test('counts affected dives through the service', () async {
       expect(

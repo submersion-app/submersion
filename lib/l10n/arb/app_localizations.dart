@@ -98930,6 +98930,12 @@ abstract class AppLocalizations {
   /// **'Added by hand'**
   String get diveComputer_merge_addedByHand;
 
+  /// No description provided for @diveComputer_merge_noItem.
+  ///
+  /// In en, this message translates to:
+  /// **'No Equipment item'**
+  String get diveComputer_merge_noItem;
+
   /// No description provided for @diveComputer_merge_recordCount.
   ///
   /// In en, this message translates to:

@@ -63484,6 +63484,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveComputer_merge_addedByHand => 'Añadido a mano';
 
   @override
+  String get diveComputer_merge_noItem => 'Sin elemento de equipo';
+
+  @override
   String diveComputer_merge_recordCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

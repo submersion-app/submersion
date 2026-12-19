@@ -11,21 +11,28 @@ class FakeComputerItemMerger implements ComputerItemMerger {
   final Object? failWith;
 
   List<String>? itemIds;
+  List<String>? looseComputerIds;
   String? keptItemId;
 
   @override
   Future<int> countAffectedDives({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async => affectedDives;
+
+  @override
+  Future<int> countItemDives(List<String> computerIds) async => 0;
 
   @override
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async {
     if (failWith != null) throw failWith!;
     this.itemIds = itemIds;
+    this.looseComputerIds = looseComputerIds;
     keptItemId = keepItemId;
     return DiveComputerItemMergeResult(
       keptItemId: keepItemId,

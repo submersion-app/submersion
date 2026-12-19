@@ -62089,6 +62089,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveComputer_merge_addedByHand => 'נוסף ידנית';
 
   @override
+  String get diveComputer_merge_noItem => 'אין פריט ציוד';
+
+  @override
   String diveComputer_merge_recordCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -50,17 +50,28 @@ class ComputerItemMerger {
   Future<int> countAffectedDives({
     required List<String> itemIds,
     required String keepItemId,
-  }) => _service.countAffectedDives(itemIds: itemIds, keepItemId: keepItemId);
+    List<String> looseComputerIds = const [],
+  }) => _service.countAffectedDives(
+    itemIds: itemIds,
+    keepItemId: keepItemId,
+    looseComputerIds: looseComputerIds,
+  );
+
+  /// Distinct dives recorded by [computerIds] together.
+  Future<int> countItemDives(List<String> computerIds) =>
+      _service.countItemDives(computerIds);
 
   /// Merges [itemIds] into [keepItemId], then refreshes the computer,
   /// equipment and dive providers.
   Future<DiveComputerItemMergeResult> merge({
     required List<String> itemIds,
     required String keepItemId,
+    List<String> looseComputerIds = const [],
   }) async {
     final result = await _service.merge(
       itemIds: itemIds,
       keepItemId: keepItemId,
+      looseComputerIds: looseComputerIds,
     );
     await _ref.read(diveComputerNotifierProvider.notifier).refresh();
     _ref.invalidate(allDiveComputersProvider);
