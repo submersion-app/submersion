@@ -207,7 +207,7 @@ class LakeWater extends Equatable {
 
 /// The lake pack's `manifest.json` (issue #1511): every water body of a
 /// release, its sources and, optionally, the file with the lake outlines.
-/// Format: docs/format.md in alpheios-one/submersion-bathymetry-pack.
+/// Format: docs/format.md in submersion-app/submersion-bathymetry-pack.
 class LakePackManifest extends Equatable {
   LakePackManifest({
     required this.schemaVersion,
