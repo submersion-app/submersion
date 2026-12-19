@@ -364,6 +364,89 @@ void main() {
     });
   });
 
+  testWidgets('a single site fit stays above the open panel on a short map', (
+    tester,
+  ) async {
+    await pumpAt(tester, const Size(800, 360), data: [_site('a', 12.1, -68.3)]);
+    await tester.tap(find.byTooltip('Show layers'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Fit All Sites'));
+    await settle(tester);
+    final panelTop = tester.getRect(find.byType(InsightsMapPanel)).top;
+    final map = tester.getRect(find.byType(FlutterMap));
+    final onScreen = [
+      for (final e in find.byKey(const ValueKey('site_bubble_a')).evaluate())
+        if (tester.getRect(find.byWidget(e.widget)).overlaps(map))
+          tester.getRect(find.byWidget(e.widget)),
+    ];
+    expect(onScreen, isNotEmpty);
+    for (final r in onScreen) {
+      expect(r.bottom, lessThanOrEqualTo(panelTop));
+    }
+  });
+
+  testWidgets('switching Sites off closes the site card and keeps it closed', (
+    tester,
+  ) async {
+    final container = await pumpAt(tester, desktop, embedded: true);
+    container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+    await settle(tester);
+    expect(find.byType(SiteMapCard), findsOneWidget);
+
+    container.read(enabledInsightsMapLayersProvider.notifier).state = {
+      'density',
+    };
+    await settle(tester);
+    expect(find.byType(SiteMapCard), findsNothing);
+    expect(find.text('Fewer dives'), findsOneWidget);
+
+    container.read(enabledInsightsMapLayersProvider.notifier).state = {'sites'};
+    await settle(tester);
+    expect(find.byType(SiteMapCard), findsNothing);
+  });
+
+  testWidgets('the off-map chip cannot open a list while its count reloads', (
+    tester,
+  ) async {
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    var calls = 0;
+    final pending = Completer<List<String>>();
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await getBaseOverrides(),
+          siteMapAggregatesProvider.overrideWith((ref) async => sites),
+          siteJourneyPairsProvider.overrideWith((ref) async => const []),
+          siteMapCategoryCountsProvider.overrideWith(
+            (ref, c) async => const {},
+          ),
+          offMapDiveIdsProvider.overrideWith((ref) {
+            ref.watch(insightsFilterProvider);
+            calls++;
+            return calls == 1 ? Future.value(const ['d1']) : pending.future;
+          }),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    ActionChip chip() => tester.widget<ActionChip>(find.byType(ActionChip));
+    expect(chip().onPressed, isNotNull);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(InsightsMapPage)),
+    ).read(insightsFilterProvider.notifier).state = const DiveFilterState(
+      minDepth: 20,
+    );
+    await settle(tester);
+    expect(find.byType(ActionChip), findsOneWidget);
+    expect(chip().onPressed, isNull);
+    pending.complete(const []);
+  });
+
   group('the legend', () {
     final legend = find.byKey(const ValueKey('insights_map_legend'));
 

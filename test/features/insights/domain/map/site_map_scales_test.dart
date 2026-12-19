@@ -38,10 +38,19 @@ void main() {
   });
 
   group('bubbleRadius', () {
-    test('follows the square root', () {
+    test('area is proportional to the value between the bounds', () {
       expect(bubbleRadius(100, 100), kSiteBubbleMaxRadius);
-      expect(bubbleRadius(25, 100), 6 + 22 * 0.5);
+      // A quarter of the value, a quarter of the area: half the radius.
+      expect(bubbleRadius(25, 100), kSiteBubbleMaxRadius * 0.5);
+      final r25 = bubbleRadius(25, 100);
+      final r100 = bubbleRadius(100, 100);
+      expect((r25 * r25) / (r100 * r100), closeTo(0.25, 1e-9));
       expect(bubbleRadius(0, 100), kSiteBubbleMinRadius);
+    });
+
+    test('the minimum only holds up a value too small to see', () {
+      // 1% of the maximum would be 2.8 px; it is held at the minimum.
+      expect(bubbleRadius(1, 100), kSiteBubbleMinRadius);
     });
 
     test('a zero or missing maximum gives the minimum radius', () {
