@@ -75,9 +75,11 @@ A dive is a **sidemount rebreather dive** when both hold:
 
 - the classifier's existing rebreather test passes (mode CCR or SCR, or a
   Diluent or Oxygen supply cylinder); and
-- any equipment row linked to the dive (`dive_equipment`, parts attached
-  through an assembly or set included) is of type `rebreather` with curated
-  attribute `mount_configuration` = `sidemount`.
+- any equipment row linked to the dive at top level (not as a part of an
+  assembly) and not installed in another item is of type `rebreather` with
+  curated attribute `mount_configuration` = `sidemount`. Items applied through
+  an equipment set count; assembly parts and installed children do not, because
+  the figure draws those only as their parent.
 
 "Any" matches `contributesSidemountRig`, which the figure uses, so counting and
 drawing agree. The rule lives in one Dart predicate shared by the classifier
@@ -121,16 +123,15 @@ written twice.
 
 - Under the Dive mode row, on a CCR or SCR dive with a linked rebreather item
   that has a `mount_configuration`, a read-only "Rebreather mount" row shows the
-  attribute's existing localized choice label (Back, Chest, Sidemount). With
-  several such items, the row shows the item the figure places, or lists the
-  distinct values; builder's call, stated in the plan.
+  attribute's existing localized choice label (Back mount, Chest mount,
+  Sidemount). With several such items, the row lists the distinct values in
+  gear order, joined with commas.
 
 ## Left to the builder
 
 - Where the shared predicate lives (equipment domain vs a small core helper),
   keeping the figure and classifier on one definition.
 - The info-sheet wording and the detail row's exact placement.
-- The several-items case on the detail row (above).
 
 ## Tests
 
@@ -140,7 +141,8 @@ written twice.
   rebreather cylinder leaves the classification as it was.
 - SQL function parity with the Dart classifier: a dive with a linked
   sidemount-mounted item, one with a custom (non-curated) attribute row of the
-  same key that must not count, one with the item linked through an assembly.
+  same key that must not count, one with the item linked as an assembly part
+  that must not count.
 - Query field and Refine chip each return exactly the card row's dives.
 - Widget tests: the card row and label, the Refine chip, the dive detail row
   shown and hidden.
