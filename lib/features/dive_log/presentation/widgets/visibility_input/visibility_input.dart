@@ -47,9 +47,10 @@ class VisibilityInput extends StatefulWidget {
 
 class _VisibilityInputState extends State<VisibilityInput> {
   /// The mode the diver last tapped, until the frame that shows it is
-  /// drawn. A Precise row mounted in that frame opens with the cursor in its
-  /// field, so the diver sees where to type (issue #5936); a form that
-  /// merely opens in Precise rests as usual.
+  /// drawn. A blank Precise row mounted in that frame opens with the cursor
+  /// in its field, so the diver sees where to type (issue #5936). One with
+  /// a distance already shows where it is and rests, as it did before
+  /// (issue #4527), and so does a form that merely opens in Precise.
   VisibilityInputMode? _tapped;
 
   void _pick(VisibilityInputMode mode) {
@@ -75,7 +76,9 @@ class _VisibilityInputState extends State<VisibilityInput> {
         switch (widget.mode) {
           VisibilityInputMode.precise => FormRow.text(
             key: const ValueKey('visibilityInput_precise'),
-            openOnMount: _tapped == VisibilityInputMode.precise,
+            openOnMount:
+                _tapped == VisibilityInputMode.precise &&
+                widget.controller.text.isEmpty,
             label: label,
             controller: widget.controller,
             suffixText: widget.depthSymbol,

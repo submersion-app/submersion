@@ -82,6 +82,21 @@ void main() {
       expect(find.text('Not set'), findsOneWidget);
     });
 
+    testWidgets('a height already there rests, showing it (issue #4527)', (
+      tester,
+    ) async {
+      // Only a blank row needs pointing at; one with a height shows where it
+      // is, and a look at Range must not bring it back open for typing.
+      controller.text = '0.8';
+      await pump(tester, mode: SwellInputMode.range);
+
+      await tester.tap(find.text('Precise'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.text('0.8 m'), findsOneWidget);
+    });
+
     testWidgets('a tap the owner ignores does not open a later Precise', (
       tester,
     ) async {
