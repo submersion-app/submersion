@@ -52469,7 +52469,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Requin pélagique aux nageoires arrondies à pointes blanches, observé lors des plongées en pleine eau.';
 
   @override
-  String get species_thresher_shark_name => 'Requin-renard';
+  String get species_thresher_shark_name => 'Requin-renard commun';
 
   @override
   String get species_thresher_shark_desc =>
@@ -52736,7 +52736,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Raie électrique méditerranéenne au motif marbré, capable d\'une décharge électrique notable.';
 
   @override
-  String get species_giant_guitarfish_name => 'Poisson-guitare géant';
+  String get species_giant_guitarfish_name => 'Grande raie-guitare';
 
   @override
   String get species_giant_guitarfish_desc =>
@@ -53033,7 +53033,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Anguille-jardinière annelée d\'orange et de blanc, formant de vastes colonies sableuses dans le Pacifique Ouest.';
 
   @override
-  String get species_snowflake_moray_name => 'Murène flocon de neige';
+  String get species_snowflake_moray_name => 'Murène étoilée';
 
   @override
   String get species_snowflake_moray_desc =>
@@ -53646,7 +53646,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Grand mérou brun foncé marbré de clair, prédateur emblématique des récifs rocheux de Méditerranée.';
 
   @override
-  String get species_mediterranean_moray_name => 'Murène de Méditerranée';
+  String get species_mediterranean_moray_name => 'Murène commune';
 
   @override
   String get species_mediterranean_moray_desc =>
@@ -53857,14 +53857,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Carangidé argenté au corps haut et à la queue fourchue sombre, présent sur les fonds sableux des Caraïbes et près des récifs.';
 
   @override
-  String get species_spotted_drum_name => 'Tambour tacheté';
+  String get species_spotted_drum_name => 'Chevalier ponctué';
 
   @override
   String get species_spotted_drum_desc =>
       'Poisson des Caraïbes saisissant, à la haute nageoire dorsale allongée et au motif tacheté noir et blanc marqué.';
 
   @override
-  String get species_jackknife_fish_name => 'Tambour lancéolé';
+  String get species_jackknife_fish_name => 'Chevalier lancier';
 
   @override
   String get species_jackknife_fish_desc =>
@@ -54032,7 +54032,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Grondeur coloré des Caraïbes rayé de bleu et de jaune, avec deux barres noires sur la tête, présent près des récifs et des épaves.';
 
   @override
-  String get species_blue_striped_grunt_name => 'Grondeur à raies bleues';
+  String get species_blue_striped_grunt_name => 'Gorette bleue';
 
   @override
   String get species_blue_striped_grunt_desc =>
@@ -54060,7 +54060,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Murène vert jaunâtre aux marques sombres ondulées, couramment vue chasser de nuit sur les récifs indo-pacifiques.';
 
   @override
-  String get species_whitemouth_moray_name => 'Murène à bouche blanche';
+  String get species_whitemouth_moray_name => 'Murène ponctuée';
 
   @override
   String get species_whitemouth_moray_desc =>
@@ -54294,7 +54294,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nudibranche noir aux pustules et aux rayures vert vif, présent sur les récifs indo-pacifiques.';
 
   @override
-  String get species_phyllidia_varicosa_name => 'Phyllidia variqueuse';
+  String get species_phyllidia_varicosa_name => 'Phyllidie verruqueuse';
 
   @override
   String get species_phyllidia_varicosa_desc =>
@@ -54464,8 +54464,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Grand strombe emblématique des herbiers des Caraïbes, reconnaissable à sa lèvre interne rose.';
 
   @override
-  String get species_banded_coral_shrimp_name =>
-      'Crevette nettoyeuse à bandes rouges';
+  String get species_banded_coral_shrimp_name => 'Grande crevette nettoyeuse';
 
   @override
   String get species_banded_coral_shrimp_desc =>
@@ -55031,7 +55030,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Colonie d\'hydrozoaires dotée d\'un flotteur rempli de gaz et de tentacules traînants extrêmement douloureux.';
 
   @override
-  String get species_fire_coral_name => 'Corail de feu';
+  String get species_fire_coral_name => 'Corail de feu ramifié';
 
   @override
   String get species_fire_coral_desc =>
