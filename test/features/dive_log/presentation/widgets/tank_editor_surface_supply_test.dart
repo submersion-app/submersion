@@ -16,7 +16,11 @@ import '../../../../helpers/mock_providers.dart';
 
 /// A Surface Supply row asks only for what a hose has (issue #5753).
 void main() {
-  Future<List<DiveTank>> pump(WidgetTester tester, DiveTank tank) async {
+  Future<List<DiveTank>> pump(
+    WidgetTester tester,
+    DiveTank tank, {
+    bool showRole = true,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final presets = [
@@ -47,6 +51,7 @@ void main() {
                 tankNumber: 1,
                 onChanged: changes.add,
                 onRemove: () {},
+                showRole: showRole,
               ),
             ),
           ),
@@ -111,6 +116,23 @@ void main() {
     expect(changes.last.startPressure, 200);
     expect(changes.last.endPressure, 50);
     expect(changes.last.material, TankMaterial.steel);
+  });
+
+  testWidgets('a template whose role is hidden keeps its cylinder fields', (
+    tester,
+  ) async {
+    // Bulk edit's "Role by position" hides the template's role: one left on
+    // Surface Supply must not hide the size or report it as null, or the
+    // bulk write clears every selected cylinder's size.
+    final changes = await pump(
+      tester,
+      const DiveTank(id: 't', volume: 12, role: TankRole.surfaceSupply),
+      showRole: false,
+    );
+
+    expect(find.widgetWithText(TextField, 'Volume'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'O2'), '32');
+    expect(changes.last.volume, 12);
   });
 }
 

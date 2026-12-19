@@ -125,6 +125,31 @@ void main() {
     expect((await stored('t2')).volume, 15);
   });
 
+  test('bulk spec edit leaves an empty hose row unwritten', () async {
+    // Nothing on the hose changes, so it is not rewritten, marked for
+    // sync, or counted as a changed dive.
+    await repo.createDive(
+      createTestDiveWithBottomTime(
+        id: 'd1',
+      ).copyWith(tanks: [cylinder.copyWith(role: TankRole.surfaceSupply)]),
+    );
+    await db().delete(db().syncRecords).go();
+
+    final changed = await repo.bulkUpdateTankSpecs(
+      ['d1'],
+      const DiveTank(id: '', volume: 15),
+      const {TankSpecField.volume},
+    );
+
+    expect(changed, 0);
+    expect(
+      (await db().select(db().syncRecords).get()).where(
+        (r) => r.entityType == 'diveTanks',
+      ),
+      isEmpty,
+    );
+  });
+
   test('bulkAddTanks stores a hose empty', () async {
     await repo.createDive(createTestDiveWithBottomTime(id: 'd1'));
     await repo.bulkAddTanks(

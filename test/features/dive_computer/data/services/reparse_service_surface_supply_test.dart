@@ -74,7 +74,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  pigeon.ParsedDive parse() => pigeon.ParsedDive(
+  pigeon.ParsedDive parse({int? serial}) => pigeon.ParsedDive(
     fingerprint: 'fp',
     dateTimeYear: 2026,
     dateTimeMonth: 12,
@@ -104,6 +104,7 @@ void main() {
         volumeLiters: 12.0,
         startPressureBar: 200.0,
         endPressureBar: 171.0,
+        transmitterSerial: serial,
       ),
     ],
     gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0)],
@@ -124,5 +125,21 @@ void main() {
     expect(row.volume, isNull);
     expect(row.startPressure, isNull);
     expect(row.endPressure, isNull);
+    // The computer's cylinder is the hose: no copy of it is added.
+    expect(await db.select(db.diveTanks).get(), hasLength(1));
+  });
+
+  test('a transmitter the hose no longer names adds no cylinder', () async {
+    // Converting the row cleared its serial; the computer still reports it.
+    final result = await ReparseBatchService(
+      ReparseService(db: db),
+      scheduleRefresh: (_) {},
+    ).run(['dive-1'], parseFn: (_, _, _, _) async => parse(serial: 109623));
+
+    expect(result.failures, isEmpty);
+    final rows = await db.select(db.diveTanks).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.tankRole, 'surfaceSupply');
+    expect(rows.single.transmitterSerial, isNull);
   });
 }

@@ -14,6 +14,7 @@ import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/performance/perf_timer.dart';
+import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
@@ -9601,6 +9602,13 @@ class DiveRepository {
       );
       // A mismatched dive with only the role ticked has nothing to write.
       if (write.toColumns(false).isEmpty) continue;
+      // Nor does a hose row the rule left as it was (issue #5753).
+      final writtenRole = write.tankRole.present
+          ? write.tankRole.value
+          : row.tankRole;
+      if (writtenRole == TankRole.surfaceSupply.name) {
+        if (changedColumns(write, row).isEmpty) continue;
+      }
       await (_db.update(
         _db.diveTanks,
       )..where((t) => t.id.equals(row.id))).write(write);

@@ -50,6 +50,8 @@ import 'package:submersion/features/trips/domain/entities/trip_cylinder_state.da
 import 'package:submersion/features/trips/domain/services/trip_cylinder_tank_link.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_cylinder_display.dart';
 
+part 'tank_editor_hose.dart';
+
 final _log = LoggerService.forClass(TankEditor);
 
 /// Callback when tank data changes
@@ -564,10 +566,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     final endPressureDisplay = _endPressure.resolve(
       _endPressureController.text,
     );
-    // A surface supply hose is no cylinder (issue #5753): its row reports no
-    // size, material, pressures, preset, slot or passport, while the fields
-    // keep what was typed in case the role goes back within this edit.
-    if (!_role.isCylinder) return _hoseTank();
+    if (_isHose) return _hoseTank();
 
     return DiveTank(
       id: widget.tank.id,
@@ -621,24 +620,6 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     ).withRegulators(_regulatorIds);
   }
 
-  /// The tank a surface supply row reports (issue #5753): the hose's gas,
-  /// role, name and regulators, and the computer identity it came with;
-  /// none of a cylinder's data.
-  DiveTank _hoseTank() => DiveTank(
-    id: widget.tank.id,
-    name: widget.tank.name,
-    gasMix: _currentGasMix(),
-    role: _role,
-    roleSource: _role == widget.tank.role ? widget.tank.roleSource : null,
-    order: widget.tank.order,
-    computerId: widget.tank.computerId,
-    sourceId: widget.tank.sourceId,
-    sourceTankIndex: widget.tank.sourceTankIndex,
-    sharedComputerIds: widget.tank.sharedComputerIds,
-    usageDuration: widget.tank.usageDuration,
-    hasPressureSeries: widget.tank.hasPressureSeries,
-  ).withRegulators(_regulatorIds);
-
   void _notifyChange() {
     final typed = _typedGasMix();
     if (typed.isPossible) _lastPossibleMix = typed;
@@ -676,7 +657,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           // Volume, material, working pressure, and a save of them as a
           // custom preset: a cylinder's alone, never a surface supply
           // hose's (issue #5753).
-          if (_role.isCylinder) ...[
+          if (!_isHose) ...[
             _buildTankSpecsRow(units),
             const SizedBox(height: 4),
             Align(
@@ -692,8 +673,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
 
           // Regulator breathed from this cylinder (v202), so high-O2
           // contact reaches the regulator's service clocks.
-          if (widget.tripCylinderStates case final states?
-              when _role.isCylinder)
+          if (widget.tripCylinderStates case final states? when !_isHose)
             _buildTripCylinderPicker(states),
           TankRegulatorPickers(
             regulatorIds: _regulatorIds,
@@ -724,7 +704,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
             ),
           ],
 
-          if (widget.showPressures && _role.isCylinder) ...[
+          if (widget.showPressures && !_isHose) ...[
             const SizedBox(height: 16),
 
             // Start/end pressure
@@ -779,7 +759,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
         // offered where the host records the cylinder as dive gear too.
         // Retired and sold cylinders count too: the picker offers them on
         // request, for a dive that used one (#3210).
-        if (_role.isCylinder &&
+        if (!_isHose &&
             widget.onOwnCylinderUsed != null &&
             (_ownCylinders().isNotEmpty || _leftKitCylinders().isNotEmpty))
           TankHeaderAction(
@@ -788,7 +768,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
             label: context.l10n.diveLog_tank_fromOwnCylinder,
             onPressed: _pickOwnCylinder,
           ),
-        if (_role.isCylinder)
+        if (!_isHose)
           TankHeaderAction(
             key: const Key('tank-scan-tag'),
             icon: Icons.qr_code_scanner,
@@ -811,7 +791,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     return TankFieldGrid(
       spacing: 16,
       children: [
-        if (_role.isCylinder)
+        if (!_isHose)
           TankPresetDropdown(
             key: const Key('tank-preset-dropdown'),
             presetName: _selectedPreset?.name ?? widget.tank.presetName,

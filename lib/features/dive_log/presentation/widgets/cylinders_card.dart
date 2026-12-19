@@ -29,6 +29,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_trac
 import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/avelo_summary_block.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/cylinder_hose_note.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
@@ -246,8 +247,7 @@ class CylindersCard extends ConsumerWidget {
           builder: (context) {
             final rows = rowsAt(
               context,
-              // A surface supply hose draws no figure (issue #5753), so its
-              // labels do not widen the column.
+              // A hose draws no figure (issue #5753), so no width of its own.
               sharedFigureWidth(context, [
                 for (final tank in dive.tanks)
                   if (tank.role.isCylinder) figureLabels[tank.id]!,
@@ -650,13 +650,7 @@ class CylindersCard extends ConsumerWidget {
             ),
           ),
         if (!tank.role.isCylinder)
-          Text(
-            l10n.diveLog_cylinders_surfaceSupplyNote,
-            key: Key('tank-surface-supply-note-${tank.id}'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
+          CylinderHoseNote(key: Key('tank-surface-supply-note-${tank.id}')),
         if (aveloSummary != null)
           AveloSummaryBlock(
             key: Key('tank-avelo-summary-${tank.id}'),
