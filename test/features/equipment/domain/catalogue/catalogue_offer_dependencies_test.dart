@@ -55,6 +55,31 @@ void main() {
     expect(row(offer, 'din_thread').startTicked, isTrue);
   });
 
+  group('a record that states a thread but no connection', () {
+    const threadOnly = EquipmentCatalogueRecord(
+      id: 'thread-only',
+      manufacturer: 'Apeks',
+      model: 'DST',
+      type: EquipmentType.firstStage,
+      attributes: {'din_thread': 'm26x2'},
+    );
+
+    bool offersThread(EquipmentItem item) =>
+        offerFor(item, threadOnly).rows.any((r) => r.fieldName == 'din_thread');
+
+    test('offers it to a DIN item', () {
+      expect(offersThread(firstStage(connection: 'din')), isTrue);
+    });
+
+    test('does not offer it to a yoke item', () {
+      expect(offersThread(firstStage(connection: 'yoke')), isFalse);
+    });
+
+    test('does not offer it to an item with no connection', () {
+      expect(offersThread(firstStage()), isFalse);
+    });
+  });
+
   group('catalogueTicksToggled', () {
     final offer = offerFor(firstStage(connection: 'yoke'), dst);
 

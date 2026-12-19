@@ -225,31 +225,43 @@ CatalogueOffer offerFor(
   );
 }
 
-/// [rows] with a dependent row, such as a DIN thread (issue #5808),
-/// starting unticked when the rows that start ticked would not leave what
-/// it depends on in place: the item's own value, from [itemValueOf], or the
-/// record's where that row starts ticked. The save would drop it otherwise.
+/// [rows] kept consistent with what a dependent row, such as a DIN thread
+/// (issue #5808), depends on; the save would drop it otherwise.
+///
+/// A dependent row no tick can satisfy is left out: neither the item's own
+/// value, from [itemValueOf], nor an offered row of the record's meets it.
+/// One that only a row left unticked would satisfy starts unticked.
 List<CatalogueOfferRow> _withDependentStartTicks(
   List<CatalogueOfferRow> rows,
   Object? Function(String key) itemValueOf,
 ) {
-  Object? valueAfterStart(String key) {
-    final parent = rows.where((r) => r.fieldName == key).firstOrNull;
-    if (parent == null) return itemValueOf(key);
-    return parent.startTicked ? parent.recordValue : parent.itemValue;
-  }
+  CatalogueOfferRow? parentRow(String key) =>
+      rows.where((r) => r.fieldName == key).firstOrNull;
+  AttributeDependency? dependencyOf(CatalogueOfferRow row) =>
+      switch (row.attributeKey) {
+        final key? => EquipmentAttributeCatalog.defFor(key)?.shownWhen,
+        null => null,
+      };
+  bool canBeMet(AttributeDependency dependency) =>
+      switch (parentRow(dependency.key)) {
+        final parent? =>
+          parent.recordValue == dependency.value ||
+              parent.itemValue == dependency.value,
+        null => itemValueOf(dependency.key) == dependency.value,
+      };
+  Object? valueAfterStart(String key) => switch (parentRow(key)) {
+    final parent? => parent.startTicked ? parent.recordValue : parent.itemValue,
+    null => itemValueOf(key),
+  };
 
   return [
     for (final row in rows)
-      if (switch (row.attributeKey) {
-            final key? => EquipmentAttributeCatalog.defFor(key)?.shownWhen,
-            null => null,
-          }
-          case final dependency?
-          when row.startTicked &&
-              valueAfterStart(dependency.key) != dependency.value)
-        row.withStartTicked(false)
-      else
+      if (dependencyOf(row) case final dependency?) ...[
+        if (canBeMet(dependency))
+          row.startTicked && valueAfterStart(dependency.key) != dependency.value
+              ? row.withStartTicked(false)
+              : row,
+      ] else
         row,
   ];
 }
