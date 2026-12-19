@@ -134,6 +134,39 @@ void main() {
     expect(added, isTrue);
   });
 
+  // A species page at phone width and large text (issue #5916): the two
+  // actions drop under the title instead of running off the edge.
+  testWidgets('the actions fit a narrow section at 200% text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      _squares(2),
+      onTagPhotos: () {},
+      onAddPhotos: () {},
+      width: 288,
+    );
+
+    expect(tester.takeException(), isNull);
+    final section = tester.getRect(find.byType(SpeciesPhotosSection));
+    for (final key in ['species_tag_photos', 'species_add_photos']) {
+      final button = tester.getRect(find.byKey(ValueKey(key)));
+      expect(button.left, greaterThanOrEqualTo(section.left), reason: key);
+      expect(button.right, lessThanOrEqualTo(section.right), reason: key);
+    }
+  });
+
+  testWidgets('at full width the actions share the title row', (tester) async {
+    await _pump(tester, _squares(2), onTagPhotos: () {}, onAddPhotos: () {});
+
+    final title = tester.getRect(find.text('Media (2)'));
+    for (final key in ['species_tag_photos', 'species_add_photos']) {
+      final button = tester.getRect(find.byKey(ValueKey(key)));
+      expect(button.center.dy, closeTo(title.center.dy, 12), reason: key);
+      expect(button.left, greaterThan(title.right), reason: key);
+    }
+  });
+
   testWidgets('tapping a thumbnail opens the species viewer on that photo', (
     tester,
   ) async {
