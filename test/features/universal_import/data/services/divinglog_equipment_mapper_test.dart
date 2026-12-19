@@ -152,6 +152,24 @@ void main() {
         expect(full['includedSetRefs'], ['divinglog_set_10']);
       });
 
+      test('a member DiveMate lists twice is in the set once', () {
+        // A set row's Info can repeat an id; two links of one item to one
+        // set break the importer's unique (set, item) key.
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          4: const DivingLogRawEquipment(id: 4, name: 'Mask'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3, 4, 3],
+          ),
+        });
+        expect(DivingLogEquipmentMapper.sets(book).single['equipmentRefs'], [
+          'divinglog_gear_3',
+          'divinglog_gear_4',
+        ]);
+      });
+
       test('a nameless set is left out', () {
         final book = logbook({
           10: const DivingLogRawEquipment(id: 10, setMemberIds: [3]),

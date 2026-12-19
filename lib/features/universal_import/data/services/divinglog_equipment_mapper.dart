@@ -236,11 +236,14 @@ class DivingLogEquipmentMapper {
           <String, dynamic>{
             'name': name,
             'uddfId': _setUddfId(item.id),
+            // DiveMate can list a member twice; each item once.
             'equipmentRefs': [
-              for (final id in members)
-                if (book.equipmentById[id] case final member?
-                    when _isImportable(member))
-                  _uddfId(id),
+              ...{
+                for (final id in members)
+                  if (book.equipmentById[id] case final member?
+                      when _isImportable(member))
+                    _uddfId(id),
+              },
             ],
             if (_includedSets(book, members) case final included
                 when included.isNotEmpty)

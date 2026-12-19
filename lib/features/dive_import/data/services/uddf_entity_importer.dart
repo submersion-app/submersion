@@ -2503,10 +2503,15 @@ class UddfEntityImporter {
       final itemRefs = itemRefsValue is List
           ? itemRefsValue.whereType<String>().toList()
           : <String>[];
+      // Each stored item once: a file can repeat a ref, and two refs can
+      // resolve to one stored item, while a set holds an item only once
+      // (its unique set/item key would fail the whole import, #5944).
       final mappedItemIds = <String>[
-        for (final oldRef in itemRefs)
-          if (equipmentIdMapping.containsKey(oldRef))
-            equipmentIdMapping[oldRef]!,
+        ...{
+          for (final oldRef in itemRefs)
+            if (equipmentIdMapping.containsKey(oldRef))
+              equipmentIdMapping[oldRef]!,
+        },
       ];
 
       final equipmentSet = EquipmentSet(

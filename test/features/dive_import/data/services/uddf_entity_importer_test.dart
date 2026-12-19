@@ -2141,6 +2141,68 @@ void main() {
       final set = captured[0] as EquipmentSet;
       expect(set.equipmentIds, hasLength(2));
     });
+
+    test('links a repeated item to the set once (#5944)', () async {
+      when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as EquipmentItem,
+      );
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+          {'name': 'BCD', 'type': EquipmentType.bcd, 'uddfId': 'eq-2'},
+        ],
+        equipmentSets: [
+          {
+            'name': 'My Set',
+            'equipmentRefs': ['eq-1', 'eq-2', 'eq-1'],
+          },
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: const UddfImportSelections(
+          equipment: {0, 1},
+          equipmentSets: {0},
+        ),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final set =
+          verify(mockEquipmentSetRepo.createSet(captureAny)).captured.single
+              as EquipmentSet;
+      expect(set.equipmentIds, hasLength(2));
+      expect(set.equipmentIds.toSet(), hasLength(2));
+    });
+
+    test('returns the stored id of each imported item (#5944)', () async {
+      when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as EquipmentItem,
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipment: {0}),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      expect(result.equipmentIdByUddfId.keys, ['eq-1']);
+      expect(result.equipmentIdByUddfId['eq-1'], isNotEmpty);
+    });
   });
 
   group('Import dives', () {
