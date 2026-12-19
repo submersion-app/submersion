@@ -8,7 +8,7 @@ Wherever the app shows map or terrain material, it uses the lake pack's data
 for the place when the pack covers it, with all the auxiliary data the place
 has today. Outside the pack's lakes everything stays as it is.
 
-The data comes from the lake pack (`alpheios-one/submersion-bathymetry-pack`,
+The data comes from the lake pack (`submersion-app/submersion-bathymetry-pack`,
 release `v0`): one PMTiles archive per water body with Terrarium-encoded
 elevation tiles (lake bed at native resolution, a shore ring of swissALTI3D),
 a `manifest.json`, and `outlines-r1.geojson` with the outline of every water
