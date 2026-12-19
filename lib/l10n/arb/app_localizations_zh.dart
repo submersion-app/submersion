@@ -12775,6 +12775,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_filter_section_depthRange => '最大深度范围';
 
   @override
+  String get diveSites_filter_section_altitudeRange => '海拔范围';
+
+  @override
   String get diveSites_filter_section_difficulty => '难度';
 
   @override
@@ -12934,6 +12937,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return '海拔 $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return '海拔最高 $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return '海拔 $min+';
   }
 
   @override
@@ -54221,6 +54239,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return '海拔范围（$unit）';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => '潜水电脑';
 
   @override
@@ -54279,6 +54302,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return '水温低于 $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return '海拔 $min 至 $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return '海拔超过 $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return '海拔低于 $value$unit';
   }
 
   @override
@@ -61646,6 +61684,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_depth => '最大深度';
 
   @override
+  String get query_dives_altitude => '海拔';
+
+  @override
   String get query_dives_diveMaster => '潜水长';
 
   @override
@@ -62079,6 +62120,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => '最大深度';
+
+  @override
+  String get query_sites_altitude => '海拔';
 
   @override
   String get query_sites_name => '名称';

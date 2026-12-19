@@ -13366,6 +13366,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max dieptebereik';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Hoogtebereik';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Moeilijkheidsgraad';
 
   @override
@@ -13528,6 +13531,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Hoogte $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Hoogte tot $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Hoogte $min+';
   }
 
   @override
@@ -57402,6 +57420,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Hoogtebereik ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Duikcomputer';
 
   @override
@@ -57461,6 +57484,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Water kouder dan $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Hoogte $min tot $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Hoogte boven $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Hoogte onder $value$unit';
   }
 
   @override
@@ -65338,6 +65376,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_depth => 'Maximale diepte';
 
   @override
+  String get query_dives_altitude => 'Hoogte';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -65771,6 +65812,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Maximale diepte';
+
+  @override
+  String get query_sites_altitude => 'Hoogte';
 
   @override
   String get query_sites_name => 'Naam';

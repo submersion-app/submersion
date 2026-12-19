@@ -21193,6 +21193,12 @@ abstract class AppLocalizations {
   /// **'Max Depth Range'**
   String get diveSites_filter_section_depthRange;
 
+  /// No description provided for @diveSites_filter_section_altitudeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude Range'**
+  String get diveSites_filter_section_altitudeRange;
+
   /// No description provided for @diveSites_filter_section_difficulty.
   ///
   /// In en, this message translates to:
@@ -21462,6 +21468,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{min}+'**
   String diveSites_list_activeFilter_depthRangeMin(Object min);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min}-{max}'**
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude up to {max}'**
+  String diveSites_list_activeFilter_altitudeRangeMax(String max);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min}+'**
+  String diveSites_list_activeFilter_altitudeRangeMin(String min);
 
   /// No description provided for @diveSites_list_activeFilter_hasCoordinates.
   ///
@@ -90526,6 +90550,12 @@ abstract class AppLocalizations {
   /// **'Depth Range ({unit})'**
   String diveLog_filter_sectionDepthRangeUnit(String unit);
 
+  /// No description provided for @diveLog_filter_sectionAltitudeRangeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude Range ({unit})'**
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit);
+
   /// No description provided for @diveLog_filter_sectionDiveComputer.
   ///
   /// In en, this message translates to:
@@ -90589,6 +90619,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Water under {value}{unit}'**
   String diveLog_filterChip_waterTempMax(String value, String unit);
+
+  /// No description provided for @diveLog_filterChip_altitudeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min} to {max}{unit}'**
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit);
+
+  /// No description provided for @diveLog_filterChip_altitudeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude over {value}{unit}'**
+  String diveLog_filterChip_altitudeMin(String value, String unit);
+
+  /// No description provided for @diveLog_filterChip_altitudeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude under {value}{unit}'**
+  String diveLog_filterChip_altitudeMax(String value, String unit);
 
   /// No description provided for @diveLog_filterChip_waterTypeCount.
   ///
@@ -102302,6 +102350,12 @@ abstract class AppLocalizations {
   /// **'Max depth'**
   String get query_dives_depth;
 
+  /// No description provided for @query_dives_altitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude'**
+  String get query_dives_altitude;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -103171,6 +103225,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Max depth'**
   String get query_sites_maxDepth;
+
+  /// No description provided for @query_sites_altitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude'**
+  String get query_sites_altitude;
 
   /// Field label in the query builder
   ///
