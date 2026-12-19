@@ -125,5 +125,68 @@ void main() {
       final loaded = await repository.getSettingsForDiver('d1');
       expect(loaded!.diveDetailOrderCustomised, isTrue);
     });
+
+    /// The row's stored list and flag, as a peer on an older build reads
+    /// them.
+    Future<(String?, bool)> raw() async {
+      final row = await (db.select(
+        db.diverSettings,
+      )..where((t) => t.diverId.equals('d1'))).getSingle();
+      return (row.diveDetailSections, row.diveDetailOrderCustomised);
+    }
+
+    /// Saves an unrelated change the way the notifier does: against the
+    /// settings it loaded.
+    Future<void> saveUnrelatedChange(AppSettings loaded) =>
+        repository.updateSettingsForDiver(
+          'd1',
+          loaded.copyWith(showDiveFigure: !loaded.showDiveFigure),
+          previous: loaded,
+        );
+
+    test('an unrelated save writes the resolved order to the row', () async {
+      await store(
+        _listJson(_oldDefault, hidden: {_Id.media, _Id.incidents}),
+        customised: false,
+      );
+      final loaded = await repository.getSettingsForDiver('d1');
+      await saveUnrelatedChange(loaded!);
+
+      final (json, customised) = await raw();
+      expect(
+        json,
+        DiveDetailSectionConfig.sectionsToJson(loaded.diveDetailSections),
+      );
+      expect(_ids(DiveDetailSectionConfig.sectionsFromJson(json)), _Id.values);
+      expect(customised, isFalse);
+    });
+
+    test('an unrelated save records a custom order as customised', () async {
+      final custom = List.of(_oldDefault)
+        ..remove(_Id.notes)
+        ..insert(0, _Id.notes);
+      await store(_listJson(custom), customised: false);
+      final loaded = await repository.getSettingsForDiver('d1');
+      await saveUnrelatedChange(loaded!);
+
+      final (json, customised) = await raw();
+      expect(_ids(DiveDetailSectionConfig.sectionsFromJson(json)), custom);
+      expect(customised, isTrue);
+    });
+
+    test('a save never overwrites a list a peer changed since', () async {
+      await store(_listJson(_oldDefault), customised: false);
+      final loaded = await repository.getSettingsForDiver('d1');
+      final peers = List.of(_oldDefault)
+        ..remove(_Id.tags)
+        ..insert(0, _Id.tags);
+      await store(_listJson(peers), customised: true);
+
+      await saveUnrelatedChange(loaded!);
+
+      final (json, customised) = await raw();
+      expect(json, _listJson(peers));
+      expect(customised, isTrue);
+    });
   });
 }

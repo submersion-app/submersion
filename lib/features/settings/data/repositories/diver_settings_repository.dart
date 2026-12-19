@@ -49,6 +49,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_s
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 part 'diver_settings_incidents_shown.dart';
+part 'diver_settings_dive_detail_order.dart';
 
 class DiverSettingsRepository {
   /// [syncRepository] is for tests that fail a clock stamp.
@@ -723,10 +724,21 @@ class DiverSettingsRepository {
       // reads use (issue #3343).
       await _dropDuplicateRows(diverId);
       final columns = _storedColumns(settings).toColumns(false);
-      final changed = previous == null
+      final edited = previous == null
           ? columns
           : _changedColumns(_storedColumns(previous).toColumns(false), columns);
-      if (changed.isEmpty) return;
+      if (edited.isEmpty) return;
+      // A save that already publishes the row also brings its dive detail
+      // order up to the one the page shows (issue #5940).
+      final changed =
+          edited.keys.every(
+            (name) => isDeviceLocalColumn('diverSettings', name),
+          )
+          ? edited
+          : {
+              ...await _diveDetailOrderCatchUp(diverId, settings, columns),
+              ...edited,
+            };
       // A device-local value never syncs (issue #2947). Stamping the row
       // for one would republish this device's copy of every synced column
       // with a newer clock, which could undo a peer's change, so only the
