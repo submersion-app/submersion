@@ -98,6 +98,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Android nonlinear 200% text fits the depth band too', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpPictures(
+      tester,
+      const MediaQuery(
+        data: MediaQueryData(textScaler: _NonLinearDouble()),
+        child: SingleChildScrollView(
+          child: SpeciesDepthSeasonSection(
+            photoDepths: [6, 12, 18],
+            monthCounts: _months,
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('hidden when no month has a dive', (tester) async {
     await pumpPictures(
       tester,
@@ -108,4 +129,17 @@ void main() {
     );
     expect(find.byType(BarChart), findsNothing);
   });
+}
+
+/// Android 14's nonlinear font scaling at 200%: text sizes double, while
+/// sizes far above any text size are hardly enlarged.
+class _NonLinearDouble extends TextScaler {
+  const _NonLinearDouble();
+
+  @override
+  double scale(double fontSize) => fontSize < 100 ? fontSize * 2 : fontSize;
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => 2;
 }

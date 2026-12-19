@@ -22,6 +22,21 @@ class SpeciesDepthSeasonSection extends ConsumerWidget {
   /// (issue #5905).
   static const _chartHeight = 120.0;
 
+  /// [_chartHeight] grown by as much as the labels inside it grow, so the
+  /// depth band's labels keep their room at a large text size. Measured on
+  /// the smallest label's size, not on the height itself: Android's
+  /// nonlinear scaling doubles text while hardly enlarging a size this big.
+  static double _scaledChartHeight(BuildContext context) {
+    final labelSize =
+        Theme.of(context).textTheme.labelSmall?.fontSize ?? _fallbackLabelSize;
+    final factor =
+        MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
+    return _chartHeight * factor;
+  }
+
+  /// The Material 3 labelSmall size, for a theme that leaves it unset.
+  static const _fallbackLabelSize = 11.0;
+
   const SpeciesDepthSeasonSection({
     super.key,
     required this.photoDepths,
@@ -62,9 +77,7 @@ class SpeciesDepthSeasonSection extends ConsumerWidget {
           ),
           const SizedBox(height: Spacing.s8),
           SizedBox(
-            // Grows with the text, so the depth band's labels keep their
-            // room at a large text size.
-            height: MediaQuery.textScalerOf(context).scale(_chartHeight),
+            height: _scaledChartHeight(context),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
