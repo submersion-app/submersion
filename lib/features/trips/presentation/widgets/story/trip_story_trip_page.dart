@@ -88,6 +88,16 @@ class TripStoryTripPage extends ConsumerWidget {
       ),
     );
 
+    // The trip's totals, with nothing logged none. They follow the header
+    // line, inside the cover photo's card when the trip has one (issue
+    // #5909), so they are part of the header block's frame.
+    final totals = story.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
+            child: _Totals(key: totalsKey, stats: stats, siteCount: _siteCount),
+          );
+
     return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 12, bottom: 32),
       child: Column(
@@ -131,11 +141,14 @@ class TripStoryTripPage extends ConsumerWidget {
             ),
           ),
           // The trip's type, where it is, its resort and who it is shared
-          // with, on one line under the dates, and the header block's
-          // editor (issue #4927).
+          // with, on one line under the dates, then the totals, and the
+          // header block's editor (issue #4927).
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: framed(TripCardId.header, TripHeaderRows(trip: trip)),
+            child: framed(
+              TripCardId.header,
+              TripHeaderRows(trip: trip, footer: totals),
+            ),
           ),
           if (story.isEmpty) ...[
             // A trip under way with nothing logged yet still has cylinders
@@ -147,14 +160,6 @@ class TripStoryTripPage extends ConsumerWidget {
               child: TripStoryEmptyState(onScanForDives: onScanForDives),
             ),
           ] else ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
-              child: _Totals(
-                key: totalsKey,
-                stats: stats,
-                siteCount: _siteCount,
-              ),
-            ),
             // Shows nothing unless the trip is under way; the cards pad
             // themselves.
             TripUnderWayCards(trip: trip),

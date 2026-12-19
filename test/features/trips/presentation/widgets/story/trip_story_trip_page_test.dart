@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/trips/domain/entities/liveaboard_details.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/domain/services/trip_cylinder_state_fold.dart';
 import 'package:submersion/features/trips/domain/services/trip_story_builder.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_fill_forecast_providers.dart';
@@ -30,6 +32,7 @@ import 'package:submersion/features/trips/presentation/widgets/trip_cylinders_su
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../../helpers/mock_providers.dart';
+import '../../../../media/presentation/support/media_widget_harness.dart';
 
 /// A trip's story with [divesPerDay] dives on each day from [start], every
 /// day's first dive at its own site and the deepest of the day.
@@ -41,6 +44,8 @@ import '../../../../../helpers/mock_providers.dart';
   String notes = '',
   bool withSites = true,
   DiveSite Function(int day, int dive)? siteFor,
+  String? coverMediaId,
+  String? resortName,
 }) {
   const depths = [30.2, 28.4, 24.0];
   final dives = <Dive>[
@@ -68,6 +73,8 @@ import '../../../../../helpers/mock_providers.dart';
     ),
     tripType: type,
     notes: notes,
+    coverMediaId: coverMediaId,
+    resortName: resortName,
     createdAt: DateTime(2026, 1, 1),
     updatedAt: DateTime(2026, 1, 1),
   );
@@ -104,6 +111,7 @@ void main() {
     double width = 420,
     double textScale = 1,
     Map<String, List<TripCountry>> countries = const {},
+    bool cover = false,
   }) async {
     tester.view.physicalSize = Size(width, 2000);
     tester.view.devicePixelRatio = 1;
@@ -138,6 +146,12 @@ void main() {
           ...overrides,
           tripCountriesProvider.overrideWith((ref) async => countries),
           tripFillForecastProvider('trip-1').overrideWith((ref) async => null),
+          if (cover) ...[
+            mediaResolverOverride(),
+            coverMediaProvider.overrideWith(
+              (ref, key) async => testMediaItem(id: 'm1', diveId: 'd0-0'),
+            ),
+          ],
           ...extra,
         ].cast(),
         child: MaterialApp.router(
@@ -664,5 +678,91 @@ void main() {
     expect(find.textContaining(' of 6'), findsNothing);
     expect(find.byType(TripCylindersSummaryCard), findsOneWidget);
     expect(find.byKey(const Key('trip-cylinders-summary')), findsNothing);
+  });
+
+  // The totals join the cover photo's card, as the dive header's stats do
+  // (issue #5909).
+  group('the cover card', () {
+    final card = find.byKey(TripHeaderRows.coverCardKey);
+    ({TripStory story, TripWithStats stats}) covered(
+      List<int> divesPerDay, {
+      String? resortName,
+    }) => _trip(
+      DateTime(2026, 10, 28),
+      divesPerDay,
+      today: DateTime(2026, 12, 1),
+      coverMediaId: 'm1',
+      resortName: resortName,
+    );
+
+    testWidgets('a trip with a cover shows its totals inside the cover card', (
+      tester,
+    ) async {
+      final trip = covered([1, 3, 2]);
+      await pumpTripPage(
+        tester,
+        story: trip.story,
+        stats: trip.stats,
+        cover: true,
+      );
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byKey(TripStoryTripPage.totalsKey),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a trip with a cover and no dives has a card with no totals', (
+      tester,
+    ) async {
+      final trip = covered([0, 0]);
+      await pumpTripPage(
+        tester,
+        story: trip.story,
+        stats: trip.stats,
+        cover: true,
+      );
+      expect(card, findsOneWidget);
+      expect(find.byKey(TripStoryTripPage.totalsKey), findsNothing);
+      expect(
+        top(tester, find.byType(TripStoryEmptyState)),
+        greaterThan(tester.getBottomLeft(card).dy),
+      );
+    });
+
+    testWidgets('with no cover the totals stay on the page', (tester) async {
+      await pumpTripPage(tester, story: finished.story, stats: finished.stats);
+      expect(card, findsNothing);
+      expect(find.byKey(TripStoryTripPage.totalsKey), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byKey(TripStoryTripPage.totalsKey),
+          matching: find.byType(Card),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a cover card fits a phone at twice the text size', (
+      tester,
+    ) async {
+      final trip = covered([
+        2,
+        3,
+      ], resortName: 'Captain Don\'s Habitat Dive Resort and Marina');
+      await pumpTripPage(
+        tester,
+        story: trip.story,
+        stats: trip.stats,
+        cover: true,
+        width: 320,
+        textScale: 2,
+      );
+      expect(tester.takeException(), isNull);
+      expect(card, findsOneWidget);
+    });
   });
 }
