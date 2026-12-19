@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/blender_gas_role.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/flush_fee.dart';
@@ -12,16 +15,19 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 
 /// The three fill-gas roles the blender draws from -- oxygen, helium and
 /// topup -- one row each, in the diver's configured fill order.
 ///
 /// Oxygen and helium are fixed at 100% purity; only the topup role's oxygen
-/// fraction is editable (issue #42). Reordering with the up/down arrows
-/// changes the fill sequence, not the roles themselves, so a price and a
-/// purge volume both stay attached to their role's row wherever that row
-/// sits in the list.
+/// fraction is editable (issue #42). Dragging a row by its handle changes
+/// the fill sequence, not the roles themselves, so a price and a purge
+/// volume both stay attached to their role's row wherever that row sits in
+/// the list. The handle sits where up/down arrows used to (issue #5880), the
+/// same handle the Dive types page reorders with; a screen reader moves a
+/// row through the handle's move up/down actions instead.
 class BlenderFillGasesCard extends ConsumerWidget {
   const BlenderFillGasesCard({
     super.key,
@@ -58,17 +64,37 @@ class BlenderFillGasesCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BlenderSectionTitle(context.l10n.gasCalculators_blender_fillGases),
-            for (var position = 0; position < order.length; position++) ...[
-              if (position > 0) const SizedBox(height: 16),
-              _roleRow(
-                context,
-                ref,
-                role: order[position],
-                position: position,
-                order: order,
-                units: units,
-              ),
-            ],
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              // Only the handle starts a drag: the rows hold text fields,
+              // which a drag from anywhere would fight over.
+              buildDefaultDragHandles: false,
+              onReorderStart: AppHaptics.of(context).reorderLifted,
+              onReorderEnd: AppHaptics.of(context).reorderDropped,
+              // onReorderItem already adjusts newIndex for the removed row.
+              onReorderItem: (oldIndex, newIndex) =>
+                  _move(ref, order, oldIndex, newIndex),
+              children: [
+                for (var position = 0; position < order.length; position++)
+                  Padding(
+                    // Keyed by role, so a row's fields keep their state as
+                    // it moves.
+                    key: ValueKey(order[position]),
+                    padding: EdgeInsets.only(
+                      top: position > 0 ? Spacing.s16 : 0,
+                    ),
+                    child: _roleRow(
+                      context,
+                      ref,
+                      role: order[position],
+                      position: position,
+                      order: order,
+                      units: units,
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -92,21 +118,18 @@ class BlenderFillGasesCard extends ConsumerWidget {
             Expanded(
               child: Text(label, style: Theme.of(context).textTheme.titleSmall),
             ),
-            IconButton(
-              key: Key('blender-gas-move-up-${role.name}'),
-              icon: const Icon(Icons.arrow_upward),
-              tooltip: context.l10n.gasCalculators_blender_moveGasUp(label),
-              visualDensity: VisualDensity.compact,
-              onPressed: position == 0
+            _FillGasDragHandle(
+              role: role,
+              index: position,
+              label: label,
+              moveUpLabel: context.l10n.gasCalculators_blender_moveGasUp(label),
+              moveDownLabel: context.l10n.gasCalculators_blender_moveGasDown(
+                label,
+              ),
+              onMoveUp: position == 0
                   ? null
                   : () => _move(ref, order, position, position - 1),
-            ),
-            IconButton(
-              key: Key('blender-gas-move-down-${role.name}'),
-              icon: const Icon(Icons.arrow_downward),
-              tooltip: context.l10n.gasCalculators_blender_moveGasDown(label),
-              visualDensity: VisualDensity.compact,
-              onPressed: position == order.length - 1
+              onMoveDown: position == order.length - 1
                   ? null
                   : () => _move(ref, order, position, position + 1),
             ),
@@ -314,5 +337,86 @@ class BlenderFillGasesCard extends ConsumerWidget {
     updated.insert(to, role);
     ref.read(blenderFillOrderProvider.notifier).state = updated;
     saveBlenderPreferences(ref);
+  }
+}
+
+/// The drag handle of one fill gas row, where its up/down arrows used to be
+/// (issue #5880).
+///
+/// A pointer drags the row from here at once. The arrows were also reachable
+/// without one, so the handle keeps that: Tab focuses it, with a visible
+/// ring, and Alt+Up / Alt+Down move the row; a screen reader gets the same
+/// moves as custom actions. Null [onMoveUp] or [onMoveDown] means the row is
+/// already first or last.
+class _FillGasDragHandle extends StatefulWidget {
+  const _FillGasDragHandle({
+    required this.role,
+    required this.index,
+    required this.label,
+    required this.moveUpLabel,
+    required this.moveDownLabel,
+    required this.onMoveUp,
+    required this.onMoveDown,
+  });
+
+  final BlenderGasRole role;
+  final int index;
+  final String label;
+  final String moveUpLabel;
+  final String moveDownLabel;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+
+  @override
+  State<_FillGasDragHandle> createState() => _FillGasDragHandleState();
+}
+
+class _FillGasDragHandleState extends State<_FillGasDragHandle> {
+  var _focusHighlight = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final up = widget.onMoveUp;
+    final down = widget.onMoveDown;
+    return ReorderableDragStartListener(
+      index: widget.index,
+      child: Semantics(
+        key: Key('blender-gas-drag-${widget.role.name}'),
+        container: true,
+        label: widget.label,
+        customSemanticsActions: {
+          CustomSemanticsAction(label: widget.moveUpLabel): ?up,
+          CustomSemanticsAction(label: widget.moveDownLabel): ?down,
+        },
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): ?up,
+            const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
+                ?down,
+          },
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.grab,
+            onShowFocusHighlight: (show) =>
+                setState(() => _focusHighlight = show),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.r8),
+                border: _focusHighlight
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 2,
+                      )
+                    : null,
+              ),
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(Icons.drag_handle),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
