@@ -31,7 +31,7 @@ void _openViewer(
 );
 
 /// Side of a strip tile.
-const kSpeciesStripTile = 96.0;
+const kSpeciesStripTile = 64.0;
 
 /// Every crop of a species under its hero (issue #5027), the cover first,
 /// then newest first, then the tagged photos with no crop. A tap opens the

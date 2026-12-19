@@ -21749,9 +21749,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'بدون تجميع';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'الفئة';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'سنة أول مشاهدة';
 
   @override
@@ -21761,13 +21758,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'موقع الغوص';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'بدون';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'الترتيب: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'التجميع: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count جديدة في $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'بدون رحلة';
 
   @override
   String get marineLife_speciesPage_noSite => 'بدون موقع';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'عرض الكل';
 
   @override
   String get marineLife_speciesPage_showList => 'العرض كقائمة';
@@ -22076,6 +22092,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'عرض أقل';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'عرض المزيد';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'عرض أقل';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'موقع غير معروف';
