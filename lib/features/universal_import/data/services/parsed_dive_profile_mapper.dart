@@ -44,11 +44,16 @@ class ParsedDiveProfileMapper {
       if (s.temperatureCelsius != null) {
         sampleMap['temperature'] = s.temperatureCelsius;
       }
-      if (s.pressureBar != null) {
-        // Key must be `allTankPressures`; `_storeTankPressures` reads only
-        // this one, and the singular `pressure` key is ignored downstream.
+      // Every transmitter the sample carries, not just the last one the
+      // `pressureBar`/`tankIndex` pair holds (issue #5931): the same rule the
+      // download path applies. Key must be `allTankPressures`;
+      // `_storeTankPressures` reads only this one, and the singular
+      // `pressure` key is ignored downstream.
+      final readings = sampleTankReadings(s);
+      if (readings.isNotEmpty) {
         sampleMap['allTankPressures'] = <Map<String, dynamic>>[
-          {'pressure': s.pressureBar, 'tankIndex': s.tankIndex ?? 0},
+          for (final reading in readings.entries)
+            {'pressure': reading.value, 'tankIndex': reading.key},
         ];
       }
       if (s.setpoint != null) {

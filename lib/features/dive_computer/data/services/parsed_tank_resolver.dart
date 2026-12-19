@@ -760,7 +760,10 @@ int _firstFreeIndex(pigeon.ParsedDive parsed) {
 /// `tankPressuresBar` is the complete record; the pair remains the fallback
 /// for sources that never report more than one tank per sample, the same rule
 /// `groupPressuresByTank` applies to the stored pressure series.
-Map<int, double> _sampleTankReadings(pigeon.ProfileSample sample) {
+///
+/// Shared with the file importers that parse raw device bytes
+/// (`ParsedDiveProfileMapper.samples`), which had the same gap (issue #5931).
+Map<int, double> sampleTankReadings(pigeon.ProfileSample sample) {
   final perTank = sample.tankPressuresBar;
   if (perTank != null) {
     return {
@@ -780,6 +783,6 @@ List<SurfacingProfilePoint> _surfacingPoints(List<pigeon.ProfileSample> s) => [
     SurfacingProfilePoint(
       timeSeconds: sample.timeSeconds,
       depthMeters: sample.depthMeters,
-      tankPressuresBar: _sampleTankReadings(sample),
+      tankPressuresBar: sampleTankReadings(sample),
     ),
 ];
