@@ -545,19 +545,31 @@ class DivingLogDiveMapper {
     ];
   }
 
-  /// One ascent-rate event per sample the computer flagged (#5942), the
-  /// event the DL7 parser emits for the same flag. Per sample rather than
-  /// per run of samples, as DiveMate's own UDDF export writes them.
+  /// One ascent-rate event per sample the computer flagged (#5942). Per
+  /// sample rather than per run of samples, as DiveMate's own UDDF export
+  /// writes them.
+  ///
+  /// The file stores only the flag, and the importer drops an ascent-rate
+  /// event that carries no rate, so the rate is the depth change since the
+  /// previous sample in metres per minute: 0 for a first sample.
   static List<Map<String, dynamic>> _ascentWarnings(
     List<DivingLogRawSample> samples,
   ) => [
-    for (final s in samples)
-      if (s.ascentWarning)
+    for (var i = 0; i < samples.length; i++)
+      if (samples[i].ascentWarning)
         <String, dynamic>{
           'eventType': 'ascentRateWarning',
-          'timestamp': s.timeSeconds,
+          'timestamp': samples[i].timeSeconds,
+          'value': i == 0 ? 0.0 : _ascentRate(samples[i - 1], samples[i]),
         },
   ];
+
+  /// Metres per minute from [from] up to [to], negative when descending.
+  static double _ascentRate(DivingLogRawSample from, DivingLogRawSample to) {
+    final seconds = to.timeSeconds - from.timeSeconds;
+    if (seconds <= 0) return 0.0;
+    return (from.depthMeters - to.depthMeters) * 60 / seconds;
+  }
 
   static Map<String, dynamic> _point(
     DivingLogRawSample s,

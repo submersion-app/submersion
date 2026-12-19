@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
@@ -620,10 +622,59 @@ void main() {
         ]),
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
+      // The importer drops an ascent-rate event without a rate, and Diving
+      // Log stores only the flag, so the rate comes from the depth change
+      // since the previous sample: 8 m in 20 s, then 6 m in 20 s.
       expect(d['events'], [
-        {'eventType': 'ascentRateWarning', 'timestamp': 20},
-        {'eventType': 'ascentRateWarning', 'timestamp': 40},
+        {'eventType': 'ascentRateWarning', 'timestamp': 20, 'value': 24.0},
+        {'eventType': 'ascentRateWarning', 'timestamp': 40, 'value': 18.0},
       ]);
+    });
+
+    test('rates a warning on the first sample as zero', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(
+                timeSeconds: 0,
+                depthMeters: 3.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d['events'], [
+        {'eventType': 'ascentRateWarning', 'timestamp': 0, 'value': 0.0},
+      ]);
+    });
+
+    test('an ascent warning survives the event mapper the importer uses', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 20,
+                depthMeters: 12.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      final events = profileEventsFromParsed(
+        diveId: 'dive-1',
+        eventMaps: (d['events'] as List).cast<Map<String, dynamic>>(),
+        now: DateTime.utc(2024),
+      );
+      expect(events, hasLength(1));
+      expect(events.single.eventType, ProfileEventType.ascentRateWarning);
+      expect(events.single.value, closeTo(24.0, 1e-9));
     });
 
     test('emits no events for a profile without warnings', () {
