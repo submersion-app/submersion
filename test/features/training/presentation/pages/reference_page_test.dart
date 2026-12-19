@@ -84,6 +84,16 @@ void main() {
     expect(ReferenceTopic.byId('nope'), isNull);
   });
 
+  testWidgets('Flags and shapes is listed after Hand signals', (tester) async {
+    await _pump(tester);
+
+    expect(ReferenceTopic.flags.id, 'flags-and-shapes');
+    expect(
+      tester.getRect(_tile(ReferenceTopic.flags)).top,
+      greaterThan(tester.getRect(_tile(ReferenceTopic.handSignals)).top),
+    );
+  });
+
   testWidgets('phone: lists every topic with its line', (tester) async {
     await _pump(tester);
     final l10n = await _en;
