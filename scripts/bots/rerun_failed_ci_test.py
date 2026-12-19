@@ -300,6 +300,8 @@ class MainTest(unittest.TestCase):
             "rate limit": "gh: Too Many Requests (HTTP 429)",
             "secondary rate limit": "gh: You have exceeded a secondary rate limit (HTTP 403)",
             "bad token": "gh: Bad credentials (HTTP 401)",
+            "token lacks actions: write": "gh: Resource not accessible by integration (HTTP 403)",
+            "no admin rights": "gh: Must have admin rights to Repository. (HTTP 403)",
             "no status": "error connecting to api.github.com",
         }
         for label, message in cases.items():

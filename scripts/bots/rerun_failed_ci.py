@@ -29,8 +29,8 @@ repository's token. The workflow runs main's copy of this file.
 
 A re-run call that GitHub refuses for one run (a 4xx) is reported in the
 reply and the other runs still go ahead. A re-run call that fails for any
-other reason (a 5xx, a rate limit, a bad token, the network) is reported the
-same way, and then the job exits non-zero. Any other failed call raises.
+other reason (a 5xx, a rate limit, a bad token or a missing permission, the
+network) is reported the same way, and then the job exits non-zero. Any other failed call raises.
 Either way a broken bot shows red rather than looking like a normal reply.
 
 Pure stdlib plus the `gh` CLI, which every GitHub-hosted runner carries.
@@ -160,6 +160,15 @@ def _warn(message):
 
 _HTTP_STATUS_RE = re.compile(r"\bHTTP (\d{3})\b")
 
+# 403 messages that mean this bot's token lacks a right, not that GitHub
+# refused one run. The second is what GitHub says to a caller without write
+# access, the very message #5926 calls misleading.
+_BROKEN_403_MARKERS = (
+    "rate limit",
+    "resource not accessible by integration",
+    "must have admin rights",
+)
+
 
 def _http_status(message):
     """Return the HTTP status gh reports in an error message, or None."""
@@ -171,16 +180,17 @@ def is_refusal(message):
     """Return whether a failed re-run call is GitHub refusing that one run.
 
     GitHub answers a run it will not re-run (too old, not finished, already
-    re-running) with a 4xx. A 401 (bad token), a 429 or a 403 rate limit, a
-    5xx, or no status at all (the network) says nothing about the run: the
-    bot itself is in trouble.
+    re-running) with a 4xx. A 401 (bad token), a 429, a 403 for a rate limit
+    or a missing permission, a 5xx, or no status at all (the network) says
+    nothing about the run: the bot itself is in trouble.
     """
     status = _http_status(message)
     if status is None or not 400 <= status < 500:
         return False
     if status in (401, 429):
         return False
-    return "rate limit" not in message.lower()
+    lowered = message.lower()
+    return not any(marker in lowered for marker in _BROKEN_403_MARKERS)
 
 
 def _role(gh, repo, user):
