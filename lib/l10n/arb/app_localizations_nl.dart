@@ -63083,16 +63083,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveComputer_merge_title => 'Duikcomputers samenvoegen';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count records worden één. Duiken, profielen en downloadgeschiedenis gaan naar het record dat je bewaart. De andere records worden verwijderd.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count items worden één. Duiken, onderhoudsgeschiedenis, documenten en foto\'s gaan naar het item dat je bewaart, en de andere items worden verwijderd.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'Het uitrustingsitem van elk ander record wordt hierin samengevoegd: onderhoudsgeschiedenis, documenten en foto\'s gaan hierheen, en het lege item wordt verwijderd.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Deze computer heeft $count records voor hetzelfde apparaat. Ze worden één, en de duiken, profielen en downloadgeschiedenis blijven bewaard.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Dit record bewaren';
+  String get diveComputer_merge_keepItemLabel => 'Dit item bewaren';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Handmatig toegevoegd';
+
+  @override
+  String get diveComputer_merge_noItem => 'Geen uitrustingsitem';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken gaan naar het item dat je bewaart.',
+      one: '1 duik gaat naar het item dat je bewaart.',
+      zero: 'Er zijn geen duiken gekoppeld aan de andere items.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items samengevoegd in $name',
+      one: '1 item samengevoegd in $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -63101,18 +63142,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'Geen serienummer';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count duiken gaan naar het record dat je bewaart.',
-      one: '1 duik gaat naar het record dat je bewaart.',
-      zero: 'Aan de andere records zijn geen duiken gekoppeld.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

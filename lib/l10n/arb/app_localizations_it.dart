@@ -63480,16 +63480,57 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveComputer_merge_title => 'Unisci computer subacquei';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count schede diventeranno una sola. Immersioni, profili e cronologia dei download passano alla scheda che conservi. Le altre schede vengono eliminate.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count elementi diventeranno uno. Immersioni, storico della manutenzione, documenti e foto passano all\'elemento che conservi, e gli altri elementi vengono eliminati.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'L\'articolo di Attrezzatura di ogni altro record viene unito a questo: storico della manutenzione, documenti e foto passano qui e l\'articolo svuotato viene eliminato.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Questo computer ha $count schede per lo stesso dispositivo. Diventeranno una sola, e le sue immersioni, i profili e lo storico dei download vengono conservati.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Conserva questa scheda';
+  String get diveComputer_merge_keepItemLabel => 'Conserva questo elemento';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Aggiunto a mano';
+
+  @override
+  String get diveComputer_merge_noItem => 'Nessun elemento dell\'attrezzatura';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schede',
+      one: '1 scheda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni passeranno all\'elemento che conservi.',
+      one: '1 immersione passerà all\'elemento che conservi.',
+      zero: 'Nessuna immersione è collegata agli altri elementi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi uniti in $name',
+      one: '1 elemento unito in $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -63498,18 +63539,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'Nessun numero di serie';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count immersioni passeranno alla scheda conservata.',
-      one: '1 immersione passerà alla scheda conservata.',
-      zero: 'Nessuna immersione è collegata alle altre schede.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

@@ -63118,16 +63118,57 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveComputer_merge_title => 'Búvárszámítógépek összevonása';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count bejegyzésből egy lesz. A merülések, profilok és a letöltési előzmények a megtartott bejegyzéshez kerülnek. A többi bejegyzés törlődik.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count elem eggyé válik. A merülések, a karbantartási előzmények, a dokumentumok és a fotók a megtartott elemhez kerülnek, a többi elem törlődik.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'A többi rekord felszerelési eleme ebbe olvad bele: a szervizelési előzmények, a dokumentumok és a fotók ide kerülnek, a kiürült elem pedig törlődik.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Ennek a búvárkomputernek $count bejegyzése van ugyanarról az eszközről. Ezek eggyé válnak, a merülései, profiljai és letöltési előzményei megmaradnak.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Ezt a bejegyzést megtartom';
+  String get diveComputer_merge_keepItemLabel => 'Ezt az elemet megtartom';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Kézzel hozzáadva';
+
+  @override
+  String get diveComputer_merge_noItem => 'Nincs felszereléselem';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bejegyzés',
+      one: '1 bejegyzés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés kerül a megtartott elemhez.',
+      one: '1 merülés kerül a megtartott elemhez.',
+      zero: 'Egy merülés sincs a többi elemhez kapcsolva.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elem összevonva ide: $name',
+      one: '1 elem összevonva ide: $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -63136,18 +63177,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'Nincs sorozatszám';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count merülés kerül át a megtartott bejegyzéshez.',
-      one: '1 merülés kerül át a megtartott bejegyzéshez.',
-      zero: 'A többi bejegyzéshez nem tartozik merülés.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

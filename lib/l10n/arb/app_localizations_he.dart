@@ -62130,16 +62130,57 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveComputer_merge_title => 'מיזוג מחשבי צלילה';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count רשומות יהפכו לאחת. הצלילות, הפרופילים והיסטוריית ההורדות יעברו לרשומה שתשמור. שאר הרשומות יימחקו.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count פריטים יהפכו לאחד. הצלילות, היסטוריית השירות, המסמכים והתמונות יעברו לפריט שתשמור, ושאר הפריטים יימחקו.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'פריט הציוד של כל רשומה אחרת מתמזג לפריט זה: היסטוריית השירות, המסמכים והתמונות עוברים לכאן, והפריט הריק נמחק.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'למחשב זה יש $count רשומות של אותו מכשיר. הן יהפכו לאחת, והצלילות, הפרופילים והיסטוריית ההורדות שלו יישמרו.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'לשמור רשומה זו';
+  String get diveComputer_merge_keepItemLabel => 'לשמור פריט זה';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'נוסף ידנית';
+
+  @override
+  String get diveComputer_merge_noItem => 'אין פריט ציוד';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count רשומות',
+      one: 'רשומה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות יעברו לפריט שתשמור.',
+      one: 'צלילה אחת תעבור לפריט שתשמור.',
+      zero: 'אין צלילות המקושרות לשאר הפריטים.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים מוזגו לתוך $name',
+      one: 'פריט אחד מוזג לתוך $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -62148,18 +62189,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'אין מספר סידורי';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count צלילות יעברו לרשומה שתישמר.',
-      one: 'צלילה אחת תעבור לרשומה שתישמר.',
-      zero: 'לא משויכות צלילות לרשומות האחרות.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

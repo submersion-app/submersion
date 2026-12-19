@@ -59494,16 +59494,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_merge_title => '合并潜水电脑';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count 条记录将合并为一条。潜水、剖面和下载历史会移到你保留的记录中，其余记录将被删除。';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count 件装备将合并为一件。潜水、保养记录、文档和照片将移到你保留的装备，其他装备将被删除。';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      '其他记录的装备条目会合并到此条目：其保养记录、文档和照片都会移到这里，清空后的条目将被删除。';
+  String diveComputer_merge_recordsIntro(int count) {
+    return '这台潜水电脑有 $count 条同一设备的记录。它们将合并为一条，其潜水、曲线和下载记录都会保留。';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => '保留此记录';
+  String get diveComputer_merge_keepItemLabel => '保留此装备';
+
+  @override
+  String get diveComputer_merge_addedByHand => '手动添加';
+
+  @override
+  String get diveComputer_merge_noItem => '无装备条目';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水将移到你保留的装备。',
+      one: '1 次潜水将移到你保留的装备。',
+      zero: '没有潜水关联到其他装备。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 件装备合并到 $name',
+      one: '已将 1 件装备合并到 $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -59512,18 +59553,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => '无序列号';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 次潜水将移到保留的记录中。',
-      one: '1 次潜水将移到保留的记录中。',
-      zero: '其他记录没有关联的潜水。',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning => '这些记录的序列号不同，可能是不同的设备。';
