@@ -13,8 +13,9 @@ AttributeDependency? _dependencyOf(CatalogueOfferRow row) {
 
 /// [ticked] after the diver toggles [field] in [offer]'s review. Ticking a
 /// dependent field also ticks the row that sets what it depends on, when
-/// that row would set the required value. Ticking or unticking a row also
-/// unticks the fields that would then lose what they depend on.
+/// that row would set the required value, and unticks it when it would
+/// not. Ticking or unticking a row also unticks the fields that would then
+/// lose what they depend on.
 Set<String> catalogueTicksToggled(
   CatalogueOffer offer,
   Set<String> ticked,
@@ -32,12 +33,17 @@ Set<String> catalogueTicksToggled(
   final parent = dependency == null
       ? null
       : offer.rows.where((r) => r.fieldName == dependency.key).firstOrNull;
+  // A parent row whose record value would not meet the dependency is
+  // unticked instead: the row is offered only when the item's own value or
+  // the record's meets it, so the item's value then keeps the field.
+  final parentMeets = parent != null && parent.recordValue == dependency!.value;
   return {
     for (final name in ticked)
-      if (!_losesItsParent(offer, name, field, ticking: true)) name,
+      if (!_losesItsParent(offer, name, field, ticking: true) &&
+          (parent == null || parentMeets || name != parent.fieldName))
+        name,
     field,
-    if (parent != null && parent.recordValue == dependency!.value)
-      parent.fieldName,
+    if (parentMeets) parent.fieldName,
   };
 }
 
