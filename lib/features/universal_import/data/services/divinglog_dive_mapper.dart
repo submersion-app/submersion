@@ -559,7 +559,9 @@ class DivingLogDiveMapper {
         <String, dynamic>{
           'eventType': 'ascentRateWarning',
           'timestamp': samples[i].timeSeconds,
-          'value': _ascentRate(samples, i),
+          // Without an ascent there is no rate to give, and the importer
+          // skips such an event rather than persist a misleading 0 m/min.
+          'value': ?_ascentRate(samples, i),
         },
   ];
 
@@ -567,12 +569,12 @@ class DivingLogDiveMapper {
   static const _ascentLookbackSeconds = 60;
 
   /// The steepest ascent between two consecutive samples in the minute up
-  /// to [index], in metres per minute; 0 when there was none.
+  /// to [index], in metres per minute; null when there was none.
   ///
   /// Computers set the flag a little after the fast stretch, by which time
   /// the diver may have levelled off or dropped back, so the rate into the
   /// flagged sample alone would often be small or negative.
-  static double _ascentRate(List<DivingLogRawSample> samples, int index) {
+  static double? _ascentRate(List<DivingLogRawSample> samples, int index) {
     final windowStart = samples[index].timeSeconds - _ascentLookbackSeconds;
     var steepest = 0.0;
     for (var j = index; j >= 1; j--) {
@@ -584,7 +586,7 @@ class DivingLogDiveMapper {
       final rate = (from.depthMeters - to.depthMeters) * 60 / seconds;
       if (rate > steepest) steepest = rate;
     }
-    return steepest;
+    return steepest > 0 ? steepest : null;
   }
 
   static Map<String, dynamic> _point(

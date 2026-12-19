@@ -656,7 +656,8 @@ void main() {
       ]);
     });
 
-    test('never rates a warning below zero', () {
+    test('gives a warning flagged while descending no rate, so the importer '
+        'skips it rather than show 0 m/min', () {
       final payload = DivingLogDiveMapper.toPayload(
         book([
           dive(
@@ -672,7 +673,16 @@ void main() {
         ]),
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
-      expect((d['events'] as List).single['value'], 0.0);
+      final event = (d['events'] as List).single as Map<String, dynamic>;
+      expect(event.containsKey('value'), isFalse);
+      expect(
+        profileEventsFromParsed(
+          diveId: 'dive-1',
+          eventMaps: [event],
+          now: DateTime.utc(2024),
+        ),
+        isEmpty,
+      );
     });
 
     test('looks back no further than a minute', () {
@@ -697,7 +707,7 @@ void main() {
       expect((d['events'] as List).single['value'], 12.0);
     });
 
-    test('rates a warning on the first sample as zero', () {
+    test('gives a warning on the first sample no rate', () {
       final payload = DivingLogDiveMapper.toPayload(
         book([
           dive(
@@ -713,7 +723,7 @@ void main() {
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
       expect(d['events'], [
-        {'eventType': 'ascentRateWarning', 'timestamp': 0, 'value': 0.0},
+        {'eventType': 'ascentRateWarning', 'timestamp': 0},
       ]);
     });
 
