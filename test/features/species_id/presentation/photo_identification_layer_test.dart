@@ -15,7 +15,10 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
+import 'package:submersion/features/media/presentation/providers/media_diver_dismissal_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_labels.dart';
@@ -120,6 +123,7 @@ void main() {
     double bottomInset = 0,
     Offset pan = Offset.zero,
     bool centred = false,
+    List<DetectedBox> diverMarks = const [],
   }) async {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
@@ -138,6 +142,12 @@ void main() {
           labelModeNotifierProvider.overrideWith(
             (ref) => LabelModeNotifier.unstored(mode),
           ),
+          diverMarksProvider(
+            'm1',
+          ).overrideWith((ref) => Stream.value(diverMarks)),
+          diverDismissalsProvider(
+            'm1',
+          ).overrideWith((ref) => Stream.value(const [])),
         ],
         child: Align(
           alignment: Alignment.topLeft,
@@ -175,6 +185,23 @@ void main() {
     expect(find.text('Queen Parrotfish'), findsNWidgets(2));
     expect(dot('u'), findsOneWidget);
     expect(dot('v'), findsNothing);
+  });
+
+  testWidgets('a diver mark hides the unnamed fish dot on the same diver, '
+      'never a named pill (issue #5887)', (tester) async {
+    diverDetectionEnabled = true;
+    addTearDown(resetDiverDetectionEnabled);
+    await pump(
+      tester,
+      diverMarks: [
+        DetectedBox(box: unnamed.box, score: 0.9),
+        DetectedBox(box: tagged.box, score: 0.8),
+      ],
+    );
+
+    expect(dot('u'), findsNothing);
+    expect(pill('t'), findsOneWidget);
+    expect(pill('s'), findsOneWidget);
   });
 
   testWidgets('all life dots a vague animal too', (tester) async {

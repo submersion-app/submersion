@@ -60582,6 +60582,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Névtelen hal';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Névtelen búvár, koppints az elnevezéshez';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Névtelen búvár';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

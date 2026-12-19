@@ -17875,6 +17875,8 @@
   "media_species_scanProgress": "Suche nach Fischen, {percent}",
   "media_species_unnamedFish": "Unbenannter Fisch, zum Benennen tippen",
   "media_species_unnamedFishLocked": "Unbenannter Fisch",
+  "media_species_unnamedDiver": "Unbenannter Taucher, zum Benennen tippen",
+  "media_species_unnamedDiverLocked": "Unbenannter Taucher",
   "media_species_moreChips": "{count, plural, =1{{count} weitere Art} other{{count} weitere Arten}}",
   "media_species_listLocked": "Zum Hinzufügen oder Verwerfen entsperren",
   "media_labels_action": "Arten-Beschriftungen",

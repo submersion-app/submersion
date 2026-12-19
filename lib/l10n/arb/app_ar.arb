@@ -17692,6 +17692,8 @@
   "media_species_scanProgress": "جارٍ البحث عن الأسماك، {percent}",
   "media_species_unnamedFish": "سمكة بلا اسم، اضغط لتسميتها",
   "media_species_unnamedFishLocked": "سمكة بلا اسم",
+  "media_species_unnamedDiver": "غواص بلا اسم، اضغط لتسميته",
+  "media_species_unnamedDiverLocked": "غواص بلا اسم",
   "media_species_moreChips": "{count, plural, =1{نوع واحد آخر} two{نوعان آخران} few{{count} أنواع أخرى} many{{count} نوعًا آخر} other{{count} نوع آخر}}",
   "media_species_listLocked": "افتح القفل للإضافة أو الرفض",
   "media_labels_action": "تسميات الأنواع",

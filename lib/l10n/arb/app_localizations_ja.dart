@@ -58364,6 +58364,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_unnamedFishLocked => '名前のない魚';
 
   @override
+  String get media_species_unnamedDiver => '名前のないダイバー、タップして名前を付ける';
+
+  @override
+  String get media_species_unnamedDiverLocked => '名前のないダイバー';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

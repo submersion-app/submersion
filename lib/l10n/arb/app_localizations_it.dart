@@ -60923,6 +60923,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Pesce senza nome';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Subacqueo senza nome, tocca per dargli un nome';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Subacqueo senza nome';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

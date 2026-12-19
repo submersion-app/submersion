@@ -96,6 +96,7 @@ import 'package:submersion/features/species_id/presentation/widgets/identificati
 import 'package:submersion/features/species_id/presentation/providers/video_sighting_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_trigger.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
+import 'package:submersion/features/species_id/presentation/widgets/photo_diver_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/photo_identification_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_identification_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_playhead_reporter.dart';

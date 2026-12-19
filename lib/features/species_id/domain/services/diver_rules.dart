@@ -1,4 +1,7 @@
+import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/species_id/domain/entities/diver_check.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 
 /// The most divers kept from one photo's check: the pack's `maxBoxes`
 /// (slice 2 found at most 10 real divers in one image).
@@ -15,3 +18,41 @@ bool needsDiverCheck({
   if (peopleDetectorId == null) return false;
   return check?.peopleDetectorId != peopleDetectorId;
 }
+
+/// The overlap at which a dismissal matches a mark, and a mark hides an
+/// unnamed fish dot (issue #5887). Two devices' boxes for one diver overlap
+/// by 0.95 or more (slice 2), so this is loose enough for that and tight
+/// enough to keep a diver beside a dismissed one asked about.
+const double diverMatchOverlap = 0.5;
+
+/// Room for a box computed to exactly [diverMatchOverlap] landing a hair
+/// under it in floating point.
+const double _slack = 1e-9;
+
+/// The marks still to be asked about: those no people tag covers (a tag
+/// whose box shares more than half of the smaller of the two boxes, so a
+/// face tag inside a diver's box counts) and no dismissal matches.
+List<DetectedBox> visibleDiverMarks(
+  List<DetectedBox> marks, {
+  required List<FaceBox> tags,
+  required List<IdentificationBox> dismissals,
+}) => [
+  for (final mark in marks)
+    if (!tags.any((t) => _covers(_boxOf(t), mark.box)) &&
+        !dismissals.any((d) => d.iou(mark.box) >= diverMatchOverlap - _slack))
+      mark,
+];
+
+/// Whether an unnamed fish's dot at [fish] gives way to a shown diver mark:
+/// the animal detectors sometimes box a diver, and two dots on one diver
+/// would fight for the tap. Display only; the fish's rows stay.
+bool fishDotHiddenBy(IdentificationBox fish, List<DetectedBox> visibleMarks) =>
+    visibleMarks.any((m) => m.box.iou(fish) >= diverMatchOverlap - _slack);
+
+bool _covers(IdentificationBox tag, IdentificationBox mark) {
+  final smaller = tag.area < mark.area ? tag.area : mark.area;
+  return smaller > 0 && tag.intersection(mark) > smaller * 0.5;
+}
+
+IdentificationBox _boxOf(FaceBox b) =>
+    IdentificationBox(x: b.x, y: b.y, width: b.width, height: b.height);

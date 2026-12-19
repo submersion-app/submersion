@@ -17877,6 +17877,8 @@
   "media_species_scanProgress": "魚を探しています（{percent}）",
   "media_species_unnamedFish": "名前のない魚、タップして名前を付ける",
   "media_species_unnamedFishLocked": "名前のない魚",
+  "media_species_unnamedDiver": "名前のないダイバー、タップして名前を付ける",
+  "media_species_unnamedDiverLocked": "名前のないダイバー",
   "media_species_moreChips": "{count, plural, =1{ほか{count}種} other{ほか{count}種}}",
   "media_species_listLocked": "追加や却下をするにはロックを解除してください",
   "media_labels_action": "種のラベル",

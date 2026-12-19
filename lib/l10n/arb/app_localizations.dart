@@ -95044,6 +95044,18 @@ abstract class AppLocalizations {
   /// **'Unnamed fish'**
   String get media_species_unnamedFishLocked;
 
+  /// Screen reader label of the dot on a diver the app found in a photo and nobody has named yet (issue #5887); tapping it asks who it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed diver, tap to name'**
+  String get media_species_unnamedDiver;
+
+  /// Screen reader label of that dot on a locked photo, where it cannot be tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed diver'**
+  String get media_species_unnamedDiverLocked;
+
   /// Screen reader label of the chip that counts the species left off the viewer's one line (issue #4825); the chip itself reads +N.
   ///
   /// In en, this message translates to:

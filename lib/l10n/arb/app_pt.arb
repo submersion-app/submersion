@@ -17692,6 +17692,8 @@
   "media_species_scanProgress": "Procurando peixes, {percent}",
   "media_species_unnamedFish": "Peixe sem nome, toque para nomear",
   "media_species_unnamedFishLocked": "Peixe sem nome",
+  "media_species_unnamedDiver": "Mergulhador sem nome, toque para nomear",
+  "media_species_unnamedDiverLocked": "Mergulhador sem nome",
   "media_species_moreChips": "{count, plural, =1{mais {count} espécie} other{mais {count} espécies}}",
   "media_species_listLocked": "Desbloqueie para adicionar ou dispensar",
   "media_labels_action": "Rótulos de espécies",

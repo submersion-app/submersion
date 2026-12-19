@@ -17692,6 +17692,8 @@
   "media_species_scanProgress": "正在识别鱼类，{percent}",
   "media_species_unnamedFish": "未命名的鱼，点按以命名",
   "media_species_unnamedFishLocked": "未命名的鱼",
+  "media_species_unnamedDiver": "未命名的潜水员，点按以命名",
+  "media_species_unnamedDiverLocked": "未命名的潜水员",
   "media_species_moreChips": "{count, plural, other{另外 {count} 个物种}}",
   "media_species_listLocked": "解锁后可添加或忽略",
   "media_labels_action": "物种标签",

@@ -17692,6 +17692,8 @@
   "media_species_scanProgress": "מחפש דגים, {percent}",
   "media_species_unnamedFish": "דג ללא שם, הקש כדי לתת שם",
   "media_species_unnamedFishLocked": "דג ללא שם",
+  "media_species_unnamedDiver": "צולל ללא שם, הקש כדי לתת שם",
+  "media_species_unnamedDiverLocked": "צולל ללא שם",
   "media_species_moreChips": "{count, plural, =1{עוד מין אחד} other{עוד {count} מינים}}",
   "media_species_listLocked": "בטל את הנעילה כדי להוסיף או לדחות",
   "media_labels_action": "תוויות מינים",

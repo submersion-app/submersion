@@ -59997,6 +59997,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unnamed fish';
 
   @override
+  String get media_species_unnamedDiver => 'Unnamed diver, tap to name';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unnamed diver';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

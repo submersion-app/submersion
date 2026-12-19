@@ -17692,6 +17692,8 @@
   "media_species_scanProgress": "Ricerca di pesci, {percent}",
   "media_species_unnamedFish": "Pesce senza nome, tocca per dargli un nome",
   "media_species_unnamedFishLocked": "Pesce senza nome",
+  "media_species_unnamedDiver": "Subacqueo senza nome, tocca per dargli un nome",
+  "media_species_unnamedDiverLocked": "Subacqueo senza nome",
   "media_species_moreChips": "{count, plural, =1{{count} altra specie} other{{count} altre specie}}",
   "media_species_listLocked": "Sblocca per aggiungere o ignorare",
   "media_labels_action": "Etichette delle specie",

@@ -61850,6 +61850,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'سمكة بلا اسم';
 
   @override
+  String get media_species_unnamedDiver => 'غواص بلا اسم، اضغط لتسميته';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'غواص بلا اسم';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

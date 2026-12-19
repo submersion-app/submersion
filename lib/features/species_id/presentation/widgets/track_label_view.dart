@@ -50,23 +50,35 @@ class TrackLabelGeometry {
   }
 }
 
-/// The plain dot on an animal.
+/// The plain dot on an animal; with [icon], the larger dot on a diver
+/// (issue #5887), so the two cannot be taken for each other.
 class TrackDot extends StatelessWidget {
-  const TrackDot({super.key});
+  const TrackDot({super.key, this.icon});
+
+  final IconData? icon;
 
   static const double size = 12;
 
+  /// The diameter of a dot carrying an icon.
+  static const double iconSize = 22;
+
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.black54, width: 2),
-      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 3)],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final side = icon == null ? size : iconSize;
+    return Container(
+      width: side,
+      height: side,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.black54, width: 2),
+        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 3)],
+      ),
+      child: icon == null
+          ? null
+          : Icon(icon, size: iconSize - 8, color: Colors.black87),
+    );
+  }
 }
 
 /// The thin line from a pill to its dot.

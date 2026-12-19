@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/species_id/domain/entities/diver_check.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 
 DiverCheck _check(String peopleDetectorId) => DiverCheck(
@@ -32,6 +35,112 @@ void main() {
 
     test('no diver model installed needs none', () {
       expect(needsDiverCheck(check: null, peopleDetectorId: null), isFalse);
+    });
+  });
+
+  group('visibleDiverMarks (issue #5887)', () {
+    // A mark 0.2 wide and 0.5 tall at (0.2, 0.1).
+    const mark = DetectedBox(
+      box: IdentificationBox(x: 0.2, y: 0.1, width: 0.2, height: 0.5),
+      score: 0.8,
+    );
+
+    test('a mark with no tag or dismissal shows', () {
+      expect(
+        visibleDiverMarks(const [mark], tags: const [], dismissals: const []),
+        [mark],
+      );
+    });
+
+    test('a tag covering most of the smaller box hides the mark', () {
+      // Covers 0.6 of the mark's area (the smaller box).
+      const tag = FaceBox(x: 0.2, y: 0.1, width: 0.12, height: 0.5);
+      expect(
+        visibleDiverMarks(
+          const [mark],
+          tags: const [tag],
+          dismissals: const [],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a tag sharing less than half of the smaller box does not', () {
+      // A diver beside it: the same size, sharing 0.2 of either box.
+      const tag = FaceBox(x: 0.36, y: 0.1, width: 0.2, height: 0.5);
+      expect(
+        visibleDiverMarks(
+          const [mark],
+          tags: const [tag],
+          dismissals: const [],
+        ),
+        [mark],
+      );
+    });
+
+    test('a small tag inside the mark hides it: most of the smaller box', () {
+      // A face tag well inside the diver's box.
+      const tag = FaceBox(x: 0.25, y: 0.15, width: 0.05, height: 0.05);
+      expect(
+        visibleDiverMarks(
+          const [mark],
+          tags: const [tag],
+          dismissals: const [],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a dismissal at an IoU of 0.5 hides the mark', () {
+      // The same height, shifted right: overlap 2/3 of the width, IoU 0.5.
+      const dismissed = IdentificationBox(
+        x: 0.2 + 0.2 / 3,
+        y: 0.1,
+        width: 0.2,
+        height: 0.5,
+      );
+      expect(
+        visibleDiverMarks(
+          const [mark],
+          tags: const [],
+          dismissals: const [dismissed],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a dismissal just under 0.5 does not', () {
+      const dismissed = IdentificationBox(
+        x: 0.2 + 0.2 / 3 + 0.002,
+        y: 0.1,
+        width: 0.2,
+        height: 0.5,
+      );
+      expect(
+        visibleDiverMarks(
+          const [mark],
+          tags: const [],
+          dismissals: const [dismissed],
+        ),
+        [mark],
+      );
+    });
+
+    test('an unnamed fish dot over a shown mark is hidden at IoU 0.5', () {
+      const fish = IdentificationBox(
+        x: 0.2 + 0.2 / 3,
+        y: 0.1,
+        width: 0.2,
+        height: 0.5,
+      );
+      const beside = IdentificationBox(
+        x: 0.2 + 0.2 / 3 + 0.002,
+        y: 0.1,
+        width: 0.2,
+        height: 0.5,
+      );
+      expect(fishDotHiddenBy(fish, const [mark]), isTrue);
+      expect(fishDotHiddenBy(beside, const [mark]), isFalse);
     });
   });
 }
