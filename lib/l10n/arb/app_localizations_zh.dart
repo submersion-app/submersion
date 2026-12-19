@@ -69854,6 +69854,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveIncidents_lessonsLearned => '下次有帮助的做法';
 
   @override
+  String get lakeMap_title => '3D湖泊地图';
+
+  @override
+  String get lakeMap_action_open => '3D湖泊地图';
+
+  @override
+  String get lakeMap_lakes_title => '3D湖泊';
+
+  @override
+  String get lakeMap_action_home => '返回初始视图';
+
+  @override
+  String get lakeMap_controls_title => '操作';
+
+  @override
+  String get lakeMap_controls_help =>
+      '单指环顾四周，双指捏合向手指方向缩放，双指拖动地图，双指旋转可旋转地图。使用鼠标时，左键环顾四周，滚轮缩放，中键拖动地图；W、A、S、D、Q 和 E 用于飞行。';
+
+  @override
+  String get lakeMap_controls_invertX => '环顾时反转左右';
+
+  @override
+  String get lakeMap_controls_invertY => '环顾时反转上下';
+
+  @override
+  String get lakeMap_controls_invertGrab => '反转地图拖动';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return '水深数据：$sources';
+  }
+
+  @override
+  String get lakeMap_error_load => '无法加载湖泊。请检查网络连接后重试。';
+
+  @override
+  String get lakeMap_error_noPack => '没有可用的湖泊数据。';
+
+  @override
+  String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';
+
+  @override
   String get buddies_list_groupBy_none => '无';
 
   @override

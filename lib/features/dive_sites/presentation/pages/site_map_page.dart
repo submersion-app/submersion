@@ -26,6 +26,7 @@ import 'package:submersion/features/maps/presentation/widgets/map_camera_animato
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
@@ -193,6 +194,7 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
       actions: [
         const BuiltInLayersButton(),
         const HeatMapToggleButton(),
+        const LakeMapButton(),
         IconButton(
           icon: const Icon(Icons.list),
           tooltip: context.l10n.diveSites_map_tooltip_listView,

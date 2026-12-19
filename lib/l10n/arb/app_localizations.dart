@@ -115641,6 +115641,90 @@ abstract class AppLocalizations {
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
 
+  /// 3D lake map page: title while the lake's name is not known yet
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_title;
+
+  /// Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_action_open;
+
+  /// Title of the list of lake pack lakes that open in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'Lakes in 3D'**
+  String get lakeMap_lakes_title;
+
+  /// 3D lake map: tooltip of the button returning the camera to its start pose
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the start view'**
+  String get lakeMap_action_home;
+
+  /// 3D lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get lakeMap_controls_title;
+
+  /// 3D lake map controls sheet: how touch, mouse and keyboard move the view
+  ///
+  /// In en, this message translates to:
+  /// **'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.'**
+  String get lakeMap_controls_help;
+
+  /// 3D lake map controls sheet: switch reversing the horizontal drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse left and right when looking'**
+  String get lakeMap_controls_invertX;
+
+  /// 3D lake map controls sheet: switch reversing the vertical drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse up and down when looking'**
+  String get lakeMap_controls_invertY;
+
+  /// 3D lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse dragging the map'**
+  String get lakeMap_controls_invertGrab;
+
+  /// 3D lake map legend: label of the deepest colour, the given depth and deeper
+  ///
+  /// In en, this message translates to:
+  /// **'{depth}+'**
+  String lakeMap_legend_deeper(String depth);
+
+  /// 3D lake map: credit line naming the depth data's licence holders, a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Depth data: {sources}'**
+  String lakeMap_attribution(String sources);
+
+  /// 3D lake map: the lake or the lake list could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The lake could not be loaded. Check the connection and try again.'**
+  String get lakeMap_error_load;
+
+  /// 3D lake map: no lake data is published or the lake is not in it
+  ///
+  /// In en, this message translates to:
+  /// **'No lake data is available.'**
+  String get lakeMap_error_noPack;
+
+  /// 3D lake map: the device lacks the graphics support the 3D map needs
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot draw the 3D lake map.'**
+  String get lakeMap_error_unsupported;
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

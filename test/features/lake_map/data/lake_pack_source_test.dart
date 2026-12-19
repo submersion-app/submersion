@@ -1,0 +1,211 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+
+import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
+import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+
+const _level = 400.0;
+
+/// Terrarium PNG: the left half of every tile 30 m deep, the right half
+/// 5 m above the water (shore).
+Uint8List _tile() {
+  final image = img.Image(width: 256, height: 256);
+  for (var y = 0; y < 256; y++) {
+    for (var x = 0; x < 256; x++) {
+      final elevation = x < 128 ? _level - 30 : _level + 5;
+      final v = elevation + 32768;
+      image.setPixelRgb(
+        x,
+        y,
+        v ~/ 256,
+        v.floor() % 256,
+        ((v - v.floor()) * 256).round(),
+      );
+    }
+  }
+  return img.encodePng(image);
+}
+
+class _Repo extends LakeTileRepository {
+  _Repo({this.fail}) : super(cache: LakeTileCache(Directory.systemTemp));
+
+  final Exception? fail;
+  int reads = 0;
+  final Uint8List _bytes = _tile();
+
+  @override
+  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+    reads++;
+    if (fail != null) throw fail!;
+    return _bytes;
+  }
+}
+
+LakeWater _water() => LakeWater(
+  id: 'ch-test',
+  name: 'Testsee',
+  country: 'CH',
+  sourceId: 'swissbathy3d',
+  bbox: const LakeBbox(west: 9.0, south: 47.0, east: 9.1, north: 47.1),
+  waterLevelM: _level,
+  minZoom: 10,
+  maxZoom: 17,
+  asset: LakePackAsset(
+    url: Uri.parse('https://example.org/a.pmtiles'),
+    size: 1,
+    sha256: 'a' * 64,
+  ),
+);
+
+LakeLocator _locator() => LakeLocator(
+  manifest: LakePackManifest(
+    schemaVersion: 0,
+    release: 'v0',
+    prototype: true,
+    sources: [
+      LakeSource(
+        id: 'swissbathy3d',
+        name: 'swissBATHY3D',
+        attribution: '© swisstopo',
+        license: 'OGD',
+        url: Uri.parse('https://www.swisstopo.admin.ch'),
+      ),
+    ],
+    waters: [_water()],
+  ),
+  outlines: [
+    LakeOutline(
+      waterId: 'ch-test',
+      name: 'Testsee',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.0, 9.0),
+            GeoPoint(47.0, 9.1),
+            GeoPoint(47.1, 9.1),
+            GeoPoint(47.1, 9.0),
+            GeoPoint(47.0, 9.0),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+void main() {
+  const inLake = GeoPoint(47.05, 9.05);
+  const outside = GeoPoint(46.5, 8.0);
+
+  LakePackSource source({_Repo? repo, Object? locatorError}) => LakePackSource(
+    locator: () async {
+      if (locatorError != null) throw locatorError;
+      return _locator();
+    },
+    tiles: () async => repo ?? _Repo(),
+  );
+
+  test('declines outside its lakes, names the survey inside', () async {
+    expect(await source().probe(outside), isNull);
+    final cap = await source().probe(inLake);
+    expect(cap!.detail, 'swissBATHY3D');
+    expect(cap.cellSizeMeters, lessThan(1.0)); // z17 at 47 N is about 0.8 m
+  });
+
+  test('a pack that cannot be reached now is a transient failure', () async {
+    // Not "does not cover": the resolver must not cache another source's
+    // grid as final for a lake the pack covers.
+    await expectLater(
+      source(locatorError: Exception('offline')).probe(inLake),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+  });
+
+  test('reports each manifest once and takes its captions', () async {
+    var calls = 0;
+    final locator = _locator();
+    final s = LakePackSource(
+      locator: () async => locator,
+      tiles: () async => _Repo(),
+      onManifest: (m) async => calls++,
+    );
+    await s.probe(inLake);
+    await s.probe(inLake);
+    expect(calls, 1);
+    expect(
+      bathymetrySourceDisplayName('lakepack:swissbathy3d:ch-test:x'),
+      'swissBATHY3D (© swisstopo)',
+    );
+  });
+
+  test('a wide span takes a coarser zoom rather than many tiles', () async {
+    final repo = _Repo();
+    await source(repo: repo).fetch(inLake, spanMeters: 8000);
+    expect(repo.reads, lessThanOrEqualTo(64));
+  });
+
+  test('fetches a depth grid: lake bed deep, shore unknown', () async {
+    final grid = await source().fetch(inLake, spanMeters: 2000);
+    expect(grid.sourceId, startsWith('lakepack:swissbathy3d:ch-test:'));
+    expect(
+      LakePackSource.gridSourceIds(_locator().manifest),
+      contains(grid.sourceId),
+    );
+    expect(grid.rows, greaterThan(100));
+    final depths = grid.depthsMeters.whereType<double>().toSet();
+    expect(depths, {30.0});
+    expect(grid.knownFraction, closeTo(0.5, 0.1)); // the shore half is land
+    expect(grid.resolutionMeters, lessThan(2000 / 1024 * 1.5));
+  });
+
+  test('the zoom follows the span', () {
+    final s = source();
+    final w = _water();
+    expect(s.zoomFor(8000, 47, w), lessThan(s.zoomFor(1000, 47, w)));
+    expect(s.zoomFor(10, 47, w), w.maxZoom);
+    expect(s.zoomFor(1e7, 47, w), w.minZoom);
+  });
+
+  test('network failures are transient, not "no data"', () async {
+    final s = source(repo: _Repo(fail: const RangeReadException('offline')));
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(
+        isA<BathymetryFetchException>().having(
+          (e) => e is BathymetryNoDataException,
+          'no data',
+          isFalse,
+        ),
+      ),
+    );
+  });
+
+  test('outside its lakes a fetch is "no data"', () async {
+    await expectLater(
+      source().fetch(outside, spanMeters: 2000),
+      throwsA(isA<BathymetryNoDataException>()),
+    );
+  });
+
+  test('captions name the survey and its licence holder', () {
+    expect(
+      bathymetrySourceDisplayName('lakepack:swissbathy3d:ch-a:1'),
+      contains('swisstopo'),
+    );
+    expect(
+      bathymetrySourceDisplayName('lakepack:ktn-woerthersee:at-w:1'),
+      contains('Kärnten'),
+    );
+    expect(bathymetrySourceDisplayName('lakepack:other:xx-y:1'), 'other');
+  });
+}

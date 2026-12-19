@@ -7,8 +7,11 @@
   files directory, so the pack is species_id/pack/ there. Offline copies of
   photos and videos (Submersion/media_kept/) are left out for the same reasons:
   they are copies of the media store's files and can be downloaded again.
+  Lakes downloaded for offline use (Submersion/lake_offline/) are left out
+  too: one archive can be hundreds of MB, and it is downloaded again.
 -->
 <full-backup-content>
     <exclude domain="file" path="species_id/pack/" />
     <exclude domain="file" path="Submersion/media_kept/" />
+    <exclude domain="file" path="Submersion/lake_offline/" />
 </full-backup-content>
