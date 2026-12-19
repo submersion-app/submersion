@@ -23,6 +23,7 @@ import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
@@ -184,7 +185,11 @@ class DiverSettingsRepository {
       if (row == null) return null;
       // A list an older build saved has no Near-misses entry; the diver's
       // choice is kept apart for that case (see DiveIncidentsShownStore).
-      return await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row));
+      // Then an order the diver never arranged follows the current default
+      // (issue #5940).
+      return _withResolvedOrder(
+        await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row)),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get settings for diver: $diverId',
@@ -656,6 +661,7 @@ class DiverSettingsRepository {
                 diveDetailSections: Value(
                   DiveDetailSectionConfig.sectionsToJson(s.diveDetailSections),
                 ),
+                diveDetailOrderCustomised: Value(s.diveDetailOrderCustomised),
                 diveDetailLayout: Value(s.diveDetailLayout.name),
                 siteDetailSections: Value(
                   SiteDetailSectionConfig.sectionsToJson(s.siteDetailSections),
@@ -1161,6 +1167,7 @@ class DiverSettingsRepository {
       diveDetailSections: Value(
         DiveDetailSectionConfig.sectionsToJson(settings.diveDetailSections),
       ),
+      diveDetailOrderCustomised: Value(settings.diveDetailOrderCustomised),
       diveDetailLayout: Value(settings.diveDetailLayout.name),
       siteDetailSections: Value(
         SiteDetailSectionConfig.sectionsToJson(settings.siteDetailSections),
@@ -1224,6 +1231,20 @@ class DiverSettingsRepository {
   // ============================================================================
 
   static const _defaults = AppSettings();
+
+  /// [settings] with the dive detail order the page shows and the flag that
+  /// order implies (see `resolveDiveDetailOrder`). The next save writes
+  /// both, so a device still on an older build then shows the same order.
+  static AppSettings _withResolvedOrder(AppSettings settings) {
+    final resolved = resolveDiveDetailOrder(
+      settings.diveDetailSections,
+      flag: settings.diveDetailOrderCustomised,
+    );
+    return settings.copyWith(
+      diveDetailSections: resolved.sections,
+      diveDetailOrderCustomised: resolved.customised,
+    );
+  }
 
   AppSettings _mapRowToAppSettings(DiverSetting row) {
     return AppSettings(
@@ -1480,6 +1501,7 @@ class DiverSettingsRepository {
       diveDetailSections: DiveDetailSectionConfig.sectionsFromJson(
         row.diveDetailSections,
       ),
+      diveDetailOrderCustomised: row.diveDetailOrderCustomised,
       diveDetailLayout: DiveDetailLayout.fromName(row.diveDetailLayout),
       siteDetailSections: SiteDetailSectionConfig.sectionsFromJson(
         row.siteDetailSections,

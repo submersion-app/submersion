@@ -991,6 +991,12 @@ class AppSettings implements UnitFormatterSettings {
   /// Ordered list of dive detail section visibility preferences
   final List<DiveDetailSectionConfig> diveDetailSections;
 
+  /// Whether the diver arranged [diveDetailSections] themselves (issue
+  /// #5940). Read from the saved flag, or worked out from an order that is
+  /// none of the shipped defaults; while false the page follows the current
+  /// default order. See `resolveDiveDetailOrder`.
+  final bool diveDetailOrderCustomised;
+
   /// How the dive detail page arranges the sections it shows.
   final DiveDetailLayout diveDetailLayout;
 
@@ -1307,6 +1313,7 @@ class AppSettings implements UnitFormatterSettings {
     this.showDetailsPaneCertifications = false,
     this.showDetailsPaneCourses = false,
     this.diveDetailSections = DiveDetailSectionConfig.defaultSections,
+    this.diveDetailOrderCustomised = false,
     this.diveDetailLayout = DiveDetailLayout.detailed,
     this.siteDetailSections = SiteDetailSectionConfig.defaultSections,
     this.siteDetailLayout = DiveDetailLayout.detailed,
@@ -1587,6 +1594,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? showDetailsPaneCourses,
     List<DiveDetailSectionConfig>? diveDetailSections,
     bool clearDiveDetailSections = false,
+    bool? diveDetailOrderCustomised,
     DiveDetailLayout? diveDetailLayout,
     List<SiteDetailSectionConfig>? siteDetailSections,
     bool clearSiteDetailSections = false,
@@ -1919,6 +1927,10 @@ class AppSettings implements UnitFormatterSettings {
       diveDetailSections: clearDiveDetailSections
           ? DiveDetailSectionConfig.defaultSections
           : (diveDetailSections ?? this.diveDetailSections),
+      // Reset to default hands the order back to the default.
+      diveDetailOrderCustomised: clearDiveDetailSections
+          ? false
+          : (diveDetailOrderCustomised ?? this.diveDetailOrderCustomised),
       diveDetailLayout: diveDetailLayout ?? this.diveDetailLayout,
       siteDetailSections: clearSiteDetailSections
           ? SiteDetailSectionConfig.defaultSections
