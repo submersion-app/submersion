@@ -268,6 +268,23 @@ not a limit for the app):
   against an app limit, which iOS has and Android does not, so on Android
   it comes out negative. It should be left out there, as it is on a Mac.
 
+## With the diver model (issue #5887)
+
+Measured 2026-12-19 on the Mac (Apple M5 Pro) with the pack's vision tool,
+which compiles the app's own `VisionPipeline.swift`: the published pack's
+two detectors and classifier, 40 Commons diver photos, read by
+`/usr/bin/time -l`, twice each way.
+
+| Diver model | Peak footprint | Maximum resident | Divers found |
+| --- | --- | --- | --- |
+| Not loaded | 389 MiB | 1,386 MiB | none looked for |
+| Loaded (384 px, the pack's block) | 413 MiB | 1,386 MiB | 62 |
+
+The model adds about 24 MiB to the footprint on a Mac; its weights stay
+file-mapped, as the animal models' do. The phone and the ONNX platforms
+are measured with the app's own readout before diver finding is turned on
+by default (slice 3's design, section 7).
+
 ## Still open
 
 - **A 6 GB iPhone.** Its limit is unmeasured. If it is about 3 GB, as

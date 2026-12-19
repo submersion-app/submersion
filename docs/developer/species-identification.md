@@ -332,6 +332,42 @@ input found no more divers. Ropes and bags need no filter of their own: 3
 of the 652 marks at the bar were on gear. The measurement, its labels and how
 to rerun it are in the pack repository's `testdata/people/`.
 
+**Divers on photos (slice 3, spec
+`docs/design/specs/2026-12-19-divers-in-media-photos-design.md`).**
+
+- **A photo's diver check** is its own record in the device cache
+  database (`DiverChecks` and `DiverMarks`, cache version 29): the people
+  detector id that looked, when, and the boxes it found, best first, at
+  most 12. A photo whose people model failed or did not run gets no check
+  and is looked at again; one with nobody in it gets a check with no
+  marks. Checks never sync: each device makes its own. They go with the
+  photo, through `IdentificationCleanup`.
+- **When a photo is checked**: on opening, as fish are, through
+  `MediaIdentificationService`. A fish analysis stores its diver boxes as
+  the check from the same pass; a photo whose fish run is current but
+  whose check is missing, or made with another people detector id, runs
+  only the people detector (`VisionEngine.detectPeople`, both engines).
+  "Find species" stores the boxes of what it analyses but never visits a
+  photo for its diver check alone, and nothing that counts photos as
+  checked changes.
+- **Person dots** (`PhotoDiverLayer`) mark each found diver no people tag
+  covers (a tag sharing more than half of the smaller box) and no
+  dismissal matches (IoU 0.5 or more). A person dot hides an unnamed fish
+  dot on the same diver; a named fish keeps its pill. Tapping one opens
+  the "Who is this?" picker: a person picked is held as a people tag on
+  the mark's box, and "Don't ask about this one" holds a dismissal, both
+  written on Save.
+- **Dismissals** sync, in `media_diver_dismissals` (schema v458), and go
+  with their photo. A device matches one to its own marks by overlap,
+  never by id. "Analyse again" does not bring them back.
+- **The diver model in an installed pack**: a same-version republish that
+  adds the people block and its model is taken as a names change would
+  be, but the model itself is only offered, on the Marine life page
+  (`DiverModelOfferRow`), and downloaded when the diver asks. A pack is
+  offered it when it holds no people model or one other than the model
+  listed; a republish that changes the listed model drops the old one
+  first, so it is never run with the new numbers.
+
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin
