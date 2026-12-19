@@ -105,11 +105,12 @@ class ChangeLogRevertService {
     // goes back to what the entry found.
     final events = await _repository.getEvents(event.operationId);
     final only = changeLogColumnsRevertedWith(event.table, column);
+    bool mine(ChangeLogEvent e) =>
+        e.table == event.table && e.recordId == event.recordId;
     final items = await _planEdits(
       [
         for (final other in events)
-          if (other.table == event.table && other.recordId == event.recordId)
-            other,
+          if (mine(other)) other,
       ],
       only: only,
       dependencies: await ChangeLogDependencyIndex.load(_db),
@@ -121,7 +122,9 @@ class ChangeLogRevertService {
       wholeOperation:
           operation?.eventCount == events.length &&
           events.every((other) => other.action == ChangeLogAction.update) &&
-          netFieldChanges(events).every((c) => only.contains(c.field.column)),
+          netFieldChanges(
+            events,
+          ).every((c) => mine(c.event) && only.contains(c.field.column)),
     );
   }
 

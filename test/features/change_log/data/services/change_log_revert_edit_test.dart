@@ -300,6 +300,36 @@ void main() {
     });
   }
 
+  // Undoing one dive's field of an entry that changed the same field on
+  // another dive takes back only that dive's: the entry stays open for the
+  // other one.
+  test('a field revert in a two-dive entry leaves the entry open', () async {
+    await insertDive(db, 'dive2', diverId: 'me', notes: 'Calm');
+    await db.customStatement(
+      'INSERT INTO change_log_operations (id, source, started_at, '
+      "ended_at, event_count) VALUES ('bulk', 'manual', 0, 0, 2)",
+    );
+    final ids = <int>[];
+    for (final dive in ['dive', 'dive2']) {
+      await db.customStatement(
+        'INSERT INTO change_log_events (operation_id, table_name, record_id, '
+        "action, changed_at, schema_version, settled) VALUES ('bulk', "
+        "'dives', '$dive', 'U', 1, ${AppDatabase.currentSchemaVersion}, 1)",
+      );
+      final id = (await logEvents(db)).last['id']! as int;
+      ids.add(id);
+      await db.customStatement(
+        'INSERT INTO change_log_fields (event_id, column_name, old_value, '
+        "new_value) VALUES (?, 'notes', 'Before', 'Calm')",
+        [id],
+      );
+    }
+
+    final plan = await service.planField(ids.first, 'notes');
+    expect(plan.items, hasLength(1));
+    expect(plan.wholeOperation, isFalse);
+  });
+
   test('a composite key record reverts', () async {
     await db.customStatement(
       'INSERT INTO equipment (id, diver_id, name, type, created_at, '
