@@ -8,6 +8,8 @@ String tankBaseConfigurationLabel(
   TankBaseConfiguration configuration,
 ) => switch (configuration) {
   TankBaseConfiguration.rebreather => l10n.insights_gas_tankConfig_rebreather,
+  TankBaseConfiguration.sidemountRebreather =>
+    l10n.insights_gas_tankConfig_sidemountRebreather,
   TankBaseConfiguration.surfaceSupply =>
     l10n.insights_gas_tankConfig_surfaceSupply,
   TankBaseConfiguration.sidemount => l10n.insights_gas_tankConfig_sidemount,

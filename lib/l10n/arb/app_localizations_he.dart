@@ -4341,6 +4341,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'ריענון IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'ריענון VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'ריענון (ארגונים נוספים)';
 
@@ -4481,6 +4484,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'מספר כרטיס';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'מספר כרטיס $agency';
+  }
 
   @override
   String get certifications_detail_label_certification => 'הסמכה';
@@ -4751,6 +4759,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'מספר כרטיס';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'מספר כרטיס $agency';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'הוסמך על ידי $agency';
   }
@@ -4822,6 +4835,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'מקצועי';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'גזים וצלילה טכנית';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'ריברידר';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'קורסי התמחות';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings => 'הסמכות מדריך';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6064,6 +6089,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => 'לא הוגדר';
 
   @override
   String get notesEditor_action_heading => 'כותרת';
@@ -8154,6 +8182,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'סוג צלילה';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'הרכבת הריברידר';
+
+  @override
   String get diveLog_detail_label_elevation => 'גובה';
 
   @override
@@ -8850,9 +8881,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'יציאה';
-
-  @override
-  String get diveLog_edit_row_notSet => 'לא הוגדר';
 
   @override
   String get diveLog_edit_row_site => 'אתר';
@@ -13161,6 +13189,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'טווח עומק מקסימלי';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'טווח גובה';
+
+  @override
   String get diveSites_filter_section_difficulty => 'רמת קושי';
 
   @override
@@ -13322,6 +13353,21 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'גובה $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'גובה עד $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'גובה $min+';
   }
 
   @override
@@ -27814,6 +27860,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => 'הסמכות נוספות';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'מספרי כרטיס של הסמכות נוספות';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'עצה מובנית';
 
   @override
@@ -28503,6 +28553,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'פריסת פרטי הצלילה';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'סדר כרטיסי פרטי הצלילה מותאם אישית';
 
   @override
   String get settings_conflict_field_diveDetailSections => 'מקטעי פרטי הצלילה';
@@ -35137,6 +35191,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'סיידמאונט';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'ריברידר סיידמאונט';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'בלונים תאומים על הגב';
@@ -43711,6 +43768,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'בלון $number: נפח';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'בלון $number: תפקיד';
   }
 
   @override
@@ -56545,6 +56607,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'טווח גובה ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'מחשב צלילה';
 
   @override
@@ -56604,6 +56671,21 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'מים מתחת $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'גובה $min עד $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'גובה מעל $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'גובה מתחת $value$unit';
   }
 
   @override
@@ -64379,6 +64461,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_depth => 'עומק מרבי';
 
   @override
+  String get query_dives_altitude => 'גובה';
+
+  @override
   String get query_dives_diveMaster => 'דייבמאסטר';
 
   @override
@@ -64812,6 +64897,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'עומק מרבי';
+
+  @override
+  String get query_sites_altitude => 'גובה';
 
   @override
   String get query_sites_name => 'שם';
@@ -69755,6 +69843,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו, כשהלחץ שלו יורד או כשהוא נוסף ידנית לצלילה שהורדה (אלא אם הוא בלון פוני או בלון חירום, או שלחץ ההתחלה והסיום שלו זהים), ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'סופר צלילות ריברידר שבהן הריברידר, בציוד הצלילה, מוגדר להרכבה בצד. צלילות ריברידר אחרות נספרות תחת ריברידר.';
 
   @override
   String get info_insights_sacRecords_summary =>

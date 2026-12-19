@@ -1022,8 +1022,10 @@ class DiveReimportService {
           // transmitter setup below, which fills only a back gas. Pairing
           // in order is no evidence the row is the Hydrotank, so the role
           // waits for a serial or start pressure that says so.
+          // A role the diver marked as set by hand stays (issue #5801).
           tankRole:
-              identifiesStoredCylinder(row, serials[i], starts[i]) &&
+              !roleSetByHand(row) &&
+                  identifiesStoredCylinder(row, serials[i], starts[i]) &&
                   upgradesToHydrotank(
                     storedRole: row.tankRole,
                     storedRoleSource: row.roleSource,

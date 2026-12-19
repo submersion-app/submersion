@@ -2596,6 +2596,7 @@
   },
   "currencyRule_tdi_refresher_name": "TDI refresher",
   "currencyRule_iart_refresher_name": "IART refresher",
+  "currencyRule_vdst_refresher_name": "VDST refresher",
   "currencyRule_more_agencies_refresher_name": "Refresher (more agencies)",
   "@currencyRule_tdi_refresher_name": {
     "description": "Name of the built-in TDI refresher currency rule"
@@ -2724,6 +2725,7 @@
   "certifications_detail_label_agency": "Agency",
   "certifications_detail_label_alsoRecognized": "Also recognized as",
   "certifications_detail_label_cardNumber": "Card Number",
+  "certifications_detail_label_credentialCardNumber": "{agency} Card Number",
   "certifications_detail_label_certification": "Certification",
   "certifications_detail_label_expiryDate": "Expiry Date",
   "certifications_detail_label_instructorName": "Name",
@@ -2941,6 +2943,7 @@
   "certifications_ecardStack_empty_title": "No certifications yet",
   "certifications_ecard_alsoRecognized": "Also: {recognitions}",
   "certifications_ecard_label_cardNumber": "CARD NO.",
+  "certifications_ecard_label_credentialCardNumber": "{agency} NO.",
   "certifications_ecard_label_certifiedBy": "Certified by {agency}",
   "certifications_ecard_label_diver": "DIVER",
   "certifications_ecard_label_instructor": "INSTRUCTOR",
@@ -2964,6 +2967,10 @@
   "certifications_edit_group_iartOverhead": "Overhead",
   "certifications_edit_group_iartService": "Service",
   "certifications_edit_group_iartProfessional": "Professional",
+  "certifications_edit_group_vdstGasAndTec": "Gas and tec",
+  "certifications_edit_group_vdstRebreather": "Rebreather",
+  "certifications_edit_group_vdstSpecialtyCourses": "Specialty courses",
+  "certifications_edit_group_vdstInstructorRatings": "Instructor ratings",
   "certifications_edit_help_expiryDate": "Leave empty for certifications that don't expire",
   "certifications_edit_helper_title": "Optional. Leave blank to use the certification",
   "certifications_edit_hint_cardNumber": "Enter certification card number",
@@ -3212,6 +3219,24 @@
     "placeholders": {
       "date": {
         "type": "Object"
+      }
+    }
+  },
+  "@certifications_detail_label_credentialCardNumber": {
+    "description": "Label of the card number of one extra agency recognition on the certification detail page, such as the CMAS number of a card that is also a CMAS brevet",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
+      }
+    }
+  },
+  "@certifications_ecard_label_credentialCardNumber": {
+    "description": "Short upper-case label on the wallet card for the card number of one extra agency recognition the same card grants",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
       }
     }
   },
@@ -3781,6 +3806,7 @@
   "common_label_error": "Error",
   "common_label_loading": "Loading",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Not set",
   "@common_action_back": {
     "description": "Back navigation tooltip"
   },
@@ -3819,6 +3845,9 @@
   },
   "@common_placeholder_noValue": {
     "description": "Placeholder shown when a value is null or unavailable"
+  },
+  "@common_placeholder_notSet": {
+    "description": "Muted text a blank editable form row shows when it has no placeholder of its own, so the row reads as taking input"
   },
   "notesEditor_action_heading": "Heading",
   "@notesEditor_action_heading": {
@@ -4986,6 +5015,7 @@
   "diveLog_detail_label_boatName": "Boat",
   "diveLog_detail_label_boatCaptain": "Captain",
   "diveLog_detail_label_diveType": "Dive Type",
+  "diveLog_detail_label_rebreatherMount": "Rebreather Mount",
   "diveLog_detail_label_elevation": "Elevation",
   "diveLog_detail_label_entry": "Entry:",
   "diveLog_detail_label_entryMethod": "Entry Method",
@@ -5412,10 +5442,6 @@
   "diveLog_edit_row_exit": "Exit",
   "@diveLog_edit_row_exit": {
     "description": "Row label: exit date and time"
-  },
-  "diveLog_edit_row_notSet": "Not set",
-  "@diveLog_edit_row_notSet": {
-    "description": "Placeholder for unset picker rows"
   },
   "diveLog_edit_row_site": "Site",
   "@diveLog_edit_row_site": {
@@ -8281,6 +8307,7 @@
   "diveSites_filter_searchCountriesHint": "Type to search countries",
   "diveSites_filter_searchRegionsHint": "Type to search regions",
   "diveSites_filter_section_depthRange": "Max Depth Range",
+  "diveSites_filter_section_altitudeRange": "Altitude Range",
   "diveSites_filter_section_difficulty": "Difficulty",
   "diveSites_filter_section_location": "Location",
   "diveSites_filter_section_minRating": "Minimum Rating",
@@ -8334,6 +8361,12 @@
   "diveSites_list_activeFilter_depthRangeBoth": "{min}-{max}",
   "diveSites_list_activeFilter_depthRangeMax": "Up to {max}",
   "diveSites_list_activeFilter_depthRangeMin": "{min}+",
+  "diveSites_list_activeFilter_altitudeRangeBoth": "Altitude {min}-{max}",
+  "@diveSites_list_activeFilter_altitudeRangeBoth": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+  "diveSites_list_activeFilter_altitudeRangeMax": "Altitude up to {max}",
+  "@diveSites_list_activeFilter_altitudeRangeMax": {"placeholders": {"max": {"type": "String"}}},
+  "diveSites_list_activeFilter_altitudeRangeMin": "Altitude {min}+",
+  "@diveSites_list_activeFilter_altitudeRangeMin": {"placeholders": {"min": {"type": "String"}}},
   "diveSites_list_activeFilter_hasCoordinates": "Has coordinates",
   "diveSites_list_activeFilter_hasDives": "Has dives",
   "diveSites_list_activeFilter_region": "Region: {region}",
@@ -17763,6 +17796,7 @@
   "settings_conflict_field_accessNotes": "Access notes",
   "settings_conflict_field_accountIdentifier": "Account",
   "settings_conflict_field_additionalCredentials": "Additional credentials",
+  "settings_conflict_field_credentialCardNumbers": "Additional credential card numbers",
   "settings_conflict_field_advisoryKey": "Built-in advice",
   "@settings_conflict_field_advisoryKey": {
     "description": "Sync conflict field label: which built-in advice text a certification currency rule shows."
@@ -18040,6 +18074,7 @@
   "settings_conflict_field_diveComputerSerial": "Dive computer serial number",
   "settings_conflict_field_diveCount": "Dive count",
   "settings_conflict_field_diveDetailLayout": "Dive detail layout",
+  "settings_conflict_field_diveDetailOrderCustomised": "Dive detail card order customised",
   "settings_conflict_field_diveDetailSections": "Dive detail sections",
   "settings_conflict_field_diveListViewMode": "Dive list view",
   "settings_conflict_field_diveModeOverride": "Breathing mode for this segment",
@@ -20988,6 +21023,7 @@
   "insights_gas_tankConfig_rebreather": "Rebreather",
   "insights_gas_tankConfig_surfaceSupply": "Surface supply",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Sidemount rebreather",
   "insights_gas_tankConfig_twinBackmount": "Twin backmount",
   "insights_gas_tankConfig_singleBackmount": "Single backmount",
   "insights_gas_tankConfig_other": "Other",
@@ -27084,6 +27120,8 @@
   "@handSetReview_cylinderEndPressure": {"description": "A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
   "handSetReview_cylinderVolume": "Cylinder {number}: Volume",
   "@handSetReview_cylinderVolume": {"description": "A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderRole": "Cylinder {number}: Role",
+  "@handSetReview_cylinderRole": {"description": "A cylinder's role the diver set by hand, as the hand-set values dialog names it (issue #5801)", "placeholders": {"number": {"type": "int"}}},
   "diveLog_detail_resyncSuccess": "Dive updated from the original file",
   "@diveLog_detail_resyncSuccess": {
     "description": "Snackbar shown after a successful resync"
@@ -34240,6 +34278,8 @@
   "diveLog_filter_allComputers": "All computers",
   "diveLog_filter_noComputersRegistered": "No dive computers registered",
   "diveLog_filter_sectionDepthRangeUnit": "Depth Range ({unit})",
+  "diveLog_filter_sectionAltitudeRangeUnit": "Altitude Range ({unit})",
+  "@diveLog_filter_sectionAltitudeRangeUnit": {"placeholders": {"unit": {"type": "String"}}},
   "diveLog_filter_sectionDiveComputer": "Dive Computer",
   "diveLog_filterChip_speciesCount": "{count} species",
   "diveLog_filterChip_weekdayCount": "{count, plural, =1{{count} weekday} other{{count} weekdays}}",
@@ -34257,6 +34297,12 @@
   "@diveLog_filterChip_waterTempMin": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
   "diveLog_filterChip_waterTempMax": "Water under {value}{unit}",
   "@diveLog_filterChip_waterTempMax": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeRange": "Altitude {min} to {max}{unit}",
+  "@diveLog_filterChip_altitudeRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeMin": "Altitude over {value}{unit}",
+  "@diveLog_filterChip_altitudeMin": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeMax": "Altitude under {value}{unit}",
+  "@diveLog_filterChip_altitudeMax": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
   "diveLog_filterChip_waterTypeCount": "{count} water types",
   "diveLog_filterChip_roleCount": "{count} roles",
   "@diveLog_filterChip_roleCount": {"description": "Active filter chip for the diver's own role axis when several choices are picked (roles, or a role and Not set)", "placeholders": {"count": {"type": "int"}}},
@@ -39351,6 +39397,7 @@
   "query_dives_deco": "Decompression dive",
   "@query_dives_deco": {"description": "Field label in the query builder"},
   "query_dives_depth": "Max depth",
+  "query_dives_altitude": "Altitude",
   "@query_dives_depth": {"description": "Field label in the query builder"},
   "query_dives_diveMaster": "Dive master",
   "@query_dives_diveMaster": {"description": "Field label in the query builder"},
@@ -39642,6 +39689,7 @@
   "query_sites_lastDived": "Last dived",
   "@query_sites_lastDived": {"description": "Field label in the query builder: the date of the site's newest counted dive"},
   "query_sites_maxDepth": "Max depth",
+  "query_sites_altitude": "Altitude",
   "@query_sites_maxDepth": {"description": "Field label in the query builder"},
   "query_sites_name": "Name",
   "@query_sites_name": {"description": "Field label in the query builder"},
@@ -41698,6 +41746,7 @@
   "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
   "info_insights_tankConfig_decoGasBody": "Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.",
   "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
+  "info_insights_tankConfig_sidemountRebreatherBody": "Counts rebreather dives whose rebreather, in the dive's equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",

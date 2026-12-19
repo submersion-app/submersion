@@ -6669,6 +6669,12 @@ abstract class AppLocalizations {
   /// **'IART refresher'**
   String get currencyRule_iart_refresher_name;
 
+  /// No description provided for @currencyRule_vdst_refresher_name.
+  ///
+  /// In en, this message translates to:
+  /// **'VDST refresher'**
+  String get currencyRule_vdst_refresher_name;
+
   /// No description provided for @currencyRule_more_agencies_refresher_name.
   ///
   /// In en, this message translates to:
@@ -6914,6 +6920,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card Number'**
   String get certifications_detail_label_cardNumber;
+
+  /// Label of the card number of one extra agency recognition on the certification detail page, such as the CMAS number of a card that is also a CMAS brevet
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} Card Number'**
+  String certifications_detail_label_credentialCardNumber(String agency);
 
   /// No description provided for @certifications_detail_label_certification.
   ///
@@ -7356,6 +7368,12 @@ abstract class AppLocalizations {
   /// **'CARD NO.'**
   String get certifications_ecard_label_cardNumber;
 
+  /// Short upper-case label on the wallet card for the card number of one extra agency recognition the same card grants
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} NO.'**
+  String certifications_ecard_label_credentialCardNumber(String agency);
+
   /// No description provided for @certifications_ecard_label_certifiedBy.
   ///
   /// In en, this message translates to:
@@ -7493,6 +7511,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Professional'**
   String get certifications_edit_group_iartProfessional;
+
+  /// No description provided for @certifications_edit_group_vdstGasAndTec.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas and tec'**
+  String get certifications_edit_group_vdstGasAndTec;
+
+  /// No description provided for @certifications_edit_group_vdstRebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebreather'**
+  String get certifications_edit_group_vdstRebreather;
+
+  /// No description provided for @certifications_edit_group_vdstSpecialtyCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty courses'**
+  String get certifications_edit_group_vdstSpecialtyCourses;
+
+  /// No description provided for @certifications_edit_group_vdstInstructorRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor ratings'**
+  String get certifications_edit_group_vdstInstructorRatings;
 
   /// No description provided for @certifications_edit_help_expiryDate.
   ///
@@ -9612,6 +9654,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'--'**
   String get common_placeholder_noValue;
+
+  /// Muted text a blank editable form row shows when it has no placeholder of its own, so the row reads as taking input
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get common_placeholder_notSet;
 
   /// Tooltip for the notes editor button that makes the current line a heading
   ///
@@ -12892,6 +12940,12 @@ abstract class AppLocalizations {
   /// **'Dive Type'**
   String get diveLog_detail_label_diveType;
 
+  /// No description provided for @diveLog_detail_label_rebreatherMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebreather Mount'**
+  String get diveLog_detail_label_rebreatherMount;
+
   /// No description provided for @diveLog_detail_label_elevation.
   ///
   /// In en, this message translates to:
@@ -14019,12 +14073,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit'**
   String get diveLog_edit_row_exit;
-
-  /// Placeholder for unset picker rows
-  ///
-  /// In en, this message translates to:
-  /// **'Not set'**
-  String get diveLog_edit_row_notSet;
 
   /// Row label: dive site picker
   ///
@@ -21199,6 +21247,12 @@ abstract class AppLocalizations {
   /// **'Max Depth Range'**
   String get diveSites_filter_section_depthRange;
 
+  /// No description provided for @diveSites_filter_section_altitudeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude Range'**
+  String get diveSites_filter_section_altitudeRange;
+
   /// No description provided for @diveSites_filter_section_difficulty.
   ///
   /// In en, this message translates to:
@@ -21468,6 +21522,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{min}+'**
   String diveSites_list_activeFilter_depthRangeMin(Object min);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min}-{max}'**
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude up to {max}'**
+  String diveSites_list_activeFilter_altitudeRangeMax(String max);
+
+  /// No description provided for @diveSites_list_activeFilter_altitudeRangeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min}+'**
+  String diveSites_list_activeFilter_altitudeRangeMin(String min);
 
   /// No description provided for @diveSites_list_activeFilter_hasCoordinates.
   ///
@@ -44338,6 +44410,12 @@ abstract class AppLocalizations {
   /// **'Additional credentials'**
   String get settings_conflict_field_additionalCredentials;
 
+  /// No description provided for @settings_conflict_field_credentialCardNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional credential card numbers'**
+  String get settings_conflict_field_credentialCardNumbers;
+
   /// Sync conflict field label: which built-in advice text a certification currency rule shows.
   ///
   /// In en, this message translates to:
@@ -45579,6 +45657,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive detail layout'**
   String get settings_conflict_field_diveDetailLayout;
+
+  /// No description provided for @settings_conflict_field_diveDetailOrderCustomised.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive detail card order customised'**
+  String get settings_conflict_field_diveDetailOrderCustomised;
 
   /// No description provided for @settings_conflict_field_diveDetailSections.
   ///
@@ -56815,6 +56899,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sidemount'**
   String get insights_gas_tankConfig_sidemount;
+
+  /// No description provided for @insights_gas_tankConfig_sidemountRebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidemount rebreather'**
+  String get insights_gas_tankConfig_sidemountRebreather;
 
   /// No description provided for @insights_gas_tankConfig_twinBackmount.
   ///
@@ -69572,6 +69662,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cylinder {number}: Volume'**
   String handSetReview_cylinderVolume(int number);
+
+  /// A cylinder's role the diver set by hand, as the hand-set values dialog names it (issue #5801)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Role'**
+  String handSetReview_cylinderRole(int number);
 
   /// Snackbar shown after a successful resync
   ///
@@ -90538,6 +90634,12 @@ abstract class AppLocalizations {
   /// **'Depth Range ({unit})'**
   String diveLog_filter_sectionDepthRangeUnit(String unit);
 
+  /// No description provided for @diveLog_filter_sectionAltitudeRangeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude Range ({unit})'**
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit);
+
   /// No description provided for @diveLog_filter_sectionDiveComputer.
   ///
   /// In en, this message translates to:
@@ -90601,6 +90703,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Water under {value}{unit}'**
   String diveLog_filterChip_waterTempMax(String value, String unit);
+
+  /// No description provided for @diveLog_filterChip_altitudeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude {min} to {max}{unit}'**
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit);
+
+  /// No description provided for @diveLog_filterChip_altitudeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude over {value}{unit}'**
+  String diveLog_filterChip_altitudeMin(String value, String unit);
+
+  /// No description provided for @diveLog_filterChip_altitudeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude under {value}{unit}'**
+  String diveLog_filterChip_altitudeMax(String value, String unit);
 
   /// No description provided for @diveLog_filterChip_waterTypeCount.
   ///
@@ -102314,6 +102434,12 @@ abstract class AppLocalizations {
   /// **'Max depth'**
   String get query_dives_depth;
 
+  /// No description provided for @query_dives_altitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude'**
+  String get query_dives_altitude;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -103183,6 +103309,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Max depth'**
   String get query_sites_maxDepth;
+
+  /// No description provided for @query_sites_altitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude'**
+  String get query_sites_altitude;
 
   /// Field label in the query builder
   ///
@@ -110744,6 +110876,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.'**
   String get info_insights_tankConfig_multiGasBody;
+
+  /// No description provided for @info_insights_tankConfig_sidemountRebreatherBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts rebreather dives whose rebreather, in the dive\'s equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.'**
+  String get info_insights_tankConfig_sidemountRebreatherBody;
 
   /// No description provided for @info_insights_sacRecords_summary.
   ///

@@ -70,34 +70,53 @@ class SpeciesPhotosSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: Spacing.s16),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.marineLife_speciesPhotos_title(entries.length),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+        // The title at the start and the actions at the end of one line,
+        // the actions dropping under the title when a narrow window or a
+        // large text size leaves them no room beside it (issue #5916). Full
+        // width, since a Wrap otherwise shrinks to its children and has no
+        // room to put between them.
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.marineLife_speciesPhotos_title(entries.length),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  ?changedMark,
+                ],
               ),
-            ),
-            ?changedMark,
-            if (onTagPhotos != null)
-              TextButton.icon(
-                key: const ValueKey('species_tag_photos'),
-                onPressed: onTagPhotos,
-                icon: const Icon(Icons.sell_outlined),
-                label: Text(l10n.marineLife_speciesPhotos_tagPhotos),
+              Wrap(
+                children: [
+                  if (onTagPhotos != null)
+                    TextButton.icon(
+                      key: const ValueKey('species_tag_photos'),
+                      onPressed: onTagPhotos,
+                      icon: const Icon(Icons.sell_outlined),
+                      label: Text(l10n.marineLife_speciesPhotos_tagPhotos),
+                    ),
+                  // A browser links no new media (issue #4121).
+                  if (onAddPhotos != null &&
+                      ref.watch(deviceCapabilitiesProvider).mediaAttach)
+                    TextButton.icon(
+                      key: const ValueKey('species_add_photos'),
+                      onPressed: onAddPhotos,
+                      icon: const Icon(Icons.add_photo_alternate_outlined),
+                      label: Text(l10n.marineLife_speciesPhotos_addPhotos),
+                    ),
+                ],
               ),
-            // A browser links no new media (issue #4121).
-            if (onAddPhotos != null &&
-                ref.watch(deviceCapabilitiesProvider).mediaAttach)
-              TextButton.icon(
-                key: const ValueKey('species_add_photos'),
-                onPressed: onAddPhotos,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(l10n.marineLife_speciesPhotos_addPhotos),
-              ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         entriesAsync.when(

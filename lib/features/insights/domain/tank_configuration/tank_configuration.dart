@@ -8,6 +8,10 @@ import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 enum TankBaseConfiguration {
   rebreather,
 
+  /// A rebreather dive whose rebreather item is worn in sidemount (issue
+  /// #5785). Its own base, so every dive still has exactly one.
+  sidemountRebreather,
+
   /// Breathed from a hose fed from the surface (issue #5753), with any
   /// bailout or pony beside it.
   surfaceSupply,
@@ -41,12 +45,18 @@ class TankConfigurationDive {
     required this.tanks,
     this.gasSwitches = const [],
     required this.hasProfile,
+    this.hasSidemountRebreather = false,
   });
 
   final DiveMode diveMode;
   final List<DiveTank> tanks;
   final List<({String tankId, int timestamp})> gasSwitches;
   final bool hasProfile;
+
+  /// Whether the dive carries a rebreather item worn in sidemount, by
+  /// `isSidemountRebreather` (issue #5785). Read only when the dive is a
+  /// rebreather dive.
+  final bool hasSidemountRebreather;
 }
 
 /// Dive counts per base configuration and per extra, over [totalDives]

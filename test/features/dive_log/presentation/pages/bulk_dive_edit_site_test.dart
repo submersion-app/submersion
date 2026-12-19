@@ -113,9 +113,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Site is the first Logistics row, gated and not set', (
-    tester,
-  ) async {
+  testWidgets('Site is the first Logistics row, gated, and reads Not set '
+      'once its gate is on', (tester) async {
     await pumpBulk(tester);
 
     expect(siteGate(), findsOneWidget);
@@ -132,6 +131,13 @@ void main() {
             .dy,
       ),
     );
+    // Left alone, the field writes nothing, so its blank says nothing
+    // (issue #5936); turned on, it reads the value a save would write.
+    expect(
+      find.descendant(of: siteGate(), matching: find.text('Not set')),
+      findsNothing,
+    );
+    await enableSiteGate(tester);
     expect(
       find.descendant(of: siteGate(), matching: find.text('Not set')),
       findsOneWidget,

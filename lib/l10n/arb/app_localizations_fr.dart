@@ -4436,6 +4436,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'Remise à niveau IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'Remise à niveau VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Remise à niveau (autres organismes)';
 
@@ -4579,6 +4582,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Numéro de carte';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'Numéro de carte $agency';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Certification';
@@ -4860,6 +4868,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'N° DE CARTE';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'N° $agency';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'Certifié par $agency';
   }
@@ -4932,6 +4945,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professionnel';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gaz et plongée technique';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Recycleur';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Cours de spécialité';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Qualifications de moniteur';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6215,6 +6243,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => 'Non défini';
 
   @override
   String get notesEditor_action_heading => 'Titre';
@@ -8345,6 +8376,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Type de plongée';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Montage du recycleur';
+
+  @override
   String get diveLog_detail_label_elevation => 'Altitude';
 
   @override
@@ -9054,9 +9088,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Sortie';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Non défini';
 
   @override
   String get diveLog_edit_row_site => 'Site';
@@ -13486,6 +13517,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Plage de profondeur max';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Plage d\'altitude';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Difficulté';
 
   @override
@@ -13649,6 +13683,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Altitude $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Altitude jusqu\'à $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Altitude $min+';
   }
 
   @override
@@ -28501,6 +28550,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Qualifications supplémentaires';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Numéros de carte des qualifications supplémentaires';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Conseil intégré';
 
   @override
@@ -29238,6 +29291,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Disposition du détail de plongée';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Ordre personnalisé des cartes du détail de plongée';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -36126,6 +36183,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Recycleur sidemount';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Bi-bouteille';
@@ -44898,6 +44959,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Bloc $number : rôle';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Plongée mise à jour à partir du fichier original';
 
@@ -52479,7 +52545,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Requin pélagique aux nageoires arrondies à pointes blanches, observé lors des plongées en pleine eau.';
 
   @override
-  String get species_thresher_shark_name => 'Requin-renard';
+  String get species_thresher_shark_name => 'Requin-renard commun';
 
   @override
   String get species_thresher_shark_desc =>
@@ -52746,7 +52812,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Raie électrique méditerranéenne au motif marbré, capable d\'une décharge électrique notable.';
 
   @override
-  String get species_giant_guitarfish_name => 'Poisson-guitare géant';
+  String get species_giant_guitarfish_name => 'Grande raie-guitare';
 
   @override
   String get species_giant_guitarfish_desc =>
@@ -53043,7 +53109,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Anguille-jardinière annelée d\'orange et de blanc, formant de vastes colonies sableuses dans le Pacifique Ouest.';
 
   @override
-  String get species_snowflake_moray_name => 'Murène flocon de neige';
+  String get species_snowflake_moray_name => 'Murène étoilée';
 
   @override
   String get species_snowflake_moray_desc =>
@@ -53656,7 +53722,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Grand mérou brun foncé marbré de clair, prédateur emblématique des récifs rocheux de Méditerranée.';
 
   @override
-  String get species_mediterranean_moray_name => 'Murène de Méditerranée';
+  String get species_mediterranean_moray_name => 'Murène commune';
 
   @override
   String get species_mediterranean_moray_desc =>
@@ -53867,14 +53933,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Carangidé argenté au corps haut et à la queue fourchue sombre, présent sur les fonds sableux des Caraïbes et près des récifs.';
 
   @override
-  String get species_spotted_drum_name => 'Tambour tacheté';
+  String get species_spotted_drum_name => 'Chevalier ponctué';
 
   @override
   String get species_spotted_drum_desc =>
       'Poisson des Caraïbes saisissant, à la haute nageoire dorsale allongée et au motif tacheté noir et blanc marqué.';
 
   @override
-  String get species_jackknife_fish_name => 'Tambour lancéolé';
+  String get species_jackknife_fish_name => 'Chevalier lancier';
 
   @override
   String get species_jackknife_fish_desc =>
@@ -54042,7 +54108,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Grondeur coloré des Caraïbes rayé de bleu et de jaune, avec deux barres noires sur la tête, présent près des récifs et des épaves.';
 
   @override
-  String get species_blue_striped_grunt_name => 'Grondeur à raies bleues';
+  String get species_blue_striped_grunt_name => 'Gorette bleue';
 
   @override
   String get species_blue_striped_grunt_desc =>
@@ -54070,7 +54136,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Murène vert jaunâtre aux marques sombres ondulées, couramment vue chasser de nuit sur les récifs indo-pacifiques.';
 
   @override
-  String get species_whitemouth_moray_name => 'Murène à bouche blanche';
+  String get species_whitemouth_moray_name => 'Murène ponctuée';
 
   @override
   String get species_whitemouth_moray_desc =>
@@ -54304,7 +54370,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nudibranche noir aux pustules et aux rayures vert vif, présent sur les récifs indo-pacifiques.';
 
   @override
-  String get species_phyllidia_varicosa_name => 'Phyllidia variqueuse';
+  String get species_phyllidia_varicosa_name => 'Phyllidie verruqueuse';
 
   @override
   String get species_phyllidia_varicosa_desc =>
@@ -54474,8 +54540,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Grand strombe emblématique des herbiers des Caraïbes, reconnaissable à sa lèvre interne rose.';
 
   @override
-  String get species_banded_coral_shrimp_name =>
-      'Crevette nettoyeuse à bandes rouges';
+  String get species_banded_coral_shrimp_name => 'Grande crevette nettoyeuse';
 
   @override
   String get species_banded_coral_shrimp_desc =>
@@ -55041,7 +55106,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Colonie d\'hydrozoaires dotée d\'un flotteur rempli de gaz et de tentacules traînants extrêmement douloureux.';
 
   @override
-  String get species_fire_coral_name => 'Corail de feu';
+  String get species_fire_coral_name => 'Corail de feu ramifié';
 
   @override
   String get species_fire_coral_desc =>
@@ -57886,6 +57951,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Plage d\'altitude ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Ordinateur de plongée';
 
   @override
@@ -57945,6 +58015,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Eau inférieure à $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Altitude $min à $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Altitude supérieure à $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Altitude inférieure à $value$unit';
   }
 
   @override
@@ -65884,6 +65969,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_depth => 'Profondeur max';
 
   @override
+  String get query_dives_altitude => 'Altitude';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -66317,6 +66405,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Profondeur max';
+
+  @override
+  String get query_sites_altitude => 'Altitude';
 
   @override
   String get query_sites_name => 'Nom';
@@ -71359,6 +71450,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne, si sa pression baisse ou s\'il a été ajouté à la main à une plongée téléchargée (sauf s\'il s\'agit d\'un pony ou d\'un bailout, ou si ses pressions de début et de fin sont égales), et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Compte les plongées au recycleur dont le recycleur, dans l\'équipement de la plongée, est monté en sidemount. Les autres plongées au recycleur comptent sous Recycleur.';
 
   @override
   String get info_insights_sacRecords_summary =>

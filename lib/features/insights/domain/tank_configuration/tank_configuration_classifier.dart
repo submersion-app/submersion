@@ -8,12 +8,10 @@ import 'package:submersion/features/dive_log/domain/services/tank_source_index.d
 import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 
-const Set<TankRole> _rebreatherRoles = {
-  TankRole.diluent,
-  TankRole.oxygenSupply,
-};
-
 /// Sorts [dive] into its base configuration and extras (issue #3421).
+///
+/// A rebreather dive is Sidemount rebreather when its rebreather item is worn
+/// in sidemount, else Rebreather (issue #5785).
 ///
 /// The base reads cylinder roles alone (issue #3374): a dive is twin
 /// backmount only when a cylinder's role is Twin Set, never by a name, a
@@ -42,6 +40,7 @@ TankConfigurationDive _breathingOnly(TankConfigurationDive dive) {
       moveTo: (s, tank) => (tankId: tank.id, timestamp: s.timestamp),
     ),
     hasProfile: dive.hasProfile,
+    hasSidemountRebreather: dive.hasSidemountRebreather,
   );
 }
 
@@ -49,8 +48,10 @@ TankBaseConfiguration _base(TankConfigurationDive dive) {
   final tanks = dive.tanks;
   if (dive.diveMode == DiveMode.ccr ||
       dive.diveMode == DiveMode.scr ||
-      tanks.any((t) => _rebreatherRoles.contains(t.role))) {
-    return TankBaseConfiguration.rebreather;
+      tanks.any((t) => rebreatherRoles.contains(t.role))) {
+    return dive.hasSidemountRebreather
+        ? TankBaseConfiguration.sidemountRebreather
+        : TankBaseConfiguration.rebreather;
   }
   // A surface supply hose is the dive's gas, whatever cylinders ride along
   // as bailout or pony (issue #5753).
@@ -84,7 +85,7 @@ Set<TankConfigurationExtra> _extras(TankConfigurationDive dive) => {
 bool _isMultiGas(TankConfigurationDive dive) {
   final mixes = [
     for (final t in _breathed(dive))
-      if (!_rebreatherRoles.contains(t.role)) t.gasMix,
+      if (!rebreatherRoles.contains(t.role)) t.gasMix,
   ];
   final first = mixes.firstOrNull;
   if (first == null) return false;

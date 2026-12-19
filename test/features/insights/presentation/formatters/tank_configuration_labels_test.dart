@@ -15,6 +15,7 @@ void main() {
       },
       {
         TankBaseConfiguration.rebreather: 'Rebreather',
+        TankBaseConfiguration.sidemountRebreather: 'Sidemount rebreather',
         TankBaseConfiguration.surfaceSupply: 'Surface supply',
         TankBaseConfiguration.sidemount: 'Sidemount',
         TankBaseConfiguration.twinBackmount: 'Twin backmount',
