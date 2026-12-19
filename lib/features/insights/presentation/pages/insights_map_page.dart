@@ -49,9 +49,6 @@ const double _legendShare = 0.4;
 const double _clusterPadding = 120;
 const double _fitAllPadding = 50;
 
-/// The closest a tapped cluster's framing zooms, as on the app's other maps.
-const double _clusterMaxZoom = 14;
-
 /// The world view the map opens on when nothing is on it.
 const LatLng _worldCenter = LatLng(20, 0);
 const double _worldZoom = 2;
@@ -125,10 +122,14 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final target = CameraFit.bounds(
       bounds: bounds,
       padding: padding,
-      maxZoom: _clusterMaxZoom,
+      maxZoom: kInsightsClusterMaxZoom,
     ).fit(camera);
     if (target.zoom <= camera.zoom) return;
-    _camera.animateToBounds(bounds, padding: padding, maxZoom: _clusterMaxZoom);
+    _camera.animateToBounds(
+      bounds,
+      padding: padding,
+      maxZoom: kInsightsClusterMaxZoom,
+    );
   }
 
   void _fitAll(List<LatLng> points) =>

@@ -65,6 +65,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
   List<SiteMapAggregate>? _sites;
   SiteMapPaint? _paint;
   AppLocalizations? _l10n;
+  bool? _spiderfy;
   MarkerClusterLayerOptions? _options;
 
   @override
@@ -75,14 +76,21 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
+    // Below the zoom a tapped cluster frames to, a tap always zooms in, so
+    // the plugin must not also fan the cluster's sites out (it would build
+    // every one of them, then fold them back as the camera moves). From
+    // there in, spreading them in place is the only way to reach them.
+    final spiderfy = MapCamera.of(context).zoom >= kInsightsClusterMaxZoom;
     if (!identical(sites, _sites) ||
         !identical(paint, _paint) ||
         l10n != _l10n ||
+        spiderfy != _spiderfy ||
         _options == null) {
       _sites = sites;
       _paint = paint;
       _l10n = l10n;
-      _options = _buildOptions(sites, paint, l10n);
+      _spiderfy = spiderfy;
+      _options = _buildOptions(sites, paint, l10n, spiderfy: spiderfy);
     }
     return WorldWrappedMarkerClusterLayer(options: _options!);
   }
@@ -90,8 +98,9 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
   MarkerClusterLayerOptions _buildOptions(
     List<SiteMapAggregate> sites,
     SiteMapPaint paint,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    required bool spiderfy,
+  }) {
     final byId = {for (final s in sites) s.siteId: s};
 
     List<SiteMapAggregate> membersOf(List<Marker> markers) => [
@@ -140,6 +149,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       // its outer sites on the map's edges; the page frames it instead,
       // like every other map in the app.
       zoomToBoundsOnClick: false,
+      spiderfyCluster: spiderfy,
       onClusterTap: (node) =>
           InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
       builder: (context, markers) {

@@ -321,6 +321,28 @@ void main() {
       expect(camera.center.longitude, closeTo(-68.3, 0.01));
     });
 
+    testWidgets('a cluster that can be zoomed into zooms without fanning '
+        'its sites out first', (tester) async {
+      await pumpAt(tester, desktop, embedded: true, data: clustered);
+      final map = tester.getRect(find.byType(FlutterMap));
+      final cluster = find
+          .byWidgetPredicate((w) => w is SiteBubble && w.siteCount == 2)
+          .evaluate()
+          .map((e) => tester.getRect(find.byWidget(e.widget)))
+          .firstWhere((r) => map.contains(r.center));
+      await tester.tapAt(cluster.center);
+      // The frames right after the tap: the camera has barely moved, so the
+      // pair is still one bubble unless the plugin fanned it out.
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byKey(const ValueKey('site_bubble_a')), findsNothing);
+        expect(find.byKey(const ValueKey('site_bubble_b')), findsNothing);
+      }
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    });
+
     testWidgets('a cluster that still holds at high zoom opens where it is '
         'instead of zooming out', (tester) async {
       // About 33 m apart: still one bubble at zoom 16, past the zoom a
