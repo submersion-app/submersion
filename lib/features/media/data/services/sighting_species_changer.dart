@@ -4,6 +4,7 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/species_tag_removal.dart';
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 
 /// What changing a sighting's species would touch (issue #5884), for the
 /// confirmation shown before it is made.
@@ -37,13 +38,16 @@ class SightingSpeciesChanger {
   SightingSpeciesChanger({
     SpeciesRepository? species,
     MediaSpeciesRepository? tags,
+    MediaIdentificationRepository? identifications,
   }) : _species = species ?? SpeciesRepository(),
-       _tags = tags ?? MediaSpeciesRepository() {
+       _tags = tags ?? MediaSpeciesRepository(),
+       _identifications = identifications ?? MediaIdentificationRepository() {
     _removal = SpeciesTagRemoval(tags: _tags, species: _species);
   }
 
   final SpeciesRepository _species;
   final MediaSpeciesRepository _tags;
+  final MediaIdentificationRepository _identifications;
   late final SpeciesTagRemoval _removal;
 
   /// What changing [sightingId] to [speciesId] would do, or null when the
@@ -145,18 +149,28 @@ class SightingSpeciesChanger {
     // merged yet.
     final oldTags = <MediaSpeciesTag>[];
     final mediaIds = <String>{};
+    // Per photo, the species its tags had and now have, for the animals
+    // accepted on it.
+    final renames = <String, Map<String, String>>{};
     for (final row in moving) {
       final species = finalSpecies[row.id]!;
       await _species.setSightingSpecies(row.id, species);
       for (final tag in await _tags.tagsForSighting(row.id)) {
         oldTags.add(tag);
         mediaIds.add(tag.mediaId);
+        renames.putIfAbsent(tag.mediaId, () => {})[tag.speciesId] = species;
         await _tags.changeTagSpecies(
           tagId: tag.id,
           speciesId: species,
           mergeExisting: false,
         );
       }
+    }
+
+    // The animals accepted as the old species are the new one's, so the
+    // label on the photo names it.
+    for (final MapEntry(key: mediaId, value: map) in renames.entries) {
+      await _identifications.renameDecided(mediaId, map);
     }
 
     // One sighting per species and dive.

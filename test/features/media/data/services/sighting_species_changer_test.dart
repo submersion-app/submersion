@@ -8,7 +8,11 @@ import 'package:submersion/features/media/data/repositories/media_species_reposi
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/data/services/sighting_species_changer.dart';
 
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+
 import '../../../../helpers/test_database.dart';
+import '../../../species_id/data/identification_fixtures.dart';
 import '../repositories/species_photo_fixtures.dart';
 
 void main() {
@@ -221,6 +225,48 @@ void main() {
       expect(preview.mergesInto!.id, keep.id);
       expect(preview.photoTags, 2);
       expect(await changer.preview(moved.id, 'a'), isNull);
+    });
+  });
+
+  group('accepted identifications follow the species', () {
+    final identifications = MediaIdentificationRepository();
+
+    Future<void> accept(String id, String mediaId, String speciesId) async {
+      await identifications.storeRun(
+        run(mediaId: mediaId),
+        insert: [
+          identification(
+            id,
+            mediaId: mediaId,
+            decision: IdentificationDecision.accepted,
+            decidedSpeciesId: speciesId,
+          ),
+        ],
+        deleteIds: const [],
+      );
+    }
+
+    test('a species change renames the accepted animal', () async {
+      final s = await species.addSighting(diveId: 'd1', speciesId: 'a');
+      await tags.addTag(mediaId: 'p1', speciesId: 'a', sightingId: s.id);
+      await accept('i1', 'p1', 'a');
+
+      await changer.change(s.id, 'b');
+
+      final row = (await identifications.forMedia('p1')).single;
+      expect(row.decidedSpeciesId, 'b');
+    });
+
+    test('a merge renames the accepted animal of the absorbed row', () async {
+      final keep = await species.addSighting(diveId: 'd1', speciesId: 'b');
+      final moved = await species.addSighting(diveId: 'd1', speciesId: 'a');
+      await tags.addTag(mediaId: 'p2', speciesId: 'a', sightingId: moved.id);
+      await accept('i2', 'p2', 'a');
+
+      await changer.mergeInto({moved.id: keep});
+
+      final row = (await identifications.forMedia('p2')).single;
+      expect(row.decidedSpeciesId, 'b');
     });
   });
 
