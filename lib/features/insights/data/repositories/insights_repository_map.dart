@@ -128,6 +128,12 @@ extension InsightsRepositoryMap on InsightsRepository {
         'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}';
 
     switch (category) {
+      case SiteMapCategory.tide ||
+          SiteMapCategory.tag ||
+          SiteMapCategory.customField ||
+          SiteMapCategory.course:
+        // Every dive is no value until these categories are read (Task 6).
+        return (sql: select('NULL'), params: where);
       case SiteMapCategory.gas:
         return (
           sql: select(

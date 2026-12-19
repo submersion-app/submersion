@@ -26,6 +26,7 @@ String siteMapSizeByLabel(SiteMapSizeBy s, AppLocalizations l10n) =>
     switch (s) {
       SiteMapSizeBy.dives => l10n.insights_map_size_dives,
       SiteMapSizeBy.time => l10n.insights_map_size_time,
+      SiteMapSizeBy.species || SiteMapSizeBy.money => s.name,
       SiteMapSizeBy.same => l10n.insights_map_size_same,
     };
 
@@ -35,6 +36,12 @@ String siteMapMeasureLabel(SiteMapMeasure m, AppLocalizations l10n) =>
       SiteMapMeasure.averageDepth => l10n.insights_focus_metric_avgDepth,
       SiteMapMeasure.waterTemperature => l10n.insights_focus_metric_waterTemp,
       SiteMapMeasure.rating => l10n.insights_map_measure_rating,
+      SiteMapMeasure.species ||
+      SiteMapMeasure.spentPerDive ||
+      SiteMapMeasure.firstVisit ||
+      SiteMapMeasure.lastVisit ||
+      SiteMapMeasure.yearChange ||
+      SiteMapMeasure.gearShare => m.name,
     };
 
 String siteMapCategoryLabel(SiteMapCategory c, AppLocalizations l10n) =>
@@ -45,6 +52,10 @@ String siteMapCategoryLabel(SiteMapCategory c, AppLocalizations l10n) =>
       SiteMapCategory.entry => l10n.insights_focus_factor_entryMethod,
       SiteMapCategory.waterType => l10n.insights_focus_factor_waterType,
       SiteMapCategory.visibility => l10n.insights_focus_factor_visibility,
+      SiteMapCategory.tide ||
+      SiteMapCategory.tag ||
+      SiteMapCategory.customField ||
+      SiteMapCategory.course => c.name,
     };
 
 /// A measure's value in the diver's units: whole metres or feet, whole
@@ -61,6 +72,12 @@ String formatSiteMapMeasure(
     decimals: 0,
   ),
   SiteMapMeasure.rating => formatFixedForDisplay(value, 1),
+  SiteMapMeasure.species ||
+  SiteMapMeasure.spentPerDive ||
+  SiteMapMeasure.firstVisit ||
+  SiteMapMeasure.lastVisit ||
+  SiteMapMeasure.yearChange ||
+  SiteMapMeasure.gearShare => formatFixedForDisplay(value, 0),
 };
 
 /// A size value: a dive count, or time underwater in hours and minutes.
@@ -71,6 +88,8 @@ String formatSiteMapSize(
 ) => switch (s) {
   SiteMapSizeBy.dives ||
   SiteMapSizeBy.same => l10n.insights_map_card_dives(value.round()),
+  SiteMapSizeBy.species ||
+  SiteMapSizeBy.money => formatFixedForDisplay(value, 0),
   SiteMapSizeBy.time => formatTimeAtDepth(
     l10n,
     (value / Duration.secondsPerMinute).round(),
@@ -109,6 +128,10 @@ String siteMapKeyLabel(
     SiteMapCategory.entry => entryMethodDistributionLabel(key, l10n),
     SiteMapCategory.waterType => waterTypeDistributionLabel(key, l10n),
     SiteMapCategory.visibility => visibilityDistributionLabel(key, l10n, units),
+    SiteMapCategory.tide ||
+    SiteMapCategory.tag ||
+    SiteMapCategory.customField ||
+    SiteMapCategory.course => key,
   };
 }
 
@@ -136,7 +159,11 @@ Color siteMapKeyColor(
     case SiteMapCategory.diveType ||
         SiteMapCategory.circuit ||
         SiteMapCategory.entry ||
-        SiteMapCategory.waterType:
+        SiteMapCategory.waterType ||
+        SiteMapCategory.tide ||
+        SiteMapCategory.tag ||
+        SiteMapCategory.customField ||
+        SiteMapCategory.course:
       final rank = ranked.indexOf(key);
       return rank < 0 || rank >= MapDataColors.categorical.length
           ? MapDataColors.other
