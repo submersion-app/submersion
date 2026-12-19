@@ -12,6 +12,7 @@ import 'package:submersion/core/constants/surface_pressure_limits.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
@@ -2034,12 +2035,18 @@ class ReparseService {
           replace: replaceCylinders,
         );
         kept.addAll(guarded.kept);
-        if (changedColumns(guarded.companion, existing).isEmpty) continue;
+        // A row the diver made a hose stores no cylinder data, whatever
+        // size or pressures the computer reports for it (issue #5753).
+        final values = withHoseRowRule(
+          guarded.companion,
+          storedRole: existing.tankRole,
+        );
+        if (changedColumns(values, existing).isEmpty) continue;
         written.add(existing.id);
         await (db.update(
           db.diveTanks,
         )..where((t) => t.id.equals(existing.id))).write(
-          guarded.companion.copyWith(
+          values.copyWith(
             // A fresh clock, so a peer's newer copy cannot take the cleared
             // serial back, nor this write's values (#2644).
             hlc: Value(await _sync.issueRowClock()),
@@ -2309,7 +2316,11 @@ class ReparseService {
         replace: replaceCylinders,
       );
       kept.addAll(guarded.kept);
-      final write = guarded.companion;
+      // No pressures on a hose row (issue #5753).
+      final write = withHoseRowRule(
+        guarded.companion,
+        storedRole: row.tankRole,
+      );
       if (changedColumns(write, row).isEmpty) continue;
       written.add(tankId);
       await (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(
