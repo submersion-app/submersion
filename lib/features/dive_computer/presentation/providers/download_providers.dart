@@ -597,7 +597,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
         firmwareVersion: firmwareVersion ?? computer.firmwareVersion,
         bluetoothAddress: address ?? computer.bluetoothAddress,
       );
-      await _repository.updateComputer(updated);
+      await _repository.updateComputer(updated, downloadStart: computer);
       // Nothing awaits this method: it is fired from the completion event so
       // the UI is not held behind a write. A startDownload for another
       // computer can therefore land while the write is in flight, and

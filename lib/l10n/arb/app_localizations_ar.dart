@@ -2322,6 +2322,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_story_dayMap_expand => 'عرض الخريطة بملء الشاشة';
 
   @override
+  String get trips_worldMap_semantics => 'خريطة رحلاتك';
+
+  @override
+  String get trips_worldMap_title => 'خريطة الرحلات';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رحلة هنا',
+      many: '$count رحلة هنا',
+      few: '$count رحلات هنا',
+      two: 'رحلتان هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'خريطة لـ$count مكان في هذه الرحلة',
+      many: 'خريطة لـ$count مكانًا في هذه الرحلة',
+      few: 'خريطة لـ$count أماكن في هذه الرحلة',
+      two: 'خريطة لمكانين في هذه الرحلة',
+      one: 'خريطة لمكان واحد في هذه الرحلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'ستظهر هنا على خريطة مواقع الغوص التي تريد الغوص فيها.';
+
+  @override
+  String get trips_planMap_inviteAction => 'إضافة مواقع';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكان هنا',
+      many: '$count مكانًا هنا',
+      few: '$count أماكن هنا',
+      two: 'مكانان هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'غوصة $number';
   }
@@ -29002,6 +29055,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_listArrangementHlc => 'سجل ترتيب القوائم';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'ساعة اقتراح الأنواع';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'مستوى الاقتراح منقول من إعداد سابق';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field، $direction';
   }
@@ -46631,6 +46692,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn حساب مختلف عن الحساب الذي يستخدمه Submersion، حتى لو كان عنوان بريده الإلكتروني هو نفسه.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'لم تتم مزامنة أي شيء، ولم يتم ربط $signedIn.';
   }
@@ -46938,6 +47004,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'التوصيل';
+
+  @override
+  String get attrLabel_din_thread => 'لولب DIN';
 
   @override
   String get attrLabel_cold_water_rated => 'مخصص للمياه الباردة';
@@ -47421,6 +47490,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'يوك (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\"، 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\"، 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (نيتروكس/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'LP (ضغط منخفض)';
@@ -64514,16 +64592,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveComputer_merge_title => 'دمج أجهزة كمبيوتر الغوص';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return 'ستصبح $count سجلات سجلاً واحداً. تنتقل الغطسات والملفات وسجل التنزيل إلى السجل الذي تحتفظ به، وتُحذف السجلات الأخرى.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return 'ستصبح $count عناصر عنصرًا واحدًا. تنتقل الغطسات وسجل الصيانة والمستندات والصور إلى العنصر الذي تحتفظ به، وتُحذف العناصر الأخرى.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'يُدمج عنصر المعدات لكل سجل آخر في هذا العنصر: ينتقل سجل الصيانة والمستندات والصور إلى هنا، ويُحذف العنصر الفارغ.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'لهذا الكمبيوتر $count سجلات للجهاز نفسه. ستصبح سجلًا واحدًا، وتبقى غطساته وملفاته الشخصية وسجل تنزيلاته.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'الاحتفاظ بهذا السجل';
+  String get diveComputer_merge_keepItemLabel => 'الاحتفاظ بهذا العنصر';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'أضيف يدويًا';
+
+  @override
+  String get diveComputer_merge_noItem => 'لا يوجد عنصر معدات';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستنتقل $count غطسة إلى العنصر الذي تحتفظ به.',
+      many: 'ستنتقل $count غطسة إلى العنصر الذي تحتفظ به.',
+      few: 'ستنتقل $count غطسات إلى العنصر الذي تحتفظ به.',
+      two: 'ستنتقل غطستان إلى العنصر الذي تحتفظ به.',
+      one: 'ستنتقل غطسة واحدة إلى العنصر الذي تحتفظ به.',
+      zero: 'لا توجد غطسات مرتبطة بالعناصر الأخرى.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم دمج $count عنصر في $name',
+      many: 'تم دمج $count عنصرًا في $name',
+      few: 'تم دمج $count عناصر في $name',
+      two: 'تم دمج عنصرين في $name',
+      one: 'تم دمج عنصر واحد في $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -64532,21 +64660,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'لا يوجد رقم تسلسلي';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ستنتقل $count غطسة إلى السجل المحتفظ به.',
-      many: 'ستنتقل $count غطسة إلى السجل المحتفظ به.',
-      few: 'ستنتقل $count غطسات إلى السجل المحتفظ به.',
-      two: 'ستنتقل غطستان إلى السجل المحتفظ به.',
-      one: 'ستنتقل غطسة واحدة إلى السجل المحتفظ به.',
-      zero: 'لا توجد غطسات مرتبطة بالسجلات الأخرى.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

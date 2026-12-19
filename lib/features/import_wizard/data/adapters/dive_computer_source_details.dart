@@ -1,3 +1,4 @@
+import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/services/reported_model_relabel.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
@@ -20,7 +21,7 @@ ImportSourceDetails diveComputerSourceDetails({
 }) {
   final saved = device == null
       ? stored
-      : _asDownloadSavesIt(stored, serialNumber, reportedProduct);
+      : _asDownloadSavesIt(stored, device, serialNumber, reportedProduct);
   final hasStoredModel =
       saved != null &&
       (normalizedIdentityPart(saved.manufacturer) ??
@@ -42,9 +43,12 @@ ImportSourceDetails diveComputerSourceDetails({
 /// known computer whose device named a different model is relabeled to it
 /// (issue #422), unless the serials say the device is another computer.
 /// The adapter's own copy of a known computer is never refreshed, so the
-/// Review step would otherwise show the model it was scanned as.
+/// Review step would otherwise show the model it was scanned as. Serials are
+/// compared as the download step compares them, a Shearwater's decimal and
+/// hex forms being one serial.
 DiveComputer? _asDownloadSavesIt(
   DiveComputer? stored,
+  DiscoveredDevice device,
   String? serialNumber,
   String? reportedProduct,
 ) {
@@ -52,7 +56,16 @@ DiveComputer? _asDownloadSavesIt(
   final storedSerial = stored.serialNumber;
   if (storedSerial != null &&
       serialNumber != null &&
-      storedSerial != serialNumber) {
+      !computerSerialsMatch(
+        storedSerial,
+        serialNumber,
+        shearwater: shearwaterPair(
+          manufacturerA: stored.manufacturer,
+          modelA: stored.model,
+          manufacturerB: device.recognizedModel?.manufacturer,
+          modelB: device.recognizedModel?.model,
+        ),
+      )) {
     return stored;
   }
   return relabelToReportedProduct(stored, reportedProduct);

@@ -2248,6 +2248,50 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Kaart op volledig scherm';
 
   @override
+  String get trips_worldMap_semantics => 'Kaart van je reizen';
+
+  @override
+  String get trips_worldMap_title => 'Reiskaart';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reizen hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaart met $count plekken van deze reis',
+      one: 'Kaart met $count plek van deze reis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'De duikstekken waar je wilt duiken verschijnen hier op een kaart.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Duikstekken toevoegen';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plekken hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Duik $number';
   }
@@ -28367,6 +28411,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Log van lijstordening';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Klok van soortsuggesties';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Suggestieniveau overgenomen uit eerdere instelling';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }
@@ -45653,6 +45705,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn is een ander account dan het account dat Submersion gebruikt, ook als het e-mailadres hetzelfde is.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Er is niets gesynchroniseerd en $signedIn is niet gekoppeld.';
   }
@@ -45967,6 +46024,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'Aansluiting';
+
+  @override
+  String get attrLabel_din_thread => 'DIN-schroefdraad';
 
   @override
   String get attrLabel_cold_water_rated => 'Geschikt voor koud water';
@@ -46451,6 +46511,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Beugel (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'MD (middendruk)';
@@ -63158,16 +63227,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveComputer_merge_title => 'Duikcomputers samenvoegen';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count records worden één. Duiken, profielen en downloadgeschiedenis gaan naar het record dat je bewaart. De andere records worden verwijderd.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count items worden één. Duiken, onderhoudsgeschiedenis, documenten en foto\'s gaan naar het item dat je bewaart, en de andere items worden verwijderd.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'Het uitrustingsitem van elk ander record wordt hierin samengevoegd: onderhoudsgeschiedenis, documenten en foto\'s gaan hierheen, en het lege item wordt verwijderd.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Deze computer heeft $count records voor hetzelfde apparaat. Ze worden één, en de duiken, profielen en downloadgeschiedenis blijven bewaard.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Dit record bewaren';
+  String get diveComputer_merge_keepItemLabel => 'Dit item bewaren';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Handmatig toegevoegd';
+
+  @override
+  String get diveComputer_merge_noItem => 'Geen uitrustingsitem';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken gaan naar het item dat je bewaart.',
+      one: '1 duik gaat naar het item dat je bewaart.',
+      zero: 'Er zijn geen duiken gekoppeld aan de andere items.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items samengevoegd in $name',
+      one: '1 item samengevoegd in $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -63176,18 +63286,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'Geen serienummer';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count duiken gaan naar het record dat je bewaart.',
-      one: '1 duik gaat naar het record dat je bewaart.',
-      zero: 'Aan de andere records zijn geen duiken gekoppeld.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>

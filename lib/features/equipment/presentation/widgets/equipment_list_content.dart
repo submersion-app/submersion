@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/equipment/presentation/providers/device_item_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_merge.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
@@ -716,6 +718,14 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
               ? BulkActionOutcome.cancelled
               : BulkActionOutcome.completed;
         },
+      ),
+      // Dive computers only (issue #5840); its own file, as this one is long.
+      equipmentMergeAction(
+        context: context,
+        ref: ref,
+        computerItems: ref.watch(computerItemsProvider).value ?? const [],
+        activeDiverId: activeDiverId,
+        selectedIds: () => _selectedIds,
       ),
       BulkAction(
         id: 'printLabels',

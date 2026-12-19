@@ -150,7 +150,9 @@ int libdc_usbhid_match(const char *vendor, const char *product,
 // A Cressi Donatello behind Cressi's Bluetooth adapter advertises "1_...",
 // the Cartesio's model code, so the scan labels it a Cartesio. The version
 // block the Goa backend reads during the download carries the real model
-// code, in the same code space as the descriptor table.
+// code, in the same code space as the descriptor table. Likewise a Shearwater
+// Perdix AI advertises plain "Perdix" and names itself during the download
+// (issue #5877).
 //
 // Only families on an allowlist are consulted: most families report a
 // DEVINFO model in a private code space that does not index the descriptor

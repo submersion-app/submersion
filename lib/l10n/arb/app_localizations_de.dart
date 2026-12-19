@@ -2255,6 +2255,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Karte im Vollbild anzeigen';
 
   @override
+  String get trips_worldMap_semantics => 'Karte deiner Reisen';
+
+  @override
+  String get trips_worldMap_title => 'Reisekarte';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reisen hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Karte mit $count Orten dieser Reise',
+      one: 'Karte mit $count Ort dieser Reise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'Die Tauchplätze, an denen du tauchen möchtest, erscheinen hier auf einer Karte.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Tauchplätze hinzufügen';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Orte hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Tauchgang $number';
   }
@@ -28499,6 +28543,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Protokoll der Listenanordnung';
 
   @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Uhr der Artvorschläge';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Vorschlagsstufe aus früherer Einstellung übernommen';
+
+  @override
   String settings_conflict_sortValue(String field, String direction) {
     return '$field, $direction';
   }
@@ -45858,6 +45910,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn ist ein anderes Konto als das, das Submersion verwendet, auch wenn die E-Mail-Adresse dieselbe ist.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Es wurde nichts synchronisiert und $signedIn wurde nicht verbunden.';
   }
@@ -46171,6 +46228,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'Anschluss';
+
+  @override
+  String get attrLabel_din_thread => 'DIN-Gewinde';
 
   @override
   String get attrLabel_cold_water_rated => 'Kaltwassergeeignet';
@@ -46658,6 +46718,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Bügel (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (Nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'MD (Mitteldruck)';
@@ -63416,16 +63485,57 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveComputer_merge_title => 'Tauchcomputer zusammenführen';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count Einträge werden zu einem. Tauchgänge, Profile und Download-Verlauf wandern zu dem Eintrag, den du behältst. Die anderen Einträge werden gelöscht.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count Teile werden zu einem. Tauchgänge, Wartungsverlauf, Dokumente und Fotos wandern zu dem Teil, das du behältst, und die anderen Teile werden gelöscht.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'Der Ausrüstungseintrag jedes anderen Datensatzes wird mit diesem zusammengeführt: Wartungsverlauf, Dokumente und Fotos wandern hierher, und der leere Eintrag wird gelöscht.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Dieser Computer hat $count Einträge für dasselbe Gerät. Daraus wird einer, und seine Tauchgänge, Profile und sein Download-Verlauf bleiben erhalten.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Diesen Eintrag behalten';
+  String get diveComputer_merge_keepItemLabel => 'Dieses Teil behalten';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Von Hand hinzugefügt';
+
+  @override
+  String get diveComputer_merge_noItem => 'Kein Ausrüstungsteil';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge wandern zu dem Teil, das du behältst.',
+      one: '1 Tauchgang wandert zu dem Teil, das du behältst.',
+      zero: 'Keine Tauchgänge sind mit den anderen Teilen verknüpft.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Teile in $name zusammengeführt',
+      one: '1 Teil in $name zusammengeführt',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -63434,18 +63544,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'Keine Seriennummer';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Tauchgänge wandern zu dem Eintrag, den du behältst.',
-      one: '1 Tauchgang wandert zu dem Eintrag, den du behältst.',
-      zero: 'Den anderen Einträgen sind keine Tauchgänge zugeordnet.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>
