@@ -43023,6 +43023,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn 与 Submersion 使用的账户不是同一个账户，即使电子邮件地址相同。';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return '未同步任何内容，也未连接 $signedIn。';
   }

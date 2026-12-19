@@ -28231,6 +28231,8 @@
   "settings_accounts_signInAgain": "Sign in again",
   "settings_accounts_differentAccount_title": "That's a different account",
   "settings_accounts_differentAccount_body": "Submersion uses {expected}, but you signed in as {signedIn}.",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} is a different account from the one Submersion uses, even if its email address is the same.",
+  "@settings_accounts_differentAccount_otherAccountBody": {"description": "First paragraph of that dialog when the other account cannot be told apart by its address (the same email, or none on record); signedIn is the other account", "placeholders": {"signedIn": {"type": "String"}}},
   "settings_accounts_differentAccount_nothingSynced": "Nothing was synced, and {signedIn} was not connected.",
   "@settings_accounts_differentAccount_body": {"description": "Dialog after signing in to a different account than the one in use; both are addresses", "placeholders": {"expected": {"type": "String"}, "signedIn": {"type": "String"}}},
   "@settings_accounts_differentAccount_nothingSynced": {"description": "Second paragraph of that dialog; signedIn is the other address", "placeholders": {"signedIn": {"type": "String"}}},

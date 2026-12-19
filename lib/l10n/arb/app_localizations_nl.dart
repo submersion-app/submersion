@@ -45529,6 +45529,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn is een ander account dan het account dat Submersion gebruikt, ook als het e-mailadres hetzelfde is.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Er is niets gesynchroniseerd en $signedIn is niet gekoppeld.';
   }

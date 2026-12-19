@@ -12925,6 +12925,7 @@
   "settings_accounts_signInAgain": "تسجيل الدخول مرة أخرى",
   "settings_accounts_differentAccount_title": "هذا حساب مختلف",
   "settings_accounts_differentAccount_body": "يستخدم Submersion الحساب {expected}، لكنك سجّلت الدخول باستخدام {signedIn}.",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} حساب مختلف عن الحساب الذي يستخدمه Submersion، حتى لو كان عنوان بريده الإلكتروني هو نفسه.",
   "settings_accounts_differentAccount_nothingSynced": "لم تتم مزامنة أي شيء، ولم يتم ربط {signedIn}.",
   "settings_accounts_usedHere": "مستخدم على هذا الجهاز لـ {features}",
   "settings_accounts_folders": "المجلدات",

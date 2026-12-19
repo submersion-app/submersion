@@ -12925,6 +12925,7 @@
   "settings_accounts_signInAgain": "重新登录",
   "settings_accounts_differentAccount_title": "这是另一个账户",
   "settings_accounts_differentAccount_body": "Submersion 使用的是 {expected}，但您登录的是 {signedIn}。",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} 与 Submersion 使用的账户不是同一个账户，即使电子邮件地址相同。",
   "settings_accounts_differentAccount_nothingSynced": "未同步任何内容，也未连接 {signedIn}。",
   "settings_accounts_usedHere": "在此设备上用于{features}",
   "settings_accounts_folders": "文件夹",

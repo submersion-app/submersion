@@ -12925,6 +12925,7 @@
   "settings_accounts_signInAgain": "Volver a iniciar sesión",
   "settings_accounts_differentAccount_title": "Es una cuenta diferente",
   "settings_accounts_differentAccount_body": "Submersion usa {expected}, pero has iniciado sesión como {signedIn}.",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} es una cuenta distinta de la que usa Submersion, aunque su dirección de correo electrónico sea la misma.",
   "settings_accounts_differentAccount_nothingSynced": "No se ha sincronizado nada y {signedIn} no se ha conectado.",
   "settings_accounts_usedHere": "Se usa en este dispositivo para {features}",
   "settings_accounts_folders": "Carpetas",
