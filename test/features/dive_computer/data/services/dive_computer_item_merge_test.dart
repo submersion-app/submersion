@@ -61,12 +61,13 @@ void main() {
     required String? equipmentId,
     String name = 'Shearwater Research Perdix 2 Ti',
     int diveCount = 0,
+    String diverId = 'diver-1',
   }) => db
       .into(db.diveComputers)
       .insert(
         DiveComputersCompanion(
           id: Value(id),
-          diverId: const Value('diver-1'),
+          diverId: Value(diverId),
           name: Value(name),
           manufacturer: const Value('Shearwater Research'),
           model: const Value('Perdix 2'),
@@ -436,5 +437,20 @@ void main() {
         );
 
     expect(await service.countItemDives(['c1', 'c2']), 1);
+  });
+  test("another diver's record with no item is refused", () async {
+    await diver('diver-2');
+    await item('hand');
+    await computer('c1', equipmentId: null, diverId: 'diver-2');
+
+    await expectLater(
+      service.merge(
+        itemIds: ['hand'],
+        keepItemId: 'hand',
+        looseComputerIds: ['c1'],
+      ),
+      throwsArgumentError,
+    );
+    expect((await computerRow('c1'))!.equipmentId, isNull);
   });
 }

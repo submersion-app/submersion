@@ -212,6 +212,20 @@ class DiveComputerItemMerge {
     if (owners.length > 1) {
       throw ArgumentError('Items belong to different divers');
     }
+    // A record with no item joins only its own diver's item: binding
+    // another diver's computer to this gear would put it on their dives.
+    final owner = owners.firstOrNull;
+    for (final computer in loose) {
+      if (owner != null &&
+          computer.diverId != null &&
+          computer.diverId != owner) {
+        throw ArgumentError.value(
+          computer.id,
+          'looseComputerIds',
+          'belongs to another diver',
+        );
+      }
+    }
     return planComputerItemMerge(
       candidates: candidates,
       keepItemId: keepItemId,

@@ -577,5 +577,41 @@ void main() {
       expect(merger.looseComputerIds, ['a']);
       expect(find.text('ITEM gear-b'), findsOneWidget);
     });
+    testWidgets("another diver's record with no item offers no Merge", (
+      tester,
+    ) async {
+      final theirs = DiveComputer(
+        id: 'a',
+        name: 'Teric',
+        diverId: 'wife',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            computerItemMergerProvider.overrideWithValue(merger),
+            validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+            allDiveComputersProvider.overrideWith((ref) async => [theirs]),
+            diveComputerByIdProvider('a').overrideWith((ref) async => theirs),
+            computerItemsProvider.overrideWith((ref) async => const []),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('en'),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: DiveComputerControls(computerId: 'a'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('dive_computer_merge')), findsNothing);
+    });
   });
 }

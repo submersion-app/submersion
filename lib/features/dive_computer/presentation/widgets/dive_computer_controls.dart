@@ -251,6 +251,12 @@ Future<bool> Function()? _openMerge(
 ) {
   final itemId = computer.equipmentId;
   if (itemId == null) {
+    // Only into the active diver's own items, so only their own record.
+    final activeDiverId = ref.watch(validatedCurrentDiverIdProvider).value;
+    final owner = computer.diverId;
+    if (activeDiverId != null && owner != null && owner != activeDiverId) {
+      return null;
+    }
     return () => showLooseComputerMergePicker(context, ref, computer);
   }
   final mergeable =
