@@ -143,6 +143,15 @@ class Certifications extends Table {
   /// this holds the rest. Null / "[]" means a single-agency card.
   TextColumn get additionalCredentials => text().nullable()();
 
+  /// v454: the card numbers of the extra credentials in
+  /// [additionalCredentials], as a JSON object keyed by agency id, like
+  /// `{"cmas":"GER/F00-123456"}` (issue #5734). The primary credential's
+  /// number stays in [cardNumber]. Free text, no format check. A separate
+  /// column, not a key inside [additionalCredentials], so a build that does
+  /// not know it leaves it alone on save. A number for an agency the card no
+  /// longer lists is ignored. Null / "{}" means no extra numbers.
+  TextColumn get credentialCardNumbers => text().nullable()();
+
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();

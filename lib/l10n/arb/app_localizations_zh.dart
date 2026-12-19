@@ -4177,6 +4177,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART 复习课程';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST 复习课程';
+
+  @override
   String get currencyRule_more_agencies_refresher_name => '复习课程（其他机构）';
 
   @override
@@ -4307,6 +4310,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => '卡号';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency 卡号';
+  }
 
   @override
   String get certifications_detail_label_certification => '证书';
@@ -4566,6 +4574,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => '卡号';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency 卡号';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return '由 $agency 认证';
   }
@@ -4637,6 +4650,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => '专业';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => '气体与技术潜水';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => '循环呼吸器';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => '专项课程';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings => '教练资格';
 
   @override
   String get certifications_edit_help_expiryDate => '不会过期的证书请留空';
@@ -5849,6 +5874,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => '未设置';
 
   @override
   String get notesEditor_action_heading => '标题';
@@ -7892,6 +7920,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_label_diveType => '潜水类型';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => '循环呼吸器安装方式';
+
+  @override
   String get diveLog_detail_label_elevation => '海拔';
 
   @override
@@ -8570,9 +8601,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => '出水';
-
-  @override
-  String get diveLog_edit_row_notSet => '未设置';
 
   @override
   String get diveLog_edit_row_site => '潜点';
@@ -12775,6 +12803,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_filter_section_depthRange => '最大深度范围';
 
   @override
+  String get diveSites_filter_section_altitudeRange => '海拔范围';
+
+  @override
   String get diveSites_filter_section_difficulty => '难度';
 
   @override
@@ -12934,6 +12965,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return '海拔 $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return '海拔最高 $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return '海拔 $min+';
   }
 
   @override
@@ -26891,6 +26937,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => '其他资质';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers => '其他资质的卡号';
+
+  @override
   String get settings_conflict_field_advisoryKey => '内置建议';
 
   @override
@@ -27517,6 +27566,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => '潜水详情布局';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      '潜水详情卡片顺序已自定义';
 
   @override
   String get settings_conflict_field_diveDetailSections => '潜水详情分区';
@@ -33851,6 +33904,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => '侧挂';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather => '侧挂循环呼吸器';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => '背挂双瓶';
@@ -42050,6 +42106,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return '气瓶 $number：容积';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return '气瓶 $number：角色';
   }
 
   @override
@@ -54217,6 +54278,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return '海拔范围（$unit）';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => '潜水电脑';
 
   @override
@@ -54275,6 +54341,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return '水温低于 $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return '海拔 $min 至 $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return '海拔超过 $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return '海拔低于 $value$unit';
   }
 
   @override
@@ -61642,6 +61723,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_depth => '最大深度';
 
   @override
+  String get query_dives_altitude => '海拔';
+
+  @override
   String get query_dives_diveMaster => '潜水长';
 
   @override
@@ -62075,6 +62159,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => '最大深度';
+
+  @override
+  String get query_sites_altitude => '海拔';
 
   @override
   String get query_sites_name => '名称';
@@ -66793,6 +66880,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       '统计以开放式呼吸了两种不同混合气的潜水。潜水开始时使用的气瓶、某次换气指向的气瓶、压力下降的气瓶或手动添加到已下载潜水中的气瓶（备用小瓶、应急气瓶及起止压力相同者除外）计为已呼吸；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      '统计潜水装备中循环呼吸器的安装方式设为侧挂式的循环呼吸器潜水。其他循环呼吸器潜水计入循环呼吸器。';
 
   @override
   String get info_insights_sacRecords_summary => '范围内耗气最低和最高的潜水。';

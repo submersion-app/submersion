@@ -40,14 +40,78 @@ void main() {
     DiveMode mode = DiveMode.oc,
     List<({String tankId, int timestamp})> switches = const [],
     bool hasProfile = true,
+    bool sidemountRebreather = false,
   }) => classifyTankConfiguration(
     TankConfigurationDive(
       diveMode: mode,
       tanks: tanks,
       gasSwitches: switches,
       hasProfile: hasProfile,
+      hasSidemountRebreather: sidemountRebreather,
     ),
   );
+
+  // Issue #5785: a rebreather dive whose rebreather item is worn in
+  // sidemount has its own base, so every dive still has exactly one.
+  group('sidemount rebreather (issue #5785)', () {
+    test('ccr with a sidemount rebreather item', () {
+      final r = classify(
+        [tank(TankRole.diluent), tank(TankRole.oxygenSupply, o2: 100)],
+        mode: DiveMode.ccr,
+        sidemountRebreather: true,
+      );
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('scr with a sidemount rebreather item', () {
+      final r = classify(
+        [tank(TankRole.backGas, o2: 32)],
+        mode: DiveMode.scr,
+        sidemountRebreather: true,
+      );
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('oc with a diluent cylinder and the item', () {
+      final r = classify([tank(TankRole.diluent)], sidemountRebreather: true);
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('ccr without the item', () {
+      final r = classify([tank(TankRole.diluent)], mode: DiveMode.ccr);
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('oc single back gas with the item', () {
+      final r = classify([tank(TankRole.backGas)], sidemountRebreather: true);
+      expect(r.base, TankBaseConfiguration.singleBackmount);
+    });
+
+    test('oc sidemount pair with the item', () {
+      final r = classify([
+        tank(TankRole.sidemountLeft),
+        tank(TankRole.sidemountRight),
+      ], sidemountRebreather: true);
+      expect(r.base, TankBaseConfiguration.sidemount);
+    });
+
+    test('extras are unchanged', () {
+      final tanks = [
+        tank(TankRole.diluent),
+        tank(TankRole.oxygenSupply, o2: 100),
+        tank(TankRole.stage, o2: 50),
+      ];
+      final without = classify(tanks, mode: DiveMode.ccr, hasProfile: false);
+      final withItem = classify(
+        tanks,
+        mode: DiveMode.ccr,
+        hasProfile: false,
+        sidemountRebreather: true,
+      );
+      expect(without.extras, contains(TankConfigurationExtra.stages));
+      expect(withItem.extras, without.extras);
+    });
+  });
 
   group('base configuration', () {
     test('no tanks', () {

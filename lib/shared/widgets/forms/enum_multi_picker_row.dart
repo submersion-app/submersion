@@ -75,7 +75,7 @@ class EnumMultiPickerRow<T> extends StatelessWidget {
     return FormRow.picker(
       label: label,
       value: value.isEmpty ? null : value.map(displayName).join(', '),
-      placeholder: placeholder ?? context.l10n.diveLog_edit_notSpecified,
+      placeholder: placeholder ?? context.l10n.common_placeholder_notSet,
       onTap: () => _openSheet(context),
     );
   }

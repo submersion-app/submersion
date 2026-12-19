@@ -113,7 +113,7 @@ void main() {
   test('marking changes neither the cylinders nor their roles', () {
     final tanks = resolveParsedTanks(dive());
 
-    expect(gasCylinder(tanks, 100.0).role, 'deco');
+    expect(gasCylinder(tanks, 100.0).role, 'bailout');
     expect(gasCylinder(tanks, 21.0).role, 'bailout');
   });
 

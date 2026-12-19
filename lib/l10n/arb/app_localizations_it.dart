@@ -4428,6 +4428,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'Aggiornamento IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'Aggiornamento VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Aggiornamento (altre agenzie)';
 
@@ -4570,6 +4573,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Numero tessera';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'Numero tessera $agency';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Certificazione';
@@ -4852,6 +4860,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'N. TESSERA';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'N. $agency';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'Certificato da $agency';
   }
@@ -4925,6 +4938,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professionale';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gas e immersione tecnica';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Corsi di specialità';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Qualifiche da istruttore';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6205,6 +6233,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => 'Non impostato';
 
   @override
   String get notesEditor_action_heading => 'Titolo';
@@ -8330,6 +8361,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tipo di immersione';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Montaggio del rebreather';
+
+  @override
   String get diveLog_detail_label_elevation => 'Altitudine';
 
   @override
@@ -9038,9 +9072,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Uscita';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Non impostato';
 
   @override
   String get diveLog_edit_row_site => 'Sito';
@@ -13449,6 +13480,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Intervallo profondità massima';
 
   @override
+  String get diveSites_filter_section_altitudeRange =>
+      'Intervallo di altitudine';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Difficoltà';
 
   @override
@@ -13612,6 +13647,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Altitudine $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Altitudine fino a $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Altitudine $min+';
   }
 
   @override
@@ -28440,6 +28490,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Brevetti aggiuntivi';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Numeri tessera dei brevetti aggiuntivi';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Consiglio integrato';
 
   @override
@@ -29178,6 +29232,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout del dettaglio immersione';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Ordine personalizzato delle schede del dettaglio immersione';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -36041,6 +36099,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Rebreather sidemount';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Bibombola';
@@ -44790,6 +44852,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'Bombola $number: volume';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Bombola $number: ruolo';
   }
 
   @override
@@ -57779,6 +57846,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Intervallo di altitudine ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Computer subacqueo';
 
   @override
@@ -57838,6 +57910,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Acqua sotto $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Altitudine da $min a $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Altitudine oltre $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Altitudine sotto $value$unit';
   }
 
   @override
@@ -65758,6 +65845,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_dives_depth => 'Profondità massima';
 
   @override
+  String get query_dives_altitude => 'Altitudine';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -66193,6 +66283,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Profondità massima';
+
+  @override
+  String get query_sites_altitude => 'Altitudine';
 
   @override
   String get query_sites_name => 'Nome';
@@ -71219,6 +71312,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Conta le immersioni in cui sono state respirate due miscele diverse in circuito aperto. Una bombola conta come respirata se l\'immersione inizia con essa, se un cambio gas la indica, se la sua pressione scende o se è stata aggiunta a mano a un\'immersione scaricata (salvo che sia un pony o un bailout, o che la pressione iniziale e finale coincidano), e in un\'immersione senza profilo, cambio gas o calo di pressione contano tutte le bombole.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Conta le immersioni con rebreather il cui rebreather, nell\'attrezzatura dell\'immersione, ha il montaggio sidemount. Le altre immersioni con rebreather contano sotto Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

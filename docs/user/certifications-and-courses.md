@@ -22,7 +22,7 @@ Tap **Add Certification** on the Certifications list. The new certification open
 |-------|-------|
 | **Agency** | Required. PADI, SSI, NAUI, SDI, TDI, GUE, RAID, BSAC, CMAS, IANTD, PSAI, FFESSM, ACUC, DAN or Other, plus any agencies you add yourself |
 | **Certification** | Required. Pick from the agency's catalog, grouped into **Progression** and **Specialties**, or choose **Add custom certification...** |
-| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as" |
+| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as". Each recognition from another agency has its own optional **Card Number**, for example the CMAS number of a card that is also a CMAS brevet |
 | **Name on card** | Optional, when the card's wording differs from the catalog name |
 | **Card Number** | Your diver number from the card |
 | **Issue Date** / **Expiry Date** | Leave the expiry empty for certifications that do not expire |

@@ -4366,6 +4366,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART refresher';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST refresher';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Refresher (more agencies)';
 
@@ -4506,6 +4509,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Card Number';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency Card Number';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Certification';
@@ -4781,6 +4789,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'CARD NO.';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency NO.';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'Certified by $agency';
   }
@@ -4852,6 +4865,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professional';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'Gas and tec';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Specialty courses';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Instructor ratings';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6110,6 +6137,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => 'Not set';
 
   @override
   String get notesEditor_action_heading => 'Heading';
@@ -8206,6 +8236,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Dive Type';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather Mount';
+
+  @override
   String get diveLog_detail_label_elevation => 'Elevation';
 
   @override
@@ -8904,9 +8937,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Exit';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Not set';
 
   @override
   String get diveLog_edit_row_site => 'Site';
@@ -13245,6 +13275,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max Depth Range';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Altitude Range';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Difficulty';
 
   @override
@@ -13406,6 +13439,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Altitude $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Altitude up to $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Altitude $min+';
   }
 
   @override
@@ -28021,6 +28069,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Additional credentials';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Additional credential card numbers';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Built-in advice';
 
   @override
@@ -28725,6 +28777,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'Dive detail layout';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Dive detail card order customised';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -35442,6 +35498,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount rebreather';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Twin backmount';
@@ -44044,6 +44104,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'Cylinder $number: Volume';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Cylinder $number: Role';
   }
 
   @override
@@ -56918,6 +56983,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Altitude Range ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Dive Computer';
 
   @override
@@ -56977,6 +57047,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Water under $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Altitude $min to $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Altitude over $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Altitude under $value$unit';
   }
 
   @override
@@ -64738,6 +64823,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_depth => 'Max depth';
 
   @override
+  String get query_dives_altitude => 'Altitude';
+
+  @override
   String get query_dives_diveMaster => 'Dive master';
 
   @override
@@ -65171,6 +65259,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Max depth';
+
+  @override
+  String get query_sites_altitude => 'Altitude';
 
   @override
   String get query_sites_name => 'Name';
@@ -70123,6 +70214,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Counts rebreather dives whose rebreather, in the dive\'s equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

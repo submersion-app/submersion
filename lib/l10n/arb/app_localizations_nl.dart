@@ -4399,6 +4399,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART-opfrissing';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST-opfrissing';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Opfrissing (overige organisaties)';
 
@@ -4541,6 +4544,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Kaartnummer';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency-kaartnummer';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Certificering';
@@ -4820,6 +4828,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'KAARTNR.';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency-NR.';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'Gecertificeerd door $agency';
   }
@@ -4892,6 +4905,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professioneel';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gassen en technisch duiken';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Specialisatiecursussen';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Instructeurskwalificaties';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6167,6 +6195,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => 'Niet ingesteld';
 
   @override
   String get notesEditor_action_heading => 'Kop';
@@ -8280,6 +8311,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Duiktype';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather-montage';
+
+  @override
   String get diveLog_detail_label_elevation => 'Hoogte';
 
   @override
@@ -8989,9 +9023,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Uit het water';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Niet ingesteld';
 
   @override
   String get diveLog_edit_row_site => 'Duikstek';
@@ -13366,6 +13397,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max dieptebereik';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Hoogtebereik';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Moeilijkheidsgraad';
 
   @override
@@ -13528,6 +13562,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Hoogte $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Hoogte tot $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Hoogte $min+';
   }
 
   @override
@@ -28266,6 +28315,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => 'Extra brevetten';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Kaartnummers van extra brevetten';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Ingebouwd advies';
 
   @override
@@ -28991,6 +29044,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Indeling van duikdetails';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Aangepaste volgorde van duikdetailkaarten';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -35788,6 +35845,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount-rebreather';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Dubbelset';
@@ -44474,6 +44535,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'Fles $number: volume';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Fles $number: rol';
   }
 
   @override
@@ -57398,6 +57464,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Hoogtebereik ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Duikcomputer';
 
   @override
@@ -57457,6 +57528,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Water kouder dan $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Hoogte $min tot $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Hoogte boven $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Hoogte onder $value$unit';
   }
 
   @override
@@ -65334,6 +65420,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_depth => 'Maximale diepte';
 
   @override
+  String get query_dives_altitude => 'Hoogte';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -65767,6 +65856,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Maximale diepte';
+
+  @override
+  String get query_sites_altitude => 'Hoogte';
 
   @override
   String get query_sites_name => 'Naam';
@@ -70773,6 +70865,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Telt rebreatherduiken waarvan de rebreather in de uitrusting van de duik op sidemount-montage staat. Andere rebreatherduiken tellen onder Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

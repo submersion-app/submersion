@@ -4562,6 +4562,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'دورة تنشيطية IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'دورة تنشيطية VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'دورة تنشيطية (وكالات أخرى)';
 
@@ -4703,6 +4706,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'رقم البطاقة';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'رقم بطاقة $agency';
+  }
 
   @override
   String get certifications_detail_label_certification => 'الشهادة';
@@ -4973,6 +4981,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'رقم البطاقة';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'رقم بطاقة $agency';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'معتمد من $agency';
   }
@@ -5044,6 +5057,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'احترافي';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'الغازات والغوص التقني';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'جهاز إعادة التنفس';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'دورات التخصص';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'مؤهلات المدربين';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6321,6 +6347,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => 'غير محدد';
 
   @override
   String get notesEditor_action_heading => 'عنوان';
@@ -8495,6 +8524,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'نوع الغوصة';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'تثبيت جهاز إعادة التنفس';
+
+  @override
   String get diveLog_detail_label_elevation => 'الارتفاع';
 
   @override
@@ -9212,9 +9244,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'الخروج';
-
-  @override
-  String get diveLog_edit_row_notSet => 'غير محدد';
 
   @override
   String get diveLog_edit_row_site => 'الموقع';
@@ -13660,6 +13689,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'نطاق أقصى عمق';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'نطاق الارتفاع';
+
+  @override
   String get diveSites_filter_section_difficulty => 'الصعوبة';
 
   @override
@@ -13821,6 +13853,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'الارتفاع $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'الارتفاع حتى $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'الارتفاع $min+';
   }
 
   @override
@@ -28922,6 +28969,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => 'مؤهلات إضافية';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'أرقام بطاقات المؤهلات الإضافية';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'النصيحة المدمجة';
 
   @override
@@ -29614,6 +29665,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'تخطيط تفاصيل الغوصة';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'ترتيب بطاقات تفاصيل الغوصة مخصص';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -36457,6 +36512,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'تعليق جانبي';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'جهاز إعادة تنفس بتعليق جانبي';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'أسطوانتان على الظهر';
@@ -45449,6 +45508,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'أسطوانة $number: الحجم';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'أسطوانة $number: الدور';
   }
 
   @override
@@ -58646,6 +58710,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'نطاق الارتفاع ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'حاسوب الغوص';
 
   @override
@@ -58708,6 +58777,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'الماء أقل من $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'الارتفاع $min إلى $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'الارتفاع أكثر من $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'الارتفاع أقل من $value$unit';
   }
 
   @override
@@ -66809,6 +66893,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_depth => 'أقصى عمق';
 
   @override
+  String get query_dives_altitude => 'الارتفاع';
+
+  @override
   String get query_dives_diveMaster => 'مرشد الغوص';
 
   @override
@@ -67242,6 +67329,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'أقصى عمق';
+
+  @override
+  String get query_sites_altitude => 'الارتفاع';
 
   @override
   String get query_sites_name => 'الاسم';
@@ -72398,6 +72488,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها أو تُضاف يدويًا إلى غوصة منزّلة (ما لم تكن أسطوانة احتياطية أو غاز طوارئ، أو يتساوَ ضغطها في البداية والنهاية)، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'يحسب غطسات جهاز إعادة التنفس التي تكون فيها طريقة تثبيت جهاز إعادة التنفس، في معدات الغطسة، تثبيتًا جانبيًا. تُحسب غطسات جهاز إعادة التنفس الأخرى ضمن جهاز إعادة تنفس.';
 
   @override
   String get info_insights_sacRecords_summary =>

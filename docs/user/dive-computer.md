@@ -128,7 +128,7 @@ Tap any saved computer to open its detail page. It shows the model, serial numbe
 - **Download Dives**: pull new dives from this computer, over the connection this device used for it last.
 - **View Dives from This Computer**: open the [Dives](dive-logging.md) list filtered to this computer.
 - **Re-import all dives**: force a full re-download (shown once a download history exists).
-- **Re-parse all dives**: rebuild the dives from the raw data Submersion kept from each download, without connecting to the computer. Useful after an update that reads more from your model.
+- **Re-parse all dives**: rebuild the dives from the raw data Submersion kept from each download, without connecting to the computer. Useful after an update that reads more from your model. On a rebreather dive every open-circuit cylinder becomes a **Bailout**, except one whose role you set yourself. A role set before v1.8.9 stays only if it differs from what an earlier import gave that cylinder.
 - **Merge with another computer**: when the same physical computer ended up as two entries (for example, after a reinstall, or one entry from a file import and one from a Bluetooth download), fold one into the other. A banner offers **Merge** when two entries share a serial number. The kept entry gets both entries' connections.
 - Mark it as a favorite with the star, **Edit** its name and notes, or **Delete** it.
 

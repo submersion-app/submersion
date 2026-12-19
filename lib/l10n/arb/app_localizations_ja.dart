@@ -4255,6 +4255,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IARTリフレッシュ講習';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDSTリフレッシュ講習';
+
+  @override
   String get currencyRule_more_agencies_refresher_name => 'リフレッシュ講習（その他の団体）';
 
   @override
@@ -4390,6 +4393,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'カード番号';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency カード番号';
+  }
 
   @override
   String get certifications_detail_label_certification => '認定';
@@ -4655,6 +4663,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'カード番号';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency カード番号';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return '認定団体：$agency';
   }
@@ -4726,6 +4739,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'プロフェッショナル';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'ガスとテクニカル';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'リブリーザー';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'スペシャルティコース';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings => 'インストラクター資格';
 
   @override
   String get certifications_edit_help_expiryDate => '有効期限のない認定の場合は空欄にしてください';
@@ -5950,6 +5975,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => '未設定';
 
   @override
   String get notesEditor_action_heading => '見出し';
@@ -8009,6 +8037,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'ダイブの種類';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'リブリーザーの取り付け';
+
+  @override
   String get diveLog_detail_label_elevation => '標高';
 
   @override
@@ -8696,9 +8727,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'エキジット';
-
-  @override
-  String get diveLog_edit_row_notSet => '未設定';
 
   @override
   String get diveLog_edit_row_site => 'サイト';
@@ -12941,6 +12969,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_filter_section_depthRange => '最大水深の範囲';
 
   @override
+  String get diveSites_filter_section_altitudeRange => '標高の範囲';
+
+  @override
   String get diveSites_filter_section_difficulty => '難易度';
 
   @override
@@ -13100,6 +13131,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min以上';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return '標高$min〜$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return '標高$maxまで';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return '標高$min以上';
   }
 
   @override
@@ -27303,6 +27349,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => '追加の認定';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers => '追加の認定のカード番号';
+
+  @override
   String get settings_conflict_field_advisoryKey => '組み込みのアドバイス';
 
   @override
@@ -27941,6 +27990,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'ダイブ詳細のレイアウト';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'ダイブ詳細のカード順をカスタマイズ済み';
 
   @override
   String get settings_conflict_field_diveDetailSections => 'ダイブ詳細のセクション';
@@ -34378,6 +34431,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'サイドマウント';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'サイドマウント・リブリーザー';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'ツインタンク（バックマウント）';
@@ -42784,6 +42840,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'タンク$number：容量';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'タンク$number：役割';
   }
 
   @override
@@ -55392,6 +55453,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return '標高の範囲（$unit）';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'ダイブコンピューター';
 
   @override
@@ -55451,6 +55517,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return '水温$value$unit未満';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return '標高$min〜$max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return '標高$value$unit超';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return '標高$value$unit未満';
   }
 
   @override
@@ -62970,6 +63051,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_depth => '最大水深';
 
   @override
+  String get query_dives_altitude => '標高';
+
+  @override
   String get query_dives_diveMaster => 'ダイブマスター';
 
   @override
@@ -63403,6 +63487,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => '最大水深';
+
+  @override
+  String get query_sites_altitude => '標高';
 
   @override
   String get query_sites_name => '名前';
@@ -68242,6 +68329,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンク、ガス切り替えで指定されたタンク、圧力が下がったタンク、ダウンロードしたダイブに手動で追加されたタンク（ポニーボトル、ベイルアウト、開始圧と終了圧が同じものを除く）を呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'ダイブの器材に登録されたリブリーザーの取り付けがサイドマウントに設定されているリブリーザーダイブを数えます。その他のリブリーザーダイブはリブリーザーに数えられます。';
 
   @override
   String get info_insights_sacRecords_summary =>
