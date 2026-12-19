@@ -15,6 +15,7 @@ import 'package:submersion/features/universal_import/data/services/parsed_dive_p
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_filename_parser.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_gf99_aligner.dart';
+import 'package:submersion/features/universal_import/data/services/shearwater_supply_gases.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_transmitter_serials.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_value_mapper.dart';
 
@@ -35,7 +36,13 @@ class ShearwaterDiveMapper {
         ? ShearwaterFilenameParser.parse(rawDive.fileName!)
         : const ShearwaterFilenameInfo();
 
-    final tanks = mapTanks(rawDive);
+    final diveMode = _mapDiveMode(rawDive.apparatus);
+    // Every row of the export carries the first gas profile, so a rebreather's
+    // oxygen cylinder is read by its transmitter name (#5933).
+    final tanks = withSupplyGases(
+      mapTanks(rawDive),
+      onTheLoop: _onTheLoop(diveMode),
+    );
     final surfacePressure = _extractSurfacePressure(rawDive);
     final siteKey = siteKeyFor(rawDive);
     final entryFix = _gnssFix(rawDive.gnssEntryLocation);
@@ -87,7 +94,7 @@ class ShearwaterDiveMapper {
       'airTemp': _convertTemperature(rawDive.airTemperature, isImperial),
       'weightAmount': _convertWeight(rawDive.weight, isImperial),
       'surfacePressure': surfacePressure,
-      'diveMode': _mapDiveMode(rawDive.apparatus),
+      'diveMode': diveMode,
       'tanks': tanks,
       'profile': const <Map<String, dynamic>>[],
       // From dive_logs; libdivecomputer's values replace these when the
@@ -373,6 +380,9 @@ class ShearwaterDiveMapper {
     return DiveMode.oc;
   }
 
+  static bool _onTheLoop(DiveMode? mode) =>
+      mode == DiveMode.ccr || mode == DiveMode.scr;
+
   static String _buildNotes(ShearwaterRawDive rawDive) {
     final userNotes = rawDive.notes;
     final extraNotes = ShearwaterValueMapper.buildExtraNotes(
@@ -510,8 +520,15 @@ class ShearwaterDiveMapper {
     // The export names the tanks but not their transmitters; the raw log
     // knows each transmitter's serial (#4388).
     final metaTanks = merged['tanks'] as List<Map<String, dynamic>>?;
+    // Paired with the raw log's tanks, a rebreather's oxygen and diluent
+    // cylinders take the gas their usage tag gives them, not the first gas
+    // profile the export stores on every row (#5933).
     if (metaTanks != null && metaTanks.isNotEmpty) {
-      merged['tanks'] = withTransmitterSerials(metaTanks, parsed.tanks);
+      merged['tanks'] = withSupplyGases(
+        withTransmitterSerials(metaTanks, parsed.tanks),
+        parsed: parsed,
+        onTheLoop: _onTheLoop(merged['diveMode'] as DiveMode?),
+      );
     }
 
     // Build profile samples with all available sensor data, then add the

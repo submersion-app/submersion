@@ -349,6 +349,27 @@ void main() {
       expect(result.tanks, same(listed));
     });
 
+    test('a switch to oxygen does not land on the loop oxygen supply '
+        '(#5933)', () {
+      final result = _gasSwitches(
+        _dive(mixes, [
+          _sample(0, 0.0, 0),
+          _sample(2400, 6.0, 2),
+        ], diveMode: 'ccr'),
+        [
+          tank(21.0, 35.0),
+          {...tank(100.0), 'role': TankRole.oxygenSupply.name},
+        ],
+      );
+
+      // The open-circuit oxygen gets a cylinder of its own.
+      expect(result.gasSwitches, [
+        {'timestamp': 2400, 'depth': 6.0, 'tankIndex': 2},
+      ]);
+      expect(result.tanks, hasLength(3));
+      expect((result.tanks[2]['gasMix'] as GasMix).o2, 100.0);
+    });
+
     test('samples without a usable gas index neither switch nor reset '
         'the baseline', () {
       final result = _gasSwitches(

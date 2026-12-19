@@ -396,6 +396,79 @@ void main() {
         expect(tanks.map((t) => t['name']), ['T2', 'T3']);
       });
 
+      test('a CCR dive\'s oxygen cylinder holds oxygen and its diluent '
+          'cylinder the diluent breathed (#5933)', () {
+        final parsed = pigeon.ParsedDive(
+          fingerprint: '',
+          dateTimeYear: 2025,
+          dateTimeMonth: 1,
+          dateTimeDay: 1,
+          dateTimeHour: 0,
+          dateTimeMinute: 0,
+          dateTimeSecond: 0,
+          maxDepthMeters: 0,
+          avgDepthMeters: 0,
+          durationSeconds: 0,
+          diveMode: 'ccr',
+          samples: [
+            pigeon.ProfileSample(
+              timeSeconds: 0,
+              depthMeters: 10.0,
+              gasMixIndex: 1,
+            ),
+          ],
+          tanks: [
+            pigeon.TankInfo(
+              index: 0,
+              gasMixIndex: -1,
+              startPressureBar: 200.1,
+              transmitterSerial: 111,
+              usage: 2,
+            ),
+            pigeon.TankInfo(
+              index: 1,
+              gasMixIndex: -1,
+              startPressureBar: 140.1,
+              transmitterSerial: 222,
+              usage: 1,
+            ),
+          ],
+          gasMixes: [
+            pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0),
+            pigeon.GasMix(index: 1, o2Percent: 10.0, hePercent: 70.0, usage: 2),
+          ],
+          events: [],
+        );
+
+        // The export's first gas profile, on both rows; the open-circuit
+        // gas comes first in this dive's list.
+        final result = ShearwaterDiveMapper.mergeWithParsedDive(
+          <String, dynamic>{
+            'diveMode': DiveMode.ccr,
+            'tanks': [
+              {
+                'name': 'D1',
+                'startPressure': 200.0,
+                'gasMix': const GasMix(o2: 21, he: 0),
+              },
+              {
+                'name': 'O2',
+                'startPressure': 140.0,
+                'gasMix': const GasMix(o2: 21, he: 0),
+              },
+            ],
+            'profile': <Map<String, dynamic>>[],
+          },
+          parsed,
+        );
+
+        final tanks = result['tanks'] as List<Map<String, dynamic>>;
+        expect(tanks[0]['gasMix'], const GasMix(o2: 10, he: 70));
+        expect(tanks[0]['role'], TankRole.diluent.name);
+        expect(tanks[1]['gasMix'], const GasMix(o2: 100, he: 0));
+        expect(tanks[1]['role'], TankRole.oxygenSupply.name);
+      });
+
       test('an Avelo dive\'s Hydrotank keeps its role through the merge '
           '(#4657)', () {
         final parsed = pigeon.ParsedDive(
