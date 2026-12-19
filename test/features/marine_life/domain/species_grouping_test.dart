@@ -25,15 +25,6 @@ void main() {
     expect(groups.single.entries, entries);
   });
 
-  test('category groups follow SpeciesCategory order and skip empty ones', () {
-    final groups = groupSeenSpecies(entries, by: SpeciesGroupBy.category);
-    expect(groups.map((g) => g.category), [
-      SpeciesCategory.fish,
-      SpeciesCategory.shark,
-      SpeciesCategory.coral,
-    ]);
-  });
-
   test('first seen groups by year newest first, each species once', () {
     final groups = groupSeenSpecies(entries, by: SpeciesGroupBy.firstSeen);
     expect(groups.map((g) => g.year), [2025, 2024]);

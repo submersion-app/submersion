@@ -21367,9 +21367,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Sin agrupar';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Categoría';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen =>
       'Año del primer avistamiento';
 
@@ -21380,13 +21377,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Punto de inmersión';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Ninguno';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Orden: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Agrupar: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuevas',
+      one: '$count nueva',
+    );
+    return '$species · $_temp0 en $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Sin viaje';
 
   @override
   String get marineLife_speciesPage_noSite => 'Sin punto de inmersión';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Ver todas';
 
   @override
   String get marineLife_speciesPage_showList => 'Ver como lista';
@@ -21674,6 +21696,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Mostrar menos';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Mostrar más';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Mostrar menos';
 
   @override
   String get marineLife_speciesDetail_unknownSite =>

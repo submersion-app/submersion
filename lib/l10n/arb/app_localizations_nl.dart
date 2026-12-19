@@ -21249,9 +21249,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Geen groepering';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Categorie';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen =>
       'Jaar van eerste waarneming';
 
@@ -21262,13 +21259,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Duikstek';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Geen';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Sortering: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Groepering: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count nieuw in $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Geen reis';
 
   @override
   String get marineLife_speciesPage_noSite => 'Geen duikstek';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Alles tonen';
 
   @override
   String get marineLife_speciesPage_showList => 'Als lijst tonen';
@@ -21555,6 +21571,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Minder tonen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Meer tonen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Minder tonen';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Onbekende duikstek';

@@ -20304,9 +20304,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => '不分组';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => '类别';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => '首次看到的年份';
 
   @override
@@ -20316,13 +20313,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => '潜点';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => '无';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return '排序：$value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return '分组：$value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year年新增$count种';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => '无行程';
 
   @override
   String get marineLife_speciesPage_noSite => '无潜点';
-
-  @override
-  String get marineLife_speciesPage_seeAll => '查看全部';
 
   @override
   String get marineLife_speciesPage_showList => '以列表显示';
@@ -20593,6 +20609,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => '显示更少';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => '显示更多';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => '收起';
 
   @override
   String get marineLife_speciesDetail_unknownSite => '未知潜点';
