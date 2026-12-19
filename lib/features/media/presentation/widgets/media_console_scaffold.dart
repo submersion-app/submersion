@@ -42,13 +42,18 @@ List<MediaConsoleAction> mediaConsoleActionsFor(DeviceCapabilities caps) =>
 /// The Media section's page chrome: [headerTitle] over the section's tabs
 /// and action buttons, over [child] at the full width of the page.
 ///
-/// The tabs always sit on their own row under the title, never beside it,
-/// so they never share a row with the Photos/Videos and Documents switch
-/// (#3631), and the first tab starts under the switch's first name.
+/// The tabs sit on their own row under the title, so they do not read as
+/// part of the Photos/Videos and Documents switch (#3631), and the first tab
+/// starts under the switch's first name. The one exception is compact height
+/// (a phone in landscape, see [isCompactHeaderHeight]): there every header
+/// row is taken from the library, so the tabs and the buttons join the
+/// switch's row, after it, when they fit beside it (#5947).
 ///
-/// Below the master-detail breakpoint the tab row is the app bar's bottom,
-/// and the [MediaConsoleAction] buttons close it, so a phone gets no extra
-/// header row for them (#4587).
+/// Below the master-detail breakpoint, at normal height, the tab row is the
+/// app bar's bottom, and the [MediaConsoleAction] buttons close it, so a
+/// phone gets no extra header row for them (#4587). The buttons that do not
+/// fit after the tabs go into a "more" menu at the row's end, so a tab is
+/// never clipped to make room for them (#5947).
 ///
 /// At master-detail widths the title and tabs sit in a [PaneHeaderBar], the
 /// bar Documents' list pane shows, so the switch stays at the same place and
