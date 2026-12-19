@@ -316,6 +316,22 @@ two of its own: `classIndex`, the class kept among the model's class scores
   adding or changing it scans nothing again for animals. The `maxBoxes`
   limit a diver sets for animals does not apply to it.
 
+**The measured block.** The pack's people detector is the general-purpose
+RF-DETR Nano trained on COCO (Roboflow, Apache-2.0), credited as "RF-DETR
+Nano (COCO)". Its numbers come from a judged test set of 566 openly licensed
+Commons photos and video frames (slice 2 of #5887, spec
+`docs/design/specs/2026-12-18-divers-in-media-pack-design.md`):
+`inputSize` 384, `scoreThreshold` 0.35, `suppressIoU` 0.5, `maxBoxes` 12,
+id `rfdetr-nano-coco-person-384-20261218`. At that bar 90.5% of marks are
+real divers (95% interval 88.0% to 92.5%) and 85.3% of divers are found
+(82.4% to 87.7%); the bar is the lowest score at which at least 9 marks in
+10 are real. On frames from a maintainer's own dive videos the marks were as
+clean (92.9% real) but only 68.2% of divers were found; the maintainer kept
+0.35. A 576 px
+input found no more divers. Ropes and bags need no filter of their own: 3
+of the 652 marks at the bar were on gear. The measurement, its labels and how
+to rerun it are in the pack repository's `testdata/people/`.
+
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin
