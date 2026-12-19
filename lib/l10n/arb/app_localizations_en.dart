@@ -73638,4 +73638,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'Couldn\'t delete the group';
+
+  @override
+  String get training_reference_flags_title => 'Flags and shapes';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Dive, boat and beach flags, and dive boat signals';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Learn to recognise them here, but on the day follow local rules and the lifeguards. Beach flags differ by country.';
+
+  @override
+  String get training_flags_sources =>
+      'Sources: International Code of Signals, COLREGS Rule 27, US state boating law (such as Florida Statutes 327.331), RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'Dive flags';
+
+  @override
+  String get training_flags_group_boatSignals => 'Dive boat signals';
+
+  @override
+  String get training_flags_group_codeFlags => 'Code flags';
+
+  @override
+  String get training_flags_group_beachFlags => 'Beach flags';
+
+  @override
+  String get training_flags_alpha_name => 'Code flag A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.';
+
+  @override
+  String get training_flags_diverDown_name => 'Diver-down flag';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Divers in the water nearby; keep clear and slow down.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'North America and some other countries, often on a float';
+
+  @override
+  String get training_flags_dayShape_name => 'Ball, diamond, ball';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'By day: a vessel that cannot easily manoeuvre, such as one with divers down. Keep clear.';
+
+  @override
+  String get training_flags_nightLights_name => 'Red, white, red lights';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'By night: the same as ball, diamond, ball. Keep clear.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Man overboard';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means =>
+      'I require assistance (not distress)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'I require medical assistance';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N over C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'I am in distress and require immediate assistance';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Red and yellow';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Lifeguarded area: the safest place to swim. Flown in pairs at its edges.';
+
+  @override
+  String get training_flags_beachRedYellow_where => 'UK, Australia and the US';
+
+  @override
+  String get training_flags_beachRed_name => 'Red';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Danger: do not enter the water (UK). High hazard from surf or currents (US).';
+
+  @override
+  String get training_flags_beachRed_where => 'Meaning differs by country';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Double red';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'Water closed to the public';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'US';
+
+  @override
+  String get training_flags_beachYellow_name => 'Yellow';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Medium hazard: take care in the water';
+
+  @override
+  String get training_flags_beachYellow_where => 'US and others';
+
+  @override
+  String get training_flags_beachChequered_name => 'Black and white chequered';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Zone for surfboards and other craft: swimmers stay out';
+
+  @override
+  String get training_flags_beachChequered_where => 'UK and others';
+
+  @override
+  String get training_flags_beachPurple_name => 'Purple';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks';
+
+  @override
+  String get training_flags_beachPurple_where => 'US';
 }

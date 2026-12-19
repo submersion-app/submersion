@@ -76018,4 +76018,150 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'تعذر حذف المجموعة';
+
+  @override
+  String get training_reference_flags_title => 'الأعلام والأشكال';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'أعلام الغوص والقوارب والشواطئ، وإشارات قوارب الغوص';
+
+  @override
+  String get training_flags_briefingNote =>
+      'تعلّم هنا التعرّف عليها، لكن اتبع في الموقع القواعد المحلية وتعليمات المنقذين. تختلف أعلام الشواطئ من بلد إلى آخر.';
+
+  @override
+  String get training_flags_sources =>
+      'المصادر: المدونة الدولية للإشارات، والقاعدة 27 من COLREGS، وقوانين الملاحة في الولايات الأمريكية (مثل Florida Statutes 327.331)، وRNLI، وUnited States Lifesaving Association. الرسوم: Wikimedia Commons (ملكية عامة) والمساهمون في Submersion (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'أعلام الغوص';
+
+  @override
+  String get training_flags_group_boatSignals => 'إشارات قوارب الغوص';
+
+  @override
+  String get training_flags_group_codeFlags => 'أعلام الشفرة';
+
+  @override
+  String get training_flags_group_beachFlags => 'أعلام الشواطئ';
+
+  @override
+  String get training_flags_alpha_name => 'علم الشفرة A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'لديّ غوّاص تحت الماء؛ ابتعد مسافة كافية وبسرعة منخفضة. يرفع قارب الغوص الصغير نسخة صلبة منه.';
+
+  @override
+  String get training_flags_diverDown_name => 'علم الغوّاص';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'غوّاصون في الماء قريبًا؛ ابتعد وخفّف السرعة.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'أمريكا الشمالية وبعض البلدان الأخرى، غالبًا على عوّامة';
+
+  @override
+  String get training_flags_dayShape_name => 'كرة، معيّن، كرة';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'نهارًا: سفينة مقيّدة في قدرتها على المناورة، مثل سفينة لديها غوّاصون في الماء. ابتعد عنها.';
+
+  @override
+  String get training_flags_nightLights_name => 'أضواء أحمر، أبيض، أحمر';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'ليلًا: المعنى نفسه لكرة، معيّن، كرة. ابتعد عنها.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'رجل في البحر';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means => 'أحتاج إلى مساعدة (ليست استغاثة)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'أحتاج إلى مساعدة طبية';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N فوق C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'أنا في خطر وأحتاج إلى مساعدة فورية';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'أحمر وأصفر';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'منطقة يراقبها المنقذون: أكثر الأماكن أمانًا للسباحة. تُرفع أزواجًا عند حدودها.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'المملكة المتحدة وأستراليا والولايات المتحدة';
+
+  @override
+  String get training_flags_beachRed_name => 'أحمر';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'خطر: لا تدخل الماء (المملكة المتحدة). خطر مرتفع بسبب الأمواج أو التيارات (الولايات المتحدة).';
+
+  @override
+  String get training_flags_beachRed_where => 'يختلف المعنى من بلد إلى آخر';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'أحمر مزدوج';
+
+  @override
+  String get training_flags_beachDoubleRed_means => 'المياه مغلقة أمام العامة';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'الولايات المتحدة';
+
+  @override
+  String get training_flags_beachYellow_name => 'أصفر';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'خطر متوسط: توخَّ الحذر في الماء';
+
+  @override
+  String get training_flags_beachYellow_where => 'الولايات المتحدة وبلدان أخرى';
+
+  @override
+  String get training_flags_beachChequered_name => 'مربعات أبيض وأسود';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'منطقة لألواح ركوب الأمواج والمركبات الأخرى: يُمنع دخول السبّاحين';
+
+  @override
+  String get training_flags_beachChequered_where =>
+      'المملكة المتحدة وبلدان أخرى';
+
+  @override
+  String get training_flags_beachPurple_name => 'بنفسجي';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس المقصود به التحذير من أسماك القرش';
+
+  @override
+  String get training_flags_beachPurple_where => 'الولايات المتحدة';
 }

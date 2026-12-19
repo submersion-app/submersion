@@ -74307,4 +74307,152 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get buddies_groups_deleteFailed => 'Nem sikerült törölni a csoportot';
+
+  @override
+  String get training_reference_flags_title => 'Zászlók és jelzőalakzatok';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Merülő-, hajó- és strandzászlók, valamint merülőhajók jelzései';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Itt megtanulhatja felismerni őket, de a helyszínen kövesse a helyi szabályokat és a vízimentők utasításait. A strandzászlók országonként eltérnek.';
+
+  @override
+  String get training_flags_sources =>
+      'Források: Nemzetközi Jelzőkönyv, COLREG 27. szabály, az amerikai államok hajózási törvényei (például Florida Statutes 327.331), RNLI és United States Lifesaving Association. Képek: Wikimedia Commons (közkincs) és a Submersion közreműködői (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'Merülőzászlók';
+
+  @override
+  String get training_flags_group_boatSignals => 'Merülőhajók jelzései';
+
+  @override
+  String get training_flags_group_codeFlags => 'Kódzászlók';
+
+  @override
+  String get training_flags_group_beachFlags => 'Strandzászlók';
+
+  @override
+  String get training_flags_alpha_name => 'A kódzászló (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'Búvárom van a víz alatt; tartson nagy távolságot, és haladjon lassan. Egy kis merülőhajó merev másolatot tűz ki.';
+
+  @override
+  String get training_flags_diverDown_name => 'Búvárzászló';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Búvárok vannak a közelben a vízben; tartson távolságot és lassítson.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Észak-Amerika és néhány más ország, gyakran bóján';
+
+  @override
+  String get training_flags_dayShape_name => 'Gömb, rombusz, gömb';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'Nappal: korlátozottan manőverezőképes hajó, például búvárokkal a vízben. Tartson távolságot.';
+
+  @override
+  String get training_flags_nightLights_name => 'Piros, fehér, piros fények';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'Éjjel: ugyanaz, mint a gömb, rombusz, gömb. Tartson távolságot.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Ember a vízben';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means =>
+      'Segítségre van szükségem (nem vészhelyzet)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'Orvosi segítségre van szükségem';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N a C fölött (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Vészhelyzetben vagyok, azonnali segítségre van szükségem';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Piros-sárga';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Vízimentők által felügyelt terület: itt a legbiztonságosabb úszni. Párban tűzik ki a szélein.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Egyesült Királyság, Ausztrália és USA';
+
+  @override
+  String get training_flags_beachRed_name => 'Piros';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Veszély: ne menjen a vízbe (Egyesült Királyság). Nagy veszély a hullámzás vagy az áramlás miatt (USA).';
+
+  @override
+  String get training_flags_beachRed_where => 'A jelentés országonként eltér';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Dupla piros';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'A víz le van zárva a nyilvánosság elől';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'USA';
+
+  @override
+  String get training_flags_beachYellow_name => 'Sárga';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Közepes veszély: legyen óvatos a vízben';
+
+  @override
+  String get training_flags_beachYellow_where => 'USA és más országok';
+
+  @override
+  String get training_flags_beachChequered_name => 'Fekete-fehér kockás';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Szörfdeszkák és más vízi járművek zónája: úszóknak tilos';
+
+  @override
+  String get training_flags_beachChequered_where =>
+      'Egyesült Királyság és más országok';
+
+  @override
+  String get training_flags_beachPurple_name => 'Lila';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál';
+
+  @override
+  String get training_flags_beachPurple_where => 'USA';
 }

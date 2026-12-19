@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/training/domain/signal_catalogue.dart';
 import 'package:submersion/features/training/presentation/signal_strings.dart';
+import 'package:submersion/features/training/presentation/widgets/reference_briefing_note.dart';
 import 'package:submersion/features/training/presentation/widgets/signal_group_grid.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/pane_header_bar.dart';
@@ -56,14 +57,18 @@ class HandSignalsPage extends StatelessWidget {
     return CustomScrollView(
       key: const ValueKey('hand_signals_list'),
       slivers: [
-        const SliverPadding(
-          padding: EdgeInsets.fromLTRB(
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
             Spacing.s16,
             Spacing.s16,
             Spacing.s16,
             Spacing.s8,
           ),
-          sliver: SliverToBoxAdapter(child: _BriefingNote()),
+          sliver: SliverToBoxAdapter(
+            child: ReferenceBriefingNote(
+              text: l10n.training_signals_briefingNote,
+            ),
+          ),
         ),
         for (final group in SignalGroup.values) ...[
           SliverPadding(
@@ -102,41 +107,6 @@ class HandSignalsPage extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The note that opens the list: signals differ, so agree them first.
-class _BriefingNote extends StatelessWidget {
-  const _BriefingNote();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(Radii.r12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.s12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Spacing.s12,
-          children: [
-            Icon(Icons.info_outline, color: scheme.onSecondaryContainer),
-            Expanded(
-              child: Text(
-                context.l10n.training_signals_briefingNote,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSecondaryContainer,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
