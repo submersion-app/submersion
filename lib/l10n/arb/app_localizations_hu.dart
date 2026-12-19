@@ -6188,6 +6188,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Nincs megadva';
+
+  @override
   String get notesEditor_action_heading => 'Címsor';
 
   @override
@@ -9014,9 +9017,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Kiszállás';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Nincs megadva';
 
   @override
   String get diveLog_edit_row_site => 'Merülőhely';

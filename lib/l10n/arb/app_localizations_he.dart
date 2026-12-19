@@ -6066,6 +6066,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'לא הוגדר';
+
+  @override
   String get notesEditor_action_heading => 'כותרת';
 
   @override
@@ -8850,9 +8853,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'יציאה';
-
-  @override
-  String get diveLog_edit_row_notSet => 'לא הוגדר';
 
   @override
   String get diveLog_edit_row_site => 'אתר';

@@ -52,7 +52,7 @@ class DiveTimeRow extends ConsumerWidget {
       label: label,
       value: value == null ? null : units.formatDateTimeBullet(value),
       placeholder: hint == null
-          ? context.l10n.diveLog_edit_row_notSet
+          ? context.l10n.common_placeholder_notSet
           : units.formatDateTimeBullet(hint),
       onTap: () => _pick(context, units),
       onClear: value == null ? null : onClear,

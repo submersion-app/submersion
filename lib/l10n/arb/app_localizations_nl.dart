@@ -6169,6 +6169,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Niet ingesteld';
+
+  @override
   String get notesEditor_action_heading => 'Kop';
 
   @override
@@ -8989,9 +8992,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Uit het water';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Niet ingesteld';
 
   @override
   String get diveLog_edit_row_site => 'Duikstek';
