@@ -15457,6 +15457,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_tankRole_suitInflation => 'スーツ給気';
 
   @override
+  String get enum_tankRole_surfaceSupply => '水面供給';
+
+  @override
   String get enum_tankRole_twinSet => 'ツインタンク';
 
   @override

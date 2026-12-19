@@ -16044,6 +16044,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_tankRole_suitInflation => 'Inflado del traje';
 
   @override
+  String get enum_tankRole_surfaceSupply => 'Suministro desde superficie';
+
+  @override
   String get enum_tankRole_twinSet => 'Bibotella';
 
   @override

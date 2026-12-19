@@ -4732,6 +4732,7 @@
   "enum_tankRole_sidemountRight": "Sidemount destra",
   "enum_tankRole_stage": "Stage",
   "enum_tankRole_suitInflation": "Gonfiaggio muta",
+  "enum_tankRole_surfaceSupply": "Alimentazione dalla superficie",
   "enum_tankRole_twinSet": "Bibombola",
   "enum_tankRole_hydrotank": "Hydrotank",
   "enum_tideState_rising": "Montante",

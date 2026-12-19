@@ -15706,6 +15706,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_tankRole_suitInflation => 'ניפוח חליפה';
 
   @override
+  String get enum_tankRole_surfaceSupply => 'אספקה מהשטח';
+
+  @override
   String get enum_tankRole_twinSet => 'צמד בלונים';
 
   @override

@@ -9756,6 +9756,7 @@
   "enum_tankRole_sidemountRight": "Sidemount Right",
   "enum_tankRole_stage": "Stage",
   "enum_tankRole_suitInflation": "Suit Inflation",
+  "enum_tankRole_surfaceSupply": "Surface Supply",
   "enum_tankRole_twinSet": "Twin Set",
   "enum_tankRole_hydrotank": "Hydrotank",
   "enum_tideState_rising": "Rising",

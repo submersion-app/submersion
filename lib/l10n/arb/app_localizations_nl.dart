@@ -15951,6 +15951,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_tankRole_suitInflation => 'Droogpakfles';
 
   @override
+  String get enum_tankRole_surfaceSupply => 'Oppervlaktevoorziening';
+
+  @override
   String get enum_tankRole_twinSet => 'Dubbelset';
 
   @override

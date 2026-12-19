@@ -16082,6 +16082,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_tankRole_suitInflation => 'Gonflage combinaison';
 
   @override
+  String get enum_tankRole_surfaceSupply => 'Alimentation de surface';
+
+  @override
   String get enum_tankRole_twinSet => 'Bi-bouteille';
 
   @override

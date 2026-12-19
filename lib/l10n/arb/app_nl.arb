@@ -5014,6 +5014,7 @@
   "enum_tankRole_sidemountRight": "Sidemount rechts",
   "enum_tankRole_stage": "Stagefles",
   "enum_tankRole_suitInflation": "Droogpakfles",
+  "enum_tankRole_surfaceSupply": "Oppervlaktevoorziening",
   "enum_tankRole_twinSet": "Dubbelset",
   "enum_tankRole_hydrotank": "Hydrotank",
   "enum_tideState_rising": "Opkomend",

@@ -4725,6 +4725,7 @@
   "enum_tankRole_sidemountRight": "サイドマウント右",
   "enum_tankRole_stage": "ステージ",
   "enum_tankRole_suitInflation": "スーツ給気",
+  "enum_tankRole_surfaceSupply": "水面供給",
   "enum_tankRole_twinSet": "ツインタンク",
   "enum_tankRole_hydrotank": "ハイドロタンク",
   "enum_tideState_rising": "上げ潮",

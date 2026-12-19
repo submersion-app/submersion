@@ -25390,6 +25390,12 @@ abstract class AppLocalizations {
   /// **'Suit Inflation'**
   String get enum_tankRole_suitInflation;
 
+  /// No description provided for @enum_tankRole_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Supply'**
+  String get enum_tankRole_surfaceSupply;
+
   /// No description provided for @enum_tankRole_twinSet.
   ///
   /// In en, this message translates to:

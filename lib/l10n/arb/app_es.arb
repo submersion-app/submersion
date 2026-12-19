@@ -5014,6 +5014,7 @@
   "enum_tankRole_sidemountRight": "Sidemount derecho",
   "enum_tankRole_stage": "Stage",
   "enum_tankRole_suitInflation": "Inflado del traje",
+  "enum_tankRole_surfaceSupply": "Suministro desde superficie",
   "enum_tankRole_twinSet": "Bibotella",
   "enum_tankRole_hydrotank": "Hydrotank",
   "enum_tideState_rising": "Subiendo",
