@@ -6915,6 +6915,12 @@ abstract class AppLocalizations {
   /// **'Card Number'**
   String get certifications_detail_label_cardNumber;
 
+  /// Label of the card number of one extra agency recognition on the certification detail page, such as the CMAS number of a card that is also a CMAS brevet
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} Card Number'**
+  String certifications_detail_label_credentialCardNumber(String agency);
+
   /// No description provided for @certifications_detail_label_certification.
   ///
   /// In en, this message translates to:
@@ -7355,6 +7361,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CARD NO.'**
   String get certifications_ecard_label_cardNumber;
+
+  /// Short upper-case label on the wallet card for the card number of one extra agency recognition the same card grants
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} NO.'**
+  String certifications_ecard_label_credentialCardNumber(String agency);
 
   /// No description provided for @certifications_ecard_label_certifiedBy.
   ///
@@ -44355,6 +44367,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Additional credentials'**
   String get settings_conflict_field_additionalCredentials;
+
+  /// No description provided for @settings_conflict_field_credentialCardNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional credential card numbers'**
+  String get settings_conflict_field_credentialCardNumbers;
 
   /// Sync conflict field label: which built-in advice text a certification currency rule shows.
   ///

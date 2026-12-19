@@ -2724,6 +2724,7 @@
   "certifications_detail_label_agency": "Agency",
   "certifications_detail_label_alsoRecognized": "Also recognized as",
   "certifications_detail_label_cardNumber": "Card Number",
+  "certifications_detail_label_credentialCardNumber": "{agency} Card Number",
   "certifications_detail_label_certification": "Certification",
   "certifications_detail_label_expiryDate": "Expiry Date",
   "certifications_detail_label_instructorName": "Name",
@@ -2941,6 +2942,7 @@
   "certifications_ecardStack_empty_title": "No certifications yet",
   "certifications_ecard_alsoRecognized": "Also: {recognitions}",
   "certifications_ecard_label_cardNumber": "CARD NO.",
+  "certifications_ecard_label_credentialCardNumber": "{agency} NO.",
   "certifications_ecard_label_certifiedBy": "Certified by {agency}",
   "certifications_ecard_label_diver": "DIVER",
   "certifications_ecard_label_instructor": "INSTRUCTOR",
@@ -3212,6 +3214,24 @@
     "placeholders": {
       "date": {
         "type": "Object"
+      }
+    }
+  },
+  "@certifications_detail_label_credentialCardNumber": {
+    "description": "Label of the card number of one extra agency recognition on the certification detail page, such as the CMAS number of a card that is also a CMAS brevet",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
+      }
+    }
+  },
+  "@certifications_ecard_label_credentialCardNumber": {
+    "description": "Short upper-case label on the wallet card for the card number of one extra agency recognition the same card grants",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
       }
     }
   },
@@ -17769,6 +17789,7 @@
   "settings_conflict_field_accessNotes": "Access notes",
   "settings_conflict_field_accountIdentifier": "Account",
   "settings_conflict_field_additionalCredentials": "Additional credentials",
+  "settings_conflict_field_credentialCardNumbers": "Additional credential card numbers",
   "settings_conflict_field_advisoryKey": "Built-in advice",
   "@settings_conflict_field_advisoryKey": {
     "description": "Sync conflict field label: which built-in advice text a certification currency rule shows."

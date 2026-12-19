@@ -4309,6 +4309,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_detail_label_cardNumber => '卡号';
 
   @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency 卡号';
+  }
+
+  @override
   String get certifications_detail_label_certification => '证书';
 
   @override
@@ -4564,6 +4569,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get certifications_ecard_label_cardNumber => '卡号';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency 卡号';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -26910,6 +26920,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_additionalCredentials => '其他资质';
+
+  @override
+  String get settings_conflict_field_credentialCardNumbers => '其他资质的卡号';
 
   @override
   String get settings_conflict_field_advisoryKey => '内置建议';

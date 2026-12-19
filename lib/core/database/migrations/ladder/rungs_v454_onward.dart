@@ -14,6 +14,13 @@ extension RungsFromV454 on AppDatabase {
     int from,
     Future<void> Function() reportProgress,
   ) async {
+    // v454 (issue #5734): certifications.credential_card_numbers, nullable,
+    // re-asserted in beforeOpen. The floor does not move. A database a build
+    // already took to 456 or 457 never runs it and gets the column from the
+    // backstop.
+    if (from < 454) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 454) await reportProgress();
+
     // v456 (issue #5844): diver_settings.marine_life_naming_level, its own
     // sync clock and the mark of a level carried over from an old
     // preference. Nullable, no backfill (each device adopts its own pref on
