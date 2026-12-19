@@ -42,6 +42,7 @@ Future<void> _open(
   WidgetTester tester, {
   AppSettings settings = const AppSettings(),
   Locale locale = const Locale('en'),
+  String? buddySuffix,
 }) async {
   tester.view.physicalSize = const Size(400, 1200);
   tester.view.devicePixelRatio = 1.0;
@@ -56,6 +57,7 @@ Future<void> _open(
             Buddy(
               id: 'b1',
               name: 'Alex Rivers',
+              nameSuffix: buddySuffix,
               createdAt: DateTime(2026, 9, 28),
               updatedAt: DateTime(2026, 9, 28),
             ),
@@ -132,6 +134,19 @@ void main() {
     expect(lastResult!.displayName, 'Alex Rivers');
     expect(lastResult!.buddyId, 'b1');
     expect(lastResult!.diverId, isNull);
+  });
+
+  testWidgets('a buddy shows its suffix but the member keeps the bare name '
+      '(issue #5795)', (tester) async {
+    await _open(tester, buddySuffix: 'Egypt');
+    await tester.tap(find.text('Choose a buddy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alex Rivers (Egypt)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(lastResult!.displayName, 'Alex Rivers');
+    expect(lastResult!.buddyId, 'b1');
   });
 
   testWidgets('picking Me fills the active diver', (tester) async {

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -61,7 +62,7 @@ class MediaPeopleRepository {
         _db.select(p).join([
             leftOuterJoin(b, b.id.equalsExp(p.buddyId), useColumns: false),
           ])
-          ..addColumns([b.name])
+          ..addColumns([b.name, b.nameSuffix])
           ..where(
             p.mediaId.equals(mediaId) & _namesSomeone & _ownedBy(diverId),
           );
@@ -69,7 +70,11 @@ class MediaPeopleRepository {
       for (final row in await query.get())
         MediaPersonChip(
           tag: _tagFromRow(row.readTable(p)),
-          buddyName: row.read(b.name),
+          // With the suffix, so same-named buddies are told apart (#5795).
+          buddyName: switch (row.read(b.name)) {
+            null => null,
+            final name => buddyLabel(name, row.read(b.nameSuffix)),
+          },
         ),
     ];
     chips.sort(_compareChips);

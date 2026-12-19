@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 
@@ -59,12 +60,17 @@ double serviceFraction(ServiceClockStatus s) {
 class GearServiceBar {
   final String itemId;
   final String itemName;
+
+  /// What tells the item apart from same-named gear (issue #5622), drawn
+  /// on a line of its own under the name.
+  final List<GearMark> marks;
   final ServiceClockStatus status;
   final double fraction;
 
   const GearServiceBar({
     required this.itemId,
     required this.itemName,
+    this.marks = const [],
     required this.status,
     required this.fraction,
   });
@@ -76,6 +82,7 @@ List<GearServiceBar> gearServiceBars(
   int max = 5,
 }) {
   final bars = <GearServiceBar>[];
+  final names = gearDisplayNames(clocks.map((e) => e.item));
   for (final e in clocks) {
     if (e.statuses.isEmpty) continue;
     ServiceClockStatus? worst;
@@ -90,7 +97,8 @@ List<GearServiceBar> gearServiceBars(
     bars.add(
       GearServiceBar(
         itemId: e.item.id,
-        itemName: e.item.name,
+        itemName: names[e.item.id]!.name,
+        marks: names[e.item.id]!.marks,
         status: worst!,
         fraction: worstFraction,
       ),
@@ -118,6 +126,11 @@ class ComingDueItem {
   final String name;
   final DateTime due;
 
+  /// For gear: what tells the item apart from same-named gear, and the
+  /// service type that falls due (issue #5622). Empty and null otherwise.
+  final List<GearMark> marks;
+  final String? serviceKind;
+
   /// A document's type, so one with no title is named by its type. Null
   /// for every other kind.
   final DocumentType? documentType;
@@ -128,6 +141,8 @@ class ComingDueItem {
     required this.name,
     required this.due,
     this.documentType,
+    this.marks = const [],
+    this.serviceKind,
   });
 }
 
@@ -154,6 +169,7 @@ List<ComingDueItem> comingDueItems({
   int max = 5,
 }) {
   final horizon = DateTime(now.year + 1, now.month, now.day);
+  final gearNames = gearDisplayNames(clocks.map((e) => e.item));
   final stale = DateTime(now.year, now.month, now.day - 90);
   final items =
       <ComingDueItem>[
@@ -163,7 +179,9 @@ List<ComingDueItem> comingDueItems({
               ComingDueItem(
                 kind: ComingDueKind.gear,
                 id: e.item.id,
-                name: e.item.name,
+                name: gearNames[e.item.id]!.name,
+                marks: gearNames[e.item.id]!.marks,
+                serviceKind: s.kind.name,
                 due: s.dueDate!,
               ),
         if (insurance?.providerLabel != null && insurance?.expiryDate != null)

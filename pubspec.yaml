@@ -310,6 +310,9 @@ flutter:
     - assets/data/tide/fes/
     - assets/data/tide/fes/coastal/
     - assets/certification_agencies/
+    - assets/signals/
+    - assets/flags/
+    - assets/connectors/
     - assets/icon/
     - assets/licenses/
     # Shaders and materials written by flutter_scene's build hook, one

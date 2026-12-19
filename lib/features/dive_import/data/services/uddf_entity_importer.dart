@@ -44,6 +44,7 @@ import 'package:submersion/features/equipment/data/services/dive_computer_gear_l
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/pre_dive/data/services/checklist_dive_linker.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/location_service.dart';
@@ -1167,7 +1168,8 @@ class UddfEntityImporter {
             _parseEnum(recordData['serviceCategory'], ServiceCategory.values) ??
             ServiceCategory.other,
         serviceKindId: kinds.resolve(recordData['serviceKindRef'] as String?),
-        serviceDate: serviceDate,
+        serviceDate: importedServiceDate(serviceDate),
+        serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
         currency: recordData['currency'] as String? ?? 'USD',
@@ -1405,6 +1407,8 @@ class UddfEntityImporter {
         id: newId,
         diverId: diverId,
         name: name,
+        // From the backup's private block (issue #5795); never the name.
+        nameSuffix: buddyData['nameSuffix'] as String?,
         email: buddyData['email'] as String?,
         phone: buddyData['phone'] as String?,
         // The repository reads the country code from the text.

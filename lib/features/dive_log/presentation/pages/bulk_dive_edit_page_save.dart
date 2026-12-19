@@ -19,6 +19,9 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       excludedFromStats: _bulkExcludedFromStats,
       excludedFromGasStats: _bulkExcludedFromGasStats,
       waterType: _waterType?.name,
+      waterTemp: _savedNumber(
+        _waterTempController,
+      ).map(units.temperatureToCelsius),
       visibilityMeters: bulkVisibility.meters,
       visibilityMinMeters: bulkVisibility.range?.minM,
       visibilityMaxMeters: bulkVisibility.range?.maxM,
@@ -34,6 +37,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       surfacePressure: _savedNumber(_surfacePressureController).map(
         (mbar) => mbar / 1000, // Convert mbar to bar
       ),
+      airTemp: _savedNumber(_airTempController).map(units.temperatureToCelsius),
       windSpeed: _savedNumber(_windSpeedController).map(units.windSpeedToMs),
       windDirection: _windDirection?.name,
       cloudCover: _cloudCover?.name,

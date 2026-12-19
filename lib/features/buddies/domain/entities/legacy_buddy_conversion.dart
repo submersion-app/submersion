@@ -8,6 +8,7 @@ class MatchCandidate extends Equatable {
   const MatchCandidate({
     required this.id,
     required this.name,
+    this.nameSuffix,
     this.diverId,
     this.diveCount = 0,
     required this.createdAt,
@@ -15,6 +16,10 @@ class MatchCandidate extends Equatable {
 
   final String id;
   final String name;
+
+  /// The buddy's name suffix, shown beside [name] so namesakes can be told
+  /// apart (issue #5795). Matching reads [name] alone.
+  final String? nameSuffix;
   final String? diverId;
 
   /// Dives this buddy is linked to; ranks namesakes.
@@ -24,19 +29,28 @@ class MatchCandidate extends Equatable {
   MatchCandidate copyWith({
     String? id,
     String? name,
+    String? nameSuffix,
     String? diverId,
     int? diveCount,
     DateTime? createdAt,
   }) => MatchCandidate(
     id: id ?? this.id,
     name: name ?? this.name,
+    nameSuffix: nameSuffix ?? this.nameSuffix,
     diverId: diverId ?? this.diverId,
     diveCount: diveCount ?? this.diveCount,
     createdAt: createdAt ?? this.createdAt,
   );
 
   @override
-  List<Object?> get props => [id, name, diverId, diveCount, createdAt];
+  List<Object?> get props => [
+    id,
+    name,
+    nameSuffix,
+    diverId,
+    diveCount,
+    createdAt,
+  ];
 }
 
 /// Where a planned link points: an existing buddy or one to create.
@@ -48,20 +62,32 @@ sealed class LinkTarget extends Equatable {
 }
 
 final class ExistingBuddyTarget extends LinkTarget {
-  const ExistingBuddyTarget({required this.buddyId, required this.name});
+  const ExistingBuddyTarget({
+    required this.buddyId,
+    required this.name,
+    this.nameSuffix,
+  });
 
   final String buddyId;
   @override
   final String name;
 
-  ExistingBuddyTarget copyWith({String? buddyId, String? name}) =>
-      ExistingBuddyTarget(
-        buddyId: buddyId ?? this.buddyId,
-        name: name ?? this.name,
-      );
+  /// The buddy's name suffix, shown beside [name] so the diver can see which
+  /// of two namesakes the link points at (issue #5795).
+  final String? nameSuffix;
+
+  ExistingBuddyTarget copyWith({
+    String? buddyId,
+    String? name,
+    String? nameSuffix,
+  }) => ExistingBuddyTarget(
+    buddyId: buddyId ?? this.buddyId,
+    name: name ?? this.name,
+    nameSuffix: nameSuffix ?? this.nameSuffix,
+  );
 
   @override
-  List<Object?> get props => [buddyId, name];
+  List<Object?> get props => [buddyId, name, nameSuffix];
 }
 
 final class NewBuddyTarget extends LinkTarget {

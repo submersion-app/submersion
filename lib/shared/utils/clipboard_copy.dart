@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 const _log = LoggerService('ClipboardCopy');
 
@@ -25,6 +26,7 @@ Future<void> copyToClipboardWithConfirmation(
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
+  final haptics = AppHaptics.of(context);
   try {
     await Clipboard.setData(ClipboardData(text: text));
   } on PlatformException catch (e, stackTrace) {
@@ -41,7 +43,7 @@ Future<void> copyToClipboardWithConfirmation(
     }
     return;
   }
-  unawaited(HapticFeedback.mediumImpact());
+  haptics.confirm();
   if (messenger.mounted) {
     _confirm(messenger, l10n.common_snackbar_copiedToClipboard);
   }

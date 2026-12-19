@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/query/dive_child_query_entities.dar
 import 'package:submersion/features/dive_log/query/dive_exposure_protection_field.dart';
 import 'package:submersion/features/dive_log/query/dive_weather_conditions_field.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
+import 'package:submersion/features/dive_log/query/dive_time_of_day_field.dart';
 import 'package:submersion/features/dive_log/query/dive_word_meanings.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
 import 'package:submersion/features/dive_types/query/dive_type_text_search.dart';
@@ -313,7 +314,8 @@ final QueryEntity diveQueryEntity = QueryEntity(
         "AND search_fold(tc.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_buddies tdb JOIN buddies tb '
         'ON tb.id = tdb.buddy_id WHERE tdb.dive_id = {r}.id '
-        "AND search_fold(tb.name) LIKE ? ESCAPE '\\')",
+        "AND (search_fold(tb.name) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tb.name_suffix) LIKE ? ESCAPE '\\'))",
     'EXISTS (SELECT 1 FROM dive_tags tdt JOIN tags tt ON tt.id = tdt.tag_id '
         "WHERE tdt.dive_id = {r}.id AND search_fold(tt.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_custom_fields tcf WHERE tcf.dive_id = {r}.id '
@@ -460,6 +462,7 @@ final QueryEntity diveQueryEntity = QueryEntity(
         'sunday': 0,
       },
     ),
+    diveTimeOfDayField(_label('timeOfDay')),
     // Whole minutes, truncated, mirroring Duration.inMinutes in the old
     // apply(); the list path used seconds * 60 and disagreed with the
     // other two by up to 59 seconds.

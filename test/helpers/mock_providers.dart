@@ -45,6 +45,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/services/subscription_poller_scheduler.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -270,6 +271,14 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> resetDiveTypeOrder() async =>
       state = state.copyWith(clearDiveTypeOrder: true);
+
+  @override
+  Future<void> setDiveRoleOrder(List<String> ids) async =>
+      state = state.copyWith(diveRoleOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveRoleOrder() async =>
+      state = state.copyWith(clearDiveRoleOrder: true);
 
   @override
   Future<void> setApplyDefaultTankToImports(bool value) async =>
@@ -839,6 +848,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(counterdiffusionShowAll: value);
 
   @override
+  Future<void> setHapticFeedbackEnabled(bool value) async =>
+      state = state.copyWith(hapticFeedbackEnabled: value);
+
+  @override
   Future<void> setDefaultShowGtr(bool value) async =>
       state = state.copyWith(defaultShowGtr: value);
 
@@ -992,6 +1005,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setProfileMetricsFollowViewport(bool value) async =>
       state = state.copyWith(profileMetricsFollowViewport: value);
+
+  @override
+  Future<void> setMarineLifeNamingLevel(String id) async =>
+      state = state.copyWith(marineLifeNamingLevel: id);
 
   @override
   Future<void> setProfileZoomMode(ProfileZoomMode mode) async =>
@@ -1216,5 +1233,8 @@ Future<List<Override>> getBaseOverrides({
     // presets (issue #1335 follow-up); without this it reaches the real
     // repository and a database widget tests do not have.
     tankPresetsProvider.overrideWith((ref) async => tankPresets ?? const []),
+    // The dive Media card reads the Immich accounts; without this it
+    // reaches a database widget tests do not have.
+    immichAccountsProvider.overrideWith((ref) async => const []),
   ];
 }

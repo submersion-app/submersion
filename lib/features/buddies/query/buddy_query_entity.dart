@@ -17,9 +17,11 @@ final buddyQueryEntity = QueryEntity(
   subject: QuerySubject.buddies,
   table: 'buddies',
   diverScopeColumn: 'diver_id',
-  // The buddy search route's columns (name, email, phone, country).
+  // The buddy search route's columns (name, name suffix, email, phone,
+  // country).
   textSearchSql: const [
     "search_fold({r}.name) LIKE ? ESCAPE '\\'",
+    "search_fold({r}.name_suffix) LIKE ? ESCAPE '\\'",
     "search_fold({r}.email) LIKE ? ESCAPE '\\'",
     "search_fold({r}.phone) LIKE ? ESCAPE '\\'",
     "search_fold({r}.country) LIKE ? ESCAPE '\\'",
@@ -100,6 +102,29 @@ final buddyQueryEntity = QueryEntity(
       isMany: true,
       labelKey: 'query_buddies_dives',
       tables: ['dive_buddies'],
+    ),
+    // The buddy's groups and tags (issue #5814).
+    QueryRelation(
+      key: 'groups',
+      target: QuerySubject.buddyGroups,
+      shape: RelationShape.junction,
+      joinSql:
+          '{to}.id IN (SELECT j.group_id FROM buddy_group_members j '
+          'WHERE j.buddy_id = {from}.id)',
+      isMany: true,
+      labelKey: 'query_buddies_groups',
+      tables: ['buddy_group_members'],
+    ),
+    QueryRelation(
+      key: 'tags',
+      target: QuerySubject.tags,
+      shape: RelationShape.junction,
+      joinSql:
+          '{to}.id IN (SELECT j.tag_id FROM buddy_tags j '
+          'WHERE j.buddy_id = {from}.id)',
+      isMany: true,
+      labelKey: 'query_buddies_tags',
+      tables: ['buddy_tags'],
     ),
   ],
 );

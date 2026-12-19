@@ -108,10 +108,11 @@ void main() {
     expect(find.text('CONNECTIONS PAGE'), findsNothing);
     expect(selected, ['overview']);
 
-    // The next Down opens the following category in the pane as usual.
+    // The next Down opens the following category, the Map, in the pane as
+    // usual.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(selected, ['overview', 'gas']);
+    expect(selected, ['overview', 'map']);
 
     // Back up to Connections, and Enter opens its page.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);

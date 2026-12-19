@@ -81,6 +81,8 @@ Widget _buildTestWidget({required DiveComputer computer}) {
     ],
     child: MaterialApp.router(
       routerConfig: router,
+      // The assertions read English labels, so the host locale must not decide.
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     ),
@@ -95,6 +97,16 @@ void main() {
   group('Re-import button visibility', () {
     testWidgets('hidden when lastDiveFingerprint is null', (tester) async {
       final computer = _makeReimportComputer(fingerprint: null);
+      await tester.pumpWidget(_buildTestWidget(computer: computer));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Re-import all dives'), findsNothing);
+    });
+
+    // Issue #5820: an empty saved marker (a computer that reports no
+    // fingerprints) is no marker; its downloads already transfer everything.
+    testWidgets('hidden when the saved marker is empty', (tester) async {
+      final computer = _makeReimportComputer(fingerprint: '');
       await tester.pumpWidget(_buildTestWidget(computer: computer));
       await tester.pumpAndSettle();
 

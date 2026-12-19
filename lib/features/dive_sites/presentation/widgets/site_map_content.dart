@@ -176,7 +176,7 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
                     const HeatMapToggleButton(),
                     const LakeMapButton(iconSize: 20),
                     IconButton(
-                      icon: const Icon(Icons.zoom_out_map, size: 20),
+                      icon: const Icon(kFitAllIcon, size: 20),
                       tooltip: context.l10n.diveSites_map_tooltip_fitAllSites,
                       onPressed: () => _camera.fitAll(
                         _sitePoints(sitesWithCounts.map((s) => s.site)),

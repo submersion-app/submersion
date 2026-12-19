@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Settings for which Site Details cards show, and in what order.
 ///
@@ -56,6 +57,9 @@ class SiteDetailSectionsPage extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: ReorderableListView.builder(
+              onReorderStart: AppHaptics.of(context).reorderLifted,
+              onReorderEnd: AppHaptics.of(context).reorderDropped,
+
               buildDefaultDragHandles: false,
               itemCount: sections.length,
               onReorderItem: (oldIndex, newIndex) => ref

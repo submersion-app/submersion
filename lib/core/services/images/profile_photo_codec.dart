@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/core/services/images/platform_image_decoder.dart';
 import 'package:submersion/core/services/images/transparent_backing.dart';
 
 /// How a stored image blob is bounded.
@@ -66,7 +67,38 @@ class ImageEncodeRequest {
     this.declaredName,
     this.transparentBacking,
     this.maxSourcePixels = defaultMaxSourcePixels,
-  });
+  }) : pixels = null;
+
+  ImageEncodeRequest._decoded(
+    ImageEncodeRequest source,
+    DecodedPixels this.pixels,
+    double cropScale,
+  ) : bytes = Uint8List(0),
+      spec = source.spec,
+      cropRect = _scaleRect(source.cropRect, cropScale),
+      declaredName = source.declaredName,
+      transparentBacking = source.transparentBacking,
+      maxSourcePixels = source.maxSourcePixels;
+
+  /// This request with its source already decoded to [pixels], which the
+  /// encode then uses in place of decoding [bytes]. [cropScale] is the factor
+  /// the decode shrank the source by: [cropRect], in full-size source pixels,
+  /// is scaled by it so it keeps the same region of [pixels]. The encoded
+  /// bytes are dropped, so they do not cross to the isolate a second time.
+  ImageEncodeRequest withDecodedPixels(
+    DecodedPixels pixels, {
+    double cropScale = 1,
+  }) => ImageEncodeRequest._decoded(this, pixels, cropScale);
+
+  static Rect? _scaleRect(Rect? rect, double scale) =>
+      rect == null || scale == 1
+      ? rect
+      : Rect.fromLTRB(
+          rect.left * scale,
+          rect.top * scale,
+          rect.right * scale,
+          rect.bottom * scale,
+        );
 
   /// 80 megapixels. Decoding is what allocates, and nothing caps a desktop
   /// pick, so a source beyond this is refused rather than risking an isolate
@@ -92,6 +124,11 @@ class ImageEncodeRequest {
   final Color? transparentBacking;
 
   final int maxSourcePixels;
+
+  /// The source, already decoded by the platform codec, for a format
+  /// package:image cannot read (HEIC). Null for a request decoded from
+  /// [bytes].
+  final DecodedPixels? pixels;
 }
 
 /// What [encodeStoredImage] did.
@@ -99,7 +136,8 @@ enum ImageEncodeOutcome {
   /// A JPEG was produced and is in [ImageEncodeResult.bytes].
   encoded,
 
-  /// package:image could not decode the source.
+  /// The source could not be read: by package:image, or for an ISO media
+  /// source (HEIC, HEIF, AVIF) by the platform codec.
   undecodable,
 
   /// The decoded source exceeded [ImageEncodeRequest.maxSourcePixels].
@@ -129,27 +167,126 @@ class ImageEncodeResult {
 }
 
 /// Runs [request] on a background isolate.
-Future<ImageEncodeResult> encodeStoredImage(ImageEncodeRequest request) =>
-    compute(runImageEncodeRequest, request);
+///
+/// An ISO media source (HEIC, HEIF, AVIF) is first decoded here on the root
+/// isolate by [platformDecode], since package:image cannot read it and the
+/// engine's codecs live only on this isolate (issue #5790). Where the
+/// platform has no decoder for it either (HEIC on Windows and Linux) it is
+/// reported undecodable, as before.
+Future<ImageEncodeResult> encodeStoredImage(
+  ImageEncodeRequest request, {
+  @visibleForTesting
+  PlatformImageDecoder platformDecode = decodeWithPlatformCodec,
+}) async {
+  if (request.pixels != null || !isIsoMediaImage(request.bytes)) {
+    return compute(runImageEncodeRequest, request);
+  }
+  // The stored image never needs more pixels than the spec keeps, so the
+  // codec shrinks the source as it reads it: until the crop's longest side,
+  // or with no crop the source edge the spec measures, is the stored edge.
+  // A crop rect is in full-size source pixels, so it is scaled by the same
+  // factor to keep the region the diver framed.
+  final crop = request.cropRect;
+  final DecodeFit fit = (
+    edge: request.spec.maxDimension,
+    shortest: request.spec.square,
+    crop: crop?.longestSide,
+  );
+  final DecodedPixels pixels;
+  try {
+    pixels = await platformDecode(
+      request.bytes,
+      request.maxSourcePixels,
+      fit: fit,
+    );
+  } on SourceImageTooLargeException {
+    return const ImageEncodeResult(ImageEncodeOutcome.tooLarge);
+  } on Object catch (e) {
+    return ImageEncodeResult(
+      ImageEncodeOutcome.undecodable,
+      error: e.toString(),
+    );
+  }
+  return compute(
+    runImageEncodeRequest,
+    request.withDecodedPixels(
+      pixels,
+      cropScale: crop == null ? 1 : decodeFitScale(fit.edge, crop.longestSide),
+    ),
+  );
+}
 
 /// The isolate body. Top-level and public so a test can exercise the work
 /// itself without paying for an isolate spawn per case.
 @visibleForTesting
 ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
   final name = request.declaredName;
+  final pixels = request.pixels;
   final img.Image? decoded;
-  // Any throw, not just an Exception: package:image's format probes read
-  // past the end of a short buffer and throw RangeError, an Error, on bytes
-  // no decoder owns.
-  try {
-    decoded = name != null && name.contains('.')
-        ? img.decodeNamedImage(name, request.bytes)
-        : img.decodeImage(request.bytes);
-  } catch (e) {
-    return ImageEncodeResult(
-      ImageEncodeOutcome.undecodable,
-      error: e.toString(),
-    );
+  if (pixels != null) {
+    // A buffer shorter than its dimensions claim throws a RangeError here:
+    // reported like any unreadable source, never thrown out of the isolate.
+    try {
+      decoded = img.Image.fromBytes(
+        width: pixels.width,
+        height: pixels.height,
+        bytes: pixels.rgba.buffer,
+        bytesOffset: pixels.rgba.offsetInBytes,
+        numChannels: 4,
+      );
+    } catch (e) {
+      return ImageEncodeResult(
+        ImageEncodeOutcome.undecodable,
+        error: e.toString(),
+      );
+    }
+  } else {
+    // Any throw, not just an Exception: package:image's format probes read
+    // past the end of a short buffer and throw RangeError, an Error, on
+    // bytes no decoder owns.
+    if (name != null && name.contains('.')) {
+      // decodeNamedImage trusts the extension and never falls back, so a
+      // file named for the wrong format (a .jpg holding PNG bytes, common
+      // in Downloads) is read by its signature instead.
+      // An extension package:image does not know is read by signature
+      // alone: its generic probe would also try TGA, which accepts loose
+      // bytes. A named decoder's failure falls back to the other
+      // signatures, never its own format twice: a corrupt card.jpg is
+      // decoded once, not twice.
+      final namedDecoder = img.findDecoderForNamedImage(name);
+      img.Image? named;
+      Object? namedError;
+      try {
+        named = namedDecoder != null
+            ? namedDecoder.decode(request.bytes)
+            : decodeImageBySignature(request.bytes);
+      } catch (e) {
+        namedError = e;
+      }
+      decoded =
+          named ??
+          (namedDecoder == null
+              ? null
+              : decodeImageBySignature(
+                  request.bytes,
+                  skip: namedDecoder.format,
+                ));
+      if (decoded == null && namedError != null) {
+        return ImageEncodeResult(
+          ImageEncodeOutcome.undecodable,
+          error: namedError.toString(),
+        );
+      }
+    } else {
+      try {
+        decoded = img.decodeImage(request.bytes);
+      } catch (e) {
+        return ImageEncodeResult(
+          ImageEncodeOutcome.undecodable,
+          error: e.toString(),
+        );
+      }
+    }
   }
   if (decoded == null) {
     return const ImageEncodeResult(ImageEncodeOutcome.undecodable);
@@ -203,6 +340,35 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
     bytes: jpeg,
     sizeBytes: jpeg.length,
   );
+}
+
+/// [bytes] decoded by the format their signature names, trying only the
+/// formats that carry one, less [skip]. package:image's generic probe also
+/// tries TGA, whose probe accepts arbitrary bytes, so it is never the
+/// fallback. Null when no signature matches or the matching decoder fails.
+///
+/// The signatures share no leading bytes, so a probe that throws on a short
+/// buffer has nothing a later format could have matched.
+@visibleForTesting
+img.Image? decodeImageBySignature(Uint8List bytes, {img.ImageFormat? skip}) {
+  final decoders = <img.Decoder>[
+    img.JpegDecoder(),
+    img.PngDecoder(),
+    img.GifDecoder(),
+    img.WebPDecoder(),
+    img.TiffDecoder(),
+    img.BmpDecoder(),
+  ];
+  for (final decoder in decoders) {
+    if (decoder.format == skip) continue;
+    // Any throw, as above: a probe can read past the end of a short buffer.
+    try {
+      if (decoder.isValidFile(bytes)) return decoder.decode(bytes);
+    } catch (_) {
+      return null;
+    }
+  }
+  return null;
 }
 
 /// [source] blended over an opaque [backing], as a new RGB image.

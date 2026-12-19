@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -64,7 +65,9 @@ class ContingencyChips extends ConsumerWidget {
     Widget lostChip(DiveTank tank) {
       final on = selection.lostTankIds.contains(tank.id);
       return chip(
-        context.l10n.plannerCanvas_contingency_lostGas(tank.gasMix.name),
+        context.l10n.plannerCanvas_contingency_lostGas(
+          tank.gasMix.localizedName(context.l10n),
+        ),
         on,
         notifier.canToggleLostGas(tank.id)
             ? () => notifier.toggleLostGas(tank.id)

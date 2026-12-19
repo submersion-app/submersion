@@ -4,20 +4,38 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:submersion/core/services/secure_storage/fallback_secure_storage.dart';
 
-/// The persisted Dropbox connection: the long-lived refresh token plus the
-/// account labels shown in the settings UI. Access tokens are short-lived
-/// and kept in memory only (DropboxAuthManager).
+/// The persisted Dropbox connection: the long-lived refresh token, the
+/// account labels shown in the settings UI and the account's own id. Access
+/// tokens are short-lived and kept in memory only (DropboxAuthManager).
 class DropboxAuthData {
-  DropboxAuthData({required this.refreshToken, this.email, this.displayName});
+  DropboxAuthData({
+    required this.refreshToken,
+    this.email,
+    this.displayName,
+    this.accountId,
+  });
 
   final String refreshToken;
   final String? email;
   final String? displayName;
 
+  /// Dropbox's `account_id`: what identifies the account. [email] only
+  /// labels it, since several Dropbox accounts can share one address. Null
+  /// for a connection saved before it was kept.
+  final String? accountId;
+
+  DropboxAuthData copyWith({String? accountId}) => DropboxAuthData(
+    refreshToken: refreshToken,
+    email: email,
+    displayName: displayName,
+    accountId: accountId ?? this.accountId,
+  );
+
   Map<String, Object?> toJson() => {
     'refreshToken': refreshToken,
     'email': email,
     'displayName': displayName,
+    'accountId': accountId,
   };
 
   /// Null-signalling parse is done by [DropboxAuthStore.load]; this factory
@@ -27,6 +45,7 @@ class DropboxAuthData {
         refreshToken: json['refreshToken'] as String,
         email: json['email'] as String?,
         displayName: json['displayName'] as String?,
+        accountId: json['accountId'] as String?,
       );
 }
 

@@ -42,11 +42,13 @@ class DiveTableEditorEntity extends TableEditorEntity<Dive, DiveField> {
     this.defaultWeightType = WeightType.belt,
     GasModel gasModel = GasModel.real,
     String Function(String id)? diveTypeLabel,
+    AppLocalizations? l10n,
   }) : _diveRepo = diveRepo,
        _bulk = bulk,
        adapter = DiveFieldAdapter(
          gasModel: gasModel,
          diveTypeLabel: diveTypeLabel,
+         l10n: l10n,
        ),
        columns = diveEditorColumns(
          sites: sites,

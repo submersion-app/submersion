@@ -62,8 +62,8 @@ const Set<HomeKeyNumber> defaultHiddenKeyNumbers = {
 /// across there, while a small list of named items needs the full width.
 enum HomePanelWidth { sChart, sList, m, l, xl }
 
-/// How tall a panel's row is. Fixed per class rather than measured, so rows
-/// can be built lazily and panels in a row always line up.
+/// The most a panel's row grows to, fixed per class. A row of lists closes
+/// up under the tallest of them; a chart fills it (issue #5818).
 ///
 /// [extraTall] fits the Quick Actions card's six stacked buttons. It stays
 /// last: a row takes its tallest panel's height by index.

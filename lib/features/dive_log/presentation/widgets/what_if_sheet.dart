@@ -15,6 +15,7 @@ import 'package:submersion/features/planner/domain/services/dive_to_plan_convert
 import 'package:submersion/features/planner/domain/services/logged_dive_chain.dart';
 import 'package:submersion/features/planner/presentation/planner_navigation.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Present the "What if..." sheet as a modal bottom sheet.
 ///
@@ -109,7 +110,12 @@ class _WhatIfSheetState extends ConsumerState<WhatIfSheet> {
                     max: 5,
                     divisions: 4,
                     label: '$_levels',
-                    onChanged: (v) => setState(() => _levels = v.round()),
+                    onChanged: AppHaptics.of(context).slider(
+                      (v) => setState(() => _levels = v.round()),
+                      min: 1,
+                      max: 5,
+                      stepped: true,
+                    ),
                   ),
                 ),
                 Text('$_levels'),

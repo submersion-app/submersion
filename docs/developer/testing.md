@@ -440,7 +440,8 @@ CI bundle, or through `flutter test` locally.
   The harness's `HttpClient` then answers that host from memory
   (`test/helpers/fake_hosts.dart`): a 503 "offline" by default, which is what
   the code meets on a device without a network, or a given response such as
-  `FakeResponse.json({...})`. `fakeHostRequests` lists what was asked. The
+  `FakeResponse.json({...})`, or `FakeResponse.bytes(...)` for a body that is
+  not text, such as a map tile. `fakeHostRequests` lists what was asked. The
   answer arrives inside a widget test's fake clock, and declarations last one
   test. `FakeResponse.redirect(location)` answers with a redirect: the
   harness's client follows redirects itself, as dart:io would, between fake

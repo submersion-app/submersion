@@ -10,11 +10,13 @@ void main() {
     int found = 0,
     bool busy = false,
     double? progress,
+    double? downloading,
   }) => labelsMenuModel(
     state: state,
     found: found,
     busy: busy,
     progress: progress,
+    downloading: downloading,
   );
 
   test('busy on a video reads the percentage and disables the action', () {
@@ -27,6 +29,25 @@ void main() {
     expect(m.line, LabelsStatusLine.analysingPercent);
     expect(m.progress, 0.42);
     expect(m.actionEnabled, isFalse);
+  });
+
+  test('a video still downloading for its scan reads how far the download '
+      'has got, ahead of the scan', () {
+    final m = model(
+      MediaAnalysisState.notAnalysed,
+      busy: true,
+      progress: 0,
+      downloading: 0.3,
+    );
+    expect(m.line, LabelsStatusLine.downloadingPercent);
+    expect(m.progress, 0.3);
+    expect(m.actionEnabled, isFalse);
+  });
+
+  test('a download is not told once the item is no longer busy', () {
+    final m = model(MediaAnalysisState.notAnalysed, downloading: 0.3);
+    expect(m.line, LabelsStatusLine.notAnalysed);
+    expect(m.actionEnabled, isTrue);
   });
 
   test('busy on a photo reads analysing, with no percentage', () {

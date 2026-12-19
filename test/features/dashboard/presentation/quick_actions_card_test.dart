@@ -160,6 +160,31 @@ void main() {
     );
   }
 
+  testWidgets('given room to spare, the card ends under its last button '
+      '(issue #5818)', (tester) async {
+    await tester.pumpWidget(
+      app(
+        body: (context) => Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360, maxHeight: 900),
+            child: const QuickActionsCard(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byType(Card));
+    final last = tester.getRect(
+      find.ancestor(
+        of: find.text('Emergency card'),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    expect(card.height, lessThan(900));
+    expect(card.bottom - last.bottom, lessThanOrEqualTo(16));
+  });
+
   for (final (label, page) in [
     ('Dive Planner', 'PLANNER-PAGE'),
     ('Insights', 'INSIGHTS-PAGE'),

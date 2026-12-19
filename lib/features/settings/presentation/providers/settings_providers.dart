@@ -56,6 +56,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_s
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
+import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 
 /// Which cylinders the simulated (ideal) ascent may breathe.
 enum AscentGasSet {
@@ -144,8 +145,10 @@ class SettingsKeys {
   /// `SightingTiming` name (issue #4727).
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';
 
-  /// Device-local: how sure the app must be before it names a fish, a
-  /// naming level's id (issue #4721).
+  /// How sure the app must be before it names a fish, a naming level's id
+  /// (issue #4721). Per-diver (synced) since v456 (issue #5844): this pref is
+  /// the store while no diver exists, and the value a diver row that has
+  /// never held one adopts.
   static const String marineLifeNamingLevel = 'species_id_naming_level';
 
   /// Device-local: the most animals one photo or video frame yields, in
@@ -235,6 +238,8 @@ class SettingsKeys {
   // Whether the isobaric counterdiffusion overlay shows every range or only
   // the flagged ones (device-local viewing preference, issue #4530).
   static const String counterdiffusionShowAll = 'counterdiffusion_show_all';
+  // Whether the app gives haptic feedback (device-local, issue #5715).
+  static const String hapticFeedbackEnabled = 'haptic_feedback_enabled';
 
   // Perdix-style media overlay preferences (device-local, stored directly in
   // SharedPreferences rather than per-diver in the DB).
@@ -884,6 +889,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Null means alphabetical by the name shown on screen.
   final List<String>? diveTypeOrder;
 
+  /// This diver's own order of dive roles, as dive role ids (issue #5581).
+  /// Null means the default order: built-in roles, then custom ones.
+  final List<String>? diveRoleOrder;
+
   /// Whether synthesized ("(est.)") tank pressure lines are drawn on the dive
   /// profile at all. Off means the estimate is never built, so no legend chip,
   /// tooltip row, or chart-options entry appears for it (issue #731).
@@ -1033,6 +1042,13 @@ class AppSettings implements UnitFormatterSettings {
   /// Per-diver (synced) since v389.
   final bool profileZoomTimeOnly;
 
+  /// How readily marine life identification suggests a species: a
+  /// `NamingLevel` id, or null while the diver has never chosen one, which
+  /// reads as the default level. Per-diver (synced) since v456 (issue
+  /// #5844): as a per-device pref it let two synced devices name, and count
+  /// to review, different species.
+  final String? marineLifeNamingLevel;
+
   /// The Zoom choice the two flags above stand for.
   ProfileZoomMode get profileZoomMode => ProfileZoomMode.fromFlags(
     timeOnly: profileZoomTimeOnly,
@@ -1047,6 +1063,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Whether the isobaric counterdiffusion overlay draws every range rather
   /// than only the flagged ones. Device-local (issue #4530).
   final bool counterdiffusionShowAll;
+
+  /// Whether the app gives haptic feedback on iOS and Android. Device-local:
+  /// it is about the phone in hand, not the diver (issue #5715).
+  final bool hapticFeedbackEnabled;
 
   /// Perdix-style media overlay: shown over photos/videos when enabled.
   /// Device-local, not per-diver.
@@ -1239,6 +1259,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
     this.diveTypeOrder,
+    this.diveRoleOrder,
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
     // Notification defaults
@@ -1298,8 +1319,10 @@ class AppSettings implements UnitFormatterSettings {
     this.homeQuickActionsPlaced = false,
     this.profileMetricsFollowViewport = false,
     this.profileZoomTimeOnly = false,
+    this.marineLifeNamingLevel,
     this.o2CellUnit = O2CellUnit.ppO2,
     this.counterdiffusionShowAll = false,
+    this.hapticFeedbackEnabled = true,
     this.perdixOverlayEnabled = false,
     this.perdixOverlayX,
     this.perdixOverlayY,
@@ -1511,6 +1534,8 @@ class AppSettings implements UnitFormatterSettings {
     Set<String>? favouriteDiveTypeIds,
     List<String>? diveTypeOrder,
     bool clearDiveTypeOrder = false,
+    List<String>? diveRoleOrder,
+    bool clearDiveRoleOrder = false,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
     bool? notificationsEnabled,
@@ -1576,8 +1601,10 @@ class AppSettings implements UnitFormatterSettings {
     bool? homeQuickActionsPlaced,
     bool? profileMetricsFollowViewport,
     bool? profileZoomTimeOnly,
+    String? marineLifeNamingLevel,
     O2CellUnit? o2CellUnit,
     bool? counterdiffusionShowAll,
+    bool? hapticFeedbackEnabled,
     bool? perdixOverlayEnabled,
     double? perdixOverlayX,
     double? perdixOverlayY,
@@ -1809,6 +1836,9 @@ class AppSettings implements UnitFormatterSettings {
       diveTypeOrder: clearDiveTypeOrder
           ? null
           : (diveTypeOrder ?? this.diveTypeOrder),
+      diveRoleOrder: clearDiveRoleOrder
+          ? null
+          : (diveRoleOrder ?? this.diveRoleOrder),
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
           this.defaultShowEstimatedTankPressure,
@@ -1907,9 +1937,13 @@ class AppSettings implements UnitFormatterSettings {
       profileMetricsFollowViewport:
           profileMetricsFollowViewport ?? this.profileMetricsFollowViewport,
       profileZoomTimeOnly: profileZoomTimeOnly ?? this.profileZoomTimeOnly,
+      marineLifeNamingLevel:
+          marineLifeNamingLevel ?? this.marineLifeNamingLevel,
       o2CellUnit: o2CellUnit ?? this.o2CellUnit,
       counterdiffusionShowAll:
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
+      hapticFeedbackEnabled:
+          hapticFeedbackEnabled ?? this.hapticFeedbackEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled ?? this.perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX ?? this.perdixOverlayX,
       perdixOverlayY: perdixOverlayY ?? this.perdixOverlayY,
@@ -2217,6 +2251,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     homeQuickActionsPlaced: state.homeQuickActionsPlaced,
     o2CellUnit: state.o2CellUnit,
     counterdiffusionShowAll: state.counterdiffusionShowAll,
+    hapticFeedbackEnabled: state.hapticFeedbackEnabled,
     perdixOverlayEnabled: state.perdixOverlayEnabled,
     perdixOverlayX: state.perdixOverlayX,
     perdixOverlayY: state.perdixOverlayY,
@@ -2299,12 +2334,16 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     // The Time only zoom choice (v389, issue #5069) follows the same rule.
     final zoomTimeOnlyPref = prefs.getBool(SettingsKeys.profileZoomTimeOnly);
+    // The marine life naming level (v456, issue #5844) too.
+    final namingLevelPref = prefs.getString(SettingsKeys.marineLifeNamingLevel);
     final o2CellUnit = O2CellUnit.values.firstWhere(
       (u) => u.name == prefs.getString(SettingsKeys.o2CellUnit),
       orElse: () => O2CellUnit.ppO2,
     );
     final counterdiffusionShowAll =
         prefs.getBool(SettingsKeys.counterdiffusionShowAll) ?? false;
+    final hapticFeedbackEnabled =
+        prefs.getBool(SettingsKeys.hapticFeedbackEnabled) ?? true;
     final perdixOverlayEnabled =
         prefs.getBool(SettingsKeys.perdixOverlayEnabled) ?? false;
     final perdixOverlayX = prefs.getDouble(SettingsKeys.perdixOverlayX);
@@ -2330,8 +2369,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         pscrRatio: pscrRatioPref ?? 100.0,
         profileMetricsFollowViewport: followViewportPref ?? false,
         profileZoomTimeOnly: zoomTimeOnlyPref ?? false,
+        marineLifeNamingLevel: namingLevelPref,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
+        hapticFeedbackEnabled: hapticFeedbackEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2358,6 +2399,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         homeQuickActionsPlaced: homeQuickActionsPlaced,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
+        hapticFeedbackEnabled: hapticFeedbackEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2389,15 +2431,24 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         zoomTimeOnlyPref != defaults.profileZoomTimeOnly
         ? zoomTimeOnlyPref
         : null;
+    // The pref was written only when the diver picked a level, but the
+    // default level is still not adopted: a forced write stamps the level's
+    // clock, and then this device's default would beat a level chosen on
+    // another device that upgraded first.
+    final namingLevelCandidate = namingLevelPref != NamingLevel.byDefault.id
+        ? namingLevelPref
+        : null;
     // Nothing to adopt (no pref, or only defaults): skip the row read.
     final unset =
         pscrRatioCandidate == null &&
             followViewportCandidate == null &&
-            zoomTimeOnlyCandidate == null
+            zoomTimeOnlyCandidate == null &&
+            namingLevelCandidate == null
         ? (
             pscrRatio: false,
             profileMetricsFollowViewport: false,
             profileZoomTimeOnly: false,
+            marineLifeNamingLevel: false,
           )
         : await _repository.unsetAdoptableColumns(diverId);
     final adoptPscrRatio = unset.pscrRatio ? pscrRatioCandidate : null;
@@ -2406,6 +2457,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         : null;
     final adoptZoomTimeOnly = unset.profileZoomTimeOnly
         ? zoomTimeOnlyCandidate
+        : null;
+    final adoptNamingLevel = unset.marineLifeNamingLevel
+        ? namingLevelCandidate
         : null;
 
     // Load settings from database
@@ -2417,12 +2471,14 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     final adopting =
         adoptPscrRatio != null ||
         adoptFollowViewport != null ||
-        adoptZoomTimeOnly != null;
+        adoptZoomTimeOnly != null ||
+        adoptNamingLevel != null;
     await _repository.adoptDeviceLocalValues(
       diverId,
       pscrRatio: adoptPscrRatio,
       profileMetricsFollowViewport: adoptFollowViewport,
       profileZoomTimeOnly: adoptZoomTimeOnly,
+      marineLifeNamingLevel: adoptNamingLevel,
     );
     final settings = adopting
         ? await _repository.getSettingsForDiver(diverId) ?? created
@@ -2445,6 +2501,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       homeQuickActionsPlaced: homeQuickActionsPlaced,
       o2CellUnit: o2CellUnit,
       counterdiffusionShowAll: counterdiffusionShowAll,
+      hapticFeedbackEnabled: hapticFeedbackEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX,
       perdixOverlayY: perdixOverlayY,
@@ -2537,6 +2594,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
           SettingsKeys.homeQuickActionsPlaced,
           state.homeQuickActionsPlaced,
         );
+        await prefs.setBool(
+          SettingsKeys.hapticFeedbackEnabled,
+          state.hapticFeedbackEnabled,
+        );
         final hiddenTiles = state.hiddenHomeKeyNumbers;
         if (hiddenTiles != null) {
           await prefs.setStringList(
@@ -2573,6 +2634,13 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
             SettingsKeys.profileZoomTimeOnly,
             state.profileZoomTimeOnly,
           );
+          final namingLevel = state.marineLifeNamingLevel;
+          if (namingLevel != null) {
+            await prefs.setString(
+              SettingsKeys.marineLifeNamingLevel,
+              namingLevel,
+            );
+          }
         }
         // No diver yet: the device-local pref is the seascape knobs' only
         // store; it is adopted into the diver row and retired on the first
@@ -2951,6 +3019,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   /// Returns the dive types to alphabetical order (issue #5418).
   Future<void> resetDiveTypeOrder() =>
       _update((s) => s.copyWith(clearDiveTypeOrder: true));
+
+  /// Sets this diver's own order of dive roles (issue #5581), as dive role
+  /// ids in order.
+  Future<void> setDiveRoleOrder(List<String> ids) {
+    final copy = List<String>.unmodifiable(ids);
+    return _update((s) => s.copyWith(diveRoleOrder: copy));
+  }
+
+  /// Returns the dive roles to their default order (issue #5581).
+  Future<void> resetDiveRoleOrder() =>
+      _update((s) => s.copyWith(clearDiveRoleOrder: true));
 
   Future<void> setApplyDefaultTankToImports(bool value) =>
       _update((s) => s.copyWith(applyDefaultTankToImports: value));
@@ -3947,11 +4026,21 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     },
   );
 
+  /// How readily marine life identification suggests a species, by
+  /// `NamingLevel` id (issue #5844). Per-diver, so every device names, and
+  /// counts to review, the same species.
+  Future<void> setMarineLifeNamingLevel(String id) =>
+      _update((s) => s.copyWith(marineLifeNamingLevel: id));
+
   Future<void> setO2CellUnit(O2CellUnit value) =>
       _update((s) => s.copyWith(o2CellUnit: value));
 
   Future<void> setCounterdiffusionShowAll(bool value) =>
       _update((s) => s.copyWith(counterdiffusionShowAll: value));
+
+  /// Turns the app's haptic feedback on or off on this device.
+  Future<void> setHapticFeedbackEnabled(bool value) =>
+      _update((s) => s.copyWith(hapticFeedbackEnabled: value));
 
   Future<void> setPerdixOverlayEnabled(bool value) =>
       _update((s) => s.copyWith(perdixOverlayEnabled: value));
