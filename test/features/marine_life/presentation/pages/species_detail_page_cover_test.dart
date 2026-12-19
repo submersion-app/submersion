@@ -95,6 +95,10 @@ void main() {
   late _Covers covers;
   late _Adopter adopter;
 
+  /// The picture the stored covers give, which a test changes as a
+  /// committed write would.
+  late SpeciesPicture storedPicture;
+
   Future<void> pump(
     WidgetTester tester, {
     SpeciesCover? cover,
@@ -108,6 +112,7 @@ void main() {
   }) async {
     covers = _Covers();
     adopter = _Adopter();
+    storedPicture = picture;
     await pumpSpeciesPage(
       tester,
       size: size,
@@ -120,7 +125,9 @@ void main() {
         speciesCoverAdopterProvider.overrideWithValue(adopter),
         speciesCoverPickerProvider.overrideWithValue((context) async => picks),
         speciesCoversProvider.overrideWith((ref) async => {'manta': ?cover}),
-        speciesPicturesProvider.overrideWith((ref) async => {'manta': picture}),
+        speciesPicturesProvider.overrideWith(
+          (ref) async => {'manta': storedPicture},
+        ),
         speciesCropsProvider('manta').overrideWith((ref) async => const []),
         if (capabilities != null)
           deviceCapabilitiesProvider.overrideWithValue(capabilities),
@@ -198,6 +205,21 @@ void main() {
     expect(adopter.tiles, [('d1', 'manta', 'good', null)]);
     expect(adopter.queued, ['good']);
     expect(covers.calls, isEmpty);
+  });
+
+  testWidgets('after Save the hero shows the new cover, not the old one '
+      'while the pictures reload', (tester) async {
+    await pump(tester);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+    );
+    // What the save's commit makes the stored pictures give.
+    storedPicture = PhotoPicture(testPhoto('good'));
+
+    await save(tester);
+    expect(find.text(l.forms_save), findsNothing, reason: 'locked again');
+    expect(heroPicture(tester), PhotoPicture(testPhoto('good')));
   });
 
   testWidgets('Cancel drops a chosen cover (issue #5916)', (tester) async {

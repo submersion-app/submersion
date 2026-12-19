@@ -48,6 +48,8 @@ mixin _SpeciesDetailPageEditing
     final service = ref.read(speciesEditSaveServiceProvider);
     final enqueue = ref.read(mediaStoreEnqueueProvider);
     final adopter = ref.read(speciesCoverAdopterProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final coverHeld = heldSpeciesCover(session) != null;
     final result = await service.save(
       // The species the sitting was opened on, whatever the page shows by
       // the time the write is asked for.
@@ -71,6 +73,25 @@ mixin _SpeciesDetailPageEditing
     // makes it newly eligible: best effort, as the adopter's own check is.
     final cover = speciesCoverWritten(session);
     if (cover != null) await adopter.queueIfNewlyEligible(cover);
+    if (coverHeld) await _refreshPictures(container);
+  }
+
+  /// Reloads the stored pictures before the sitting ends, so the hero goes
+  /// from the held cover straight to the one just written, never back to
+  /// the old one while the cover repository's change notice is on its way
+  /// (issue #5916). The save has committed: a reload that fails only
+  /// leaves that notice to bring the picture.
+  Future<void> _refreshPictures(ProviderContainer container) async {
+    container
+      ..invalidate(speciesCoversProvider)
+      ..invalidate(speciesCoverCropsProvider)
+      ..invalidate(speciesCoverPhotosProvider)
+      ..invalidate(speciesPicturesProvider);
+    try {
+      await container.read(speciesPicturesProvider.future);
+    } catch (_) {
+      // The change notice reloads it again.
+    }
   }
 
   @override
