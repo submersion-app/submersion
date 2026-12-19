@@ -44773,6 +44773,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Cilindro $number: função';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Mergulho atualizado a partir do arquivo original';
 

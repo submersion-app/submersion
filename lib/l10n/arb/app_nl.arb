@@ -12499,6 +12499,7 @@
   "handSetReview_cylinderStartPressure": "Fles {number}: begindruk",
   "handSetReview_cylinderEndPressure": "Fles {number}: einddruk",
   "handSetReview_cylinderVolume": "Fles {number}: volume",
+  "handSetReview_cylinderRole": "Fles {number}: rol",
   "diveLog_detail_resyncSuccess": "Duik bijgewerkt vanuit het originele bestand",
   "diveLog_detail_resyncFailed_diveMissing": "Kan niet opnieuw synchroniseren: deze duik bestaat niet meer",
   "diveLog_detail_resyncFailed_noStoredFile": "Kan niet opnieuw synchroniseren: er is geen origineel bestand opgeslagen voor deze duik",

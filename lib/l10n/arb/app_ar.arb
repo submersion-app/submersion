@@ -12499,6 +12499,7 @@
   "handSetReview_cylinderStartPressure": "أسطوانة {number}: الضغط الابتدائي",
   "handSetReview_cylinderEndPressure": "أسطوانة {number}: الضغط النهائي",
   "handSetReview_cylinderVolume": "أسطوانة {number}: الحجم",
+  "handSetReview_cylinderRole": "أسطوانة {number}: الدور",
   "diveLog_detail_resyncSuccess": "تم تحديث الغطسة من الملف الأصلي",
   "diveLog_detail_resyncFailed_diveMissing": "تعذّرت إعادة المزامنة: لم تعد هذه الغطسة موجودة",
   "diveLog_detail_resyncFailed_noStoredFile": "تعذّرت إعادة المزامنة: لا يوجد ملف أصلي محفوظ لهذه الغطسة",

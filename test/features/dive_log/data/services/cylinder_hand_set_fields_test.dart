@@ -13,6 +13,8 @@ void main() {
     startPressure: Value(220.0),
     endPressure: Value(110.0),
     volume: Value(11.1),
+    tankRole: Value('bailout'),
+    roleSource: Value(null),
   );
 
   Set<String> present(DiveTanksCompanion c) => {
@@ -21,6 +23,8 @@ void main() {
     if (c.startPressure.present) 'start',
     if (c.endPressure.present) 'end',
     if (c.volume.present) 'volume',
+    if (c.tankRole.present) 'role',
+    if (c.roleSource.present) 'roleSource',
   };
 
   test('each field leaves out only its own columns', () {
@@ -30,10 +34,39 @@ void main() {
           field: present(field.leaveOut(write)),
       },
       {
-        CylinderHandSetField.gasMix: {'start', 'end', 'volume'},
-        CylinderHandSetField.startPressure: {'o2', 'he', 'end', 'volume'},
-        CylinderHandSetField.endPressure: {'o2', 'he', 'start', 'volume'},
-        CylinderHandSetField.volume: {'o2', 'he', 'start', 'end'},
+        CylinderHandSetField.gasMix: {
+          'start',
+          'end',
+          'volume',
+          'role',
+          'roleSource',
+        },
+        CylinderHandSetField.startPressure: {
+          'o2',
+          'he',
+          'end',
+          'volume',
+          'role',
+          'roleSource',
+        },
+        CylinderHandSetField.endPressure: {
+          'o2',
+          'he',
+          'start',
+          'volume',
+          'role',
+          'roleSource',
+        },
+        CylinderHandSetField.volume: {
+          'o2',
+          'he',
+          'start',
+          'end',
+          'role',
+          'roleSource',
+        },
+        // Issue #5801: a role the diver set keeps its source with it.
+        CylinderHandSetField.role: {'o2', 'he', 'start', 'end', 'volume'},
       },
     );
   });

@@ -42075,6 +42075,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return '气瓶 $number：角色';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => '潜水记录已根据原始文件更新';
 
   @override

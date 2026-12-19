@@ -44816,6 +44816,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Bombola $number: ruolo';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Immersione aggiornata dal file originale';
 

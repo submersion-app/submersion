@@ -8,6 +8,7 @@ import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -168,6 +169,9 @@ String handSetReviewLabel(HandSetReviewChange change, AppLocalizations l10n) =>
         CylinderHandSetField.volume => l10n.handSetReview_cylinderVolume(
           c.cylinderNumber,
         ),
+        CylinderHandSetField.role => l10n.handSetReview_cylinderRole(
+          c.cylinderNumber,
+        ),
       },
       final HandSetChange c => handSetFieldLabel(c.field, l10n),
       _ => '',
@@ -255,6 +259,13 @@ String cylinderHandSetValueText(
       extra: extra,
       precise: precise,
     ),
+    // A role this version does not know (a newer peer's) reads as stored.
+    (CylinderHandSetField.role, final String name) =>
+      TankRole.values
+              .where((role) => role.name == name)
+              .firstOrNull
+              ?.localizedName(l10n) ??
+          name,
     _ => null,
   };
   return text ?? l10n.common_placeholder_notSet;
