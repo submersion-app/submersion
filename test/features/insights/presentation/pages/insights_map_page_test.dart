@@ -278,8 +278,35 @@ void main() {
     });
 
     testWidgets('resizing across the dock width keeps where the map is '
-        'looking', (tester) async {
-      await pumpAt(tester, desktop, embedded: true, data: clustered);
+        'looking, even when it opened on sites already loaded', (tester) async {
+      tester.view.physicalSize = desktop;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      // Load the sites before the page opens, as a return visit does, so
+      // the map is built with an opening fit it could apply again.
+      final show = ValueNotifier(false);
+      addTearDown(show.dispose);
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: await overrides(data: clustered),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: show,
+            builder: (context, on, _) => on
+                ? const Scaffold(body: InsightsMapPage(embedded: true))
+                : Consumer(
+                    builder: (context, ref, _) {
+                      ref.watch(siteMapAggregatesProvider);
+                      return const SizedBox.shrink();
+                    },
+                  ),
+          ),
+        ),
+      );
+      await settle(tester);
+      show.value = true;
+      await settle(tester);
+
       final controller = tester
           .widget<FlutterMap>(find.byType(FlutterMap))
           .mapController!;
@@ -288,13 +315,30 @@ void main() {
 
       tester.view.physicalSize = const Size(800, 900);
       await settle(tester);
-      final camera = tester
-          .widget<FlutterMap>(find.byType(FlutterMap))
-          .mapController!
-          .camera;
+      final camera = controller.camera;
       expect(camera.zoom, closeTo(9, 0.01));
       expect(camera.center.latitude, closeTo(12.1, 0.01));
       expect(camera.center.longitude, closeTo(-68.3, 0.01));
+    });
+
+    testWidgets('a cluster that still holds at high zoom opens where it is '
+        'instead of zooming out', (tester) async {
+      // About 33 m apart: still one bubble at zoom 16, past the zoom a
+      // tapped cluster frames to.
+      await pumpAt(
+        tester,
+        desktop,
+        embedded: true,
+        data: [_site('a', 0, 0), _site('b', 0, 0.0003), _site('c', 40, 100)],
+      );
+      final controller = tester
+          .widget<FlutterMap>(find.byType(FlutterMap))
+          .mapController!;
+      controller.move(const LatLng(0, 0.00015), 16);
+      await settle(tester);
+
+      await tapCluster(tester);
+      expect(controller.camera.zoom, closeTo(16, 0.01));
     });
   });
 
@@ -557,6 +601,30 @@ void main() {
       find.text('Dives appear here once their sites have coordinates.'),
       findsNothing,
     );
+  });
+
+  testWidgets('with a filter whose dives are all off the map, the empty '
+      'state says they need coordinates, not that nothing matched', (
+    tester,
+  ) async {
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(data: const [], offMap: const ['d1']),
+          insightsFilterProvider.overrideWith(
+            (ref) => const DiveFilterState(minDepth: 200),
+          ),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('No dives match your filters'), findsNothing);
+    expect(find.text('No dives on the map yet'), findsOneWidget);
   });
 
   testWidgets('no empty state while the sites are still loading', (

@@ -333,7 +333,7 @@ void main() {
       ],
     );
     expect(find.text('Suppenschildkröte'), findsOneWidget);
-    expect(find.text('Ammenhai'), findsOneWidget);
+    expect(find.text('Atlantischer Ammenhai'), findsOneWidget);
     expect(find.text('Walhai'), findsOneWidget);
     expect(find.text('Weißer Hai'), findsNothing);
     expect(find.text('Whale Shark'), findsNothing);

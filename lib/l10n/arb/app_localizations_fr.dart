@@ -11770,6 +11770,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $share sur $total';
+  }
+
+  @override
   String diveLog_cylinders_mod(String depth) {
     return 'PMU $depth';
   }
@@ -18962,6 +18967,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisir la date de révision';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Effacer l\'heure';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Les plongées à partir de cette heure comptent pour le nouvel intervalle. Sans heure, toutes les plongées de ce jour comptent.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Heure';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Non définie';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Choisir l\'heure de révision';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Type de révision';
 
   @override
@@ -23051,6 +23073,310 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nav_courses => 'Cours';
 
   @override
+  String get nav_reference => 'Référence';
+
+  @override
+  String get training_reference_handSignals_title => 'Signes de la main';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Sous l\'eau, en surface et à la lampe';
+
+  @override
+  String get training_reference_pickTopic =>
+      'Choisissez un sujet pour le lire.';
+
+  @override
+  String get training_signals_briefingNote =>
+      'Les signes varient selon les organismes et les régions. Convenez-en avec votre binôme lors du briefing.';
+
+  @override
+  String get training_signals_credit =>
+      'Illustrations : Peter Southwood et Thomei08 via Wikimedia Commons, et les contributeurs de Submersion. CC BY-SA 3.0.';
+
+  @override
+  String get training_signals_group_basics => 'Bases';
+
+  @override
+  String get training_signals_group_air => 'Air';
+
+  @override
+  String get training_signals_group_buddy => 'Binôme et direction';
+
+  @override
+  String get training_signals_group_problems => 'Problèmes';
+
+  @override
+  String get training_signals_group_surface => 'En surface';
+
+  @override
+  String get training_signals_group_light => 'Signes à la lampe';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how =>
+      'Formez un anneau avec le pouce et l\'index, les autres doigts tendus.';
+
+  @override
+  String get training_signals_ok_means => 'Ça va ? Ou, en réponse : ça va.';
+
+  @override
+  String get training_signals_problem_name => 'Problème';
+
+  @override
+  String get training_signals_problem_how =>
+      'Main à plat, paume vers le bas, doigts écartés, que l\'on fait basculer de gauche à droite.';
+
+  @override
+  String get training_signals_problem_means =>
+      'Quelque chose ne va pas. Montrez le problème si possible.';
+
+  @override
+  String get training_signals_up_name => 'Remonter';
+
+  @override
+  String get training_signals_up_how => 'Poing fermé, pouce vers le haut.';
+
+  @override
+  String get training_signals_up_means =>
+      'On remonte, ou on termine la plongée.';
+
+  @override
+  String get training_signals_down_name => 'Descendre';
+
+  @override
+  String get training_signals_down_how => 'Poing fermé, pouce vers le bas.';
+
+  @override
+  String get training_signals_down_means => 'On descend.';
+
+  @override
+  String get training_signals_stop_name => 'Stop';
+
+  @override
+  String get training_signals_stop_how =>
+      'Main levée à plat, doigts serrés, paume tournée vers votre binôme.';
+
+  @override
+  String get training_signals_stop_means =>
+      'Arrêtez-vous, ou restez où vous êtes.';
+
+  @override
+  String get training_signals_slowDown_name => 'Ralentir';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'Main à plat, paume vers le bas, qui monte et descend lentement.';
+
+  @override
+  String get training_signals_slowDown_means =>
+      'Ralentissez, doucement, détendez-vous.';
+
+  @override
+  String get training_signals_levelOff_name => 'Stabiliser';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'Main à plat, paume vers le bas, doigts écartés, déplacée lentement de gauche à droite.';
+
+  @override
+  String get training_signals_levelOff_means => 'Restez à cette profondeur.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'Réserve';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'Levez le poing fermé et tenez-le immobile, paume vers l\'avant.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'Il me reste peu de gaz, ou je suis sur la réserve.';
+
+  @override
+  String get training_signals_outOfAir_name => 'Plus d\'air';
+
+  @override
+  String get training_signals_outOfAir_how =>
+      'Passez la main à plat en travers de la gorge.';
+
+  @override
+  String get training_signals_outOfAir_means =>
+      'Je n\'ai plus d\'air. Urgence.';
+
+  @override
+  String get training_signals_shareAir_name => 'Partager l\'air';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'Montrez votre bouche, doigts et pouce réunis, en faisant des allers-retours.';
+
+  @override
+  String get training_signals_shareAir_means =>
+      'Donnez-moi de l\'air maintenant.';
+
+  @override
+  String get training_signals_checkGas_name => 'Vérifiez votre gaz';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'Une main à plat, paume vers le haut, sur laquelle on pose deux doigts de l\'autre main.';
+
+  @override
+  String get training_signals_checkGas_means =>
+      'Combien de gaz vous reste-t-il ?';
+
+  @override
+  String get training_signals_stayTogether_name => 'Restez ensemble';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'Les deux index côte à côte, qui se touchent.';
+
+  @override
+  String get training_signals_stayTogether_means => 'Restez avec votre binôme.';
+
+  @override
+  String get training_signals_followMe_name => 'Suivez-moi';
+
+  @override
+  String get training_signals_followMe_how =>
+      'Indiquez la direction avec l\'index.';
+
+  @override
+  String get training_signals_followMe_means =>
+      'Suivez-moi dans cette direction.';
+
+  @override
+  String get training_signals_look_name => 'Regardez';
+
+  @override
+  String get training_signals_look_how =>
+      'Montrez vos yeux avec deux doigts, puis ce qu\'il faut voir.';
+
+  @override
+  String get training_signals_look_means => 'Regardez ça.';
+
+  @override
+  String get training_signals_turnAround_name => 'Demi-tour';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'Index levé, qu\'on fait tourner en cercle.';
+
+  @override
+  String get training_signals_turnAround_means =>
+      'Faites demi-tour, ou rentrez.';
+
+  @override
+  String get training_signals_earProblem_name => 'Problème d\'oreille';
+
+  @override
+  String get training_signals_earProblem_how => 'Montrez votre oreille.';
+
+  @override
+  String get training_signals_earProblem_means =>
+      'Je n\'arrive pas à équilibrer cette oreille.';
+
+  @override
+  String get training_signals_cramp_name => 'Crampe';
+
+  @override
+  String get training_signals_cramp_how =>
+      'Fermez et ouvrez le poing, puis montrez la crampe.';
+
+  @override
+  String get training_signals_cramp_means => 'J\'ai une crampe.';
+
+  @override
+  String get training_signals_cold_name => 'Froid';
+
+  @override
+  String get training_signals_cold_how =>
+      'Croisez les bras et frottez-vous le haut des bras.';
+
+  @override
+  String get training_signals_cold_means => 'J\'ai froid.';
+
+  @override
+  String get training_signals_dizzy_name => 'Vertige';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'Faites tourner l\'index à côté de la tête.';
+
+  @override
+  String get training_signals_dizzy_means => 'J\'ai le vertige.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK, main sur la tête';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'Touchez le sommet de la tête d\'une main, coude vers l\'extérieur.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'Ça va. Visible de plus loin que le signe de la main.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK, les deux bras';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'Joignez les deux mains au-dessus de la tête en un grand anneau.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'Ça va. Visible de loin, par exemple depuis le bateau.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'Au secours';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'Agitez un bras ou les deux en grand arc de cercle.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'Urgence. Venez me chercher maintenant.';
+
+  @override
+  String get training_signals_lightOk_name => 'OK à la lampe';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'Décrivez lentement un cercle avec le faisceau sur le fond.';
+
+  @override
+  String get training_signals_lightOk_means =>
+      'Ça va ? Ou, en réponse : ça va.';
+
+  @override
+  String get training_signals_lightAttention_name => 'Attention';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'Déplacez lentement le faisceau de gauche à droite.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'Regardez-moi, ou regardez ici.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'Urgence';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'Agitez rapidement le faisceau de gauche à droite jusqu\'à ce que votre binôme regarde, puis détournez-le de ses yeux.';
+
+  @override
+  String get training_signals_lightEmergency_means =>
+      'J\'ai besoin d\'aide maintenant.';
+
+  @override
   String get nav_diveCenters => 'Centres de plongée';
 
   @override
@@ -26685,6 +27011,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'Interv. surface';
 
   @override
+  String get navShortcut_short_unitConverter => 'Unités';
+
+  @override
   String get navShortcut_short_blender => 'Mélangeur';
 
   @override
@@ -30058,6 +30387,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Date d\'entretien';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Heure d\'entretien';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>
@@ -47899,6 +48231,93 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get planning_card_cnsOtu_subtitle =>
       'Diminution en direct depuis votre dernière plongée';
+
+  @override
+  String get planning_card_unitConverter_title => 'Convertisseur d\'unités';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Profondeur, pression, blocs et consommation de gaz';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Volume de gaz';
+
+  @override
+  String get unitConverter_category_cylinder => 'Bloc';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'Votre unité';
+
+  @override
+  String get unitConverter_error_number => 'Saisissez un nombre';
+
+  @override
+  String get unitConverter_error_notNegative => 'Saisissez zéro ou plus';
+
+  @override
+  String get unitConverter_error_positive => 'Doit être supérieur à 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Volume en eau';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Capacité nominale';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Pression de service';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Correspond à $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Interprété comme $name, capacité nominale $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Personnalisé';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (volume par minute)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (pression par minute)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Mesuré sur';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Litres par minute';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Pieds cubes par minute';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar par minute';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI par minute';
+
+  @override
+  String get unitConverter_commonValues => 'Valeurs courantes';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Mesuré sur $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Modifier';
 
   @override
   String get settings_section_safety_title => 'Sécurité';

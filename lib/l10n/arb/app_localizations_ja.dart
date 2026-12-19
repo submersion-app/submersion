@@ -11289,6 +11289,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $total中$share';
+  }
+
+  @override
   String diveLog_cylinders_mod(String depth) {
     return 'MOD $depth';
   }
@@ -18249,6 +18254,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_serviceDialog_serviceDateSemanticLabel => 'メンテナンス日を選択';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => '時刻をクリア';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'この時刻以降のダイブが新しい周期に数えられます。時刻がない場合は、その日のすべてのダイブが数えられます。';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => '時刻';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => '未設定';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel => 'メンテナンス時刻を選択';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'メンテナンスの種類';
 
   @override
@@ -22138,6 +22159,271 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nav_courses => 'コース';
 
   @override
+  String get nav_reference => 'リファレンス';
+
+  @override
+  String get training_reference_handSignals_title => 'ハンドシグナル';
+
+  @override
+  String get training_reference_handSignals_subtitle => '水中、水面、ライトでのサイン';
+
+  @override
+  String get training_reference_pickTopic => '読みたいトピックを選んでください。';
+
+  @override
+  String get training_signals_briefingNote =>
+      'サインは指導団体や地域によって異なります。ブリーフィングでバディと確認しましょう。';
+
+  @override
+  String get training_signals_credit =>
+      'イラスト：Peter Southwood、Thomei08（Wikimedia Commons より）、Submersion の貢献者。CC BY-SA 3.0。';
+
+  @override
+  String get training_signals_group_basics => '基本';
+
+  @override
+  String get training_signals_group_air => 'エア';
+
+  @override
+  String get training_signals_group_buddy => 'バディと方向';
+
+  @override
+  String get training_signals_group_problems => 'トラブル';
+
+  @override
+  String get training_signals_group_surface => '水面';
+
+  @override
+  String get training_signals_group_light => 'ライトサイン';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how => '親指と人差し指で輪を作り、ほかの指はまっすぐ伸ばします。';
+
+  @override
+  String get training_signals_ok_means => '大丈夫？または返事として：大丈夫。';
+
+  @override
+  String get training_signals_problem_name => '異常あり';
+
+  @override
+  String get training_signals_problem_how => '手のひらを下に向けて指を開き、左右に揺らします。';
+
+  @override
+  String get training_signals_problem_means => '何かがおかしい。できれば問題の箇所を指し示します。';
+
+  @override
+  String get training_signals_up_name => '浮上';
+
+  @override
+  String get training_signals_up_how => 'こぶしを握り、親指を上に向けます。';
+
+  @override
+  String get training_signals_up_means => '浮上する、またはダイビングを終了します。';
+
+  @override
+  String get training_signals_down_name => '潜降';
+
+  @override
+  String get training_signals_down_how => 'こぶしを握り、親指を下に向けます。';
+
+  @override
+  String get training_signals_down_means => '潜降します。';
+
+  @override
+  String get training_signals_stop_name => '止まれ';
+
+  @override
+  String get training_signals_stop_how => '指をそろえた手のひらをバディに向けて立てます。';
+
+  @override
+  String get training_signals_stop_means => '止まる、またはその場で待ちます。';
+
+  @override
+  String get training_signals_slowDown_name => 'ゆっくり';
+
+  @override
+  String get training_signals_slowDown_how => '手のひらを下に向けた手を、ゆっくり上下に動かします。';
+
+  @override
+  String get training_signals_slowDown_means => 'スピードを落として、落ち着いて、リラックス。';
+
+  @override
+  String get training_signals_levelOff_name => '水深維持';
+
+  @override
+  String get training_signals_levelOff_how => '手のひらを下に向けて指を開き、ゆっくり左右に動かします。';
+
+  @override
+  String get training_signals_levelOff_means => 'この水深を保ちます。';
+
+  @override
+  String get training_signals_lowOnAir_name => '残圧少';
+
+  @override
+  String get training_signals_lowOnAir_how => '握ったこぶしを手のひら側を前に向けて掲げ、動かさずに保ちます。';
+
+  @override
+  String get training_signals_lowOnAir_means => 'ガスが少ない、またはリザーブに入りました。';
+
+  @override
+  String get training_signals_outOfAir_name => 'エア切れ';
+
+  @override
+  String get training_signals_outOfAir_how => '平らにした手で喉を横に切るように動かします。';
+
+  @override
+  String get training_signals_outOfAir_means => 'エアがなくなった。緊急事態です。';
+
+  @override
+  String get training_signals_shareAir_name => 'エアをちょうだい';
+
+  @override
+  String get training_signals_shareAir_how => '指先と親指をそろえて口を指し、手を前後に動かします。';
+
+  @override
+  String get training_signals_shareAir_means => '今すぐエアを分けてください。';
+
+  @override
+  String get training_signals_checkGas_name => '残圧確認';
+
+  @override
+  String get training_signals_checkGas_how =>
+      '片手を手のひら上向きに広げ、もう片方の手の2本指をその上に置きます。';
+
+  @override
+  String get training_signals_checkGas_means => '残圧はどれくらい？';
+
+  @override
+  String get training_signals_stayTogether_name => '一緒にいよう';
+
+  @override
+  String get training_signals_stayTogether_how => '両手の人差し指を並べてくっつけます。';
+
+  @override
+  String get training_signals_stayTogether_means => 'バディと離れないで。';
+
+  @override
+  String get training_signals_followMe_name => 'ついてきて';
+
+  @override
+  String get training_signals_followMe_how => '人差し指で進む方向を示します。';
+
+  @override
+  String get training_signals_followMe_means => 'この方向について来てください。';
+
+  @override
+  String get training_signals_look_name => '見て';
+
+  @override
+  String get training_signals_look_how => '2本の指で自分の目を指し、次に見せたいものを指します。';
+
+  @override
+  String get training_signals_look_means => 'あれを見て。';
+
+  @override
+  String get training_signals_turnAround_name => '引き返す';
+
+  @override
+  String get training_signals_turnAround_how => '人差し指を立てて円を描きます。';
+
+  @override
+  String get training_signals_turnAround_means => '向きを変える、または引き返します。';
+
+  @override
+  String get training_signals_earProblem_name => '耳の不調';
+
+  @override
+  String get training_signals_earProblem_how => '自分の耳を指します。';
+
+  @override
+  String get training_signals_earProblem_means => 'この耳の耳抜きができません。';
+
+  @override
+  String get training_signals_cramp_name => '足がつった';
+
+  @override
+  String get training_signals_cramp_how => 'こぶしを握ったり開いたりしてから、つった場所を指します。';
+
+  @override
+  String get training_signals_cramp_means => 'つっています。';
+
+  @override
+  String get training_signals_cold_name => '寒い';
+
+  @override
+  String get training_signals_cold_how => '腕を組み、二の腕をさすります。';
+
+  @override
+  String get training_signals_cold_means => '寒いです。';
+
+  @override
+  String get training_signals_dizzy_name => 'めまい';
+
+  @override
+  String get training_signals_dizzy_how => '頭の横で人差し指をくるくる回します。';
+
+  @override
+  String get training_signals_dizzy_means => 'めまいがします。';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK（頭に手）';
+
+  @override
+  String get training_signals_surfaceOkHead_how => '片手で頭のてっぺんに触れ、ひじを横に張ります。';
+
+  @override
+  String get training_signals_surfaceOkHead_means => '大丈夫です。手のサインより遠くから見えます。';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK（両腕）';
+
+  @override
+  String get training_signals_surfaceOkArms_how => '両手を頭の上で合わせて大きな輪を作ります。';
+
+  @override
+  String get training_signals_surfaceOkArms_means => '大丈夫です。ボートなど遠くからでも見えます。';
+
+  @override
+  String get training_signals_surfaceDistress_name => '助けて';
+
+  @override
+  String get training_signals_surfaceDistress_how => '片腕または両腕を大きく弧を描くように振ります。';
+
+  @override
+  String get training_signals_surfaceDistress_means => '緊急事態です。すぐに迎えに来てください。';
+
+  @override
+  String get training_signals_lightOk_name => 'ライトでOK';
+
+  @override
+  String get training_signals_lightOk_how => 'ライトの光で水底にゆっくり円を描きます。';
+
+  @override
+  String get training_signals_lightOk_means => '大丈夫？または返事として：大丈夫。';
+
+  @override
+  String get training_signals_lightAttention_name => '注意';
+
+  @override
+  String get training_signals_lightAttention_how => 'ライトの光をゆっくり左右に動かします。';
+
+  @override
+  String get training_signals_lightAttention_means => 'こっちを見て、またはここを見て。';
+
+  @override
+  String get training_signals_lightEmergency_name => '緊急';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'バディが気づくまで光をすばやく左右に振り、その後は目に向けないようにします。';
+
+  @override
+  String get training_signals_lightEmergency_means => '今すぐ助けが必要です。';
+
+  @override
   String get nav_diveCenters => 'ダイブセンター';
 
   @override
@@ -25604,6 +25890,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => '水面休息';
 
   @override
+  String get navShortcut_short_unitConverter => '単位';
+
+  @override
   String get navShortcut_short_blender => 'ブレンダー';
 
   @override
@@ -28701,6 +28990,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'メンテナンス日';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'メンテナンス時刻';
 
   @override
   String get settings_conflict_field_serviceReminderDays => 'メンテナンスのリマインダー日数';
@@ -45726,6 +46018,92 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => '前回のダイブ以降のリアルタイムの減衰';
+
+  @override
+  String get planning_card_unitConverter_title => '単位換算';
+
+  @override
+  String get planning_card_unitConverter_subtitle => '水深、圧力、シリンダー、ガス消費';
+
+  @override
+  String get unitConverter_category_gasVolume => 'ガス量';
+
+  @override
+  String get unitConverter_category_cylinder => 'シリンダー';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'あなたの単位';
+
+  @override
+  String get unitConverter_error_number => '数値を入力してください';
+
+  @override
+  String get unitConverter_error_notNegative => '0以上を入力してください';
+
+  @override
+  String get unitConverter_error_positive => '0より大きい値を入力してください';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity、$unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => '内容積';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => '定格容量';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => '使用圧力';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return '$name に一致';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return '$name として扱います（定格 $rated cuft）';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'カスタム';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV（毎分の体積）';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC（毎分の圧力）';
+
+  @override
+  String get unitConverter_rates_measuredOn => '計測したシリンダー';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'リットル毎分';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => '立方フィート毎分';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'バール毎分';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI毎分';
+
+  @override
+  String get unitConverter_commonValues => 'よく使う値';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return '計測したシリンダー: $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => '変更';
 
   @override
   String get settings_section_safety_title => '安全';

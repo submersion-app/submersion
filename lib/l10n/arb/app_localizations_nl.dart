@@ -11666,6 +11666,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $share van $total';
+  }
+
+  @override
   String diveLog_cylinders_mod(String depth) {
     return 'MOD $depth';
   }
@@ -18818,6 +18823,23 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies servicedatum';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Tijd wissen';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Duiken vanaf dit tijdstip tellen mee voor het nieuwe interval. Zonder tijd telt elke duik van die dag mee.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Tijd';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Niet ingesteld';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Kies servicetijd';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Type service';
 
   @override
@@ -22870,6 +22892,302 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nav_courses => 'Cursussen';
 
   @override
+  String get nav_reference => 'Naslag';
+
+  @override
+  String get training_reference_handSignals_title => 'Handsignalen';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Onder water, aan de oppervlakte en met een lamp';
+
+  @override
+  String get training_reference_pickTopic =>
+      'Kies een onderwerp om het te lezen.';
+
+  @override
+  String get training_signals_briefingNote =>
+      'Signalen verschillen per organisatie en regio. Spreek ze tijdens de briefing af met je buddy.';
+
+  @override
+  String get training_signals_credit =>
+      'Illustraties: Peter Southwood en Thomei08 via Wikimedia Commons, en bijdragers aan Submersion. CC BY-SA 3.0.';
+
+  @override
+  String get training_signals_group_basics => 'Basis';
+
+  @override
+  String get training_signals_group_air => 'Lucht';
+
+  @override
+  String get training_signals_group_buddy => 'Buddy en richting';
+
+  @override
+  String get training_signals_group_problems => 'Problemen';
+
+  @override
+  String get training_signals_group_surface => 'Aan de oppervlakte';
+
+  @override
+  String get training_signals_group_light => 'Lampsignalen';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how =>
+      'Vorm een ring met duim en wijsvinger, de andere vingers gestrekt.';
+
+  @override
+  String get training_signals_ok_means =>
+      'Alles goed? Of als antwoord: alles goed.';
+
+  @override
+  String get training_signals_problem_name => 'Probleem';
+
+  @override
+  String get training_signals_problem_how =>
+      'Platte hand met de handpalm omlaag en gespreide vingers, heen en weer kantelen.';
+
+  @override
+  String get training_signals_problem_means =>
+      'Er is iets mis. Wijs zo mogelijk het probleem aan.';
+
+  @override
+  String get training_signals_up_name => 'Omhoog';
+
+  @override
+  String get training_signals_up_how => 'Vuist met de duim omhoog.';
+
+  @override
+  String get training_signals_up_means => 'Opstijgen of de duik beëindigen.';
+
+  @override
+  String get training_signals_down_name => 'Omlaag';
+
+  @override
+  String get training_signals_down_how => 'Vuist met de duim omlaag.';
+
+  @override
+  String get training_signals_down_means => 'Afdalen.';
+
+  @override
+  String get training_signals_stop_name => 'Stop';
+
+  @override
+  String get training_signals_stop_how =>
+      'Steek een platte hand op, vingers tegen elkaar, handpalm naar je buddy.';
+
+  @override
+  String get training_signals_stop_means => 'Stop, of blijf waar je bent.';
+
+  @override
+  String get training_signals_slowDown_name => 'Rustig aan';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'Beweeg een platte hand, handpalm omlaag, langzaam op en neer.';
+
+  @override
+  String get training_signals_slowDown_means => 'Rustig aan, kalm, ontspan.';
+
+  @override
+  String get training_signals_levelOff_name => 'Diepte houden';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'Beweeg een platte hand, handpalm omlaag en vingers gespreid, langzaam heen en weer.';
+
+  @override
+  String get training_signals_levelOff_means => 'Blijf op deze diepte.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'Weinig lucht';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'Houd een gebalde vuist stil omhoog, met de handpalm naar voren.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'Ik heb weinig gas, of zit op reserve.';
+
+  @override
+  String get training_signals_outOfAir_name => 'Geen lucht';
+
+  @override
+  String get training_signals_outOfAir_how =>
+      'Haal een platte hand langs je keel.';
+
+  @override
+  String get training_signals_outOfAir_means =>
+      'Ik heb geen lucht meer. Noodgeval.';
+
+  @override
+  String get training_signals_shareAir_name => 'Lucht delen';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'Wijs met samengeknepen vingers en duim naar je mond en beweeg de hand heen en weer.';
+
+  @override
+  String get training_signals_shareAir_means => 'Geef me nu lucht.';
+
+  @override
+  String get training_signals_checkGas_name => 'Controleer je gas';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'Houd een hand plat met de handpalm omhoog en leg er twee vingers van de andere hand op.';
+
+  @override
+  String get training_signals_checkGas_means => 'Hoeveel gas heb je nog?';
+
+  @override
+  String get training_signals_stayTogether_name => 'Bij elkaar blijven';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'Houd beide wijsvingers naast elkaar, tegen elkaar aan.';
+
+  @override
+  String get training_signals_stayTogether_means => 'Blijf bij je buddy.';
+
+  @override
+  String get training_signals_followMe_name => 'Volg mij';
+
+  @override
+  String get training_signals_followMe_how =>
+      'Wijs de richting aan met je wijsvinger.';
+
+  @override
+  String get training_signals_followMe_means => 'Volg mij in deze richting.';
+
+  @override
+  String get training_signals_look_name => 'Kijk';
+
+  @override
+  String get training_signals_look_how =>
+      'Wijs met twee vingers naar je ogen en dan naar wat er te zien is.';
+
+  @override
+  String get training_signals_look_means => 'Kijk daar eens.';
+
+  @override
+  String get training_signals_turnAround_name => 'Omdraaien';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'Steek je wijsvinger op en draai ermee rond.';
+
+  @override
+  String get training_signals_turnAround_means => 'Omdraaien, of terugzwemmen.';
+
+  @override
+  String get training_signals_earProblem_name => 'Oorprobleem';
+
+  @override
+  String get training_signals_earProblem_how => 'Wijs naar je oor.';
+
+  @override
+  String get training_signals_earProblem_means => 'Ik kan dit oor niet klaren.';
+
+  @override
+  String get training_signals_cramp_name => 'Kramp';
+
+  @override
+  String get training_signals_cramp_how =>
+      'Bal en open je vuist en wijs dan de kramp aan.';
+
+  @override
+  String get training_signals_cramp_means => 'Ik heb kramp.';
+
+  @override
+  String get training_signals_cold_name => 'Koud';
+
+  @override
+  String get training_signals_cold_how =>
+      'Sla je armen over elkaar en wrijf over je bovenarmen.';
+
+  @override
+  String get training_signals_cold_means => 'Ik heb het koud.';
+
+  @override
+  String get training_signals_dizzy_name => 'Duizelig';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'Draai met je wijsvinger rondjes naast je hoofd.';
+
+  @override
+  String get training_signals_dizzy_means => 'Ik ben duizelig.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK, hand op het hoofd';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'Raak met één hand de bovenkant van je hoofd aan, elleboog opzij.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'Alles goed. Van verder weg te zien dan het handsignaal.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK, beide armen';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'Breng beide handen boven je hoofd samen in een grote ring.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'Alles goed. Van ver te zien, bijvoorbeeld vanaf de boot.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'Help';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'Zwaai met één of beide armen in een wijde boog.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'Noodgeval. Kom me nu halen.';
+
+  @override
+  String get training_signals_lightOk_name => 'OK met de lamp';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'Teken met de lichtbundel langzaam een cirkel op de bodem.';
+
+  @override
+  String get training_signals_lightOk_means =>
+      'Alles goed? Of als antwoord: alles goed.';
+
+  @override
+  String get training_signals_lightAttention_name => 'Let op';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'Beweeg de lichtbundel langzaam heen en weer.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'Kijk naar mij, of kijk hier.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'Noodgeval';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'Beweeg de lichtbundel snel heen en weer tot je buddy kijkt, en richt hem dan weg van zijn ogen.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'Ik heb nu hulp nodig.';
+
+  @override
   String get nav_diveCenters => 'Duikcentra';
 
   @override
@@ -26480,6 +26798,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'Oppervl.-int.';
 
   @override
+  String get navShortcut_short_unitConverter => 'Eenheden';
+
+  @override
   String get navShortcut_short_blender => 'Menger';
 
   @override
@@ -29818,6 +30139,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Onderhoudsdatum';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Onderhoudstijd';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>
@@ -47483,6 +47807,93 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get planning_card_cnsOtu_subtitle =>
       'Live afname sinds je laatste duik';
+
+  @override
+  String get planning_card_unitConverter_title => 'Eenhedenomrekener';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Diepte, druk, flessen en gasverbruik';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Gasvolume';
+
+  @override
+  String get unitConverter_category_cylinder => 'Fles';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'Jouw eenheid';
+
+  @override
+  String get unitConverter_error_number => 'Voer een getal in';
+
+  @override
+  String get unitConverter_error_notNegative => 'Voer nul of meer in';
+
+  @override
+  String get unitConverter_error_positive => 'Moet groter zijn dan 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Watervolume';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Nominale capaciteit';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Werkdruk';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Komt overeen met $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Gelezen als $name, nominaal $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Aangepast';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (volume per minuut)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (druk per minuut)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Gemeten op';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Liter per minuut';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Kubieke voet per minuut';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar per minuut';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI per minuut';
+
+  @override
+  String get unitConverter_commonValues => 'Veelgebruikte waarden';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Gemeten op $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Wijzigen';
 
   @override
   String get settings_section_safety_title => 'Veiligheid';

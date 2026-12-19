@@ -3,6 +3,43 @@ part of 'dive_computer_adapter.dart';
 /// How a download's connection is matched and recorded (issue #3106), kept
 /// beside the adapter so the adapter file does not grow further.
 extension _DiveComputerAdapterConnections on DiveComputerAdapter {
+  /// [DiveComputerAdapter.resolveKnownComputer]: a saved connection for the
+  /// device's address first, then the legacy stored Bluetooth address. Each
+  /// outcome is logged (issue #5820).
+  Future<void> _resolveKnownComputer(DiscoveredDevice device) async {
+    if (computer != null) return;
+    if (_activeDiverId.isNotEmpty && await _resolveByLocalConnection(device)) {
+      DiveComputerAdapter._log.info(
+        'Computer match: ${computer?.id} by the saved connection for '
+        '${device.address}',
+      );
+      return;
+    }
+    if (_activeDiverId.isNotEmpty &&
+        (device.connectionType == DeviceConnectionType.ble ||
+            device.connectionType == DeviceConnectionType.bluetoothClassic)) {
+      final existing = await _findAcrossProfiles(
+        (diverId) => _computerRepository.findByBluetoothAddress(
+          device.address,
+          diverId: diverId,
+        ),
+      );
+      if (existing != null) {
+        _computer = existing;
+        _resolvedByAddress = true;
+        DiveComputerAdapter._log.info(
+          'Computer match: ${existing.id} by its stored Bluetooth address '
+          '${device.address}',
+        );
+        return;
+      }
+    }
+    DiveComputerAdapter._log.info(
+      'Computer match: none for ${device.address} before the download; it '
+      'will transfer without a saved marker',
+    );
+  }
+
   /// Whether this device's connections name the computer at [device]'s
   /// address (issue #3106), for any direct transport: a known USB computer
   /// is found by its port, which the Bluetooth-only legacy lookup never did,

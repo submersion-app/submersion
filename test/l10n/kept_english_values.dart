@@ -47,6 +47,7 @@ const Map<String, String> keptEnglishValues = {
   'insights_landmark_olympusMons': _placeName,
   'info_term_degreeHeatingWeeks_label@de': _brand,
   'info_term_nitrox_label': _abbreviation,
+  'unitConverter_category_sacRmv': _abbreviation,
   // VO2 and the loop type in brackets are measurement and mode
   // abbreviations (issue #4660).
   'plannerCanvas_scr_vo2': _abbreviation,

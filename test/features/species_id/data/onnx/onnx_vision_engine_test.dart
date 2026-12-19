@@ -9,7 +9,6 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/features/species_id/data/engines/onnx/device_memory.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_vision_engine.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_worker.dart';
-import 'package:submersion/features/species_id/data/engines/onnx/pipeline/detector_reading.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/onnx_pipeline.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/pixels.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -73,7 +72,8 @@ class FakeWorker implements OnnxWorkerHandle {
   }
 
   @override
-  Future<List<PipelineBox>> detect(RgbaImage frame) async => const [];
+  Future<FrameBoxes> detect(RgbaImage frame) async =>
+      const FrameBoxes(boxes: []);
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(

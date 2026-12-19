@@ -345,6 +345,26 @@ if(WIN32)
     target_link_libraries(test_download_cutoff PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# Issue #5820: the log lines naming a download's resume point and any
+# transferred dive that was not delivered.
+add_executable(test_download_log_lines
+    test_download_log_lines.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_download_log_lines PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_download_log_lines PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_download_log_lines PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_download_log_lines PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # Issue #422: the real Cressi Goa backend over a scripted BLE iostream that
 # answers the characteristic read ioctl the way every platform bridge does.
 add_executable(test_cressi_goa_ble_download
@@ -648,6 +668,7 @@ add_test(NAME test_uwatec_smart_ble_download COMMAND test_uwatec_smart_ble_downl
 add_test(NAME test_event_type_names COMMAND test_event_type_names)
 add_test(NAME test_download_clock_sync COMMAND test_download_clock_sync)
 add_test(NAME test_download_cutoff COMMAND test_download_cutoff)
+add_test(NAME test_download_log_lines COMMAND test_download_log_lines)
 add_test(NAME test_cressi_goa_ble_download COMMAND test_cressi_goa_ble_download)
 add_test(NAME test_halcyon_symbios_ble_download COMMAND test_halcyon_symbios_ble_download)
 add_test(NAME test_parse_raw_dive COMMAND test_parse_raw_dive

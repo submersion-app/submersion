@@ -57,7 +57,9 @@ class DiveComputerActionsCard extends ConsumerWidget {
               icon: const Icon(Icons.list),
               label: Text(context.l10n.diveComputer_detail_viewDivesButton),
             ),
-            if (computer.lastDiveFingerprint != null) ...[
+            // Only a real marker makes a full re-import different from a
+            // normal download (issue #5820).
+            if (computer.resumeMarker != null) ...[
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => _confirmReimportAll(context),

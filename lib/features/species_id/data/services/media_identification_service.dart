@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -1014,9 +1015,11 @@ class MediaIdentificationService {
     // The limit is read at every load check, so a new one is loaded before
     // the next photo or frame is looked at.
     final limit = _boxLimit();
+    // The people detector runs only behind its flag (issue #5887).
+    final people = diverDetectionEnabled ? pack.pack.peopleDetectorPath : null;
     final key =
         '${pack.pack.directory}|${pack.pack.manifest.packVersion}|'
-        '${limit ?? ''}';
+        '${limit ?? ''}|${people ?? ''}';
     if (_loadedModels == key && _engineHolds[_engine] == key) return;
     // Unknown until the load ends, which may leave the engine empty.
     _engineHolds[_engine] = null;
@@ -1025,6 +1028,7 @@ class MediaIdentificationService {
         pack.pack.manifest,
         detectorPaths: pack.pack.detectorPaths,
         classifierPath: pack.pack.classifierPath,
+        peopleDetectorPath: people,
       ).withBoxLimit(limit),
     );
     _loadedModels = key;

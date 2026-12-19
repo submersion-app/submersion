@@ -6710,6 +6710,7 @@
   "diveLog_cylinders_gasUsed": "Gas used {amount}",
   "diveLog_cylinders_partialSeries": "Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures",
   "diveLog_cylinders_loopUse": "Loop use {rate}",
+  "diveLog_cylinders_rmvShare": "RMV {share} of {total}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "Hydrotank pressure does not measure gas used",
@@ -7599,6 +7600,17 @@
     "description": "Label under an Avelo Hydrotank's figure (issue #4664): the estimated volume of water in the tank at the end of the dive, or at the profile cursor, e.g. \"Water ~0.4 L (est.)\". The estimate assumes the tank started with no water.",
     "placeholders": {
       "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveLog_cylinders_rmvShare": {
+    "description": "Cylinders card detail item for a cylinder breathed in turns with another over one shared time, as a sidemount pair is (issue #5810): its RMV is its share of the diver's RMV over that time, shown against that total, e.g. \"RMV 8.1 of 14.8 L/min\". share is the number alone; total carries the unit.",
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "total": {
         "type": "String"
       }
     }
@@ -11468,6 +11480,11 @@
   "equipment_serviceDialog_providerLabel": "Provider/Shop",
   "equipment_serviceDialog_serviceDateLabel": "Service Date",
   "equipment_serviceDialog_serviceDateSemanticLabel": "Pick service date",
+  "equipment_serviceDialog_serviceTimeClear": "Clear time",
+  "equipment_serviceDialog_serviceTimeHelper": "Dives from this time on count against the new interval. With no time, every dive that day counts.",
+  "equipment_serviceDialog_serviceTimeLabel": "Time",
+  "equipment_serviceDialog_serviceTimeNotSet": "Not set",
+  "equipment_serviceDialog_serviceTimeSemanticLabel": "Pick service time",
   "equipment_serviceDialog_serviceTypeLabel": "Service type",
   "equipment_serviceDialog_serviceTypeHelper": "Logging this resets the clock for this service type",
   "equipment_serviceDialog_serviceTypeRequired": "Pick a service type",
@@ -14111,6 +14128,354 @@
   "nav_buddies": "Buddies",
   "nav_certifications": "Certifications",
   "nav_courses": "Courses",
+  "nav_reference": "Reference",
+  "@nav_reference": {
+    "description": "Training tab label for the reference topics, such as the dive hand signals"
+  },
+  "training_reference_handSignals_title": "Hand signals",
+  "@training_reference_handSignals_title": {
+    "description": "Name of the hand signals topic in the Training Reference tab"
+  },
+  "training_reference_handSignals_subtitle": "Underwater, at the surface and with a light",
+  "@training_reference_handSignals_subtitle": {
+    "description": "Line under the hand signals topic: the kinds of signal it covers"
+  },
+  "training_reference_pickTopic": "Choose a topic to read it.",
+  "@training_reference_pickTopic": {
+    "description": "Shown in the desktop detail pane when no reference topic is open"
+  },
+  "training_signals_briefingNote": "Signals vary between agencies and regions. Agree on them with your buddy at the briefing.",
+  "@training_signals_briefingNote": {
+    "description": "Note at the top of the hand signals topic: signals vary, agree on them at the briefing"
+  },
+  "training_signals_credit": "Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.",
+  "@training_signals_credit": {
+    "description": "Credit line under the hand signals for the CC BY-SA illustrations; keep the names, Wikimedia Commons, Submersion and the licence as is"
+  },
+  "training_signals_group_basics": "Basics",
+  "@training_signals_group_basics": {
+    "description": "Hand signals topic section heading: Basics"
+  },
+  "training_signals_group_air": "Air",
+  "@training_signals_group_air": {
+    "description": "Hand signals topic section heading: Air"
+  },
+  "training_signals_group_buddy": "Buddy and direction",
+  "@training_signals_group_buddy": {
+    "description": "Hand signals topic section heading: Buddy and direction"
+  },
+  "training_signals_group_problems": "Problems",
+  "@training_signals_group_problems": {
+    "description": "Hand signals topic section heading: Problems"
+  },
+  "training_signals_group_surface": "At the surface",
+  "@training_signals_group_surface": {
+    "description": "Hand signals topic section heading: At the surface"
+  },
+  "training_signals_group_light": "Light signals",
+  "@training_signals_group_light": {
+    "description": "Hand signals topic section heading: Light signals"
+  },
+  "training_signals_ok_name": "OK",
+  "@training_signals_ok_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_ok_how": "Join thumb and index finger in a ring, other fingers straight.",
+  "@training_signals_ok_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_ok_means": "Are you OK? Or, as a reply: I'm OK.",
+  "@training_signals_ok_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_problem_name": "Problem",
+  "@training_signals_problem_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_problem_how": "Hold a flat hand palm down, fingers apart, and rock it from side to side.",
+  "@training_signals_problem_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_problem_means": "Something is wrong. Point at the problem if you can.",
+  "@training_signals_problem_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_up_name": "Up",
+  "@training_signals_up_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_up_how": "Make a fist with the thumb pointing up.",
+  "@training_signals_up_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_up_means": "Go up, or end the dive.",
+  "@training_signals_up_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_down_name": "Down",
+  "@training_signals_down_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_down_how": "Make a fist with the thumb pointing down.",
+  "@training_signals_down_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_down_means": "Go down.",
+  "@training_signals_down_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_stop_name": "Stop",
+  "@training_signals_stop_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_stop_how": "Hold up a flat hand, fingers together, palm towards your buddy.",
+  "@training_signals_stop_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_stop_means": "Stop, or hold where you are.",
+  "@training_signals_stop_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_slowDown_name": "Slow down",
+  "@training_signals_slowDown_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_slowDown_how": "Move a flat hand, palm down, slowly up and down.",
+  "@training_signals_slowDown_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_slowDown_means": "Slow down, take it easy, relax.",
+  "@training_signals_slowDown_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_levelOff_name": "Level off",
+  "@training_signals_levelOff_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_levelOff_how": "Move a flat hand, palm down and fingers spread, slowly from side to side.",
+  "@training_signals_levelOff_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_levelOff_means": "Stay at this depth.",
+  "@training_signals_levelOff_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lowOnAir_name": "Low on air",
+  "@training_signals_lowOnAir_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lowOnAir_how": "Hold up a clenched fist, steady, palm side forward.",
+  "@training_signals_lowOnAir_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lowOnAir_means": "I'm low on gas, or on reserve.",
+  "@training_signals_lowOnAir_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_outOfAir_name": "Out of air",
+  "@training_signals_outOfAir_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_outOfAir_how": "Draw a flat hand across your throat.",
+  "@training_signals_outOfAir_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_outOfAir_means": "I'm out of air. Emergency.",
+  "@training_signals_outOfAir_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_shareAir_name": "Share air",
+  "@training_signals_shareAir_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_shareAir_how": "Point to your mouth with fingers and thumb together, moving the hand to and fro.",
+  "@training_signals_shareAir_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_shareAir_means": "Give me air now.",
+  "@training_signals_shareAir_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_checkGas_name": "Check your gas",
+  "@training_signals_checkGas_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_checkGas_how": "Hold one hand flat, palm up, and lay two fingers of the other hand across it.",
+  "@training_signals_checkGas_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_checkGas_means": "How much gas do you have left?",
+  "@training_signals_checkGas_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_stayTogether_name": "Stay together",
+  "@training_signals_stayTogether_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_stayTogether_how": "Hold both index fingers side by side, touching.",
+  "@training_signals_stayTogether_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_stayTogether_means": "Stay with your buddy.",
+  "@training_signals_stayTogether_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_followMe_name": "Follow me",
+  "@training_signals_followMe_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_followMe_how": "Point the way with your index finger.",
+  "@training_signals_followMe_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_followMe_means": "Follow me in this direction.",
+  "@training_signals_followMe_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_look_name": "Look",
+  "@training_signals_look_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_look_how": "Point two fingers at your eyes, then at what to see.",
+  "@training_signals_look_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_look_means": "Look at that.",
+  "@training_signals_look_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_turnAround_name": "Turn around",
+  "@training_signals_turnAround_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_turnAround_how": "Raise your index finger and circle it.",
+  "@training_signals_turnAround_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_turnAround_means": "Turn around, or head back.",
+  "@training_signals_turnAround_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_earProblem_name": "Ear problem",
+  "@training_signals_earProblem_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_earProblem_how": "Point at your ear.",
+  "@training_signals_earProblem_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_earProblem_means": "I can't clear this ear.",
+  "@training_signals_earProblem_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_cramp_name": "Cramp",
+  "@training_signals_cramp_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_cramp_how": "Clench and open your fist, then point at the cramp.",
+  "@training_signals_cramp_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_cramp_means": "I have a cramp.",
+  "@training_signals_cramp_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_cold_name": "Cold",
+  "@training_signals_cold_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_cold_how": "Cross your arms and rub your upper arms.",
+  "@training_signals_cold_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_cold_means": "I'm cold.",
+  "@training_signals_cold_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_dizzy_name": "Dizzy",
+  "@training_signals_dizzy_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_dizzy_how": "Circle your index finger beside your head.",
+  "@training_signals_dizzy_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_dizzy_means": "I feel dizzy.",
+  "@training_signals_dizzy_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_surfaceOkHead_name": "OK, hand on head",
+  "@training_signals_surfaceOkHead_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_surfaceOkHead_how": "Touch the top of your head with one hand, elbow out to the side.",
+  "@training_signals_surfaceOkHead_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_surfaceOkHead_means": "I'm OK. Seen from further away than the hand signal.",
+  "@training_signals_surfaceOkHead_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_surfaceOkArms_name": "OK, both arms",
+  "@training_signals_surfaceOkArms_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_surfaceOkArms_how": "Join both hands above your head in a large ring.",
+  "@training_signals_surfaceOkArms_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_surfaceOkArms_means": "I'm OK. Seen from far away, such as from the boat.",
+  "@training_signals_surfaceOkArms_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_surfaceDistress_name": "Help",
+  "@training_signals_surfaceDistress_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_surfaceDistress_how": "Wave one or both arms in a wide arc.",
+  "@training_signals_surfaceDistress_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_surfaceDistress_means": "Emergency. Come and get me now.",
+  "@training_signals_surfaceDistress_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lightOk_name": "OK with a light",
+  "@training_signals_lightOk_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lightOk_how": "Draw a slow circle with the beam on the bottom.",
+  "@training_signals_lightOk_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lightOk_means": "Are you OK? Or, as a reply: I'm OK.",
+  "@training_signals_lightOk_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lightAttention_name": "Attention",
+  "@training_signals_lightAttention_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lightAttention_how": "Move the beam slowly from side to side.",
+  "@training_signals_lightAttention_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lightAttention_means": "Look at me, or look here.",
+  "@training_signals_lightAttention_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lightEmergency_name": "Emergency",
+  "@training_signals_lightEmergency_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lightEmergency_how": "Rapidly move the beam from side to side until your buddy looks, then point it away from their eyes.",
+  "@training_signals_lightEmergency_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lightEmergency_means": "I need help now.",
+  "@training_signals_lightEmergency_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
   "nav_diveCenters": "Dive Centers",
   "nav_dives": "Dives",
   "nav_equipment": "Equipment",
@@ -16854,6 +17219,7 @@
     "description": "Short nav bar label for the Weight Calculator shortcut; must fit one bottom-bar slot."
   },
   "navShortcut_short_surfaceInterval": "Surface int.",
+  "navShortcut_short_unitConverter": "Units",
   "@navShortcut_short_surfaceInterval": {
     "description": "Short nav bar label for the Surface Interval tool shortcut; must fit one bottom-bar slot."
   },
@@ -18010,6 +18376,7 @@
   "settings_conflict_field_seriesIndex": "Position in series",
   "settings_conflict_field_serviceCategory": "Service type",
   "settings_conflict_field_serviceDate": "Service date",
+  "settings_conflict_field_serviceTime": "Service time",
   "settings_conflict_field_serviceReminderDays": "Service reminder days",
   "settings_conflict_field_setpointBar": "Setpoint",
   "settings_conflict_field_setpointSwitchDepth": "Setpoint switch depth",
@@ -29021,6 +29388,70 @@
   },
   "planning_card_noFly_subtitle": "Guideline countdown from your last dives",
   "planning_card_cnsOtu_subtitle": "Live decay since your last dive",
+  "planning_card_unitConverter_title": "Unit converter",
+  "planning_card_unitConverter_subtitle": "Depth, pressure, cylinders and gas use",
+  "unitConverter_category_gasVolume": "Gas volume",
+  "unitConverter_category_cylinder": "Cylinder",
+  "unitConverter_category_sacRmv": "SAC / RMV",
+  "unitConverter_yourUnit": "Your unit",
+  "unitConverter_error_number": "Enter a number",
+  "unitConverter_error_notNegative": "Enter zero or more",
+  "unitConverter_error_positive": "Must be greater than 0",
+  "unitConverter_fieldSemantics": "{quantity}, {unit}",
+  "@unitConverter_fieldSemantics": {
+    "description": "Screen reader label of a converter field: the quantity, then the unit name.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_cylinder_waterVolume": "Water volume",
+  "unitConverter_cylinder_ratedCapacity": "Rated capacity",
+  "unitConverter_cylinder_workingPressure": "Working pressure",
+  "unitConverter_cylinder_matches": "Matches {name}",
+  "@unitConverter_cylinder_matches": {
+    "description": "Caption when the cylinder values match a known cylinder, e.g. Matches AL80.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_cylinder_readAs": "Read as {name}, rated {rated} cuft",
+  "@unitConverter_cylinder_readAs": {
+    "description": "Caption when a cuft figure divers use as a cylinder nickname (80 for an AL80) is read as that cylinder.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rated": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_cylinder_custom": "Custom",
+  "unitConverter_rates_rmvHeading": "RMV (volume per minute)",
+  "unitConverter_rates_sacHeading": "SAC (pressure per minute)",
+  "unitConverter_rates_measuredOn": "Measured on",
+  "unitConverter_unit_litersPerMinute": "Liters per minute",
+  "unitConverter_unit_cuftPerMinute": "Cubic feet per minute",
+  "unitConverter_unit_barPerMinute": "Bar per minute",
+  "unitConverter_unit_psiPerMinute": "PSI per minute",
+  "unitConverter_commonValues": "Common values",
+  "unitConverter_rates_measuredOnCylinder": "Measured on {name}",
+  "@unitConverter_rates_measuredOnCylinder": {
+    "description": "Row naming the cylinder a SAC rate was measured on, e.g. Measured on AL80.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_rates_change": "Change",
   "settings_section_safety_title": "Safety",
   "settings_section_safety_subtitle": "Review rules, decompression & equipment",
   "settings_section_equipmentCondition_title": "Equipment condition",
