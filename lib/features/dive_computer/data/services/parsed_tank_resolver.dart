@@ -426,7 +426,7 @@ String openCircuitGasRole(double o2Percent) =>
 /// open-circuit gas, and every open-circuit gas a CCR diver carries is there
 /// to bail out to, so each becomes [TankRole.bailout] (issue #5801). Before
 /// #5801 they were ranked with the open-circuit heuristic instead (see
-/// [rankedCcrGasRoleBefore5801]), so deco and intermediate bailouts came in
+/// [ccrGasRolesRankedBefore5801]), so deco and intermediate bailouts came in
 /// as Deco and Stage.
 ///
 /// That needs a known diluent: without one the diluent itself would be

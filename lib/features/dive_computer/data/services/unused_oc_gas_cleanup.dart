@@ -73,7 +73,7 @@ UnusedOcGasDrop dropUnusedOcGases(
 /// the row. What the importer itself wrote is excused: the role it gave the
 /// gas before #2319 ([openCircuitGasRole]), the Deco or Stage it gave an
 /// open-circuit gas of the CCR [dive] before #5801
-/// ([rankedCcrGasRoleBefore5801]), and on a back-gas row the size, working
+/// ([ccrGasRolesRankedBefore5801]), and on a back-gas row the size, working
 /// pressure, material and name of the diver's [defaultPreset], but only when
 /// all four match it.
 bool unusedOcGasEditedByDiver(
@@ -105,12 +105,11 @@ bool unusedOcGasEditedByDiver(
   if (row.tankRole != parsedRole &&
       row.tankRole != openCircuitGasRole(row.o2Percent) &&
       (dive == null ||
-          row.tankRole !=
-              rankedCcrGasRoleBefore5801(
-                dive,
-                o2Percent: row.o2Percent,
-                hePercent: row.hePercent,
-              ))) {
+          !ccrGasRolesRankedBefore5801(
+            dive,
+            o2Percent: row.o2Percent,
+            hePercent: row.hePercent,
+          ).contains(row.tankRole))) {
     return true;
   }
 

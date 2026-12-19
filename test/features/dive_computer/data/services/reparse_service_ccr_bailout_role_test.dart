@@ -8,8 +8,8 @@ import 'package:submersion/features/dive_computer/data/services/reparse_service.
 
 /// Issue #5801: on a CCR dive with a known diluent every open-circuit gas is
 /// a bailout, but an older import ranked them (leanest Bailout, 41% O2 or
-/// more Deco, the rest Stage), and before #2319 gave each the open-circuit
-/// guess for its O2. A re-parse gives a stored role that is only one of
+/// more Deco, the rest Stage; before #5413 the untagged diluent too), and
+/// before #2319 gave each the open-circuit guess for its O2. A re-parse gives a stored role that is only one of
 /// those guesses the bailout role; a role the diver chose that neither
 /// importer would have given stays.
 void main() {
@@ -61,7 +61,7 @@ void main() {
 
   /// 60 minutes on the loop with a tagged Tx 17/48 diluent and three
   /// open-circuit gases, none on a transmitter.
-  pigeon.ParsedDive parse() => pigeon.ParsedDive(
+  pigeon.ParsedDive parse({bool untaggedDiluent = false}) => pigeon.ParsedDive(
     fingerprint: 'fp',
     dateTimeYear: 2026,
     dateTimeMonth: 12,
@@ -83,7 +83,12 @@ void main() {
     ],
     tanks: const [],
     gasMixes: [
-      pigeon.GasMix(index: 0, o2Percent: 17.0, hePercent: 48.0, usage: 2),
+      pigeon.GasMix(
+        index: 0,
+        o2Percent: 17.0,
+        hePercent: 48.0,
+        usage: untaggedDiluent ? null : 2,
+      ),
       pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 48.0),
       pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
       pigeon.GasMix(index: 3, o2Percent: 50.0, hePercent: 0.0),
@@ -118,15 +123,16 @@ void main() {
     await store(3, 50.0, 0.0, ean50Role);
   }
 
-  Future<void> reparse() => ReparseService(db: db).applyParsedUpdate(
-    diveId: 'dive-1',
-    sourceRowId: 'src-1',
-    parsed: parse(),
-    descriptorVendor: 'Shearwater',
-    descriptorProduct: 'Perdix',
-    descriptorModel: 0,
-    libdivecomputerVersion: null,
-  );
+  Future<void> reparse({bool untaggedDiluent = false}) =>
+      ReparseService(db: db).applyParsedUpdate(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: parse(untaggedDiluent: untaggedDiluent),
+        descriptorVendor: 'Shearwater',
+        descriptorProduct: 'Perdix',
+        descriptorModel: 0,
+        libdivecomputerVersion: null,
+      );
 
   Future<String> roleOf(String id) async => (await (db.select(
     db.diveTanks,
@@ -150,6 +156,19 @@ void main() {
     await storeOldImport(bottomRole: 'backGas', ean32Role: 'backGas');
 
     await reparse();
+
+    expect(await roleOf('tank-1'), 'bailout');
+    expect(await roleOf('tank-2'), 'bailout');
+    expect(await roleOf('tank-3'), 'bailout');
+  });
+
+  test('on a computer that tags no diluent, the Stage the ranking before '
+      '#5413 gave the bottom bailout becomes a bailout', () async {
+    // Before #5413 the untagged 17/48 diluent was ranked with the rest: it
+    // took Bailout, so 18/48 came in as Stage. Its Bailout stays (#5413).
+    await storeOldImport(bottomRole: 'stage');
+
+    await reparse(untaggedDiluent: true);
 
     expect(await roleOf('tank-1'), 'bailout');
     expect(await roleOf('tank-2'), 'bailout');

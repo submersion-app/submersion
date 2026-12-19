@@ -46,11 +46,10 @@ bool roleGuessedForStandIn(DiveTank row, TankData parsed) =>
 /// (issue #5801), so a re-parse whose [parsed] tank is now a bailout may give
 /// it that role.
 ///
-/// Two importers guessed: before #2319 every pressureless gas of a
-/// rebreather dive took the open-circuit guess for its O2
-/// ([openCircuitGasRole]: Back Gas or Deco), and from then until #5801 the
-/// gases were ranked into Bailout, Deco and Stage
-/// ([rankedCcrGasRoleBefore5801]). The row must have no role source,
+/// Older importers guessed in two ways: a pressureless gas on a dive with
+/// tank records took the open-circuit guess for its O2 before #2319
+/// ([openCircuitGasRole]: Back Gas or Deco), and otherwise the gases were
+/// ranked into Bailout, Deco and Stage ([ccrGasRolesRankedBefore5801]). The row must have no role source,
 /// [parsed] must be a bailout, and the stored role must be exactly one of
 /// those guesses for the stored gas on [dive]. A diver who chose that same
 /// role cannot be told apart from the guess, so the guess wins.
@@ -62,9 +61,8 @@ bool roleGuessedBeforeCcrBailout(
     row.roleSource == null &&
     parsed.role == TankRole.bailout.name &&
     (row.tankRole == openCircuitGasRole(row.o2Percent) ||
-        row.tankRole ==
-            rankedCcrGasRoleBefore5801(
-              dive,
-              o2Percent: row.o2Percent,
-              hePercent: row.hePercent,
-            ));
+        ccrGasRolesRankedBefore5801(
+          dive,
+          o2Percent: row.o2Percent,
+          hePercent: row.hePercent,
+        ).contains(row.tankRole));

@@ -4,40 +4,55 @@ part of 'parsed_tank_resolver.dart';
 /// be the same mix, the tolerance the re-parse's other stored-row tests use.
 const double _storedMixTolerancePercent = 0.5;
 
-/// The Deco or Stage role the importer gave the open-circuit gas with
-/// [o2Percent] and [hePercent] on [parsed] before every such gas on a CCR
-/// dive became a bailout (issue #5801), or null when it gave that gas
-/// neither.
+/// The Deco or Stage roles an older importer may have given the open-circuit
+/// gas with [o2Percent] and [hePercent] on the CCR dive [parsed], before
+/// every such gas on a CCR dive became a bailout (issue #5801). Empty when
+/// no ranking gave that gas either role.
 ///
-/// Up to #5801 the open-circuit gases of a CCR dive with a known diluent
-/// were ranked against each other: the leanest became Bailout, every other
-/// gas at or above 41% O2 Deco, and the rest Stage. A stored role carries no
-/// mark of who set it, so a re-parse reads a stored Deco or Stage that this
-/// ranking gives the same gas as the importer's guess, not the diver's
-/// choice. A stored gas is matched to the closest gas of [parsed] within half
-/// a percent; null when none matches, when the gas carries a reported usage,
-/// when the ranking made it the bailout, and on any dive the ranking did not
-/// apply to.
-String? rankedCcrGasRoleBefore5801(
+/// The open-circuit gases of a CCR dive were ranked against each other: the
+/// leanest became Bailout, every other gas at or above 41% O2 Deco, and the
+/// rest Stage. Two rankings ran, so both count:
+/// - from #5413 (v1.8.8) until #5801, only on a dive with a known diluent,
+///   tagged or inferred, over every gas with no reported usage;
+/// - before #5413, on every CCR dive and over every gas the computer did not
+///   tag, so on a computer that tags no diluent the diluent, often the
+///   leanest gas, took Bailout and the real bottom bailout came in as Stage.
+///
+/// A stored role carries no mark of who set it, so a re-parse reads a stored
+/// Deco or Stage that a ranking gives the same gas as the importer's guess,
+/// not the diver's choice. A stored gas is matched to the closest gas of
+/// [parsed] within half a percent.
+Set<String> ccrGasRolesRankedBefore5801(
   pigeon.ParsedDive parsed, {
   required double o2Percent,
   required double hePercent,
 }) {
-  final gasMixes = _gasMixesWithInferredDiluent(
+  if (parsed.diveMode != 'ccr') return const {};
+  final withInferred = _gasMixesWithInferredDiluent(
     parsed,
     _inferredDiluentGasIndex(parsed),
   );
-  if (parsed.diveMode != 'ccr' ||
-      !gasMixes.any((g) => g.usage == _diluentUsage)) {
-    return null;
-  }
+  return {
+    if (withInferred.any((g) => g.usage == _diluentUsage))
+      ?_rankedRoleOfClosestGas(withInferred, o2Percent, hePercent),
+    ?_rankedRoleOfClosestGas(parsed.gasMixes, o2Percent, hePercent),
+  };
+}
+
+/// The Deco or Stage [_rankedBailoutCandidates] gives the gas of [gasMixes]
+/// with no reported usage closest to [o2Percent] and [hePercent], or null
+/// when none is within [_storedMixTolerancePercent] or the ranking made it
+/// the bailout. The closest gas is taken, so a role the diver set on one gas
+/// is never read against a near neighbour's ranking.
+String? _rankedRoleOfClosestGas(
+  List<pigeon.GasMix> gasMixes,
+  double o2Percent,
+  double hePercent,
+) {
   final candidates = [
     for (var i = 0; i < gasMixes.length; i++)
       if (!_hasReportedUsage(gasMixes[i])) i,
   ];
-  if (candidates.isEmpty) return null;
-  // The stored gas is the candidate closest to it, so a role the diver set
-  // on one gas is never read against a near neighbour's ranking.
   int? closest;
   double? closestDistance;
   for (final i in candidates) {
