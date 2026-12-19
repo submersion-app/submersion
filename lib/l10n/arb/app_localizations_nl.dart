@@ -35790,6 +35790,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount-rebreather';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'Dubbelset';
 
   @override

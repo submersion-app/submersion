@@ -34380,6 +34380,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'サイドマウント';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'サイドマウント・リブリーザー';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'ツインタンク（バックマウント）';
 
   @override

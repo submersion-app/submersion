@@ -15,6 +15,9 @@ const Set<TankRole> _rebreatherRoles = {
 
 /// Sorts [dive] into its base configuration and extras (issue #3421).
 ///
+/// A rebreather dive is Sidemount rebreather when its rebreather item is worn
+/// in sidemount, else Rebreather (issue #5785).
+///
 /// The base reads cylinder roles alone (issue #3374): a dive is twin
 /// backmount only when a cylinder's role is Twin Set, never by a name, a
 /// size or a matched pair of Back Gas rows, so a sidemount dive logged as
@@ -42,6 +45,7 @@ TankConfigurationDive _breathingOnly(TankConfigurationDive dive) {
       moveTo: (s, tank) => (tankId: tank.id, timestamp: s.timestamp),
     ),
     hasProfile: dive.hasProfile,
+    hasSidemountRebreather: dive.hasSidemountRebreather,
   );
 }
 
@@ -50,7 +54,9 @@ TankBaseConfiguration _base(TankConfigurationDive dive) {
   if (dive.diveMode == DiveMode.ccr ||
       dive.diveMode == DiveMode.scr ||
       tanks.any((t) => _rebreatherRoles.contains(t.role))) {
-    return TankBaseConfiguration.rebreather;
+    return dive.hasSidemountRebreather
+        ? TankBaseConfiguration.sidemountRebreather
+        : TankBaseConfiguration.rebreather;
   }
   if (tanks.isEmpty) return TankBaseConfiguration.noTanks;
   if (tanks.any((t) => sidemountRoles.contains(t.role))) {

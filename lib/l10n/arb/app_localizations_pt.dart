@@ -36005,6 +36005,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Rebreather sidemount';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'Bicilindro';
 
   @override

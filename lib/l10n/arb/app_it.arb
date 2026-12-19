@@ -9879,6 +9879,7 @@
   "insights_gas_tankConfig_extrasHeading": "Extra",
   "insights_gas_tankConfig_rebreather": "Rebreather",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Rebreather sidemount",
   "insights_gas_tankConfig_twinBackmount": "Bibombola",
   "insights_gas_tankConfig_singleBackmount": "Monobombola",
   "insights_gas_tankConfig_other": "Altro",

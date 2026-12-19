@@ -10339,6 +10339,7 @@
   "insights_gas_tankConfig_extrasHeading": "附加",
   "insights_gas_tankConfig_rebreather": "循环呼吸器",
   "insights_gas_tankConfig_sidemount": "侧挂",
+  "insights_gas_tankConfig_sidemountRebreather": "侧挂循环呼吸器",
   "insights_gas_tankConfig_twinBackmount": "背挂双瓶",
   "insights_gas_tankConfig_singleBackmount": "背挂单瓶",
   "insights_gas_tankConfig_other": "其他",

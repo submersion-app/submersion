@@ -9883,6 +9883,7 @@
   "insights_gas_tankConfig_extrasHeading": "Extrák",
   "insights_gas_tankConfig_rebreather": "Visszalélegeztető",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Sidemount visszalélegeztető",
   "insights_gas_tankConfig_twinBackmount": "Ikerpalack",
   "insights_gas_tankConfig_singleBackmount": "Egy palack",
   "insights_gas_tankConfig_other": "Egyéb",

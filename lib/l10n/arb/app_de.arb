@@ -10328,6 +10328,7 @@
   "insights_gas_tankConfig_extrasHeading": "Extras",
   "insights_gas_tankConfig_rebreather": "Rebreather",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Sidemount-Rebreather",
   "insights_gas_tankConfig_twinBackmount": "Doppelgerät",
   "insights_gas_tankConfig_singleBackmount": "Einzelflasche",
   "insights_gas_tankConfig_other": "Sonstige",

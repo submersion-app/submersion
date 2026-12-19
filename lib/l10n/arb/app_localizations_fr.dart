@@ -36118,6 +36118,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Recycleur sidemount';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'Bi-bouteille';
 
   @override

@@ -56798,6 +56798,12 @@ abstract class AppLocalizations {
   /// **'Sidemount'**
   String get insights_gas_tankConfig_sidemount;
 
+  /// No description provided for @insights_gas_tankConfig_sidemountRebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidemount rebreather'**
+  String get insights_gas_tankConfig_sidemountRebreather;
+
   /// No description provided for @insights_gas_tankConfig_twinBackmount.
   ///
   /// In en, this message translates to:

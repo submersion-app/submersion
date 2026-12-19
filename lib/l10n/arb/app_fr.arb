@@ -9883,6 +9883,7 @@
   "insights_gas_tankConfig_extrasHeading": "Extras",
   "insights_gas_tankConfig_rebreather": "Recycleur",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Recycleur sidemount",
   "insights_gas_tankConfig_twinBackmount": "Bi-bouteille",
   "insights_gas_tankConfig_singleBackmount": "Mono-bouteille",
   "insights_gas_tankConfig_other": "Autre",

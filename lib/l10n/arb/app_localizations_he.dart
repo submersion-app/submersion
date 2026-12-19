@@ -35129,6 +35129,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'סיידמאונט';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'ריברידר סיידמאונט';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'בלונים תאומים על הגב';
 
   @override

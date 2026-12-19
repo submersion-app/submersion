@@ -10165,6 +10165,7 @@
   "insights_gas_tankConfig_extrasHeading": "תוספות",
   "insights_gas_tankConfig_rebreather": "ריברידר",
   "insights_gas_tankConfig_sidemount": "סיידמאונט",
+  "insights_gas_tankConfig_sidemountRebreather": "ריברידר סיידמאונט",
   "insights_gas_tankConfig_twinBackmount": "בלונים תאומים על הגב",
   "insights_gas_tankConfig_singleBackmount": "בלון יחיד על הגב",
   "insights_gas_tankConfig_other": "אחר",

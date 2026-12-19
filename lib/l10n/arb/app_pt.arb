@@ -10165,6 +10165,7 @@
   "insights_gas_tankConfig_extrasHeading": "Extras",
   "insights_gas_tankConfig_rebreather": "Rebreather",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Rebreather sidemount",
   "insights_gas_tankConfig_twinBackmount": "Bicilindro",
   "insights_gas_tankConfig_singleBackmount": "Monocilindro",
   "insights_gas_tankConfig_other": "Outro",
