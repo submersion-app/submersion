@@ -354,5 +354,80 @@ void main() {
       expect(merger.itemIds, ['gear-a']);
       expect(merger.keptItemId, 'gear-a');
     });
+    testWidgets('the picker offers to combine this item\'s records when they '
+        'share no serial', (tester) async {
+      // No serial on either record, so no banner: the picker is the only way.
+      final mac = _computer(id: 'a', name: 'Petrel 3', serialNumber: null);
+      final ipad = DiveComputer(
+        id: 'b',
+        name: 'Petrel 3',
+        diverId: 'diver-1',
+        equipmentId: 'gear-a',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      final router = GoRouter(
+        initialLocation: '/dive-computers/a',
+        routes: [
+          GoRoute(
+            path: '/dive-computers/:id',
+            builder: (context, state) => const Scaffold(
+              body: SingleChildScrollView(
+                child: DiveComputerControls(computerId: 'a'),
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            computerItemMergerProvider.overrideWithValue(merger),
+            validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+            allDiveComputersProvider.overrideWith((ref) async => [mac, ipad]),
+            diveComputerByIdProvider('a').overrideWith((ref) async => mac),
+            computerItemsProvider.overrideWith(
+              (ref) async => [
+                (
+                  item: const EquipmentItem(
+                    id: 'gear-a',
+                    name: 'Petrel 3',
+                    type: EquipmentType.computer,
+                  ),
+                  computers: [mac, ipad],
+                ),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('duplicate_banner')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('dive_computer_merge')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('There are no other computers to merge with.'),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('merge_pick_records')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('This computer has 2 records'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('merge_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(merger.itemIds, ['gear-a']);
+    });
   });
 }

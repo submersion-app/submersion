@@ -133,8 +133,10 @@ Future<bool> mergeDuplicateComputers(
 
 /// Lists the diver's other Dive Computer items, those added by hand
 /// included (issue #5840), so one can be merged with item [itemId]. Items
-/// whose records share a serial with this one's are listed first. Whether
-/// a merge was made.
+/// whose records share a serial with this one's are listed first. When this
+/// item has two or more records, it heads the list itself, so records that
+/// share no serial, and so raise no banner, can still be combined. Whether a
+/// merge was made.
 Future<bool> showComputerItemMergePicker(
   BuildContext context,
   WidgetRef ref,
@@ -169,13 +171,16 @@ Future<bool> showComputerItemMergePicker(
 
   final chosen = await showModalBottomSheet<ComputerItem>(
     context: context,
-    builder: (sheetContext) =>
-        _MergePicker(others: others, sameSerial: sameSerial),
+    builder: (sheetContext) => _MergePicker(
+      self: self.computers.length >= 2 ? self : null,
+      others: others,
+      sameSerial: sameSerial,
+    ),
   );
   if (chosen == null || !context.mounted) return false;
   return mergeComputerItems(context, ref, [
     self,
-    chosen,
+    if (!identical(chosen, self)) chosen,
   ], currentItemId: itemId);
 }
 
@@ -217,8 +222,14 @@ Future<bool> mergeComputerItems(
 }
 
 class _MergePicker extends StatelessWidget {
-  const _MergePicker({required this.others, required this.sameSerial});
+  const _MergePicker({
+    this.self,
+    required this.others,
+    required this.sameSerial,
+  });
 
+  /// The page's own item, when its records can be combined with each other.
+  final ComputerItem? self;
   final List<ComputerItem> others;
   final Set<String> sameSerial;
 
@@ -243,7 +254,7 @@ class _MergePicker extends StatelessWidget {
               style: theme.textTheme.titleLarge,
             ),
           ),
-          if (others.isEmpty)
+          if (others.isEmpty && self == null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 Spacing.s16,
@@ -258,6 +269,18 @@ class _MergePicker extends StatelessWidget {
               child: ListView(
                 shrinkWrap: true,
                 children: [
+                  if (self case final own?)
+                    ListTile(
+                      key: const ValueKey('merge_pick_records'),
+                      leading: const Icon(Icons.copy_all),
+                      title: Text(own.item.name),
+                      subtitle: Text(
+                        l10n.diveComputer_merge_recordCount(
+                          own.computers.length,
+                        ),
+                      ),
+                      onTap: () => Navigator.of(context).pop(own),
+                    ),
                   for (final other in others)
                     ListTile(
                       key: ValueKey('merge_pick_${other.item.id}'),
