@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trips/presentation/widgets/maps/trip_plan_map_banner.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
@@ -115,6 +116,8 @@ class TripPrepareOverview extends StatelessWidget {
             child: framed(
               TripCardId.notes,
               Card(
+                // On the 16 edge the Overview's cards share (issue #5909).
+                margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -145,8 +148,16 @@ class TripPrepareOverview extends StatelessWidget {
               ),
             ),
           ),
+        // The Documents card keeps its own margin of 4 (other pages share
+        // it), so 12 at the sides puts it on the Overview's 16 edge (issue
+        // #5909).
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.s12,
+            Spacing.s16,
+            Spacing.s12,
+            0,
+          ),
           child: framed(
             TripCardId.documents,
             DocumentsSection(

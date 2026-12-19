@@ -258,8 +258,16 @@ class TripStoryTripPage extends ConsumerWidget {
                 ),
               ),
             ),
+          // The Documents card keeps its own margin of 4 (other pages share
+          // it), so 12 at the sides puts it on the Overview's 16 edge (issue
+          // #5909).
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s12,
+              0,
+            ),
             child: framed(
               TripCardId.documents,
               DocumentsSection(

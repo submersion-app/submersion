@@ -57,6 +57,7 @@ class TripVesselSection extends ConsumerWidget {
         return _card(context, details);
       },
       loading: () => const Card(
+        margin: EdgeInsets.zero,
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Center(child: CircularProgressIndicator.adaptive()),
@@ -68,7 +69,10 @@ class TripVesselSection extends ConsumerWidget {
 
   /// The card for [details]; with none, its title alone.
   Widget _card(BuildContext context, LiveaboardDetails? details) {
+    // The page places it, on the 16 edge the Overview's cards share
+    // (issue #5909).
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: DetailRowGroup(

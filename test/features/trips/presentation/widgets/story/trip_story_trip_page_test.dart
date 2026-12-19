@@ -695,12 +695,19 @@ void main() {
     ({TripStory story, TripWithStats stats}) covered(
       List<int> divesPerDay, {
       String? resortName,
+      String notes = '',
     }) => _trip(
       DateTime(2026, 10, 28),
       divesPerDay,
       today: DateTime(2026, 12, 1),
       coverMediaId: 'm1',
       resortName: resortName,
+      notes: notes,
+    );
+
+    // A card's surface: its rect includes its margin, its Material does not.
+    Rect surface(WidgetTester tester, Finder card) => tester.getRect(
+      find.descendant(of: card, matching: find.byType(Material)).first,
     );
 
     testWidgets('a trip with a cover shows its totals inside the cover card', (
@@ -812,6 +819,70 @@ void main() {
       );
       expect(find.text('HEADER EDITOR'), findsOneWidget);
       expect(find.byKey(TripStoryTripPage.totalsKey), findsNothing);
+    });
+
+    testWidgets('the cover card lines up with the Notes and Documents cards', (
+      tester,
+    ) async {
+      final trip = covered([1, 3, 2], notes: 'Strong current at Daedalus.');
+      await pumpTripPage(
+        tester,
+        story: trip.story,
+        stats: trip.stats,
+        cover: true,
+      );
+      final cover = surface(tester, card);
+      final notes = surface(
+        tester,
+        find
+            .ancestor(
+              of: find.textContaining('Strong current', findRichText: true),
+              matching: find.byType(Card),
+            )
+            .first,
+      );
+      final documents = surface(
+        tester,
+        find.byKey(const ValueKey('documents-section-trip')),
+      );
+      expect(cover.left, 16);
+      for (final other in [notes, documents]) {
+        expect(other.left, cover.left);
+        expect(other.right, cover.right);
+      }
+    });
+
+    testWidgets('a liveaboard\'s vessel card lines up with the cover card', (
+      tester,
+    ) async {
+      final liveaboard = _trip(
+        DateTime(2026, 10, 28),
+        [1, 2],
+        today: DateTime(2026, 12, 1),
+        type: TripType.liveaboard,
+        coverMediaId: 'm1',
+      );
+      await pumpTripPage(
+        tester,
+        story: liveaboard.story,
+        stats: liveaboard.stats,
+        cover: true,
+        extra: [
+          liveaboardDetailsProvider('trip-1').overrideWith(
+            (ref) async => LiveaboardDetails(
+              id: 'lv-1',
+              tripId: 'trip-1',
+              vesselName: 'MY Blue Horizon',
+              createdAt: DateTime(2026, 1, 1),
+              updatedAt: DateTime(2026, 1, 1),
+            ),
+          ),
+        ],
+      );
+      final cover = surface(tester, card);
+      final vessel = surface(tester, find.byType(TripVesselSection));
+      expect(vessel.left, cover.left);
+      expect(vessel.right, cover.right);
     });
   });
 }

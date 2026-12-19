@@ -7,29 +7,34 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/trip_story_builder.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_equipment_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/overview/trip_overview_summary_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/overview/trip_prepare_overview.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_detail_tabs.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
 
 import '../../../../../helpers/mock_providers.dart';
+import '../../../../media/presentation/support/media_widget_harness.dart';
 
 /// The Overview before departure (#2845).
 void main() {
   final now = DateTime.now();
 
-  Trip trip({String notes = ''}) => Trip(
+  Trip trip({String notes = '', String? coverMediaId}) => Trip(
     id: 't1',
     name: 'Bonaire',
     startDate: DateTime(now.year, now.month, now.day + 12),
     endDate: DateTime(now.year, now.month, now.day + 19),
     notes: notes,
+    coverMediaId: coverMediaId,
     createdAt: DateTime(2026, 1, 1),
     updatedAt: DateTime(2026, 1, 1),
   );
@@ -52,6 +57,7 @@ void main() {
     List<TripMapPoint> places = const [],
     bool newTrip = false,
     ValueChanged<TripDetailTab>? onOpenTab,
+    bool cover = false,
   }) async {
     final story = buildTripStory(
       trip: t,
@@ -78,6 +84,12 @@ void main() {
           tripMapPointsProvider.overrideWith(
             (ref) async => {if (places.isNotEmpty) 't1': places},
           ),
+          if (cover) ...[
+            mediaResolverOverride(),
+            coverMediaProvider.overrideWith(
+              (ref, key) async => testMediaItem(id: 'm1', diveId: 'd1'),
+            ),
+          ],
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -193,5 +205,46 @@ void main() {
 
       expect(opened, [TripDetailTab.dives]);
     });
+  });
+
+  // The cover card shares one edge with the cards under it (issue #5909).
+  testWidgets('the cover card lines up with the summary, Notes and '
+      'Documents cards', (tester) async {
+    // Tall enough that the lazy list builds every card.
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(
+      tester,
+      trip(notes: 'Truck rental booked.', coverMediaId: 'm1'),
+      cover: true,
+    );
+    Rect surface(Finder card) => tester.getRect(
+      find.descendant(of: card, matching: find.byType(Material)).first,
+    );
+    final cover = surface(find.byKey(TripHeaderRows.coverCardKey));
+    expect(cover.left, 16);
+    for (final other in [
+      surface(
+        find
+            .descendant(
+              of: find.byType(TripOverviewSummaryCard),
+              matching: find.byType(Card),
+            )
+            .first,
+      ),
+      surface(
+        find
+            .ancestor(
+              of: find.text('Truck rental booked.'),
+              matching: find.byType(Card),
+            )
+            .first,
+      ),
+      surface(find.byKey(const ValueKey('documents-section-trip'))),
+    ]) {
+      expect(other.left, cover.left);
+      expect(other.right, cover.right);
+    }
   });
 }
