@@ -16,6 +16,9 @@ import 'package:submersion/features/marine_life/presentation/providers/species_b
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_line.dart';
+import 'package:submersion/features/species_id/domain/entities/species_review.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
@@ -80,6 +83,11 @@ GoRouter _router() => GoRouter(
         GoRoute(
           path: 'map',
           builder: (context, state) => const Scaffold(body: Text('MAP PAGE')),
+        ),
+        GoRoute(
+          path: 'practice',
+          builder: (context, state) =>
+              const Scaffold(body: Text('PRACTICE PAGE')),
         ),
         GoRoute(
           path: ':speciesId',
@@ -339,32 +347,133 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('a phone keeps the totals header above the grid', (tester) async {
+  testWidgets('a phone has one line of totals above the grid, not tiles', (
+    tester,
+  ) async {
     phoneWidth(tester);
     await _pumpPage(tester, [_whaleShark, _turtle]);
 
-    expect(find.byType(LifeListHeader), findsOneWidget);
+    expect(find.byType(LifeListHeader), findsNothing);
+    expect(find.byType(LifeListLine), findsOneWidget);
     expect(find.byType(MasterDetailScaffold), findsNothing);
     expect(find.byType(LifeListSummaryPane), findsNothing);
     expect(
-      tester.getTopLeft(find.byType(LifeListHeader)).dy,
+      tester.getTopLeft(find.byType(LifeListLine)).dy,
       lessThan(tester.getTopLeft(find.byType(SpeciesCard).first).dy),
     );
   });
 
-  testWidgets('the map action opens the species map', (tester) async {
+  testWidgets('the totals line opens the life list as a sheet', (tester) async {
+    phoneWidth(tester);
+    await _pumpPage(tester, [_whaleShark, _turtle]);
+
+    await tester.tap(find.byKey(const ValueKey('species_life_list_line')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(LifeListSummaryPane),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a species opened from the sheet closes it and opens', (
+    tester,
+  ) async {
+    phoneWidth(tester);
+    await _pumpPage(tester, [_whaleShark, _turtle]);
+    await tester.tap(find.byKey(const ValueKey('species_life_list_line')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(LifeListSummaryPane),
+            matching: find.byType(SpeciesCard),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.textContaining('DETAIL sp_'), findsOneWidget);
+  });
+
+  /// Opens the app bar's menu.
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('species_more_menu')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('one menu names Practice, the map and the manager', (
+    tester,
+  ) async {
     await _pumpPage(tester, [_whaleShark]);
+    // No bare icons for them in the bar itself.
+    expect(find.byIcon(Icons.quiz_outlined), findsNothing);
+    expect(find.byIcon(Icons.map_outlined), findsNothing);
+
+    await openMenu(tester);
+    for (final (key, label, icon) in [
+      ('species_practice', 'Practice naming species', Icons.quiz_outlined),
+      ('species_map', 'Species map', Icons.map_outlined),
+      ('manage_catalog', 'Manage catalog', Icons.library_books_outlined),
+    ]) {
+      final item = find.byKey(ValueKey(key));
+      expect(item, findsOneWidget, reason: key);
+      expect(
+        find.descendant(of: item, matching: find.text(label)),
+        findsOneWidget,
+        reason: key,
+      );
+      expect(
+        find.descendant(of: item, matching: find.byIcon(icon)),
+        findsOneWidget,
+        reason: key,
+      );
+    }
+  });
+
+  testWidgets('the map item opens the species map', (tester) async {
+    await _pumpPage(tester, [_whaleShark]);
+    await openMenu(tester);
 
     await tester.tap(find.byKey(const ValueKey('species_map')));
     await tester.pumpAndSettle();
     expect(find.text('MAP PAGE'), findsOneWidget);
   });
 
+  testWidgets('the practice item opens practice', (tester) async {
+    await _pumpPage(tester, [_whaleShark]);
+    await openMenu(tester);
+
+    await tester.tap(find.byKey(const ValueKey('species_practice')));
+    await tester.pumpAndSettle();
+    expect(find.text('PRACTICE PAGE'), findsOneWidget);
+  });
+
+  testWidgets('the review banner is one slim line', (tester) async {
+    await _pumpPage(
+      tester,
+      [_whaleShark],
+      extra: [
+        speciesReviewCountProvider(
+          const LogReviewScope(),
+        ).overrideWith((ref) async => 14),
+      ],
+    );
+    final banner = find.byKey(const ValueKey('species_review_banner'));
+    expect(banner, findsOneWidget);
+    expect(tester.getSize(banner).height, lessThanOrEqualTo(48));
+  });
+
   testWidgets('the manage action opens the catalog manager', (tester) async {
     await _pumpPage(tester, [_whaleShark]);
 
-    await tester.tap(find.byKey(const ValueKey('species_more_menu')));
-    await tester.pumpAndSettle();
+    await openMenu(tester);
     await tester.tap(find.byKey(const ValueKey('manage_catalog')));
     await tester.pumpAndSettle();
     expect(find.text('MANAGE PAGE'), findsOneWidget);
@@ -430,10 +539,7 @@ void main() {
 
     expect(find.text('Green Sea Turtle'), findsNothing);
     expect(
-      find.descendant(
-        of: find.byType(LifeListHeader),
-        matching: find.text('2'),
-      ),
+      find.text('2 species · 0 new in ${DateTime.now().year}'),
       findsOneWidget,
     );
   });

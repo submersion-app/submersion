@@ -14,7 +14,7 @@ import 'package:submersion/features/marine_life/presentation/providers/seen_spec
 import 'package:submersion/features/marine_life/presentation/providers/species_browse_prefs_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_line.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_browse_controls.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_category_chips.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_grouped_view.dart';
@@ -151,29 +151,29 @@ class SpeciesMasterPane extends ConsumerWidget {
             )
           : null,
     );
+    final summary = summarizeLifeList(all, now: now);
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (split)
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              Spacing.s16,
-              Spacing.s4,
-              Spacing.s16,
-              0,
-            ),
-            child: MasterDetailSummaryLink(
-              child: Text(
-                l10n.marineLife_speciesPage_lifeListTitle,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-          )
-        else
-          LifeListHeader(
-            summary: summarizeLifeList(all, now: now),
-            year: now.year,
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: Spacing.s12,
           ),
+          // Beside the details the line returns them to the summary (plain
+          // text while it already shows); on a phone it opens the summary
+          // as a sheet.
+          child: split
+              ? LifeListLine(
+                  summary: summary,
+                  year: now.year,
+                  onTap: MasterDetailSummaryScope.of(context),
+                )
+              : LifeListLine(
+                  summary: summary,
+                  year: now.year,
+                  onTap: () => showLifeListSheet(context, onOpen: onOpen),
+                ),
+        ),
         SpeciesBrowseControls(
           groupBy: groupBy,
           grid: grid,
