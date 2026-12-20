@@ -117,6 +117,9 @@ class ImageCompressor implements MediaCompressor {
         jpegQuality: preset.jpegQuality,
         skipWhenUnderCeiling: true,
         keepMetadata: true,
+        // The rendition stands in for the original: never a guess at a
+        // format package:image does not know (issue #5985).
+        probeUnknownExtensions: false,
       ),
     );
     if (result.outcome != ImageResizeOutcome.written) {

@@ -77,13 +77,37 @@ void main() {
     );
   });
 
-  test('a name whose format package:image does not know is not guessed '
-      'at (#5985)', () {
+  test('a thumbnail of a camera RAW built on TIFF still comes from the '
+      'preview it opens with (#5985)', () {
+    // Where the engine has no RAW codec (Windows, Linux), a DNG, NEF or CR2
+    // reaches this fallback, and the generic probe reads the TIFF image the
+    // file opens with: the preview the camera embedded. A thumbnail wants
+    // that; only a compressed upload refuses to guess.
+    final preview = img.Image(width: 900, height: 600);
+    img.fill(preview, color: img.ColorRgb8(20, 80, 140));
+    final raw = File(out('DSC_0001.DNG'))
+      ..writeAsBytesSync(img.encodeTiff(preview));
+
+    final result = runImageResizeRequest(
+      ImageResizeRequest.fromFile(
+        sourcePath: raw.path,
+        destinationPath: out('thumb.jpg'),
+        declaredName: 'DSC_0001.DNG',
+        maxDimension: 512,
+        jpegQuality: 80,
+      ),
+    );
+
+    expect(result.outcome, ImageResizeOutcome.written);
+  });
+
+  test('for a compressed upload, a name whose format package:image does '
+      'not know is not guessed at (#5985)', () {
     // Camera RAW and HEIC reach this fallback when the engine rejects them.
     // package:image's generic probe tries every format, and the permissive
     // ones (TGA) accept arbitrary bytes, so a guess could write a garbage
     // rendition that then stands in for the original. Here the bytes are a
-    // perfectly good PNG: the old probe found it and wrote a JPEG.
+    // perfectly good PNG: the probe would find it and write a JPEG.
     final source = writePng('big.png', width: 900, height: 600);
     final raw = File(out('P1010001.ORF'))
       ..writeAsBytesSync(source.readAsBytesSync());
@@ -95,6 +119,7 @@ void main() {
         declaredName: 'P1010001.ORF',
         maxDimension: 512,
         jpegQuality: 80,
+        probeUnknownExtensions: false,
       ),
     );
 

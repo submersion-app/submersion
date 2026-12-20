@@ -66,7 +66,8 @@ MiB throughout. What each change does:
   since its metadata could not be carried over. Superseded by issue #5985:
   that left a HEIC at full size at every quality level, so every format now
   goes to the engine, a HEIC's EXIF is carried as a JPEG's is, and the
-  package:image fallback no longer guesses at a name it does not know.
+  package:image fallback no longer guesses at a name it does not know for a
+  compressed upload (a thumbnail still does, to reach a RAW's preview).
 - **The viewer** bounded its decode by width only, so a portrait photo was
   decoded at nearly its full size. It now fits the decode inside a square of
   the same bound, which gives portrait photos the detail landscape ones

@@ -167,6 +167,11 @@ void main() {
       expect(request.declaredName, name);
       expect(request.maxDimension, 1280);
       expect(request.keepMetadata, isTrue);
+      expect(
+        request.probeUnknownExtensions,
+        isFalse,
+        reason: 'a rendition stands in for the original: never a guess',
+      );
     });
   }
 
