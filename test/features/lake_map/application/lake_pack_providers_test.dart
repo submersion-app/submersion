@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,8 +20,6 @@ ProviderContainer _container(Future<http.Response> Function(http.Request) h) {
         ),
       ),
     ],
-    // No automatic retry in tests: the first outcome is what is checked.
-    retry: (retryCount, error) => null,
   );
   addTearDown(container.dispose);
   return container;
@@ -32,9 +31,26 @@ void main() {
     expect(await c.read(lakePackManifestProvider.future), isNull);
   });
 
-  test('a broken manifest means no pack, not an error', () async {
-    final c = _container((req) async => http.Response('<html>', 200));
-    expect(await c.read(lakePackManifestProvider.future), isNull);
+  test('a broken manifest is an error that is not retried', () async {
+    // Taken as "no pack", another source's grid would be cached as final
+    // for the pack's lakes and kept after the pack works again.
+    var requests = 0;
+    final c = _container((req) async {
+      requests++;
+      return http.Response('<html>', 200);
+    });
+    await expectLater(
+      c.read(lakePackManifestProvider.future),
+      throwsA(
+        isA<LakePackException>().having(
+          (e) => e.reason,
+          'reason',
+          LakePackFailure.malformed,
+        ),
+      ),
+    );
+    expect(c.read(lakePackManifestProvider).isLoading, isFalse);
+    expect(requests, 1);
   });
 
   test('reading the manifest takes the captions of its sources', () async {
@@ -64,11 +80,24 @@ void main() {
     expect(lakePackSourceCaptions['test-survey'], 'Test survey (Test office)');
   });
 
-  test('a network failure stays an error, so it can be retried', () async {
+  test('a network failure is retried', () async {
     final c = _container((req) async => throw http.ClientException('offline'));
-    await expectLater(
-      c.read(lakePackManifestProvider.future),
-      throwsA(isA<LakePackException>()),
-    );
+    final retrying = Completer<Object?>();
+    c.listen(lakePackManifestProvider, (_, next) {
+      if (next.hasError && next.isLoading && !retrying.isCompleted) {
+        retrying.complete(next.error);
+      }
+    }, fireImmediately: true);
+    expect(await retrying.future, isA<LakePackException>());
+  });
+
+  test('only an unusable pack is left unretried', () {
+    Duration? retry(LakePackFailure reason) =>
+        lakePackRetry(0, LakePackException(reason));
+    expect(retry(LakePackFailure.network), isNotNull);
+    expect(retry(LakePackFailure.httpStatus), isNotNull);
+    expect(retry(LakePackFailure.malformed), isNull);
+    expect(retry(LakePackFailure.unsupportedFormat), isNull);
+    expect(retry(LakePackFailure.checksumMismatch), isNull);
   });
 }

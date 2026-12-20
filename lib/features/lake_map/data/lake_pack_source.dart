@@ -35,6 +35,7 @@ class LakePackSource implements BathymetrySource {
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
+    this.farWait = const Duration(seconds: 3),
   }) : _locator = locator,
        _tiles = tiles;
 
@@ -44,6 +45,11 @@ class LakePackSource implements BathymetrySource {
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
+
+  /// How long a point away from the pack's waters waits for the pack: it
+  /// almost certainly declines there, and an unreachable pack must not
+  /// hold up a site at sea (a failure being retried keeps it pending).
+  final Duration farWait;
 
   LakePackManifest? _seenManifest;
 
@@ -119,21 +125,24 @@ class LakePackSource implements BathymetrySource {
   /// Slack around a water's box, wider than the locator's shore tolerance.
   static const _coverageMarginDegrees = 0.01;
 
-  /// The locator, or null when there is no usable pack (none published, a
-  /// newer schema). A pack that cannot be reached right now (network) throws
-  /// [BathymetryFetchException] for a point near its waters: the resolver
-  /// must not cache another source's grid as final for a lake the pack
-  /// covers. Anywhere else it declines, as [BathymetrySource.probe] asks:
-  /// failing there would keep an unrelated site (at sea, say) from caching
-  /// its grid for as long as the pack cannot be reached.
+  /// The locator, or null when no pack is published. A pack that cannot
+  /// be read right now (network) or is published but unusable (a newer
+  /// schema, a broken manifest) throws [BathymetryFetchException] for a
+  /// point near its waters: the resolver must not cache another source's
+  /// grid as final for a lake the pack covers. Anywhere else it declines,
+  /// after at most [farWait], as [BathymetrySource.probe] asks: failing
+  /// there would keep an unrelated site (at sea, say) from caching its grid
+  /// for as long as the pack cannot be read.
   Future<LakeLocator?> _safeLocator(GeoPoint center) async {
+    final near = _mayCover(center);
     final LakeLocator? locator;
     try {
-      locator = await _locator();
+      final pending = _locator();
+      locator = near ? await pending : await pending.timeout(farWait);
     } on Object catch (e) {
-      if (!_mayCover(center)) return null;
-      _log.debug('Lake pack unreachable', error: e);
-      throw BathymetryFetchException('lake pack unreachable: $e');
+      if (!near) return null;
+      _log.debug('Lake pack unavailable', error: e);
+      throw BathymetryFetchException('lake pack unavailable: $e');
     }
     if (locator != null && !identical(locator.manifest, _seenManifest)) {
       _seenManifest = locator.manifest;

@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -148,6 +149,28 @@ void main() {
       ).probe(const GeoPoint(12.16, -68.29)),
       isNull,
     );
+  });
+
+  test('an unusable pack is a transient failure at its lakes', () async {
+    // Declining there would let the resolver cache another source's grid
+    // as final, kept after the pack works again.
+    await expectLater(
+      source(
+        locatorError: const LakePackException(
+          LakePackFailure.unsupportedFormat,
+        ),
+      ).probe(inLake),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+  });
+
+  test('a slow pack does not hold up a site at sea', () async {
+    final s = LakePackSource(
+      locator: () => Completer<LakeLocator?>().future,
+      tiles: () async => _Repo(),
+      farWait: const Duration(milliseconds: 10),
+    );
+    expect(await s.probe(const GeoPoint(12.16, -68.29)), isNull);
   });
 
   test('once a manifest was read, its waters decide what is near', () async {
