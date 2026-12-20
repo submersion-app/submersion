@@ -46,6 +46,10 @@ void main() {
       );
     });
 
+    test('a sparse root keeps it waiting for its finer tiles', () {
+      expect(unavailable(states: {a: TileState.sparse}, failed: {b}), isFalse);
+    });
+
     test('a loaded root keeps it waiting for its first draw', () {
       expect(unavailable(states: {a: TileState.loaded}, failed: {b}), isFalse);
     });

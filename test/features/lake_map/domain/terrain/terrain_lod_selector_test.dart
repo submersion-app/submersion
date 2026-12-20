@@ -110,6 +110,32 @@ void main() {
     expect(sel.load, {s.roots.first});
   });
 
+  test('a sparse tile draws nothing but lets a close camera look finer', () {
+    // A pond too small for the root's mesh: the root has data, just none
+    // that a mesh at that level catches, so its children must be asked for.
+    final s = selector();
+    final r = s.roots.first;
+    final close = pick(s, const Vec3(0, 20, 0), {r: TileState.sparse});
+    expect(close.render, isEmpty);
+    expect(close.load, containsAll(r.children));
+
+    final loaded = {
+      r: TileState.sparse,
+      for (final c in r.children) c: TileState.loaded,
+    };
+    final sel = pick(s, const Vec3(0, 20, 0), loaded);
+    expect(sel.render, isNot(contains(r)));
+    expect(sel.render, isNotEmpty);
+  });
+
+  test('a far sparse tile draws nothing and asks for no children', () {
+    final s = selector();
+    final r = s.roots.first;
+    final sel = pick(s, const Vec3(0, 1e7, 0), {r: TileState.sparse});
+    expect(sel.render, isEmpty);
+    expect(sel.load, {r});
+  });
+
   test('the error scale rises over budget and relaxes again', () {
     final s = selector(maxLive: 40);
     final known = <TileId, TileState>{};
