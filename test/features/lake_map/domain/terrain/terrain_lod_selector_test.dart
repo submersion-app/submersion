@@ -156,6 +156,23 @@ void main() {
     expect(sel.load, contains(underEye));
   });
 
+  test('a camera close above high shore ground gets detail there', () {
+    // 50 m above ground that lies 1000 m above the lake: measured to the
+    // water, the ground under the camera counted as 1050 m away.
+    const eye = Vec3(0, 1050, 0);
+    final overWater = pick(selector(maxLive: 100000, pixelError: 8), eye, {});
+    final s = selector(maxLive: 100000, pixelError: 8);
+    // Only the root has a range: its descendants take it.
+    final overCliff = s.select(
+      eye: eye,
+      viewportHeight: 1000,
+      fovY: 1.0,
+      stateOf: (_) => TileState.absent,
+      heightsOf: (t) => t == s.roots.first ? (min: 990.0, max: 1000.0) : null,
+    );
+    expect(overCliff.load.length, greaterThan(overWater.load.length * 2));
+  });
+
   test('virtual levels are cut from the finest archive tile', () {
     final s = selector();
     const real = TileId(17, 1000, 2000);

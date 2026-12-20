@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:isolate';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 
@@ -9,15 +9,30 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 /// isolate per tile costs a few milliseconds each and lets a zoom burst start
 /// dozens at once; a pool bounds CPU use to [size] cores and keeps the UI
 /// isolate free.
+///
+/// A worker that dies (an error outside a job) fails its waiting calls and
+/// is replaced, at most [maxRespawns] times over the pool's life: without
+/// that, a one- or two-worker pool on a phone ran out of workers and
+/// refused every later build. A job that arrives while every worker is
+/// being replaced waits for one.
 class TileMeshPool {
-  TileMeshPool._(this._workers);
+  TileMeshPool._(List<_Worker> workers, this.maxRespawns) : _workers = workers {
+    for (final w in workers) {
+      _watch(w);
+    }
+  }
 
+  /// Slots of the workers; a dead one is replaced in its slot.
   final List<_Worker> _workers;
+  final int maxRespawns;
   var _next = 0;
+  var _respawns = 0;
+  var _closed = false;
+  final Set<Future<void>> _replacing = {};
 
   /// Starts [size] workers (at least one). If one fails to start, the ones
   /// already running are stopped and the error is rethrown.
-  static Future<TileMeshPool> start(int size) async {
+  static Future<TileMeshPool> start(int size, {int maxRespawns = 8}) async {
     if (size < 1) {
       throw ArgumentError.value(size, 'size', 'needs at least one worker');
     }
@@ -32,18 +47,21 @@ class TileMeshPool {
       }
       rethrow;
     }
-    return TileMeshPool._(workers);
+    return TileMeshPool._(workers, maxRespawns);
   }
 
-  Future<TileMeshData> run(TileMeshJob job) {
-    // Least busy live worker first, round robin on ties.
-    final live = [
-      for (final w in _workers)
-        if (!w.closed) w,
-    ];
-    if (live.isEmpty) {
-      return Future.error(StateError('tile mesh pool closed'));
+  Future<TileMeshData> run(TileMeshJob job) async {
+    if (_closed) throw StateError('tile mesh pool closed');
+    var live = _live();
+    while (live.isEmpty && _replacing.isNotEmpty) {
+      await Future.any(_replacing);
+      if (_closed) throw StateError('tile mesh pool closed');
+      live = _live();
     }
+    if (live.isEmpty) {
+      throw StateError('tile mesh pool has no worker left');
+    }
+    // Least busy live worker first, round robin on ties.
     var best = live[_next++ % live.length];
     for (final w in live) {
       if (w.pending < best.pending) best = w;
@@ -55,17 +73,61 @@ class TileMeshPool {
 
   /// Stops the workers; jobs still running fail with a [StateError].
   void close() {
+    _closed = true;
     for (final w in _workers) {
       w.close();
     }
+  }
+
+  /// Ends worker [index]'s isolate as a crash would, and waits until the
+  /// pool has noticed (tests only).
+  @visibleForTesting
+  Future<void> debugKillWorker(int index) {
+    final worker = _workers[index];
+    worker.debugKill();
+    return worker.died;
+  }
+
+  List<_Worker> _live() => [
+    for (final w in _workers)
+      if (!w.closed) w,
+  ];
+
+  void _watch(_Worker worker) {
+    worker.died.then((_) => _replace(worker));
+  }
+
+  void _replace(_Worker dead) {
+    if (_closed || _respawns >= maxRespawns) return;
+    _respawns++;
+    late final Future<void> replacing;
+    replacing = _Worker.spawn()
+        .then((fresh) {
+          if (_closed) {
+            fresh.close();
+            return;
+          }
+          final slot = _workers.indexOf(dead);
+          _workers[slot] = fresh;
+          _watch(fresh);
+        })
+        .catchError((Object _) {
+          // Could not start one: the pool runs with the workers it has.
+        })
+        .whenComplete(() => _replacing.remove(replacing));
+    _replacing.add(replacing);
   }
 }
 
 class _Worker {
   _Worker(this._isolate, this._send, this._receive, this._exit) {
     // A worker that dies (out of memory, an error outside a job) fails its
-    // waiting calls instead of leaving them pending for good.
-    _exit.listen((_) => close());
+    // waiting calls instead of leaving them pending for good, and tells the
+    // pool, which replaces it.
+    _exit.listen((_) {
+      close();
+      if (!_died.isCompleted) _died.complete();
+    });
     _receive.listen((message) {
       final (id, result) = message as (int, Object);
       final call = _calls.remove(id);
@@ -84,8 +146,15 @@ class _Worker {
   final Map<int, Completer<TileMeshData>> _calls = {};
   var _id = 0;
   var _closed = false;
+  final Completer<void> _died = Completer<void>();
 
   bool get closed => _closed;
+
+  /// Completes when the isolate ended on its own (not by [close]).
+  Future<void> get died => _died.future;
+
+  /// Kills the isolate without closing the ports, as a crash would.
+  void debugKill() => _isolate.kill(priority: Isolate.immediate);
 
   int get pending => _calls.length;
 

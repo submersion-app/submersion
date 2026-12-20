@@ -71,6 +71,15 @@ class TileBudget {
   /// judging them shrank a desktop budget before anything was on screen.
   int _warmup = 2;
 
+  /// Windows a memory shrink is given to show in the resident size: freed
+  /// tiles rarely lower it at once (the Dart heap and malloc keep pages),
+  /// and shrinking every second while it lagged took the budget to its
+  /// minimum in five seconds.
+  static const memorySettleWindows = 3;
+
+  int _memorySettle = 0;
+  int _rssAtShrink = 0;
+
   /// Records one frame; evaluates once a second and returns true when the
   /// budget changed. [limiting]: the terrain had to coarsen its detail to
   /// stay within the budget, so more tiles would show more. (A gate on "no
@@ -98,9 +107,16 @@ class TileBudget {
   bool _decide(double avg, double worst, int rss, bool limiting) {
     final before = value;
     final ceiling = memoryCeilingBytes;
-    if (ceiling != null && rss > ceiling) {
+    if (ceiling == null || rss <= ceiling) _memorySettle = 0;
+    // Still settling after a memory shrink: shrink again only if the
+    // resident size kept growing past where it was then.
+    final settling = _memorySettle > 0 && rss <= _rssAtShrink;
+    if (_memorySettle > 0) _memorySettle--;
+    if (ceiling != null && rss > ceiling && !settling) {
       value = math.max(min, (value * 0.85).round());
       reason = TileBudgetReason.memory;
+      _memorySettle = memorySettleWindows;
+      _rssAtShrink = rss;
     } else if (avg > math.max(vsyncMs * 1.6, 20)) {
       // Slow means under 50 fps (or 1.6 periods on a 60 Hz display): a map
       // needs no 144 fps, and a 144 Hz desktop shrank at 78 fps.

@@ -283,6 +283,22 @@ void main() {
     await expectLater(TileMeshPool.start(0), throwsArgumentError);
   });
 
+  test('a worker that dies is replaced, and a job waits for it', () async {
+    // Unreplaced, a one-worker pool refused every later build.
+    final pool = await TileMeshPool.start(1);
+    addTearDown(pool.close);
+    await pool.debugKillWorker(0);
+    final tile = await pool.run(job(ramp(16), 16, resolution: 4));
+    expect(tile.isEmpty, isFalse);
+  });
+
+  test('workers are replaced only up to the limit', () async {
+    final pool = await TileMeshPool.start(1, maxRespawns: 0);
+    addTearDown(pool.close);
+    await pool.debugKillWorker(0);
+    await expectLater(pool.run(job(ramp(8), 8)), throwsStateError);
+  });
+
   test('a closed pool refuses new jobs', () async {
     final pool = await TileMeshPool.start(1);
     pool.close();

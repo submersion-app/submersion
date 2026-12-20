@@ -124,11 +124,15 @@ class TerrainLodSelector {
   /// kept the set between the two marks, so it is a proportional control.
   /// The control only takes effect from the next call; the cap holds in this
   /// one, so a renderer never fetches or keeps more than its budget.
+  ///
+  /// [heightsOf] gives a loaded tile's height range in the frame's units
+  /// (the mesh's minY and maxY); see [TileHeights].
   LodSelection select({
     required Vec3 eye,
     required double viewportHeight,
     required double fovY,
     required TileState Function(TileId) stateOf,
+    TileHeights? Function(TileId)? heightsOf,
   }) {
     final halfViewport = viewportHeight / 2;
     final tanHalf = math.tan(fovY / 2);
@@ -137,6 +141,7 @@ class TerrainLodSelector {
       halfViewport,
       tanHalf,
       stateOf,
+      heightsOf,
     );
     final render = <TileId>[];
     for (final root in roots) {
@@ -161,15 +166,16 @@ class TerrainLodSelector {
   List<TileId> missing(
     LodSelection selection,
     Vec3 eye,
-    TileState Function(TileId) stateOf,
-  ) {
+    TileState Function(TileId) stateOf, {
+    TileHeights? Function(TileId)? heightsOf,
+  }) {
     final out = [
       for (final id in selection.load)
         if (stateOf(id) == TileState.absent) id,
     ];
     out.sort((a, b) {
       if (a.z != b.z) return a.z - b.z;
-      return _dist(a, eye).compareTo(_dist(b, eye));
+      return _dist(a, eye, heightsOf).compareTo(_dist(b, eye, heightsOf));
     });
     return out;
   }
@@ -195,6 +201,7 @@ class TerrainLodSelector {
     double halfViewport,
     double tanHalf,
     TileState Function(TileId) stateOf,
+    TileHeights? Function(TileId)? heightsOf,
   ) {
     final load = <TileId>{...roots};
     final split = <TileId>{};
@@ -204,7 +211,7 @@ class TerrainLodSelector {
     void consider(TileId tile) {
       // An empty tile is covered: nothing to draw, no children.
       if (stateOf(tile) == TileState.empty) return;
-      final error = _screenError(tile, eye, halfViewport, tanHalf);
+      final error = _screenError(tile, eye, halfViewport, tanHalf, heightsOf);
       if (error > effectivePixelError) queue.add((tile, error));
     }
 
@@ -263,16 +270,24 @@ class TerrainLodSelector {
   }
 
   /// Screen-space error of [t] in pixels; 0 at the finest level.
-  double _screenError(TileId t, Vec3 eye, double halfViewport, double tanHalf) {
+  double _screenError(
+    TileId t,
+    Vec3 eye,
+    double halfViewport,
+    double tanHalf,
+    TileHeights? Function(TileId)? heightsOf,
+  ) {
     if (t.z >= detailZoom) return 0;
-    final d = math.max(_dist(t, eye), 1.0);
+    final d = math.max(_dist(t, eye, heightsOf), 1.0);
     final geometricError = frame.tileGroundSize(t.z) / resolution;
     return geometricError * halfViewport / (d * tanHalf);
   }
 
-  /// Distance from the eye to the tile's footprint (closest point in XZ,
-  /// height difference to the water surface).
-  double _dist(TileId t, Vec3 eye) {
+  /// Distance from the eye to the tile: the closest point of its footprint
+  /// in XZ, and in height its range of heights, so a camera close above
+  /// high shore ground counts as close to it. A tile without a range takes
+  /// its nearest ancestor's (which bounds it), else the water surface.
+  double _dist(TileId t, Vec3 eye, TileHeights? Function(TileId)? heightsOf) {
     final (x0, z0) = frame.tileNorthWest(t);
     final size = frame.tileGroundSize(t.z);
     final dx = eye.x < x0
@@ -281,10 +296,26 @@ class TerrainLodSelector {
     final dz = eye.z > z0
         ? eye.z - z0
         : (eye.z < z0 - size ? z0 - size - eye.z : 0.0);
-    final dy = eye.y.abs();
+    final range = _heightsAt(t, heightsOf);
+    final low = range?.min ?? 0.0, high = range?.max ?? 0.0;
+    final dy = eye.y < low ? low - eye.y : (eye.y > high ? eye.y - high : 0.0);
     return math.sqrt(dx * dx + dy * dy + dz * dz);
   }
+
+  TileHeights? _heightsAt(TileId t, TileHeights? Function(TileId)? heightsOf) {
+    if (heightsOf == null) return null;
+    for (var tile = t; ; tile = TileId(tile.z - 1, tile.x >> 1, tile.y >> 1)) {
+      final range = heightsOf(tile);
+      if (range != null) return range;
+      if (tile.z <= roots.first.z) return null;
+    }
+  }
 }
+
+/// The range of heights a loaded tile covers, in the frame's units (the
+/// mesh's minY and maxY, exaggeration included): its terrain can lie far
+/// above the water, on the shore ring.
+typedef TileHeights = ({double min, double max});
 
 /// A point in the lake's local frame (+X east, +Y up, +Z north), metres. A
 /// plain value so the selection needs no vector library.
