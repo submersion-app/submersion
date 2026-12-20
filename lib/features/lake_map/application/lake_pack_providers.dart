@@ -50,17 +50,17 @@ final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
 }, retry: lakePackRetry);
 
 /// Finds the lake of a point; null without a manifest or usable outlines.
-/// Kept, like the manifest, only once the outlines have loaded or there is
-/// no manifest to load them for.
+/// Kept only once the outlines have loaded. Without a manifest it is not
+/// kept: a kept locator would keep the manifest provider it watches alive,
+/// and with it a null that came from an unusable file. The manifest
+/// provider keeps the results that will not change itself, so building the
+/// locator again costs nothing.
 final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
   ref,
 ) async {
   final client = ref.watch(lakePackClientProvider);
   final manifest = await ref.watch(lakePackManifestProvider.future);
-  if (manifest == null) {
-    ref.keepAlive();
-    return null;
-  }
+  if (manifest == null) return null;
   try {
     final outlines = await client.fetchOutlines(manifest);
     ref.keepAlive();

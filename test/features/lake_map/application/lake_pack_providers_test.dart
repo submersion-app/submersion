@@ -169,6 +169,21 @@ void main() {
     expect(requests, 2);
   });
 
+  test('after a broken manifest the next locator fetches again', () async {
+    // The locator must not keep the manifest provider, and the null it gave
+    // for the block page, alive past the screen that asked.
+    var manifestRequests = 0;
+    final c = _container((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      manifestRequests++;
+      if (manifestRequests == 1) return http.Response('<html>', 200);
+      return http.Response(_manifest, 200);
+    });
+    expect(await _readOnce(c, lakeLocatorProvider.future), isNull);
+    expect(await _readOnce(c, lakeLocatorProvider.future), isNotNull);
+    expect(manifestRequests, 2);
+  });
+
   test('a manifest once read is kept', () async {
     var requests = 0;
     final c = _container((req) async {

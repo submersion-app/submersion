@@ -17,7 +17,8 @@ typedef RemoteSourceFactory = RangeSource Function(Uri url);
 /// The tiles of the lake pack's waters: from the disk cache, else from an
 /// offline copy of the lake, else over the network (and then cached).
 ///
-/// One reader per water stays open, so its directories are read once.
+/// One reader per revision of a water stays open, so its directories are
+/// read once.
 class LakeTileRepository {
   LakeTileRepository({
     required this.cache,
@@ -31,6 +32,10 @@ class LakeTileRepository {
   final LakeOfflineStore? offline;
   final RemoteSourceFactory _remote;
   final Map<String, Future<_Open>> _readers = {};
+
+  /// Removals in progress, by water id: readers opened meanwhile read over
+  /// the network, not the offline copy being deleted.
+  final Map<String, int> _removing = {};
 
   /// The tile's bytes (WebP, Terrarium-encoded elevation), or null when the
   /// archive has no tile there. Throws [RangeReadException] or
@@ -71,17 +76,32 @@ class LakeTileRepository {
   /// first: Windows cannot delete an archive that is open, and a reader left
   /// on a removed file would go on reading it. Throws
   /// [LakeDownloadException] when a file could not be deleted.
+  ///
+  /// The removal first waits for a running download of the lake to stop;
+  /// a tile read meanwhile does not open the copy again.
   Future<void> removeOffline(LakeWater water) async {
     final store = offline;
     if (store == null) return;
-    final ours = [
-      for (final k in _readers.keys)
-        if (k.startsWith('${water.id}@')) k,
-    ];
-    for (final k in ours) {
-      await _closeQuietly(_readers.remove(k)!);
+    final id = water.id;
+    _removing[id] = (_removing[id] ?? 0) + 1;
+    try {
+      final ours = [
+        for (final k in _readers.keys)
+          if (k.startsWith('$id@')) k,
+      ];
+      for (final k in ours) {
+        final open = _readers.remove(k);
+        if (open != null) await _closeQuietly(open);
+      }
+      await store.remove(water);
+    } finally {
+      final left = _removing[id]! - 1;
+      if (left == 0) {
+        _removing.remove(id);
+      } else {
+        _removing[id] = left;
+      }
     }
-    await store.remove(water);
   }
 
   Future<void> close() async {
@@ -102,20 +122,16 @@ class LakeTileRepository {
 
   /// Readers are per revision: a new release of a lake must not be read
   /// from the old archive (its tiles would be cached under the new one).
+  /// Another revision's reader is not closed when this one opens: the
+  /// downloaded revision (from the offline manifest) and the published one
+  /// can be read at once, and closing one would fail its reads in flight.
+  /// They are few, and [close] and [removeOffline] release them.
   static String _key(LakeWater water) => '${water.id}@${water.asset.sha256}';
 
   Future<_Open> _reader(LakeWater water) {
     final key = _key(water);
     final existing = _readers[key];
     if (existing != null) return existing;
-    // An older revision of this lake is left behind: close it.
-    final stale = [
-      for (final k in _readers.keys)
-        if (k.startsWith('${water.id}@')) k,
-    ];
-    for (final k in stale) {
-      unawaited(_closeQuietly(_readers.remove(k)!));
-    }
     final opening = _openReader(water);
     _readers[key] = opening;
     // A failed open is not kept, so the next read tries again.
@@ -131,7 +147,9 @@ class LakeTileRepository {
   }
 
   Future<_Open> _openReader(LakeWater water) async {
-    final File? file = await offline?.fileFor(water);
+    final File? file = _removing.containsKey(water.id)
+        ? null
+        : await offline?.fileFor(water);
     final source = file != null
         ? FileRangeSource(file)
         : _remote(water.asset.url);

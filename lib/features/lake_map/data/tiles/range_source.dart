@@ -45,9 +45,14 @@ class FileRangeSource implements RangeSource {
       // A read queued after close must not open the file again: nothing
       // would close that handle, and on Windows it keeps the file locked.
       if (_closed) throw const RangeReadException('source closed');
-      final raf = _raf ??= await file.open();
-      await raf.setPosition(offset);
-      return raf.read(length);
+      try {
+        final raf = _raf ??= await file.open();
+        await raf.setPosition(offset);
+        return await raf.read(length);
+      } on FileSystemException catch (e) {
+        // A missing or unreadable copy: readers expect a range error.
+        throw RangeReadException('$e', transient: false);
+      }
     });
     _queue = result.then((_) {}, onError: (_) {});
     return result;

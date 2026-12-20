@@ -182,7 +182,17 @@ class LakeOfflineStore {
         have = 0;
       }
       if (have < water.asset.size) {
-        await _fetch(water, part, have, job);
+        try {
+          await _fetch(water, part, have, job);
+        } on LakeDownloadException catch (e) {
+          // An answer longer than the lake is not its file: nothing of it
+          // is worth resuming from.
+          if (e.reason == LakeDownloadFailure.checksumMismatch &&
+              await part.exists()) {
+            await part.delete();
+          }
+          rethrow;
+        }
       }
       final length = await part.length();
       if (length < water.asset.size) {
@@ -206,11 +216,32 @@ class LakeOfflineStore {
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
     }
-    await _removeMatching(
-      water,
-      keep: {target.path, _metadataFile(water).path},
-    );
+    // Other revisions go, except one still downloading: deleting its
+    // partial file would fail it. The archive is in place, so a failed
+    // cleanup does not fail the download; a later one finishes it.
+    try {
+      await _removeMatching(
+        water,
+        keep: {
+          target.path,
+          _metadataFile(water).path,
+          for (final running in _inFlight.keys)
+            if (running != target.path) ..._filesOf(running),
+        },
+      );
+    } on FileSystemException {
+      // Left for the next download or removal of the lake.
+    }
     return target;
+  }
+
+  /// Every file a download to [archivePath] writes on its way.
+  static List<String> _filesOf(String archivePath) {
+    final stem = archivePath.substring(
+      0,
+      archivePath.length - '.pmtiles'.length,
+    );
+    return [archivePath, '$archivePath.part', '$stem.json', '$stem.json.tmp'];
   }
 
   Future<void> _writeMetadata(
@@ -298,6 +329,19 @@ class LakeOfflineStore {
         'HTTP $status',
       );
     }
+    // The most this answer may hold: what is still missing, or the whole
+    // lake when the server ignored Range. A longer one is not the lake's
+    // file and is refused before it fills the disk or the data plan.
+    final size = water.asset.size;
+    final room = status == 206 ? size - from : size;
+    final declared = response.contentLength;
+    if (declared != null && declared > room) {
+      await _discard(response);
+      throw LakeDownloadException(
+        LakeDownloadFailure.checksumMismatch,
+        '$declared bytes for $room',
+      );
+    }
     final RandomAccessFile raf;
     try {
       // 200: the server ignored Range and sends everything from the start.
@@ -326,15 +370,25 @@ class LakeOfflineStore {
         if (job.cancelled) {
           throw const LakeDownloadException(LakeDownloadFailure.cancelled);
         }
+        if (received + pending.length + chunk.length > size) {
+          throw LakeDownloadException(
+            LakeDownloadFailure.checksumMismatch,
+            'longer than $size bytes',
+          );
+        }
         pending.add(chunk);
         if (pending.length >= _writeChunk) await write();
       }
       if (pending.isNotEmpty) await write();
+    } on LakeDownloadException {
+      rethrow;
     } on TimeoutException {
       throw const LakeDownloadException(LakeDownloadFailure.network, 'timeout');
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
-    } on http.ClientException catch (e) {
+    } on Exception catch (e) {
+      // http.ClientException, or what the client passes through unwrapped,
+      // such as a SocketException when the connection is reset.
       throw LakeDownloadException(LakeDownloadFailure.network, '$e');
     } finally {
       try {

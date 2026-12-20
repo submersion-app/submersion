@@ -54,6 +54,34 @@ LakePackManifest _manifestFor(LakeWater water) => LakePackManifest(
   waters: [water],
 );
 
+/// Another revision of the tiny lake, published at its own URL.
+LakeWater _revision(Uint8List bytes) {
+  final water = _water(bytes: bytes);
+  return water.copyWith(
+    asset: water.asset.copyWith(
+      url: Uri.parse('https://example.org/v1/ch-tiny-r2.pmtiles'),
+    ),
+  );
+}
+
+/// The partial file of a download of [water] under [root].
+File _partOf(Directory root, LakeWater water) => File(
+  p.join(
+    root.path,
+    '${water.id}-${water.asset.sha256.substring(0, 12)}.pmtiles.part',
+  ),
+);
+
+/// Waits until [condition] holds: file work runs on the event loop, so a
+/// download reaches its partial file after some real time, not microtasks.
+Future<void> _until(Future<bool> Function() condition) async {
+  for (var i = 0; i < 400; i++) {
+    if (await condition()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+  fail('condition not met in time');
+}
+
 /// Serves [data] from the asset URL via a redirect, with range support.
 class _Server {
   _Server(this.data);
@@ -390,6 +418,112 @@ void main() {
       expect(server.ranges.last, 'bytes=100-');
     });
 
+    test('a connection reset mid-download is a network failure', () async {
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(
+            Stream<List<int>>.fromIterable([
+              _archive.sublist(0, 50),
+            ]).followedBy(Stream.error(const SocketException('reset'))),
+            206,
+          ),
+        ),
+      );
+      final water = _water();
+      await expectLater(
+        store.download(water, manifest: _manifestFor(water)),
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.network,
+          ),
+        ),
+      );
+    });
+
+    test('an answer longer than the lake is cut off, not written', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      var chunks = 0;
+      Stream<List<int>> endless() async* {
+        while (true) {
+          chunks++;
+          yield Uint8List(64 * 1024);
+        }
+      }
+
+      final store = LakeOfflineStore(
+        root,
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(endless(), 200),
+        ),
+      );
+      final water = _water();
+      await expectLater(
+        store.download(water, manifest: _manifestFor(water)),
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.checksumMismatch,
+          ),
+        ),
+      );
+      expect(chunks, lessThanOrEqualTo(2));
+      expect(await root.list().toList(), isEmpty);
+    });
+
+    test('a declared length past the lake is refused unread', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final water = _water();
+      final store = LakeOfflineStore(
+        root,
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(
+            Stream.value(Uint8List(16)),
+            200,
+            contentLength: water.asset.size * 100,
+          ),
+        ),
+      );
+      await expectLater(
+        store.download(water, manifest: _manifestFor(water)),
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.checksumMismatch,
+          ),
+        ),
+      );
+      expect(await root.list().toList(), isEmpty);
+    });
+
+    test('a finished download leaves another revision running alone', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final server = _Server(_archive);
+      final newer = _revision(Uint8List.fromList([..._archive, 0]));
+      final newerBody = StreamController<List<int>>();
+      final store = LakeOfflineStore(
+        root,
+        client: MockClient.streaming((req, _) async {
+          if (req.url == newer.asset.url) {
+            return http.StreamedResponse(newerBody.stream, 206);
+          }
+          return server.handle(req);
+        }),
+      );
+      final water = _water();
+      final updating = store.download(newer, manifest: _manifestFor(newer));
+      await _until(_partOf(root, newer).exists);
+      await store.download(water, manifest: _manifestFor(water));
+      newerBody.add([..._archive, 0]);
+      await newerBody.close();
+      final file = await updating;
+      expect(await file.length(), _archive.length + 1);
+    });
+
     test('downloaded lakes are found with no connection', () async {
       final root = Directory(p.join(temp.path, 'offline'));
       final server = _Server(_archive);
@@ -557,9 +691,91 @@ void main() {
       await repo.cache.sizeBytes(); // queued cache writes done
       await repo.close();
     });
+
+    test('a read during a removal does not reopen the archive', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final server = _Server(_archive);
+      final newer = _revision(Uint8List.fromList([..._archive, 0]));
+      final newerBody = StreamController<List<int>>();
+      final offline = LakeOfflineStore(
+        root,
+        client: MockClient.streaming((req, _) async {
+          if (req.url == newer.asset.url) {
+            return http.StreamedResponse(newerBody.stream, 206);
+          }
+          return server.handle(req);
+        }),
+      );
+      final water = _water();
+      await offline.download(water, manifest: _manifestFor(water));
+      var remoteOpens = 0;
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        offline: offline,
+        remote: (url) {
+          remoteOpens++;
+          return HttpRangeSource(
+            url,
+            client: MockClient.streaming((req, _) => server.handle(req)),
+          );
+        },
+      );
+      await repo.tile(water, 1, 1, 0); // from the offline copy
+      // An update of the lake is downloading, so the removal waits for it.
+      final updating = offline.download(newer, manifest: _manifestFor(newer));
+      await _until(_partOf(root, newer).exists);
+      final removing = repo.removeOffline(water);
+      await repo.tile(water, 1, 0, 0); // while the removal waits
+      expect(remoteOpens, 1);
+      newerBody.add([1]); // the update sees the removal and stops
+      await removing;
+      await expectLater(updating, throwsA(isA<LakeDownloadException>()));
+      expect(await root.list().toList(), isEmpty);
+      await newerBody.close();
+      await repo.cache.sizeBytes(); // queued cache writes done
+      await repo.close();
+    });
+
+    test('reading another revision keeps the first one open', () async {
+      final server = _Server(_archive);
+      final opened = <Uri>[];
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        remote: (url) {
+          opened.add(url);
+          return HttpRangeSource(
+            url,
+            client: MockClient.streaming((req, _) => server.handle(req)),
+          );
+        },
+      );
+      final water = _water();
+      final newer = _revision(Uint8List.fromList([..._archive, 0]));
+      await repo.tile(water, 0, 0, 0);
+      await repo.tile(newer, 0, 0, 0);
+      await repo.tile(water, 1, 1, 0); // not cached: read from its archive
+      expect(opened, [water.asset.url, newer.asset.url]);
+      await repo.cache.sizeBytes(); // queued cache writes done
+      await repo.close();
+    });
   });
 
   group('FileRangeSource', () {
+    test('a missing file fails as a range read error', () async {
+      final source = FileRangeSource(File(p.join(temp.path, 'gone.pmtiles')));
+      await expectLater(
+        source.read(0, 1),
+        throwsA(
+          isA<RangeReadException>().having(
+            (e) => e.transient,
+            'transient',
+            isFalse,
+          ),
+        ),
+      );
+      await source.close();
+    });
+
     test(
       'a read after close fails instead of opening the file again',
       () async {
