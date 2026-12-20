@@ -1,7 +1,12 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ViewportOffset;
+import 'package:flutter/rendering.dart'
+    show
+        RenderAbstractViewport,
+        RenderShrinkWrappingViewport,
+        RevealedOffset,
+        ViewportOffset;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -74,9 +79,7 @@ class BlenderFillGasesCard extends ConsumerWidget {
             // screen edge scrolls the page and can reach a slot that is off
             // screen. A shrink-wrapped list view would scroll only itself,
             // and it has nothing to scroll.
-            ShrinkWrappingViewport(
-              offset: _fixedOffset,
-              clipBehavior: Clip.none,
+            _PageRevealingViewport(
               slivers: [
                 SliverReorderableList(
                   itemCount: order.length,
@@ -357,6 +360,60 @@ class BlenderFillGasesCard extends ConsumerWidget {
 /// The offset of the fill gas list's viewport, which never scrolls.
 final _fixedOffset = ViewportOffset.zero();
 
+/// The fill gas list's viewport: it never scrolls, and it leaves revealing a
+/// row to the page around it.
+///
+/// Focus traversal scrolls the page through [ScrollPosition.ensureVisible],
+/// which asks the viewport nearest the focused widget how far to scroll. For
+/// anything in a row that is this viewport, so it answers in page terms: a
+/// handle tabbed to below the fold otherwise stayed off screen (found in
+/// review).
+class _PageRevealingViewport extends ShrinkWrappingViewport {
+  _PageRevealingViewport({required super.slivers})
+    : super(offset: _fixedOffset, clipBehavior: Clip.none);
+
+  @override
+  RenderShrinkWrappingViewport createRenderObject(BuildContext context) {
+    return _RenderPageRevealingViewport(
+      axisDirection: axisDirection,
+      crossAxisDirection:
+          crossAxisDirection ??
+          Viewport.getDefaultCrossAxisDirection(context, axisDirection),
+      offset: offset,
+      paintOrder: paintOrder,
+      clipBehavior: clipBehavior,
+      scrollCacheExtent: scrollCacheExtent,
+    );
+  }
+}
+
+class _RenderPageRevealingViewport extends RenderShrinkWrappingViewport {
+  _RenderPageRevealingViewport({
+    super.axisDirection,
+    required super.crossAxisDirection,
+    required super.offset,
+    super.paintOrder,
+    super.clipBehavior,
+    super.scrollCacheExtent,
+  });
+
+  @override
+  RevealedOffset getOffsetToReveal(
+    RenderObject target,
+    double alignment, {
+    Rect? rect,
+    Axis? axis,
+  }) {
+    // This viewport never scrolls, so the only offset worth reporting is the
+    // page's. Without a page around it, fall back to its own.
+    final page = RenderAbstractViewport.maybeOf(parent);
+    if (page == null) {
+      return super.getOffsetToReveal(target, alignment, rect: rect, axis: axis);
+    }
+    return page.getOffsetToReveal(target, alignment, rect: rect, axis: axis);
+  }
+}
+
 /// The lifted row while it is dragged: raised on a [Material], which its
 /// text fields need wherever they are drawn.
 Widget _liftedRow(Widget child, int index, Animation<double> animation) {
@@ -397,8 +454,9 @@ class _RowKey extends GlobalObjectKey {
 /// ring, and Alt+Up / Alt+Down move the row; a screen reader gets the same
 /// moves as custom actions. Flutter web does not hand custom actions to the
 /// browser, so the handle is also a button: a tap, a click, Enter or a
-/// screen reader's press opens a menu of the same moves. Null [onMoveUp] or
-/// [onMoveDown] means the row is already first or last.
+/// screen reader's press opens a menu of the same moves, and from the
+/// keyboard the menu takes focus. Null [onMoveUp] or [onMoveDown] means the
+/// row is already first or last.
 class _FillGasDragHandle extends StatefulWidget {
   const _FillGasDragHandle({
     required this.role,
@@ -426,14 +484,34 @@ class _FillGasDragHandleState extends State<_FillGasDragHandle> {
   var _focusHighlight = false;
   final _menu = MenuController();
   final _focusNode = FocusNode(debugLabel: 'fill gas drag handle');
+  final _moveUpFocus = FocusNode(debugLabel: 'fill gas move up');
+  final _moveDownFocus = FocusNode(debugLabel: 'fill gas move down');
 
   @override
   void dispose() {
     _focusNode.dispose();
+    _moveUpFocus.dispose();
+    _moveDownFocus.dispose();
     super.dispose();
   }
 
   void _toggleMenu() => _menu.isOpen ? _menu.close() : _menu.open();
+
+  /// Enter or Space on the focused handle. A menu does not take focus when
+  /// it opens, so Tab or an arrow key would carry focus on to the next field
+  /// and leave the moves out of reach: the first move that applies takes it
+  /// once the menu is built.
+  void _toggleMenuFromKeyboard() {
+    if (_menu.isOpen) {
+      _menu.close();
+      return;
+    }
+    _menu.open();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_menu.isOpen) return;
+      (widget.onMoveUp != null ? _moveUpFocus : _moveDownFocus).requestFocus();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -446,11 +524,13 @@ class _FillGasDragHandleState extends State<_FillGasDragHandle> {
         childFocusNode: _focusNode,
         menuChildren: [
           MenuItemButton(
+            focusNode: _moveUpFocus,
             leadingIcon: const Icon(Icons.arrow_upward),
             onPressed: up,
             child: Text(widget.moveUpLabel),
           ),
           MenuItemButton(
+            focusNode: _moveDownFocus,
             leadingIcon: const Icon(Icons.arrow_downward),
             onPressed: down,
             child: Text(widget.moveDownLabel),
@@ -477,7 +557,7 @@ class _FillGasDragHandleState extends State<_FillGasDragHandle> {
               actions: {
                 ActivateIntent: CallbackAction<ActivateIntent>(
                   onInvoke: (_) {
-                    _toggleMenu();
+                    _toggleMenuFromKeyboard();
                     return null;
                   },
                 ),

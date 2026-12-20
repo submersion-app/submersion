@@ -357,10 +357,13 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Enter on a focused handle opens its menu (#5880)', (
-    tester,
-  ) async {
-    await _pump(tester);
+  testWidgets('Enter on a focused handle opens its menu with focus inside, '
+      'so the keyboard can pick a move (#5880)', (tester) async {
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
     Focus.of(
       tester.element(
         find.descendant(
@@ -376,6 +379,69 @@ void main() {
 
     expect(find.widgetWithText(MenuItemButton, 'Move Helium up'), findsOne);
     expect(find.widgetWithText(MenuItemButton, 'Move Helium down'), findsOne);
+    // Focus left on the handle would go on to the price field below, so
+    // the first move holds it, and the arrow keys walk the menu.
+    FocusNode focusOf(String text) => Focus.of(tester.element(find.text(text)));
+    expect(focusOf('Move Helium up').hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(focusOf('Move Helium down').hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    const moved = [BlenderGasRole.o2, BlenderGasRole.topup, BlenderGasRole.he];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+  });
+
+  testWidgets('a menu opened on the first row focuses its only move, down '
+      '(#5880)', (tester) async {
+    await _pump(tester);
+    Focus.of(
+      tester.element(
+        find.descendant(
+          of: find.byKey(const Key('blender-gas-drag-o2')),
+          matching: find.byIcon(Icons.drag_handle),
+        ),
+      ),
+    ).requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(
+      Focus.of(tester.element(find.text('Move O₂ down'))).hasPrimaryFocus,
+      isTrue,
+    );
+  });
+
+  testWidgets('tabbing onto a handle below the fold scrolls it into view '
+      '(#5880)', (tester) async {
+    // The rows sit in a viewport of their own inside the page, and focus
+    // traversal asks the viewport nearest the focused widget how far to
+    // scroll the page.
+    tester.view.physicalSize = const Size(800, 260);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    final handle = find.descendant(
+      of: find.byKey(const Key('blender-gas-drag-topup')),
+      matching: find.byIcon(Icons.drag_handle),
+    );
+    expect(tester.getRect(handle).bottom, greaterThan(260));
+
+    // What Tab does with the next widget in line: focus it, and keep it
+    // visible at the bottom of the page.
+    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+      Focus.of(tester.element(handle)),
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(handle).bottom, lessThanOrEqualTo(260));
   });
 
   testWidgets('dragging a row toward the screen edge scrolls the settings '

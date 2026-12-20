@@ -13,7 +13,10 @@ up/down arrow buttons on each row. Other reorderable lists in the app, such as
   offset. The viewport never scrolls, so the list's nearest scroll view is the
   settings page: a row dragged toward the screen edge scrolls the page (found
   in review). A shrink-wrapped `ReorderableListView` would auto-scroll its own
-  scroll view, which has nothing to scroll.
+  scroll view, which has nothing to scroll. Focus traversal reveals a widget
+  through the viewport nearest it, which is now this one, so the viewport
+  answers with the page's offset: otherwise a handle tabbed to below the fold
+  stayed off screen (found in review).
 - Moving off `ReorderableListView` means supplying what it added: a
   `proxyDecorator` that lifts the row on a `Material` (its text fields need
   one), and a global key per row, since the sliver list's own key includes
@@ -51,7 +54,10 @@ up/down arrow buttons on each row. Other reorderable lists in the app, such as
    Flutter web does not pass custom actions to the browser (found in review),
    so the handle is also a button: a tap, a click, Enter or a screen reader's
    press opens a menu with the same two moves, the unavailable one disabled.
-   A drag that moves past the touch slop still wins over the tap.
+   A drag that moves past the touch slop still wins over the tap. Opened
+   from the keyboard, the menu moves focus to its first available move; a
+   menu does not take focus on its own, so Tab or an arrow key went on to
+   the price field below (found in review).
 4. **Earlier "no drag" choice.** PR #1359 introduced the arrows with "no drag"
    and gave no reason in the commit or PR. The maintainer of this change asked
    for the handle explicitly; the screen reader actions cover what the arrows
@@ -64,8 +70,10 @@ handle reorders and saves, the arrows are gone and three handles show, a drag
 outside the handle does nothing, the screen reader actions move rows and
 save (first row without up, last without down), and a focused handle moves its
 row with Alt+Up / Alt+Down and keeps focus. A tap on the handle opens the
-move menu and its items move rows, Enter on a focused handle opens it, the
-handle reads as a button with a tap action, a row keeps its height in any
-slot, and a drag held at the bottom edge of a short window scrolls the page.
-The existing price and purge
-volume tests still check that both stay with their role after a reorder.
+move menu and its items move rows, Enter on a focused handle opens it with
+focus on the first available move (the arrow keys and Enter then pick one),
+the handle reads as a button with a tap action, a row keeps its height in any
+slot, a drag held at the bottom edge of a short window scrolls the page, and
+a handle that Tab reaches below the fold is scrolled into view. The existing
+price and purge volume tests still check that both stay with their role after
+a reorder.
