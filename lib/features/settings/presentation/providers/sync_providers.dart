@@ -694,6 +694,12 @@ final conflictLocalDeviceProvider =
 // call (applyResolutionHints) is a write made inside a callback at merge
 // time, so there is no cached row to go stale.
 final syncServiceProvider = Provider<SyncService>((ref) {
+  // The callbacks read through the container, never through [ref]. A sync
+  // runs on the service it started with, and this provider rebuilds while
+  // one is in flight whenever a dependency changes (the cloud provider
+  // settling at launch does it). A callback reading through the disposed
+  // [ref] then threw, failing the sync after every launch (issue #5971).
+  final container = ref.container;
   return SyncService(
     syncRepository: ref.watch(syncRepositoryProvider),
     serializer: ref.watch(syncDataSerializerProvider),
@@ -701,17 +707,18 @@ final syncServiceProvider = Provider<SyncService>((ref) {
     syncInitializer: ref.watch(syncInitializerProvider),
     epochStore: ref.watch(libraryEpochStoreProvider),
     encryptionService: ref.watch(syncEncryptionServiceProvider),
-    localizations: () => l10nForLocaleTag(ref.read(localeProvider)),
+    localizations: () => l10nForLocaleTag(container.read(localeProvider)),
     peerNames: ref.watch(peerDeviceNameStoreProvider),
     peerSnapshots: PeerSyncSnapshotStore(ref.watch(sharedPreferencesProvider)),
     // A synced cloud id or upload lifts a gallery search's backoff, and a
     // relink drops the old photo's mapping (spec 6.2).
-    onMediaResolutionHints: (hints) =>
-        ref.read(localAssetCacheRepositoryProvider).applyResolutionHints(hints),
+    onMediaResolutionHints: (hints) => container
+        .read(localAssetCacheRepositoryProvider)
+        .applyResolutionHints(hints),
     // A peer's re-analysis deletes this device's identifications; their
     // crop files and embeddings go with them (issue #4890).
     onIdentificationsDeleted: (deleted) =>
-        ref.read(identificationCleanupProvider).onDeletedBySync(deleted),
+        container.read(identificationCleanupProvider).onDeletedBySync(deleted),
   );
 });
 

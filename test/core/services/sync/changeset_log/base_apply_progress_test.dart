@@ -30,6 +30,19 @@ void main() {
     }
   });
 
+  test('the pass 3 table and merge breadcrumbs log only, never moving the '
+      'bar (issue #5971)', () {
+    final seen = drive((p) {
+      p.beginPass(2);
+      p.bytes(500, 1000);
+      p.tableMerged('diveProfileSeries', 40);
+      p.tableMerged('tankPressureSeries', 12);
+      p.rowsMerged();
+      p.done();
+    });
+    expect(seen, [closeTo(2 / 3, 1e-9), closeTo(2.5 / 3, 1e-9), 1.0]);
+  });
+
   test('the inline path reports through consumed bytes against the total', () {
     final seen = drive((p) => p.consumed(250));
     expect(seen, [closeTo(0.25 / 3, 1e-9)]);

@@ -41,6 +41,7 @@ import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/services/sync/sync_dive_rating.dart';
 import 'package:submersion/core/services/sync/media_resolution_hints.dart';
 import 'package:submersion/core/services/sync/conflict_reference.dart';
+import 'package:submersion/core/services/sync/changeset_log/base_apply_batch.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_apply_progress.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_json_stream_reader.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_parse_client.dart';
@@ -430,7 +431,7 @@ class SyncService {
   ///
   /// A service has no BuildContext and its notifier is a StateNotifier, so the
   /// locale arrives as a resolver injected by `syncServiceProvider`:
-  /// `() => l10nForLocaleTag(ref.read(localeProvider))`. It defaults to
+  /// `() => l10nForLocaleTag(container.read(localeProvider))`. It defaults to
   /// English rather than the platform locale so an un-wired caller -- a unit
   /// test, or a background isolate with no settings -- stays deterministic.
   final AppLocalizations Function() _localizations;
@@ -2935,8 +2936,13 @@ class SyncService {
       );
 
       // ---- Pass 3: batched apply ----
-      const batchSize = 500;
+      // The worker's batches are already bounded by rows and by bytes
+      // (kBaseApplyBatchBytes), so each one is merged as it arrives, split
+      // only where the table changes. Carrying rows over into the next
+      // batch would rebuild the very batch of hundreds of large series rows
+      // the byte bound exists to prevent (issue #5971).
       String? currentTable;
+      var tableRows = 0;
       var batch = <Map<String, dynamic>>[];
       // v182 receive-side tolerance: true once a legacy diveProfiles /
       // tankPressureProfiles row has streamed through, so the packer only
@@ -2971,7 +2977,10 @@ class SyncService {
         for (final r in p3batch!) {
           if (r.table != currentTable) {
             await flush();
+            final finished = currentTable;
+            if (finished != null) progress.tableMerged(finished, tableRows);
             currentTable = r.table;
+            tableRows = 0;
           }
           if (inboundOnlyLegacyEntities.containsKey(r.table)) {
             sawLegacySamples = true;
@@ -2980,10 +2989,14 @@ class SyncService {
             sawParents = true;
           }
           batch.add(r.row);
-          if (batch.length >= batchSize) await flush();
+          tableRows++;
         }
+        await flush();
       }
       await flush();
+      final lastTable = currentTable;
+      if (lastTable != null) progress.tableMerged(lastTable, tableRows);
+      progress.rowsMerged();
 
       await _packLegacySamplesIfPresent(
         sawLegacySamples,
@@ -3131,9 +3144,11 @@ class SyncService {
       );
 
       // ---- Pass 3: batched apply ----
-      const batchSize = 500;
+      // Bounded by rows and by bytes, like the worker's batches (issue
+      // #5971).
       String? currentTable;
-      var batch = <Map<String, dynamic>>[];
+      var tableRows = 0;
+      final batch = BaseRowBatcher<Map<String, dynamic>>();
       // v182 receive-side tolerance: true once a legacy diveProfiles /
       // tankPressureProfiles row has streamed through, so the packer only
       // runs when this base actually carried some.
@@ -3145,7 +3160,7 @@ class SyncService {
         if (table == null || batch.isEmpty) return;
         final r = await _mergeEntity(
           entityType: table,
-          records: batch,
+          records: batch.take(),
           hasUpdatedAt: _baseApplyEntityFlags[table] ?? false,
           lastSyncMs: lastSyncMs,
           pendingRecordIds: pendingByEntity[table] ?? const <String>{},
@@ -3157,7 +3172,6 @@ class SyncService {
         recordsApplied += r.recordsApplied;
         conflictsFound += r.conflictsFound;
         recordsFailed += r.recordsFailed;
-        batch = <Map<String, dynamic>>[];
       }
 
       progress.beginPass(2);
@@ -3168,7 +3182,10 @@ class SyncService {
         onRow: (section, table, rowBytes) async {
           if (table != currentTable) {
             await flush();
+            final finished = currentTable;
+            if (finished != null) progress.tableMerged(finished, tableRows);
             currentTable = table;
+            tableRows = 0;
           }
           if (inboundOnlyLegacyEntities.containsKey(table)) {
             sawLegacySamples = true;
@@ -3176,11 +3193,18 @@ class SyncService {
           if (table == 'dives' || table == 'diveTanks') {
             sawParents = true;
           }
-          batch.add(jsonDecode(utf8.decode(rowBytes)) as Map<String, dynamic>);
-          if (batch.length >= batchSize) await flush();
+          tableRows++;
+          final full = batch.add(
+            jsonDecode(utf8.decode(rowBytes)) as Map<String, dynamic>,
+            rowBytes.length,
+          );
+          if (full) await flush();
         },
       );
       await flush();
+      final lastTable = currentTable;
+      if (lastTable != null) progress.tableMerged(lastTable, tableRows);
+      progress.rowsMerged();
 
       await _packLegacySamplesIfPresent(
         sawLegacySamples,
@@ -6592,18 +6616,17 @@ class SyncService {
         continue;
       }
 
-      // Base file: stream `data` rows, batching 500 per table. Read directly
-      // off disk, so a not-yet-upgraded peer's raw diveProfiles /
-      // tankPressureProfiles rows are present here regardless of what this
-      // build's own SyncData.toJson would emit.
-      const batchSize = 500;
+      // Base file: stream `data` rows in batches per table, bounded by rows
+      // and by bytes (issue #5971). Read directly off disk, so a
+      // not-yet-upgraded peer's raw diveProfiles / tankPressureProfiles rows
+      // are present here regardless of what this build's own SyncData.toJson
+      // would emit.
       String? currentTable;
-      var batch = <Map<String, dynamic>>[];
+      final batch = BaseRowBatcher<Map<String, dynamic>>();
       Future<void> flush() async {
         final table = currentTable;
         if (table == null || batch.isEmpty) return;
-        await applyBatch(table, batch);
-        batch = <Map<String, dynamic>>[];
+        await applyBatch(table, batch.take());
       }
 
       await BaseJsonStreamReader().parse(
@@ -6621,8 +6644,11 @@ class SyncService {
           if (table == 'dives' || table == 'diveTanks') {
             sawParents = true;
           }
-          batch.add(jsonDecode(utf8.decode(rowBytes)) as Map<String, dynamic>);
-          if (batch.length >= batchSize) await flush();
+          final full = batch.add(
+            jsonDecode(utf8.decode(rowBytes)) as Map<String, dynamic>,
+            rowBytes.length,
+          );
+          if (full) await flush();
         },
       );
       await flush();

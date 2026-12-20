@@ -226,6 +226,37 @@ void main() {
     },
   );
 
+  test('dataRows closes a batch on bytes before it reaches 500 rows, so a '
+      'run of large series rows stays small (issue #5971)', () async {
+    // 40 rows of about 2 KB each: one 500-row batch by count alone.
+    final blob = 'A' * 2000;
+    final doc = {
+      'exportedAt': 1,
+      'deletions': <String, dynamic>{},
+      'data': {
+        'diveProfileSeries': [
+          for (var i = 0; i < 40; i++) {'id': 's$i', 'samples': blob},
+        ],
+      },
+    };
+    final f = _writeBase(tmp, doc);
+    final client = await BaseParseClient.spawn(f.path, batchBytes: 10000);
+
+    client.startDataRows({'diveProfileSeries'});
+    final sizes = <int>[];
+    final got = <String>[];
+    List<({String table, Map<String, dynamic> row})>? batch;
+    while ((batch = await client.nextDataBatch()) != null) {
+      sizes.add(batch!.length);
+      got.addAll(batch.map((r) => r.row['id'] as String));
+    }
+    await client.dispose();
+
+    // Each row is ~2 KB, so five of them cross the 10,000-byte bound.
+    expect(sizes, [5, 5, 5, 5, 5, 5, 5, 5, 0]);
+    expect(got, [for (var i = 0; i < 40; i++) 's$i']);
+  });
+
   test(
     'spawn rejects (does not hang) when the worker errors before handshake',
     () async {

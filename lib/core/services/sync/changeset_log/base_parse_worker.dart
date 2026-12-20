@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:submersion/core/services/sync/changeset_log/base_apply_batch.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_json_stream_reader.dart';
 import 'package:submersion/core/services/sync/changeset_log/byte_progress_stream.dart';
 import 'package:submersion/core/services/sync/changeset_log/gzip_size_check.dart';
@@ -19,6 +20,8 @@ import 'package:submersion/core/services/sync/changeset_log/gzip_size_check.dart
 ///     {'type': 'ready', 'port': SendPort}           (handshake)
 ///     {'type': 'deletions', 'exportedAt': int, 'rows': List}
 ///     {'type': 'batch', 'rows': List, 'done': bool}
+///       (at most [kBaseApplyBatchRows] rows or about [kBaseApplyBatchBytes]
+///       bytes of row JSON, whichever fills first: issue #5971)
 ///     {'type': 'progress', 'bytes': int, 'total': int}  (liveness heartbeat)
 ///     {'type': 'error', 'message': String}
 ///
@@ -30,11 +33,15 @@ import 'package:submersion/core/services/sync/changeset_log/gzip_size_check.dart
 ///
 /// [args] is `[mainSendPort, filePath]` (Isolate.spawn passes one message),
 /// optionally followed by `true` when the file is gzipped: each pass then
-/// reads it through the decoder, and progress counts compressed bytes.
+/// reads it through the decoder, and progress counts compressed bytes. A
+/// fourth element, an int, replaces [kBaseApplyBatchBytes] (tests only).
 void baseParseWorkerMain(List<Object> args) {
   final mainSendPort = args[0] as SendPort;
   final filePath = args[1] as String;
   final gzipped = args.length > 2 && args[2] == true;
+  final batchBytes = args.length > 3 && args[3] is int
+      ? args[3] as int
+      : kBaseApplyBatchBytes;
   final rx = ReceivePort();
   mainSendPort.send(<String, Object>{'type': 'ready', 'port': rx.sendPort});
 
@@ -115,30 +122,29 @@ void baseParseWorkerMain(List<Object> args) {
 
   Future<void> runDataRows(Set<String> tables) async {
     try {
-      var batch = <Map<String, Object?>>[];
+      final batch = BaseRowBatcher<Map<String, Object?>>(maxBytes: batchBytes);
       await BaseJsonStreamReader().parse(
         openWithProgress(),
         wantRows: (section, table) =>
             section == 'data' && tables.contains(table),
         onRow: (section, table, rowBytes) async {
-          batch.add(<String, Object?>{
+          final full = batch.add(<String, Object?>{
             'table': table,
             'row': jsonDecode(utf8.decode(rowBytes)),
-          });
-          if (batch.length >= 500) {
+          }, rowBytes.length);
+          if (full) {
             mainSendPort.send(<String, Object>{
               'type': 'batch',
-              'rows': batch,
+              'rows': batch.take(),
               'done': false,
             });
-            batch = <Map<String, Object?>>[];
             await awaitNext(); // pauses await-for -> pauses the file read
           }
         },
       );
       mainSendPort.send(<String, Object>{
         'type': 'batch',
-        'rows': batch,
+        'rows': batch.take(),
         'done': true,
       });
     } catch (e) {

@@ -13,11 +13,15 @@ class BaseApplyProgress {
 
   static const int _passes = 3;
 
+  /// A pass 3 table that takes this long or longer to merge is logged.
+  static const Duration slowTable = Duration(seconds: 10);
+
   final int _totalBytes;
   final void Function(double fraction)? _onProgress;
   final LoggerService _log = LoggerService.forClass(BaseApplyProgress);
   final Stopwatch _stopwatch = Stopwatch()..start();
   Duration _passStarted = Duration.zero;
+  Duration _tableStarted = Duration.zero;
   int _pass = 0;
   double _floor = 0.0;
   double _last = 0.0;
@@ -26,7 +30,32 @@ class BaseApplyProgress {
   void beginPass(int pass) {
     _logPassDone();
     _pass = pass;
+    _tableStarted = _stopwatch.elapsed;
     _emit(_pass / _passes);
+  }
+
+  /// Pass 3 has merged its [rows] rows of [table] and moves on. A table that
+  /// took [slowTable] or longer is logged, so a debug log of an import that
+  /// stalls names the table it stalled in (issue #5971).
+  void tableMerged(String table, int rows) {
+    final now = _stopwatch.elapsed;
+    final took = now - _tableStarted;
+    _tableStarted = now;
+    if (took < slowTable) return;
+    _log.info(
+      'Peer base merged $rows $table rows in ${took.inSeconds}s '
+      '(${now.inSeconds}s total)',
+    );
+  }
+
+  /// Pass 3 has merged every row; the repairs and the commit remain. Logged
+  /// so a debug log tells a slow merge from a slow finish (issue #5971).
+  void rowsMerged() {
+    final now = _stopwatch.elapsed;
+    _log.info(
+      'Peer base rows merged in ${(now - _passStarted).inSeconds}s '
+      '(${now.inSeconds}s total); repairing',
+    );
   }
 
   /// Bytes of the file consumed so far in the current pass (inline path).
@@ -49,6 +78,7 @@ class BaseApplyProgress {
     _floor = _last;
     _pass = 0;
     _passStarted = _stopwatch.elapsed;
+    _tableStarted = _passStarted;
   }
 
   void done() {
