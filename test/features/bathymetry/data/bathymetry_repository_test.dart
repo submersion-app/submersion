@@ -160,11 +160,11 @@ void main() {
     // The key carries the request span and the selection generation, so a
     // change to either refetches instead of serving the old cached answer
     // forever.
-    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v7');
+    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v6');
     // Nearby coordinates share the key.
     expect(
       BathymetryRepository.keyFor(const GeoPoint(12.171, -68.281)),
-      '12.16,-68.30@8000v7',
+      '12.16,-68.30@8000v6',
     );
   });
 
@@ -427,7 +427,7 @@ void main() {
       final baseKey = BathymetryRepository.keyFor(bonaire);
       final patchKey = BathymetryRepository.keyFor(bonaire, spanMeters: 500);
       expect(patchKey, isNot(baseKey));
-      expect(patchKey, endsWith('@500v7'));
+      expect(patchKey, endsWith('@500v6'));
       // Omitting spanMeters must reproduce the exact base-square key, so
       // every already-cached base row keeps matching untouched.
       expect(
@@ -569,7 +569,7 @@ void main() {
 
   test('the cache key carries the selection generation', () {
     final key = BathymetryRepository.keyFor(const GeoPoint(12.16, -68.29));
-    expect(key, endsWith('@8000v7'));
+    expect(key, endsWith('@8000v6'));
   });
 
   test('a row written under the previous generation is not reused', () {
@@ -716,6 +716,38 @@ void main() {
       expect(hits, isEmpty);
       await pack.getGrid(betlis); // served from the cache
       expect(hits, ['lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa']);
+    });
+
+    test('rows a pack water now serves go, once, for that water', () async {
+      // A lake grid, a coarse grid from before the pack, and a cached
+      // "no water" answer, all inside Walensee; one more far away.
+      final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
+      final before = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      final dry = repo(
+        ScriptedSource(() => const BathymetryResolution.empty()),
+      );
+      final far = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      const shore = GeoPoint(47.12, 9.2);
+      await pack.getGrid(betlis);
+      await before.getGrid(shore);
+      await dry.getGrid(const GeoPoint(47.13, 9.25));
+      await far.getGrid(bonaire);
+
+      const walensee = (
+        west: 9.09914,
+        south: 47.11047,
+        east: 9.30196,
+        north: 47.13974,
+      );
+      expect(await pack.clearRowsReplacedByLakePack([walensee]), 2);
+      expect(await pack.hasCachedAnswer(betlis), isTrue);
+      expect(await before.hasCachedAnswer(shore), isFalse);
+      expect(await far.hasCachedAnswer(bonaire), isTrue);
+      expect(await pack.clearRowsReplacedByLakePack(const []), 0);
     });
 
     test('the Swiss reset clears every lake pack row', () async {

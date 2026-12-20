@@ -53,6 +53,21 @@ class _Repo extends LakeTileRepository {
   }
 }
 
+/// Every other tile is a broken WebP the image package throws on.
+class _HalfBrokenRepo extends _Repo {
+  static final _broken = Uint8List.fromList([
+    ...'RIFF'.codeUnits, 0xff, 0xff, 0, 0, ...'WEBP'.codeUnits, //
+    ...'VP8L'.codeUnits, 0x10, 0, 0, 0, 0x2f, 0xff, 0xff, 0xff, 0xff,
+    ...List.filled(16, 0xab),
+  ]);
+
+  @override
+  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+    reads++;
+    return reads.isOdd ? _broken : _bytes;
+  }
+}
+
 LakeWater _water() => LakeWater(
   id: 'ch-test',
   name: 'Testsee',
@@ -239,6 +254,13 @@ void main() {
     expect(depths, {30.0});
     expect(grid.knownFraction, closeTo(0.5, 0.1)); // the shore half is land
     expect(grid.resolutionMeters, lessThan(2000 / 1024 * 1.5));
+  });
+
+  test('a tile that does not decode is skipped, not the whole grid', () async {
+    final grid = await source(
+      repo: _HalfBrokenRepo(),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(grid.depthsMeters.whereType<double>().toSet(), {30.0});
   });
 
   test('the zoom follows the span', () {

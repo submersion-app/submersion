@@ -96,6 +96,13 @@ class TerrainLodSelector {
 
   double get effectivePixelError => pixelError * errorScale;
 
+  /// Height range (local y, metres) of a tile's terrain where it is known,
+  /// from the tile itself or a loaded coarser tile above it; null measures
+  /// to the water surface. Under water the bed below the camera is close,
+  /// while the surface can be 150 m up: measured to the surface, near tiles
+  /// were coarsened with the far ones whenever the budget raised the error.
+  ({double min, double max})? Function(TileId id)? heightRange;
+
   /// Finest level the quadtree descends to.
   int get detailZoom => maxZoom + fineLevels;
 
@@ -233,7 +240,8 @@ class TerrainLodSelector {
   }
 
   /// Distance from the eye to the tile's footprint (closest point in XZ,
-  /// height difference to the water surface).
+  /// height difference to the tile's terrain range, or to the water surface
+  /// where that is not known).
   double _dist(TileId t, Vec3 eye) {
     final (x0, z0) = frame.tileNorthWest(t);
     final size = frame.tileGroundSize(t.z);
@@ -243,7 +251,12 @@ class TerrainLodSelector {
     final dz = eye.z > z0
         ? eye.z - z0
         : (eye.z < z0 - size ? z0 - size - eye.z : 0.0);
-    final dy = eye.y.abs();
+    final range = heightRange?.call(t);
+    final dy = range == null
+        ? eye.y.abs()
+        : (eye.y < range.min
+              ? range.min - eye.y
+              : (eye.y > range.max ? eye.y - range.max : 0.0));
     return math.sqrt(dx * dx + dy * dy + dz * dz);
   }
 }

@@ -71,10 +71,11 @@ class BathymetryRepository {
   /// resolver runs, so without this bump a site already downgraded by one
   /// network hiccup would stay downgraded forever.
   ///
-  /// v7 (#1511): the lake pack became the first tier. Without this, a site
-  /// at a pack lake that swissBATHY3D never covered (Wörthersee) would keep
-  /// its cached coarse GMRT grid forever.
-  static const String selectionGeneration = 'v7';
+  /// The lake pack (#1511) did not bump it: that would have discarded every
+  /// cached grid on every device, oceans included. The rows a pack water
+  /// now serves better are dropped per water instead, see
+  /// [clearRowsReplacedByLakePack].
+  static const String selectionGeneration = 'v6';
   static const double quantumDeg = 0.02;
 
   final LocalCacheDatabase _db;
@@ -652,6 +653,32 @@ class BathymetryRepository {
     final stale = {for (final id in ids) ?id}.difference(current);
     if (stale.isEmpty) return 0;
     return (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
+  }
+
+  /// Deletes the rows inside [extents] that the lake pack did not write
+  /// (another source's grid, or a cached "no water" answer), so a pack
+  /// water re-resolves from the pack instead of keeping an older, coarser
+  /// answer forever (#1511: a Woerthersee site kept GMRT). Each extent is
+  /// widened by [marginDegrees], a quantized cell, since a row sits at its
+  /// cell's centre. Returns how many rows went.
+  Future<int> clearRowsReplacedByLakePack(
+    List<({double west, double south, double east, double north})> extents, {
+    double marginDegrees = quantumDeg,
+  }) async {
+    if (extents.isEmpty) return 0;
+    final m = marginDegrees;
+    return (_db.delete(_db.bathymetryCache)..where((t) {
+          final inside = extents
+              .map(
+                (e) =>
+                    t.centerLat.isBetweenValues(e.south - m, e.north + m) &
+                    t.centerLon.isBetweenValues(e.west - m, e.east + m),
+              )
+              .reduce((a, b) => a | b);
+          return (t.sourceId.isNull() | t.sourceId.like('lakepack:%').not()) &
+              inside;
+        }))
+        .go();
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,

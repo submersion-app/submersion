@@ -100,8 +100,9 @@ class LakePackSource implements BathymetrySource {
   @override
   double get minKnownFraction => 0.0;
 
-  /// The locator, or null when there is no usable pack (none published, a
-  /// newer schema). A pack that cannot be reached right now (network) throws
+  /// The locator, or null when there is no usable pack (a schema newer than
+  /// this build). A pack that cannot be read right now (network, a missing
+  /// or unreadable manifest) throws
   /// [BathymetryFetchException]: the resolver must not cache another
   /// source's grid as final for a lake the pack covers.
   Future<LakeLocator?> _safeLocator() async {
@@ -335,7 +336,14 @@ _Grid _buildDepthGrid(_GridJob job) {
   const size = 256;
   final decoded = <int, img.Image>{};
   job.tiles.forEach((i, bytes) {
-    final image = img.decodeImage(bytes);
+    // A tile the decoder throws on is left out like a missing one: its
+    // cells stay unknown, the rest of the grid stands (PR review).
+    final img.Image? image;
+    try {
+      image = img.decodeImage(bytes);
+    } on Object {
+      return;
+    }
     if (image != null && image.width == size && image.height == size) {
       decoded[i] = image;
     }

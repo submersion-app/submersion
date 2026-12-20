@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -29,13 +30,30 @@ ProviderContainer _container(Future<http.Response> Function(http.Request) h) {
 }
 
 void main() {
-  test('nothing published means no pack', () async {
+  // A missing or unreadable manifest is not taken as "no pack": a captive
+  // portal's page or a release being re-uploaded would otherwise turn the
+  // pack off for the session and let other sources' grids be cached as
+  // final for its lakes.
+  test('nothing published is an error, tried again later', () async {
     final c = _container((req) async => http.Response('', 404));
-    expect(await c.read(lakePackManifestProvider.future), isNull);
+    await expectLater(
+      c.read(lakePackManifestProvider.future),
+      throwsA(isA<LakePackException>()),
+    );
   });
 
-  test('a broken manifest means no pack, not an error', () async {
+  test('a broken manifest (a login page) is an error too', () async {
     final c = _container((req) async => http.Response('<html>', 200));
+    await expectLater(
+      c.read(lakePackManifestProvider.future),
+      throwsA(isA<LakePackException>()),
+    );
+  });
+
+  test('a schema this build does not know means no pack', () async {
+    final c = _container(
+      (req) async => http.Response('{"schemaVersion": 99}', 200),
+    );
     expect(await c.read(lakePackManifestProvider.future), isNull);
   });
 
@@ -45,6 +63,24 @@ void main() {
       c.read(lakePackManifestProvider.future),
       throwsA(isA<LakePackException>()),
     );
+  });
+
+  test('a failure is read again a minute later, without a last try', () {
+    fakeAsync((async) {
+      var requests = 0;
+      final c = _container((req) async {
+        requests++;
+        throw http.ClientException('offline');
+      });
+      c.listen(lakePackManifestProvider, (_, _) {});
+      async.flushMicrotasks();
+      expect(requests, 1);
+      // Riverpod's own retry would stop after 10 tries; this never does.
+      for (var i = 0; i < 12; i++) {
+        async.elapse(lakePackRetryDelay);
+      }
+      expect(requests, 13);
+    });
   });
 
   group('lake pack extents', () {
@@ -110,6 +146,26 @@ void main() {
       expect(extents.boxes, [walensee]);
       // Bonaire is outside, so its bathymetry never waits on the pack.
       expect(extents.mayCover(const GeoPoint(12.16, -68.29)), isFalse);
+    });
+
+    test('remember names each water only the first time it appears', () async {
+      final c = await withPrefs({});
+      final notifier = c.read(lakePackExtentsProvider.notifier);
+      expect(notifier.remember(manifest), [walensee]);
+      expect(notifier.remember(manifest), isEmpty);
+      const zuerichsee = LakeBbox(
+        west: 8.533,
+        south: 47.19949,
+        east: 8.81703,
+        north: 47.3666,
+      );
+      final more = manifest.copyWith(
+        waters: [
+          ...manifest.waters,
+          manifest.waters.first.copyWith(id: 'ch-zuerichsee', bbox: zuerichsee),
+        ],
+      );
+      expect(notifier.remember(more), [zuerichsee]);
     });
 
     test('unreadable stored extents fall back to release v0', () async {

@@ -8,9 +8,14 @@ import 'package:submersion/features/bathymetry/application/bathymetry_reset_prov
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swiss_bathy_tile_cache_repository.dart';
+import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 BathymetryGrid _gridFor(String sourceId) => BathymetryGrid(
   originLat: 47.2,
@@ -72,6 +77,8 @@ void main() {
         swissBathyTileCacheRepositoryProvider.overrideWithValue(
           SwissBathyTileCacheRepository(db),
         ),
+        // No lake pack: the reload warms the swisstopo zips as before.
+        lakeLocatorProvider.overrideWith((ref) async => null),
         knownDiveSiteLocationsProvider.overrideWith((ref) async => sites),
       ],
     );
@@ -190,6 +197,47 @@ void main() {
     },
   );
 
+  group('swissBathyWarmKnownSitesProvider', () {
+    Future<int> warmsWith(Future<LakeLocator?> Function() locator) async {
+      final swiss = _CountingSwissSource();
+      final container = ProviderContainer(
+        overrides: [
+          swissBathy3dSourceProvider.overrideWithValue(swiss),
+          lakeLocatorProvider.overrideWith((ref) => locator()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(swissBathyWarmKnownSitesProvider)(
+        isCancelled: () => false,
+      );
+      return swiss.warms;
+    }
+
+    test('skips the swisstopo zips when the lake pack can be read, even '
+        'if nothing read it before', () async {
+      final locator = LakeLocator(
+        manifest: LakePackManifest(
+          schemaVersion: 0,
+          release: 'v0',
+          prototype: true,
+          sources: const [],
+          waters: const [],
+        ),
+        outlines: const [],
+      );
+      expect(await warmsWith(() async => locator), 0);
+    });
+
+    test('warms them when the lake pack cannot be read', () async {
+      expect(
+        await warmsWith(
+          () async => throw const LakePackException(LakePackFailure.network),
+        ),
+        1,
+      );
+    });
+  });
+
   group('MapReloadNotifier', () {
     test('reports an error rather than a silent success when the local cache '
         'database is not initialized (every clear/fetch step would otherwise '
@@ -198,6 +246,8 @@ void main() {
         overrides: [
           bathymetryRepositoryProvider.overrideWithValue(null),
           swissBathyTileCacheRepositoryProvider.overrideWithValue(null),
+          // No lake pack: the reload warms the swisstopo zips as before.
+          lakeLocatorProvider.overrideWith((ref) async => null),
           knownDiveSiteLocationsProvider.overrideWith(
             (ref) async => const [betlis, bonaire],
           ),
@@ -231,6 +281,8 @@ void main() {
           swissBathyTileCacheRepositoryProvider.overrideWithValue(
             SwissBathyTileCacheRepository(db),
           ),
+          // No lake pack: the reload warms the swisstopo zips as before.
+          lakeLocatorProvider.overrideWith((ref) async => null),
           knownDiveSiteLocationsProvider.overrideWith(
             (ref) async => List<GeoPoint>.of(sites),
           ),
@@ -358,4 +410,14 @@ void main() {
     expect(estimate.estimatedBytes, isNull);
     expect(estimate.formattedEstimatedSize, isNull);
   });
+}
+
+class _CountingSwissSource extends Fake implements SwissBathy3dSource {
+  int warms = 0;
+
+  @override
+  Future<void> warmKnownSites({
+    bool Function()? isCancelled,
+    void Function(String lakeName, int index, int total)? onLakeStart,
+  }) async => warms++;
 }

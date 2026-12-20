@@ -47,6 +47,8 @@ class _Live {
     this.heights,
     this.size = 0,
     this.water,
+    this.minY = 0,
+    this.maxY = 0,
   ]);
 
   /// Null for a tile without data.
@@ -60,6 +62,10 @@ class _Live {
   final int triangles;
   final Float32List? heights;
   final int size;
+
+  /// Terrain height range (local y) of a tile with data.
+  final double minY;
+  final double maxY;
 }
 
 class _Ready {
@@ -87,7 +93,23 @@ class TerrainStreamer {
     this.maxInFlight = 6,
     this.applyBudget = 4,
     this.maxDropped = 120,
-  });
+  }) {
+    selector.heightRange = _heightRange;
+  }
+
+  /// Terrain height range of [id] from the nearest drawn tile at or above
+  /// it, for the selector's distance; null before any is loaded.
+  ({double min, double max})? _heightRange(TileId id) {
+    for (var t = id; t.z >= selector.roots.first.z;) {
+      final live = _live[t];
+      if (live != null && live.node != null) {
+        return (min: live.minY, max: live.maxY);
+      }
+      if (t.z == 0) break;
+      t = TileId(t.z - 1, t.x >> 1, t.y >> 1);
+    }
+    return null;
+  }
 
   final Scene scene;
   final TerrainLodSelector selector;
@@ -229,10 +251,18 @@ class TerrainStreamer {
     return future;
   }
 
+  /// Null only where the archive has no tile. Bytes the codec rejects
+  /// throw instead: taken as "no tile", they left a permanent hole with no
+  /// coarser stand-in, while a failure goes through the retry backoff (PR
+  /// review).
   Future<DecodedTile?> _decodeUncached(TileId id) async {
     final bytes = await readTile(id.z, id.x, id.y);
     if (bytes == null) return null;
-    return decodeWithPlatformCodec(bytes);
+    final decoded = await decodeWithPlatformCodec(bytes);
+    if (decoded == null) {
+      throw StateError('lake tile $id did not decode');
+    }
+    return decoded;
   }
 
   Future<void> _fetch(TileId id) async {
@@ -359,6 +389,8 @@ class TerrainStreamer {
       r.mesh.heightGrid,
       r.mesh.gridSize,
       waterNode,
+      r.mesh.minY,
+      r.mesh.maxY,
     );
   }
 

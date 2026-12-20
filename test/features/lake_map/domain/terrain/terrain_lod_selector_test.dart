@@ -165,4 +165,20 @@ void main() {
     expect(s.ancestorShown(child, {child}), isFalse);
     expect(s.ancestorShown(r, {r}), isFalse);
   });
+
+  test('under water, detail follows the lake bed, not the surface', () {
+    // 150 m deep, just above the bed, with the budget forcing a coarser
+    // error: measured to the surface, the bed below looked 150 m away.
+    const eye = Vec3(0, -150, 0);
+    int finest(TerrainLodSelector s) {
+      final sel = pick(s, eye, {});
+      return sel.load.map((t) => t.z).reduce((a, b) => a > b ? a : b);
+    }
+
+    final bySurface = selector(pixelError: 20);
+    final byBed = selector(pixelError: 20)
+      ..heightRange = (_) => (min: -155.0, max: -140.0);
+    expect(finest(byBed), byBed.detailZoom);
+    expect(finest(bySurface), lessThan(byBed.detailZoom));
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,22 +19,46 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
   return client;
 });
 
-/// The published lake pack manifest; null when none is published, its
-/// schema is too new or broken, or on the web (release assets send no CORS
-/// headers, issue #1511). Network failures stay errors, so Riverpod retries
-/// them instead of keeping the pack off until the app restarts.
+/// The published lake pack manifest; null when its schema is newer than
+/// this build knows, or on the web (release assets send no CORS headers,
+/// issue #1511).
+///
+/// Every other failure stays an error, at once (a request waiting on the
+/// pack fails fast instead of hanging through retries), and the provider
+/// reads again [lakePackRetryDelay] later, for as long as the app runs
+/// (Riverpod's own retry gives up after 10 tries, which kept the pack off
+/// for the session after a short outage at launch): a network failure,
+/// but also a missing
+/// manifest (HTTP 404, as while a release is re-uploaded) and an unreadable
+/// one (a captive portal's login page). Taking those as "no pack" would turn
+/// the pack off for the session and let other sources' grids be cached as
+/// final for its lakes (PR review).
 final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
   if (kIsWeb) return null;
+  final LakePackManifest? manifest;
   try {
-    return await ref.watch(lakePackClientProvider).fetchManifest();
+    manifest = await ref.watch(lakePackClientProvider).fetchManifest();
   } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
-    _log.warning('Lake pack manifest unusable: $e');
-    return null;
+    if (e.reason == LakePackFailure.unsupportedFormat) {
+      _log.warning('Lake pack manifest needs a newer app: $e');
+      return null;
+    }
+    _readAgainLater(ref);
+    rethrow;
   }
-});
+  if (manifest == null) {
+    _readAgainLater(ref);
+    throw const LakePackException(
+      LakePackFailure.httpStatus,
+      'HTTP 404: no manifest published',
+    );
+  }
+  return manifest;
+}, retry: _noRetry);
 
-/// Finds the lake of a point; null without a manifest or usable outlines.
+/// Finds the lake of a point; null without a manifest. Outlines that cannot
+/// be read or verified stay an error and are read again later, like the
+/// manifest.
 final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
   final manifest = await ref.watch(lakePackManifestProvider.future);
   if (manifest == null) return null;
@@ -41,12 +67,11 @@ final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
         .watch(lakePackClientProvider)
         .fetchOutlines(manifest);
     return LakeLocator(manifest: manifest, outlines: outlines);
-  } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
-    _log.warning('Lake outlines unusable: $e');
-    return null;
+  } on LakePackException {
+    _readAgainLater(ref);
+    rethrow;
   }
-});
+}, retry: _noRetry);
 
 /// The lake pack water a point (a dive site) lies in or next to.
 final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
@@ -71,14 +96,29 @@ class LakePackExtentsNotifier extends Notifier<LakePackExtents> {
       ) ??
       LakePackExtents.releaseV0;
 
-  /// Takes the extents of [manifest], for this launch and the next ones.
-  void remember(LakePackManifest manifest) {
+  static const _seenKey = 'lake_pack_waters_seen';
+
+  /// Takes the extents of [manifest], for this launch and the next ones,
+  /// and returns those of its waters this device has not seen before: the
+  /// bathymetry cache drops older answers there once, so the pack serves
+  /// them (a cache-wide generation bump would have dropped every grid).
+  List<LakeBbox> remember(LakePackManifest manifest) {
+    final prefs = ref.read(sharedPreferencesProvider);
     final extents = LakePackExtents.of(manifest);
     state = extents;
-    ref
-        .read(sharedPreferencesProvider)
-        .setString(_key, extents.encode())
-        .ignore();
+    prefs.setString(_key, extents.encode()).ignore();
+    final seen = {...?prefs.getStringList(_seenKey)};
+    final fresh = [
+      for (final w in manifest.waters)
+        if (!seen.contains(w.id)) w,
+    ];
+    if (fresh.isNotEmpty) {
+      prefs.setStringList(_seenKey, [
+        ...seen,
+        for (final w in fresh) w.id,
+      ]).ignore();
+    }
+    return [for (final w in fresh) w.bbox];
   }
 }
 
@@ -87,6 +127,14 @@ final lakePackExtentsProvider =
       LakePackExtentsNotifier.new,
     );
 
-bool _transient(LakePackException e) =>
-    e.reason == LakePackFailure.network ||
-    e.reason == LakePackFailure.httpStatus;
+/// How long the lake pack providers wait before reading again after a
+/// failure.
+const lakePackRetryDelay = Duration(minutes: 1);
+
+/// Fails at once; [_readAgainLater] schedules the next read.
+Duration? _noRetry(int retryCount, Object error) => null;
+
+void _readAgainLater(Ref ref) {
+  final timer = Timer(lakePackRetryDelay, ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+}

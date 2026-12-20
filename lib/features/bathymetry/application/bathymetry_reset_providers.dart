@@ -72,14 +72,13 @@ final swissBathyWarmKnownSitesProvider =
       })
     >((ref) {
       return ({required isCancelled, onLakeStart}) async {
-        // With the lake pack already read, the per-site loop takes Swiss
-        // lake grids from it (issue #1511): warming the swisstopo zips would
-        // only download what is not used. Only a pack already loaded counts;
-        // this must not start a download of its own.
-        if (ref.exists(lakeLocatorProvider) &&
-            ref.read(lakeLocatorProvider).value != null) {
-          return;
-        }
+        // With the lake pack readable, the per-site loop takes Swiss lake
+        // grids from it (issue #1511): warming the swisstopo zips would only
+        // download what is not used. The pack is read here if nothing has
+        // yet (one manifest and the outlines, small beside the zips), since
+        // a reload often runs before anything else asked for it; the zips
+        // are warmed only when it cannot be read in time.
+        if (await _lakePackReadable(ref)) return;
         final source = ref.read(swissBathy3dSourceProvider);
         await source?.warmKnownSites(
           isCancelled: isCancelled,
@@ -87,6 +86,19 @@ final swissBathyWarmKnownSitesProvider =
         );
       };
     });
+
+/// Whether the lake pack's locator loads within [timeout]; false when it
+/// fails, is not published for this build, or takes longer.
+Future<bool> _lakePackReadable(
+  Ref ref, {
+  Duration timeout = const Duration(seconds: 30),
+}) async {
+  try {
+    return await ref.read(lakeLocatorProvider.future).timeout(timeout) != null;
+  } on Object {
+    return false;
+  }
+}
 
 /// What the "3D Maps" reload confirmation dialog shows before the diver
 /// commits: how many dive sites will be reloaded, and an approximate
