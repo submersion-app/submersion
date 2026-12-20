@@ -621,6 +621,50 @@ void main() {
       });
     });
 
+    test('a bailout listed first still does not start the plan', () {
+      final result = converter.convert(
+        dive: _dive(
+          profile: _squareProfile(),
+          tanks: [bailout.copyWith(order: 0), hose.copyWith(order: 1)],
+        ),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      expect(result.tanks.map((t) => t.id), ['hose']);
+      expect(result.segments.map((s) => s.gasMix).toSet(), {
+        const GasMix(o2: 32),
+      });
+    });
+
+    test('the stand-in is a new plan\'s cylinder, not the open plan\'s', () {
+      // The What-if passes the planner's open plan as its defaults.
+      final open = _defaults().copyWith(
+        tanks: const [
+          DiveTank(
+            id: 'dil',
+            volume: 3,
+            startPressure: 200,
+            gasMix: GasMix(o2: 21),
+            role: TankRole.diluent,
+          ),
+        ],
+      );
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose]),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: open,
+      );
+
+      expect(result.tanks.single.volume, 11.1);
+    });
+
     test('a recorded switch to the bailout still moves to it', () {
       final result = converter.convert(
         dive: _dive(profile: _squareProfile(), tanks: const [hose, bailout]),

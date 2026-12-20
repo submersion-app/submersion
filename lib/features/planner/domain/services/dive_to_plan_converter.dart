@@ -98,14 +98,6 @@ class DiveToPlanConverter {
     // A plan holds breathing gas only (issue #4243): a switch to a suit
     // inflation bottle counts against the breathing cylinder on its mix.
     gasSwitches = breathingRawGasSwitches(gasSwitches, dive.tanks);
-    // Nor a surface supply hose (issue #5753), which has no volume to plan
-    // on: its gas is planned on a stand-in cylinder under its id, so its
-    // segments and switches keep their gas and a carried bailout comes in
-    // only at a switch to it.
-    dive = withHoseStandIns(
-      dive,
-      defaults.tanks.firstOrNull ?? defaultPlanTank(id: ''),
-    );
 
     final tanks = _mapTanks(dive, defaults, gasSwitches);
     final points = breakpoints(
@@ -164,16 +156,16 @@ class DiveToPlanConverter {
   ///
   /// A suit inflation bottle is never one of them (issue #4243).
   static Set<String> usedTankIds(Dive dive, List<GasSwitch> gasSwitches) {
-    // A surface supply hose counts as its stand-in (issue #5753): breathed
-    // from the start, so a carried bailout is not taken for the start.
-    final breathing = withHoseStandIns(
-      dive,
-      defaultPlanTank(id: ''),
-    ).plannableTanks;
+    // A surface supply hose counts as its stand-in (issue #5753) and is the
+    // start wherever it is listed, so a carried bailout is not taken for it.
+    final hoses = _hoseIdsOf(dive);
+    final breathing = withHoseStandIns(dive).plannableTanks;
     if (breathing.isEmpty) return const {};
     final breathingIds = {for (final t in breathing) t.id};
     final ordered = [...breathing]..sort((a, b) => a.order.compareTo(b.order));
-    final used = <String>{ordered.first.id};
+    final start =
+        ordered.where((t) => hoses.contains(t.id)).firstOrNull ?? ordered.first;
+    final used = <String>{start.id};
     for (final s in breathingRawGasSwitches(gasSwitches, dive.tanks)) {
       if (breathingIds.contains(s.tankId)) used.add(s.tankId);
     }
@@ -411,11 +403,13 @@ class DiveToPlanConverter {
   static String _defaultId() => _uuid.v4();
 
   /// [dive] with each surface supply hose (issue #5753) replaced by a
-  /// cylinder the planner can size: [template]'s size and fill under the
-  /// hose's id, gas, name and order, as back gas. Returns [dive] itself
-  /// when it has no hose.
-  static Dive withHoseStandIns(Dive dive, DiveTank template) {
+  /// cylinder the planner can size: a new plan's cylinder ([defaultPlanTank])
+  /// under the hose's id, gas, name and order, as back gas, so its segments
+  /// and switches keep the hose's gas. Returns [dive] itself when it has no
+  /// hose.
+  static Dive withHoseStandIns(Dive dive) {
     if (dive.tanks.every((t) => t.role.isCylinder)) return dive;
+    final template = defaultPlanTank(id: '');
     return dive.copyWith(
       tanks: [
         for (final t in dive.tanks)
@@ -432,6 +426,11 @@ class DiveToPlanConverter {
     );
   }
 
+  static Set<String> _hoseIdsOf(Dive dive) => {
+    for (final t in dive.tanks)
+      if (!t.role.isCylinder) t.id,
+  };
+
   /// The dive's cylinders, limited to the ones actually breathed (see
   /// [usedTankIds]): the engine plans deco on every tank it is given, so a
   /// carried-but-unused bottle would otherwise change the schedule.
@@ -440,11 +439,18 @@ class DiveToPlanConverter {
     DivePlanState defaults,
     List<GasSwitch> gasSwitches,
   ) {
-    if (dive.plannableTanks.isEmpty) {
+    if (dive.breathingTanks.isEmpty) {
       return defaults.tanks.isNotEmpty ? defaults.tanks : const [];
     }
     final used = usedTankIds(dive, gasSwitches);
-    return dive.tanks
+    // A hose is planned on its stand-in and starts the plan (issue #5753):
+    // the segments start on the first tank listed.
+    final hoses = _hoseIdsOf(dive);
+    final planned = withHoseStandIns(dive).tanks;
+    return [
+          ...planned.where((t) => hoses.contains(t.id)),
+          ...planned.where((t) => !hoses.contains(t.id)),
+        ]
         .where((t) => used.contains(t.id))
         .map(
           (t) => DiveTank(
