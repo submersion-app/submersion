@@ -104,12 +104,25 @@ ScenarioPlanHandoffResult buildScenarioPlanHandoff({
         .pressureBar;
   }
 
+  // A surface supply hose is planned on the converter's stand-in, under its
+  // id (issue #5753): a plan holds no hose, and loading one would move its
+  // segments onto another cylinder and that cylinder's gas. The sized
+  // stand-in the converter planned wins over a plain one.
+  final standIns = {
+    for (final t in DiveToPlanConverter.withHoseStandIns(dive).tanks)
+      if (original[t.id]?.role.isCylinder == false) t.id: t,
+    for (final t in converted.tanks)
+      if (original[t.id]?.role.isCylinder == false) t.id: t,
+  };
   var tanks = [
     for (final t in compiled.tanks)
-      switch (loggedStart(t.id)) {
-        final double p => t.copyWith(startPressure: p),
-        _ => t,
-      },
+      if (standIns[t.id] case final standIn? when !t.role.isCylinder)
+        standIn
+      else
+        switch (loggedStart(t.id)) {
+          final double p => t.copyWith(startPressure: p),
+          _ => t,
+        },
   ];
   // A dive logged without cylinders: the converter authored its segments
   // against the planner's default tanks, so those are the plan's tanks too,

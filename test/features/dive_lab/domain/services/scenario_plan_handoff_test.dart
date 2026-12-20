@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_lab/domain/services/scenario_plan_hando
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
+import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 
 import '../support/synthetic_dives.dart';
 
@@ -250,6 +251,70 @@ void main() {
     for (final s in result.plan.segments) {
       expect(ids, contains(s.tankId), reason: 'segment ${s.id}');
     }
+  });
+
+  test('a hose dive opens in the planner on the hose\'s gas (#5753)', () {
+    // The planner holds no hose: the hand-off plans it on the converter's
+    // stand-in, so loading the plan neither drops it onto the bailout nor
+    // re-gasses its segments.
+    const tanks = [
+      DiveTank(
+        id: 'bail',
+        volume: 7,
+        workingPressure: 232,
+        startPressure: 200,
+        gasMix: GasMix(o2: 32),
+        role: TankRole.bailout,
+      ),
+      DiveTank(
+        id: 'hose',
+        order: 1,
+        gasMix: GasMix(o2: 28),
+        role: TankRole.surfaceSupply,
+      ),
+    ];
+    final base = _request(d, branchSeconds: 900);
+    final request = ScenarioRequest(
+      diveId: base.diveId,
+      depths: base.depths,
+      timestamps: base.timestamps,
+      diveMode: base.diveMode,
+      tanks: tanks,
+      gasSwitches: const [],
+      tankPressures: const {},
+      startCns: 0,
+      startOtu: 0,
+      settings: base.settings,
+      scenario: base.scenario,
+    );
+    final dive = Dive(
+      id: 'd',
+      dateTime: DateTime(2026, 9, 25, 9),
+      diveMode: DiveMode.oc,
+      tanks: tanks,
+      profile: _dive(d).profile,
+    );
+    final result = buildScenarioPlanHandoff(
+      request: request,
+      outcome: const ScenarioEngine().run(request),
+      scenario: request.scenario,
+      dive: dive,
+      profile: dive.profile,
+      gasSwitches: const [],
+      defaults: _defaults(),
+      planName: 'x',
+    );
+    // As the planner loads it.
+    final loaded = withoutSuitInflationCylinders(result.plan);
+
+    final standIn = loaded.tanks.singleWhere((t) => t.id == 'hose');
+    expect(standIn.role.isPlannable, isTrue);
+    expect(standIn.gasMix, const GasMix(o2: 28));
+    expect(standIn.startPressure, isNotNull);
+    expect(standIn.volume, greaterThanOrEqualTo(11.1));
+    final beforeBranch = loaded.segments.first;
+    expect(beforeBranch.tankId, 'hose');
+    expect(beforeBranch.gasMix, const GasMix(o2: 28));
   });
 
   test('every hand-off gets fresh segment and hypothetical tank ids', () {
