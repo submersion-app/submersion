@@ -134,6 +134,24 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   /// can take the whole timeout (issue #5477).
   Future<void> refresh() => _check();
 
+  /// After a file was taken into the installed pack (the diver model,
+  /// issue #5887): its size on disk is read again.
+  Future<void> packSizeChanged() async {
+    final shown = state;
+    if (shown is! PackInstalled) return;
+    final bytes = await ref.read(speciesPackStoreProvider).sizeBytes();
+    final now = state;
+    if (now is! PackInstalled || now.version != shown.version) return;
+    _settle(
+      PackInstalled(
+        version: now.version,
+        bytes: bytes,
+        updateBytes: now.updateBytes,
+        credits: now.credits,
+      ),
+    );
+  }
+
   /// [refresh], completing with whether that check read the published
   /// manifest. A caller that joins a check under way gets its answer.
   Future<bool> _check() {
@@ -245,11 +263,13 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
             await _namesMissing(installed, published))) {
       try {
         final names = await _downloadNewNames(installed, published);
-        installed = await store.adoptManifest(
-          installed,
-          published,
-          names: names,
-        );
+        final from = installed;
+        final to = published;
+        // With identification paused: a changed diver model listed is
+        // deleted first, and an analysis may be using it (issue #5887).
+        installed = await ref
+            .read(mediaIdentificationServiceProvider)
+            .changePack(() => store.adoptManifest(from, to, names: names));
         ref.invalidate(installedSpeciesPackProvider);
         adopted = true;
         // New names: the species still named in English take them now.

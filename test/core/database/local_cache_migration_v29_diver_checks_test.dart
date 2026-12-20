@@ -64,6 +64,22 @@ void main() {
     expect(await db.select(db.diverMarks).get(), isEmpty);
   });
 
+  test('the marks are indexed by photo, fresh or upgraded', () async {
+    for (final db in [
+      LocalCacheDatabase(NativeDatabase.memory()),
+      _existing(28),
+    ]) {
+      addTearDown(db.close);
+      final rows = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'index' "
+            "AND tbl_name = 'diver_marks' AND sql LIKE '%media_id%'",
+          )
+          .get();
+      expect(rows, hasLength(1));
+    }
+  });
+
   test('a database stamped 29 without the tables is healed', () async {
     // A colliding branch's v29 that never created these tables.
     final db = _existing(29);

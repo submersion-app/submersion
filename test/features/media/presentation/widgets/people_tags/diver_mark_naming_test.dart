@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
@@ -68,9 +66,7 @@ void main() {
         await peopleTagHost(
           MediaViewerPage(mediaList: [shown], initialMediaId: shown.id),
           overrides: [
-            diverMarksProvider(
-              'p1',
-            ).overrideWith((ref) => Stream.value(const [_mark])),
+            diverMarksProvider('p1').overrideWith((ref) async => const [_mark]),
           ],
         ),
       );

@@ -26,6 +26,16 @@ final _withPeople = SpeciesPackManifest.parse(
   manifestJson((m) => addPeopleDetector(m)),
 );
 
+/// [_withPeople] republished again with new credits only.
+final _withPeopleRecredited = SpeciesPackManifest.parse(
+  manifestJson((m) {
+    addPeopleDetector(m);
+    m['credits'] = [
+      {'name': 'New', 'licence': 'MIT', 'text': ''},
+    ];
+  }),
+);
+
 class _Client extends SpeciesPackManifestClient {
   _Client() : super(url: Uri.parse('https://example.test/pack/manifest.json'));
 
@@ -88,6 +98,9 @@ class _Store extends SpeciesPackStore {
     SpeciesPackManifest manifest,
   ) => p.join(base, 'people.download');
 
+  /// The installed and published manifests each take was given.
+  final takenWith = <(SpeciesPackManifest, SpeciesPackManifest)>[];
+
   @override
   Future<InstalledPack> adoptPeopleModel(
     InstalledPack pack,
@@ -95,6 +108,7 @@ class _Store extends SpeciesPackStore {
     File zip,
   ) async {
     taken.add(p.basename(zip.path));
+    takenWith.add((pack.manifest, manifest));
     return current = InstalledPack(
       manifest: manifest,
       directory: pack.directory,
@@ -104,8 +118,17 @@ class _Store extends SpeciesPackStore {
     );
   }
 
+  var size = 123;
+
   @override
-  Future<int> sizeBytes() async => 123;
+  Future<int> sizeBytes() async => size;
+
+  /// A model zip already in the pack folder, from an unpack that failed.
+  File? leftOver;
+
+  @override
+  File? peopleModelInPack(InstalledPack pack, SpeciesPackManifest manifest) =>
+      leftOver;
 }
 
 class _Service extends RecordingIdentificationService {
@@ -191,6 +214,7 @@ void main() {
   test('downloading takes the model and the offer goes', () async {
     await offer();
 
+    service.packChanges = 0;
     await container.read(diverModelControllerProvider.notifier).download();
     await container.read(installedSpeciesPackProvider.future);
 
@@ -231,6 +255,62 @@ void main() {
       isA<DiverModelFailed>(),
     );
     expect(store.taken, isEmpty);
+  });
+
+  test('a republish taken during the download is not undone', () async {
+    await offer();
+    downloader.gate = Completer<void>();
+    final done = container
+        .read(diverModelControllerProvider.notifier)
+        .download();
+    await Future<void>.delayed(Duration.zero);
+    client.manifest = _withPeopleRecredited;
+    await container.read(speciesPackControllerProvider.notifier).refresh();
+
+    downloader.gate!.complete();
+    await done;
+
+    final (installedManifest, publishedManifest) = store.takenWith.single;
+    expect(installedManifest, _withPeopleRecredited);
+    expect(publishedManifest, _withPeopleRecredited);
+  });
+
+  test('the pack\'s size shown follows the model taken', () async {
+    await offer();
+    store.size = 50000123;
+
+    await container.read(diverModelControllerProvider.notifier).download();
+    await Future<void>.delayed(Duration.zero);
+
+    final shown = container.read(speciesPackControllerProvider);
+    expect((shown as PackInstalled).bytes, 50000123);
+  });
+
+  test('an unexpected error fails the download and never sticks', () async {
+    await offer();
+    downloader.failure = StateError('something else broke');
+
+    await container.read(diverModelControllerProvider.notifier).download();
+    expect(
+      container.read(diverModelControllerProvider),
+      isA<DiverModelFailed>(),
+    );
+
+    downloader.failure = null;
+    await container.read(diverModelControllerProvider.notifier).download();
+    expect(store.taken, ['people.download']);
+  });
+
+  test('a model zip already in the pack is taken without a download', () async {
+    await offer();
+    final left = File(p.join(root.path, 'detector-people.coreml.zip'))
+      ..writeAsStringSync('x');
+    store.leftOver = left;
+
+    await container.read(diverModelControllerProvider.notifier).download();
+
+    expect(downloader.downloaded, isEmpty);
+    expect(store.taken, ['detector-people.coreml.zip']);
   });
 
   test('a cancelled download keeps the offer', () async {

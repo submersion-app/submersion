@@ -343,8 +343,12 @@ to rerun it are in the pack repository's `testdata/people/`.
   detector id that looked, when, and the boxes it found, best first, at
   most 12. A photo whose people model failed or did not run gets no check
   and is looked at again; one with nobody in it gets a check with no
-  marks. Checks never sync: each device makes its own. They go with the
-  photo, through `IdentificationCleanup`.
+  marks. A people model that fails is off until the models load again, in
+  the engines and in the service, so no photo is read for it meanwhile,
+  and a diver call that throws never fails the photo's fish work. Checks
+  never sync: each device makes its own. They go with the photo, through
+  `IdentificationCleanup`; one whose photo a sync delete took during the
+  call is dropped as it is stored.
 - **When a photo is checked**: on opening, as fish are, through
   `MediaIdentificationService`. A fish analysis stores its diver boxes as
   the check from the same pass; a photo whose fish run is current but
@@ -356,12 +360,13 @@ to rerun it are in the pack repository's `testdata/people/`.
 - **Person dots** (`PhotoDiverLayer`) mark each found diver no people tag
   covers (a tag sharing more than half of the smaller box) and no
   dismissal matches (IoU 0.5 or more). A person dot hides an unnamed fish
-  dot on the same diver; a named fish keeps its pill. Tapping one opens
+  dot on the same diver, and goes on hiding it once the diver is named; a
+  named fish keeps its pill. Tapping one opens
   the "Who is this?" picker: a person picked is held as a people tag on
   the mark's box, and "Don't ask about this one" holds a dismissal, both
   written on Save.
 - **Dismissals** sync, in `media_diver_dismissals` (schema v458), and go
-  with their photo. A device matches one to its own marks by overlap,
+  with their photo; a duplicate merge carries them to the twin. A device matches one to its own marks by overlap,
   never by id. "Analyse again" does not bring them back.
 - **The diver model in an installed pack**: a same-version republish that
   adds the people block and its model is taken as a names change would

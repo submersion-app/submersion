@@ -35,26 +35,51 @@ extension _Divers on MediaIdentificationService {
   /// A photo opened whose fish run is current but whose diver check is
   /// missing or made with another diver model: only the people detector
   /// runs. A "Find species" run or a carried-on scan never asks for it.
+  /// It never fails the photo's job: a diver call that throws stores no
+  /// check, so the photo is looked at again, and the fish carry on.
   Future<void> _checkDivers(_Job job, LoadedPack pack, int generation) async {
     final divers = _divers;
     final id = _peopleDetectorId(pack);
     if (divers == null || id == null || job.fromRun || job.carryOn) return;
+    if (_peopleIsOff) return;
     final item = job.item;
-    if (!needsDiverCheck(
-      check: await divers.checkFor(item.id),
-      peopleDetectorId: id,
-    )) {
-      return;
-    }
-    final image = await (job.resolveImage ?? _resolveImage)(item);
-    if (image == null || _databaseGeneration() != generation) return;
-    final PeopleAnalysis found;
     try {
-      found = await _detectPeopleIn(pack, image);
-    } finally {
-      _armIdleUnload();
+      if (!needsDiverCheck(
+        check: await divers.checkFor(item.id),
+        peopleDetectorId: id,
+      )) {
+        return;
+      }
+      final image = await (job.resolveImage ?? _resolveImage)(item);
+      if (image == null || _databaseGeneration() != generation) return;
+      final PeopleAnalysis found;
+      try {
+        found = await _detectPeopleIn(pack, image);
+      } finally {
+        _armIdleUnload();
+      }
+      _notePeopleOff(found.peopleFailure);
+      await _storeDiverCheck(item.id, pack, found.people, generation);
+      // A delete applied by sync during the call took the photo and its
+      // fish rows, which the launch sweep finds orphans by: nothing would
+      // ever remove this check. A fish analysis needs no such look, since
+      // its run is written after its check and the sweep purges both.
+      if ((await _identifications.mediaHereAmong([item.id])).isEmpty) {
+        await divers.deleteForMedia([item.id]);
+      }
+    } on Object catch (e) {
+      _log.debug('Could not check ${item.id} for divers', error: e);
     }
-    await _storeDiverCheck(item.id, pack, found.people, generation);
+  }
+
+  /// Whether the loaded models' people detector failed: off until the
+  /// next load, as the engines keep it.
+  bool get _peopleIsOff =>
+      _loadedModels != null && _peopleOffAt != null && _peopleOffAt == _loads;
+
+  /// Notes a people [failure] from the loaded models.
+  void _notePeopleOff(String? failure) {
+    if (failure != null) _peopleOffAt = _loads;
   }
 
   /// The people detector over [image], with the reload-once of

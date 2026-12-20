@@ -277,6 +277,15 @@ class MediaIdentificationService {
   LoadedPack? _pack;
   String? _loadedModels;
 
+  /// Counts the engine's loads, so a reload of the same models is told
+  /// apart from the load before it.
+  int _loads = 0;
+
+  /// The load whose people detector failed (issue #5887): the engines turn
+  /// it off until the models load again, so no photo is read for a diver
+  /// check meanwhile.
+  int? _peopleOffAt;
+
   /// What each engine holds, by the key a service loaded it under. The
   /// app's service and the Identify viewer's share one engine, so each
   /// sees the other's loads and unloads: models loaded with another box
@@ -822,6 +831,7 @@ class MediaIdentificationService {
       _armIdleUnload();
     }
     SpeciesItemTiming.current?.step('analyse');
+    _notePeopleOff(analysis.peopleFailure);
     await _storeDiverCheck(item.id, pack, analysis.people, generation);
     final results = await nameCrops(pack, [
       for (final d in analysis.detections)
@@ -1047,6 +1057,7 @@ class MediaIdentificationService {
     );
     _loadedModels = key;
     _engineHolds[_engine] = key;
+    _loads++;
     _memoryReadout?.recordLater(() => 'load');
   }
 

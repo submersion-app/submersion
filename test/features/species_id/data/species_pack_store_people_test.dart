@@ -261,6 +261,28 @@ void main() {
       expect(now.peopleDetectorPath, isNull);
     });
 
+    test('a model that will not unpack is reported, its zip kept', () async {
+      final pack = await installedWithout();
+      // Listed as these bytes, so it checks out, but it is no zip.
+      final notAZip = Uint8List.fromList(List.filled(64, 7));
+      final offered = _manifest('2026.12.1', people: notAZip);
+
+      await expectLater(
+        store.adoptPeopleModel(
+          pack,
+          offered,
+          await downloaded(pack, offered, notAZip),
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      expect((await store.installed())!.peopleDetectorPath, isNull);
+      expect(
+        File(p.join(pack.directory, 'detector-people.coreml.zip')).existsSync(),
+        isTrue,
+      );
+    });
+
     test('a partial download never counts as the pack\'s model', () async {
       final pack = await installedWithout();
       final offered = _manifest('2026.12.1', people: _peopleZip);

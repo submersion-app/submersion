@@ -102,9 +102,10 @@ class PhotoIdentificationLayer extends ConsumerWidget {
           )
         : found;
     // A person dot takes the place of an unnamed fish's dot on the same
-    // diver (issue #5887): the animal detectors sometimes box a diver.
+    // diver (issue #5887): the animal detectors sometimes box a diver. Once
+    // the diver is named, the fish dot stays hidden.
     final divers = diverDetectionEnabled
-        ? diverMarksShown(ref, item.id, sitting)
+        ? diverMarksHidingFish(ref, item.id, sitting)
         : const <DetectedBox>[];
     final labels = [
       for (final label in photoLabels(

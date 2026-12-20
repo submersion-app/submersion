@@ -64,11 +64,16 @@ class DiverModelController extends Notifier<DiverModelState> {
   /// is offered one.
   ({SpeciesPackManifest published, PackFile entry})? _offer(
     InstalledPack? installed,
+  ) => _offerFrom(
+    installed,
+    ref.read(speciesPackControllerProvider.notifier).published,
+  );
+
+  ({SpeciesPackManifest published, PackFile entry})? _offerFrom(
+    InstalledPack? installed,
+    SpeciesPackManifest? published,
   ) {
     if (!diverDetectionEnabled || installed == null) return null;
-    final published = ref
-        .read(speciesPackControllerProvider.notifier)
-        .published;
     final engine = ref.read(visionEngineProvider).engineName;
     if (published == null || engine == null) return null;
     if (!installed.manifest.offersPeopleModel(
@@ -97,41 +102,74 @@ class DiverModelController extends Notifier<DiverModelState> {
     _cancelled = false;
     state = DiverModelDownloading(0, entry.size);
     final store = ref.read(speciesPackStoreProvider);
-    final dest = File(store.peopleModelDownloadPath(installed, published));
+    // A take whose unpack failed left a zip in the pack: tried again as
+    // is, so a retry costs no second download.
+    final leftOver = store.peopleModelInPack(installed, published);
+    final dest =
+        leftOver ?? File(store.peopleModelDownloadPath(installed, published));
     try {
-      await ref
-          .read(speciesPackDownloaderProvider)
-          .downloadFile(
-            url: ref.read(speciesPackManifestClientProvider).fileUrl(entry),
-            file: entry,
-            dest: dest,
-            onProgress: (received) {
-              if (_busy) state = DiverModelDownloading(received, entry.size);
-            },
-            isCancelled: () => _cancelled,
-          );
-      await ref
+      if (leftOver == null) {
+        await ref
+            .read(speciesPackDownloaderProvider)
+            .downloadFile(
+              url: ref.read(speciesPackManifestClientProvider).fileUrl(entry),
+              file: entry,
+              dest: dest,
+              onProgress: (received) {
+                if (_busy) state = DiverModelDownloading(received, entry.size);
+              },
+              isCancelled: () => _cancelled,
+            );
+      }
+      // Taken as the pack and the published manifest stand now: the
+      // background check may have taken a republish during the download,
+      // which the manifests read before it would undo.
+      final taken = await ref
           .read(mediaIdentificationServiceProvider)
-          .changePack(() => store.adoptPeopleModel(installed, published, dest));
+          .changePack(() async {
+            final now = await store.installed();
+            final offer = _offerFrom(
+              now,
+              ref.read(speciesPackControllerProvider.notifier).published,
+            );
+            if (now == null ||
+                offer == null ||
+                offer.entry.sha256 != entry.sha256) {
+              return false;
+            }
+            await store.adoptPeopleModel(now, offer.published, dest);
+            return true;
+          });
+      if (!taken && leftOver == null && dest.existsSync()) {
+        await dest.delete();
+      }
       _busy = false;
       ref.invalidate(installedSpeciesPackProvider);
       ref.invalidateSelf();
+      if (taken) {
+        await ref
+            .read(speciesPackControllerProvider.notifier)
+            .packSizeChanged();
+      }
     } on PackDownloadException catch (e) {
-      _busy = false;
       state = e.reason == PackDownloadFailure.cancelled
           ? DiverModelOffered(entry.size)
           : DiverModelFailed(e.reason, entry.size);
     } on PackManifestException catch (e) {
-      _busy = false;
       _log.warning('The downloaded diver model was refused', error: e);
       state = DiverModelFailed(
         PackDownloadFailure.checksumMismatch,
         entry.size,
       );
     } on FileSystemException catch (e) {
-      _busy = false;
       _log.warning('Could not take the diver model', error: e);
       state = DiverModelFailed(PackDownloadFailure.storage, entry.size);
+    } on Object catch (e) {
+      _log.warning('Could not download the diver model', error: e);
+      state = DiverModelFailed(PackDownloadFailure.network, entry.size);
+    } finally {
+      // Whatever ended it, the row takes taps again.
+      _busy = false;
     }
   }
 

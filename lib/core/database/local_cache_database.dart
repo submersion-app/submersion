@@ -764,6 +764,7 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       // v29 mirror, for a colliding branch that stamped it first.
       await customStatement(kCreateDiverChecksSql);
       await customStatement(kCreateDiverMarksSql);
+      await customStatement(kCreateDiverMarksIndexSql);
       // v24 mirror, for a database a colliding branch stamped at v24 first.
       await addSiteCataloguePositionFrom(this);
     },

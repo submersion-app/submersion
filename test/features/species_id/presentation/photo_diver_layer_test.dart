@@ -65,7 +65,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...overrides,
-          diverMarksProvider('m1').overrideWith((ref) => Stream.value(marks)),
+          diverMarksProvider('m1').overrideWith((ref) async => marks),
           diverDismissalsProvider('m1').overrideWith((ref) async => dismissals),
           mediaPeopleChipsProvider('m1').overrideWith((ref) async => const []),
           labelModeNotifierProvider.overrideWith(

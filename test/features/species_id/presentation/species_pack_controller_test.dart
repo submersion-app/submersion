@@ -770,9 +770,14 @@ void main() {
       client.manifest = withLevels();
       store.sizeReads = 0;
 
+      final changes = service.packChanges;
+
       await controller().refresh();
 
       expect(store.adopted, 1);
+      // Taken with identification paused: it may delete a diver model an
+      // analysis is using (issue #5887).
+      expect(service.packChanges, changes + 1);
       // Once to show the pack, once more after its manifest was rewritten.
       expect(store.sizeReads, 2);
       expect(downloader.calls, downloads);

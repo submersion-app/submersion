@@ -17,6 +17,7 @@ import 'package:submersion/features/species_id/data/services/media_identificatio
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
+import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
 import '../../../helpers/temp_dir.dart';
 import 'fake_vision_engine.dart';
@@ -40,6 +41,7 @@ void main() {
   late LoadedPack installed;
   var generation = 0;
   var ids = 0;
+  final reconciled = <String>[];
 
   setUp(() async {
     library = AppDatabase(
@@ -53,6 +55,7 @@ void main() {
     installed = pack(people: true);
     generation = 0;
     ids = 0;
+    reconciled.clear();
     diverDetectionEnabled = true;
     addTearDown(resetDiverDetectionEnabled);
     service = MediaIdentificationService(
@@ -64,7 +67,10 @@ void main() {
       divers: divers,
       resolveImage: (item) async =>
           IdentificationImage.path('/photos/${item.id}.jpeg'),
-      taggedSpecies: (_) async => const [],
+      taggedSpecies: (id) async {
+        reconciled.add(id);
+        return const [];
+      },
       enabled: () => true,
       databaseGeneration: () => generation,
       now: () => DateTime.utc(2026, 12, 19),
@@ -117,20 +123,29 @@ void main() {
     expect((await divers.checkFor('m1'))!.marks, [_diver]);
   });
 
-  test('a failed people result stores no check and is tried again', () async {
-    await fishOnly('m1');
-    engine.peopleReply = const PeopleAnalysis(
-      imageWidth: 4000,
-      imageHeight: 3000,
-      peopleFailure: 'the model broke',
-    );
+  test(
+    'a failed people result stores no check and is tried after a reload',
+    () async {
+      await fishOnly('m1');
+      engine.peopleReply = const PeopleAnalysis(
+        imageWidth: 4000,
+        imageHeight: 3000,
+        peopleFailure: 'the model broke',
+      );
 
-    await service.request(photo('m1'));
-    expect(await divers.checkFor('m1'), isNull);
-    await service.request(photo('m1'));
+      await service.request(photo('m1'));
+      expect(await divers.checkFor('m1'), isNull);
+      // The engine has turned the people detector off until the models
+      // load again: no photo is read for it meanwhile.
+      await service.request(photo('m1'));
+      expect(engine.peopleChecked, hasLength(1));
 
-    expect(engine.peopleChecked, hasLength(2));
-  });
+      await service.packChanged();
+      await service.request(photo('m1'));
+
+      expect(engine.peopleChecked, hasLength(2));
+    },
+  );
 
   test('an empty people list stores a check with no marks', () async {
     await fishOnly('m1');
@@ -215,6 +230,36 @@ void main() {
       (await divers.checkFor('m1'))!.peopleDetectorId,
       isNot('an-older-diver-model'),
     );
+  });
+
+  test('a diver call that throws still reconciles the fish', () async {
+    await fishOnly('m1');
+    reconciled.clear();
+    engine.beforePeopleReply = () async =>
+        throw const VisionEngineException('decode_failed');
+
+    await service.request(photo('m1'));
+
+    expect(engine.peopleChecked, hasLength(1));
+    expect(reconciled, ['m1']);
+    expect(await divers.checkFor('m1'), isNull);
+  });
+
+  test('a photo purged during the diver call keeps no check', () async {
+    await fishOnly('m1');
+    engine.peopleReply = const PeopleAnalysis(
+      imageWidth: 4000,
+      imageHeight: 3000,
+      people: [_diver],
+    );
+    // A delete applied by sync: the photo's fish rows go mid-call.
+    engine.beforePeopleReply = () =>
+        identifications.deleteForMedia(['m1'], publish: false);
+
+    await service.request(photo('m1'));
+
+    expect(engine.peopleChecked, hasLength(1));
+    expect(await divers.checkFor('m1'), isNull);
   });
 
   test('a video makes no diver call', () async {

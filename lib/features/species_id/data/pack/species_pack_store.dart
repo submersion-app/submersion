@@ -386,11 +386,29 @@ class SpeciesPackStore {
       );
     }
     final adopted = await adoptManifest(pack, manifest);
-    await zip.rename(p.join(pack.directory, entry.name));
+    final placed = p.join(pack.directory, entry.name);
+    await zip.rename(placed);
     // Placed as an older app leaves it: the repair unpacks it, once more.
     _peopleRepairs.remove(pack.directory);
     final dir = Directory(pack.directory);
-    return _withPeopleRepaired(await _read(dir) ?? adopted, dir);
+    final taken = await _withPeopleRepaired(await _read(dir) ?? adopted, dir);
+    // A repair that could not unpack it (a full disk) leaves the zip in
+    // place for the next try, and the pack without the model.
+    if (taken.peopleDetectorPath == null) {
+      throw FileSystemException('the people model would not unpack', placed);
+    }
+    return taken;
+  }
+
+  /// The people model's zip already in [pack]'s folder, as a take whose
+  /// unpack failed leaves it, so a retry need not download it again; null
+  /// when there is none. [adoptPeopleModel] checks it as it would a
+  /// download.
+  File? peopleModelInPack(InstalledPack pack, SpeciesPackManifest manifest) {
+    final entry = _peopleEntry(manifest);
+    if (entry == null) return null;
+    final zip = File(p.join(pack.directory, entry.name));
+    return zip.existsSync() ? zip : null;
   }
 
   /// Where a names file for [pack] is downloaded before

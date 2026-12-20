@@ -142,5 +142,35 @@ void main() {
       expect(fishDotHiddenBy(fish, const [mark]), isTrue);
       expect(fishDotHiddenBy(beside, const [mark]), isFalse);
     });
+
+    test('a named mark still hides fish dots; a dismissed one does not', () {
+      const tag = FaceBox(x: 0.2, y: 0.1, width: 0.2, height: 0.5);
+      const dismissal = IdentificationBox(
+        x: 0.2,
+        y: 0.1,
+        width: 0.2,
+        height: 0.5,
+      );
+      expect(
+        fishHidingDiverMarks(const [mark], tags: const [tag], dismissals: []),
+        [mark],
+      );
+      expect(
+        fishHidingDiverMarks(
+          const [mark],
+          tags: const [],
+          dismissals: const [dismissal],
+        ),
+        isEmpty,
+      );
+      expect(
+        fishHidingDiverMarks(
+          const [mark],
+          tags: const [tag],
+          dismissals: const [dismissal],
+        ),
+        [mark],
+      );
+    });
   });
 }

@@ -43,11 +43,26 @@ List<DetectedBox> visibleDiverMarks(
       mark,
 ];
 
-/// Whether an unnamed fish's dot at [fish] gives way to a shown diver mark:
+/// The marks an unnamed fish dot gives way to: every mark but one only
+/// dismissed. A named mark is a person the diver confirmed, so a fish dot
+/// on them stays hidden after the person dot goes; a dismissed mark may be
+/// no diver at all (about one mark in ten), so the fish dot comes back.
+List<DetectedBox> fishHidingDiverMarks(
+  List<DetectedBox> marks, {
+  required List<FaceBox> tags,
+  required List<IdentificationBox> dismissals,
+}) => [
+  for (final mark in marks)
+    if (tags.any((t) => _covers(_boxOf(t), mark.box)) ||
+        !dismissals.any((d) => d.iou(mark.box) >= diverMatchOverlap - _slack))
+      mark,
+];
+
+/// Whether an unnamed fish's dot at [fish] gives way to a diver mark:
 /// the animal detectors sometimes box a diver, and two dots on one diver
 /// would fight for the tap. Display only; the fish's rows stay.
-bool fishDotHiddenBy(IdentificationBox fish, List<DetectedBox> visibleMarks) =>
-    visibleMarks.any((m) => m.box.iou(fish) >= diverMatchOverlap - _slack);
+bool fishDotHiddenBy(IdentificationBox fish, List<DetectedBox> marks) =>
+    marks.any((m) => m.box.iou(fish) >= diverMatchOverlap - _slack);
 
 bool _covers(IdentificationBox tag, IdentificationBox mark) {
   final smaller = tag.area < mark.area ? tag.area : mark.area;

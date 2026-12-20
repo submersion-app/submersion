@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/media_overlay_colors.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 
 /// Where one label's parts sit over the video: a dot on the animal, and,
@@ -62,6 +63,9 @@ class TrackDot extends StatelessWidget {
   /// The diameter of a dot carrying an icon.
   static const double iconSize = 22;
 
+  /// The icon inside such a dot: its diameter less the ring and a margin.
+  static const double glyphSize = 14;
+
   @override
   Widget build(BuildContext context) {
     final side = icon == null ? size : iconSize;
@@ -69,14 +73,16 @@ class TrackDot extends StatelessWidget {
       width: side,
       height: side,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MediaOverlayColors.dotFill,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.black54, width: 2),
-        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 3)],
+        border: Border.all(color: MediaOverlayColors.dotEdge, width: 2),
+        boxShadow: const [
+          BoxShadow(color: MediaOverlayColors.shadow, blurRadius: 3),
+        ],
       ),
       child: icon == null
           ? null
-          : Icon(icon, size: iconSize - 8, color: Colors.black87),
+          : Icon(icon, size: glyphSize, color: MediaOverlayColors.dotGlyph),
     );
   }
 }
@@ -89,8 +95,8 @@ class TrackLine extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 1.5,
     decoration: const BoxDecoration(
-      color: Colors.white,
-      boxShadow: [BoxShadow(color: Colors.black38, blurRadius: 2)],
+      color: MediaOverlayColors.dotFill,
+      boxShadow: [BoxShadow(color: MediaOverlayColors.shadow, blurRadius: 2)],
     ),
   );
 }

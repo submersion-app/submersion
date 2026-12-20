@@ -71,3 +71,9 @@ const String kCreateDiverMarksSql = '''
     PRIMARY KEY (id)
   )
 ''';
+
+/// The marks are read and removed by photo; run on every open, so a fresh
+/// database, an upgraded one and a colliding v29 all have it.
+const String kCreateDiverMarksIndexSql =
+    'CREATE INDEX IF NOT EXISTS idx_diver_marks_media '
+    'ON diver_marks (media_id)';

@@ -27,15 +27,12 @@ class DiverMarkRepository {
     return _read(check, await _marks(mediaId).get());
   }
 
-  /// The photo's check as it changes.
-  Stream<DiverCheck?> watch(String mediaId) {
-    final checks = _db.select(_db.diverChecks)
-      ..where((r) => r.mediaId.equals(mediaId));
-    return checks.watchSingleOrNull().asyncMap(
-      (check) async =>
-          check == null ? null : _read(check, await _marks(mediaId).get()),
-    );
-  }
+  /// Ticks whenever a check or its marks change, from any writer: a
+  /// table notice, with no query kept running (whose timer a drift watch
+  /// leaves at disposal).
+  Stream<void> watchChanges() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([_db.diverChecks, _db.diverMarks]),
+  );
 
   /// Replaces the photo's check with one made by [peopleDetectorId] that
   /// found [marks], keeping the best [maxDiverMarks].

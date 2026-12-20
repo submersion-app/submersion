@@ -10,14 +10,13 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// The divers this device's check found on one photo, best first; empty
 /// when it was never checked (issue #5887). Auto-disposed: one exists per
-/// photo shown.
-final diverMarksProvider = StreamProvider.autoDispose
-    .family<List<DetectedBox>, String>(
-      (ref, mediaId) => ref
-          .watch(diverMarkRepositoryProvider)
-          .watch(mediaId)
-          .map((check) => check?.marks ?? const []),
-    );
+/// photo shown. Read again when the checks change.
+final diverMarksProvider = FutureProvider.autoDispose
+    .family<List<DetectedBox>, String>((ref, mediaId) async {
+      final repository = ref.watch(diverMarkRepositoryProvider);
+      ref.invalidateSelfWhen(repository.watchChanges());
+      return (await repository.checkFor(mediaId))?.marks ?? const [];
+    });
 
 /// The photo's found divers still to be asked about, as the viewer shows
 /// them: none covered by a people tag (held ones in the open [sitting]
@@ -30,6 +29,26 @@ List<DetectedBox> diverMarksShown(
   final marks = ref.watch(diverMarksProvider(mediaId)).value ?? const [];
   if (marks.isEmpty) return const [];
   return visibleDiverMarks(
+    marks,
+    tags: [
+      for (final chip in peopleChipsShown(ref, mediaId, sitting)) ?chip.tag.box,
+    ],
+    dismissals: [
+      for (final d in diverDismissalsShown(ref, mediaId, sitting)) d.box,
+    ],
+  );
+}
+
+/// The photo's found divers an unnamed fish dot gives way to: the shown
+/// ones and the named ones, not those only dismissed.
+List<DetectedBox> diverMarksHidingFish(
+  WidgetRef ref,
+  String mediaId,
+  EditSession<PhotoRecord>? sitting,
+) {
+  final marks = ref.watch(diverMarksProvider(mediaId)).value ?? const [];
+  if (marks.isEmpty) return const [];
+  return fishHidingDiverMarks(
     marks,
     tags: [
       for (final chip in peopleChipsShown(ref, mediaId, sitting)) ?chip.tag.box,

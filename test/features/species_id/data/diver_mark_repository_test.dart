@@ -73,15 +73,19 @@ void main() {
       expect(await db.select(db.diverMarks).get(), hasLength(1));
     });
 
-    test('watch emits the check as it changes', () async {
-      final seen = repository.watch('m1');
-      final expectation = expectLater(
-        seen.map((c) => c?.marks.length),
-        emitsInOrder([null, 1]),
-      );
-      await Future<void>.delayed(Duration.zero);
+    test('watchChanges ticks when a check is stored or removed', () async {
+      var ticks = 0;
+      final sub = repository.watchChanges().listen((_) => ticks++);
+      addTearDown(sub.cancel);
+
       await repository.store('m1', 'p1', [_box(0.1, 0.4)]);
-      await expectation;
+      await Future<void>.delayed(Duration.zero);
+      expect(ticks, greaterThan(0));
+      final afterStore = ticks;
+
+      await repository.deleteForMedia(['m1']);
+      await Future<void>.delayed(Duration.zero);
+      expect(ticks, greaterThan(afterStore));
     });
   });
 }

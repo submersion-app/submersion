@@ -18,13 +18,14 @@ class SubmersionVision {
   static Future<Map<Object?, Object?>?> analyze(Map<String, Object?> source) =>
       _channel.invokeMethod<Map<Object?, Object?>>('analyze', source);
 
-  /// `{width, height, durationMs, frames: [{ms, boxes: [{x, y, width,
-  /// height, score}]}]}`.
-  /// Only the people detector over one photo (issue #5887).
+  /// Only the people detector over one photo (issue #5887): `{imageWidth,
+  /// imageHeight, people?: [{x, y, width, height, score}], peopleFailure?}`.
   static Future<Map<Object?, Object?>?> detectPeople(
     Map<String, Object?> source,
   ) => _channel.invokeMethod<Map<Object?, Object?>>('detectPeople', source);
 
+  /// `{width, height, durationMs, frames: [{ms, boxes: [{x, y, width,
+  /// height, score}]}]}`.
   static Future<Map<Object?, Object?>?> detectVideo(
     Map<String, Object?> args,
   ) => _channel.invokeMethod<Map<Object?, Object?>>('detectVideo', args);
