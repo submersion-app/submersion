@@ -307,13 +307,14 @@ void main() {
       container.read(settingsProvider.notifier);
       await waitForInit();
 
+      // Strict for a new diver since issue #5967.
       expect(
         container.read(settingsProvider).siteMatchSensitivity,
-        SiteMatchSensitivity.balanced,
+        SiteMatchSensitivity.strict,
       );
       await container
           .read(settingsProvider.notifier)
-          .setSiteMatchSensitivity(SiteMatchSensitivity.strict);
+          .setSiteMatchSensitivity(SiteMatchSensitivity.relaxed);
       expect(
         container.read(settingsProvider).siteMatchSensitivity,
         SiteMatchSensitivity.strict,

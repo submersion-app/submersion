@@ -41874,6 +41874,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_siteMatch_relaxed => '緩やか';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'ダイブサイトを自動で割り当てる';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'スマートフォンの位置情報を使用';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'ダイブコンピューターが位置を記録しておらず、直近3時間以内に終了したダイブに使用します';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'スマートフォンの位置情報から';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブをサイトに自動で関連付けました',
+      one: '1件のダイブをサイトに自動で関連付けました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => '元に戻す';
+
+  @override
+  String get importSummary_autoSites_undone => 'サイトの自動関連付けを元に戻しました';
+
+  @override
+  String get importSummary_autoSites_undoFailed => 'サイトの関連付けを元に戻せませんでした';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKitとの連携';
 
   @override
@@ -66537,6 +66584,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
+
+  @override
+  String get changeLog_label_autoSiteLink => 'ダウンロードしたダイブを最寄りのサイトに関連付け';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => 'サイトの自動関連付けを元に戻しました';
 
   @override
   String get changeLog_label_updatePlannedDives => '予定ダイブを更新';

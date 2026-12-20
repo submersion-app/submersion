@@ -1816,9 +1816,13 @@ class DiveRepository {
   /// or exit fix, or a GPS-tagged photo) and still need one: no site, or a
   /// site without coordinates. Dives whose suggestion was dismissed are
   /// excluded. When [limitToIds] is provided, restricts to that id set.
+  /// [alsoPositioned] names dives the caller holds a point for that the
+  /// database does not, such as the phone's position during a download
+  /// (issue #5967); they count as positioned.
   Future<List<domain.Dive>> getDivesNeedingSiteMatch({
     String? diverId,
     List<String>? limitToIds,
+    Iterable<String> alsoPositioned = const [],
   }) async {
     // An explicit empty id set means "match nothing"; skip the query.
     if (limitToIds != null && limitToIds.isEmpty) return [];
@@ -1860,7 +1864,9 @@ class DiveRepository {
           );
           var cond =
               (t.siteId.isNull() | siteLacksCoordinates) &
-              (hasDiveGps | hasPhotoGps) &
+              (alsoPositioned.isEmpty
+                  ? (hasDiveGps | hasPhotoGps)
+                  : (hasDiveGps | hasPhotoGps | t.id.isIn(alsoPositioned))) &
               t.siteSuggestionDismissedAt.isNull();
           if (diverId != null) cond = cond & t.diverId.equals(diverId);
           if (limitToIds != null) cond = cond & t.id.isIn(limitToIds);

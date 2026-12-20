@@ -43846,6 +43846,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Relajado';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Asignar el sitio automáticamente';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Usar la ubicación del teléfono';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Para inmersiones que terminaron en las últimas 3 horas cuando el ordenador no registró ninguna posición';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'según la ubicación del teléfono';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones vinculadas a sitios automáticamente',
+      one: '1 inmersión vinculada a un sitio automáticamente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Deshacer';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Vínculos automáticos a sitios deshechos';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'No se pudieron deshacer los vínculos a sitios';
+
+  @override
   String get settings_dataSources_header => 'Integración con Apple HealthKit';
 
   @override
@@ -69484,6 +69535,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Visibilidad revalorada con la escala del viaje';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Inmersiones descargadas vinculadas al sitio más cercano';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Vínculos automáticos a sitios deshechos';
 
   @override
   String get changeLog_label_updatePlannedDives =>

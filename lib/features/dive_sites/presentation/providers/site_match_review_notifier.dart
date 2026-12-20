@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -88,6 +89,8 @@ class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
       final dives = await diveRepo.getDivesNeedingSiteMatch(
         diverId: diverId,
         limitToIds: _diveIds,
+        // Dives this session's downloads placed by the phone (issue #5967).
+        alsoPositioned: _ref.read(downloadPhonePointsProvider).keys,
       );
 
       _service = _ref.read(siteMatchingServiceFactoryProvider)(diverId);
@@ -254,6 +257,10 @@ final eligibleImportedDivesProvider = FutureProvider.autoDispose
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
       final dives = await ref
           .read(diveRepositoryProvider)
-          .getDivesNeedingSiteMatch(diverId: diverId, limitToIds: arg.ids);
+          .getDivesNeedingSiteMatch(
+            diverId: diverId,
+            limitToIds: arg.ids,
+            alsoPositioned: ref.read(downloadPhonePointsProvider).keys,
+          );
       return dives.map((d) => d.id).toList();
     });

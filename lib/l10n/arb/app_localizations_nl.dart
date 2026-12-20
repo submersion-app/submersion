@@ -43530,6 +43530,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Soepel';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Duiklocatie automatisch toewijzen';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Locatie van de telefoon gebruiken';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Voor duiken die in de afgelopen 3 uur eindigden als de duikcomputer geen positie heeft vastgelegd';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'op basis van telefoonlocatie';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken automatisch aan locaties gekoppeld',
+      one: '1 duik automatisch aan een locatie gekoppeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Ongedaan maken';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Automatische locatiekoppelingen ongedaan gemaakt';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'De locatiekoppelingen konden niet ongedaan worden gemaakt';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit-integratie';
 
   @override
@@ -69018,6 +69069,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Zicht opnieuw beoordeeld op de schaal van de reis';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Gedownloade duiken aan de dichtstbijzijnde locatie gekoppeld';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Automatische locatiekoppelingen ongedaan gemaakt';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Geplande duiken bijgewerkt';

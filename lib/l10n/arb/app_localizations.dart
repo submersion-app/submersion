@@ -68106,6 +68106,72 @@ abstract class AppLocalizations {
   /// **'Relaxed'**
   String get settings_siteMatch_relaxed;
 
+  /// Auto site matching level with the distance the automatic site link reaches, e.g. "Strict (100 m)" (issue #5967)
+  ///
+  /// In en, this message translates to:
+  /// **'{level} ({distance})'**
+  String settings_siteMatch_levelWithDistance(String level, String distance);
+
+  /// No description provided for @settings_siteMatch_autoAssign_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign dive site automatically'**
+  String get settings_siteMatch_autoAssign_title;
+
+  /// No description provided for @settings_siteMatch_autoAssign_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance'**
+  String get settings_siteMatch_autoAssign_subtitle;
+
+  /// No description provided for @settings_siteMatch_usePhone_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Use phone location'**
+  String get settings_siteMatch_usePhone_title;
+
+  /// No description provided for @settings_siteMatch_usePhone_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For dives that ended in the last 3 hours when the dive computer recorded no position'**
+  String get settings_siteMatch_usePhone_subtitle;
+
+  /// No description provided for @siteMatchReview_sourcePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'from phone location'**
+  String get siteMatchReview_sourcePhone;
+
+  /// Import summary: how many downloaded dives were linked to an own site automatically (issue #5967)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive linked to a site automatically} other{{count} dives linked to sites automatically}}'**
+  String importSummary_autoSites_title(int count);
+
+  /// Import summary: a site a download linked dives to, with its distance from the dive position (issue #5967)
+  ///
+  /// In en, this message translates to:
+  /// **'{site} ({distance})'**
+  String importSummary_autoSites_entry(String site, String distance);
+
+  /// No description provided for @importSummary_autoSites_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get importSummary_autoSites_undo;
+
+  /// No description provided for @importSummary_autoSites_undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic site links undone'**
+  String get importSummary_autoSites_undone;
+
+  /// No description provided for @importSummary_autoSites_undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the site links'**
+  String get importSummary_autoSites_undoFailed;
+
   /// No description provided for @settings_dataSources_header.
   ///
   /// In en, this message translates to:
@@ -107928,6 +107994,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Re-rated visibility on a trip\'s scale'**
   String get changeLog_label_visibilityReRate;
+
+  /// No description provided for @changeLog_label_autoSiteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked downloaded dives to the nearest site'**
+  String get changeLog_label_autoSiteLink;
+
+  /// No description provided for @changeLog_label_undoAutoSiteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Undid the automatic site links'**
+  String get changeLog_label_undoAutoSiteLink;
 
   /// Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries.
   ///

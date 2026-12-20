@@ -60,5 +60,14 @@ extension RungsFromV454 on AppDatabase {
     // #5850, #5940): a database past a rung never runs it.
     if (from < 459) await _applyVdstCourseListToCurrencyRules();
     if (from < 459) await reportProgress();
+
+    // v461 (issue #5967): diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site, whether a dive computer download links
+    // each new dive to the nearest own site and may use the phone's
+    // position for it. Both defaulted on, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 461: open #5962 and
+    // #5963 claim 460.
+    if (from < 461) await _assertAutoSiteAssignmentColumns();
+    if (from < 461) await reportProgress();
   }
 }

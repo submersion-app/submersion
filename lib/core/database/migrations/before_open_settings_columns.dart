@@ -132,5 +132,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v411 backstop: dive_plans.summary_printed_runtime_minutes (issue
     // #5240). Every saved plans read selects the whole row.
     await _assertPlanPrintedRuntimeColumn();
+
+    // v461 backstop: diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site (issue #5967).
+    await _assertAutoSiteAssignmentColumns();
   }
 }

@@ -297,7 +297,9 @@ which opens that step of Set up this device.
 
 | Setting | What it does |
 |---------|--------------|
-| **Auto site matching** | How readily downloaded dives are matched to your existing sites: **Strict**, **Balanced** or **Relaxed** |
+| **Auto site matching** | How readily downloaded dives are matched to your existing sites: **Strict** (100 m), **Balanced** (150 m) or **Relaxed** (300 m). The distance is how far a site may lie for the automatic link below |
+| **Assign dive site automatically** | After a dive computer download, link each new dive without a site to your nearest own site within that distance |
+| **Use phone location** | Android and iOS: for that link, use the phone's location for dives that ended in the last 3 hours when the dive computer recorded no position |
 | **Cylinder pressure at surfacing** | Read the end pressure from when you reached the surface, not from when the computer stopped recording |
 | **Tag imports automatically** | Start every new import with a tag naming its source and date |
 

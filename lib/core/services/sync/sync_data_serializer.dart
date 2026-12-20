@@ -14383,6 +14383,8 @@ class SyncDataSerializer {
       'mapStyle': 'openStreetMap',
       // Auto site matching sensitivity
       'siteMatchSensitivity': 'balanced',
+      'autoAssignSiteOnDownload': true,
+      'usePhoneLocationForSite': true,
       // Dive profile chart defaults
       'defaultRightAxisMetric': 'temperature',
       'defaultShowTemperature': true,

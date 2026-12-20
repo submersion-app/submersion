@@ -43582,6 +43582,57 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Laza';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Merülőhely automatikus hozzárendelése';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'A telefon helyzetének használata';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Az elmúlt 3 órában véget ért merülésekhez, ha a búvárkomputer nem rögzített helyzetet';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'a telefon helyzete alapján';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés automatikusan helyekhez rendelve',
+      one: '1 merülés automatikusan helyhez rendelve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Visszavonás';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Az automatikus helyhozzárendelés visszavonva';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'A helyhozzárendelést nem sikerült visszavonni';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit-integráció';
 
   @override
@@ -69044,6 +69095,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Látótávolság újraértékelve az út skáláján';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Letöltött merülések a legközelebbi helyhez rendelve';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Az automatikus helyhozzárendelés visszavonva';
 
   @override
   String get changeLog_label_updatePlannedDives =>

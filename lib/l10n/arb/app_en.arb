@@ -26557,6 +26557,20 @@
   "settings_siteMatch_strict": "Strict",
   "settings_siteMatch_balanced": "Balanced",
   "settings_siteMatch_relaxed": "Relaxed",
+  "settings_siteMatch_levelWithDistance": "{level} ({distance})",
+  "@settings_siteMatch_levelWithDistance": {"description": "Auto site matching level with the distance the automatic site link reaches, e.g. \"Strict (100 m)\" (issue #5967)", "placeholders": {"level": {"type": "String"}, "distance": {"type": "String"}}},
+  "settings_siteMatch_autoAssign_title": "Assign dive site automatically",
+  "settings_siteMatch_autoAssign_subtitle": "After a dive computer download, link each new dive to your nearest own site within the matching distance",
+  "settings_siteMatch_usePhone_title": "Use phone location",
+  "settings_siteMatch_usePhone_subtitle": "For dives that ended in the last 3 hours when the dive computer recorded no position",
+  "siteMatchReview_sourcePhone": "from phone location",
+  "importSummary_autoSites_title": "{count, plural, =1{1 dive linked to a site automatically} other{{count} dives linked to sites automatically}}",
+  "@importSummary_autoSites_title": {"description": "Import summary: how many downloaded dives were linked to an own site automatically (issue #5967)", "placeholders": {"count": {"type": "int"}}},
+  "importSummary_autoSites_entry": "{site} ({distance})",
+  "@importSummary_autoSites_entry": {"description": "Import summary: a site a download linked dives to, with its distance from the dive position (issue #5967)", "placeholders": {"site": {"type": "String"}, "distance": {"type": "String"}}},
+  "importSummary_autoSites_undo": "Undo",
+  "importSummary_autoSites_undone": "Automatic site links undone",
+  "importSummary_autoSites_undoFailed": "Could not undo the site links",
   "settings_dataSources_header": "Apple HealthKit Integration",
   "settings_dataSources_appleHealth_title": "Apple HealthKit",
   "settings_dataSources_appleHealth_subtitle": "Underwater Diving Data",
@@ -41155,6 +41169,8 @@
   "@changeLog_label_visibilityReRate": {
     "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
   },
+  "changeLog_label_autoSiteLink": "Linked downloaded dives to the nearest site",
+  "changeLog_label_undoAutoSiteLink": "Undid the automatic site links",
   "changeLog_label_updatePlannedDives": "Updated planned dives",
   "@changeLog_label_updatePlannedDives": {
     "description": "Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries."

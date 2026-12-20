@@ -350,6 +350,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'diver_settings': {
     'accent_nav_icons': 'Color accents (optional per-surface icon tinting',
+    'auto_assign_site_on_download': 'Whether a dive computer download links each new dive to the nearest own site within the matching distance',
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
     'buddy_list_group_by': 'the Buddies list\'s grouping (none, group, tag',
@@ -455,6 +456,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'trend_gap_collapse_months': 'calendar months a stretch with no dives must exceed before the trend charts collapse it into a break',
     'trim_tank_pressure_at_surfacing': 'Read cylinder end pressure at surfacing rather than at the end of the recording',
     'trip_service_lead_days': 'days before a trip to nag about gear due before trip end',
+    'use_phone_location_for_site': 'Whether that link may use the phone\'s position for a dive that just ended and has no dive computer GPS',
     'visibility_scale_brackish_excellent_m': 'Custom brackish water threshold for Excellent, in meters, used only when visibilityScaleBrackishPreset is \'custom\'',
     'visibility_scale_brackish_good_m': 'Custom brackish water threshold for Good, in meters',
     'visibility_scale_brackish_moderate_m': 'Custom brackish water threshold for Moderate, in meters',

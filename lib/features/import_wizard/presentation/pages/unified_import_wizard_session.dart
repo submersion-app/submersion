@@ -70,6 +70,13 @@ class _UnifiedImportWizardState extends State<UnifiedImportWizard> {
                   // that outlives the wizard (#3554); every other source
                   // stops when the wizard goes away.
                   continuesWithoutWizard: _adapter is UniversalAdapter,
+                  // A dive computer download links its new dives to the
+                  // nearest own site (issue #5967); files are imported at a
+                  // desk, away from the site, and keep the review.
+                  siteLinker:
+                      _adapter.sourceType == ImportSourceType.diveComputer
+                      ? downloadSiteLinkerFor(ref)
+                      : null,
                 ),
           ),
         ],

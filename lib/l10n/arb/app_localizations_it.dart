@@ -43842,6 +43842,57 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Rilassato';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Assegna il sito automaticamente';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Dopo uno scaricamento dal computer subacqueo, collega ogni nuova immersione al tuo sito più vicino entro la distanza di abbinamento';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Usa la posizione del telefono';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Per le immersioni terminate nelle ultime 3 ore quando il computer non ha registrato alcuna posizione';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'dalla posizione del telefono';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni collegate automaticamente ai siti',
+      one: '1 immersione collegata automaticamente a un sito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Annulla';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Collegamenti automatici ai siti annullati';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'Impossibile annullare i collegamenti ai siti';
+
+  @override
   String get settings_dataSources_header => 'Integrazione con Apple HealthKit';
 
   @override
@@ -69455,6 +69506,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Visibilità rivalutata sulla scala del viaggio';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Immersioni scaricate collegate al sito più vicino';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Collegamenti automatici ai siti annullati';
 
   @override
   String get changeLog_label_updatePlannedDives =>

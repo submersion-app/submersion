@@ -43796,6 +43796,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Flexível';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Atribuir o local automaticamente';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Usar a localização do telefone';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Para mergulhos que terminaram nas últimas 3 horas quando o computador não registou nenhuma posição';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'pela localização do telefone';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos associados a locais automaticamente',
+      one: '1 mergulho associado a um local automaticamente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Desfazer';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Associações automáticas a locais desfeitas';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'Não foi possível desfazer as associações a locais';
+
+  @override
   String get settings_dataSources_header => 'Integração com o Apple HealthKit';
 
   @override
@@ -69414,6 +69465,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Visibilidade reavaliada na escala da viagem';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Mergulhos descarregados associados ao local mais próximo';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Associações automáticas a locais desfeitas';
 
   @override
   String get changeLog_label_updatePlannedDives =>

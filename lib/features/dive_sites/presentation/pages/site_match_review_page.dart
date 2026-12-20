@@ -314,17 +314,17 @@ class _DiveRow extends StatelessWidget {
               overflowSpacing: 4,
               children: [
                 Chip(
-                  avatar: Icon(
-                    proposal.pointSource == PointSource.photo
-                        ? Icons.photo_camera_outlined
-                        : Icons.watch_outlined,
-                    size: 16,
-                  ),
-                  label: Text(
-                    proposal.pointSource == PointSource.photo
-                        ? l10n.siteMatchReview_sourcePhoto
-                        : l10n.siteMatchReview_sourceDiveComputer,
-                  ),
+                  avatar: Icon(switch (proposal.pointSource) {
+                    PointSource.photo => Icons.photo_camera_outlined,
+                    PointSource.phone => Icons.smartphone_outlined,
+                    PointSource.diveComputer => Icons.watch_outlined,
+                  }, size: 16),
+                  label: Text(switch (proposal.pointSource) {
+                    PointSource.photo => l10n.siteMatchReview_sourcePhoto,
+                    PointSource.phone => l10n.siteMatchReview_sourcePhone,
+                    PointSource.diveComputer =>
+                      l10n.siteMatchReview_sourceDiveComputer,
+                  }),
                   visualDensity: VisualDensity.compact,
                 ),
                 TextButton.icon(

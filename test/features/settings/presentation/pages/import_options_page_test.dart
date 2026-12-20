@@ -2,7 +2,9 @@
 // Import options page under Advanced.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/dive_sites/domain/matching/site_match_sensitivity.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/import_options_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/import_preferences_group.dart';
 
@@ -38,13 +40,43 @@ void main() {
   ) async {
     final settings = MockSettingsNotifier();
     await pumpPage(tester, settings: settings);
-    expect(settings.state.siteMatchSensitivity, SiteMatchSensitivity.balanced);
-
-    await tester.tap(find.text('Balanced'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Strict').last);
-    await tester.pumpAndSettle();
-
+    // Strict for a new diver, with the reach of the automatic site link
+    // (issue #5967).
     expect(settings.state.siteMatchSensitivity, SiteMatchSensitivity.strict);
+
+    await tester.tap(find.text('Strict (100 m)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Relaxed (300 m)').last);
+    await tester.pumpAndSettle();
+
+    expect(settings.state.siteMatchSensitivity, SiteMatchSensitivity.relaxed);
+  });
+
+  testWidgets('the levels show their distance in the diver\'s unit', (
+    tester,
+  ) async {
+    final settings = MockSettingsNotifier(
+      const AppSettings(distanceUnit: DistanceUnit.miles),
+    );
+    await pumpPage(tester, settings: settings);
+
+    expect(find.textContaining('Strict (3'), findsOneWidget);
+    expect(find.textContaining(' m)'), findsNothing);
+  });
+
+  testWidgets('the automatic site link is on and can be turned off', (
+    tester,
+  ) async {
+    final settings = MockSettingsNotifier();
+    await pumpPage(tester, settings: settings);
+    expect(settings.state.autoAssignSiteOnDownload, isTrue);
+    expect(settings.state.usePhoneLocationForSite, isTrue);
+
+    final toggle = find.text('Assign dive site automatically');
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(settings.state.autoAssignSiteOnDownload, isFalse);
   });
 }

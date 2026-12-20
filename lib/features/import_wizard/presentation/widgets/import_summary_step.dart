@@ -13,6 +13,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_file_outc
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
 import 'package:submersion/features/rules/presentation/widgets/import_rules_box.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/auto_site_assignment_box.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_conditions_tile.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_cylinders_tile.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_trips_tile.dart';
@@ -397,6 +398,8 @@ class _SuccessView extends StatelessWidget {
                 );
               },
             ),
+            // The dives a download linked to the nearest own site (#5967).
+            const AutoSiteAssignmentBox(),
             const SizedBox(height: 32),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

@@ -86,6 +86,11 @@ abstract final class ChangeLogLabels {
   /// A trip's chip-rated dives moved to its new visibility scale (issue
   /// #5543).
   static const visibilityReRate = 'visibility_re_rate';
+
+  /// A download's new dives linked to the nearest own site, and the summary
+  /// undoing it (issue #5967).
+  static const autoSiteLink = 'auto_site_link';
+  static const undoAutoSiteLink = 'undo_auto_site_link';
 }
 
 /// Tells the change log triggers what is happening (issue #3922).

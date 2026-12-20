@@ -10,6 +10,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_computer/data/services/download_site_linker.dart';
+import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_match_service.dart';
 import 'package:submersion/features/gps_log/data/services/import_track_stamp.dart';
@@ -83,6 +85,9 @@ class ImportWizardState {
     this.rulesFailed = false,
     this.ruleSkippedRules = const [],
     this.ruleSkippedActions = const [],
+    this.autoSites = AutoSiteAssignment.empty,
+    this.autoSitesUndone = false,
+    this.autoSitesUndoFailed = false,
   });
 
   /// The current wizard step index.
@@ -177,6 +182,16 @@ class ImportWizardState {
   final List<String> ruleSkippedRules;
   final List<String> ruleSkippedActions;
 
+  /// The dives a dive computer download linked to the nearest own site
+  /// (issue #5967), for the summary to list and undo.
+  final AutoSiteAssignment autoSites;
+
+  /// The summary's Undo unlinked [autoSites].
+  final bool autoSitesUndone;
+
+  /// The summary's Undo failed; the links stand.
+  final bool autoSitesUndoFailed;
+
   ImportWizardState copyWith({
     int? currentStep,
     ImportBundle? bundle,
@@ -206,6 +221,9 @@ class ImportWizardState {
     bool? rulesFailed,
     List<String>? ruleSkippedRules,
     List<String>? ruleSkippedActions,
+    AutoSiteAssignment? autoSites,
+    bool? autoSitesUndone,
+    bool? autoSitesUndoFailed,
   }) {
     return ImportWizardState(
       currentStep: currentStep ?? this.currentStep,
@@ -237,6 +255,9 @@ class ImportWizardState {
       rulesFailed: rulesFailed ?? this.rulesFailed,
       ruleSkippedRules: ruleSkippedRules ?? this.ruleSkippedRules,
       ruleSkippedActions: ruleSkippedActions ?? this.ruleSkippedActions,
+      autoSites: autoSites ?? this.autoSites,
+      autoSitesUndone: autoSitesUndone ?? this.autoSitesUndone,
+      autoSitesUndoFailed: autoSitesUndoFailed ?? this.autoSitesUndoFailed,
     );
   }
 
@@ -283,6 +304,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     DiveHealthMetricsService? healthMetrics,
     ImportJobNotifier? job,
     bool continuesWithoutWizard = false,
+    DownloadSiteLinker? siteLinker,
   }) : _tagRepository = tagRepository,
        _diverId = diverId,
        _ruleEngine = ruleEngine,
@@ -291,7 +313,12 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
        _healthMetrics = healthMetrics,
        _job = job,
        _continuesWithoutWizard = continuesWithoutWizard,
-       super(const ImportWizardState());
+       _siteLinker = siteLinker,
+       super(const ImportWizardState()) {
+    // Now, as the wizard opens: the phone has the whole connection and
+    // download to find its position.
+    siteLinker?.start();
+  }
 
   static final _log = LoggerService.forClass(ImportWizardNotifier);
 
@@ -316,6 +343,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// (issue #637). Null where Health is not available, and in tests that do
   /// not need it.
   final DiveHealthMetricsService? _healthMetrics;
+
+  /// Links a dive computer download's new dives to the nearest own site
+  /// (issue #5967). Null for every other source, and in tests that do not
+  /// need it.
+  final DownloadSiteLinker? _siteLinker;
   String? _diverId;
 
   /// The app-wide job an import runs as (see [importJobProvider]): it owns
@@ -420,8 +452,29 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     state = state.copyWith(isCancellationRequested: true);
   }
 
+  /// Unlinks the sites the download linked on its own (issue #5967).
+  Future<void> undoAutoSites() async {
+    final linker = _siteLinker;
+    final linked = state.autoSites.linked;
+    if (linker == null || linked.isEmpty || state.autoSitesUndone) return;
+    try {
+      await linker.undo(linked);
+      if (!mounted) return;
+      state = state.copyWith(autoSitesUndone: true, autoSitesUndoFailed: false);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Undoing the automatic site links failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (!mounted) return;
+      state = state.copyWith(autoSitesUndoFailed: true);
+    }
+  }
+
   @override
   void dispose() {
+    _siteLinker?.dispose();
     final token = _cancelToken;
     if (token != null) {
       final job = _job;
@@ -1269,6 +1322,13 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
               isCancelled: () => token.isCancelled,
             );
 
+      // The nearest own site for the new dives that still have none, after
+      // the rules so a rule's site wins (issue #5967). Never throws.
+      final linker = _siteLinker;
+      final autoSites = token.isCancelled || linker == null
+          ? AutoSiteAssignment.empty
+          : await linker.link(result, activeDiverId: _diverId);
+
       // Heart rate and recovery from Apple Health for the recent dives, the
       // new ones included (issue #637). In the background: Health reads must
       // not hold the summary, and they never throw.
@@ -1285,6 +1345,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         rulesFailed: rules.failed,
         ruleSkippedRules: rules.skippedRules,
         ruleSkippedActions: rules.skippedActions,
+        autoSites: autoSites,
       );
     } catch (e, stackTrace) {
       // The summary shows only the message; the trace is what finds the

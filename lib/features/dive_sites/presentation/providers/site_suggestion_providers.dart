@@ -2,6 +2,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -22,6 +23,7 @@ final siteMatchingServiceFactoryProvider =
         mediaRepository: ref.read(mediaRepositoryProvider),
         diverId: diverId,
         thresholds: ref.read(settingsProvider).siteMatchSensitivity.thresholds,
+        phonePoints: ref.read(downloadPhonePointsProvider),
         fetchElevation: (point) => ref
             .read(elevationServiceProvider)
             .fetchElevation(

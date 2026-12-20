@@ -491,6 +491,16 @@ class DiverSettings extends Table {
   // Auto site matching sensitivity (v76): strict | balanced | relaxed
   TextColumn get siteMatchSensitivity =>
       text().withDefault(const Constant('balanced'))();
+
+  /// Whether a dive computer download links each new dive to the nearest own
+  /// site within the matching distance (v461, issue #5967). On by default.
+  BoolColumn get autoAssignSiteOnDownload =>
+      boolean().withDefault(const Constant(true))();
+
+  /// Whether that link may use the phone's position for a dive that just
+  /// ended and has no dive computer GPS (v461, issue #5967). On by default.
+  BoolColumn get usePhoneLocationForSite =>
+      boolean().withDefault(const Constant(true))();
   // Read cylinder end pressure at surfacing rather than at the end of the
   // recording (v165, issue #1092).
   BoolColumn get trimTankPressureAtSurfacing =>

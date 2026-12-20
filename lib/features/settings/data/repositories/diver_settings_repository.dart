@@ -522,6 +522,8 @@ class DiverSettingsRepository {
                 mapSeamarks: Value(s.mapSeamarks),
                 mapNoaaCharts: Value(s.mapNoaaCharts),
                 siteMatchSensitivity: Value(s.siteMatchSensitivity.name),
+                autoAssignSiteOnDownload: Value(s.autoAssignSiteOnDownload),
+                usePhoneLocationForSite: Value(s.usePhoneLocationForSite),
                 trimTankPressureAtSurfacing: Value(
                   s.trimTankPressureAtSurfacing,
                 ),
@@ -1053,6 +1055,8 @@ class DiverSettingsRepository {
       mapSeamarks: Value(settings.mapSeamarks),
       mapNoaaCharts: Value(settings.mapNoaaCharts),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
+      autoAssignSiteOnDownload: Value(settings.autoAssignSiteOnDownload),
+      usePhoneLocationForSite: Value(settings.usePhoneLocationForSite),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
       cardColorGradientPreset: Value(settings.cardColorGradientPreset),
       cardColorGradientStart: Value(settings.cardColorGradientStart),
@@ -1409,6 +1413,8 @@ class DiverSettingsRepository {
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
       ),
+      autoAssignSiteOnDownload: row.autoAssignSiteOnDownload,
+      usePhoneLocationForSite: row.usePhoneLocationForSite,
       trimTankPressureAtSurfacing: row.trimTankPressureAtSurfacing,
       cardColorGradientPreset: row.cardColorGradientPreset,
       cardColorGradientStart: row.cardColorGradientStart,

@@ -44488,6 +44488,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'متساهل';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'تعيين موقع الغوص تلقائيًا';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'للغطسات التي انتهت خلال آخر 3 ساعات عندما لم يسجّل كمبيوتر الغوص أي موقع';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'من موقع الهاتف';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم ربط $count غطسات بمواقع تلقائيًا',
+      one: 'تم ربط غطسة واحدة بموقع تلقائيًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'تراجع';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'تم التراجع عن الربط التلقائي بالمواقع';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'تعذّر التراجع عن ربط المواقع';
+
+  @override
   String get settings_dataSources_header => 'تكامل Apple HealthKit';
 
   @override
@@ -70616,6 +70665,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'تم ربط الغطسات المنزّلة بأقرب موقع';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'تم التراجع عن الربط التلقائي بالمواقع';
 
   @override
   String get changeLog_label_updatePlannedDives => 'تم تحديث الغطسات المخططة';

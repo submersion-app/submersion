@@ -111,6 +111,8 @@ Re-downloading a dive from a computer that is already one of the dive's sources 
 
 ### Matching dives to sites
 
+Right after a download, each new dive that has no site yet is linked to the nearest of **your own** sites, when one lies within the matching distance of your **Auto site matching** level (100 m for **Strict**, the default). The position comes from the dive computer's GPS when it recorded one. Otherwise, on a phone, Submersion uses the phone's own location while you download, but only for dives that ended in the last 3 hours and only when the phone knows its position at least that precisely: download at the water's edge and the dive you just made gets its site. The summary lists the dives it linked, to which sites and how far away, with **Undo**. A dive that already has a site is never changed, and sites from the built-in database are never linked on their own. Turn this off, or stop it from using the phone's location, in **Settings > Data > Advanced > Import options**. See [Dive sites](dive-sites.md#linking-a-download-to-your-nearest-site).
+
 If your downloaded dives carry GPS coordinates (see **Surface GPS** below), the import summary offers a **Match sites** step. It looks at the newly imported dives that have a position but no [dive site](dive-sites.md) yet, ranks your existing sites by distance, and proposes the nearest one, assigning a clear match automatically or suggesting candidates for you to confirm. Dives without GPS are not affected; you assign their sites by hand. You can also run this review any time from the **Dives** list's overflow menu with **Match Dives to Sites**.
 
 ### Which diver the dives belong to
