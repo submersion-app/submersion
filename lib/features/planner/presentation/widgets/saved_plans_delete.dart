@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
@@ -21,7 +23,9 @@ import 'package:submersion/shared/selection/bulk_action.dart';
 ///
 /// Rows are resolved from the list as it is when Delete is chosen. A row no
 /// longer in it is skipped rather than guessed at: a series id unknown here
-/// would otherwise delete only the series' first dive.
+/// would otherwise delete only the series' first dive. A row whose series
+/// membership changed while the confirmation was open deletes nothing, as
+/// the confirmation no longer describes it.
 ///
 /// Returns [BulkActionOutcome.cancelled] when the diver backs out, and
 /// [BulkActionOutcome.failed] when a delete fails, after saying so; both
@@ -76,6 +80,19 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
   final deletedPlanIds = <String>{};
   final deletedSeriesIds = <String>{};
   try {
+    // A sync may have changed a row while the dialog was open. Deleting it
+    // then would remove what the diver did not confirm: one dive of the
+    // series a plan joined, or a dive a series gained. Nothing is deleted;
+    // the list shows the change and the diver can choose again.
+    if (await _anyMembershipChanged(seriesRepository, rows)) {
+      LoggerService.forClass(
+        SavedPlansList,
+      ).warning('Saved plans changed before their delete; nothing deleted');
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.common_error_tryAgain)),
+      );
+      return BulkActionOutcome.failed;
+    }
     for (final row in rows) {
       // Recorded before the await: both repositories remove the rows first
       // and write sync tombstones after, so a delete that throws may
@@ -92,8 +109,15 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
     }
   } catch (error, stackTrace) {
     // What was deleted before the failure stays deleted, and the row that
-    // failed may be gone too, so the planner must still let go of them.
-    _forgetDeletedPlan(container, deletedPlanIds, deletedSeriesIds);
+    // failed may be gone too, so the planner must still let go of them; but
+    // only when gone, or its unsaved edits would be lost for nothing.
+    await _forgetDeletedPlanIfGone(
+      container,
+      plansRepository,
+      seriesRepository,
+      deletedPlanIds,
+      deletedSeriesIds,
+    );
     LoggerService.forClass(SavedPlansList).error(
       'Failed to delete saved plans',
       error: error,
@@ -108,6 +132,64 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
     SnackBar(content: Text(l10n.common_bulkDelete_snackbar(rows.length))),
   );
   return BulkActionOutcome.completed;
+}
+
+/// Whether any of [rows] no longer has the dives it showed: a single plan
+/// now in a series, or a series whose dives are not the ones listed. A row
+/// already gone counts as unchanged, since deleting it again does nothing.
+Future<bool> _anyMembershipChanged(
+  DivePlanSeriesRepository seriesRepository,
+  List<SavedPlanRow> rows,
+) async {
+  for (final row in rows) {
+    final seriesId = row.plan.seriesId;
+    if (seriesId == null) {
+      if (await seriesRepository.seriesIdForPlan(row.plan.id) != null) {
+        return true;
+      }
+      continue;
+    }
+    final stored = await seriesRepository.getSeries(seriesId);
+    if (stored == null) continue;
+    final now = {for (final dive in stored.dives) dive.plan.id};
+    final shown = {for (final dive in row.dives) dive.id};
+    if (now.length != shown.length || !now.containsAll(shown)) return true;
+  }
+  return false;
+}
+
+/// [_forgetDeletedPlan] after a failed delete: the planner lets go of the
+/// plan or series it holds only once it is really gone. When that cannot be
+/// read either, it lets go anyway, as a deleted plan saved back is worse.
+Future<void> _forgetDeletedPlanIfGone(
+  ProviderContainer container,
+  DivePlanRepository plansRepository,
+  DivePlanSeriesRepository seriesRepository,
+  Set<String> planIds,
+  Set<String> seriesIds,
+) async {
+  final heldPlanId = container.read(divePlanNotifierProvider).id;
+  final heldSeriesId = container.read(planSeriesNotifierProvider).id;
+  final planTargeted = planIds.contains(heldPlanId);
+  final seriesTargeted =
+      heldSeriesId != null && seriesIds.contains(heldSeriesId);
+  if (!planTargeted && !seriesTargeted) return;
+  try {
+    final planSaved =
+        !planTargeted || await plansRepository.getPlan(heldPlanId) != null;
+    final seriesSaved =
+        heldSeriesId == null ||
+        !seriesTargeted ||
+        await seriesRepository.getSeries(heldSeriesId) != null;
+    if (planSaved && seriesSaved) return;
+  } catch (error, stackTrace) {
+    LoggerService.forClass(SavedPlansList).error(
+      'Could not tell whether the held plan was deleted',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+  _forgetDeletedPlan(container, planIds, seriesIds);
 }
 
 /// Starts the planner over when the plan or series it holds was just

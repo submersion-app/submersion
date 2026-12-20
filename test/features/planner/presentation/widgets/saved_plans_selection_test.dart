@@ -351,6 +351,126 @@ void main() {
     expect(c.read(divePlanNotifierProvider).id, isNot('alpha'));
   });
 
+  testWidgets('a delete that fails before removing the held plan keeps the '
+      'planner as it is', (tester) async {
+    await seedPlans(tester);
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...overrides(),
+          divePlanRepositoryProvider.overrideWithValue(
+            _FailingRepository(failOn: 'bravo'),
+          ),
+        ],
+        child: const PlannedDivesPage(),
+      ),
+    );
+    await settle(tester);
+    final c = ProviderScope.containerOf(tester.element(find.text('Bravo')));
+    c.read(planSeriesNotifierProvider);
+    await tester.runAsync(() => openSavedPlan(c, 'bravo'));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Select items'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bravo'));
+    await tester.pumpAndSettle();
+    await deleteFromBar(tester);
+    await confirm(tester);
+
+    expect(find.text('Something went wrong. Please try again.'), findsOne);
+    expect(await savedNames(tester), contains('Bravo'));
+    // Still saved, so the planner keeps it and whatever was edited in it.
+    expect(c.read(divePlanNotifierProvider).id, 'bravo');
+  });
+
+  group('membership changed while the confirmation was open', () {
+    /// Selects the row [name], opens Delete's confirmation, runs [change]
+    /// (a sync landing meanwhile), then confirms.
+    Future<void> deleteAfter(
+      WidgetTester tester,
+      String name,
+      Future<void> Function() change,
+    ) async {
+      await pumpPage(tester);
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      await deleteFromBar(tester);
+      await tester.runAsync(change);
+      await confirm(tester);
+    }
+
+    testWidgets('a plan that joined a series is not deleted', (tester) async {
+      await seedPlans(tester);
+
+      await deleteAfter(
+        tester,
+        'Alpha',
+        () => series.saveSeries(
+          StoredSeries(
+            id: 's2',
+            name: 'Alpha',
+            dives: [
+              StoredSeriesDive(
+                plan: divePlanFromState(seriesDiveState(id: 'alpha')),
+              ),
+              StoredSeriesDive(
+                plan: divePlanFromState(
+                  seriesDiveState(
+                    id: 'zulu',
+                    surfaceInterval: const Duration(hours: 1),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('Something went wrong. Please try again.'), findsOne);
+      final stored = await tester.runAsync(() => series.getSeries('s2'));
+      expect([for (final d in stored!.dives) d.plan.id], ['alpha', 'zulu']);
+    });
+
+    testWidgets('a series that gained a dive is not deleted', (tester) async {
+      await seedSeries(tester);
+
+      await deleteAfter(
+        tester,
+        'Reef day',
+        () => series.saveSeries(
+          StoredSeries(
+            id: 's1',
+            name: 'Reef day',
+            dives: [
+              for (final (id, hours) in [('a', 0), ('b', 2), ('c', 2)])
+                StoredSeriesDive(
+                  plan: divePlanFromState(
+                    seriesDiveState(
+                      id: id,
+                      surfaceInterval: hours == 0
+                          ? null
+                          : Duration(hours: hours),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('Something went wrong. Please try again.'), findsOne);
+      final stored = await tester.runAsync(() => series.getSeries('s1'));
+      expect(stored!.dives, hasLength(3));
+    });
+  });
+
   testWidgets('Delete still works while the list reloads', (tester) async {
     await seedPlans(tester);
     // The first read answers; a reload (a watched dependency changed) hangs
