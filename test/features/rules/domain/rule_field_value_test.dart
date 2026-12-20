@@ -27,6 +27,11 @@ void main() {
     expect(kRuleSettableDiveFields, contains(BulkField.diluentGas));
   });
 
+  test('temperatures are not rule fields (#5888)', () {
+    expect(kRuleSettableDiveFields, isNot(contains(BulkField.airTemp)));
+    expect(kRuleSettableDiveFields, isNot(contains(BulkField.waterTemp)));
+  });
+
   test('every settable field builds a non-empty companion', () {
     for (final f in kRuleSettableDiveFields) {
       final values = {for (final k in diveFieldValueKeys(f)) k: _sample(f, k)};

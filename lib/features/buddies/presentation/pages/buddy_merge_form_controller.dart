@@ -58,6 +58,7 @@ class BuddyMergeFormController {
   void initialize({
     required List<Buddy> buddies,
     required TextEditingController nameController,
+    required TextEditingController nameSuffixController,
     required TextEditingController emailController,
     required TextEditingController phoneController,
     required TextEditingController countryController,
@@ -79,6 +80,15 @@ class BuddyMergeFormController {
       controller: nameController,
       buddies: buddies,
       getValue: (buddy) => buddy.name,
+      isMeaningful: (value) => value.trim().isNotEmpty,
+    );
+    // The suffix that tells same-named buddies apart (issue #5795): the
+    // first candidate's that has one, the others a tap away.
+    _initializeTextField(
+      key: 'nameSuffix',
+      controller: nameSuffixController,
+      buddies: buddies,
+      getValue: (buddy) => buddy.nameSuffix ?? '',
       isMeaningful: (value) => value.trim().isNotEmpty,
     );
     _initializeTextField(
@@ -171,7 +181,8 @@ class BuddyMergeFormController {
         candidates.add(
           MergeFieldCandidate(
             buddyId: buddy.id,
-            buddyName: buddy.name,
+            // With its suffix, so two same-named sources can be told apart.
+            buddyName: buddy.labelWithSuffix,
             value: value,
           ),
         );

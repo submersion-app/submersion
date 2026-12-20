@@ -183,7 +183,7 @@ class _DiveMapContentState extends ConsumerState<DiveMapContent>
                 children: [
                   const HeatMapToggleButton(),
                   IconButton(
-                    icon: const Icon(Icons.zoom_out_map, size: 20),
+                    icon: const Icon(kFitAllIcon, size: 20),
                     tooltip: context.l10n.diveLog_map_tooltip_fitAllSites,
                     onPressed: () => _camera.fitAll(
                       _sitePoints(sitesWithCounts.map((s) => s.site)),

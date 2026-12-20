@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
@@ -37,6 +38,14 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
 }
 
 void main() {
+  // The unit converter remembers its category in preferences, which the app
+  // initializes at startup; its pane reads them.
+  late SharedPreferences prefs;
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
   group('PlanningTool routes', () {
     test('a tool routes under the hub by default', () {
       const tool = PlanningTool(
@@ -91,6 +100,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
           settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
           divePlanSummariesProvider.overrideWith((ref) async => summaries),
         ],
@@ -143,6 +153,7 @@ void main() {
           router: router,
           locale: const Locale('en'),
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
             divePlanSummariesProvider.overrideWith(
               (ref) async => [
@@ -224,6 +235,7 @@ void main() {
           router: router,
           locale: const Locale('en'),
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
             divePlanSummariesProvider.overrideWith(
               (ref) async => <DivePlanSummary>[],
@@ -282,6 +294,7 @@ void main() {
           router: router,
           locale: const Locale('en'),
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
             divePlanSummariesProvider.overrideWith((ref) => gate.future),
           ],
@@ -352,6 +365,7 @@ void main() {
         'weight-calculator': 'Weight Calculator',
         'surface-interval': 'Surface Interval',
         'no-fly': 'Flying after diving',
+        'unit-converter': 'Unit converter',
       };
 
       for (final entry in expected.entries) {
@@ -492,6 +506,7 @@ void main() {
   test('deco calculator environment defaults to legacy standard water', () {
     final container = ProviderContainer(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
       ],
     );

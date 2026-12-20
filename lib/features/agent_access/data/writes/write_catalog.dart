@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/annotation_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/buddy_group_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/buddy_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/center_gear_note_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/center_price_writes.dart';
@@ -109,6 +110,7 @@ class WriteCatalog {
     return List.unmodifiable(<WritableEntry>[
       DiveWrites(repositories),
       BuddyWrites(repositories),
+      BuddyGroupWrites(repositories),
       SiteWrites(repositories, stamper: stamper),
       TankWrites(rows: rows),
       WeightWrites(rows: rows),

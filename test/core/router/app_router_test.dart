@@ -40,6 +40,7 @@ import 'package:submersion/features/marine_life/presentation/pages/species_page.
 import 'package:submersion/features/safety/presentation/pages/incident_edit_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incidents_list_page.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
 import 'package:submersion/features/settings/presentation/pages/manage_currency_rules_page.dart';
@@ -1555,6 +1556,28 @@ void main() {
       expect(cnsOtu!.builder!(context, state), isA<CnsOtuPage>());
     });
 
+    testWidgets('unitConverter route builds the UnitConverterPage', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      final context = tester.element(find.byType(SizedBox));
+
+      final route = _findRouteByName(
+        router.configuration.routes,
+        'unitConverter',
+      );
+      expect(route, isNotNull);
+      final state = GoRouterState(
+        router.configuration,
+        uri: Uri.parse('/planning/unit-converter'),
+        matchedLocation: '/planning/unit-converter',
+        fullPath: '/planning/unit-converter',
+        pathParameters: const {},
+        pageKey: const ValueKey('/planning/unit-converter'),
+      );
+      expect(route!.builder!(context, state), isA<UnitConverterPage>());
+    });
+
     testWidgets(
       'editPlan builder threads planId; divePlanner builds a new plan',
       (tester) async {
@@ -1754,6 +1777,20 @@ void main() {
           isFalse,
           reason: '$destination does not resolve to any route',
         );
+      });
+    }
+  });
+
+  group('buddy groups (issue #5814)', () {
+    for (final (location, name) in const [
+      ('/buddies/groups', 'buddyGroups'),
+      ('/buddies/groups/new', 'newBuddyGroup'),
+      ('/buddies/groups/g1', 'buddyGroup'),
+    ]) {
+      test('$location opens $name, not a buddy', () {
+        final match = router.configuration.findMatch(Uri.parse(location));
+        expect(match.isError, isFalse);
+        expect(match.last.route.name, name);
       });
     }
   });
@@ -2601,6 +2638,7 @@ void main() {
       '/settings/import-options',
       '/settings/data-tools',
       '/settings/agent-access',
+      '/settings/immich',
       '/settings/setup',
       '/settings/setup?step=sync',
       '/settings/setup?again=true',

@@ -32,6 +32,12 @@ extension SiteFilterQuery on SiteFilterState {
     if (maxDepth != null) {
       parts.add(c('maxDepth', QueryOp.lte, NumberValue(maxDepth!, null)));
     }
+    if (minAltitude != null) {
+      parts.add(c('altitude', QueryOp.gte, NumberValue(minAltitude!, null)));
+    }
+    if (maxAltitude != null) {
+      parts.add(c('altitude', QueryOp.lte, NumberValue(maxAltitude!, null)));
+    }
     if (minRating != null) {
       parts.add(c('rating', QueryOp.gte, NumberValue(minRating!, null)));
     }

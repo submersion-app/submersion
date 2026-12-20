@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Where a profile photo comes from.
-enum ProfilePhotoSource { camera, library, contacts, remove }
+/// Where a profile photo comes from. [files] is a phone's file browser; on
+/// desktop and web [library] is already a file chooser.
+enum ProfilePhotoSource { camera, library, files, contacts, remove }
 
 /// Asks the user where the profile photo should come from.
 ///
@@ -60,6 +61,15 @@ Future<ProfilePhotoSource?> showProfilePhotoSourceSheet({
               onTap: () =>
                   Navigator.pop(sheetContext, ProfilePhotoSource.library),
             ),
+            // A phone's library is the system photo picker, which cannot
+            // reach Downloads, Drive or the Files app (issue #5790).
+            if (isMobile)
+              ListTile(
+                leading: const Icon(Icons.folder_open),
+                title: Text(l10n.profilePhoto_source_files),
+                onTap: () =>
+                    Navigator.pop(sheetContext, ProfilePhotoSource.files),
+              ),
             if (allowContacts)
               ListTile(
                 leading: const Icon(Icons.contacts),

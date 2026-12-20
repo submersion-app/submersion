@@ -20,6 +20,7 @@ import 'package:submersion/features/planner/domain/services/bailout_solver.dart'
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/plan_best_mix.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
@@ -30,6 +31,7 @@ import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -185,6 +187,10 @@ class PlanCanvasSeries {
   final double maxTimeSeconds;
   final double maxDepth;
 
+  /// The bailout's breathing-rate phases along the time axis (issue #5646).
+  /// Empty on every series but the bailout's.
+  final List<CanvasRmvBand> rmvBands;
+
   const PlanCanvasSeries({
     required this.profile,
     required this.ceiling,
@@ -194,6 +200,7 @@ class PlanCanvasSeries {
     required this.stopLabels,
     required this.maxTimeSeconds,
     required this.maxDepth,
+    this.rmvBands = const [],
   });
 
   bool get isEmpty => profile.length < 2;
@@ -303,6 +310,18 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
   // travel between stops into the stop (#3138), so it is not read from there.
   stretches.addAll(bailout.ocTravel);
 
+  // The problem-solving hold at the failure depth (#5628): flat until the
+  // ascent starts, not a diagonal from the failure to the first stop.
+  final worst = bailout.worstCase;
+  if (worst.holdSeconds > 0) {
+    profile.add(
+      CanvasPoint(
+        worst.ascentStartRuntimeSeconds.toDouble(),
+        worst.depthMeters,
+      ),
+    );
+  }
+
   final tableMinutes = scheduleMinutes(
     bailout.worstCaseRows,
     ascentStartSeconds: bailout.worstCase.runtimeSeconds,
@@ -353,12 +372,7 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
     // time to surface FROM that point, so it has to be added onto where
     // that point already sits on the timeline.
     profile.add(
-      CanvasPoint(
-        (bailout.worstCase.runtimeSeconds +
-                bailout.worstCase.schedule.ttsSeconds)
-            .toDouble(),
-        0,
-      ),
+      CanvasPoint((worst.runtimeSeconds + worst.ttsSeconds).toDouble(), 0),
     );
   }
 
@@ -374,6 +388,7 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
     stopLabels: stopLabels,
     maxTimeSeconds: profile.isEmpty ? 0.0 : profile.last.timeSeconds,
     maxDepth: maxDepth,
+    rmvBands: bailoutRmvBands(worst),
   );
 }
 
@@ -395,9 +410,20 @@ PlanCanvasSeries buildCanvasSeries({
   // and BailoutSolver.solve, so an unset Deco/Rates field expands the same
   // segments here as it did for [outcome].
   final resolvedConfig = config.resolvedFor(resolvedPlan);
+  // An overhead plan's returns and exit as the engine flew them (issue
+  // #5534): at its rates, which the diver's settings can set, and with the
+  // exit's final climb followed up to the floor it used. The plan's own
+  // generated segments are a cache at the plan's rates that ends at the
+  // foot of that climb.
+  final flownPlan = withOverheadSegments(
+    resolvedPlan,
+    descentRate: resolvedConfig.descentRate,
+    ascentRate: resolvedConfig.ascentRate,
+    climbFloorMeters: outcome.overhead?.climbFloorMeters ?? double.infinity,
+  );
   final sorted = withDiluentSwitchTime(
     expandRateSplitSegments(
-      List<PlanSegment>.from(resolvedPlan.segments)
+      List<PlanSegment>.from(flownPlan.segments)
         ..sort((a, b) => a.order.compareTo(b.order)),
       resolvedPlan,
       descentRate: resolvedConfig.descentRate,

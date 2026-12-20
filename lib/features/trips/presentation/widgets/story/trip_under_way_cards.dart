@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_flight_countdown_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_cylinders_summary_card.dart';
@@ -25,8 +26,16 @@ class TripUnderWayCards extends StatelessWidget {
       children: [
         TripCylindersSummaryCard(trip: trip),
         if (trip.returnFlightAt != null && trip.isInProgress)
+          // The countdown's card keeps its own 4 of margin (the No-fly page
+          // shares it), so 12 here puts it on the cylinders card's 16 edge
+          // (issue #5909).
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              0,
+              Spacing.s12,
+              Spacing.s8,
+            ),
             child: TripFlightCountdownCard(tripId: trip.id),
           ),
       ],

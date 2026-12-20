@@ -1,3 +1,4 @@
+import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
@@ -39,3 +40,29 @@ bool roleGuessedForStandIn(DiveTank row, TankData parsed) =>
     parsed.roleSource == TankRoleSource.sidemountStandIn.name &&
     row.roleSource == null &&
     row.tankRole == openCircuitGasRole(row.o2Percent);
+
+/// Whether [row]'s stored role is only a role an older import guessed for an
+/// open-circuit gas of a CCR dive before every such gas became a bailout
+/// (issue #5801), so a re-parse whose [parsed] tank is now a bailout may give
+/// it that role.
+///
+/// Older importers guessed in two ways: a pressureless gas on a dive with
+/// tank records took the open-circuit guess for its O2 before #2319
+/// ([openCircuitGasRole]: Back Gas or Deco), and otherwise the gases were
+/// ranked into Bailout, Deco and Stage ([ccrGasRolesRankedBefore5801]). The row must have no role source,
+/// [parsed] must be a bailout, and the stored role must be exactly one of
+/// those guesses for the stored gas on [dive]. A diver who chose that same
+/// role cannot be told apart from the guess, so the guess wins.
+bool roleGuessedBeforeCcrBailout(
+  DiveTank row,
+  TankData parsed,
+  pigeon.ParsedDive dive,
+) =>
+    row.roleSource == null &&
+    parsed.role == TankRole.bailout.name &&
+    (row.tankRole == openCircuitGasRole(row.o2Percent) ||
+        ccrGasRolesRankedBefore5801(
+          dive,
+          o2Percent: row.o2Percent,
+          hePercent: row.hePercent,
+        ).contains(row.tankRole));

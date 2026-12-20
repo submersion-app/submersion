@@ -306,6 +306,40 @@ void main() {
     );
   });
 
+  testWidgets('a camera tray draws its housing and light, under one number '
+      '(#5922)', (tester) async {
+    final tray = gear('tray', 'Camera tray', EquipmentType.trayHandle);
+    final housing = gear('housing', 'Housing', EquipmentType.housing);
+    final light = gear('light', 'Video light', EquipmentType.videoLight);
+    EquipmentComponent edge(String id, String part) => EquipmentComponent(
+      id: id,
+      parentEquipmentId: 'tray',
+      componentEquipmentId: part,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    // The set lists the tray and, ticked, its housing; the light comes from
+    // the diver's gear through the tray's parts.
+    await pump(
+      tester,
+      [...three, tray, housing],
+      allGear: [...three, tray, housing, light],
+      components: Future.value(
+        ComponentsIndex.fromRows([edge('e1', 'housing'), edge('e2', 'light')]),
+      ),
+    );
+    expect(find.byKey(const ValueKey('figure-label-housing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('figure-label-light')), findsOneWidget);
+    Finder badgeIn(String name) => find.descendant(
+      of: find.ancestor(of: find.text(name), matching: find.byType(ListTile)),
+      matching: find.byType(FigureNumberBadge),
+    );
+    expect(badgeIn('Camera tray'), findsOneWidget);
+    // A listed part is drawn for its assembly: its row keeps no badge of
+    // its own, as any assembly part's row.
+    expect(badgeIn('Housing'), findsNothing);
+  });
+
   testWidgets('a rebuild reuses the composed figure', (tester) async {
     await pump(tester, three);
     final before = tester.widget<DiverFigure>(find.byType(DiverFigure)).model;

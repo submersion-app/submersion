@@ -17,6 +17,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_editor_rows.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_results_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_setup_accordion.dart';
@@ -611,7 +612,10 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
         if (!ref.read(planSeriesNotifierProvider).isSeries) {
           return planFileExport(ref);
         }
-        return seriesExport(await currentStoredSeries(ref.container));
+        return seriesExport(
+          await currentStoredSeries(ref.container),
+          ref.read(planEngineConfigProvider),
+        );
       },
     );
   }

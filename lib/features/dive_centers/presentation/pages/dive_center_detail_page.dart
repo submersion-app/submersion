@@ -31,6 +31,7 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_prices_sitting.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_tags_sitting.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_people_section.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_delete_usage.dart';

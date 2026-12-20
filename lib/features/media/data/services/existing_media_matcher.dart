@@ -7,7 +7,7 @@ import 'package:submersion/features/media/domain/value_objects/media_owners.dart
 
 /// Finds a photo or video the diver already has, so an import of the same
 /// picture onto another record links it instead of copying it (issue
-/// #5272).
+/// #5272), or a held connector photo that a scan has since attached.
 ///
 /// A row is the diver's when any record it is attached to is theirs. Of
 /// several copies (made before one item could be on many records) the
@@ -37,17 +37,29 @@ class ExistingMediaMatcher {
     String? localPath,
     String? bookmarkRef,
     String? url,
+    String? connectorAccountId,
+    String? remoteAssetId,
     required String? diverId,
   }) async {
-    final identities = <(String, String)>[
-      if (_given(platformAssetId) case final v?) ('platform_asset_id', v),
-      if (_given(cloudAssetId) case final v?) ('cloud_asset_id', v),
-      if (_given(localPath) case final v?) ('local_path', v),
-      if (_given(bookmarkRef) case final v?) ('bookmark_ref', v),
-      if (_given(url) case final v?) ('url', v),
+    final identities = <(String, List<Variable<String>>)>[
+      if (_given(platformAssetId) case final v?)
+        _column('platform_asset_id', v),
+      if (_given(cloudAssetId) case final v?) _column('cloud_asset_id', v),
+      if (_given(localPath) case final v?) _column('local_path', v),
+      if (_given(bookmarkRef) case final v?) _column('bookmark_ref', v),
+      if (_given(url) case final v?) _column('url', v),
+      // Asset ids are unique per account only.
+      if ((_given(connectorAccountId), _given(remoteAssetId)) case (
+        final account?,
+        final asset?,
+      ))
+        (
+          '(m.connector_account_id = ? AND m.remote_asset_id = ?)',
+          [Variable.withString(account), Variable.withString(asset)],
+        ),
     ];
     if (identities.isEmpty) return null;
-    final same = identities.map((i) => 'm.${i.$1} = ?').join(' OR ');
+    final same = identities.map((i) => i.$1).join(' OR ');
     final theirs = _owned.entries
         .map(
           (e) =>
@@ -65,13 +77,16 @@ class ExistingMediaMatcher {
           'WHERE l.media_id = m.id AND ($theirs)) '
           'ORDER BY m.created_at, m.id LIMIT 1',
           variables: [
-            for (final i in identities) Variable.withString(i.$2),
+            for (final i in identities) ...i.$2,
             for (var k = 0; k < _owned.length; k++) Variable<String>(diverId),
           ],
         )
         .getSingleOrNull();
     return row?.read<String>('id');
   }
+
+  static (String, List<Variable<String>>) _column(String name, String v) =>
+      ('m.$name = ?', [Variable.withString(v)]);
 
   static String? _given(String? v) {
     final t = v?.trim();
@@ -108,6 +123,8 @@ class ExistingMediaLinker {
       localPath: item.localPath,
       bookmarkRef: item.bookmarkRef,
       url: item.url,
+      connectorAccountId: item.connectorAccountId,
+      remoteAssetId: item.remoteAssetId,
       diverId: await _diverOf(owners.first),
     );
     if (id == null) return null;
