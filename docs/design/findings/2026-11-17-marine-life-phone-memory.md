@@ -323,8 +323,33 @@ MiB throughout; the limit was 3,376 MiB on every line, as in November.
 - **Core ML passes; the ONNX engine is measured separately.** This run says
   nothing about Android, Windows or Linux, which run the ONNX engine.
 
+### The ONNX engine
+
+No Android phone above the floor was at hand (the Pixel 6a is under it),
+so the model's cost was measured in ONNX Runtime 1.28 on the Mac's
+processor: the published pack's two detectors and classifier from their
+ONNX files, and the pack's diver model (the zip's `model.onnx`, 51 MiB),
+each run on 40 Commons diver photos, read by `/usr/bin/time -l`, twice
+each way with the same figures.
+
+| Diver model | Peak footprint | Maximum resident |
+| --- | --- | --- |
+| Not loaded | 3,214 to 3,216 MiB | 3,237 to 3,239 MiB |
+| Loaded | 3,398 to 3,399 MiB | 3,421 to 3,422 MiB |
+
+The model adds about 184 MiB, three and a half times its file, since ONNX
+Runtime keeps its weights in memory and its own buffers beside them:
+about 6% on top of the animal models. The design's bar asked for about
+the model's size; the maintainer turned diver finding on for every engine
+anyway on 2026-12-19, since only devices above the 6.5 GiB floor run
+identification, and an 8 GB phone has about 2.5 GB more than the Pixel 6a
+that was stopped in November. An 8 GB Android phone has not run it.
+
 ## Still open
 
+- **The diver model on an 8 GB Android phone.** Its cost is measured only
+  in ONNX Runtime on a Mac (about 184 MiB); whether an 8 GB phone stays
+  clear of the low-memory killer with it loaded is unmeasured.
 - **A 6 GB iPhone.** Its limit is unmeasured. If it is about 3 GB, as
   developers commonly report, identification's highest point here (2.4 GiB
   with a 50 MP photo open) would leave about 0.5 GB, and the app's media

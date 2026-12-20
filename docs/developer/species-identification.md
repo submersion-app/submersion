@@ -45,12 +45,15 @@ in `MemoryReading.swift`, 6.5 GiB as the device reports it, checked by
 `packages/submersion_vision/tool/check_floor.sh` in the Build iOS job.
 
 Diver detection (issue #5887) has its own flag, `diverDetectionEnabled` in
-`lib/core/constants/feature_flags.dart`, off by default: a build made with
-`--dart-define=DIVER_DETECTION=true` hands the engines the installed pack's
-people detector, for trying a pack built locally. With it off the people
-model is never loaded, so memory use and scan time do not change. It is
-turned on by default once the viewer shows what it finds and the memory
-floor has been measured again with the extra model loaded.
+`lib/core/constants/feature_flags.dart`, on by default on every engine:
+the engines get the installed pack's people detector wherever marine life
+identification runs, so devices under the memory floor never load it. A
+build made with `--dart-define=DIVER_DETECTION=false` turns it off; then
+the people model is never loaded, so memory use and scan time do not
+change. It was turned on after the memory was measured with the extra
+model loaded: on an iPhone 17 Pro Max with Core ML, and in ONNX Runtime on
+a Mac for the ONNX engine, which no 8 GB Android phone has run yet (see
+[the phone memory findings](../design/findings/2026-11-17-marine-life-phone-memory.md#with-the-diver-model-issue-5887)).
 
 The setting is Settings, Data, Photos and videos, Species identification,
 under its own Species header (issue #4773). Where the model can run and none
@@ -366,7 +369,9 @@ to rerun it are in the pack repository's `testdata/people/`.
   (`DiverModelOfferRow`), and downloaded when the diver asks. A pack is
   offered it when it holds no people model or one other than the model
   listed; a republish that changes the listed model drops the old one
-  first, so it is never run with the new numbers.
+  first, so it is never run with the new numbers. A new install takes the
+  diver model with the rest of its engine's files, so it never sees the
+  offer.
 
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
