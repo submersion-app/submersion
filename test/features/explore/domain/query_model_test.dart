@@ -244,8 +244,8 @@ void main() {
       'clauses': const [],
     });
     expect(q.subject, ParsedSubject.dives);
-    // 8 since #5510 added the gas field.
-    expect(kQuerySchemaVersion, 8);
+    // 9 since #5783 added the altitude field.
+    expect(kQuerySchemaVersion, 9);
   });
 
   group('time (#2838)', () {

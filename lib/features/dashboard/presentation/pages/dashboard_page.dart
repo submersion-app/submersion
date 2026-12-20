@@ -33,6 +33,7 @@ import 'package:submersion/features/dashboard/presentation/widgets/dashboard_gri
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_row.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
@@ -239,13 +240,17 @@ class DashboardPage extends ConsumerWidget {
                                   rows.isEmpty ||
                                   rows.first.panels.first !=
                                       HomePanelType.keyNumbers,
+                              // A row like the others, so it closes up
+                              // under its buttons (issue #5818).
                               leading: noDives
-                                  ? SizedBox(
-                                      height: homeRowHeight(
+                                  ? HomePanelRow(
+                                      flexes: const [1],
+                                      gap: 0,
+                                      maxHeight: homeRowHeight(
                                         HomePanelHeight.medium,
                                         context,
                                       ),
-                                      child: const FirstDivePanel(),
+                                      children: const [FirstDivePanel()],
                                     )
                                   : null,
                             ),

@@ -28,8 +28,10 @@ class PressureAnomalyDetector extends QualityDetector {
   // implausible consumption (#4657).
   // v8: two cylinders whose series sit on each other are reported as that
   // pair, in place of their start and end mismatches (#5500).
+  // v9: rises from a shut valve, after surfacing or from a stale first
+  // reading are no anomaly, and dropouts are info (#5609).
   @override
-  int get version => 8;
+  int get version => 9;
   @override
   QualityCategory get category => QualityCategory.pressure;
 
@@ -100,7 +102,9 @@ class PressureAnomalyDetector extends QualityDetector {
             ctx,
             discriminator: 'dropout:${tank.id}',
             computerId: tank.computerId,
-            severity: QualitySeverity.warning,
+            // The series recovers from every one, and every other check
+            // reads it without them: worth noting, not a warning (#5609).
+            severity: QualitySeverity.info,
             params: {
               'dropoutCount': glitches.episodeCount,
               'tankId': tank.id,
@@ -220,6 +224,7 @@ class PressureAnomalyDetector extends QualityDetector {
       // Mid-dive rising runs away from any gas switch.
       var rise = 0.0;
       int? riseStart;
+      var riseFromBar = 0.0;
       // The steepest single step of the run, so a sudden jump is not
       // averaged away by a slow creep before or after it.
       var steepestBar = 0.0;
@@ -228,6 +233,13 @@ class PressureAnomalyDetector extends QualityDetector {
         final start = riseStart;
         if (start != null &&
             !waterDriven &&
+            !_isBenignRise(
+              start: start,
+              endT: endT,
+              fromBar: riseFromBar,
+              series: series,
+              surfacingTime: surfacingTime,
+            ) &&
             _isAnomalousRise(
               rise,
               endT - start,
@@ -260,7 +272,10 @@ class PressureAnomalyDetector extends QualityDetector {
       for (var i = 1; i < series.length; i++) {
         final d = series[i].bar - series[i - 1].bar;
         if (d > 0) {
-          riseStart ??= series[i - 1].t;
+          if (riseStart == null) {
+            riseStart = series[i - 1].t;
+            riseFromBar = series[i - 1].bar;
+          }
           rise += d;
           if (d > steepestBar) {
             steepestBar = d;
@@ -427,6 +442,30 @@ class PressureAnomalyDetector extends QualityDetector {
     if (_fasterThanRiseGate(riseBar, durationSeconds)) return true;
     return steepestBar > QualityThresholds.pressureRiseBar &&
         _fasterThanRiseGate(steepestBar, steepestSeconds);
+  }
+
+  /// Whether a rising run from [start] to [endT] is something other than a
+  /// fault of the series (issue #5609):
+  ///
+  /// - it rises from a reading no cylinder in use holds
+  ///   ([QualityThresholds.pressureClosedValveBar]): a valve opened after it
+  ///   was shut, or a cylinder bled after the dive and read again;
+  /// - it starts once the diver has surfaced, where the readings describe
+  ///   handling at the surface, not breathing;
+  /// - it runs from the series' first reading and settles within
+  ///   [QualityThresholds.pressureStaleFirstReadingSeconds]: a transmitter's
+  ///   first value is often stale.
+  bool _isBenignRise({
+    required int start,
+    required int endT,
+    required double fromBar,
+    required List<QualityPressureSample> series,
+    required int? surfacingTime,
+  }) {
+    if (fromBar < QualityThresholds.pressureClosedValveBar) return true;
+    if (surfacingTime != null && start >= surfacingTime) return true;
+    return start == series.first.t &&
+        endT - start <= QualityThresholds.pressureStaleFirstReadingSeconds;
   }
 
   bool _fasterThanRiseGate(double bar, int seconds) {

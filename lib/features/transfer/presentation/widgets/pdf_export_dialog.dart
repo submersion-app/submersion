@@ -101,9 +101,16 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
                 children: [
                   Icon(Icons.picture_as_pdf, color: colorScheme.primary),
                   const SizedBox(width: 12),
-                  Text(
-                    context.l10n.transfer_pdfExport_dialogTitle,
-                    style: theme.textTheme.titleLarge,
+                  // Shrinks a translation too long for a narrow dialog (#5811).
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        context.l10n.transfer_pdfExport_dialogTitle,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
                   ),
                 ],
               ),

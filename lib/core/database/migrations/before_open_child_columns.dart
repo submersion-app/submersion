@@ -32,6 +32,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // record read selects the whole row, for the same reason.
     await _assertFirmwareRecordColumn();
 
+    // v453: service_records.service_time_minutes (issue #5851). Every
+    // service record read selects the whole row.
+    await _assertServiceTimeColumn();
+
     // v270: the weight name columns (issue #956), defaulted to ''.
     await _assertWeightLabelColumns();
 
@@ -45,6 +49,10 @@ extension BeforeOpenChildColumns on AppDatabase {
 
     // v324: buddy card swap columns (issue #3728).
     await _assertBuddyCardColumns();
+
+    // v438: certifications.is_archived (issue #5601). Every certification
+    // read selects the whole row, for the same reason as the tank columns.
+    await _assertCertificationArchiveColumn();
 
     // v404: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
@@ -84,6 +92,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v428: dive_plans.annotations_json (issue #3533). Every plan read
     // selects the whole row, for the same reason.
     await _assertPlanAnnotationsColumn();
+
+    // v446: dive_plans.overhead_json (issue #5534), for the same reason.
+    await _assertPlanOverheadColumn();
 
     // v338: incidents.observation_id (issue #3062), for the same reason.
     await _assertIncidentObservationColumn();
@@ -178,6 +189,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v372: buddies.country and buddies.country_code (issue #4457). Every
     // buddy read selects the whole row.
     await _assertBuddyCountryColumns();
+
+    // v447: buddies.name_suffix (issue #5795). Every buddy read selects the
+    // whole row.
+    await _assertBuddyNameSuffixColumn();
 
     // v373: dive_centers.logo (issue #4460). Every center read selects the
     // whole row.

@@ -242,9 +242,10 @@ class MediaSpecies extends Table {
   /// before v378 is.
   IntColumn get unconfirmed => integer().nullable()();
 
-  /// v378: 1 when the app's tag created its dive's sighting (sightings
-  /// logged straight away), so rejecting the tag may remove it too. Cleared
-  /// on confirm.
+  /// v378: 1 when the tag created its dive's sighting, so removing the tag
+  /// may remove it too. Since issue #5845 a hand tag records it as well,
+  /// and confirming keeps it: a sighting that exists only because of a
+  /// photo goes when the photo's last tag does.
   IntColumn get createdSighting => integer().nullable()();
 
   /// v378: 1 when the app created the tag's species for it (a candidate the
@@ -443,6 +444,12 @@ class ConnectedAccounts extends Table {
   /// until they choose one; the account then reads as its label with a
   /// well-known service's host replaced by the service's name.
   TextColumn get nickname => text().nullable()();
+
+  /// v457: the provider's own id for the account this row signed in to (a
+  /// Dropbox `account_id`). An email names an account but does not identify
+  /// it: one address can hold several Dropbox accounts, and an address can
+  /// change. Null until a device signs in or reads it while signed in.
+  TextColumn get providerAccountId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

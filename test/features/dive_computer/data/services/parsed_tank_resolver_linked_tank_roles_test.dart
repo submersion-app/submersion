@@ -5,7 +5,7 @@ import 'package:submersion/features/dive_computer/domain/entities/downloaded_div
 
 /// A tank record the computer linked to a gas, with no usage tag of its own,
 /// takes the role that gas gets without a tank record: the gas mix's own tag,
-/// and on a rebreather dive the bailout ranking (issue #1801). Divesoft
+/// and on a rebreather dive the bailout rule (issues #1801 and #5801). Divesoft
 /// Freedom links tank i to gas i and tags only its gas mixes; Atomics Cobalt
 /// lists every gas as a linked, untagged tank record.
 void main() {
@@ -72,7 +72,8 @@ void main() {
     expect(tanks.firstWhere((t) => t.o2Percent == 18.0).role, 'bailout');
   });
 
-  test('Atomics-style CCR: every gas on a linked tank record is ranked', () {
+  test('Atomics-style CCR: every open-circuit gas on a linked tank record '
+      'is a bailout', () {
     final tanks = resolveParsedTanks(
       makeParsedDive(
         gasMixes: [
@@ -87,8 +88,8 @@ void main() {
     );
     expect(roleOf(tanks, 0), 'diluent');
     expect(roleOf(tanks, 1), 'bailout');
-    expect(roleOf(tanks, 2), 'stage');
-    expect(roleOf(tanks, 3), 'deco');
+    expect(roleOf(tanks, 2), 'bailout');
+    expect(roleOf(tanks, 3), 'bailout');
   });
 
   test('a tank record with its own usage tag keeps it', () {

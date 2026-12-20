@@ -152,7 +152,7 @@ void main() {
     test('name equals or lists a whole translation', () async {
       expect(await catalogIds('name = Walhai'), {'sp_whale_shark'});
       expect(await catalogIds('name = Wal'), isEmpty);
-      expect(await catalogIds('name in [Walhai, Ammenhai]'), {
+      expect(await catalogIds('name in [Walhai, "Atlantischer Ammenhai"]'), {
         'sp_whale_shark',
         'sp_nurse_shark',
       });

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
@@ -195,9 +197,12 @@ MissedSwitches inferredGasSwitches({
     switches: const [],
     diveStart: firstSampleT,
   )!.id;
-  // Only between cylinders of one mix, where the timeline's start was a
-  // guess: a bottle cooling from its first reading falls like one being
-  // breathed, and must never take a dive onto its gas at the surface.
+  // Only onto a mix no richer than the timeline's: a bottle cooling from its
+  // first reading falls like one being breathed, and must never take a dive
+  // onto its richer gas at the surface. A leaner cylinder breathed from the
+  // start is the bottom gas even when a stage carries the back gas role
+  // (issue #5611); left on the stage, the dive would gain a switch onto
+  // the bottom gas in its middle.
   final timelineMix = ordered.firstWhere((t) => t.id == timelineStart).gasMix;
   final pressureStart = switch (cylinderBreathedFromStart(
     cylinderIds: [for (final tank in openCircuit) tank.id],
@@ -205,11 +210,16 @@ MissedSwitches inferredGasSwitches({
     diveStart: firstSampleT,
   )) {
     final id?
-        when openCircuit.firstWhere((t) => t.id == id).gasMix == timelineMix =>
+        when _noRicherThan(
+          openCircuit.firstWhere((t) => t.id == id).gasMix,
+          timelineMix,
+        ) =>
       id,
     _ => null,
   };
   var inUse = pressureStart ?? timelineStart;
+  // The cylinder in use before each switch of [addable], in its order.
+  final inUseBefore = <String>[];
 
   // [missed] as a start deeper than its gas's MOD, or null when it is not.
   DeepStart? tooDeep(MissedSwitch missed, DiveTank tank) {
@@ -227,8 +237,29 @@ MissedSwitches inferredGasSwitches({
   // shares the last switch's second (the switch editor allows one a
   // second) or lies deeper than the gas's MOD. [reported] says whether a
   // too-deep one is named.
-  void offer(DiveTank tank, int t, {bool reported = true}) {
-    if (!inProfile(t)) return;
+  void offer(DiveTank tank, int at, {bool reported = true}) {
+    if (!inProfile(at)) return;
+    // A switch is made in the water. A cylinder that starts falling at the
+    // surface after the first sample (a regulator tried between two descents
+    // the entry joins) is switched to on the next descent (issue #5611).
+    var t = at;
+    if (t != firstSampleT &&
+        qualityDepthAt(samples, t) < kSurfaceThresholdMeters) {
+      final next = samples.firstWhereOrNull(
+        (s) => s.t > at && s.depth >= kSurfaceThresholdMeters,
+      );
+      if (next == null) return;
+      t = next.t;
+      // Of several regulators tried at the surface, the diver descends on
+      // the last one: it replaces an earlier try moved to the same sample,
+      // and the cylinder in use goes back to the one before that try. Back
+      // on that one, no switch is needed.
+      if (addable.isNotEmpty && addable.last.t == t) {
+        addable.removeLast();
+        inUse = inUseBefore.removeLast();
+        if (tank.id == inUse) return;
+      }
+    }
     if (addable.isNotEmpty && addable.last.t == t) return;
     final missed = startOf(tank, t);
     if (tooDeep(missed, tank) case final start?) {
@@ -236,6 +267,7 @@ MissedSwitches inferredGasSwitches({
       return;
     }
     addable.add(missed);
+    inUseBefore.add(inUse);
     inUse = tank.id;
   }
 
@@ -305,6 +337,10 @@ MissedSwitches inferredGasSwitches({
     startingTankId: pressureStart,
   );
 }
+
+/// Whether [mix] holds no more oxygen and no more helium than [than].
+bool _noRicherThan(GasMix mix, GasMix than) =>
+    mix.o2 <= than.o2 + 0.5 && mix.he <= than.he + 0.5;
 
 /// [missed] as a JSON-safe map for a finding's params.
 Map<String, Object?> missedSwitchParams(MissedSwitch missed, {double? mod}) => {

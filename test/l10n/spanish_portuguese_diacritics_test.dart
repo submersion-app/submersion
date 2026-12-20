@@ -61,6 +61,16 @@ void main() {
         'the adjective perdida, lost, and the noun pérdida, a loss',
         keys: {'diveLab_chip_loseTank', 'diveLab_handoff_note_lostTankKept'},
       ),
+      'salto': _Homograph(
+        'the noun salto, a gap in the dive numbers, and the past tense saltó',
+        keys: {'diveLog_numbering_moreGaps'},
+      ),
+      'oscar': _Homograph(
+        'Oscar, the phonetic name of code flag O, which the International '
+        'Code of Signals spells the same in every language, and óscar, the '
+        'cichlid in species_oscar_name',
+        keys: {'training_flags_oscar_name'},
+      ),
       'fallo': _Homograph(
         'the noun fallo, and the past tense falló',
         keys: {
@@ -133,6 +143,11 @@ void main() {
       'videos': _Homograph(
         'video in Latin America, vídeo in Spain',
         keys: {'diveDetailSection_media_description'},
+      ),
+      'album': _Homograph(
+        'album.read, an Immich permission name kept verbatim, and the noun '
+        'álbum',
+        keys: {'settings_immich_apiKeyHelp'},
       ),
     },
     'pt': {
@@ -215,6 +230,11 @@ void main() {
       'so': _Homograph(
         'so in an untranslated sentence, and só meaning only',
         keys: {'diveLog_whatIf_engineNote'},
+      ),
+      'album': _Homograph(
+        'album.read, an Immich permission name kept verbatim, and the noun '
+        'álbum',
+        keys: {'settings_immich_apiKeyHelp'},
       ),
     },
   };

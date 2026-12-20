@@ -36,7 +36,8 @@ EquipmentSeller? resolveEquipmentSeller(
     return EquipmentSeller(
       kind: EquipmentSellerKind.buddy,
       id: buddy.id,
-      name: buddy.name,
+      // With the suffix, so same-named sellers are told apart (#5795).
+      name: buddy.labelWithSuffix,
     );
   }
   final center = centers[item.sellerDiveCenterId];

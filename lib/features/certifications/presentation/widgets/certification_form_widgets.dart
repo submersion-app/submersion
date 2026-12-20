@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -26,16 +27,27 @@ import 'package:submersion/shared/widgets/app_date_picker.dart';
 typedef CertificationPhotoSource =
     Future<({Uint8List bytes, String name})?> Function(ImageSource source);
 
+/// Reads an image file the diver picks from the file browser. A test hands
+/// in its own in place of the platform picker.
+typedef CertificationPhotoFileSource =
+    Future<({Uint8List bytes, String name})?> Function();
+
+/// Where a phone's card photo comes from.
+enum _CardPhotoSource { camera, gallery, files }
+
 /// Picks a card photo and encodes it as a stored card image; null when the
 /// diver backs out, or when it cannot be used, which a snackbar says. Stops
 /// at demo mode's seal first.
 ///
-/// A phone asks for the camera or the gallery. Desktop and web go straight
-/// to the file chooser: image_picker has no camera there without a
+/// A phone asks for the camera, the gallery or the file browser: the
+/// gallery is the system photo picker, which cannot reach a scan saved to
+/// Downloads, Drive or a USB folder (issue #5790). Desktop and web go
+/// straight to the file chooser: image_picker has no camera there without a
 /// cameraDelegate, and ImageSource.camera throws (issue #5422).
 Future<Uint8List?> pickCertificationCardPhoto(
   BuildContext context, {
   CertificationPhotoSource? pickOverride,
+  CertificationPhotoFileSource? pickFileOverride,
 }) async {
   if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) return null;
   final messenger = ScaffoldMessenger.of(context);
@@ -47,7 +59,7 @@ Future<Uint8List?> pickCertificationCardPhoto(
       (defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.android);
   final source = canUseCamera
-      ? await showModalBottomSheet<ImageSource>(
+      ? await showModalBottomSheet<_CardPhotoSource>(
           context: context,
           builder: (context) => SafeArea(
             child: Column(
@@ -56,20 +68,27 @@ Future<Uint8List?> pickCertificationCardPhoto(
                 ListTile(
                   leading: const Icon(Icons.camera_alt),
                   title: Text(context.l10n.certifications_edit_photo_takePhoto),
-                  onTap: () => Navigator.pop(context, ImageSource.camera),
+                  onTap: () => Navigator.pop(context, _CardPhotoSource.camera),
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo_library),
                   title: Text(
                     context.l10n.certifications_edit_photo_chooseFromGallery,
                   ),
-                  onTap: () => Navigator.pop(context, ImageSource.gallery),
+                  onTap: () => Navigator.pop(context, _CardPhotoSource.gallery),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.folder_open),
+                  title: Text(
+                    context.l10n.certifications_edit_photo_chooseFromFiles,
+                  ),
+                  onTap: () => Navigator.pop(context, _CardPhotoSource.files),
                 ),
               ],
             ),
           ),
         )
-      : ImageSource.gallery;
+      : _CardPhotoSource.gallery;
   if (source == null) return null;
 
   try {
@@ -79,10 +98,12 @@ Future<Uint8List?> pickCertificationCardPhoto(
     // at full size and rode into every sync changeset as base64. The cap is
     // enforced below instead, in Dart, where it holds on every platform.
     final ({Uint8List bytes, String name})? picked;
-    if (pickOverride != null) {
-      picked = await pickOverride(source);
+    if (source == _CardPhotoSource.files) {
+      picked = await (pickFileOverride ?? pickImageFile)();
+    } else if (pickOverride != null) {
+      picked = await pickOverride(_imageSource(source));
     } else {
-      final file = await ImagePicker().pickImage(source: source);
+      final file = await ImagePicker().pickImage(source: _imageSource(source));
       // Read through the XFile handle, not File(picked.path). A picked file
       // is a HANDLE: on Android SAF the path can be unusable, and
       // image_picker makes no promise it addresses a real filesystem entry.
@@ -125,7 +146,7 @@ Future<Uint8List?> pickCertificationCardPhoto(
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          e is PlatformException && source == ImageSource.camera
+          e is PlatformException && source == _CardPhotoSource.camera
               ? l10n.common_camera_unavailable
               : l10n.common_photo_pickFailed,
         ),
@@ -134,6 +155,11 @@ Future<Uint8List?> pickCertificationCardPhoto(
     return null;
   }
 }
+
+ImageSource _imageSource(_CardPhotoSource source) =>
+    source == _CardPhotoSource.camera
+    ? ImageSource.camera
+    : ImageSource.gallery;
 
 const _log = LoggerService('CertificationCardPhoto');
 

@@ -195,4 +195,21 @@ void main() {
     expect(c.costCurrency.present, isTrue);
     expect(c.costCurrency.value, 'EUR');
   });
+
+  test('the temperature gates write their columns (#5888)', () {
+    final set = buildScalarCompanion({
+      BulkField.airTemp,
+      BulkField.waterTemp,
+    }, BulkScalarInputs(airTemp: 25, waterTemp: -2));
+    expect(set.airTemp.value, 25);
+    expect(set.waterTemp.value, -2);
+    final cleared = buildScalarCompanion({
+      BulkField.airTemp,
+      BulkField.waterTemp,
+    }, BulkScalarInputs());
+    expect(cleared.airTemp.present, isTrue);
+    expect(cleared.airTemp.value, isNull);
+    expect(cleared.waterTemp.present, isTrue);
+    expect(cleared.waterTemp.value, isNull);
+  });
 }

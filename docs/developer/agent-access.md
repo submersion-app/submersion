@@ -128,7 +128,8 @@ own code and writes nothing (issue #4203). It never has a planner of its own:
   Every value it marks as one a plan can set is an input, so an agent can
   override any of them. That includes the ascent rate bands and the
   problem-solving allowance (`problem_solving_minutes` at the deepest point on
-  bottom SAC times `sac_factor`), reported per tank as
+  the stressed SAC, times `sac_factor` on an open-circuit plan only), reported
+  per tank as
   `problem_solving_litres` and not included in `litres_used` (#4475).
   Minimum gas is checked against `bottom_end_pressure_bar`, the cylinder as
   the diver leaves the deepest point: under `min_gas_ascent_bar` is critical,
@@ -243,13 +244,16 @@ A saved plan stores inputs, not results, so recalling one computes it again
   `carries_from_tank` (none for a pinned tank, which keeps its own
   pressure). Given back as `dives`, with `follow_dive_id` set to
   `followed_dive_id` for a series that still follows its logged dive, the
-  same object computes the same schedule again, with two exceptions. A
+  same object computes the same schedule again, with three exceptions. A
   dived dive's successors carry in what the log says it left, which inputs
   cannot say, so they compute again only as planned. A plan's settings that
   `compute_plan` does not take (stop minimums, deco ppO2 bands, setpoints, a
   segment's mode override)
   still compute the recall but are not in it, as the tool description says;
-  the `dive_plans` document has them.
+  the `dive_plans` document has them. An overhead (cave) plan's settings
+  are not in it either, and without them the dive ascends directly instead
+  of flying its way out, so each recalled dive says `replays_as_dives`:
+  false for such a plan, which only a recall computes (issue #5534).
 
 ## Writes
 

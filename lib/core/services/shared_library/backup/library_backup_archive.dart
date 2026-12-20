@@ -7,12 +7,14 @@ import 'package:crypto/crypto.dart';
 import 'package:submersion/core/services/shared_library/crypto/canonical_json.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_signer.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
+import 'package:submersion/core/utils/zip_member_inflate.dart';
 import 'package:submersion/core/utils/zip_listing.dart';
 
 /// A backup a device will not trust: [reason] is `notABackup`, `hash` (a
 /// file changed), `signature` (the header changed or is not its
-/// creator's), `otherLibrary` (a backup of another library) or `creator`
-/// (made by someone this device does not trust as an owner).
+/// creator's), `otherLibrary` (a backup of another library), `creator`
+/// (made by someone this device does not trust as an owner) or `tooLarge`
+/// (it would expand past what a device reads of a backup).
 class BackupRefusedError implements Exception {
   const BackupRefusedError(this.reason);
 
@@ -20,6 +22,16 @@ class BackupRefusedError implements Exception {
 
   @override
   String toString() => 'BackupRefusedError($reason)';
+}
+
+/// A library too large to back up: its backup would pass the caps
+/// [LibraryBackupArchive.read] applies, so no device could restore it
+/// (issue #5759). Nothing is saved or uploaded.
+class LibraryTooLargeToBackUpError implements Exception {
+  const LibraryTooLargeToBackUpError();
+
+  @override
+  String toString() => 'LibraryTooLargeToBackUpError';
 }
 
 /// `backup.json`: what a library backup holds and who made it (issue
@@ -137,6 +149,42 @@ class LibraryBackupContents {
 abstract final class LibraryBackupArchive {
   static const headerFile = 'backup.json';
 
+  /// The most a backup's members may expand to in all, header included.
+  /// A backup holds only JSON cards and key files, a few KB each, so this
+  /// leaves room for tens of thousands of sites (issue #5759).
+  static const maxBytes = 512 * 1024 * 1024;
+
+  /// The most `backup.json` may expand to: a header and a note.
+  static const maxHeaderBytes = 1024 * 1024;
+
+  /// The most listing a backup may read: its central directory plus every
+  /// local-header name and extra field the listing reads, since listing
+  /// costs several objects per entry and a name per entry. About 200,000
+  /// files fit, an entry naming a site or member taking some 150 bytes.
+  static const maxDirectoryBytes = 32 * 1024 * 1024;
+
+  /// What listing [zip] reads ([maxDirectoryBytes]), or null when it has no
+  /// end record. Stops counting once past [cap]. Throws [FormatException]
+  /// for end records or entries that point outside [zip].
+  static int? _listingBytes(Uint8List zip, int cap) {
+    final directory = zipCentralDirectorySize(zip);
+    if (directory == null) return null;
+    if (directory > cap) return directory;
+    return directory + zipLocalHeaderBytes(zip, stopAbove: cap - directory);
+  }
+
+  /// Whether [sizes], each as an archive declares it, fit in [cap] in all.
+  /// Each is checked against what the cap has left, so sizes near the top
+  /// of what a ZIP64 entry holds cannot wrap a running sum back under it.
+  static bool fitsCap(Iterable<int> sizes, int cap) {
+    var left = cap;
+    for (final size in sizes) {
+      if (size < 0 || size > left) return false;
+      left -= size;
+    }
+    return true;
+  }
+
   static const _rootFiles = {
     SharedLibraryLayout.manifestFile,
     SharedLibraryLayout.keyslotsFile,
@@ -179,11 +227,22 @@ abstract final class LibraryBackupArchive {
     return sha256.convert(out.takeBytes()).toString();
   }
 
+  /// A signed backup of [files]. Throws [LibraryTooLargeToBackUpError]
+  /// rather than make one [read] would refuse under the same caps, so a
+  /// library too large to restore is never saved or uploaded as a backup.
   static Future<Uint8List> build({
     required Map<String, Uint8List> files,
     required LibraryBackupHeader header,
     required LibrarySigningKey key,
+    int maxBytes = LibraryBackupArchive.maxBytes,
+    int maxHeaderBytes = LibraryBackupArchive.maxHeaderBytes,
+    int maxDirectoryBytes = LibraryBackupArchive.maxDirectoryBytes,
   }) async {
+    // The files alone, before hashing them: the header is checked once
+    // signed, below.
+    if (!fitsCap([for (final bytes in files.values) bytes.length], maxBytes)) {
+      throw const LibraryTooLargeToBackUpError();
+    }
     final hashed = header.copyWith(contentSha256: contentHash(files));
     final signed = hashed.copyWith(
       signature: await LibrarySigner.sign(
@@ -191,18 +250,50 @@ abstract final class LibraryBackupArchive {
         utf8.encode(canonicalJson(hashed.unsignedJson())),
       ),
     );
+    final headerBytes = utf8.encode(jsonEncode(signed.toJson()));
+    if (headerBytes.length > maxHeaderBytes ||
+        !fitsCap([
+          for (final bytes in files.values) bytes.length,
+          headerBytes.length,
+        ], maxBytes)) {
+      throw const LibraryTooLargeToBackUpError();
+    }
     final archive = Archive();
     for (final e in files.entries) {
       archive.addFile(ArchiveFile.bytes(e.key, e.value));
     }
-    archive.addFile(
-      ArchiveFile.bytes(headerFile, utf8.encode(jsonEncode(signed.toJson()))),
-    );
-    return ZipEncoder().encodeBytes(archive);
+    archive.addFile(ArchiveFile.bytes(headerFile, headerBytes));
+    final zip = ZipEncoder().encodeBytes(archive);
+    if (_listingBytes(zip, maxDirectoryBytes)! > maxDirectoryBytes) {
+      throw const LibraryTooLargeToBackUpError();
+    }
+    return zip;
   }
 
   /// The checked contents of [zip]; throws [BackupRefusedError].
-  static Future<LibraryBackupContents> read(Uint8List zip) async {
+  ///
+  /// Nothing is listed until what listing reads fits [maxDirectoryBytes],
+  /// and nothing inflated until the sizes the archive declares fit
+  /// [maxBytes] in all and [maxHeaderBytes] for the header. Each member then
+  /// inflates no further than what those caps have left, so a member that
+  /// understates its size is stopped too (issue #5759).
+  static Future<LibraryBackupContents> read(
+    Uint8List zip, {
+    int maxBytes = LibraryBackupArchive.maxBytes,
+    int maxHeaderBytes = LibraryBackupArchive.maxHeaderBytes,
+    int maxDirectoryBytes = LibraryBackupArchive.maxDirectoryBytes,
+  }) async {
+    final int? listingBytes;
+    try {
+      listingBytes = _listingBytes(zip, maxDirectoryBytes);
+    } on FormatException {
+      throw const BackupRefusedError('notABackup');
+    }
+    // No end record: not a ZIP, refused without listing it.
+    if (listingBytes == null) throw const BackupRefusedError('notABackup');
+    if (listingBytes > maxDirectoryBytes) {
+      throw const BackupRefusedError('tooLarge');
+    }
     final Archive archive;
     try {
       // Listed, not decoded: nothing is inflated before the checks below,
@@ -211,23 +302,37 @@ abstract final class LibraryBackupArchive {
     } catch (_) {
       throw const BackupRefusedError('notABackup');
     }
+    final members = archive.files.where((f) => f.isFile).toList();
+    final headers = members.where((f) => f.name == headerFile);
+    if (!fitsCap(members.map((f) => f.size), maxBytes) ||
+        !fitsCap(headers.map((f) => f.size), maxHeaderBytes)) {
+      throw const BackupRefusedError('tooLarge');
+    }
+    // Restore writes these into storage: only the library's own files.
+    // Checked for every member before any is inflated.
+    if (members.any((f) => f.name != headerFile && !isLibraryFile(f.name))) {
+      throw const BackupRefusedError('notABackup');
+    }
     final files = <String, Uint8List>{};
     Map<String, dynamic>? headerJson;
-    for (final f in archive.files) {
-      if (!f.isFile) continue;
-      if (f.name == headerFile) {
+    var inflated = 0;
+    for (final f in members) {
+      final isHeader = f.name == headerFile;
+      final left = maxBytes - inflated;
+      final bytes = _inflate(
+        f,
+        isHeader && maxHeaderBytes < left ? maxHeaderBytes : left,
+      );
+      inflated += bytes.length;
+      if (isHeader) {
         try {
-          final decoded = jsonDecode(utf8.decode(f.content));
+          final decoded = jsonDecode(utf8.decode(bytes));
           if (decoded is Map<String, dynamic>) headerJson = decoded;
         } on FormatException {
           throw const BackupRefusedError('notABackup');
         }
       } else {
-        // Restore writes these into storage: only the library's own files.
-        if (!isLibraryFile(f.name)) {
-          throw const BackupRefusedError('notABackup');
-        }
-        files[f.name] = f.content;
+        files[f.name] = bytes;
       }
     }
     final LibraryBackupHeader header;
@@ -252,5 +357,16 @@ abstract final class LibraryBackupArchive {
     );
     if (!ok) throw const BackupRefusedError('signature');
     return LibraryBackupContents(header: header, files: files);
+  }
+
+  /// [f]'s bytes, inflated no further than [limit].
+  static Uint8List _inflate(ArchiveFile f, int limit) {
+    try {
+      return inflateZipMember(f, maxBytes: limit);
+    } on OutputLimitExceeded {
+      throw const BackupRefusedError('tooLarge');
+    } catch (_) {
+      throw const BackupRefusedError('notABackup');
+    }
   }
 }

@@ -14,8 +14,10 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/services/default_service_cost_resolver.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_category_label.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_date_time_fields.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -34,11 +36,17 @@ class ServiceRecordDialog extends ConsumerStatefulWidget {
   /// (issue #4527, phase 3).
   final Future<void> Function(ServiceRecord) onSave;
 
+  /// The clock this service is logged for as an item page's sitting holds
+  /// it, unsaved: its intervals, not the stored clock's, say whether the
+  /// service has a time of day (issue #5851). Null reads the stored clocks.
+  final ServiceSchedule? heldClock;
+
   const ServiceRecordDialog({
     super.key,
     required this.equipmentId,
     this.existingRecord,
     this.serviceKindId,
+    this.heldClock,
     required this.onSave,
   });
 
@@ -51,6 +59,16 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
   final _formKey = GlobalKey<FormState>();
   late ServiceCategory _serviceCategory;
   late DateTime _serviceDate;
+
+  /// The service's time of day, when stated (issue #5851). A new record
+  /// starts at the current minute; [_timeTouched] keeps a time the diver
+  /// set or cleared from being reset when the date changes.
+  ({int hour, int minute})? _serviceTime;
+  bool _timeTouched = false;
+
+  /// Whether the chosen clock counts usage, so the time is offered and
+  /// saved; set on each build.
+  bool _timeApplies = false;
   final _providerController = TextEditingController();
   final _costController = TextEditingController();
   final _currencyController = TextEditingController();
@@ -100,6 +118,10 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       final record = widget.existingRecord!;
       _serviceCategory = record.serviceCategory;
       _serviceDate = record.serviceDate;
+      final minutes = record.serviceTimeMinutes;
+      _serviceTime = minutes == null ? null : serviceTimeOf(minutes);
+      // A record's own time was stated, not prefilled: a date change keeps it.
+      _timeTouched = true;
       _providerController.text = record.provider ?? '';
       // Seeded in the diver's locale to match how the field is read back;
       // see formatDecimalForInput for why the two halves must agree.
@@ -112,7 +134,9 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       _serviceKindId = record.serviceKindId;
     } else {
       _serviceCategory = ServiceCategory.annual;
-      _serviceDate = DateTime.now();
+      final now = DateTime.now();
+      _serviceDate = DateTime(now.year, now.month, now.day);
+      _serviceTime = (hour: now.hour, minute: now.minute);
       _serviceKindId = widget.serviceKindId;
       _initialCurrencyCode = _fallbackCurrencyCode();
     }
@@ -257,6 +281,19 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
     // to narrow and defaults to showing everything.
     final effectiveShowAllServiceTypes =
         _showAllServiceTypes || configuredKindIds.isEmpty;
+
+    final chosenKind = _isFirmwareUpdate ? null : allKinds[_serviceKindId];
+    final held = widget.heldClock;
+    _timeApplies =
+        chosenKind != null &&
+        clockCountsUsage(
+          chosenKind,
+          schedule: held != null && held.serviceKindId == chosenKind.id
+              ? held
+              : schedules
+                    .where((s) => s.serviceKindId == chosenKind.id)
+                    .firstOrNull,
+        );
 
     return AlertDialog(
       title: Text(
@@ -412,24 +449,17 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
                   const SizedBox(height: 16),
                 ],
 
-                // Service date picker
-                Semantics(
-                  button: true,
-                  label: context
-                      .l10n
-                      .equipment_serviceDialog_serviceDateSemanticLabel,
-                  child: InkWell(
-                    onTap: () => _pickServiceDate(),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: context
-                            .l10n
-                            .equipment_serviceDialog_serviceDateLabel,
-                        prefixIcon: const Icon(Icons.calendar_today),
-                      ),
-                      child: Text(units.formatDate(_serviceDate)),
-                    ),
-                  ),
+                // Service date, and its time on a clock that counts usage.
+                ServiceDateTimeFields(
+                  date: _serviceDate,
+                  time: _serviceTime,
+                  showTime: _timeApplies,
+                  onPickDate: _pickServiceDate,
+                  onPickTime: _pickServiceTime,
+                  onClearTime: () => setState(() {
+                    _serviceTime = null;
+                    _timeTouched = true;
+                  }),
                 ),
                 const SizedBox(height: 16),
 
@@ -599,8 +629,31 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      setState(() => _serviceDate = picked);
+      setState(() {
+        _serviceDate = picked;
+        // The time prefilled when the dialog opened is the current one: it
+        // says nothing about another day's service.
+        if (!_timeTouched && !DateUtils.isSameDay(picked, DateTime.now())) {
+          _serviceTime = null;
+        }
+      });
     }
+  }
+
+  Future<void> _pickServiceTime() async {
+    final now = DateTime.now();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _serviceTime?.hour ?? now.hour,
+        minute: _serviceTime?.minute ?? now.minute,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _serviceTime = (hour: picked.hour, minute: picked.minute);
+      _timeTouched = true;
+    });
   }
 
   Future<void> _pickNextServiceDate() async {
@@ -644,6 +697,15 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
   bool get _isFirmwareUpdate =>
       _serviceCategory == ServiceCategory.firmwareUpdate;
 
+  /// An edit that keeps the record's clock: its stored time stays even when
+  /// that clock no longer counts usage (issue #5851).
+  bool get _keepsStoredTime {
+    final existing = widget.existingRecord;
+    return existing != null &&
+        !_isFirmwareUpdate &&
+        _serviceKindId == existing.serviceKindId;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -656,7 +718,15 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
         equipmentId: widget.equipmentId,
         serviceCategory: _serviceCategory,
         serviceKindId: _isFirmwareUpdate ? null : _serviceKindId,
-        serviceDate: _serviceDate,
+        serviceDate: serviceDay(_serviceDate),
+        // A time only on a clock that counts usage, or the one an edit found
+        // on a record whose clock it left alone: the field is hidden then,
+        // so the time cannot have changed, and it must not vanish.
+        serviceTimeMinutes: switch (_serviceTime) {
+          final time? when _timeApplies || _keepsStoredTime =>
+            serviceTimeMinutesOf(time),
+          _ => null,
+        },
         provider: _providerController.text.trim().isEmpty
             ? null
             : _providerController.text.trim(),
@@ -708,12 +778,14 @@ Future<void> showLogServiceDialog(
   WidgetRef ref, {
   required String equipmentId,
   String? serviceKindId,
+  ServiceSchedule? heldClock,
   required void Function(ServiceRecord record) onHold,
 }) => showDialog<void>(
   context: context,
   builder: (context) => ServiceRecordDialog(
     equipmentId: equipmentId,
     serviceKindId: serviceKindId,
+    heldClock: heldClock,
     onSave: (record) async => onHold(record),
   ),
 );

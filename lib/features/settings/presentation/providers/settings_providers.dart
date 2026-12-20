@@ -7,6 +7,7 @@ import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
@@ -56,6 +57,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_s
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
+import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 
 /// Which cylinders the simulated (ideal) ascent may breathe.
 enum AscentGasSet {
@@ -144,8 +146,10 @@ class SettingsKeys {
   /// `SightingTiming` name (issue #4727).
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';
 
-  /// Device-local: how sure the app must be before it names a fish, a
-  /// naming level's id (issue #4721).
+  /// How sure the app must be before it names a fish, a naming level's id
+  /// (issue #4721). Per-diver (synced) since v456 (issue #5844): this pref is
+  /// the store while no diver exists, and the value a diver row that has
+  /// never held one adopts.
   static const String marineLifeNamingLevel = 'species_id_naming_level';
 
   /// Device-local: the most animals one photo or video frame yields, in
@@ -886,6 +890,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Null means alphabetical by the name shown on screen.
   final List<String>? diveTypeOrder;
 
+  /// This diver's own order of dive roles, as dive role ids (issue #5581).
+  /// Null means the default order: built-in roles, then custom ones.
+  final List<String>? diveRoleOrder;
+
   /// Whether synthesized ("(est.)") tank pressure lines are drawn on the dive
   /// profile at all. Off means the estimate is never built, so no legend chip,
   /// tooltip row, or chart-options entry appears for it (issue #731).
@@ -984,6 +992,12 @@ class AppSettings implements UnitFormatterSettings {
   /// Ordered list of dive detail section visibility preferences
   final List<DiveDetailSectionConfig> diveDetailSections;
 
+  /// Whether the diver arranged [diveDetailSections] themselves (issue
+  /// #5940). Read from the saved flag, or worked out from an order that is
+  /// none of the shipped defaults; while false the page follows the current
+  /// default order. See `resolveDiveDetailOrder`.
+  final bool diveDetailOrderCustomised;
+
   /// How the dive detail page arranges the sections it shows.
   final DiveDetailLayout diveDetailLayout;
 
@@ -1034,6 +1048,13 @@ class AppSettings implements UnitFormatterSettings {
   /// [profileMetricsFollowViewport], which it pairs with as one Zoom choice.
   /// Per-diver (synced) since v389.
   final bool profileZoomTimeOnly;
+
+  /// How readily marine life identification suggests a species: a
+  /// `NamingLevel` id, or null while the diver has never chosen one, which
+  /// reads as the default level. Per-diver (synced) since v456 (issue
+  /// #5844): as a per-device pref it let two synced devices name, and count
+  /// to review, different species.
+  final String? marineLifeNamingLevel;
 
   /// The Zoom choice the two flags above stand for.
   ProfileZoomMode get profileZoomMode => ProfileZoomMode.fromFlags(
@@ -1245,6 +1266,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
     this.diveTypeOrder,
+    this.diveRoleOrder,
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
     // Notification defaults
@@ -1292,6 +1314,7 @@ class AppSettings implements UnitFormatterSettings {
     this.showDetailsPaneCertifications = false,
     this.showDetailsPaneCourses = false,
     this.diveDetailSections = DiveDetailSectionConfig.defaultSections,
+    this.diveDetailOrderCustomised = false,
     this.diveDetailLayout = DiveDetailLayout.detailed,
     this.siteDetailSections = SiteDetailSectionConfig.defaultSections,
     this.siteDetailLayout = DiveDetailLayout.detailed,
@@ -1304,6 +1327,7 @@ class AppSettings implements UnitFormatterSettings {
     this.homeQuickActionsPlaced = false,
     this.profileMetricsFollowViewport = false,
     this.profileZoomTimeOnly = false,
+    this.marineLifeNamingLevel,
     this.o2CellUnit = O2CellUnit.ppO2,
     this.counterdiffusionShowAll = false,
     this.hapticFeedbackEnabled = true,
@@ -1518,6 +1542,8 @@ class AppSettings implements UnitFormatterSettings {
     Set<String>? favouriteDiveTypeIds,
     List<String>? diveTypeOrder,
     bool clearDiveTypeOrder = false,
+    List<String>? diveRoleOrder,
+    bool clearDiveRoleOrder = false,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
     bool? notificationsEnabled,
@@ -1569,6 +1595,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? showDetailsPaneCourses,
     List<DiveDetailSectionConfig>? diveDetailSections,
     bool clearDiveDetailSections = false,
+    bool? diveDetailOrderCustomised,
     DiveDetailLayout? diveDetailLayout,
     List<SiteDetailSectionConfig>? siteDetailSections,
     bool clearSiteDetailSections = false,
@@ -1583,6 +1610,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? homeQuickActionsPlaced,
     bool? profileMetricsFollowViewport,
     bool? profileZoomTimeOnly,
+    String? marineLifeNamingLevel,
     O2CellUnit? o2CellUnit,
     bool? counterdiffusionShowAll,
     bool? hapticFeedbackEnabled,
@@ -1817,6 +1845,9 @@ class AppSettings implements UnitFormatterSettings {
       diveTypeOrder: clearDiveTypeOrder
           ? null
           : (diveTypeOrder ?? this.diveTypeOrder),
+      diveRoleOrder: clearDiveRoleOrder
+          ? null
+          : (diveRoleOrder ?? this.diveRoleOrder),
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
           this.defaultShowEstimatedTankPressure,
@@ -1897,6 +1928,10 @@ class AppSettings implements UnitFormatterSettings {
       diveDetailSections: clearDiveDetailSections
           ? DiveDetailSectionConfig.defaultSections
           : (diveDetailSections ?? this.diveDetailSections),
+      // Reset to default hands the order back to the default.
+      diveDetailOrderCustomised: clearDiveDetailSections
+          ? false
+          : (diveDetailOrderCustomised ?? this.diveDetailOrderCustomised),
       diveDetailLayout: diveDetailLayout ?? this.diveDetailLayout,
       siteDetailSections: clearSiteDetailSections
           ? SiteDetailSectionConfig.defaultSections
@@ -1915,6 +1950,8 @@ class AppSettings implements UnitFormatterSettings {
       profileMetricsFollowViewport:
           profileMetricsFollowViewport ?? this.profileMetricsFollowViewport,
       profileZoomTimeOnly: profileZoomTimeOnly ?? this.profileZoomTimeOnly,
+      marineLifeNamingLevel:
+          marineLifeNamingLevel ?? this.marineLifeNamingLevel,
       o2CellUnit: o2CellUnit ?? this.o2CellUnit,
       counterdiffusionShowAll:
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
@@ -2310,6 +2347,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
     // The Time only zoom choice (v389, issue #5069) follows the same rule.
     final zoomTimeOnlyPref = prefs.getBool(SettingsKeys.profileZoomTimeOnly);
+    // The marine life naming level (v456, issue #5844) too.
+    final namingLevelPref = prefs.getString(SettingsKeys.marineLifeNamingLevel);
     final o2CellUnit = O2CellUnit.values.firstWhere(
       (u) => u.name == prefs.getString(SettingsKeys.o2CellUnit),
       orElse: () => O2CellUnit.ppO2,
@@ -2343,6 +2382,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         pscrRatio: pscrRatioPref ?? 100.0,
         profileMetricsFollowViewport: followViewportPref ?? false,
         profileZoomTimeOnly: zoomTimeOnlyPref ?? false,
+        marineLifeNamingLevel: namingLevelPref,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
         hapticFeedbackEnabled: hapticFeedbackEnabled,
@@ -2404,15 +2444,24 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         zoomTimeOnlyPref != defaults.profileZoomTimeOnly
         ? zoomTimeOnlyPref
         : null;
+    // The pref was written only when the diver picked a level, but the
+    // default level is still not adopted: a forced write stamps the level's
+    // clock, and then this device's default would beat a level chosen on
+    // another device that upgraded first.
+    final namingLevelCandidate = namingLevelPref != NamingLevel.byDefault.id
+        ? namingLevelPref
+        : null;
     // Nothing to adopt (no pref, or only defaults): skip the row read.
     final unset =
         pscrRatioCandidate == null &&
             followViewportCandidate == null &&
-            zoomTimeOnlyCandidate == null
+            zoomTimeOnlyCandidate == null &&
+            namingLevelCandidate == null
         ? (
             pscrRatio: false,
             profileMetricsFollowViewport: false,
             profileZoomTimeOnly: false,
+            marineLifeNamingLevel: false,
           )
         : await _repository.unsetAdoptableColumns(diverId);
     final adoptPscrRatio = unset.pscrRatio ? pscrRatioCandidate : null;
@@ -2421,6 +2470,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         : null;
     final adoptZoomTimeOnly = unset.profileZoomTimeOnly
         ? zoomTimeOnlyCandidate
+        : null;
+    final adoptNamingLevel = unset.marineLifeNamingLevel
+        ? namingLevelCandidate
         : null;
 
     // Load settings from database
@@ -2432,12 +2484,14 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     final adopting =
         adoptPscrRatio != null ||
         adoptFollowViewport != null ||
-        adoptZoomTimeOnly != null;
+        adoptZoomTimeOnly != null ||
+        adoptNamingLevel != null;
     await _repository.adoptDeviceLocalValues(
       diverId,
       pscrRatio: adoptPscrRatio,
       profileMetricsFollowViewport: adoptFollowViewport,
       profileZoomTimeOnly: adoptZoomTimeOnly,
+      marineLifeNamingLevel: adoptNamingLevel,
     );
     final settings = adopting
         ? await _repository.getSettingsForDiver(diverId) ?? created
@@ -2593,6 +2647,13 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
             SettingsKeys.profileZoomTimeOnly,
             state.profileZoomTimeOnly,
           );
+          final namingLevel = state.marineLifeNamingLevel;
+          if (namingLevel != null) {
+            await prefs.setString(
+              SettingsKeys.marineLifeNamingLevel,
+              namingLevel,
+            );
+          }
         }
         // No diver yet: the device-local pref is the seascape knobs' only
         // store; it is adopted into the diver row and retired on the first
@@ -2971,6 +3032,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   /// Returns the dive types to alphabetical order (issue #5418).
   Future<void> resetDiveTypeOrder() =>
       _update((s) => s.copyWith(clearDiveTypeOrder: true));
+
+  /// Sets this diver's own order of dive roles (issue #5581), as dive role
+  /// ids in order.
+  Future<void> setDiveRoleOrder(List<String> ids) {
+    final copy = List<String>.unmodifiable(ids);
+    return _update((s) => s.copyWith(diveRoleOrder: copy));
+  }
+
+  /// Returns the dive roles to their default order (issue #5581).
+  Future<void> resetDiveRoleOrder() =>
+      _update((s) => s.copyWith(clearDiveRoleOrder: true));
 
   Future<void> setApplyDefaultTankToImports(bool value) =>
       _update((s) => s.copyWith(applyDefaultTankToImports: value));
@@ -3881,11 +3953,61 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setShowProfilePanelInTableView(bool value) =>
       _update((s) => s.copyWith(showProfilePanelInTableView: value));
 
+  /// Saves [sections] (visibility, fold state) without claiming the order as
+  /// the diver's own; that is [reorderDiveDetailSections]' job.
+  ///
+  /// The list is put in the form a read of the stored row gives back (see
+  /// `resolveDiveDetailOrder`, issue #5940): an order no default ever had
+  /// reads as the diver's own, and an older default reads as the current
+  /// one. Kept as given, the settings would hold an order and flag the row
+  /// never reads back, so the next comparison with it (a sync, a reload)
+  /// would see a change nobody made.
   Future<void> setDiveDetailSections(List<DiveDetailSectionConfig> sections) {
     final copy = List<DiveDetailSectionConfig>.unmodifiable(sections);
-    return _update((s) => s.copyWith(diveDetailSections: copy));
+    return _update((s) {
+      final resolved = resolveDiveDetailOrder(
+        copy,
+        flag: s.diveDetailOrderCustomised,
+      );
+      return s.copyWith(
+        diveDetailSections: List<DiveDetailSectionConfig>.unmodifiable(
+          resolved.sections,
+        ),
+        diveDetailOrderCustomised: resolved.customised,
+      );
+    });
   }
 
+  /// Saves [sections] as the diver's own arrangement of the dive detail
+  /// cards, after a drag (issue #5940). The order-customised flag is set in
+  /// the same save, and only when the order changed: a card dropped where it
+  /// was leaves the page following the default.
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) {
+    final copy = List<DiveDetailSectionConfig>.unmodifiable(sections);
+    return _update((s) {
+      final moved = !_sameSectionOrder(s.diveDetailSections, copy);
+      return s.copyWith(
+        diveDetailSections: copy,
+        diveDetailOrderCustomised: moved ? true : null,
+      );
+    });
+  }
+
+  static bool _sameSectionOrder(
+    List<DiveDetailSectionConfig> a,
+    List<DiveDetailSectionConfig> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id) return false;
+    }
+    return true;
+  }
+
+  /// Puts back the default order and visibility, and hands the order back
+  /// to the default, so a later default change reaches this diver again.
   Future<void> resetDiveDetailSections() =>
       _update((s) => s.copyWith(clearDiveDetailSections: true));
 
@@ -3966,6 +4088,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       ),
     },
   );
+
+  /// How readily marine life identification suggests a species, by
+  /// `NamingLevel` id (issue #5844). Per-diver, so every device names, and
+  /// counts to review, the same species.
+  Future<void> setMarineLifeNamingLevel(String id) =>
+      _update((s) => s.copyWith(marineLifeNamingLevel: id));
 
   Future<void> setO2CellUnit(O2CellUnit value) =>
       _update((s) => s.copyWith(o2CellUnit: value));

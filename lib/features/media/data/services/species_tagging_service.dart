@@ -3,8 +3,8 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/data/services/species_tag_removal.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
-import 'package:submersion/features/media/domain/services/app_tag_guards.dart';
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
@@ -21,12 +21,15 @@ class TagPhotosResult {
 
 /// Tags photos with species and keeps the dive log consistent while doing
 /// it: a photo is evidence, so a tag on a dive photo adds the dive's
-/// sighting of that species when none exists yet. Untagging never removes
-/// a sighting; the diver may have logged it independently.
+/// sighting of that species when none exists yet, and records that it did.
+/// Untagging takes that sighting again when nothing else uses it and the
+/// diver has not changed it (issue #5845); a sighting the diver logged
+/// before tagging always stays.
 class SpeciesTaggingService {
   final MediaSpeciesRepository _tags;
   final MediaRepository _media;
   final SpeciesRepository _species;
+  final SpeciesTagRemoval _removal;
 
   SpeciesTaggingService({
     required MediaSpeciesRepository tags,
@@ -34,7 +37,8 @@ class SpeciesTaggingService {
     required SpeciesRepository species,
   }) : _tags = tags,
        _media = media,
-       _species = species;
+       _species = species,
+       _removal = SpeciesTagRemoval(tags: tags, species: species);
 
   /// Tags [mediaId] by hand. A tag the app applied there for the species
   /// becomes the diver's (issue #4727), with its sighting, whichever came
@@ -57,11 +61,12 @@ class SpeciesTaggingService {
     if (diveId == null) {
       return _tags.addTag(mediaId: mediaId, speciesId: speciesId);
     }
-    final sightingId = await sightingIdFor(diveId, speciesId);
+    final sighting = await _findOrLogSighting(diveId, speciesId);
     return _tags.addTag(
       mediaId: mediaId,
       speciesId: speciesId,
-      sightingId: sightingId,
+      sightingId: sighting.id,
+      createdSighting: sighting.logged,
     );
   }
 
@@ -83,10 +88,12 @@ class SpeciesTaggingService {
     return TagPhotosResult(tagged: tagged, failures: failures);
   }
 
+  /// Removes a tag, with the sighting it logged (see [SpeciesTagRemoval]).
+  /// The same as [rejectTag]: one rule for every tag.
   Future<void> untagPhoto({
     required String mediaId,
     required String speciesId,
-  }) => _tags.removeTag(mediaId: mediaId, speciesId: speciesId);
+  }) => rejectTag(mediaId: mediaId, speciesId: speciesId);
 
   /// The tag linking [mediaId] and [speciesId], or null.
   Future<MediaSpeciesTag?> findTag(String mediaId, String speciesId) =>
@@ -144,118 +151,62 @@ class SpeciesTaggingService {
 
   /// Makes a tag the app applied the diver's own. Like a hand tag, a
   /// confirmed tag on a dive photo has the dive's sighting, so one is found
-  /// or created and linked when the tag has none. A hand tag is left alone.
+  /// or created and linked when the tag has none; one created now is
+  /// marked as the tag's. A hand tag is left alone.
   Future<void> confirmTag({
     required String mediaId,
     required String speciesId,
   }) async {
     final tag = await _tags.findTag(mediaId, speciesId);
     if (tag == null || !tag.unconfirmed) return;
-    String? sightingId;
+    ({String id, bool logged})? sighting;
     if (tag.sightingId == null) {
       final item = await _media.getMediaById(mediaId);
       final diveId = item == null ? null : await _sightingDive(item);
-      if (diveId != null) sightingId = await sightingIdFor(diveId, speciesId);
+      if (diveId != null) {
+        sighting = await _findOrLogSighting(diveId, speciesId);
+      }
     }
     await _tags.confirmTag(
       mediaId: mediaId,
       speciesId: speciesId,
-      sightingId: sightingId,
+      sightingId: sighting?.id,
+      createdSighting: sighting?.logged ?? false,
     );
   }
 
-  /// Removes a tag. When it was the app's and still unconfirmed, the
-  /// sighting and the species it created go with it, each only when nothing
-  /// else uses it and the diver has not changed it (see app_tag_guards).
-  /// When other unconfirmed app tags still use them, the "created" mark
-  /// passes to one of those instead, so the last of them to be rejected
-  /// takes them; a confirmed or hand tag still using them keeps them, as
-  /// the diver's. A confirmed tag is removed as a hand tag is: never its
-  /// sighting.
+  /// Removes a tag, by hand or the app's, confirmed or not, with what was
+  /// created for it: the sighting it logged, and a species the app created
+  /// for a tag still unconfirmed. See [SpeciesTagRemoval] for the guards.
   Future<void> rejectTag({
     required String mediaId,
     required String speciesId,
-  }) async {
-    final tag = await _tags.findTag(mediaId, speciesId);
-    if (tag == null) return;
-    await _tags.removeTag(mediaId: mediaId, speciesId: speciesId);
-    if (!tag.unconfirmed) return;
-    final sightingId = tag.sightingId;
-    if (tag.createdSighting && sightingId != null) {
-      await _removeCreatedSighting(tag, sightingId);
-    }
-    if (tag.createdSpecies) await _removeCreatedSpecies(tag);
-  }
+  }) => _removal.removeTag(mediaId: mediaId, speciesId: speciesId);
 
-  Future<void> _removeCreatedSighting(
-    MediaSpeciesTag tag,
-    String sightingId,
-  ) async {
-    // By its id, not through the photo's dive: the photo may have moved to
-    // another dive since, keeping its link to this sighting.
-    final sighting = await _species.getSightingById(sightingId);
-    if (sighting == null) return;
-    final others = await _tags.tagsForSighting(sightingId);
-    if (mayRemoveCreatedSighting(
-      sighting: sighting,
-      otherTagsPointingAtIt: others.length,
-    )) {
-      await _species.deleteSighting(sightingId);
-      return;
-    }
-    // Still the app's own: unchanged, and only its unconfirmed tags use it.
-    final unchanged = mayRemoveCreatedSighting(
-      sighting: sighting,
-      otherTagsPointingAtIt: 0,
-    );
-    if (unchanged && others.every((t) => t.unconfirmed)) {
-      await _tags.handOverCreatedMarks(others.first.id, sighting: true);
-    }
-  }
-
-  Future<void> _removeCreatedSpecies(MediaSpeciesTag tag) async {
-    final species = await _species.getSpeciesById(tag.speciesId);
-    if (species == null) return;
-    final onSite = await _species.isSpeciesOnAnySite(species.id);
-    final speciesHlc = await _species.hlcOf(species.id);
-    final inUse = onSite || await _species.isSpeciesInUse(species.id);
-    if (mayRemoveCreatedSpecies(
-      species: species,
-      speciesHlc: speciesHlc,
-      tagHlc: tag.hlc,
-      inUseElsewhere: inUse,
-    )) {
-      await _species.deleteSpecies(species.id);
-      return;
-    }
-    // Still the app's own: unedited, on no site, and tagged only by its
-    // unconfirmed tags (a sighting the app made goes with the last of them).
-    final others = await _tags.tagsOfSpecies(species.id);
-    final stillTheApps =
-        !onSite &&
-        others.isNotEmpty &&
-        others.every((t) => t.unconfirmed) &&
-        mayRemoveCreatedSpecies(
-          species: species,
-          speciesHlc: speciesHlc,
-          tagHlc: tag.hlc,
-          inUseElsewhere: false,
-        );
-    if (stillTheApps) {
-      await _tags.handOverCreatedMarks(others.first.id, species: true);
-    }
-  }
+  /// What untagging [speciesIds] from [mediaId] would delete besides the
+  /// tags, by table: see [SpeciesTagRemoval.reach].
+  Future<Map<String, int>> untagReach(
+    String mediaId,
+    Iterable<String> speciesIds, {
+    bool Function(MediaSpeciesTag tag)? leavesToo,
+    bool Function(List<MediaSpeciesTag> holders)? countsHere,
+  }) => _removal.reach(
+    mediaId,
+    speciesIds,
+    leavesToo: leavesToo ?? (_) => false,
+    countsHere: countsHere ?? (_) => true,
+  );
 
   /// Moves [mediaIds] onto [diveId] (`MediaRepository.reassignMediaToDive`)
   /// and takes their species tags along (issue #5122), as one History entry
   /// labelled as a move.
   ///
   /// A confirmed or hand tag gets the new dive's sighting of its species,
-  /// found or created: the rule [tagPhoto] follows for a photo already on a
-  /// dive. An unconfirmed tag the app applied links only to a sighting the
-  /// diver logged on the new dive, else to none, so confirming it later
-  /// creates one there. Sightings on the old dive stay: untagging never
-  /// removes a sighting, and neither does a move.
+  /// found or created (and marked as the tag's when created): the rule
+  /// [tagPhoto] follows for a photo already on a dive. An unconfirmed tag
+  /// the app applied links only to a sighting the diver logged on the new
+  /// dive, else to none, so confirming it later creates one there.
+  /// Sightings on the old dive stay: a move never removes a sighting.
   Future<void> moveMediaToDive(List<String> mediaIds, String diveId) async {
     if (mediaIds.isEmpty) return;
     await ChangeLogScope.bulk(
@@ -265,13 +216,17 @@ class SpeciesTaggingService {
         await _media.reassignMediaToDive(mediaIds, diveId);
         for (final mediaId in mediaIds) {
           for (final tag in await _tags.getTagsForMedia(mediaId)) {
-            final sightingId = tag.unconfirmed
-                ? await _existingSightingId(diveId, tag.speciesId)
-                : await sightingIdFor(diveId, tag.speciesId);
+            final sighting = tag.unconfirmed
+                ? (
+                    id: await _existingSightingId(diveId, tag.speciesId),
+                    logged: false,
+                  )
+                : await _findOrLogSighting(diveId, tag.speciesId);
             await _tags.setTagSighting(
               mediaId: mediaId,
               speciesId: tag.speciesId,
-              sightingId: sightingId,
+              sightingId: sighting.id,
+              createdSighting: sighting.logged,
             );
           }
         }
@@ -295,14 +250,22 @@ class SpeciesTaggingService {
     String diveId,
     String speciesId, {
     String? newId,
+  }) async => (await _findOrLogSighting(diveId, speciesId, newId: newId)).id;
+
+  /// [sightingIdFor], saying whether the sighting was [logged] now, so the
+  /// tag that caused it can record that it did (issue #5845).
+  Future<({String id, bool logged})> _findOrLogSighting(
+    String diveId,
+    String speciesId, {
+    String? newId,
   }) async {
     final existing = await _existingSightingId(diveId, speciesId);
-    if (existing != null) return existing;
+    if (existing != null) return (id: existing, logged: false);
     final created = await _species.addSighting(
       diveId: diveId,
       speciesId: speciesId,
       id: newId,
     );
-    return created.id;
+    return (id: created.id, logged: true);
   }
 }

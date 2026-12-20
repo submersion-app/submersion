@@ -13,6 +13,7 @@ String tagScopeName(AppLocalizations l10n, TagScope scope) => switch (scope) {
   TagScope.media => l10n.tags_manage_scope_media,
   TagScope.documents => l10n.tags_manage_scope_documents,
   TagScope.centers => l10n.tags_manage_scope_centers,
+  TagScope.buddies => l10n.tags_manage_scope_buddies,
 };
 
 /// Where [tag] is offered, such as "Dives · Sites", in scope order.
@@ -30,6 +31,7 @@ String tagScopeUseForLabel(AppLocalizations l10n, TagScope scope) =>
       TagScope.media => l10n.tags_manage_useForMedia,
       TagScope.documents => l10n.tags_manage_useForDocuments,
       TagScope.centers => l10n.tags_manage_useForCenters,
+      TagScope.buddies => l10n.tags_manage_useForBuddies,
     };
 
 /// How many items of the scope carry a tag, such as "3 sites".
@@ -41,6 +43,7 @@ String tagScopeCount(AppLocalizations l10n, TagScope scope, int count) =>
       TagScope.media => l10n.tags_manage_mediaCount(count),
       TagScope.documents => l10n.tags_manage_documentCount(count),
       TagScope.centers => l10n.tags_manage_centerCount(count),
+      TagScope.buddies => l10n.tags_manage_buddyCount(count),
     };
 
 /// What turning the scope off removes, for the narrowing confirmation.
@@ -52,4 +55,5 @@ String tagScopeNarrowLine(AppLocalizations l10n, TagScope scope, int count) =>
       TagScope.media => l10n.tags_manage_narrowDialog_media(count),
       TagScope.documents => l10n.tags_manage_narrowDialog_documents(count),
       TagScope.centers => l10n.tags_manage_narrowDialog_centers(count),
+      TagScope.buddies => l10n.tags_manage_narrowDialog_buddies(count),
     };

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -516,6 +517,22 @@ class MediaIdentificationService {
     }
   }
 
+  /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
+  /// are [toSpeciesId] (issue #5854): they are claimed for it, to be
+  /// accepted as it once its tag is written. Runs after any reconcile of
+  /// the same item under way, as a dismissal does. Never throws.
+  Future<void> reclaim(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) => _decisionWrites.run(mediaId, () async {
+    try {
+      await _identifications.reclaim(mediaId, fromSpeciesId, toSpeciesId);
+    } on Object catch (e) {
+      _log.debug('Could not re-name the animals on $mediaId', error: e);
+    }
+  });
+
   /// For media deleted for good: drops their queued requests and waits for
   /// the one running, if it is one of them, so that what it found is
   /// written before the caller purges it rather than after.
@@ -998,9 +1015,11 @@ class MediaIdentificationService {
     // The limit is read at every load check, so a new one is loaded before
     // the next photo or frame is looked at.
     final limit = _boxLimit();
+    // The people detector runs only behind its flag (issue #5887).
+    final people = diverDetectionEnabled ? pack.pack.peopleDetectorPath : null;
     final key =
         '${pack.pack.directory}|${pack.pack.manifest.packVersion}|'
-        '${limit ?? ''}';
+        '${limit ?? ''}|${people ?? ''}';
     if (_loadedModels == key && _engineHolds[_engine] == key) return;
     // Unknown until the load ends, which may leave the engine empty.
     _engineHolds[_engine] = null;
@@ -1009,6 +1028,7 @@ class MediaIdentificationService {
         pack.pack.manifest,
         detectorPaths: pack.pack.detectorPaths,
         classifierPath: pack.pack.classifierPath,
+        peopleDetectorPath: people,
       ).withBoxLimit(limit),
     );
     _loadedModels = key;

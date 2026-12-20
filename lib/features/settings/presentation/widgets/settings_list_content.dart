@@ -4,6 +4,7 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/haptic_feedback_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/settings_root_set_up_card.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -350,7 +351,7 @@ class _SettingsSectionTile extends StatelessWidget {
       case 'network':
         return context.l10n.settings_section_network_subtitle;
       case 'notifications':
-        return context.l10n.settings_section_notifications_subtitle;
+        return notificationsSectionSubtitle(context);
       case 'manage':
         return context.l10n.settings_section_manage_subtitle;
       case 'data':

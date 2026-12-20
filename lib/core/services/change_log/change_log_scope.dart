@@ -42,6 +42,10 @@ abstract final class ChangeLogLabels {
   static const bulkEdit = 'bulk_edit';
   static const bulkDelete = 'bulk_delete';
   static const deletedRecord = 'deleted_record';
+
+  /// A certification archived or restored from its page (issue #5601).
+  static const archiveCertification = 'archive_certification';
+  static const restoreCertification = 'restore_certification';
   static const merge = 'merge';
   static const undoMerge = 'undo_merge';
   static const undoRule = 'undo_rule';
@@ -56,6 +60,9 @@ abstract final class ChangeLogLabels {
   static const speciesReview = 'species_review';
   static const gearFileConversion = 'gear_file_conversion';
   static const galleryBackfill = 'gallery_backfill';
+
+  /// A connector's background poll linking new photos to dives (Immich).
+  static const connectorPoll = 'connector_poll';
   static const mediaCleanup = 'media_cleanup';
   static const accountMigration = 'account_migration';
   static const qualityRepair = 'quality_repair';

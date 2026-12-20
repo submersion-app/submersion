@@ -27,6 +27,31 @@ void main() {
     expect(primaryCertification(const []), isNull);
   });
 
+  test('an archived card is never primary while another is active (#5601)', () {
+    final result = primaryCertification([
+      cert('a', level: CertificationLevel.cmas1StarDiver),
+      cert(
+        'b',
+        level: CertificationLevel.cmas3StarDiver,
+      ).copyWith(isArchived: true),
+    ]);
+    expect(result!.id, 'a');
+  });
+
+  test('when every card is archived, the highest still answers', () {
+    final result = primaryCertification([
+      cert(
+        'a',
+        level: CertificationLevel.cmas1StarDiver,
+      ).copyWith(isArchived: true),
+      cert(
+        'b',
+        level: CertificationLevel.cmas3StarDiver,
+      ).copyWith(isArchived: true),
+    ]);
+    expect(result!.id, 'b');
+  });
+
   test('higher ladder position wins', () {
     final result = primaryCertification([
       cert('a', level: CertificationLevel.cmas1StarDiver),

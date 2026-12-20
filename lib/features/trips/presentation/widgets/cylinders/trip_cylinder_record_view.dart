@@ -267,9 +267,9 @@ Future<void> showUnlinkedTanksSheet(
 }
 
 /// One gap: the dive, then the tank. On a dive from two or more computers
-/// the tank also names its computer, since each computer's row for one
-/// cylinder would otherwise read the same (issue #2661), as the dive's
-/// cylinders card badges them.
+/// the tank also names the computers that recorded it, primary first (issue
+/// #5804), since each computer's row for one cylinder would otherwise read
+/// the same (issue #2661), as the dive's cylinders card badges them.
 class _UnlinkedTankTile extends ConsumerWidget {
   const _UnlinkedTankTile({
     super.key,
@@ -292,12 +292,25 @@ class _UnlinkedTankTile extends ConsumerWidget {
     final sources =
         ref.watch(diveDataSourcesProvider(tank.diveId)).value ??
         const <DiveDataSource>[];
-    final computer = tankSourceName(
+    final labels = sourceNameLabelsFor(context);
+    // A cylinder names every computer that recorded it, primary first (issue
+    // #5804); a row of no computer is named by the source it came from.
+    final recorders = tankRecorderNames(
       computerId: tank.computerId,
-      sourceId: tank.sourceId,
+      sharedComputerIds: tank.sharedComputerIds,
       sources: sources,
-      labels: sourceNameLabelsFor(context),
+      labels: labels,
     );
+    final computers = recorders.isNotEmpty
+        ? recorders
+        : [
+            ?tankSourceName(
+              computerId: tank.computerId,
+              sourceId: tank.sourceId,
+              sources: sources,
+              labels: labels,
+            ),
+          ];
     return ListTile(
       title: Text(
         [
@@ -309,7 +322,7 @@ class _UnlinkedTankTile extends ConsumerWidget {
       subtitle: Text(
         [
           l10n.trips_cylinders_record_tank(tank.tankOrder + 1),
-          ?computer,
+          ...computers,
         ].join(' · '),
       ),
       trailing: const Icon(Icons.edit),

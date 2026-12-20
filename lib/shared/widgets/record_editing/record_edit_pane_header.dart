@@ -42,8 +42,16 @@ class RecordEditPaneHeader extends StatelessWidget {
   final String? saveLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _header(context, constraints),
+  );
+
+  Widget _header(BuildContext context, BoxConstraints constraints) {
     final scheme = Theme.of(context).colorScheme;
+    // Measured from the header, the width of the pane it sits in, so a
+    // narrow pane at a large text size keeps Cancel and Save on it, as the
+    // full page's bar does (issue #5916).
+    final actionMaxWidth = constraints.maxWidth * kRecordEditActionMaxShare;
     final l10n = context.l10n;
     final waiting = isSaving || isBusy;
     // The same tint and accent rule as the full page's editing bar, so an
@@ -60,10 +68,13 @@ class RecordEditPaneHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Spacing.s8),
         child: Row(
           children: [
-            RecordEditAction(
-              label: l10n.forms_cancel,
-              onPressed: waiting ? null : onCancel,
-              style: RecordEditActionStyle.ring,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: actionMaxWidth),
+              child: RecordEditAction(
+                label: l10n.forms_cancel,
+                onPressed: waiting ? null : onCancel,
+                style: RecordEditActionStyle.ring,
+              ),
             ),
             const SizedBox(width: Spacing.s8),
             Expanded(
@@ -77,10 +88,13 @@ class RecordEditPaneHeader extends StatelessWidget {
               ),
             ),
             menu,
-            RecordEditAction(
-              label: saveLabel ?? l10n.forms_save,
-              onPressed: canSave && !waiting ? onSave : null,
-              busy: isSaving,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: actionMaxWidth),
+              child: RecordEditAction(
+                label: saveLabel ?? l10n.forms_save,
+                onPressed: canSave && !waiting ? onSave : null,
+                busy: isSaving,
+              ),
             ),
           ],
         ),

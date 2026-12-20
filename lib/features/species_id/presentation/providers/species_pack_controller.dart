@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
@@ -481,6 +482,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
           pack.manifest,
           detectorPaths: pack.detectorPaths,
           classifierPath: pack.classifierPath,
+          peopleDetectorPath: diverDetectionEnabled
+              ? pack.peopleDetectorPath
+              : null,
         ),
       );
     } on Object catch (e) {

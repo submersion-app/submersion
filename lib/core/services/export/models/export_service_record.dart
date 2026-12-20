@@ -13,6 +13,10 @@ class ServiceRecord {
   /// untagged.
   final String? serviceKindId;
   final DateTime serviceDate;
+
+  /// The wall-clock time of day the service was done, in minutes after
+  /// midnight (issue #5851); null when none was given.
+  final int? serviceTimeMinutes;
   final String? provider;
   final double? cost;
   final String currency;
@@ -28,6 +32,7 @@ class ServiceRecord {
     required this.serviceCategory,
     this.serviceKindId,
     required this.serviceDate,
+    this.serviceTimeMinutes,
     this.provider,
     this.cost,
     this.currency = 'USD',

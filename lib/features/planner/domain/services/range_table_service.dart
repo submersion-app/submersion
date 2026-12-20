@@ -4,6 +4,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 
@@ -166,8 +167,10 @@ class RangeTableService {
   /// its bottom time includes the descent (#5183), but a delta that eats
   /// into the descent would leave a variant with no bottom.
   int? _shortestBottomMinutes(domain.DivePlan plan, double descentRate) {
-    final ordered = List<PlanSegment>.from(plan.segments)
-      ..sort((a, b) => a.order.compareTo(b.order));
+    // An overhead plan's bottom is on its way in, which [deviatePlan]
+    // varies: its generated exit swims the bottom back, longer or shorter
+    // with a current, and would otherwise be found instead (issue #5534).
+    final ordered = withoutOverheadSegments(plan.segments);
     const chain = SegmentChain();
     final legs = chain.resolve(ordered);
     final bottomIndex = chain.bottomLegIndex(legs, descentRate: descentRate);

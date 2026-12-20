@@ -20,6 +20,7 @@ class DropboxConnectDialog extends StatefulWidget {
     required this.provider,
     this.openUri,
     this.expectedAccount,
+    this.expectedAccountId,
     this.onDifferentAccount,
     super.key,
   });
@@ -30,6 +31,11 @@ class DropboxConnectDialog extends StatefulWidget {
   /// The account this sign-in must be; another closes the dialog with false
   /// after telling [onDifferentAccount] which it was (issue #3811).
   final String? expectedAccount;
+
+  /// The Dropbox `account_id` this sign-in must be, where the roster holds
+  /// one; it decides over [expectedAccount], an email several accounts can
+  /// share.
+  final String? expectedAccountId;
   final ValueChanged<String>? onDifferentAccount;
 
   @override
@@ -145,6 +151,7 @@ class _DropboxConnectDialogState extends State<DropboxConnectDialog> {
       await widget.provider.completeAuthorization(
         code,
         expectedAccount: widget.expectedAccount,
+        expectedAccountId: widget.expectedAccountId,
       );
       if (mounted) Navigator.of(context).pop(true);
     } on CloudAccountMismatchException catch (e) {

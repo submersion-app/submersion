@@ -18,6 +18,7 @@ import 'package:submersion/features/maps/presentation/pages/dive_activity_map_pa
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -226,7 +227,7 @@ void main() {
       await tester.pump();
       expect(_camera(tester).center.latitude, closeTo(45.0, 1e-6));
 
-      await tester.tap(find.byIcon(Icons.zoom_out_map));
+      await tester.tap(find.byIcon(kFitAllIcon));
       await tester.pump();
 
       // Back to the framing the page opened with, which shows both sites.
