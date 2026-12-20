@@ -64,6 +64,28 @@ Duration? lakePackRetry(int retryCount, Object error) =>
     ? null
     : ProviderContainer.defaultRetry(retryCount, error);
 
+/// [provider]'s value for a resolve, without waiting out a failure: the
+/// value it holds, else at once the error it holds, else its first fetch.
+/// While a retry is pending the provider's future does not settle, so
+/// awaiting it held every resolve near the pack's lakes (and every cached
+/// lake grid) until the last retry failed, which offline takes minutes.
+Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider) {
+  final state = ref.read(provider);
+  if (state.hasValue) return Future.value(state.value as T);
+  if (state.hasError) {
+    return Future.error(state.error!, state.stackTrace);
+  }
+  return ref.read(provider.future);
+}
+
+/// The lake locator for a resolve, see [readSettled]. The manifest is read
+/// first: while it is being retried the locator, which waits for it, is
+/// only loading and holds no error of its own.
+Future<LakeLocator?> readLakeLocator(Ref ref) async {
+  await readSettled(ref, lakePackManifestProvider);
+  return readSettled(ref, lakeLocatorProvider);
+}
+
 /// The lake pack water a point (a dive site) lies in or next to.
 final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
   ref,

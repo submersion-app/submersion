@@ -194,6 +194,20 @@ void main() {
     expect(await s.probe(const GeoPoint(12.16, -68.29)), isNull);
   });
 
+  test('a slow pack holds a site at its lakes for a bounded time', () async {
+    // Unbounded, a pack being retried held every new site near its lakes
+    // until the last retry failed.
+    final s = LakePackSource(
+      locator: () => Completer<LakeLocator?>().future,
+      tiles: () async => _Repo(),
+      nearWait: const Duration(milliseconds: 10),
+    );
+    await expectLater(
+      s.probe(inLake),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+  });
+
   test('once a manifest was read, its waters decide what is near', () async {
     var offline = false;
     final s = LakePackSource(

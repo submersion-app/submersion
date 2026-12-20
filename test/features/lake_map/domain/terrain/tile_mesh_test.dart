@@ -300,6 +300,19 @@ void main() {
     await expectLater(pool.run(job(ramp(8), 8)), throwsStateError);
   });
 
+  test('a replacement that dies at start-up fails jobs, not hangs', () async {
+    // Its spawn waited for a handshake that never came, so a job waiting
+    // for the replacement waited for good.
+    final pool = await TileMeshPool.start(1);
+    addTearDown(pool.close);
+    pool.debugReplacementsDieAtStart = true;
+    await pool.debugKillWorker(0);
+    await expectLater(
+      pool.run(job(ramp(8), 8)).timeout(const Duration(seconds: 20)),
+      throwsStateError,
+    );
+  });
+
   test('a closed pool refuses new jobs', () async {
     final pool = await TileMeshPool.start(1);
     pool.close();

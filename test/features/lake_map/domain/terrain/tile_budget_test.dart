@@ -77,6 +77,17 @@ void main() {
     expect(b.value, 578);
   });
 
+  test('a small rise in memory while settling does not end the settle', () {
+    // Ordinary allocation moves the resident size a little either way; a
+    // settle that ended on any rise shrank the budget every second.
+    final b = warm(
+      TileBudget(start: 800, min: 250, max: 1500, memoryCeilingBytes: 1000),
+    );
+    second(b, 8.3, rss: 1100);
+    second(b, 8.3, rss: 1101);
+    expect(b.value, 680);
+  });
+
   test('memory still growing after a shrink shrinks again at once', () {
     final b = warm(
       TileBudget(start: 800, min: 250, max: 1500, memoryCeilingBytes: 1000),

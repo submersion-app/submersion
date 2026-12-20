@@ -91,6 +91,58 @@ void main() {
     expect(await retrying.future, isA<LakePackException>());
   });
 
+  group('read for a resolve', () {
+    // Waiting for the provider's future while a retry is pending held a
+    // resolve (and every cached lake grid) until the last retry failed.
+    Future<void> failing(ProviderContainer c) {
+      final seen = Completer<void>();
+      c.listen(lakePackManifestProvider, (_, next) {
+        if (next.hasError && !seen.isCompleted) seen.complete();
+      }, fireImmediately: true);
+      return seen.future;
+    }
+
+    test('a manifest being retried fails at once', () async {
+      final c = _container(
+        (req) async => throw http.ClientException('offline'),
+      );
+      final read = Provider(
+        (ref) =>
+            () => readSettled(ref, lakePackManifestProvider),
+      );
+      await failing(c);
+      await expectLater(
+        c.read(read)().timeout(const Duration(seconds: 1)),
+        throwsA(isA<LakePackException>()),
+      );
+    });
+
+    test('the locator fails at once while the manifest is retried', () async {
+      final c = _container(
+        (req) async => throw http.ClientException('offline'),
+      );
+      final read = Provider(
+        (ref) =>
+            () => readLakeLocator(ref),
+      );
+      await failing(c);
+      await expectLater(
+        c.read(read)().timeout(const Duration(seconds: 1)),
+        throwsA(isA<LakePackException>()),
+      );
+    });
+
+    test('a first fetch is waited for', () async {
+      final c = _container((req) async => http.Response('', 404));
+      final read = Provider(
+        (ref) =>
+            () => readSettled(ref, lakePackManifestProvider),
+      );
+      expect(await c.read(read)(), isNull);
+      expect(await c.read(read)(), isNull); // and then read as loaded
+    });
+  });
+
   test('only an unusable pack is left unretried', () {
     Duration? retry(LakePackFailure reason) =>
         lakePackRetry(0, LakePackException(reason));

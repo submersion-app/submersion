@@ -30,6 +30,11 @@ class TileMeshPool {
   var _closed = false;
   final Set<Future<void>> _replacing = {};
 
+  /// Replacement workers end before their handshake, as one starting out
+  /// of memory would (tests only).
+  @visibleForTesting
+  bool debugReplacementsDieAtStart = false;
+
   /// Starts [size] workers (at least one). If one fails to start, the ones
   /// already running are stopped and the error is rethrown.
   static Future<TileMeshPool> start(int size, {int maxRespawns = 8}) async {
@@ -101,7 +106,7 @@ class TileMeshPool {
     if (_closed || _respawns >= maxRespawns) return;
     _respawns++;
     late final Future<void> replacing;
-    replacing = _Worker.spawn()
+    replacing = _Worker.spawn(dieAtStart: debugReplacementsDieAtStart)
         .then((fresh) {
           if (_closed) {
             fresh.close();
@@ -120,11 +125,17 @@ class TileMeshPool {
 }
 
 class _Worker {
-  _Worker(this._isolate, this._send, this._receive, this._exit) {
+  _Worker(
+    this._isolate,
+    this._send,
+    this._receive,
+    this._exit,
+    Stream<Object?> exits,
+  ) {
     // A worker that dies (out of memory, an error outside a job) fails its
     // waiting calls instead of leaving them pending for good, and tells the
     // pool, which replaces it.
-    _exit.listen((_) {
+    exits.listen((_) {
       close();
       if (!_died.isCompleted) _died.complete();
     });
@@ -158,26 +169,42 @@ class _Worker {
 
   int get pending => _calls.length;
 
-  static Future<_Worker> spawn() async {
+  static Future<_Worker> spawn({bool dieAtStart = false}) async {
     final receive = ReceivePort();
     final results = ReceivePort();
     final exit = ReceivePort();
+    // Broadcast, so the start-up watch below and the worker can both listen.
+    final exits = exit.asBroadcastStream();
     final ready = Completer<SendPort>();
-    receive.listen((m) => ready.complete(m as SendPort));
+    receive.listen((m) {
+      if (!ready.isCompleted) ready.complete(m as SendPort);
+    });
+    // An isolate that ends before its handshake (out of memory at start-up,
+    // often why the worker it replaces died) fails the spawn: waiting for
+    // the handshake kept the pool's replacement, and every job waiting for
+    // it, pending for good.
+    final startUp = exits.listen((_) {
+      if (!ready.isCompleted) {
+        ready.completeError(StateError('tile mesh worker ended at start-up'));
+      }
+    });
+    Isolate? isolate;
     try {
-      final isolate = await Isolate.spawn(
+      isolate = await Isolate.spawn(
         _main,
-        (receive.sendPort, results.sendPort),
+        (receive.sendPort, results.sendPort, dieAtStart),
         onExit: exit.sendPort,
         onError: exit.sendPort,
       );
       final send = await ready.future;
-      return _Worker(isolate, send, results, exit);
+      return _Worker(isolate, send, results, exit, exits);
     } on Object {
+      isolate?.kill(priority: Isolate.immediate);
       results.close();
       exit.close();
       rethrow;
     } finally {
+      await startUp.cancel();
       receive.close();
     }
   }
@@ -203,8 +230,9 @@ class _Worker {
     return completer.future;
   }
 
-  static void _main((SendPort, SendPort) ports) {
-    final (handshake, results) = ports;
+  static void _main((SendPort, SendPort, bool) ports) {
+    final (handshake, results, dieAtStart) = ports;
+    if (dieAtStart) Isolate.exit();
     final inbox = ReceivePort();
     handshake.send(inbox.sendPort);
     inbox.listen((message) {

@@ -36,6 +36,7 @@ class LakePackSource implements BathymetrySource {
     this.maxCells = 2048,
     this.maxTiles = 64,
     this.farWait = const Duration(seconds: 3),
+    this.nearWait = const Duration(seconds: 15),
   }) : _locator = locator,
        _tiles = tiles;
 
@@ -50,6 +51,11 @@ class LakePackSource implements BathymetrySource {
   /// almost certainly declines there, and an unreachable pack must not
   /// hold up a site at sea (a failure being retried keeps it pending).
   final Duration farWait;
+
+  /// How long a point near the pack's waters waits for the pack before the
+  /// probe fails as transient (no grid is then cached as final). A first
+  /// fetch of the manifest and outlines can take two request timeouts.
+  final Duration nearWait;
 
   LakePackManifest? _seenManifest;
 
@@ -129,8 +135,9 @@ class LakePackSource implements BathymetrySource {
   /// be read right now (network) or is published but unusable (a newer
   /// schema, a broken manifest) throws [BathymetryFetchException] for a
   /// point near its waters: the resolver must not cache another source's
-  /// grid as final for a lake the pack covers. Anywhere else it declines,
-  /// after at most [farWait], as [BathymetrySource.probe] asks: failing
+  /// grid as final for a lake the pack covers, after at most [nearWait].
+  /// Anywhere else it declines, after at most [farWait], as
+  /// [BathymetrySource.probe] asks: failing
   /// there would keep an unrelated site (at sea, say) from caching its grid
   /// for as long as the pack cannot be read.
   Future<LakeLocator?> _safeLocator(GeoPoint center) async {
@@ -138,7 +145,7 @@ class LakePackSource implements BathymetrySource {
     final LakeLocator? locator;
     try {
       final pending = _locator();
-      locator = near ? await pending : await pending.timeout(farWait);
+      locator = await pending.timeout(near ? nearWait : farWait);
     } on Object catch (e) {
       if (!near) return null;
       _log.debug('Lake pack unavailable', error: e);

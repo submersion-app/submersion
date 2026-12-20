@@ -103,7 +103,8 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     final db = LocalCacheDatabaseService.instance.database;
     late final BathymetryRepository repository;
     final lakePack = LakePackSource(
-      locator: () => ref.read(lakeLocatorProvider.future),
+      // Read without waiting out a pack being retried (see readSettled).
+      locator: () => readLakeLocator(ref),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
       // Grids of lake revisions no longer published go when a manifest is
       // first seen; cached rows never expire on their own.
@@ -117,7 +118,7 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // is served, since serving it runs no resolve (and so no onManifest).
       cachedSourceCurrent: (sourceId) => LakePackSource.isCurrentGrid(
         sourceId,
-        () => ref.read(lakePackManifestProvider.future),
+        () => readSettled(ref, lakePackManifestProvider),
       ),
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as

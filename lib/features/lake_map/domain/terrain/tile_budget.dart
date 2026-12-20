@@ -80,6 +80,11 @@ class TileBudget {
   int _memorySettle = 0;
   int _rssAtShrink = 0;
 
+  /// Growth past the resident size at a memory shrink, as a fraction of it,
+  /// that ends the settle early: ordinary allocation moves the resident
+  /// size a little either way, and ending on any rise shrank every second.
+  static const memoryGrowthMargin = 0.02;
+
   /// Records one frame; evaluates once a second and returns true when the
   /// budget changed. [limiting]: the terrain had to coarsen its detail to
   /// stay within the budget, so more tiles would show more. (A gate on "no
@@ -109,8 +114,9 @@ class TileBudget {
     final ceiling = memoryCeilingBytes;
     if (ceiling == null || rss <= ceiling) _memorySettle = 0;
     // Still settling after a memory shrink: shrink again only if the
-    // resident size kept growing past where it was then.
-    final settling = _memorySettle > 0 && rss <= _rssAtShrink;
+    // resident size kept growing clearly past where it was then.
+    final settling =
+        _memorySettle > 0 && rss <= _rssAtShrink * (1 + memoryGrowthMargin);
     if (_memorySettle > 0) _memorySettle--;
     if (ceiling != null && rss > ceiling && !settling) {
       value = math.max(min, (value * 0.85).round());
