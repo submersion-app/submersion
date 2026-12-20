@@ -129,10 +129,36 @@ class SpeciesPackStore {
     candidates.sort((a, b) => modified[b.path]!.compareTo(modified[a.path]!));
     for (final dir in candidates) {
       final pack = await _read(dir);
-      if (pack != null) return _withPeopleRepaired(pack, dir);
+      if (pack == null) continue;
+      await _dropLeftAside(dir);
+      return _withPeopleRepaired(pack, dir);
     }
     return null;
   }
+
+  /// Removes a people model a diver model take set aside and never put
+  /// back or deleted, because the app stopped mid-take (issue #5887): the
+  /// pack runs the model its manifest lists or none, never the one set
+  /// aside, and the folder would count toward its size until the next
+  /// version. Left alone while a take runs in [dir], whose failure would
+  /// put it back. Never throws.
+  Future<void> _dropLeftAside(Directory dir) async {
+    try {
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is! Directory || !entity.path.endsWith(_keptSuffix)) {
+          continue;
+        }
+        // Asked at each one: a take may begin while the folder is listed.
+        if (_taking.contains(dir.path)) return;
+        await entity.delete(recursive: true);
+      }
+    } on FileSystemException catch (e) {
+      _log.warning('Could not remove a people model set aside', error: e);
+    }
+  }
+
+  /// Pack folders with a diver model take under way ([adoptPeopleModel]).
+  final Set<String> _taking = {};
 
   /// [pack] with its people model unpacked when an older app installed it
   /// and left the model zipped beside it, since it unpacks only the models
@@ -387,6 +413,22 @@ class SpeciesPackStore {
         'the downloaded people model is not the one listed',
       );
     }
+    // Marked first: a read beside the take leaves what it sets aside.
+    _taking.add(pack.directory);
+    try {
+      return await _takePeopleModel(pack, manifest, entry, zip);
+    } finally {
+      _taking.remove(pack.directory);
+    }
+  }
+
+  /// [adoptPeopleModel] once [zip] has checked out as [entry].
+  Future<InstalledPack> _takePeopleModel(
+    InstalledPack pack,
+    SpeciesPackManifest manifest,
+    PackFile entry,
+    File zip,
+  ) async {
     // The model the pack runs now is set aside rather than deleted until
     // the new one is in, so a take that fails puts it back.
     final kept = await _setPeopleAside(pack);
@@ -438,12 +480,14 @@ class SpeciesPackStore {
     InstalledPack pack,
   ) async {
     final people = pack.manifest.peopleDetectorFor(engine);
-    if (people == null || pack.peopleDetectorPath == null) return null;
+    if (people == null) return null;
     final home = p.join(pack.directory, people.detector.file);
-    final folder = Directory(home);
-    if (!await folder.exists()) return null;
+    // One a take cut short left goes first, whether or not a model is home:
+    // a take stopped just after setting its model aside left none there.
     final aside = Directory('$home$_keptSuffix');
     if (await aside.exists()) await aside.delete(recursive: true);
+    final folder = Directory(home);
+    if (pack.peopleDetectorPath == null || !await folder.exists()) return null;
     return (aside: await folder.rename(aside.path), home: home);
   }
 

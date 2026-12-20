@@ -151,9 +151,13 @@ class DiverModelController extends Notifier<DiverModelState> {
             throw const PackDownloadException(PackDownloadFailure.cancelled);
           }
           final now = await store.installed();
+          // A check that could not read the published manifest meanwhile
+          // (a timeout against the busy link) says nothing new: the one
+          // this download was made for stands. Only a newer one cancels it.
           final offer = _offerFrom(
             now,
-            ref.read(speciesPackControllerProvider.notifier).published,
+            ref.read(speciesPackControllerProvider.notifier).published ??
+                published,
           );
           if (now == null ||
               offer == null ||

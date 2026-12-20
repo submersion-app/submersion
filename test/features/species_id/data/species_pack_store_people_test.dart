@@ -79,6 +79,33 @@ class _HeldFile implements File {
       throw UnsupportedError('${invocation.memberName}');
 }
 
+/// A store whose first manifest adoption waits for [gate]: a diver model
+/// take is held there, its old model already set aside.
+class _GatedAdoption extends SpeciesPackStore {
+  _GatedAdoption(String support)
+    : super(supportPath: () async => support, engine: 'coreml');
+
+  Completer<void>? gate;
+
+  /// Completes when the held adoption is reached.
+  final reached = Completer<void>();
+
+  @override
+  Future<InstalledPack> adoptManifest(
+    InstalledPack pack,
+    SpeciesPackManifest manifest, {
+    File? names,
+  }) async {
+    final held = gate;
+    gate = null;
+    if (held != null) {
+      reached.complete();
+      await held.future;
+    }
+    return super.adoptManifest(pack, manifest, names: names);
+  }
+}
+
 /// A format 2 pack with one fish detector and, unless [people] is null, a
 /// people detector whose Core ML model is [people], listed by its real
 /// size and digest. [listed] overrides the listed digest.
@@ -344,6 +371,77 @@ void main() {
         );
       },
     );
+
+    test(
+      'a model a take cut short set aside goes when the pack is next read',
+      () async {
+        final first = _manifest('2026.12.1', people: _peopleZip);
+        await stage(first, people: _peopleZip);
+        final pack = await store.install(first);
+        // The app stopped mid-take, after a model was set aside.
+        final aside = Directory(p.join(pack.directory, 'detector-people.kept'))
+          ..createSync();
+        File(p.join(aside.path, 'weights.bin')).writeAsBytesSync(Uint8List(16));
+
+        final now = (await newStore().installed())!;
+
+        expect(aside.existsSync(), isFalse);
+        expect(now.peopleDetectorPath, pack.peopleDetectorPath);
+      },
+    );
+
+    test(
+      'a take clears what a take cut short set aside, though no model is home',
+      () async {
+        final first = _manifest('2026.12.1', people: _peopleZip);
+        await stage(first, people: _peopleZip);
+        final pack = await store.install(first);
+        // Stopped right after the model was set aside: none is home.
+        Directory(
+          p.join(pack.directory, 'detector-people'),
+        ).renameSync(p.join(pack.directory, 'detector-people.kept'));
+        final offered = _manifest('2026.12.1', people: anotherModel());
+
+        final taken = await store.adoptPeopleModel(
+          pack,
+          offered,
+          await downloaded(pack, offered, anotherModel()),
+        );
+
+        expect(taken.peopleDetectorPath, isNotNull);
+        expect(
+          Directory(
+            p.join(pack.directory, 'detector-people.kept'),
+          ).existsSync(),
+          isFalse,
+        );
+      },
+    );
+
+    test('a read while a take runs leaves the model it set aside', () async {
+      final first = _manifest('2026.12.1', people: _peopleZip);
+      await stage(first, people: _peopleZip);
+      final pack = await store.install(first);
+      final gate = Completer<void>();
+      final taking = _GatedAdoption(support.path)..gate = gate;
+      final offered = _manifest('2026.12.1', people: anotherModel());
+
+      final take = taking.adoptPeopleModel(
+        pack,
+        offered,
+        await downloaded(pack, offered, anotherModel()),
+      );
+      await taking.reached.future;
+      final aside = Directory(p.join(pack.directory, 'detector-people.kept'));
+      expect(aside.existsSync(), isTrue);
+      await taking.installed();
+
+      // A failed take would put it back: a read must not take it away.
+      expect(aside.existsSync(), isTrue);
+      gate.complete();
+      await take;
+      expect(aside.existsSync(), isFalse);
+    });
 
     test('a partial download is no zip to take again', () async {
       final pack = await installedWithout();

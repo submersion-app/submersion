@@ -41,8 +41,14 @@ class _Client extends SpeciesPackManifestClient {
 
   SpeciesPackManifest? manifest;
 
+  /// Set to make the fetch fail, as a timeout does.
+  Object? failure;
+
   @override
-  Future<SpeciesPackManifest?> fetch() async => manifest;
+  Future<SpeciesPackManifest?> fetch() async {
+    if (failure != null) throw failure!;
+    return manifest;
+  }
 }
 
 class _Downloader extends SpeciesPackDownloader {
@@ -108,12 +114,16 @@ class _Store extends SpeciesPackStore {
   /// Holds a take, once begun, until completed.
   Completer<void>? takeGate;
 
+  /// Completes when a take begins.
+  final takeBegun = Completer<void>();
+
   @override
   Future<InstalledPack> adoptPeopleModel(
     InstalledPack pack,
     SpeciesPackManifest manifest,
     File zip,
   ) async {
+    if (!takeBegun.isCompleted) takeBegun.complete();
     await takeGate?.future;
     taken.add(p.basename(zip.path));
     takenWith.add((pack.manifest, manifest));
@@ -309,6 +319,31 @@ void main() {
     expect(publishedManifest, _withPeopleRecredited);
   });
 
+  test('a check that cannot read the manifest during the download still '
+      'takes the model', () async {
+    await offer();
+    downloader.gate = Completer<void>();
+    final done = container
+        .read(diverModelControllerProvider.notifier)
+        .download();
+    await Future<void>.delayed(Duration.zero);
+    // The page comes back and its check times out against the busy link.
+    client.failure = const PackDownloadException(
+      PackDownloadFailure.network,
+      'timeout',
+    );
+    await container.read(speciesPackControllerProvider.notifier).refresh();
+    expect(
+      container.read(speciesPackControllerProvider.notifier).published,
+      isNull,
+    );
+
+    downloader.gate!.complete();
+    await done;
+
+    expect(store.taken, ['people.download']);
+  });
+
   test('the pack\'s size shown follows the model taken', () async {
     await offer();
     store.size = 50000123;
@@ -429,7 +464,9 @@ void main() {
     final notifier = container.read(diverModelControllerProvider.notifier);
 
     final done = notifier.download();
-    await pumpEventQueue();
+    // The download writes a real file first, which an event queue pump
+    // does not wait out.
+    await store.takeBegun.future;
 
     expect(
       container.read(diverModelControllerProvider),
