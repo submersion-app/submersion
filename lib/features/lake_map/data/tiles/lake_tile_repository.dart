@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/pmtiles_reader.dart';
 import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+const _log = LoggerService('lakeTileRepository');
 
 /// Opens a byte source for a remote archive; tests replace it.
 typedef RemoteSourceFactory = RangeSource Function(Uri url);
@@ -38,7 +41,16 @@ class LakeTileRepository {
     final open = await _reader(water);
     final bytes = await open.reader.tile(z, x, y);
     if (bytes != null && !open.local) {
-      await cache.put(water, z, x, y, bytes);
+      // Not awaited: the cache serves the tile at once, and the reader must
+      // not wait for this write and every write queued before it.
+      unawaited(
+        cache
+            .put(water, z, x, y, bytes)
+            .catchError(
+              (Object e) =>
+                  _log.warning('Could not cache a lake tile', error: e),
+            ),
+      );
     }
     return bytes;
   }
@@ -48,10 +60,28 @@ class LakeTileRepository {
       (await _reader(water)).reader.header;
 
   /// Drops the open reader of [water], so the next read picks up a new
-  /// offline copy or its removal.
+  /// offline copy. Remove an offline copy with [removeOffline] instead,
+  /// which closes the readers before deleting.
   Future<void> reopen(LakeWater water) async {
     final open = _readers.remove(_key(water));
     if (open != null) await _closeQuietly(open);
+  }
+
+  /// Removes [water]'s offline copy (every revision). Its readers are closed
+  /// first: Windows cannot delete an archive that is open, and a reader left
+  /// on a removed file would go on reading it. Throws
+  /// [LakeDownloadException] when a file could not be deleted.
+  Future<void> removeOffline(LakeWater water) async {
+    final store = offline;
+    if (store == null) return;
+    final ours = [
+      for (final k in _readers.keys)
+        if (k.startsWith('${water.id}@')) k,
+    ];
+    for (final k in ours) {
+      await _closeQuietly(_readers.remove(k)!);
+    }
+    await store.remove(water);
   }
 
   Future<void> close() async {

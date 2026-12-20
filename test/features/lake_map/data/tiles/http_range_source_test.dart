@@ -134,6 +134,39 @@ void main() {
     );
   });
 
+  test('a timed-out request is aborted before the retry', () async {
+    final aborted = <int>[];
+    var attempts = 0;
+    final source = HttpRangeSource(
+      _signed,
+      client: MockClient.streaming((req, _) {
+        final attempt = attempts++;
+        final answer = Completer<http.StreamedResponse>();
+        unawaited(
+          (req as http.Abortable).abortTrigger!.whenComplete(() {
+            aborted.add(attempt);
+            answer.completeError(http.RequestAbortedException(req.url));
+          }),
+        );
+        return answer.future; // the server never answers
+      }),
+      timeout: const Duration(milliseconds: 20),
+      retries: 1,
+      retryPause: Duration.zero,
+    );
+    await expectLater(source.read(0, 4), throwsA(isA<RangeReadException>()));
+    await Future<void>.delayed(Duration.zero);
+    expect(aborted, [0, 1]);
+  });
+
+  test('a closed source fails at once instead of retrying', () async {
+    final s = _Server()..failuresLeft = 10;
+    final source = _source(s);
+    await source.close();
+    await expectLater(source.read(0, 4), throwsA(isA<RangeReadException>()));
+    expect(s.assetHits + s.signedHits, 0);
+  });
+
   test('at most six requests run at once', () async {
     final s = _Server();
     final source = _source(s);
