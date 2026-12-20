@@ -28,6 +28,19 @@ LodSelection pick(
 );
 
 void main() {
+  test('the water surface lives within the archive zoom range', () {
+    TerrainLodSelector at(int rootZoom, int maxZoom) => TerrainLodSelector(
+      frame: LocalFrame(8.3, 47.0),
+      roots: [TileId(rootZoom, 0, 0)],
+      maxZoom: maxZoom,
+    );
+    expect(at(10, 17).waterZoom, 14);
+    expect(at(10, 12).waterZoom, 12);
+    // A small lake whose archive starts finer than zoom 14: its root tiles
+    // carry the surface, or it would have none.
+    expect(at(15, 18).waterZoom, 15);
+  });
+
   test('only the root is wanted before anything is loaded', () {
     final s = selector();
     final sel = pick(s, const Vec3(0, 3000, 0), {});

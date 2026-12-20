@@ -70,11 +70,7 @@ class BathymetryRepository {
   /// exactly like legitimate ones and `_load` serves them before the
   /// resolver runs, so without this bump a site already downgraded by one
   /// network hiccup would stay downgraded forever.
-  ///
-  /// v7 (#1511): the lake pack became the first tier. Without this, a site
-  /// at a pack lake that swissBATHY3D never covered (Wörthersee) would keep
-  /// its cached coarse GMRT grid forever.
-  static const String selectionGeneration = 'v7';
+  static const String selectionGeneration = 'v6';
   static const double quantumDeg = 0.02;
 
   final LocalCacheDatabase _db;
@@ -644,6 +640,32 @@ class BathymetryRepository {
     final stale = {for (final id in ids) ?id}.difference(current);
     if (stale.isEmpty) return;
     await (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
+  }
+
+  /// Deletes the rows whose cell centre [claimed] returns true for, except
+  /// those whose source id starts with [exceptSourcePrefix]: cells resolved
+  /// before a better regional source knew it covered them (the lake pack's
+  /// lakes, issue #1511), so the next lookup resolves them again.
+  Future<void> clearRowsClaimedBy(
+    bool Function(GeoPoint center) claimed, {
+    required String exceptSourcePrefix,
+  }) async {
+    final t = _db.bathymetryCache;
+    final rows =
+        await (_db.selectOnly(t)
+              ..addColumns([t.cacheKey, t.centerLat, t.centerLon])
+              ..where(
+                t.sourceId.isNull() |
+                    t.sourceId.like('$exceptSourcePrefix%').not(),
+              ))
+            .get();
+    final keys = [
+      for (final row in rows)
+        if (claimed(GeoPoint(row.read(t.centerLat)!, row.read(t.centerLon)!)))
+          row.read(t.cacheKey)!,
+    ];
+    if (keys.isEmpty) return;
+    await (_db.delete(t)..where((r) => r.cacheKey.isIn(keys))).go();
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,

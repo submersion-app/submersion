@@ -166,6 +166,16 @@ void main() {
     );
   });
 
+  test('a copy of a water the manifest no longer has is removed', () async {
+    final orphan = File(
+      p.join(temp.path, 'offline', 'ch-renamed-${'c' * 12}.pmtiles'),
+    );
+    await orphan.create(recursive: true);
+    await orphan.writeAsBytes([1, 2, 3]);
+    expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
+    expect(await orphan.exists(), isFalse);
+  });
+
   test('progress reports a fraction of the total', () {
     expect(const LakeDownloadProgress(50, 200).fraction, 0.25);
     expect(const LakeDownloadProgress(5, 0).fraction, isNull);

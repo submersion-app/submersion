@@ -19,6 +19,11 @@ const _log = LoggerService('lakeSite');
 /// The lake pack water a dive site lies in or next to (issue #5327); null
 /// without one, without coordinates, or while the pack cannot be read: the
 /// site's seascape then keeps its own terrain.
+///
+/// Never waits for the network, since every site's 3D view waits for this
+/// answer: while the published pack is still loading (or cannot be reached)
+/// it answers from the copy kept on disk, or null without one, and answers
+/// again once the pack has loaded.
 final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   ref,
   siteId,
@@ -26,8 +31,12 @@ final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   final site = await ref.watch(siteProvider(siteId).future);
   final location = site?.location;
   if (location == null) return null;
+  // Watched as a state, not awaited: this rebuilds when the pack settles.
+  final live = ref.watch(lakeLocatorProvider);
+  if (live.hasValue) return live.value?.waterAt(location);
   try {
-    return await ref.watch(lakeAtProvider(location).future);
+    final kept = await ref.watch(lakeKeptLocatorProvider.future);
+    return kept?.waterAt(location);
   } on Object catch (e) {
     _log.warning('Lake of site unknown, keeping the seascape', error: e);
     return null;

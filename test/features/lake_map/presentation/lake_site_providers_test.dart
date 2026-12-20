@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,7 +10,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 
@@ -78,11 +80,11 @@ void main() {
     );
 
     ProviderContainer container({
-      LakeWaterLookup? lakeAt,
+      Future<LakeLocator?> Function()? live,
+      Future<LakeLocator?> Function()? kept,
       ({ReckonedPath path, GeoPoint? anchorPoint, bool hasLinkedRoute})?
       activeSource,
     }) {
-      final water = lakeWater();
       final c = ProviderContainer(
         overrides: [
           siteProvider.overrideWith(
@@ -92,8 +94,11 @@ void main() {
               _ => null,
             },
           ),
-          lakeAtProvider.overrideWith(
-            (ref, point) async => (lakeAt ?? (_) => water)(point),
+          lakeLocatorProvider.overrideWith(
+            (ref) => (live ?? () async => lakeLocator(lakeManifest()))(),
+          ),
+          lakeKeptLocatorProvider.overrideWith(
+            (ref) => (kept ?? () async => null)(),
           ),
           lakeSitesProvider.overrideWith((ref, id) async => [inLake]),
           siteFeaturesProvider.overrideWith((ref, id) async => const []),
@@ -103,6 +108,17 @@ void main() {
         ],
       );
       addTearDown(c.dispose);
+      // Kept alive as the pane keeps them: the site's lake is answered
+      // again once the pack loads, which disposes an unwatched provider.
+      for (final id in ['site-in', 'site-none', 'gone']) {
+        c.listen(siteLakeProvider(id), (_, _) {});
+      }
+      for (final isolate in [true, false]) {
+        c.listen(
+          lakeSiteOverlayProvider((siteId: 'site-in', isolatePaths: isolate)),
+          (_, _) {},
+        );
+      }
       return c;
     }
 
@@ -114,8 +130,42 @@ void main() {
     });
 
     test('a failing lookup keeps the seascape instead of failing', () async {
-      final c = container(lakeAt: (_) => throw StateError('pack unreadable'));
+      final c = container(
+        live: () async => throw StateError('pack unreadable'),
+        kept: () async => throw StateError('kept copy unreadable'),
+      );
       expect(await c.read(siteLakeProvider('site-in').future), isNull);
+    });
+
+    test('a pack still loading answers from the kept copy at once', () async {
+      final c = container(
+        live: () => Completer<LakeLocator?>().future,
+        kept: () async => lakeLocator(lakeManifest()),
+      );
+      expect(
+        (await c
+                .read(siteLakeProvider('site-in').future)
+                .timeout(const Duration(seconds: 5)))
+            ?.id,
+        'ch-test',
+      );
+    });
+
+    test('with nothing kept a pack still loading keeps the seascape, and the '
+        'answer follows once it has loaded', () async {
+      final loading = Completer<LakeLocator?>();
+      final c = container(live: () => loading.future);
+      final sub = c.listen(siteLakeProvider('site-in'), (_, _) {});
+      addTearDown(sub.close);
+      expect(
+        await c
+            .read(siteLakeProvider('site-in').future)
+            .timeout(const Duration(seconds: 5)),
+        isNull,
+      );
+      loading.complete(lakeLocator(lakeManifest()));
+      await Future<void>.delayed(Duration.zero);
+      expect((await c.read(siteLakeProvider('site-in').future))?.id, 'ch-test');
     });
 
     test('the overlay of a site in a lake: centre, sites, no paths when '
@@ -133,7 +183,7 @@ void main() {
     });
 
     test('a site in no lake has no overlay', () async {
-      final c = container(lakeAt: (_) => null);
+      final c = container(live: () async => null);
       expect(
         await c.read(
           lakeSiteOverlayProvider((
@@ -176,5 +226,3 @@ void main() {
     });
   });
 }
-
-typedef LakeWaterLookup = LakeWater? Function(GeoPoint point);

@@ -139,9 +139,21 @@ class HttpRangeSource implements RangeSource {
     }
     final status = response.statusCode;
     if (status == 206) {
+      final contentRange = response.headers['content-range'];
       final bytes = await _body(response);
       if (bytes.length > length) {
         throw RangeReadException('got ${bytes.length} bytes, asked $length');
+      }
+      // Fewer bytes only at the end of the file. A body cut short mid-file
+      // (a connection closed cleanly early) would otherwise pass for a
+      // whole tile and be cached on disk for good.
+      final total = _totalOf(contentRange);
+      if (bytes.length < length &&
+          total != null &&
+          offset + bytes.length < total) {
+        throw RangeReadException(
+          'got ${bytes.length} of $length bytes before the end of the file',
+        );
       }
       return bytes;
     }
@@ -187,6 +199,15 @@ class HttpRangeSource implements RangeSource {
     } on Exception catch (e) {
       throw RangeReadException('$e');
     }
+  }
+
+  /// The file size a `Content-Range: bytes a-b/total` header gives, or null
+  /// when it gives none (absent, or `*`).
+  static int? _totalOf(String? contentRange) {
+    if (contentRange == null) return null;
+    final slash = contentRange.lastIndexOf('/');
+    if (slash < 0) return null;
+    return int.tryParse(contentRange.substring(slash + 1).trim());
   }
 
   /// Drops an unread body, so dart:io can reuse or close the connection.

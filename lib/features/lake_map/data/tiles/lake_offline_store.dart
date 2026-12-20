@@ -159,6 +159,32 @@ class LakeOfflineStore {
   /// Removes [water]'s offline copy (every revision) and partial download.
   Future<void> remove(LakeWater water) => _removeOtherRevisions(water);
 
+  /// Removes [water]'s copies other than the current revision. [download]
+  /// does so itself, but an older copy still open as the lake's reader
+  /// cannot be deleted on Windows: call this again once it is closed.
+  Future<void> removeOlderRevisions(LakeWater water) =>
+      _removeOtherRevisions(water, keep: _file(water));
+
+  /// Removes the archives and partial downloads of waters not in
+  /// [waterIds]: a water a newer manifest renamed or dropped can be neither
+  /// opened nor listed any more, so its copy would only take up space.
+  Future<void> removeOrphans(Set<String> waterIds) async {
+    if (!await root.exists()) return;
+    await for (final e in root.list()) {
+      if (e is! File) continue;
+      final id = _archiveName.firstMatch(p.basename(e.path))?.group(1);
+      if (id == null || waterIds.contains(id)) continue;
+      try {
+        await e.delete();
+      } on FileSystemException {
+        // In use: removed on a later call.
+      }
+    }
+  }
+
+  /// `<waterId>-<revision>.pmtiles`, finished or partial.
+  static final _archiveName = RegExp(r'^(.+)-[0-9a-f]{12}\.pmtiles(\.part)?$');
+
   Future<void> _fetch(
     LakeWater water,
     File part,

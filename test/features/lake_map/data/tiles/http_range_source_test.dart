@@ -21,6 +21,10 @@ class _Server {
   int failuresLeft = 0;
   bool expired = false;
   bool ignoreRange = false;
+
+  /// Cuts each body to this many bytes, keeping the Content-Range of the
+  /// full answer: a connection closed early.
+  int? truncateTo;
   int running = 0;
   int maxRunning = 0;
   Completer<void>? gate;
@@ -43,10 +47,13 @@ class _Server {
       if (expired) return http.Response('', 403);
       if (ignoreRange) return http.Response.bytes(_file, 200);
       final m = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(req.headers['Range']!)!;
-      final start = int.parse(m[1]!), end = int.parse(m[2]!) + 1;
+      final start = int.parse(m[1]!);
+      final end = (int.parse(m[2]!) + 1).clamp(0, _file.length);
+      final cut = truncateTo;
       return http.Response.bytes(
-        _file.sublist(start, end.clamp(0, _file.length)),
+        _file.sublist(start, cut == null ? end : start + cut),
         206,
+        headers: {'content-range': 'bytes $start-${end - 1}/${_file.length}'},
       );
     } finally {
       running--;
@@ -118,6 +125,30 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('a body cut short before the end of the file is a transient '
+      'failure, not a whole tile', () async {
+    final s = _Server()..truncateTo = 3;
+    await expectLater(
+      HttpRangeSource(
+        _asset,
+        client: MockClient(s.handle),
+        retries: 0,
+      ).read(100, 10),
+      throwsA(
+        isA<RangeReadException>().having(
+          (e) => e.transient,
+          'transient',
+          isTrue,
+        ),
+      ),
+    );
+  });
+
+  test('fewer bytes at the end of the file are the whole answer', () async {
+    final bytes = await _source(_Server()).read(995, 10);
+    expect(bytes, _file.sublist(995));
   });
 
   test('a server that ignores Range is refused, not read whole', () async {

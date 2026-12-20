@@ -69,16 +69,19 @@ class LakePackClient {
 
   void close() => _client.close();
 
-  /// Null when nothing is published (HTTP 404).
+  /// Null when nothing is published (HTTP 404) and nothing is kept.
   ///
   /// When the fetch fails (no connection, a server error, or a page that is
   /// no manifest, as a captive portal sends), the last good copy is read
-  /// instead, if one is kept; else the failure is thrown.
+  /// instead, if one is kept; else the failure is thrown. A 404 with a kept
+  /// copy also answers with it: the release is a prototype whose URLs may
+  /// move, and lakes already downloaded for offline use must stay usable
+  /// (and removable) when it does.
   Future<LakePackManifest?> fetchManifest() async {
     final LakePackException failure;
     try {
       final bytes = await _get(_url);
-      if (bytes == null) return null;
+      if (bytes == null) return await _keptManifest();
       final manifest = _parseManifest(bytes);
       // Kept only once it parsed, so a broken file never replaces a good one.
       await _keep(_manifestFile, bytes);
@@ -95,6 +98,17 @@ class LakePackClient {
       }
     }
     throw failure;
+  }
+
+  /// The kept manifest, or null when none is kept or it no longer parses.
+  Future<LakePackManifest?> _keptManifest() async {
+    final kept = await _read(_manifestFile);
+    if (kept == null) return null;
+    try {
+      return _parseManifest(kept);
+    } on LakePackException {
+      return null;
+    }
   }
 
   static LakePackManifest _parseManifest(List<int> bytes) {

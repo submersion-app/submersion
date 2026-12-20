@@ -26,6 +26,9 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
   final manifest = await ref.watch(lakePackManifestProvider.future);
   final store = await ref.watch(lakeOfflineStoreProvider.future);
   if (manifest == null || store == null) return const {};
+  // Copies of waters the manifest renamed or dropped can be neither opened
+  // nor listed here, so nothing else would ever remove them.
+  await store.removeOrphans({for (final w in manifest.waters) w.id});
   final states = <String, LakeOfflineState>{};
   for (final water in manifest.waters) {
     if (await store.fileFor(water) != null) {
@@ -99,9 +102,11 @@ class LakeDownloadsNotifier
         },
         cancelled: () => _cancelled.contains(water.id),
       );
-      // Open the lake from the new copy from now on.
+      // Open the lake from the new copy from now on, then remove an older
+      // copy the open reader kept Windows from deleting during the download.
       final repository = await ref.read(lakeTileRepositoryProvider.future);
       await repository?.reopen(water);
+      await store.removeOlderRevisions(water);
       return null;
     } on LakeDownloadException catch (e) {
       return e.reason;

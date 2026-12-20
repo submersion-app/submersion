@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/pmtiles_reader.dart';
 import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+const _log = LoggerService('lakeTileRepository');
 
 /// Opens a byte source for a remote archive; tests replace it.
 typedef RemoteSourceFactory = RangeSource Function(Uri url);
@@ -49,7 +52,15 @@ class LakeTileRepository {
     final open = await _reader(water);
     final bytes = await open.reader.tile(z, x, y);
     if (bytes != null && !open.local) {
-      await cache.put(water, z, x, y, bytes);
+      // Not awaited: the write queues behind earlier ones and behind
+      // eviction passes over the whole cache, which must not hold up the
+      // terrain or a depth grid.
+      cache
+          .put(water, z, x, y, bytes)
+          .catchError(
+            (Object e) => _log.warning('Lake tile not cached', error: e),
+          )
+          .ignore();
     }
     return (bytes: bytes, revision: open.revision);
   }

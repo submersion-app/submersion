@@ -326,6 +326,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       maxZoom: water.maxZoom,
       maxLive: _budget.value,
     );
+    // Awaited before the streamer takes the widget's look and imagery:
+    // didUpdateWidget cannot hand a change to a streamer not built yet, so
+    // values read before this wait would be stale.
+    final pool = await widget.pool;
+    if (!mounted) return;
     final terrain = TerrainStreamer(
       scene: scene,
       selector: selector,
@@ -334,13 +339,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       exaggeration: widget.exaggeration,
       look: widget.look,
       imagery: widget.imagery,
-      pool: await widget.pool,
+      pool: pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
     );
-    if (!mounted) {
-      terrain.dispose();
-      return;
-    }
     terrain.showWater = widget.showWater;
     final paths =
         LakePathLayer(

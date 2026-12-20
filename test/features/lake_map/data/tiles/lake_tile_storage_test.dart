@@ -220,6 +220,39 @@ void main() {
       expect(await store.fileFor(_water(id: 'ch-see')), isNull);
       expect(await store.fileFor(_water(id: 'ch-see-ober')), isNotNull);
     });
+
+    test('older revisions go once they can, the current one stays', () async {
+      final root = Directory(p.join(temp.path, 'offline'))..createSync();
+      final water = _water();
+      final current = File(
+        p.join(
+          root.path,
+          '${water.id}-${LakeTileRepository.revisionOf(water)}.pmtiles',
+        ),
+      )..writeAsBytesSync(_archive);
+      final older = File(p.join(root.path, '${water.id}-${'b' * 12}.pmtiles'))
+        ..writeAsBytesSync([1]);
+      await LakeOfflineStore(root).removeOlderRevisions(water);
+      expect(current.existsSync(), isTrue);
+      expect(older.existsSync(), isFalse);
+    });
+
+    test('copies of waters no longer in the manifest are removed', () async {
+      final root = Directory(p.join(temp.path, 'offline'))..createSync();
+      File kept(String name) =>
+          File(p.join(root.path, name))..writeAsBytesSync([1]);
+      final listed = kept('ch-see-${'a' * 12}.pmtiles');
+      final renamed = kept('ch-sea-${'a' * 12}.pmtiles');
+      final partial = kept('ch-gone-${'b' * 12}.pmtiles.part');
+      final other = kept('notes.txt');
+      Directory(p.join(root.path, 'pack')).createSync();
+      await LakeOfflineStore(root).removeOrphans({'ch-see'});
+      expect(listed.existsSync(), isTrue);
+      expect(renamed.existsSync(), isFalse);
+      expect(partial.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+      expect(Directory(p.join(root.path, 'pack')).existsSync(), isTrue);
+    });
   });
 
   group('LakeTileRepository', () {
@@ -239,12 +272,30 @@ void main() {
         'tile 2/1/3',
       );
       final requests = server.requests;
+      // The write runs in the background; wait for it.
+      await repo.cache.sizeBytes();
       expect(
         String.fromCharCodes((await repo.tile(water, 2, 1, 3))!),
         'tile 2/1/3',
       );
       expect(server.requests, requests);
       expect(await repo.tile(water, 3, 0, 0), isNull);
+      await repo.close();
+    });
+
+    test('a network read does not wait for the cache write', () async {
+      final server = _Server(_archive);
+      final repo = LakeTileRepository(
+        cache: _StuckCache(Directory(p.join(temp.path, 'cache'))),
+        remote: (url) => HttpRangeSource(
+          url,
+          client: MockClient.streaming((req, _) => server.handle(req)),
+        ),
+      );
+      final bytes = await repo
+          .tile(_water(), 2, 1, 3)
+          .timeout(const Duration(seconds: 5));
+      expect(String.fromCharCodes(bytes!), 'tile 2/1/3');
       await repo.close();
     });
 
@@ -371,6 +422,15 @@ void main() {
       expect(closed, [0, 1]);
     });
   });
+}
+
+/// A cache whose writes never finish (a long eviction pass).
+class _StuckCache extends LakeTileCache {
+  _StuckCache(super.root);
+
+  @override
+  Future<void> put(LakeWater water, int z, int x, int y, Uint8List bytes) =>
+      Completer<void>().future;
 }
 
 class _FailingSource implements RangeSource {

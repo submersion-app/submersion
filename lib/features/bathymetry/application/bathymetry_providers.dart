@@ -108,11 +108,20 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // still answering, so no lookup waits for the network.
       keptLocator: () => ref.read(lakeKeptLocatorProvider.future),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
-      // Grids of lake revisions no longer published go when a manifest is
-      // first seen; cached rows never expire on their own.
-      onManifest: (manifest) => repository.clearStaleLakePackRows(
-        LakePackSource.gridSourceIds(manifest),
-      ),
+      // Cached rows never expire on their own, so when a manifest is first
+      // seen: grids of lake revisions no longer published go, and so do the
+      // cells another source answered before the pack was known (issue
+      // #1511), which the pack now draws. This replaces a selection
+      // generation bump, which would drop every cached cell in the world.
+      onLocator: (locator) async {
+        await repository.clearStaleLakePackRows(
+          LakePackSource.gridSourceIds(locator.manifest),
+        );
+        await repository.clearRowsClaimedBy(
+          (center) => LakePackSource.waterFor(locator, center) != null,
+          exceptSourcePrefix: LakePackSource.gridSourcePrefix,
+        );
+      },
     );
     return repository = BathymetryRepository(
       db: db,

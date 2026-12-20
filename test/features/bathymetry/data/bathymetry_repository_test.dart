@@ -160,11 +160,11 @@ void main() {
     // The key carries the request span and the selection generation, so a
     // change to either refetches instead of serving the old cached answer
     // forever.
-    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v7');
+    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v6');
     // Nearby coordinates share the key.
     expect(
       BathymetryRepository.keyFor(const GeoPoint(12.171, -68.281)),
-      '12.16,-68.30@8000v7',
+      '12.16,-68.30@8000v6',
     );
   });
 
@@ -427,7 +427,7 @@ void main() {
       final baseKey = BathymetryRepository.keyFor(bonaire);
       final patchKey = BathymetryRepository.keyFor(bonaire, spanMeters: 500);
       expect(patchKey, isNot(baseKey));
-      expect(patchKey, endsWith('@500v7'));
+      expect(patchKey, endsWith('@500v6'));
       // Omitting spanMeters must reproduce the exact base-square key, so
       // every already-cached base row keeps matching untouched.
       expect(
@@ -569,7 +569,7 @@ void main() {
 
   test('the cache key carries the selection generation', () {
     final key = BathymetryRepository.keyFor(const GeoPoint(12.16, -68.29));
-    expect(key, endsWith('@8000v7'));
+    expect(key, endsWith('@8000v6'));
   });
 
   test('a row written under the previous generation is not reused', () {
@@ -676,6 +676,29 @@ void main() {
         expect(await other.hasCachedAnswer(bonaire), isTrue);
       },
     );
+
+    test('cells another source answered inside the pack go; pack rows and '
+        'cells elsewhere stay', () async {
+      final other = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      await other.getGrid(betlis);
+      await other.getGrid(bonaire);
+      await other.clearRowsClaimedBy(
+        (center) => (center.latitude - betlis.latitude).abs() < 0.05,
+        exceptSourcePrefix: 'lakepack:',
+      );
+      expect(await other.hasCachedAnswer(betlis), isFalse);
+      expect(await other.hasCachedAnswer(bonaire), isTrue);
+
+      final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
+      await pack.getGrid(betlis);
+      await pack.clearRowsClaimedBy(
+        (_) => true,
+        exceptSourcePrefix: 'lakepack:',
+      );
+      expect(await pack.hasCachedAnswer(betlis), isTrue);
+    });
 
     test('the Swiss reset clears every lake pack row', () async {
       final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');

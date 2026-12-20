@@ -6,7 +6,6 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
-import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
@@ -64,15 +63,6 @@ final lakeKeptLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
   if (kept == null) return null;
   final (manifest, outlines) = kept;
   return LakeLocator(manifest: manifest, outlines: outlines);
-});
-
-/// The lake pack water a point (a dive site) lies in or next to.
-final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
-  ref,
-  point,
-) async {
-  final locator = await ref.watch(lakeLocatorProvider.future);
-  return locator?.waterAt(point);
 });
 
 bool _transient(LakePackException e) =>

@@ -32,7 +32,7 @@ class LakePackSource implements BathymetrySource {
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
     Future<LakeLocator?> Function()? keptLocator,
-    this.onManifest,
+    this.onLocator,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
@@ -40,14 +40,29 @@ class LakePackSource implements BathymetrySource {
        _keptLocator = keptLocator,
        _tiles = tiles;
 
-  /// Called once for every manifest this source reads, e.g. to drop cached
-  /// grids of revisions no longer published.
-  final Future<void> Function(LakePackManifest manifest)? onManifest;
+  /// Called once for every manifest this source decides with, with its
+  /// locator: to drop cached grids of revisions no longer published, and
+  /// cells cached from another source before the pack was known.
+  final Future<void> Function(LakeLocator locator)? onLocator;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
 
-  LakePackManifest? _seenManifest;
+  /// The last locator decided with, still used while the pack reloads.
+  LakeLocator? _seen;
+
+  /// How far from a lake's shore a point still reaches it, metres: half the
+  /// diagonal of a 0.02 degree base cell, so a cell whose centre falls on
+  /// the land beside a lake (as the repository quantizes every lake outside
+  /// Switzerland) is still drawn from the pack.
+  static const double reachMeters = 1600;
+
+  /// The water [point] reaches in [locator], or null (see [reachMeters]).
+  static LakeWater? waterFor(LakeLocator locator, GeoPoint point) =>
+      locator.waterAt(
+        point,
+        toleranceMeters: math.max(reachMeters, locator.shoreToleranceMeters),
+      );
 
   /// The grid source id of [water]: origin source (for the caption), water
   /// and archive revision (so grids of an old revision can be dropped).
@@ -95,44 +110,38 @@ class LakePackSource implements BathymetrySource {
   double get minKnownFraction => 0.0;
 
   /// The locator to decide with right now, or null when there is no usable
-  /// pack (none published, a newer schema).
+  /// pack (none published, a newer schema) or none is known yet.
   ///
-  /// Never waits for the network: the resolver waits for every probe before
-  /// it fetches from any source, so a slow or silent release endpoint would
-  /// hold up the ocean sources too. The published pack once it has loaded;
-  /// until then (or when it cannot be reached) the copy kept on disk from
-  /// the last fetch. With neither, [BathymetryFetchException]: the walk goes
-  /// on at once, and its result stays provisional (no row written) rather
-  /// than another source's grid being cached as final for a lake the pack
-  /// covers.
+  /// Never waits for the network and never fails: the resolver waits for
+  /// every probe before it fetches from any source, and marks every answer
+  /// provisional once one probe failed, so a slow or unreachable release
+  /// endpoint would otherwise hold up or uncache every lookup in the world.
+  /// The published pack once it has loaded; else the copy kept on disk from
+  /// the last fetch; else the locator this source last decided with. With
+  /// none known, the point counts as outside the pack: once a locator
+  /// arrives, [onLocator] drops the cells cached meanwhile that the pack
+  /// covers, so they are resolved again from it.
   Future<LakeLocator?> _safeLocator() async {
     final now = await _settledNow(_locator);
-    LakeLocator? locator = now.locator;
+    var locator = now.locator;
     if (!now.settled || now.error != null) {
       if (now.error != null) {
         _log.debug('Lake pack unreachable', error: now.error);
       }
-      locator = await _keptSafely();
-      if (locator == null) {
-        throw BathymetryFetchException(
-          now.error == null
-              ? 'lake pack still loading'
-              : 'lake pack unreachable: ${now.error}',
-        );
-      }
+      locator = await _keptSafely() ?? _seen;
     }
-    if (locator != null && !identical(locator.manifest, _seenManifest)) {
-      _seenManifest = locator.manifest;
+    if (locator != null && !identical(locator.manifest, _seen?.manifest)) {
       for (final s in locator.manifest.sources) {
         lakePackSourceCaptions[s.id] = '${s.name} (${s.attribution})';
       }
-      final callback = onManifest;
+      final callback = onLocator;
       if (callback != null) {
-        callback(locator.manifest).catchError((Object e) {
+        callback(locator).catchError((Object e) {
           _log.warning('Could not drop stale lake grids', error: e);
         }).ignore();
       }
     }
+    if (locator != null) _seen = locator;
     return locator;
   }
 
@@ -174,7 +183,7 @@ class LakePackSource implements BathymetrySource {
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
     final locator = await _safeLocator();
-    final water = locator?.waterAt(center);
+    final water = locator == null ? null : waterFor(locator, center);
     if (water == null) return null;
     final source = locator!.manifest.sourceById(water.sourceId);
     return SourceCapability(
@@ -189,7 +198,7 @@ class LakePackSource implements BathymetrySource {
     required double spanMeters,
   }) async {
     final locator = await _safeLocator();
-    final water = locator?.waterAt(center);
+    final water = locator == null ? null : waterFor(locator, center);
     if (water == null) {
       throw const BathymetryNoDataException('not in a lake pack lake');
     }
@@ -369,7 +378,12 @@ _Grid _buildDepthGrid(_GridJob job) {
   const size = 256;
   final decoded = <int, img.Image>{};
   job.tiles.forEach((i, bytes) {
-    final image = img.decodeImage(bytes);
+    final img.Image? image;
+    try {
+      image = img.decodeImage(bytes);
+    } on Object {
+      return; // a damaged tile is left out, not the whole grid
+    }
     if (image != null && image.width == size && image.height == size) {
       decoded[i] = image;
     }

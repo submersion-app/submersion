@@ -135,25 +135,56 @@ void main() {
     expect(cap.cellSizeMeters, lessThan(1.0)); // z17 at 47 N is about 0.8 m
   });
 
-  test('a pack that cannot be reached now is a transient failure', () async {
-    // Not "does not cover": the resolver must not cache another source's
-    // grid as final for a lake the pack covers.
-    await expectLater(
-      source(locatorError: Exception('offline')).probe(inLake),
-      throwsA(isA<BathymetryFetchException>()),
-    );
-  });
+  test(
+    'a pack never reached counts as not covering, never as a failure',
+    () async {
+      // A failed probe would make every resolve in the world provisional, so
+      // nothing would ever be cached while the release cannot be reached.
+      expect(
+        await source(locatorError: Exception('offline')).probe(inLake),
+        isNull,
+      );
+    },
+  );
+
+  test(
+    'a base cell whose centre is on land beside a lake still reaches it',
+    () async {
+      // About 1 km south of the shore: the repository quantizes lakes outside
+      // Switzerland, so the cell centre is often off the water.
+      const besideLake = GeoPoint(46.991, 9.05);
+      expect(await source().probe(besideLake), isNotNull);
+      expect(
+        (await source().fetch(besideLake, spanMeters: 8000)).sourceId,
+        startsWith('lakepack:'),
+      );
+      // About 3 km away is too far.
+      expect(await source().probe(const GeoPoint(46.973, 9.05)), isNull);
+    },
+  );
 
   group('never waits for the network', () {
     // A pack still on its way: the release endpoint has not answered.
     Future<LakeLocator?> loading() => Completer<LakeLocator?>().future;
 
-    test('a pack still loading fails at once, so the walk goes on', () async {
+    test('a pack still loading answers at once, so the walk goes on', () async {
       final s = LakePackSource(locator: loading, tiles: () async => _Repo());
-      await expectLater(
-        s.probe(inLake).timeout(const Duration(seconds: 5)),
-        throwsA(isA<BathymetryFetchException>()),
+      expect(await s.probe(inLake).timeout(const Duration(seconds: 5)), isNull);
+    });
+
+    test('while the pack reloads, the locator decided with before still '
+        'answers', () async {
+      var reloading = false;
+      final s = LakePackSource(
+        locator: () async {
+          if (reloading) return Completer<LakeLocator?>().future;
+          return _locator();
+        },
+        tiles: () async => _Repo(),
       );
+      expect(await s.probe(inLake), isNotNull);
+      reloading = true;
+      expect(await s.probe(inLake), isNotNull);
     });
 
     test('a pack still loading decides with the kept copy', () async {
@@ -183,10 +214,7 @@ void main() {
         keptLocator: () async => throw const FileSystemException('gone'),
         tiles: () async => _Repo(),
       );
-      await expectLater(
-        s.probe(inLake),
-        throwsA(isA<BathymetryFetchException>()),
-      );
+      expect(await s.probe(inLake), isNull);
     });
 
     test('a loaded pack wins over the kept copy', () async {
@@ -223,7 +251,7 @@ void main() {
     final s = LakePackSource(
       locator: () async => locator,
       tiles: () async => _Repo(),
-      onManifest: (m) async => calls++,
+      onLocator: (l) async => calls++,
     );
     await s.probe(inLake);
     await s.probe(inLake);

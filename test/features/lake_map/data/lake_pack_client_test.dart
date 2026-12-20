@@ -210,6 +210,15 @@ void main() {
       expect(await kept(offline).fetchManifest(), isNotNull);
     });
 
+    test('a release that went away (404) still answers with the kept copy, '
+        'so lakes kept offline stay usable', () async {
+      await kept(online).fetchManifest();
+      final m = await kept(
+        (req) async => http.Response('', 404),
+      ).fetchManifest();
+      expect(m!.waters.single.id, 'ch-zuerichsee');
+    });
+
     test('a server error falls back to the kept copy', () async {
       await kept(online).fetchManifest();
       final m = await kept(

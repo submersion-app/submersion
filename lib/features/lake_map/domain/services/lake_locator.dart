@@ -31,11 +31,13 @@ class LakeLocator {
 
   /// The water [point] lies in or next to, or null. With overlapping
   /// candidates (never in practice) the one containing the point wins, then
-  /// the nearest shore.
-  LakeWater? waterAt(GeoPoint point) {
+  /// the nearest shore. [toleranceMeters] widens the reach beyond
+  /// [shoreToleranceMeters], for a point that stands for an area around it.
+  LakeWater? waterAt(GeoPoint point, {double? toleranceMeters}) {
+    final tolerance = toleranceMeters ?? shoreToleranceMeters;
     // Twice the tolerance as slack; a degree of longitude shrinks with the
     // latitude, so its margin is wider.
-    final margin = shoreToleranceMeters / 111195 * 2;
+    final margin = tolerance / 111195 * 2;
     final cosLat = math.cos(point.latitude * math.pi / 180).abs();
     final lonMargin = cosLat < 0.01 ? 180.0 : margin / cosLat;
     LakeWater? nearest;
@@ -53,7 +55,7 @@ class LakeLocator {
       }
       if (outline.contains(point)) return water;
       final d = outline.distanceToEdgeMeters(point);
-      if (d <= shoreToleranceMeters && d < nearestDistance) {
+      if (d <= tolerance && d < nearestDistance) {
         nearest = water;
         nearestDistance = d;
       }

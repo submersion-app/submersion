@@ -325,10 +325,15 @@ class TerrainStreamer {
     return future;
   }
 
+  /// Null only where the archive has no tile. Bytes that do not decode
+  /// throw, so the tile is retried with the fetch backoff instead of being
+  /// taken for a tile without data (and leaving a hole for good).
   Future<DecodedTile?> _decodeUncached(TileId id) async {
     final bytes = await readTile(id.z, id.x, id.y);
     if (bytes == null) return null;
-    return decodeWithPlatformCodec(bytes);
+    final decoded = await decodeWithPlatformCodec(bytes);
+    if (decoded == null) throw StateError('lake tile $id does not decode');
+    return decoded;
   }
 
   /// Drawn tiles still without their imagery (the surface mode changed, or

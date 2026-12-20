@@ -75,7 +75,9 @@ class LakeTileCache {
         }
       }
     });
-    _work = done;
+    // An unexpected failure must not fail every later write, size query
+    // and clear queued on it.
+    _work = done.then<void>((_) {}, onError: (Object _) {});
     return done;
   }
 
