@@ -122,24 +122,31 @@ class SavedPlansList extends ConsumerWidget {
         for (final plan in group.plans) plan.id,
     ];
 
-    /// A tap on the row [id]: selection gestures first, then opening it.
-    void tap(String id) {
+    /// A selection gesture on the row [id]; false when the tap was none.
+    bool select(String id) {
       final selection = this.selection;
-      if (selection != null) {
-        if (SelectableListScope.isShiftPressed()) {
-          selection.extendTo(id, orderedIds);
-          return;
-        }
-        if (SelectableListScope.isModifierPressed()) {
-          selection.enterImplicit(id);
-          return;
-        }
-        if (state.isActive) {
-          selection.toggle(id);
-          return;
-        }
+      if (selection == null) return false;
+      if (SelectableListScope.isShiftPressed()) {
+        selection.extendTo(id, orderedIds);
+      } else if (SelectableListScope.isModifierPressed()) {
+        selection.enterImplicit(id);
+      } else if (state.isActive) {
+        selection.toggle(id);
+      } else {
+        return false;
       }
-      open(id);
+      return true;
+    }
+
+    // Every tap target of a row selects that row before doing its own thing:
+    // a series' dive line opens its dive, a link badge its logged dive.
+    void tap(String id, {String? openId}) {
+      if (!select(id)) open(openId ?? id);
+    }
+
+    // Pushed, so Back returns to the saved plans.
+    void openInLog(String id, String diveId) {
+      if (!select(id)) context.push('/dives/$diveId');
     }
 
     return Card(
@@ -153,8 +160,7 @@ class SavedPlansList extends ConsumerWidget {
                 dives: rows[plan.id]!.dives,
                 units: units,
                 onTap: () => tap(plan.id),
-                // Pushed, so Back returns to the saved plans.
-                onOpenInLog: (id) => context.push('/dives/$id'),
+                onOpenInLog: (diveId) => openInLog(plan.id, diveId),
                 isSelectionMode: state.isActive,
                 isChecked: state.checkedIds.contains(plan.id),
                 onCheckChanged: (_) => selection?.toggle(plan.id),
@@ -163,10 +169,9 @@ class SavedPlansList extends ConsumerWidget {
                 SavedSeriesDiveLines(
                   row: rows[plan.id]!,
                   units: units,
-                  // While selecting, a dive line stands for its series' row.
-                  onOpen: state.isActive ? (_) => tap(plan.id) : open,
-                  // Pushed, so Back returns to the saved plans.
-                  onOpenInLog: (id) => context.push('/dives/$id'),
+                  // A dive line stands for its series' row when selecting.
+                  onOpen: (diveId) => tap(plan.id, openId: diveId),
+                  onOpenInLog: (diveId) => openInLog(plan.id, diveId),
                 ),
             ],
           ],
