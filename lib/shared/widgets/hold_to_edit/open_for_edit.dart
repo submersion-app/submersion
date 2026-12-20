@@ -14,15 +14,21 @@ import 'package:submersion/core/providers/provider.dart';
 ///
 /// [onLeave] runs once the list is really being left, just before the push,
 /// such as marking the row as the one opened: a diver who chose to keep
-/// editing elsewhere opened nothing.
+/// editing elsewhere opened nothing. [onRefused] runs instead when that
+/// diver declines, as a tap's refused open reports it.
 Future<void> openForEdit(
   BuildContext context,
   WidgetRef ref,
   String location, {
   VoidCallback? onLeave,
+  VoidCallback? onRefused,
 }) async {
   final left = await ref.read(appExitGuardProvider).mayLeave();
-  if (!left || !context.mounted) return;
+  if (!context.mounted) return;
+  if (!left) {
+    onRefused?.call();
+    return;
+  }
   onLeave?.call();
   unawaited(context.push('$location?mode=edit'));
 }

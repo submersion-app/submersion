@@ -16,6 +16,7 @@ import 'package:submersion/features/tracks/presentation/widgets/track_list_card.
 import 'package:submersion/features/tracks/presentation/widgets/track_stat_row.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Date, device, distance, max depth and duration of one underwater track,
 /// as the map info card shows it. The list row (below) shows the same
@@ -157,10 +158,14 @@ class NavTrackListRow extends ConsumerWidget {
         ),
         trailing: onDelete == null
             ? null
-            : IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: l10n.navTrack_common_delete,
-                onPressed: onDelete,
+            // Out of the list row's hold to edit (#5732): a long press
+            // here shows the button's tooltip, not the editor.
+            : HoldToEditExclusion(
+                child: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: l10n.navTrack_common_delete,
+                  onPressed: onDelete,
+                ),
               ),
       ),
     );

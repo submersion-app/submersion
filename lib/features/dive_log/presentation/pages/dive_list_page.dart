@@ -75,6 +75,7 @@ import 'package:submersion/features/dive_roles/presentation/providers/dive_role_
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Compute a single map tile URL for the given lat/lng at [zoom], via the
 /// shared slippy-map conversion.
@@ -933,21 +934,23 @@ class DiveListTile extends ConsumerWidget {
                                 if (summary?.excludedFromStats == true ||
                                     summary?.excludedFromGasStats == true) ...[
                                   const SizedBox(width: 6),
-                                  Tooltip(
-                                    key: const Key('dive-excluded-badge'),
-                                    message: summary!.excludedFromStats
-                                        ? context
-                                              .l10n
-                                              .diveLog_badge_excludedFromStats
-                                        : context
-                                              .l10n
-                                              .diveLog_badge_excludedFromGasStats,
-                                    child: Icon(
-                                      summary!.excludedFromStats
-                                          ? Icons.bar_chart_outlined
-                                          : Icons.local_gas_station_outlined,
-                                      size: 16,
-                                      color: colorScheme.outline,
+                                  HoldToEditExclusion(
+                                    child: Tooltip(
+                                      key: const Key('dive-excluded-badge'),
+                                      message: summary!.excludedFromStats
+                                          ? context
+                                                .l10n
+                                                .diveLog_badge_excludedFromStats
+                                          : context
+                                                .l10n
+                                                .diveLog_badge_excludedFromGasStats,
+                                      child: Icon(
+                                        summary!.excludedFromStats
+                                            ? Icons.bar_chart_outlined
+                                            : Icons.local_gas_station_outlined,
+                                        size: 16,
+                                        color: colorScheme.outline,
+                                      ),
                                     ),
                                   ),
                                 ],

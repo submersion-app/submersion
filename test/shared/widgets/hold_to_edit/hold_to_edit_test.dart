@@ -334,4 +334,77 @@ void main() {
       semantics.dispose();
     }
   });
+
+  group('a button excluded from the hold', () {
+    late int deletes;
+    setUp(() => deletes = 0);
+
+    Widget excludedHost() => withHaptics(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ListView(
+            children: [
+              HoldToEdit(
+                onEdit: () => edits++,
+                child: ListTile(
+                  title: const Text('Row'),
+                  onTap: () => taps++,
+                  trailing: HoldToEditExclusion(
+                    child: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Delete',
+                      onPressed: () => deletes++,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Future<void> holdFull(WidgetTester tester, Finder target) async {
+      final finger = await tester.startGesture(tester.getCenter(target));
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(HoldToEdit.fillTime);
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('holding the button opens no editor and shows its tooltip', (
+      tester,
+    ) async {
+      await tester.pumpWidget(excludedHost());
+
+      await holdFull(tester, find.byIcon(Icons.delete_outline));
+
+      expect(edits, 0);
+      expect(deletes, 0);
+      expect(find.text('Delete'), findsOneWidget);
+    });
+
+    testWidgets('holding the rest of the row still opens the editor', (
+      tester,
+    ) async {
+      await tester.pumpWidget(excludedHost());
+
+      await holdFull(tester, row());
+
+      expect(edits, 1);
+    });
+
+    testWidgets('tapping the button still presses it', (tester) async {
+      await tester.pumpWidget(excludedHost());
+
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+
+      expect((deletes, edits, taps), (1, 0, 0));
+    });
+  });
 }

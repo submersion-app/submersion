@@ -1649,6 +1649,30 @@ void main() {
       expect(router.routerDelegate.canPop(), isTrue);
     });
 
+    testWidgets('a hold marks the dive it opens, as a tap does', (
+      tester,
+    ) async {
+      await pumpList(
+        tester,
+        overrides: await detailedOverrides(),
+        showAppBar: false,
+      );
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(DiveListTile).first),
+      );
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(HoldToEdit.fillTime);
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('detail:d1')),
+      );
+      expect(container.read(highlightedDiveIdProvider), 'd1');
+    });
+
     for (final showAppBar in const [true, false]) {
       final bar = showAppBar ? 'app bar' : 'compact bar';
       testWidgets('$bar overflow no longer offers Advanced Search', (

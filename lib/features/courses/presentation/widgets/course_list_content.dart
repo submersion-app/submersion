@@ -190,6 +190,16 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
     child: child,
   );
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedCourseIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.courses);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(certificationCatalogSyncProvider);
@@ -751,7 +761,12 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
               child: HoldToEdit(
                 onEdit: _isSelectionMode || course.id == widget.selectedId
                     ? null
-                    : () => openForEdit(context, ref, '/courses/${course.id}'),
+                    : () => openForEdit(
+                        context,
+                        ref,
+                        '/courses/${course.id}',
+                        onLeave: () => _markOpenedForEdit(course.id),
+                      ),
                 child: CourseCard(
                   course: course,
                   isSelected:

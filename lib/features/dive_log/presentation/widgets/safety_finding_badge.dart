@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Dive list badge for a dive whose post-dive safety review has active
 /// findings.
@@ -20,9 +21,11 @@ class SafetyFindingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: context.l10n.safetyReview_findingGroupSemantics(count),
-      child: Icon(Icons.health_and_safety_outlined, size: 14, color: color),
+    return HoldToEditExclusion(
+      child: Tooltip(
+        message: context.l10n.safetyReview_findingGroupSemantics(count),
+        child: Icon(Icons.health_and_safety_outlined, size: 14, color: color),
+      ),
     );
   }
 }

@@ -234,6 +234,16 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
     child: child,
   );
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedDiveCenterIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.diveCenters);
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewMode = ref.watch(diveCenterListViewModeProvider);
@@ -796,6 +806,7 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
                         context,
                         ref,
                         '/dive-centers/${center.id}',
+                        onLeave: () => _markOpenedForEdit(center.id),
                       ),
                 child: tile,
               ),

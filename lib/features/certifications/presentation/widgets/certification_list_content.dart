@@ -221,6 +221,16 @@ class _CertificationListContentState
   void _clearAttentionScope() =>
       ref.read(certificationAttentionFilterProvider.notifier).state = false;
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedCertificationIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.certifications);
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewMode = ref.watch(certificationListViewModeProvider);
@@ -746,7 +756,12 @@ class _CertificationListContentState
       child: HoldToEdit(
         onEdit: _isSelectionMode || cert.id == widget.selectedId
             ? null
-            : () => openForEdit(context, ref, '/certifications/${cert.id}'),
+            : () => openForEdit(
+                context,
+                ref,
+                '/certifications/${cert.id}',
+                onLeave: () => _markOpenedForEdit(cert.id),
+              ),
         child: CertificationListTile(
           certification: cert,
           isSelected: widget.selectedId == cert.id || highlightedId == cert.id,
