@@ -22,6 +22,9 @@ enum DiveDetailSectionId {
   safetyReview,
   tanks,
   sacSegments,
+
+  /// Photos & Video. Above [details] by default from v1.8.9 (issue #5940).
+  media,
   details,
   environment,
   altitude,
@@ -35,11 +38,12 @@ enum DiveDetailSectionId {
   /// The Weights and buoyancy card: the lead carried, then the modeled
   /// buoyancy of the dive (issue #5005).
   weights,
+
+  /// Directly below [weights] by default from v1.8.9 (issue #5940).
+  equipment,
   buddies,
   signatures,
-  equipment,
   sightings,
-  media,
   tags,
   notes,
 
@@ -340,6 +344,7 @@ class DiveDetailSectionConfig {
     ),
     DiveDetailSectionConfig(id: DiveDetailSectionId.tanks, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.sacSegments, visible: true),
+    DiveDetailSectionConfig(id: DiveDetailSectionId.media, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.details, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.environment, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.altitude, visible: true),
@@ -348,11 +353,10 @@ class DiveDetailSectionConfig {
     DiveDetailSectionConfig(id: DiveDetailSectionId.tide, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.navTrack, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.weights, visible: true),
+    DiveDetailSectionConfig(id: DiveDetailSectionId.equipment, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.buddies, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.signatures, visible: true),
-    DiveDetailSectionConfig(id: DiveDetailSectionId.equipment, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.sightings, visible: true),
-    DiveDetailSectionConfig(id: DiveDetailSectionId.media, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.tags, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.notes, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.incidents, visible: false),

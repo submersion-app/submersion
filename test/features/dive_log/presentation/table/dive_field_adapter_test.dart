@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/table/dive_field_adapter.dart';
+import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
 
 void main() {
@@ -38,6 +40,26 @@ void main() {
     expect(
       DiveFieldAdapter().extractValue(DiveField.surfaceInterval, stored),
       const Duration(minutes: 9),
+    );
+  });
+
+  test('the Buddy column follows the role order it is given (issue #5938)', () {
+    final epoch = DateTime(2026);
+    BuddyWithRole person(String name, String roleId) => BuddyWithRole(
+      buddy: Buddy(id: name, name: name, createdAt: epoch, updatedAt: epoch),
+      roles: [DiveRole.synthetic(roleId)],
+    );
+    final withPeople = dive.copyWith(
+      buddies: [
+        person('Heidi', DiveRole.otherDiverId),
+        person('Jolene', DiveRole.buddyId),
+      ],
+    );
+    expect(
+      DiveFieldAdapter(
+        roleRanks: const {DiveRole.buddyId: 0, DiveRole.otherDiverId: 1},
+      ).extractValue(DiveField.buddy, withPeople),
+      'Jolene, Heidi',
     );
   });
 

@@ -92,6 +92,21 @@ void main() {
     expect(o.first.valueLabel, metric.formatDepth(23.4167));
   });
 
+  test('an altitude cell reads the site when the dive has none (#5783)', () {
+    final d = base.copyWith(
+      site: const DiveSite(id: 's1', name: 'Lake', altitude: 900.4),
+    );
+    final o = options(DiveField.altitude, d);
+    expect(o.map((x) => x.kind), [
+      CellFilterKind.only,
+      CellFilterKind.atLeast,
+      CellFilterKind.atMost,
+    ]);
+    final (lo, hi) = betweenOf(o.first.rule);
+    expect(lo, closeTo(899.5, 1e-9));
+    expect(hi, closeTo(900.5, 1e-9));
+  });
+
   // Issue #5214: a cell shown as 0.5m filtered on 0.5 to 1.5 m, taking in
   // dives shown as 1.4m.
   test('a visibility under 2 filters on the tenth its cell shows', () {
@@ -531,6 +546,10 @@ void main() {
 
   test('header-only and unfilterable columns offer nothing', () {
     expect(options(DiveField.notes, base.copyWith(notes: 'x')), isEmpty);
-    expect(options(DiveField.altitude, base.copyWith(altitude: 300)), isEmpty);
+    // Altitude became filterable in #5783; surface pressure stays not.
+    expect(
+      options(DiveField.surfacePressure, base.copyWith(surfacePressure: 0.9)),
+      isEmpty,
+    );
   });
 }

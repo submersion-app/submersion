@@ -127,6 +127,18 @@ void main() {
     expect(identical(sites, siteQueryEntity), isTrue);
   });
 
+  test('altitude filters sites, none for a site without one (#5783)', () async {
+    await db.customStatement(
+      "UPDATE dive_sites SET altitude = 1200 WHERE id = 'reef'",
+    );
+    await db.customStatement(
+      "UPDATE dive_sites SET altitude = 50 WHERE id = 'bare'",
+    );
+    expect(await ids('altitude >= 800'), {'reef'});
+    expect(await ids('altitude < 800'), {'bare'});
+    expect(await ids('altitude:none'), {'cave'});
+  });
+
   test('difficulty matches whatever case it was stored in', () async {
     expect(await ids('difficulty = advanced'), {'reef'});
     expect(await ids('difficulty in [advanced, technical]'), {'reef', 'cave'});

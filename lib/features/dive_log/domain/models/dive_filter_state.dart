@@ -34,6 +34,11 @@ class DiveFilterState {
   final String? diveCenterId;
   final double? minDepth;
   final double? maxDepth;
+
+  /// Inclusive altitude bounds in metres (#5783), matched against the
+  /// dive's own altitude, else its site's (the registry's `altitude`).
+  final double? minAltitude;
+  final double? maxAltitude;
   final bool? favoritesOnly;
 
   /// When true, keep only dives the diver excluded from statistics, so
@@ -185,6 +190,8 @@ class DiveFilterState {
     this.diveCenterId,
     this.minDepth,
     this.maxDepth,
+    this.minAltitude,
+    this.maxAltitude,
     this.favoritesOnly,
     this.excludedFromStatsOnly,
     this.decoOnly,
@@ -262,6 +269,7 @@ class DiveFilterState {
     tripId != null,
     diveCenterId != null,
     minDepth != null || maxDepth != null,
+    minAltitude != null || maxAltitude != null,
     favoritesOnly == true,
     excludedFromStatsOnly == true,
     decoOnly != null,
@@ -313,6 +321,8 @@ class DiveFilterState {
           other.diveCenterId == diveCenterId &&
           other.minDepth == minDepth &&
           other.maxDepth == maxDepth &&
+          other.minAltitude == minAltitude &&
+          other.maxAltitude == maxAltitude &&
           other.favoritesOnly == favoritesOnly &&
           other.excludedFromStatsOnly == excludedFromStatsOnly &&
           other.decoOnly == decoOnly &&
@@ -359,6 +369,8 @@ class DiveFilterState {
     diveCenterId,
     minDepth,
     maxDepth,
+    minAltitude,
+    maxAltitude,
     favoritesOnly,
     excludedFromStatsOnly,
     decoOnly,
@@ -405,6 +417,8 @@ class DiveFilterState {
     String? diveCenterId,
     double? minDepth,
     double? maxDepth,
+    double? minAltitude,
+    double? maxAltitude,
     bool? favoritesOnly,
     bool? excludedFromStatsOnly,
     bool? decoOnly,
@@ -448,6 +462,8 @@ class DiveFilterState {
     bool clearDiveCenterId = false,
     bool clearMinDepth = false,
     bool clearMaxDepth = false,
+    bool clearMinAltitude = false,
+    bool clearMaxAltitude = false,
     bool clearFavoritesOnly = false,
     bool clearExcludedFromStatsOnly = false,
     bool clearDecoOnly = false,
@@ -512,6 +528,8 @@ class DiveFilterState {
           : (diveCenterId ?? this.diveCenterId),
       minDepth: clearMinDepth ? null : (minDepth ?? this.minDepth),
       maxDepth: clearMaxDepth ? null : (maxDepth ?? this.maxDepth),
+      minAltitude: clearMinAltitude ? null : (minAltitude ?? this.minAltitude),
+      maxAltitude: clearMaxAltitude ? null : (maxAltitude ?? this.maxAltitude),
       favoritesOnly: clearFavoritesOnly
           ? null
           : (favoritesOnly ?? this.favoritesOnly),
