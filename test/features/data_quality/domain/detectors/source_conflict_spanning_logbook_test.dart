@@ -246,6 +246,49 @@ void main() {
     expect(durationOf(out, 'log'), hasLength(1));
   });
 
+  // A primary shorter than the slack: a source lying "before" it may then
+  // reach past its end, so a record of the whole dive could pass for a
+  // segment beside it.
+  final shortMain = src(
+    id: 'dc',
+    startOffset: 1000,
+    duration: 90,
+    primary: true,
+    maxDepth: 40,
+    sourceFormat: 'dive_computer',
+  );
+
+  test('a copy of the logbook does not account for its own start', () {
+    // The comparison keeps one of two identical imports; the other is still
+    // among the dive's sources and starts exactly with the logbook.
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 1080, maxDepth: 40),
+          src(id: 'log2', startOffset: 0, duration: 1080, maxDepth: 40),
+          shortMain,
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), hasLength(1));
+  });
+
+  test('a recording of the whole short primary does not account for the '
+      'logbook start', () {
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 1090, maxDepth: 40),
+          src(id: 'buddy', startOffset: 0, duration: 1095, maxDepth: 40.5),
+          shortMain,
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), hasLength(1));
+  });
+
   test('a logbook that takes in an earlier dive after a surface interval '
       'is still compared on duration', () {
     // A first dive 0..3000, then two hours at the surface, then the

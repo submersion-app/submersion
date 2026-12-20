@@ -91,8 +91,13 @@ re-evaluated on the next scan.
 4. **Which sources may explain.** All sources of the dive except `s` and the
    primary, including fragments under a minute and copies the comparison
    leaves out: a 40 s pre-dip is still a recording of where the logbook
-   starts. A copy of `s` itself cannot explain it, since it does not lie in
-   the extra part.
+   starts. Two kinds are left out, because they record the whole dive rather
+   than a segment beside the primary: a copy of `s` (same entry and length;
+   the comparison keeps one of two identical imports, but the other is still
+   among the dive's sources) and a source that covers the whole primary.
+   With a primary shorter than the slack, either would otherwise pass for a
+   source lying in the extra part and anchor `s`'s outer end (code review
+   finding).
 5. **Times, not placed traces.** The check compares sources with each other
    by their recorded times. A trace placed on the primary's timeline exists
    only for some sources, and mixing the two time bases would make the
@@ -124,7 +129,8 @@ re-evaluated on the next scan.
 - *A second computer worn for the whole session that starts with the
   logbook*: it does not lie in the part before the primary, so it does not
   explain the logbook's extra length; it is compared against the primary on
-  its own merits as before.
+  its own merits as before. A primary shorter than the slack does not change
+  this: a source that covers the whole primary never explains.
 - *Primary is only the longest source (no source marked primary)*: a source
   that spans it would be longer, so it would itself be the reference; the case
   does not arise.

@@ -254,10 +254,15 @@ class SourceConflictDetector extends QualityDetector {
     final after = sp.to - p.to > slack;
     // A source that does not run past the primary is not longer than it.
     if (!before && !after) return false;
+    // A copy of [s] (one left out of the comparison is still among the
+    // dive's sources) and a record of the whole primary are not segments
+    // beside it: with a primary shorter than the slack, either would pass
+    // for a source lying in the part outside it.
     final others = all
         .where((o) => o.id != s.id && o.id != primary.id)
         .map(_span)
         .nonNulls
+        .where((o) => o != sp && !(o.from <= p.from && o.to >= p.to))
         .toList();
     if (before &&
         !_partAccountedFor(
