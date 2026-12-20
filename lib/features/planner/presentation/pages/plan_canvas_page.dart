@@ -95,7 +95,8 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
   @override
   final _wideResultsController = ScrollController();
 
-  @override
+  /// The phone deck's scroll position, owned here so that it outlives a pass
+  /// through the wide layout, and provided as the page's primary controller.
   final _phoneDeckController = _OffsetKeepingScrollController();
 
   /// Whether the saved plan this page was pushed for is still loading.
@@ -422,13 +423,25 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
             );
           }
         },
-        child: PlanSeriesShortcuts(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              if (width >= 760) return _buildDesktop(fullWidth: width >= 1160);
-              return _buildPhone(constraints);
-            },
+        // The phone deck claims this as the route's primary controller used to
+        // be claimed (#5966): Page Up and Page Down from the planner's own
+        // focus below reach the deck through it.
+        child: PrimaryScrollController(
+          controller: _phoneDeckController,
+          child: PlanSeriesShortcuts(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                if (width >= 760) {
+                  // Nested lists in the panes would otherwise attach to the
+                  // deck's controller and write their offsets into it.
+                  return PrimaryScrollController.none(
+                    child: _buildDesktop(fullWidth: width >= 1160),
+                  );
+                }
+                return _buildPhone(constraints);
+              },
+            ),
           ),
         ),
       ),

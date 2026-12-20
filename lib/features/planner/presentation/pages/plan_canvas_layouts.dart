@@ -8,10 +8,6 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
   /// The results pane's scroll position, which the page owns.
   ScrollController get _wideResultsController;
 
-  /// The phone layout's scroll position, which the page owns so that it
-  /// outlives a pass through the wide layout.
-  ScrollController get _phoneDeckController;
-
   /// Desktop: the editor pane is always visible (collapsible, never hidden
   /// behind a drawer). At full width the results pane shows by default; at
   /// middle widths it defaults to hidden and the right chevron reveals it.
@@ -173,10 +169,12 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
     final shownTab = tabEnabled(tab) ? tab : 0;
     // A single CustomScrollView so the chart and tab selector scroll away
     // with the rest of the page instead of staying pinned and eating the
-    // viewport (#1428). The page's controller brings the offset back when
-    // the canvas passes through the wide layout and returns (#5966).
+    // viewport (#1428). It claims the page's primary controller, which
+    // brings the offset back when the canvas passes through the wide layout
+    // and returns (#5966), lets keyboard scrolling from the planner's own
+    // focus reach the deck, and keeps lists nested in the deck off it.
     return CustomScrollView(
-      controller: _phoneDeckController,
+      primary: true,
       slivers: [
         const SliverToBoxAdapter(child: PlanSeriesNavigator()),
         const SliverToBoxAdapter(
@@ -364,12 +362,11 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
 /// A scroll controller that starts a new scroll view where the last one it
 /// drove stopped.
 ///
-/// The full-screen chart hides the shell's rail (#5966), which can widen a
-/// landscape phone past the planner's breakpoint while the canvas waits
-/// beneath it: the phone layout is torn down for the wide one and built
-/// again on the way back. A PageStorageKey cannot carry the offset across,
-/// because every unkeyed scrollable and expansion tile in the deck would
-/// then read and write the same storage slot.
+/// Anything that widens the canvas past the planner's breakpoint and back
+/// (rotating, resizing a window) tears the phone layout down for the wide
+/// one and builds it again (#5966). A PageStorageKey cannot carry the offset
+/// across, because every unkeyed scrollable and expansion tile in the deck
+/// would then read and write the same storage slot.
 class _OffsetKeepingScrollController extends ScrollController {
   _OffsetKeepingScrollController() : super(keepScrollOffset: false);
 

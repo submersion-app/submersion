@@ -17,12 +17,15 @@ and their stop tags pile up.
 ## Change
 
 1. **Hide the shell chrome.** The page holds a `ShellChromeController` hide
-   request for as long as it is mounted, the mechanism the media viewer's
-   fullscreen mode (#1087) already uses. The shell then lays the page out
-   edge to edge with no rail, bottom bar, banner or GPS strip.
-2. **System bars.** The page enters `SystemUiMode.immersiveSticky` on open and
-   hands back `SystemUiMode.edgeToEdge` with all overlays on close, as the dive
-   log's full-screen profile does (#811).
+   request while its route is settled on top, the mechanism the media
+   viewer's fullscreen mode (#1087) already uses. The shell then lays the
+   page out edge to edge with no rail, bottom bar, banner or GPS strip.
+2. **System bars.** The page enters `SystemUiMode.immersiveSticky` on open, as
+   the dive log's full-screen profile does (#811). On close it shows both
+   overlays in `SystemUiMode.manual` and then hands back
+   `SystemUiMode.edgeToEdge`: Android ignores `edgeToEdge` below Android 10
+   (API 29), and without the first call Android 8 and 9 would stay in sticky
+   immersive mode for the rest of the app.
 3. **Landscape layout.** In landscape the app bar goes. A narrow column on the
    left holds a back button (tonal icon button with the standard back tooltip),
    and the chart takes the rest of the width and the full height. Portrait
@@ -52,6 +55,15 @@ and their stop tags pile up.
 - **Shell chrome hidden in every orientation.** Same reasoning: the page is a
   full-screen view, and showing the bottom bar again on rotation would move
   the chart under the finger.
+- **Shell chrome hidden only while the route is settled.** The request is
+  taken when the push completes and given back as soon as the pop (or a back
+  swipe) starts, not for the whole life of the page. Held across the
+  transitions, it would lay the canvas beneath out at the chromeless size
+  while it is still on screen: its bottom bar gone under the incoming chart,
+  back only after the pop had finished, and on a landscape phone with a rail
+  the canvas flipped into its wide layout and back, losing the phone deck's
+  state. Settled, the chart covers the canvas and the canvas is not laid out
+  at all, so it never sees the wider size.
 - **Landscape test.** `MediaQuery.orientationOf`. The page is only reached
   from the phone layout (canvas narrower than 760 px), and a tablet in
   landscape gains from the same layout.
@@ -66,13 +78,19 @@ and their stop tags pile up.
   go, and the chart's cell is keyed. Two different trees would dispose the
   chart's state on every rotation: a pinned worst-case card, a waypoint drag
   under way, focus.
-- **The canvas beneath keeps its scroll offset.** Hiding the rail widens a
-  landscape phone, which can push the canvas waiting beneath the full-screen
-  route past its 760 px breakpoint into the wide layout and back on pop. The
-  page now owns the phone layout's scroll controller, which starts a rebuilt
+- **The phone deck keeps its scroll offset.** Anything that widens the
+  canvas past its 760 px breakpoint and back (rotating, resizing a window)
+  tears the phone layout down for the wide one and builds it again. The page
+  now owns the phone layout's scroll controller, which starts a rebuilt
   scroll view where the last one stopped. A `PageStorageKey` was tried and
   dropped: every unkeyed scrollable and expansion tile in the deck would share
   its storage slot (a `TextField` read back an expansion tile's `bool`).
+  The page provides that controller as its `PrimaryScrollController` and the
+  deck claims it, as the deck used to claim the route's: keyboard scrolling
+  from the planner's page-level focus (Page Up, Page Down) still reaches the
+  deck, and lists nested in the deck do not attach to it. The wide layout
+  opts out with `PrimaryScrollController.none`, so its nested lists cannot
+  write their offsets into the deck's.
 - **The series strip scrolls only itself.** `PlanSeriesNavigator` revealed its
   selected chip with `Scrollable.ensureVisible`, which scrolls every enclosing
   scroll view too, so each rebuild of the strip pulled the phone planner back
@@ -80,9 +98,13 @@ and their stop tags pile up.
 
 ## Tests
 
-- The page asks the shell to hide its chrome while mounted and releases it on
-  pop.
-- Immersive mode on open, `edgeToEdge` on close.
+- The page asks the shell to hide its chrome once the push has landed and
+  releases it as soon as the pop starts.
+- Immersive mode on open; on close both overlays in `manual` mode, then
+  `edgeToEdge`.
 - Landscape: no `AppBar`, a back button that pops the page; the chart is
-  taller than in the old layout.
+  taller than in the old layout; right to left, the back button keeps its
+  inset from the screen edge.
 - Portrait: the `AppBar` stays.
+- The phone deck keeps its offset across the wide layout, and Page Down from
+  the planner scrolls it.

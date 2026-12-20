@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_chart_fullscreen_page.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
@@ -26,7 +27,14 @@ void main() {
 
   /// Mounts a launcher page under a shell chrome scope, the way the planner
   /// canvas sits inside MainScaffold, and opens the full-screen chart from it.
-  Future<void> openChart(WidgetTester tester, Size size) async {
+  /// With [settle] false it stops on the push's first frame, while the
+  /// transition is still under way.
+  Future<void> openChart(
+    WidgetTester tester,
+    Size size, {
+    TextDirection textDirection = TextDirection.ltr,
+    bool settle = true,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -54,15 +62,18 @@ void main() {
         ],
         child: ShellChromeScope(
           controller: chrome,
-          child: Navigator(
-            onGenerateRoute: (_) => MaterialPageRoute<void>(
-              builder: (context) => TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PlanChartFullscreenPage(),
+          child: Directionality(
+            textDirection: textDirection,
+            child: Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PlanChartFullscreenPage(),
+                    ),
                   ),
+                  child: const Text(_open),
                 ),
-                child: const Text(_open),
               ),
             ),
           ),
@@ -70,7 +81,11 @@ void main() {
       ),
     );
     await tester.tap(find.text(_open));
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
   }
 
   String? lastUiMode() =>
@@ -96,6 +111,59 @@ void main() {
 
       expect(find.byType(PlanChartFullscreenPage), findsNothing);
       expect(chrome.isHidden, isFalse);
+    });
+
+    testWidgets('hides the shell chrome only once the push has landed', (
+      tester,
+    ) async {
+      // Hidden from the push's first frame, the shell would lay the canvas
+      // out at the chromeless size while it still shows under the incoming
+      // chart: its bottom bar gone mid-transition and, on a landscape phone
+      // with a rail, the canvas flipped into its wide layout.
+      await openChart(tester, landscape, settle: false);
+      expect(find.byType(PlanChartFullscreenPage), findsOneWidget);
+      expect(chrome.isHidden, isFalse);
+
+      await tester.pumpAndSettle();
+      expect(chrome.isHidden, isTrue);
+    });
+
+    testWidgets('gives the shell chrome back as soon as Back starts', (
+      tester,
+    ) async {
+      await openChart(tester, landscape);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // The chart is still on its way out; the canvas it uncovers already
+      // has its navigation back.
+      expect(find.byType(PlanChartFullscreenPage), findsOneWidget);
+      expect(chrome.isHidden, isFalse);
+    });
+
+    testWidgets('shows the system bars again before going edge to edge', (
+      tester,
+    ) async {
+      // edgeToEdge alone does nothing below Android 10, which would leave
+      // Android 8 and 9 without status and navigation bars after the chart.
+      await openChart(tester, landscape);
+      final opened = platformCalls.length;
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      final closing = [
+        for (final call in platformCalls.skip(opened))
+          if (call.method.startsWith('SystemChrome.setEnabledSystemUI'))
+            '${call.method} ${call.arguments}',
+      ];
+      expect(closing, [
+        'SystemChrome.setEnabledSystemUIOverlays '
+            '[SystemUiOverlay.top, SystemUiOverlay.bottom]',
+        'SystemChrome.setEnabledSystemUIMode SystemUiMode.edgeToEdge',
+      ]);
     });
 
     testWidgets('hides the system bars while open, and gives them back', (
@@ -134,6 +202,22 @@ void main() {
         tester.getRect(find.byTooltip('Back')).left,
         greaterThanOrEqualTo(40),
       );
+    });
+
+    testWidgets('right to left, insets the back button from the screen edge', (
+      tester,
+    ) async {
+      await openChart(tester, landscape, textDirection: TextDirection.rtl);
+
+      final back = tester.getRect(
+        find.ancestor(
+          of: find.byType(BackButtonIcon),
+          matching: find.byType(IconButton),
+        ),
+      );
+      final chart = tester.getRect(find.byType(PlanProfileChart));
+      expect(back.right, landscape.width - Spacing.s4);
+      expect(back.left, greaterThanOrEqualTo(chart.right));
     });
   });
 

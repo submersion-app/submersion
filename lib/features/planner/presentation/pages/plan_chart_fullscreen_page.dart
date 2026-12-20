@@ -9,11 +9,12 @@ import 'package:submersion/shared/widgets/shell_chrome_scope.dart';
 /// pushed from the chart's expand button.
 ///
 /// Full screen means the chart owns the display (#5966): while the page is
-/// open the shell hides its navigation (the hide request the media viewer
-/// uses, #1087) and the system bars go immersive, as on the dive log's
-/// full-screen profile (#811). In landscape, where height is what a deco
-/// schedule runs short of, the app bar goes too and a back button sits in a
-/// narrow column beside the chart rather than over its depth axis.
+/// settled on top the shell hides its navigation (the hide request the media
+/// viewer uses, #1087), and while it is open the system bars go immersive, as
+/// on the dive log's full-screen profile (#811). In landscape, where height
+/// is what a deco schedule runs short of, the app bar goes too and a back
+/// button sits in a narrow column beside the chart rather than over its depth
+/// axis.
 class PlanChartFullscreenPage extends StatefulWidget {
   const PlanChartFullscreenPage({super.key});
 
@@ -26,6 +27,10 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
   /// Cached because dispose cannot look up ancestors. Null when the page sits
   /// outside the shell, where there is no shell chrome to hide.
   ShellChromeController? _shellChrome;
+
+  /// The route's transition, followed so that the shell's chrome is hidden
+  /// only while the push has landed and no pop is under way.
+  Animation<double>? _routeAnimation;
 
   @override
   void initState() {
@@ -44,17 +49,44 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
     final shellChrome = ShellChromeScope.maybeOf(context);
     if (!identical(shellChrome, _shellChrome)) {
       _shellChrome?.releaseHidden(this);
-      _shellChrome = shellChrome?..requestHidden(this);
+      _shellChrome = shellChrome;
+    }
+    final animation = ModalRoute.of(context)?.animation;
+    if (!identical(animation, _routeAnimation)) {
+      _routeAnimation?.removeStatusListener(_syncShellChrome);
+      _routeAnimation = animation?..addStatusListener(_syncShellChrome);
+    }
+    _syncShellChrome(_routeAnimation?.status ?? AnimationStatus.completed);
+  }
+
+  /// Hides the shell's chrome once the push has landed, and gives it back as
+  /// soon as a pop or a back swipe starts. Held across the transitions, the
+  /// request would lay the canvas beneath out at the chromeless size while it
+  /// is still on screen: its bottom bar gone under the incoming chart and
+  /// back only after the pop, and on a landscape phone with a rail the canvas
+  /// flipped into its wide layout and back. Settled, the chart covers the
+  /// canvas, which is then not laid out at all.
+  void _syncShellChrome(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      _shellChrome?.requestHidden(this);
+    } else {
+      _shellChrome?.releaseHidden(this);
     }
   }
 
   @override
   void dispose() {
+    _routeAnimation?.removeStatusListener(_syncShellChrome);
     _shellChrome?.releaseHidden(this);
+    // edgeToEdge alone does nothing below Android 10 (API 29), which would
+    // leave Android 8 and 9 in sticky immersive mode for the rest of the
+    // app. Showing both overlays first brings their bars back, and
+    // edgeToEdge then has the last word wherever it is supported.
     SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
+      SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
     );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
 
@@ -76,8 +108,10 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
           children: [
             if (landscape)
               Padding(
-                padding: const EdgeInsets.only(
-                  left: Spacing.s4,
+                // Directional: right to left, the column sits on the right
+                // and its inset belongs between the button and that edge.
+                padding: const EdgeInsetsDirectional.only(
+                  start: Spacing.s4,
                   top: Spacing.s4,
                 ),
                 child: IconButton.filledTonal(
