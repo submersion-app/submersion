@@ -158,6 +158,29 @@ void main() {
     expect(client.fetchOutlines(m!), _fails(LakePackFailure.checksumMismatch));
   });
 
+  test('a missing outlines file is missing, not a status error', () async {
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response('', 404);
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    final m = await client.fetchManifest();
+    await expectLater(
+      client.fetchOutlines(m!),
+      _fails(LakePackFailure.missing),
+    );
+  });
+
+  test('an HTTP error carries its status code', () async {
+    await expectLater(
+      _client((req) async => http.Response('', 503)).fetchManifest(),
+      throwsA(
+        isA<LakePackException>()
+            .having((e) => e.reason, 'reason', LakePackFailure.httpStatus)
+            .having((e) => e.statusCode, 'statusCode', 503),
+      ),
+    );
+  });
+
   group('size limits', () {
     LakePackClient streaming(
       Stream<List<int>> Function() outlines, {
