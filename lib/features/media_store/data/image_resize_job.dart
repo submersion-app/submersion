@@ -37,7 +37,7 @@ class ImageResizeRequest {
     required this.jpegQuality,
     this.declaredName,
     this.skipWhenUnderCeiling = false,
-    this.keepJpegMetadata = false,
+    this.keepMetadata = false,
   }) : sourceBytes = null;
 
   /// For callers that already hold the bytes and have no file to point at
@@ -50,7 +50,7 @@ class ImageResizeRequest {
     required this.jpegQuality,
     this.declaredName,
     this.skipWhenUnderCeiling = false,
-    this.keepJpegMetadata = false,
+    this.keepMetadata = false,
   }) : sourcePath = null,
        sourceBytes = bytes;
 
@@ -68,7 +68,9 @@ class ImageResizeRequest {
 
   /// Filename whose extension picks the decoder. Decoding by declared
   /// extension matters: package:image's generic probe tries every format and
-  /// the permissive ones (TGA) accept arbitrary bytes.
+  /// the permissive ones (TGA) accept arbitrary bytes. So an extension
+  /// package:image does not know (HEIC, camera RAW) is undecodable here
+  /// rather than guessed at; only a source with no extension is probed.
   final String? declaredName;
 
   /// When true, a source already within [maxDimension] reports
@@ -78,12 +80,13 @@ class ImageResizeRequest {
   /// the point is to strip EXIF, not to shrink.
   final bool skipWhenUnderCeiling;
 
-  /// Whether a JPEG source's EXIF (capture time, location, camera) goes into
+  /// Whether the source's EXIF (capture time, location, camera) goes into
   /// the output, less its orientation, which the decode has applied to the
   /// pixels. package:image's re-encode always kept it; the engine's decode
-  /// keeps it only when asked (issue #4699). An upload rendition wants it; a
-  /// thumbnail must not carry it.
-  final bool keepJpegMetadata;
+  /// keeps it only when asked (issue #4699), and reads it from a JPEG or a
+  /// HEIC (issue #5985). An upload rendition wants it; a thumbnail must not
+  /// carry it.
+  final bool keepMetadata;
 }
 
 /// What [resizeToJpegFile] did.
@@ -137,9 +140,15 @@ ImageResizeResult runImageResizeRequest(ImageResizeRequest request) {
   final name = request.declaredName;
   final img.Image? decoded;
   try {
-    decoded = name != null && name.contains('.')
-        ? img.decodeNamedImage(name, bytes)
-        : img.decodeImage(bytes);
+    if (name != null && name.contains('.')) {
+      // Not img.decodeNamedImage: for a name it does not know, it falls back
+      // to the generic probe, which can read a camera RAW or a HEIC as
+      // garbage. A compressed upload would then store that garbage instead
+      // of the original (issue #5985).
+      decoded = img.findDecoderForNamedImage(name)?.decode(bytes);
+    } else {
+      decoded = img.decodeImage(bytes);
+    }
   } on Exception catch (e) {
     // A malformed source of a known extension throws instead of returning
     // null. Left to escape, it would cross the isolate boundary and reach the

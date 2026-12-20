@@ -77,6 +77,31 @@ void main() {
     );
   });
 
+  test('a name whose format package:image does not know is not guessed '
+      'at (#5985)', () {
+    // Camera RAW and HEIC reach this fallback when the engine rejects them.
+    // package:image's generic probe tries every format, and the permissive
+    // ones (TGA) accept arbitrary bytes, so a guess could write a garbage
+    // rendition that then stands in for the original. Here the bytes are a
+    // perfectly good PNG: the old probe found it and wrote a JPEG.
+    final source = writePng('big.png', width: 900, height: 600);
+    final raw = File(out('P1010001.ORF'))
+      ..writeAsBytesSync(source.readAsBytesSync());
+
+    final result = runImageResizeRequest(
+      ImageResizeRequest.fromFile(
+        sourcePath: raw.path,
+        destinationPath: out('rendition.jpg'),
+        declaredName: 'P1010001.ORF',
+        maxDimension: 512,
+        jpegQuality: 80,
+      ),
+    );
+
+    expect(result.outcome, ImageResizeOutcome.undecodable);
+    expect(File(out('rendition.jpg')).existsSync(), isFalse);
+  });
+
   test('skipWhenUnderCeiling declines a source already small enough', () async {
     final source = writePng('small.png', width: 100, height: 80);
 
