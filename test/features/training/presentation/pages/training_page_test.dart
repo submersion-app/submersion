@@ -189,6 +189,27 @@ void main() {
     expect(header.appBarTrailingWidth!(context), 5 * kMinInteractiveDimension);
   });
 
+  // The phone app bar measures the switch at its capped text scale, so the
+  // bar can tell whether the actions fit beside it (#5947).
+  testWidgets('the switch reports its app bar width, capped at 1.34x', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final context = tester.element(find.byType(TrainingPage));
+    final header = _headers[TrainingTab.certifications]!;
+    final width = header.appBarTitleWidth!(context);
+    expect(width, greaterThan(0));
+
+    await _pump(tester, textScale: 3);
+    final scaled = header.appBarTitleWidth!(
+      tester.element(find.byType(TrainingPage)),
+    );
+    expect(scaled, greaterThan(width));
+    // The accent lead and label padding do not scale; the names stop at
+    // 1.34x however large the text gets.
+    expect(scaled, lessThan(width * 1.34));
+  });
+
   testWidgets('opens on Certifications and builds Courses only when shown', (
     tester,
   ) async {
