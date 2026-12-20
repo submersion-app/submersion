@@ -21449,5 +21449,6 @@
   "settings_synology_addAlbum": "Album hozzáadása",
   "media_synologyAdd_title": "Megosztott album hozzáadása",
   "media_synologyAdd_linkLabel": "Megosztási link",
-  "media_synologyAdd_idle": "Illeszd be az album megosztási linkjét, és olvasd be."
+  "media_synologyAdd_idle": "Illeszd be az album megosztási linkjét, és olvasd be.",
+  "media_synologyAdd_read": "Beolvasás"
 }

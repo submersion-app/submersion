@@ -73942,4 +73942,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Paste the album\'s share link and read it.';
+
+  @override
+  String get media_synologyAdd_read => 'Read';
 }

@@ -75219,4 +75219,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Collez le lien de partage de l\'album et lisez-le.';
+
+  @override
+  String get media_synologyAdd_read => 'Lire';
 }

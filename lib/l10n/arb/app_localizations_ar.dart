@@ -76320,4 +76320,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_synologyAdd_idle => 'الصق رابط مشاركة الألبوم ثم اقرأه.';
+
+  @override
+  String get media_synologyAdd_read => 'قراءة';
 }

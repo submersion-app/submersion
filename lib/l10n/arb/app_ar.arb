@@ -21449,5 +21449,6 @@
   "settings_synology_addAlbum": "إضافة ألبوم",
   "media_synologyAdd_title": "إضافة ألبوم مشترك",
   "media_synologyAdd_linkLabel": "رابط المشاركة",
-  "media_synologyAdd_idle": "الصق رابط مشاركة الألبوم ثم اقرأه."
+  "media_synologyAdd_idle": "الصق رابط مشاركة الألبوم ثم اقرأه.",
+  "media_synologyAdd_read": "قراءة"
 }

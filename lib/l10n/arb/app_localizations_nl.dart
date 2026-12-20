@@ -74619,4 +74619,7 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Plak de deellink van het album en lees hem in.';
+
+  @override
+  String get media_synologyAdd_read => 'Inlezen';
 }

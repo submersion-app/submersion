@@ -21449,5 +21449,6 @@
   "settings_synology_addAlbum": "Album toevoegen",
   "media_synologyAdd_title": "Gedeeld album toevoegen",
   "media_synologyAdd_linkLabel": "Deellink",
-  "media_synologyAdd_idle": "Plak de deellink van het album en lees hem in."
+  "media_synologyAdd_idle": "Plak de deellink van het album en lees hem in.",
+  "media_synologyAdd_read": "Inlezen"
 }

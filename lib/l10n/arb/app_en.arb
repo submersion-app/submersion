@@ -43194,5 +43194,7 @@
   "media_synologyAdd_linkLabel": "Share link",
   "@media_synologyAdd_linkLabel": {"description": "Add shared album page: label of the field for the album's share link"},
   "media_synologyAdd_idle": "Paste the album's share link and read it.",
-  "@media_synologyAdd_idle": {"description": "Add shared album page: hint shown before a link was read"}
+  "@media_synologyAdd_idle": {"description": "Add shared album page: hint shown before a link was read"},
+  "media_synologyAdd_read": "Read",
+  "@media_synologyAdd_read": {"description": "Add shared album page: button that reads the pasted share link"}
 }

@@ -75039,4 +75039,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Cole a ligação de partilha do álbum e leia-a.';
+
+  @override
+  String get media_synologyAdd_read => 'Ler';
 }

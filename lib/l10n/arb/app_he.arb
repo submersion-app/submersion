@@ -21449,5 +21449,6 @@
   "settings_synology_addAlbum": "הוספת אלבום",
   "media_synologyAdd_title": "הוספת אלבום משותף",
   "media_synologyAdd_linkLabel": "קישור שיתוף",
-  "media_synologyAdd_idle": "הדבק את קישור השיתוף של האלבום וקרא אותו."
+  "media_synologyAdd_idle": "הדבק את קישור השיתוף של האלבום וקרא אותו.",
+  "media_synologyAdd_read": "קריאה"
 }

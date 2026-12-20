@@ -75081,4 +75081,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Incolla il link di condivisione dell\'album e leggilo.';
+
+  @override
+  String get media_synologyAdd_read => 'Leggi';
 }

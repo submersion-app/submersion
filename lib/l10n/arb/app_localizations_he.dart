@@ -73534,4 +73534,7 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'הדבק את קישור השיתוף של האלבום וקרא אותו.';
+
+  @override
+  String get media_synologyAdd_read => 'קריאה';
 }

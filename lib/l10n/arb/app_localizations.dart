@@ -116460,6 +116460,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste the album\'s share link and read it.'**
   String get media_synologyAdd_idle;
+
+  /// Add shared album page: button that reads the pasted share link
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get media_synologyAdd_read;
 }
 
 class _AppLocalizationsDelegate

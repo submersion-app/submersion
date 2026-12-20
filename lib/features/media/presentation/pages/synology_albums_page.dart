@@ -120,6 +120,14 @@ class _SynologyAddAlbumPageState extends ConsumerState<SynologyAddAlbumPage> {
           urlLabel: l10n.media_synologyAdd_linkLabel,
           urlHint: 'https://nas.example.com:5001/mo/sharing/...',
           idleHint: l10n.media_synologyAdd_idle,
+          fetchLabel: l10n.media_synologyAdd_read,
+          // An album is added to be kept up to date.
+          subscribeByDefault: true,
+          // Back to the list, which now shows the album; the import's
+          // message stays on screen there.
+          onImported: () {
+            if (mounted) Navigator.of(context).maybePop();
+          },
         ),
       ),
     );

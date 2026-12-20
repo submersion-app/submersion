@@ -60,7 +60,19 @@ class ManifestModePanel extends ConsumerStatefulWidget {
     this.urlLabel,
     this.urlHint,
     this.idleHint,
+    this.fetchLabel,
+    this.subscribeByDefault = false,
+    this.onImported,
   });
+
+  /// The read button's label; null keeps the manifest wording.
+  final String? fetchLabel;
+
+  /// Whether a preview starts with Subscribe on (issue #5984).
+  final bool subscribeByDefault;
+
+  /// Runs after an import committed, e.g. to return to the album list.
+  final VoidCallback? onImported;
 
   /// The URL field's label, its hint and the text shown before anything
   /// was read; null keeps the manifest wording. The Synology Photos page
@@ -75,6 +87,18 @@ class ManifestModePanel extends ConsumerStatefulWidget {
 
 class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   final TextEditingController _urlController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Each panel says what its previews start with: the notifier outlives
+    // it and is shared with the photo picker's URL tab.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(manifestTabProvider.notifier).subscribeByDefault =
+          widget.subscribeByDefault;
+    });
+  }
 
   @override
   void dispose() {
@@ -200,6 +224,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
         ),
       ),
     );
+    widget.onImported?.call();
   }
 
   /// What an import of [preview] has to do before anything is written: the
@@ -295,6 +320,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     List<String>? committedMediaIds;
     var skipped = 0;
     var adopted = 0;
+    var held = 0;
     var reused = false;
     var subscribe = false;
 
@@ -333,6 +359,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
               subscriptionId: sub.id,
             );
             skipped = decided.skipped;
+            held = prepared.cross.heldElsewhere.length;
           },
         );
 
@@ -348,7 +375,10 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
           'Linked ${ids.length} new photos to dives'
           '${adopted > 0 ? ', took over $adopted already in the library' : ''}. '
           '$skipped without a matching dive'
-          '${subscribe ? ' are checked again on the next poll.' : '.'}',
+          '${subscribe ? ' are checked again on the next poll.' : '.'}'
+          // A photo another album of the NAS holds is not added twice
+          // (issue #5983).
+          '${held > 0 ? ' $held already in the library through another album.' : ''}',
         ),
         duration: const Duration(seconds: 8),
         persist: false,
@@ -365,6 +395,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
         ),
       ),
     );
+    widget.onImported?.call();
   }
 
   /// Reverses a prior [_commit]: deletes each inserted [MediaItem] row,
@@ -412,7 +443,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
           child: FilledButton.icon(
             icon: const Icon(Icons.cloud_download),
             // TODO(media): l10n
-            label: const Text('Fetch'),
+            label: Text(widget.fetchLabel ?? 'Fetch'),
             onPressed: isFetching ? null : _fetch,
           ),
         ),

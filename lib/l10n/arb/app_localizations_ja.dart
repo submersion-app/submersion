@@ -71920,4 +71920,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_synologyAdd_idle => 'アルバムの共有リンクを貼り付けて読み込んでください。';
+
+  @override
+  String get media_synologyAdd_read => '読み込む';
 }

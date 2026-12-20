@@ -74617,4 +74617,7 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Illeszd be az album megosztási linkjét, és olvasd be.';
+
+  @override
+  String get media_synologyAdd_read => 'Beolvasás';
 }

@@ -75101,4 +75101,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Pega el enlace para compartir del álbum y léelo.';
+
+  @override
+  String get media_synologyAdd_read => 'Leer';
 }

@@ -107,4 +107,23 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the form reads a link in the diver\'s words and keeps the album '
+      'up to date by default', (tester) async {
+    await pump(tester, const []);
+    await tester.ensureVisible(find.byKey(const Key('synologyAddAlbum')));
+    await tester.tap(find.byKey(const Key('synologyAddAlbum')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fetch'), findsNothing);
+    await tester.enterText(
+      find.byType(TextField),
+      'https://nas.example.com/mo/sharing/codeA',
+    );
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+
+    final box = tester.widget<Checkbox>(find.byType(Checkbox));
+    expect(box.value, isTrue);
+  });
 }

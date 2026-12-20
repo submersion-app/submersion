@@ -21449,5 +21449,6 @@
   "settings_synology_addAlbum": "Aggiungi album",
   "media_synologyAdd_title": "Aggiungi album condiviso",
   "media_synologyAdd_linkLabel": "Link di condivisione",
-  "media_synologyAdd_idle": "Incolla il link di condivisione dell'album e leggilo."
+  "media_synologyAdd_idle": "Incolla il link di condivisione dell'album e leggilo.",
+  "media_synologyAdd_read": "Leggi"
 }

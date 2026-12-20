@@ -21449,5 +21449,6 @@
   "settings_synology_addAlbum": "Adicionar álbum",
   "media_synologyAdd_title": "Adicionar álbum partilhado",
   "media_synologyAdd_linkLabel": "Ligação de partilha",
-  "media_synologyAdd_idle": "Cole a ligação de partilha do álbum e leia-a."
+  "media_synologyAdd_idle": "Cole a ligação de partilha do álbum e leia-a.",
+  "media_synologyAdd_read": "Ler"
 }

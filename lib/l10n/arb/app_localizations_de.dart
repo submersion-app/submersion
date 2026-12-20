@@ -74924,4 +74924,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get media_synologyAdd_idle =>
       'Füge den Freigabelink des Albums ein und lies ihn ein.';
+
+  @override
+  String get media_synologyAdd_read => 'Einlesen';
 }

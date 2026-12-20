@@ -70347,4 +70347,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_synologyAdd_idle => '粘贴相册的共享链接并读取。';
+
+  @override
+  String get media_synologyAdd_read => '读取';
 }
