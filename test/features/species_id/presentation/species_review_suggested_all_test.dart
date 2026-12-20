@@ -10,6 +10,7 @@ import 'package:submersion/features/species_id/domain/value_objects/species_revi
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_answer_menu.dart';
 
 import '../../media/presentation/support/media_widget_harness.dart';
 import '../data/identification_fixtures.dart';
@@ -153,7 +154,7 @@ void main() {
 
   Finder diveMenu(String diveId) => find.descendant(
     of: find.byKey(ValueKey('species_review_dive_$diveId')),
-    matching: find.byType(PopupMenuButton<int>),
+    matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
   );
 
   /// Taps a card's button, scrolled into view first: a card is tall.
@@ -217,7 +218,7 @@ void main() {
 
     await choose(tester, appBarMenu, 'species_review_dismiss_all_d1');
 
-    expect(find.byType(PopupMenuButton<int>), findsNothing);
+    expect(find.byType(PopupMenuButton<ReviewAnswerAll>), findsNothing);
   });
 
   testWidgets('Yes to all the app\'s tags leaves the suggestions to answer', (
@@ -318,7 +319,7 @@ void main() {
       expect(
         find.descendant(
           of: appBarMenu,
-          matching: find.byType(PopupMenuButton<int>),
+          matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
         ),
         findsNothing,
       );

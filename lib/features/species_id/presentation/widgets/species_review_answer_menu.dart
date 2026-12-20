@@ -31,16 +31,19 @@ class SpeciesReviewAnswerMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (answers.isEmpty) return const SizedBox.shrink();
-    return PopupMenuButton<int>(
+    // Each item carries its own answer: the list can change while the menu
+    // is open (a reload answers species meanwhile), and a place in the new
+    // list would run another answer than the one chosen, or none.
+    return PopupMenuButton<ReviewAnswerAll>(
       tooltip: context.l10n.speciesReview_answerAll,
       icon: const Icon(Icons.done_all),
-      onSelected: (index) => answers[index].onSelected(),
+      onSelected: (answer) => answer.onSelected(),
       itemBuilder: (context) => [
-        for (var i = 0; i < answers.length; i++)
-          PopupMenuItem<int>(
-            key: answers[i].key,
-            value: i,
-            child: Text(answers[i].label),
+        for (final answer in answers)
+          PopupMenuItem<ReviewAnswerAll>(
+            key: answer.key,
+            value: answer,
+            child: Text(answer.label),
           ),
       ],
     );

@@ -17,6 +17,7 @@ import 'package:submersion/features/species_id/domain/value_objects/species_revi
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_answer_menu.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 
 import '../../media/presentation/support/media_widget_harness.dart';
@@ -899,7 +900,7 @@ void main() {
         tester,
         find.descendant(
           of: find.byKey(const ValueKey('species_review_dive_d1')),
-          matching: find.byType(PopupMenuButton<int>),
+          matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
         ),
         'species_review_confirm_all_d1',
       );
@@ -943,7 +944,7 @@ void main() {
       await choose(tester, appBarMenu, 'species_review_confirm_all_dives');
 
       // Every tag decided: no menu is left anywhere.
-      expect(find.byType(PopupMenuButton<int>), findsNothing);
+      expect(find.byType(PopupMenuButton<ReviewAnswerAll>), findsNothing);
       expect(find.text('Answered 3 of 3'), findsOneWidget);
       await tester.tap(save());
       await tester.pumpAndSettle();
@@ -969,7 +970,7 @@ void main() {
       expect(
         find.descendant(
           of: appBarMenu,
-          matching: find.byType(PopupMenuButton<int>),
+          matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
         ),
         findsNothing,
       );
