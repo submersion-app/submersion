@@ -938,7 +938,7 @@ class UddfImportParsers {
     course['location'] = getElementText(courseElement, 'location');
     final cost = getElementText(courseElement, 'cost');
     if (cost != null) {
-      course['cost'] = double.tryParse(cost);
+      course['cost'] = parseUddfDouble(cost);
       course['costCurrency'] = getElementText(courseElement, 'currency');
     }
     course['notes'] = getElementText(courseElement, 'notes') ?? '';

@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xml/xml.dart';
+
 import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_full_export_service.dart';
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/dive_import/data/services/uddf_entity_importer.dart';
@@ -73,4 +76,15 @@ void main() {
     expect(restored['Rescue']!.cost, isNull);
     expect(restored['Rescue']!.costCurrency, isNull);
   });
+
+  // double.tryParse reads these, and JSON (sync, agent reads) cannot carry
+  // a non-finite double, so a file holding one imports no cost.
+  for (final text in ['NaN', 'Infinity', '-Infinity']) {
+    test('a cost of $text imports as none', () {
+      final course = XmlDocument.parse(
+        '<course><name>Rescue</name><cost>$text</cost></course>',
+      ).rootElement;
+      expect(UddfImportParsers.parseCourse(course)['cost'], isNull);
+    });
+  }
 }
