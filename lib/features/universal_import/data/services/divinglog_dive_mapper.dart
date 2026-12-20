@@ -194,6 +194,8 @@ class DivingLogDiveMapper {
 
       final profile = _profile(raw.samples, tanks);
       if (profile.isNotEmpty) map['profile'] = profile;
+      final events = _ascentWarnings(raw.samples);
+      if (events.isNotEmpty) map['events'] = events;
       final switches = _gasSwitches(raw.samples, tanks);
       if (switches.isNotEmpty) map['gasSwitches'] = switches;
       if (raw.samples.any((s) => s.otu != null)) sawOtu = true;
@@ -205,10 +207,11 @@ class DivingLogDiveMapper {
           trips.containsKey('divinglog_trip_${raw.tripId}')) {
         map['tripRef'] = 'divinglog_trip_${raw.tripId}';
       }
-      if (raw.shopId != null &&
-          diveCenters.containsKey('divinglog_shop_${raw.shopId}')) {
-        map['diveCenterRef'] = 'divinglog_shop_${raw.shopId}';
-      }
+      // A shop folded into a same-name one links that one's entity (#5943).
+      final center = raw.shopId == null
+          ? null
+          : diveCenters['divinglog_shop_${raw.shopId}'];
+      if (center != null) map['diveCenterRef'] = center['uddfId'];
       final typeIds = DivingLogReferenceMapper.diveTypeIdsFor(logbook, raw);
       if (typeIds.isNotEmpty) map['diveTypeIds'] = typeIds;
 
@@ -325,7 +328,11 @@ class DivingLogDiveMapper {
       entities[ImportEntityType.trips] = trips.values.toList();
     }
     if (diveCenters.isNotEmpty) {
-      entities[ImportEntityType.diveCenters] = diveCenters.values.toList();
+      // Folded shops share one entity (#5943); a Map compares by identity,
+      // so the set keeps each center once.
+      entities[ImportEntityType.diveCenters] = diveCenters.values
+          .toSet()
+          .toList();
     }
     if (referenceDiveTypes.isNotEmpty) {
       entities[ImportEntityType.diveTypes] = referenceDiveTypes.values.toList();
@@ -409,14 +416,18 @@ class DivingLogDiveMapper {
           as String,
   ];
 
-  /// Diving Log stores several buddies in one free-text column.
+  /// Diving Log stores several buddies in one free-text column. DiveMate
+  /// writes the buddies picked for a dive into it joined with " + ", and
+  /// now and then one per line (#5942).
   static List<String> _names(String? raw) {
     if (raw == null) return const [];
     return [
-      for (final part in raw.split(RegExp(r'[,;/]')))
+      for (final part in raw.split(_nameSeparators))
         if (part.trim().isNotEmpty) part.trim(),
     ];
   }
+
+  static final _nameSeparators = RegExp(r'[,;/+\r\n]');
 
   /// The notice for [count] dives DiveMate marked discarded, shared with the
   /// parser, which reports it when those were the only dives in the file.
@@ -532,6 +543,78 @@ class DivingLogDiveMapper {
       for (var i = 0; i < samples.length; i++)
         _point(samples[i], owners[i], tanks),
     ];
+  }
+
+  /// One ascent-rate event per sample the computer flagged (#5942). Per
+  /// sample rather than per run of samples, as DiveMate's own UDDF export
+  /// writes them.
+  ///
+  /// The file stores only the flag, and the importer drops an ascent-rate
+  /// event that carries no rate, so the rate is derived (see [_ascentRate]).
+  static List<Map<String, dynamic>> _ascentWarnings(
+    List<DivingLogRawSample> samples,
+  ) => [
+    for (var i = 0; i < samples.length; i++)
+      if (samples[i].ascentWarning)
+        <String, dynamic>{
+          'eventType': 'ascentRateWarning',
+          'timestamp': samples[i].timeSeconds,
+          // Without an ascent there is no rate to give, and the importer
+          // skips such an event rather than persist a misleading 0 m/min.
+          'value': ?_ascentRate(samples, i),
+        },
+  ];
+
+  /// How far back [_ascentRate] looks for the ascent that set a flag.
+  static const _ascentLookbackSeconds = 60;
+
+  /// The shortest stretch [_ascentRate] measures a rate over, the window
+  /// the app's own ascent rate is smoothed over.
+  static const _ascentSpanSeconds = 15;
+
+  /// The steepest ascent over any stretch of at least a quarter minute in
+  /// the minute up to [index], in metres per minute; null when there was
+  /// none.
+  ///
+  /// Computers set the flag a little after the fast stretch, by which time
+  /// the diver may have levelled off or dropped back, so the rate into the
+  /// flagged sample alone would often be small or negative. A rate between
+  /// two neighbouring samples is not used either: on a one-second profile a
+  /// wave surge of a few decimetres reads as tens of metres per minute.
+  /// Each stretch ends at a sample and starts at the latest one at least
+  /// [_ascentSpanSeconds] before it. When the minute holds less data than
+  /// that, the stretch is all of it.
+  ///
+  /// Both ends lie inside the minute: the profile decoder drops unreadable
+  /// samples and keeps the others' timestamps, so a stretch reaching back
+  /// past it can span minutes and was not measured inside the window.
+  static double? _ascentRate(List<DivingLogRawSample> samples, int index) {
+    final windowStart = samples[index].timeSeconds - _ascentLookbackSeconds;
+    var first = index;
+    while (first > 0 && samples[first - 1].timeSeconds >= windowStart) {
+      first--;
+    }
+    double rateBetween(int from, int to) =>
+        (samples[from].depthMeters - samples[to].depthMeters) *
+        60 /
+        (samples[to].timeSeconds - samples[from].timeSeconds);
+
+    double? steepest;
+    var from = first;
+    for (var to = first + 1; to <= index; to++) {
+      final latestStart = samples[to].timeSeconds - _ascentSpanSeconds;
+      if (samples[first].timeSeconds > latestStart) continue;
+      while (from + 1 < to && samples[from + 1].timeSeconds <= latestStart) {
+        from++;
+      }
+      final rate = rateBetween(from, to);
+      if (steepest == null || rate > steepest) steepest = rate;
+    }
+    if (steepest == null &&
+        samples[index].timeSeconds > samples[first].timeSeconds) {
+      steepest = rateBetween(first, index);
+    }
+    return steepest != null && steepest > 0 ? steepest : null;
   }
 
   static Map<String, dynamic> _point(

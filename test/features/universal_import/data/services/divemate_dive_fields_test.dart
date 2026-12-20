@@ -69,6 +69,41 @@ void main() {
       );
       expect(dive['notes'], 'Current: Gegenströmung');
     });
+
+    test(
+      'splits the serial DiveMate appends to the computer model (#5943)',
+      () {
+        final dive = <String, dynamic>{
+          'diveComputerModel': 'Shearwater Perdix AI 1A2B3C4D',
+        };
+        DiveMateDiveFields.applyToDive(
+          dive,
+          const DivingLogRawDive(
+            id: 1,
+            computer: 'Shearwater Perdix AI 1A2B3C4D',
+            diveMate: DiveMateDiveExtras(),
+          ),
+          _book,
+        );
+        expect(dive['diveComputerModel'], 'Shearwater Perdix AI');
+        expect(dive['diveComputerSerial'], '1A2B3C4D');
+      },
+    );
+
+    test('leaves a computer model without a serial as it is', () {
+      final dive = <String, dynamic>{'diveComputerModel': 'Shearwater Perdix2'};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          computer: 'Shearwater Perdix2',
+          diveMate: DiveMateDiveExtras(),
+        ),
+        _book,
+      );
+      expect(dive['diveComputerModel'], 'Shearwater Perdix2');
+      expect(dive.containsKey('diveComputerSerial'), isFalse);
+    });
   });
 
   group('applyToTanks', () {
