@@ -132,4 +132,65 @@ void main() {
       expect(expandedWidgets.length, equals(1));
     });
   });
+
+  group('WizardStepIndicator on a narrow screen (issue #5945)', () {
+    // The file import's steps in German, as a phone shows them.
+    const longLabels = [
+      'Datei wählen',
+      'Quelle bestätigen',
+      'Felder zuordnen',
+      'Überprüfen',
+      'Importieren',
+      'Fertig',
+    ];
+
+    Widget buildAtWidth(double width, {int currentStep = 1}) {
+      return MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: WizardStepIndicator(
+                labels: longLabels,
+                currentStep: currentStep,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('does not overflow at phone width', (tester) async {
+      await tester.pumpWidget(buildAtWidth(360));
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('names only the current step when the labels do not fit', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildAtWidth(360, currentStep: 1));
+
+      expect(find.text('Quelle bestätigen'), findsOneWidget);
+      expect(find.text('Datei wählen'), findsNothing);
+      expect(find.text('Fertig'), findsNothing);
+      // Every step still has its dot.
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('6'), findsOneWidget);
+    });
+
+    testWidgets('names every step when there is room', (tester) async {
+      tester.view.physicalSize = const Size(2400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(buildAtWidth(2400));
+
+      expect(tester.takeException(), isNull);
+
+      for (final label in longLabels) {
+        expect(find.text(label), findsOneWidget);
+      }
+    });
+  });
 }
