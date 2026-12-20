@@ -29,6 +29,7 @@ class _FakeDiveComputerService implements pigeon.DiveComputerService {
     pigeon.DiscoveredDevice device, {
     String? fingerprint,
     bool syncClock = false,
+    DateTime? cutoff,
   }) async {}
   @override
   Future<void> cancelDownload() async {}
@@ -66,7 +67,10 @@ class _FakeDiveComputerService implements pigeon.DiveComputerService {
 
 class _FakeDiveComputerRepository extends DiveComputerRepository {
   @override
-  Future<void> updateComputer(dynamic computer) async {}
+  Future<void> updateComputer(
+    dynamic computer, {
+    dynamic downloadStart,
+  }) async {}
   @override
   Future<DiveComputer?> findByBluetoothAddress(
     String address, {

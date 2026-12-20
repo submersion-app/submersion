@@ -60,6 +60,14 @@ final speciesReviewSaverProvider = Provider<SpeciesReviewSaver>(
     acceptor: ref.watch(suggestionAcceptorProvider),
     dismiss: (mediaId, ids) =>
         ref.read(mediaIdentificationServiceProvider).reject(mediaId, ids),
+    claim: (mediaId, ids, speciesId) async {
+      final identification = ref.read(mediaIdentificationServiceProvider);
+      for (final id in ids) {
+        await identification.claim(mediaId, id, speciesId);
+      }
+    },
+    reclaim: (mediaId, from, to) =>
+        ref.read(mediaIdentificationServiceProvider).reclaim(mediaId, from, to),
     reconcile: (mediaId) => marineLifeLabelsShown
         ? ref.read(mediaIdentificationServiceProvider).reconcile(mediaId)
         : Future<void>.value(),

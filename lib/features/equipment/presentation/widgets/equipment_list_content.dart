@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/equipment/presentation/providers/device_item_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_merge.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
@@ -12,6 +14,7 @@ import 'package:submersion/features/query/presentation/widgets/entity_search_hea
 import 'package:submersion/features/cylinder_passports/presentation/utils/scan_cylinder_tag.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/scan_tag_menu_entries.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_ownership.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_notice.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_default_view_empty_state.dart';
@@ -28,6 +31,7 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
@@ -61,6 +65,9 @@ import 'package:submersion/features/query/presentation/providers/query_unit_pref
 import 'package:submersion/features/equipment/presentation/providers/equipment_tag_providers.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/assembly_card_entries.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_fold_strip.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_part_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_row_frame.dart';
 import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_filter_sheet.dart';
@@ -87,6 +94,7 @@ import 'package:submersion/features/firmware/presentation/providers/firmware_sta
 
 export 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
 
+part 'equipment_list_assembly_cards.dart';
 part 'equipment_list_folds.dart';
 
 /// Content widget for the equipment list, used in master-detail layout.
@@ -281,11 +289,15 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     String targetId,
     Object typeAxis, {
     bool jump = false,
+    bool cards = false,
   }) {
     if (!mounted || !_scrollController.hasClients) return;
 
     const estimatedItemHeight = 80.0;
     const estimatedHeadingHeight = 48.0;
+    // In the card views a part is a slim row inside its assembly's card,
+    // and the assembly's card carries its fold strip (issue #5869).
+    const estimatedPartRowHeight = kMinInteractiveDimension;
     final maxScroll = _scrollController.position.maxScrollExtent;
     final viewportHeight = _scrollController.position.viewportDimension;
     var rowTop = 0.0;
@@ -293,6 +305,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
       rowTop += switch (row) {
         EquipmentTypeHeadingRow() ||
         EquipmentLocationHeadingRow() => estimatedHeadingHeight,
+        EquipmentItemRow(:final depth) when cards && depth > 0 =>
+          estimatedPartRowHeight,
+        EquipmentItemRow(foldKey: _?) when cards =>
+          estimatedItemHeight + estimatedPartRowHeight,
         EquipmentItemRow() => estimatedItemHeight,
       };
     }
@@ -702,6 +718,14 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
               ? BulkActionOutcome.cancelled
               : BulkActionOutcome.completed;
         },
+      ),
+      // Dive computers only (issue #5840); its own file, as this one is long.
+      equipmentMergeAction(
+        context: context,
+        ref: ref,
+        computerItems: ref.watch(computerItemsProvider).value ?? const [],
+        activeDiverId: activeDiverId,
+        selectedIds: () => _selectedIds,
       ),
       BulkAction(
         id: 'printLabels',
@@ -1307,7 +1331,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final parts = nest
         ? EquipmentPartTree.build(
             components:
-                ref.watch(equipmentComponentsIndexProvider).value ??
+                ref.watch(equipmentInServiceComponentsIndexProvider).value ??
                 ComponentsIndex.empty,
             items: [for (final group in groups) ...group.items],
           )
@@ -1322,9 +1346,16 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final rows = layout.rows;
     _outerKeys = layout.outerKeys;
     final collapsed = _collapsed;
-    // Every row keeps the chevron's gutter once anything folds, so cards
-    // line up and parts indent from their assembly's card.
+    // Rows roll up the parts installed in them once anything folds, since
+    // those parts fold under their row (issue #5071).
     final framed = layout.assemblyIds.isNotEmpty;
+    final viewMode = ref.watch(equipmentListViewModeProvider);
+    // The card views draw an assembly and the parts open under it as one
+    // card (issue #5869). The dense view keeps its tree column, where every
+    // row keeps the chevron's gutter so rows line up and parts indent.
+    final entries = framed && viewMode != ListViewMode.dense
+        ? groupAssemblyCards(rows)
+        : null;
     // Under the hose length sort each hose names its length (issue #2149),
     // so the order reads without opening every hose.
     final showHoseLength =
@@ -1352,7 +1383,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final typeAxis = (
       _typeAxisOf(arrangement, Localizations.localeOf(context)),
       locationSections != null,
-      nest && ref.watch(equipmentComponentsIndexProvider).hasValue,
+      nest && ref.watch(equipmentInServiceComponentsIndexProvider).hasValue,
     );
     _currentTypeAxis = typeAxis;
     if (selectedId != null &&
@@ -1375,6 +1406,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             selectedId,
             typeAxis,
             jump: widget.selectedId == null,
+            cards: entries != null,
           );
         });
       }
@@ -1384,9 +1416,9 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         for (final item in group.items) item.id: item,
     };
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         _invalidateCurrentProvider(ref);
-      },
+      }),
       child: KeyboardListNavigator(
         // Headings are folds and stops of their own (issue #4184): Enter
         // toggles one, Right opens it, Left closes it, and Left on an item
@@ -1454,70 +1486,113 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
           key: _listViewKey,
           controller: _scrollController,
           padding: const EdgeInsets.only(bottom: 80),
-          itemCount: rows.length,
+          itemCount: entries?.length ?? rows.length,
           itemBuilder: (context, index) {
-            final EquipmentItem item;
-            switch (rows[index]) {
-              case final EquipmentLocationHeadingRow row:
-                return _locationHeading(context, row, collapsed);
-              case final EquipmentTypeHeadingRow row:
-                return _typeHeading(context, row, collapsed, urgency);
-              case EquipmentItemRow(item: final rowItem):
-                item = rowItem;
-            }
-            final row = rows[index] as EquipmentItemRow;
-            void onRowTap() {
-              _cursorNavKey = row.navKey;
-              _handleRowTap(item);
+            bool isSelected(String id) =>
+                widget.selectedId == id ||
+                ref.watch(highlightedEquipmentIdProvider) == id;
+
+            Widget tile(
+              EquipmentItemRow row, {
+              Widget? footer,
+              Widget Function(Widget row)? wrapHead,
+            }) {
+              final item = row.item;
+              void onRowTap() {
+                _cursorNavKey = row.navKey;
+                _handleRowTap(item);
+              }
+
+              final isChecked = _selectedIds.contains(item.id);
+              void onCheckChanged(bool _) => _selection.toggle(item.id);
+              // The fold strip counts an assembly's parts on its card, so
+              // the card shows no count chip of its own.
+              final partCount = footer != null
+                  ? 0
+                  : parts == null || row.partCount == 0
+                  ? null
+                  : row.partCount;
+              return switch (viewMode) {
+                ListViewMode.detailed => EquipmentListTile(
+                  item: item,
+                  isSelected: isSelected(item.id),
+                  onTap: onRowTap,
+                  isSelectionMode: _isSelectionMode,
+                  isChecked: isChecked,
+                  onCheckChanged: onCheckChanged,
+                  tags: tagsByEquipment[item.id] ?? const [],
+                  label: labels[item.id],
+                  location: placesById[item.id],
+                  partCount: partCount,
+                  hideParentId: row.parentId,
+                  rollupInstalledParts: framed,
+                  footer: footer,
+                  wrapHead: wrapHead,
+                  showHoseLength: showHoseLength,
+                ),
+                // Two lines like the other compact cards: no tags or chips.
+                ListViewMode.compact => CompactEquipmentListTile(
+                  item: item,
+                  isSelected: isSelected(item.id),
+                  onTap: onRowTap,
+                  isSelectionMode: _isSelectionMode,
+                  isChecked: isChecked,
+                  onCheckChanged: onCheckChanged,
+                  label: labels[item.id],
+                  location: placesById[item.id],
+                  rollupInstalledParts: framed,
+                  footer: footer,
+                  wrapHead: wrapHead,
+                  showHoseLength: showHoseLength,
+                ),
+                ListViewMode.dense ||
+                ListViewMode.table => DenseEquipmentListTile(
+                  item: item,
+                  isSelected: isSelected(item.id),
+                  onTap: onRowTap,
+                  isSelectionMode: _isSelectionMode,
+                  isChecked: isChecked,
+                  onCheckChanged: onCheckChanged,
+                  partCount: partCount,
+                  rollupInstalledParts: framed,
+                  showHoseLength: showHoseLength,
+                ),
+              };
             }
 
-            final isSelected =
-                widget.selectedId == item.id ||
-                ref.watch(highlightedEquipmentIdProvider) == item.id;
-            final viewMode = ref.watch(equipmentListViewModeProvider);
-            final isChecked = _selectedIds.contains(item.id);
-            void onCheckChanged(bool _) => _selection.toggle(item.id);
-            final tile = switch (viewMode) {
-              ListViewMode.detailed ||
-              ListViewMode.compact => EquipmentListTile(
-                item: item,
-                isSelected: isSelected,
-                onTap: onRowTap,
-                isSelectionMode: _isSelectionMode,
-                isChecked: isChecked,
-                onCheckChanged: onCheckChanged,
-                // Chips only in the detailed mode; compact stays one line.
-                tags: viewMode == ListViewMode.detailed
-                    ? tagsByEquipment[item.id] ?? const []
-                    : const [],
-                label: labels[item.id],
-                location: placesById[item.id],
-                partCount: parts == null || row.partCount == 0
-                    ? null
-                    : row.partCount,
-                hideParentId: row.parentId,
-                rollupInstalledParts: framed,
-                margin: framed ? kFramedEquipmentTileMargin : null,
-                showHoseLength: showHoseLength,
-              ),
-              ListViewMode.dense ||
-              ListViewMode.table => DenseEquipmentListTile(
-                item: item,
-                isSelected: isSelected,
-                onTap: onRowTap,
-                isSelectionMode: _isSelectionMode,
-                isChecked: isChecked,
-                onCheckChanged: onCheckChanged,
-                partCount: parts == null || row.partCount == 0
-                    ? null
-                    : row.partCount,
-                rollupInstalledParts: framed,
-                showHoseLength: showHoseLength,
-              ),
-            };
+            final int rowIndex;
+            switch (entries?[index]) {
+              case EquipmentAssemblyCardEntry(:final head, :final parts):
+                return _assemblyCard(
+                  head: rows[head] as EquipmentItemRow,
+                  parts: [for (final i in parts) rows[i] as EquipmentItemRow],
+                  compact: viewMode == ListViewMode.compact,
+                  collapsed: collapsed,
+                  showHoseLength: showHoseLength,
+                  isSelected: isSelected,
+                  labels: labels,
+                  tile: tile,
+                );
+              case EquipmentSingleEntry(:final row):
+                rowIndex = row;
+              case null:
+                rowIndex = index;
+            }
+            final EquipmentItemRow row;
+            switch (rows[rowIndex]) {
+              case final EquipmentLocationHeadingRow heading:
+                return _locationHeading(context, heading, collapsed);
+              case final EquipmentTypeHeadingRow heading:
+                return _typeHeading(context, heading, collapsed, urgency);
+              case final EquipmentItemRow itemRow:
+                row = itemRow;
+            }
+            // Only the dense view frames rows: the card views hold parts
+            // inside their assembly's card instead.
+            final framedRow = framed && entries == null;
             return KeyboardListItem(
               navigationKey: row.navKey,
-              child: framed
+              child: framedRow
                   ? AssemblyRowFrame(
                       depth: row.depth,
                       reserveChevron: true,
@@ -1525,9 +1600,9 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                       onToggle: row.foldKey == null
                           ? null
                           : () => _toggleFold(row.foldKey!, collapsed),
-                      child: tile,
+                      child: tile(row),
                     )
-                  : tile,
+                  : tile(row),
             );
           },
         ),

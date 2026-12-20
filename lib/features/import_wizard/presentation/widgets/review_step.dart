@@ -386,6 +386,7 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
                 hasPendingReviews: widget.state.hasPendingReviews,
                 totalPending: widget.state.totalPending,
                 busy: widget.state.isRetargeting,
+                finishesWithNothing: widget.bundle.source.savesDownloadPosition,
                 onReviewPending: () => _revealPending(ctx),
               ),
             ),
@@ -651,6 +652,14 @@ class _BottomBar extends StatelessWidget {
   /// the previous profile's choices, so the button waits.
   final bool busy;
 
+  /// Whether the button still runs the import, as Done, when nothing is
+  /// written. A dive computer or Garmin watch download records where the
+  /// next download starts; with every item skipped (already logged, or
+  /// before the date cutoff) a disabled button meant that never happened,
+  /// and every later download fetched the whole logbook again (issue
+  /// #5820).
+  final bool finishesWithNothing;
+
   const _BottomBar({
     required this.counts,
     required this.onImport,
@@ -659,6 +668,7 @@ class _BottomBar extends StatelessWidget {
     required this.totalPending,
     required this.onReviewPending,
     this.busy = false,
+    this.finishesWithNothing = false,
   });
 
   @override
@@ -689,6 +699,11 @@ class _BottomBar extends StatelessWidget {
         : hasPendingReviews
         ? ''
         : l10n.universalImport_counts_nothingSelected;
+
+    // Nothing to write and nothing left to decide: a download finishes as
+    // Done so the computer still records where the next one stops.
+    final finishOnly =
+        counts.writing == 0 && finishesWithNothing && !hasPendingReviews;
 
     return SafeArea(
       child: Padding(
@@ -745,10 +760,17 @@ class _BottomBar extends StatelessWidget {
                   ),
                 ),
                 FilledButton(
-                  onPressed: (busy || hasPendingReviews || counts.writing == 0)
+                  onPressed:
+                      (busy ||
+                          hasPendingReviews ||
+                          (counts.writing == 0 && !finishOnly))
                       ? null
                       : onImport,
-                  child: Text(l10n.universalImport_action_importSelected),
+                  child: Text(
+                    finishOnly
+                        ? l10n.universalImport_action_done
+                        : l10n.universalImport_action_importSelected,
+                  ),
                 ),
               ],
             ),

@@ -9,13 +9,16 @@ import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart'
 /// it unless the diver chooses the parse.
 ///
 /// The name is the key stored in `dive_tanks.hand_set_fields`, so it never
-/// changes. The gas mix spans the O2 and helium columns. The role needs no
-/// mark: `role_source` already records a role the diver chose (#2595).
+/// changes. The gas mix spans the O2 and helium columns. The role spans the
+/// role and its source: an unmarked role with no source can be the diver's
+/// or an older importer's guess, and a re-parse replaces a guess (issue
+/// #5801), so a role the diver sets is marked to keep it from that.
 enum CylinderHandSetField {
   gasMix,
   startPressure,
   endPressure,
-  volume;
+  volume,
+  role;
 
   /// The field stored as [key], or null for a key a newer peer wrote.
   static CylinderHandSetField? fromKey(String key) {
@@ -32,6 +35,7 @@ enum CylinderHandSetField {
     startPressure => row.startPressure,
     endPressure => row.endPressure,
     volume => row.volume,
+    role => row.tankRole,
   };
 
   /// [companion] with this field's columns left as stored.
@@ -43,8 +47,18 @@ enum CylinderHandSetField {
     startPressure => companion.copyWith(startPressure: const Value.absent()),
     endPressure => companion.copyWith(endPressure: const Value.absent()),
     volume => companion.copyWith(volume: const Value.absent()),
+    role => companion.copyWith(
+      tankRole: const Value.absent(),
+      roleSource: const Value.absent(),
+    ),
   };
 }
+
+/// Whether the diver set [row]'s role by hand (issue #5801), so no rule that
+/// replaces an importer's guess applies to it.
+bool roleSetByHand(DiveTank row) => HandSetMarks.decode(
+  row.handSetFields,
+).contains(CylinderHandSetField.role.name);
 
 /// The known cylinder fields among [keys], stored as [HandSetMarks] writes
 /// them.

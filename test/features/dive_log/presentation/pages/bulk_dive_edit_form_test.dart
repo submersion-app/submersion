@@ -84,13 +84,14 @@ void main() {
       await pumpBulk(tester);
 
       // 8 Logistics (operator, boat, captain, #3229; site, #3657)
-      // + 11 Conditions (surface conditions, #3229; exposure protection,
-      // #5144) + 7 Weather (weather conditions, #5578) + 6 Rebreather + 1 Buddies (my role, #1220)
-      // + 1 Notes + 2 statistics-exclusion gates (#526, #1272)
-      // + cost and its currency (#5286) = 38.
+      // + 12 Conditions (surface conditions, #3229; exposure protection,
+      // #5144; water temperature, #5888) + 8 Weather (weather conditions,
+      // #5578; air temperature, #5888) + 6 Rebreather + 1 Buddies (my role,
+      // #1220) + 1 Notes + 2 statistics-exclusion gates (#526, #1272)
+      // + cost and its currency (#5286) = 40.
       // (dive type moved from a scalar gate to the collection lane, #414,
       // and so did course, #2515)
-      expect(find.byType(BulkFieldGate), findsNWidgets(38));
+      expect(find.byType(BulkFieldGate), findsNWidgets(40));
       // Courses moved to the membership editors (#2515).
       expect(find.text('Training Courses'), findsOneWidget);
       expect(find.text('Favorite'), findsOneWidget);

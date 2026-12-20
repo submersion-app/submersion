@@ -151,10 +151,10 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   }) async => const SyncCleanupOutcome();
 
   @override
-  Future<void> rebuildBackendFromThisDevice({
+  Future<bool> rebuildBackendFromThisDevice({
     SyncCleanupProgress? onProgress,
     void Function()? onPublishStarted,
-  }) async {}
+  }) async => true;
 
   @override
   Future<void> resolveConflict(

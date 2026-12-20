@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -55,10 +56,15 @@ import 'package:submersion/features/insights/data/series_profile_aggregates.dart
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
 import 'package:submersion/features/insights/domain/calendar_day_matrix.dart';
 import 'package:submersion/features/insights/domain/ccr_gas_use_trend.dart';
+import 'package:submersion/features/insights/domain/map/site_map_money.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
+import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/domain/conditions/conditions_row.dart';
 import 'package:submersion/features/insights/domain/entities/species_insights.dart';
 import 'package:submersion/features/insights/domain/focus/focus_factor_row.dart';
 import 'package:submersion/features/insights/domain/logbook_dive_counts.dart';
+import 'package:submersion/features/insights/domain/others_roles.dart';
 import 'package:submersion/features/insights/domain/role_consumption.dart';
 import 'package:submersion/features/insights/domain/role_consumption_trend.dart';
 import 'package:submersion/features/insights/domain/suit_type.dart';
@@ -81,6 +87,9 @@ part 'insights_repository_conditions.dart';
 part 'insights_repository_focus.dart';
 part 'insights_repository_focus_series.dart';
 part 'insights_repository_home.dart';
+part 'insights_repository_map.dart';
+part 'insights_repository_map_measures.dart';
+part 'insights_repository_others_roles.dart';
 part 'insights_repository_outings.dart';
 part 'insights_repository_role_consumption.dart';
 part 'insights_repository_roles.dart';
@@ -1815,6 +1824,7 @@ class InsightsRepository with InsightsChartDives {
         SELECT
           b.id,
           b.name,
+          b.name_suffix,
           COUNT(DISTINCT db.dive_id) AS dive_count,
           MAX(d.dive_date_time) AS last_dive_date
         FROM buddies b
@@ -1831,7 +1841,11 @@ class InsightsRepository with InsightsChartDives {
         final last = row.readNullable<int>('last_dive_date');
         return RankingItem(
           id: row.read<String>('id'),
-          name: row.read<String>('name'),
+          // With the suffix, so same-named buddies rank apart (#5795).
+          name: buddyLabel(
+            row.read<String>('name'),
+            row.readNullable<String>('name_suffix'),
+          ),
           count: row.read<int>('dive_count'),
           date: last == null
               ? null
@@ -2082,6 +2096,52 @@ class InsightsRepository with InsightsChartDives {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get regions explored',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Get dives per body of water (#5580), one row per body of water
+  /// whatever country its sites are in: a sea or lake often borders
+  /// several. Grouped like [getCountriesVisited], so a row opens the dives
+  /// `site.bodyOfWater` matches for it.
+  ///
+  /// A null [limit] returns every row.
+  Future<List<RankingItem>> getBodiesOfWater({
+    String? diverId,
+    int? limit = 10,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final df = _diveFilter(filter, alias: 'd');
+      final params = [?diverId, ...df.params, ?limit];
+
+      final results = await _db.customSelect('''
+        SELECT
+          MIN(TRIM(ds.body_of_water, $dartWhitespaceSqlChars)) AS body_of_water,
+          COUNT(d.id) AS dive_count
+        FROM dive_sites ds
+        JOIN dives d ON d.site_id = ds.id
+        WHERE TRIM(ds.body_of_water, $dartWhitespaceSqlChars) != '' $diverFilter ${df.clause}
+        GROUP BY unicode_lower(TRIM(ds.body_of_water, $dartWhitespaceSqlChars))
+        ORDER BY dive_count DESC, unicode_lower(body_of_water)
+        ${limit == null ? '' : 'LIMIT ?'}
+        ''', variables: params.map((p) => Variable(p)).toList()).get();
+
+      return results.map((row) {
+        final water = row.read<String>('body_of_water');
+        return RankingItem(
+          id: water,
+          name: water,
+          count: row.read<int>('dive_count'),
+        );
+      }).toList();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get bodies of water',
         error: e,
         stackTrace: stackTrace,
       );

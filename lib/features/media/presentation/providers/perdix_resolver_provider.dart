@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -10,6 +11,9 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The dive computer face's resolver for [dive], from the data the media
 /// viewer reads (one function for the viewer and the export, issue #5143,
@@ -32,7 +36,10 @@ PerdixFaceResolver buildPerdixResolver({
   required List<DiveDataSource> dataSources,
   required List<GasSwitchWithTank> gasSwitches,
   required Map<String, List<TankPressurePoint>>? tankPressures,
+  AppLocalizations? l10n,
 }) {
+  String gasName(GasMix gas) =>
+      l10n == null ? gas.name : gas.localizedName(l10n);
   final primarySource =
       dataSources.where((s) => s.isPrimary).firstOrNull ??
       dataSources.firstOrNull;
@@ -56,6 +63,7 @@ PerdixFaceResolver buildPerdixResolver({
           profile: profile,
           analysis: analysis,
           tankPressures: tankPressures,
+          gasName: gasName,
         )
       : PerdixFaceResolver.forSource(
           dive,
@@ -64,6 +72,7 @@ PerdixFaceResolver buildPerdixResolver({
           gasSwitches: gasSwitches,
           tankPressures: tankPressures,
           computerId: drawsActiveSource ? activeProfile.computerId : null,
+          gasName: gasName,
         );
 }
 
@@ -89,5 +98,6 @@ final perdixResolverProvider = FutureProvider.autoDispose
         tankPressures: await ref.watch(
           activeSourceTankPressuresProvider(diveId).future,
         ),
+        l10n: l10nForLocaleTag(ref.watch(localeProvider)),
       );
     });

@@ -13,6 +13,7 @@ import 'package:submersion/features/maps/domain/region_size_estimate.dart';
 import 'package:submersion/features/maps/presentation/providers/offline_map_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/network_proxy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Dialog for configuring and starting a region download.
 ///
@@ -326,13 +327,18 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
                         label: l10n.maps_regionDownload_minZoomSemantics(
                           _minZoom,
                         ),
-                        onChanged: (value) {
-                          setState(() {
-                            _minZoom = value.round();
-                            if (_maxZoom < _minZoom) _maxZoom = _minZoom;
-                          });
-                          _estimateTiles();
-                        },
+                        onChanged: AppHaptics.of(context).slider(
+                          (value) {
+                            setState(() {
+                              _minZoom = value.round();
+                              if (_maxZoom < _minZoom) _maxZoom = _minZoom;
+                            });
+                            _estimateTiles();
+                          },
+                          min: 1,
+                          max: 14,
+                          stepped: true,
+                        ),
                       ),
                     ],
                   ),
@@ -351,13 +357,18 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
                         label: l10n.maps_regionDownload_maxZoomSemantics(
                           _maxZoom,
                         ),
-                        onChanged: (value) {
-                          setState(() {
-                            _maxZoom = value.round();
-                            if (_minZoom > _maxZoom) _minZoom = _maxZoom;
-                          });
-                          _estimateTiles();
-                        },
+                        onChanged: AppHaptics.of(context).slider(
+                          (value) {
+                            setState(() {
+                              _maxZoom = value.round();
+                              if (_minZoom > _maxZoom) _minZoom = _maxZoom;
+                            });
+                            _estimateTiles();
+                          },
+                          min: 8,
+                          max: 18,
+                          stepped: true,
+                        ),
                       ),
                     ],
                   ),

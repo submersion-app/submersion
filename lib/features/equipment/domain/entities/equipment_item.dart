@@ -183,7 +183,14 @@ class EquipmentItem extends Equatable {
   /// Agrees with `departedStatusOf` wherever that names a status, so the
   /// picker filters by the same status it labels (#3210).
   EquipmentStatus get effectiveStatus =>
-      !isActive && !_ownInactiveStatuses.contains(status)
+      effectiveStatusOf(status, isActive: isActive);
+
+  /// [effectiveStatus] for a stored [status] and is_active flag, for code
+  /// that reads the row rather than the entity.
+  static EquipmentStatus effectiveStatusOf(
+    EquipmentStatus status, {
+    required bool isActive,
+  }) => !isActive && !_ownInactiveStatuses.contains(status)
       ? EquipmentStatus.retired
       : status;
 
@@ -278,10 +285,37 @@ class EquipmentItem extends Equatable {
     return dueDate.difference(DateTime.now()).inDays;
   }
 
-  /// Ownership duration
+  /// When the item left the diver's hands (issue #5588), as stored. Only
+  /// meaningful while [hasEndedOwnership]; the editor clears it when the
+  /// item comes back.
+  DateTime? get ownershipEndDate {
+    final ms = attrNum(EquipmentAttrKeys.ownershipEndDate);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms.round());
+  }
+
+  /// Retired, sold or lost: no longer the diver's (issue #5588). Read
+  /// through [effectiveStatus], so a legacy row retired by is_active alone
+  /// counts. Loaned gear is still owned; wanted gear never was.
+  bool get hasEndedOwnership => endsOwnershipStatuses.contains(effectiveStatus);
+
+  /// The statuses that end ownership (issue #5588).
+  static const endsOwnershipStatuses = {
+    EquipmentStatus.retired,
+    EquipmentStatus.sold,
+    EquipmentStatus.lost,
+  };
+
+  /// How long the diver has owned the item: from the purchase to today,
+  /// or, once it is gone, to [ownershipEndDate]. Null without a purchase
+  /// date, and for gone gear with no usable end date, since counting to
+  /// today would claim decades for gear sold long ago (issue #5588).
   Duration? get ownershipDuration {
-    if (purchaseDate == null) return null;
-    return DateTime.now().difference(purchaseDate!);
+    final bought = purchaseDate;
+    if (bought == null) return null;
+    if (!hasEndedOwnership) return DateTime.now().difference(bought);
+    final end = ownershipEndDate;
+    if (end == null || end.isBefore(bought)) return null;
+    return end.difference(bought);
   }
 
   EquipmentItem copyWith({

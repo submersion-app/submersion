@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
 import 'package:submersion/features/buddies/domain/entities/legacy_buddy_conversion.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_name_matcher.dart';
 import 'package:submersion/features/buddies/domain/services/legacy_name_parser.dart';
@@ -37,7 +38,7 @@ class BuddyConversionRepository {
     final rows = await _db
         .customSelect(
           '''
-      SELECT b.id, b.name, b.diver_id, b.created_at,
+      SELECT b.id, b.name, b.name_suffix, b.diver_id, b.created_at,
         (SELECT COUNT(DISTINCT db.dive_id) FROM dive_buddies db
           WHERE db.buddy_id = b.id) AS dive_count
       FROM buddies b
@@ -52,6 +53,7 @@ class BuddyConversionRepository {
         MatchCandidate(
           id: row.read<String>('id'),
           name: row.read<String>('name'),
+          nameSuffix: row.readNullable<String>('name_suffix'),
           diverId: row.readNullable<String>('diver_id'),
           diveCount: row.read<int>('dive_count'),
           createdAt: DateTime.fromMillisecondsSinceEpoch(
@@ -310,6 +312,8 @@ class BuddyConversionRepository {
     // People tagged as them since, too (issue #1745): the cascade would
     // drop the tags with no tombstone.
     await MediaPeopleRepository().deleteForBuddies([id]);
+    // Their group memberships and tag links (issue #5814), tombstoned.
+    await tombstoneBuddyAffiliations(_db, _sync, [id]);
     // Their gear places stay, without the link (issue #3790).
     await clearEquipmentLocationBuddyLinks(_db, _sync, [
       id,

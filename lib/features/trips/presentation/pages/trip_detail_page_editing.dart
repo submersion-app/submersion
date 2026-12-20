@@ -146,7 +146,9 @@ mixin _TripDetailPageEditing
       // A new trip's Overview always draws its Plan row (plan 11).
       if (isCreating) return false;
       final stored = maybeEditController?.session?.stored ?? working;
-      return !stored.startsAfter(clock.now());
+      // A trip not dated yet shows the prepare Overview, which draws the
+      // Plan row (issue #5287).
+      return stored.hasDates && !stored.startsAfter(clock.now());
     }
     return tripEditCards[id]!.isEmpty(working);
   }

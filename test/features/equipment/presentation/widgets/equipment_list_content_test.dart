@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_group_header.dart';
@@ -37,6 +38,8 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_a
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_query_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_fold_strip.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_part_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_row_frame.dart';
 import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_fold_header.dart';
@@ -1817,9 +1820,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Detailed and compact both use EquipmentListTile for equipment.
+        // Compact mode draws the compact card (issue #5542).
         final tiles = tester
-            .widgetList<EquipmentListTile>(find.byType(EquipmentListTile))
+            .widgetList<CompactEquipmentListTile>(
+              find.byType(CompactEquipmentListTile),
+            )
             .toList();
         final alpha = tiles.firstWhere((t) => t.item.id == 'e1');
         final bravo = tiles.firstWhere((t) => t.item.id == 'e2');

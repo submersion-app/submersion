@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// A cache size as the sliders show it: whole megabytes below a gigabyte,
 /// whole gigabytes from there. Every stop is one or the other.
@@ -162,8 +163,13 @@ class _CacheSizeSliderState extends State<_CacheSizeSlider> {
                     label: size,
                     semanticFormatterCallback: (value) =>
                         formatMediaCacheSize(steps[value.round()]),
-                    onChanged: (value) =>
-                        setState(() => _draggingMb = steps[value.round()]),
+                    onChanged: AppHaptics.of(context).slider(
+                      (value) =>
+                          setState(() => _draggingMb = steps[value.round()]),
+                      min: 0,
+                      max: (steps.length - 1).toDouble(),
+                      stepped: true,
+                    ),
                     onChangeEnd: (value) {
                       setState(() => _draggingMb = null);
                       widget.onChanged(steps[value.round()]);

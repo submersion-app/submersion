@@ -2,6 +2,7 @@
 // Handles the full lifecycle: context -> descriptor -> iostream -> device -> parse.
 
 #include "libdc_wrapper.h"
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -63,6 +64,10 @@ struct libdc_download_session {
     int has_reported_device;
     unsigned int reported_model;
     char reported_product[64];
+    // The download cutoff (issue #5820), set by
+    // libdc_download_session_set_cutoff before the run.
+    int has_cutoff;
+    long long cutoff_seconds;
 };
 
 // Data passed through the download pipeline callbacks.
@@ -76,6 +81,11 @@ typedef struct {
     unsigned int firmware;
     unsigned int devinfo_model;
     int has_devinfo_model;
+    // Whether this run ends at the session's cutoff: set only when one is
+    // set and the backend delivers newest-first (issue #5820).
+    int stop_at_cutoff;
+    // Dives in a row that reached the cutoff (libdc_cutoff_ends_download).
+    int cutoff_run;
     char *error_buf;
     size_t error_buf_size;
 } download_state_t;
@@ -742,17 +752,47 @@ static int parse_dive(download_state_t *state,
     return result;
 }
 
+static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
+                               int dives_reported);
+static void log_download_line(const char *line);
+
 static int dive_callback(const unsigned char *data, unsigned int size,
                           const unsigned char *fingerprint, unsigned int fsize,
                           void *userdata) {
     download_state_t *state = (download_state_t *)userdata;
 
     if (cancel_flag_get(&state->session->cancelled)) {
+        // The backend ends its loop here and still reports success, so this
+        // line is the only sign in the log that the run was cancelled
+        // (issue #5820).
+        char line[160];
+        libdc_describe_cancelled_dive(state->dive_count, line, sizeof(line));
+        log_download_line(line);
         return 0;
     }
 
     libdc_parsed_dive_t dive;
-    if (parse_dive(state, data, size, fingerprint, fsize, &dive) == 0) {
+    const int parsed =
+        parse_dive(state, data, size, fingerprint, fsize, &dive) == 0;
+    if (!parsed) {
+        char line[160];
+        libdc_describe_unparsed_dive(state->dive_count, size, line,
+                                     sizeof(line));
+        log_download_line(line);
+    }
+    if (parsed && state->stop_at_cutoff &&
+        libdc_cutoff_ends_download(&state->cutoff_run, &dive,
+                                   state->session->cutoff_seconds)) {
+        // Newest-first, so every dive still to come is older than these
+        // too: end the download here rather than transfer the rest of the
+        // logbook (issue #5820). Stopping from the callback is how
+        // libdivecomputer ends a foreach early; the run still succeeds.
+        log_cutoff_reached(&dive, state->dive_count);
+        free(dive.samples);
+        free(dive.events);
+        return 0;
+    }
+    if (parsed) {
         // Retain raw bytes for archival (pointers valid for this callback scope)
         dive.raw_data = data;
         dive.raw_data_size = size;
@@ -782,10 +822,18 @@ static dc_status_t bridge_set_timeout(void *userdata, int timeout) {
     return (dc_status_t)cbs->set_timeout(cbs->userdata, timeout);
 }
 
+// A zero-length read or write is complete before it starts, and drivers may
+// pass a NULL buffer for one: the Mares set-time command reads its empty reply
+// into NULL. The platform callbacks are never asked to handle it, because the
+// Darwin ones force-unwrap the buffer and trap on NULL (issue #5879).
 static dc_status_t bridge_read(void *userdata, void *data, size_t size,
                                 size_t *actual) {
     libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
     if (cbs->read == NULL) return DC_STATUS_UNSUPPORTED;
+    if (size == 0) {
+        if (actual != NULL) *actual = 0;
+        return DC_STATUS_SUCCESS;
+    }
     return (dc_status_t)cbs->read(cbs->userdata, data, size, actual);
 }
 
@@ -793,6 +841,10 @@ static dc_status_t bridge_write(void *userdata, const void *data, size_t size,
                                  size_t *actual) {
     libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
     if (cbs->write == NULL) return DC_STATUS_UNSUPPORTED;
+    if (size == 0) {
+        if (actual != NULL) *actual = 0;
+        return DC_STATUS_SUCCESS;
+    }
     return (dc_status_t)cbs->write(cbs->userdata, data, size, actual);
 }
 
@@ -927,6 +979,185 @@ libdc_clock_sync_status_t libdc_sync_device_clock(struct dc_device_t *device,
     return LIBDC_CLOCK_SYNC_FAILED;
 }
 
+// ============================================================
+// Download Cutoff (issue #5820)
+// ============================================================
+
+// Days from 1970-01-01 to the given proleptic Gregorian date (Howard
+// Hinnant's days_from_civil). Pure arithmetic, so it agrees on every
+// platform, unlike timegm, which Windows lacks.
+static long long days_from_civil(long long year, unsigned int month,
+                                 unsigned int day) {
+    year -= month <= 2;
+    const long long era = (year >= 0 ? year : year - 399) / 400;
+    const unsigned int yoe = (unsigned int)(year - era * 400);
+    const unsigned int doy =
+        (153 * (month > 2 ? month - 3 : month + 9) + 2) / 5 + day - 1;
+    const unsigned int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+
+static int is_leap_year(int year) {
+    return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+}
+
+// Fills seconds_out with the dive's wall-clock start and returns 1, or
+// returns 0 when its fields do not form a valid date (the app reads such a
+// dive as having no reported start).
+static int dive_wallclock_seconds(const libdc_parsed_dive_t *dive,
+                                  long long *seconds_out) {
+    static const int days_in_month[12] = {
+        31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+    };
+    if (dive->year < 1 || dive->month < 1 || dive->month > 12 ||
+        dive->day < 1 || dive->hour < 0 || dive->hour > 23 ||
+        dive->minute < 0 || dive->minute > 59 || dive->second < 0 ||
+        dive->second > 59) {
+        return 0;
+    }
+    int month_days = days_in_month[dive->month - 1];
+    if (dive->month == 2 && is_leap_year(dive->year)) {
+        month_days = 29;
+    }
+    if (dive->day > month_days) {
+        return 0;
+    }
+    const long long days = days_from_civil(dive->year,
+                                           (unsigned int)dive->month,
+                                           (unsigned int)dive->day);
+    *seconds_out = days * 86400 + dive->hour * 3600LL +
+                   dive->minute * 60LL + dive->second;
+    return 1;
+}
+
+int libdc_dive_reaches_cutoff(const libdc_parsed_dive_t *dive,
+                              long long cutoff_seconds) {
+    if (dive == NULL) {
+        return 0;
+    }
+    long long start = 0;
+    if (!dive_wallclock_seconds(dive, &start)) {
+        return 0;
+    }
+    return start <= cutoff_seconds;
+}
+
+// Two in a row: see the header for why one dive is not enough.
+#define CUTOFF_DIVES_TO_STOP 2
+
+int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
+                               long long cutoff_seconds) {
+    if (run == NULL) {
+        return 0;
+    }
+    if (!libdc_dive_reaches_cutoff(dive, cutoff_seconds)) {
+        *run = 0;
+        return 0;
+    }
+    *run += 1;
+    return *run >= CUTOFF_DIVES_TO_STOP;
+}
+
+void libdc_download_session_set_cutoff(libdc_download_session_t *session,
+                                       long long cutoff_seconds) {
+    if (session == NULL) {
+        return;
+    }
+    session->has_cutoff = 1;
+    session->cutoff_seconds = cutoff_seconds;
+}
+
+// Says in the app log why a download ended early, so a diver who expected
+// an older dive can see that the cutoff, not the computer, stopped it.
+static void log_cutoff_reached(const libdc_parsed_dive_t *dive,
+                               int dives_reported) {
+    if (g_log_callback == NULL) {
+        return;
+    }
+    char msg[160];
+    snprintf(msg, sizeof(msg),
+             "Download cutoff reached at the dive of "
+             "%04d-%02d-%02d %02d:%02d:%02d; stopping after %d dives",
+             dive->year, dive->month, dive->day, dive->hour, dive->minute,
+             dive->second, dives_reported);
+    g_log_callback(LIBDC_LOGLEVEL_SUMMARY, msg, g_log_userdata);
+}
+
+// Appends fmt's output to the line in out, which already holds written
+// characters (snprintf's count, so it may exceed what fit). Returns the new
+// count, or out_size once the line is full or on an encoding error, so every
+// later append is a no-op.
+static size_t append_line(char *out, size_t out_size, size_t written,
+                          const char *fmt, ...) {
+    if (written >= out_size - 1) {
+        return out_size;
+    }
+    va_list args;
+    va_start(args, fmt);
+    int added = vsnprintf(out + written, out_size - written, fmt, args);
+    va_end(args);
+    return added < 0 ? out_size : written + (size_t)added;
+}
+
+void libdc_describe_resume_point(const unsigned char *fingerprint,
+                                 unsigned int size, int status,
+                                 int stops_at_cutoff, char *out,
+                                 size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    out[0] = '\0';
+    // Where a run with no usable fingerprint ends.
+    const char *extent = stops_at_cutoff
+                             ? "the download stops at the date cutoff"
+                             : "the whole logbook will be transferred";
+    if (fingerprint == NULL || size == 0) {
+        append_line(out, out_size, 0, "Fingerprint: none, %s", extent);
+        return;
+    }
+    size_t written = append_line(
+        out, out_size, 0, "%s",
+        status == DC_STATUS_SUCCESS ? "Fingerprint: resuming after "
+                                    : "Fingerprint: ");
+    for (unsigned int i = 0; i < size; ++i) {
+        written = append_line(out, out_size, written, "%02x", fingerprint[i]);
+    }
+    if (status != DC_STATUS_SUCCESS) {
+        append_line(out, out_size, written,
+                    " refused by the computer's driver (status %d); %s",
+                    status, extent);
+    }
+}
+
+void libdc_describe_cancelled_dive(int dives_delivered, char *out,
+                                   size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    snprintf(out, out_size,
+             "Download cancelled after %d dives; the dive just transferred "
+             "was not delivered",
+             dives_delivered);
+}
+
+void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
+                                  char *out, size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    snprintf(out, out_size,
+             "A transferred dive (%u bytes) could not be parsed and was "
+             "skipped; %d dives delivered before it",
+             size, dives_delivered);
+}
+
+// Logs one summary line from the app's download log helpers above.
+static void log_download_line(const char *line) {
+    if (g_log_callback != NULL) {
+        g_log_callback(LIBDC_LOGLEVEL_SUMMARY, line, g_log_userdata);
+    }
+}
+
 libdc_download_session_t *libdc_download_session_new(void) {
     libdc_download_session_t *session = calloc(1, sizeof(*session));
     if (session == NULL) {
@@ -1021,6 +1252,15 @@ int libdc_download_run(
         return LIBDC_STATUS_NODEVICE;
     }
 
+    // A cutoff ends only a newest-first download: an oldest-first backend
+    // sends the older dives first, so stopping there would lose the new ones
+    // (issue #5820). The Shearwater Petrel family has its own timestamp floor
+    // in the fingerprint instead.
+    state.stop_at_cutoff =
+        session->has_cutoff &&
+        !libdc_family_delivers_oldest_first(
+            (unsigned int)dc_descriptor_get_type(state.descriptor));
+
     // Use the descriptor's actual transport if the caller passed a generic
     // USB transport but the device is really serial (e.g., Cressi Leonardo).
     unsigned int actual_transport = transport;
@@ -1078,9 +1318,21 @@ int libdc_download_run(
     dc_device_set_events(device, DC_EVENT_PROGRESS | DC_EVENT_DEVINFO,
                          event_callback, &state);
 
-    // 6. Set fingerprint for incremental downloads.
+    // 6. Set fingerprint for incremental downloads, and say in the log where
+    // this run resumes (issue #5820): without it, a full download caused by
+    // a missing fingerprint looks the same as one caused by a stale one.
+    // A driver refuses a fingerprint of the wrong size, and one with no
+    // set_fingerprint refuses every one; the computer then sends its whole
+    // logbook, which the line says instead of claiming a resume.
+    dc_status_t fingerprint_status = DC_STATUS_SUCCESS;
     if (fingerprint != NULL && fsize > 0) {
-        dc_device_set_fingerprint(device, fingerprint, fsize);
+        fingerprint_status = dc_device_set_fingerprint(device, fingerprint, fsize);
+    }
+    {
+        char line[224];
+        libdc_describe_resume_point(fingerprint, fsize, (int)fingerprint_status,
+                                    state.stop_at_cutoff, line, sizeof(line));
+        log_download_line(line);
     }
 
     // 7. Download dives.

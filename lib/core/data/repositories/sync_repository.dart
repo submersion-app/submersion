@@ -106,6 +106,7 @@ class SyncRepository {
     'divePlanMissionMembers': (table: 'dive_plan_mission_members', pk: 'id'),
     'equipment': (table: 'equipment', pk: 'id'),
     'equipmentSets': (table: 'equipment_sets', pk: 'id'),
+    'buddyGroups': (table: 'buddy_groups', pk: 'id'),
     // The equipmentSetItems junction is deliberately absent: it has no hlc
     // column and rides the parent set's clock (see _exportEquipmentSetItems).
     // Geofences are first-class rows with their own id and hlc, so they carry
@@ -247,6 +248,8 @@ class SyncRepository {
     'documentOwnerLinks': (table: 'document_owner_links', pk: 'id'),
     'documentTags': (table: 'document_tags', pk: 'id'),
     'diveCenterTags': (table: 'dive_center_tags', pk: 'id'),
+    'buddyGroupMembers': (table: 'buddy_group_members', pk: 'id'),
+    'buddyTags': (table: 'buddy_tags', pk: 'id'),
     'equipmentShares': (table: 'equipment_shares', pk: 'id'),
     'tripEquipment': (table: 'trip_equipment', pk: 'id'),
     'diveComputerConnections': (table: 'dive_computer_connections', pk: 'id'),
@@ -892,6 +895,24 @@ class SyncRepository {
     return SyncClock.instance.current?.nodeId;
   }
 
+  /// Backfill filters keeping only the rows of one entity type that this
+  /// device has marked pending in sync_records (v445, issue #5754).
+  static const _pendingDives =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'dives' AND sync_status = 'pending')";
+  static const _pendingDiveSites =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveSites' AND sync_status = 'pending')";
+  static const _pendingBuddies =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'buddies' AND sync_status = 'pending')";
+  static const _pendingTrips =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'trips' AND sync_status = 'pending')";
+  static const _pendingDiveCenters =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveCenters' AND sync_status = 'pending')";
+
   /// Tables that can still hold rows written while their entity type did not
   /// stamp an HLC.
   ///
@@ -930,6 +951,44 @@ class SyncRepository {
       table: 'saved_queries',
       timestamp: 'updated_at',
       filter: null,
+    ),
+    // v445 clears the stamp of each note it rewrites from a Diving Log
+    // comment's RTF source to its plain text (issue #5754), so the next sync
+    // publishes the rewrite. Equipment, the sixth table, is listed above.
+    // These tables also hold rows with no stamp since before the HLC
+    // rollout, which the merge orders by updated_at: stamping one would make
+    // it a fresh local edit that beats a peer's newer one. So only a row the
+    // rung marked pending is stamped here.
+    (
+      entityType: 'dives',
+      table: 'dives',
+      timestamp: 'updated_at',
+      filter: _pendingDives,
+    ),
+    (
+      entityType: 'diveSites',
+      table: 'dive_sites',
+      timestamp: 'updated_at',
+      // A library site is the library's to publish, not this diver's.
+      filter: 'shared_library_id IS NULL AND $_pendingDiveSites',
+    ),
+    (
+      entityType: 'buddies',
+      table: 'buddies',
+      timestamp: 'updated_at',
+      filter: _pendingBuddies,
+    ),
+    (
+      entityType: 'trips',
+      table: 'trips',
+      timestamp: 'updated_at',
+      filter: _pendingTrips,
+    ),
+    (
+      entityType: 'diveCenters',
+      table: 'dive_centers',
+      timestamp: 'updated_at',
+      filter: _pendingDiveCenters,
     ),
     (
       entityType: 'transmitters',

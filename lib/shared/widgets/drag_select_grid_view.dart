@@ -4,7 +4,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Signature for the item builder used by [DragSelectGridView].
 ///
@@ -208,7 +209,7 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
   void _pressMovedTo(int? index) {
     if (index == null || index == _pressIndex) return;
     _pressIndex = index;
-    HapticFeedback.selectionClick();
+    AppHaptics.of(context).selection();
     widget.onItemPressHover?.call(index);
   }
 
@@ -260,7 +261,7 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
       _selectedIndices = Set<int>.from(priorSelection)..add(anchorIndex);
     });
     widget.onSelectionChanged(_selectedIndices);
-    HapticFeedback.mediumImpact();
+    AppHaptics.of(context).confirm();
   }
 
   void _toggleSelection(int index) {
@@ -317,7 +318,7 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
 
     if (!setEquals(newSelection, _selectedIndices)) {
       if (newSelection.length != _selectedIndices.length) {
-        HapticFeedback.selectionClick();
+        AppHaptics.of(context).selection();
       }
 
       setState(() {

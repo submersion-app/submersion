@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -167,6 +169,9 @@ String handSetReviewLabel(HandSetReviewChange change, AppLocalizations l10n) =>
         CylinderHandSetField.volume => l10n.handSetReview_cylinderVolume(
           c.cylinderNumber,
         ),
+        CylinderHandSetField.role => l10n.handSetReview_cylinderRole(
+          c.cylinderNumber,
+        ),
       },
       final HandSetChange c => handSetFieldLabel(c.field, l10n),
       _ => '',
@@ -241,7 +246,7 @@ String cylinderHandSetValueText(
   final extra = precise ? extraDecimals : 0;
   final text = switch ((field, value)) {
     (CylinderHandSetField.gasMix, (final double o2, final double he)) =>
-      _mixText(o2, he, precise ? extra : null),
+      _mixText(l10n, o2, he, precise ? extra : null),
     (
       CylinderHandSetField.startPressure || CylinderHandSetField.endPressure,
       final double bar,
@@ -254,9 +259,16 @@ String cylinderHandSetValueText(
       extra: extra,
       precise: precise,
     ),
+    // A role this version does not know (a newer peer's) reads as stored.
+    (CylinderHandSetField.role, final String name) =>
+      TankRole.values
+              .where((role) => role.name == name)
+              .firstOrNull
+              ?.localizedName(l10n) ??
+          name,
     _ => null,
   };
-  return text ?? l10n.diveLog_edit_row_notSet;
+  return text ?? l10n.common_placeholder_notSet;
 }
 
 /// A cylinder volume as the review reads it. Precise, it shows more
@@ -374,6 +386,7 @@ String handSetValueText(
     ) =>
       '$gf%',
     (HandSetField.diluent, (final double o2, final double he)) => _mixText(
+      l10n,
       o2,
       he,
       precise ? extraDecimals : null,
@@ -381,14 +394,14 @@ String handSetValueText(
     (_, null) || (HandSetField.diluent, _) => null,
     (_, final Object other) => '$other',
   };
-  return text ?? l10n.diveLog_edit_row_notSet;
+  return text ?? l10n.common_placeholder_notSet;
 }
 
 /// A mix by its name, "EAN32", and with [decimals] its percentages too,
 /// "EAN32 (32.1/0.0)" in the diver's locale: two mixes a name rounds alike
 /// must read apart.
-String _mixText(double o2, double he, int? decimals) {
-  final name = GasMix(o2: o2, he: he).name;
+String _mixText(AppLocalizations l10n, double o2, double he, int? decimals) {
+  final name = GasMix(o2: o2, he: he).localizedName(l10n);
   return decimals == null
       ? name
       : '$name (${formatFixedForDisplay(o2, decimals)}/'

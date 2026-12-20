@@ -158,6 +158,7 @@ class TrimFigure extends StatelessWidget {
                   chipTexts: texts,
                   chipStyles: styles,
                   leaderColor: scheme.onSurfaceVariant,
+                  levelColor: scheme.outlineVariant,
                   selectedElementId: selectedElementId,
                   selectedColor: scheme.primary,
                   textDirection: direction,

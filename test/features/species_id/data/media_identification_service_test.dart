@@ -401,6 +401,20 @@ void main() {
       expect(recording.reads.first, 'snapshot');
     });
 
+    test(
+      'a level that cannot be known writes no decision (issue #5844)',
+      () async {
+        // The diver's settings failed to load: deciding at the default could
+        // accept at a level the diver did not choose, so nothing is written.
+        final levelled = build(
+          namingLevel: () async => throw StateError('settings read failed'),
+        );
+        addTearDown(levelled.dispose);
+        final stored = await reconciled(levelled);
+        expect(stored.decision, IdentificationDecision.undecided);
+      },
+    );
+
     test('with no level, the pack own bars decide as before', () async {
       final stored = await reconciled(service);
       expect(stored.decision, IdentificationDecision.undecided);

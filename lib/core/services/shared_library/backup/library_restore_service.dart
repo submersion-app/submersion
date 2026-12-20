@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
+import 'package:submersion/core/services/shared_library/backup/library_backup_file.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_service.dart';
 import 'package:submersion/core/services/shared_library/crypto/canonical_json.dart';
 import 'package:submersion/core/services/shared_library/crypto/field_signatures.dart';
@@ -102,7 +102,7 @@ class LibraryRestoreService {
       );
       final path = await _backups.localCopy(backupId, libraryId: libraryId);
       final contents = await LibraryBackupArchive.read(
-        await File(path).readAsBytes(),
+        await readLibraryBackupFile(path),
       );
       if (contents.header.libraryId != libraryId) {
         throw const BackupRefusedError('otherLibrary');
@@ -231,7 +231,7 @@ class LibraryRestoreService {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sharedLibrary);
     return SyncCoordinator.run(() async {
       final contents = await LibraryBackupArchive.read(
-        await File(path).readAsBytes(),
+        await readLibraryBackupFile(path),
       );
       final h = contents.header;
       final manifest = contents.files[SharedLibraryLayout.manifestFile];

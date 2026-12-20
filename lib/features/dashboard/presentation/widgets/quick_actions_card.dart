@@ -29,6 +29,9 @@ class QuickActionsCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(Spacing.s12),
         child: Column(
+          // Only as tall as its buttons, so the row closes up under them
+          // where the buttons are shorter than the row allows for (#5818).
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -38,10 +41,10 @@ class QuickActionsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: _titleGap),
-            // Self-sizing (no Expanded): the card sits in Home's fixed
-            // extraTall row at every width, which is sized to hold the six
-            // buttons on touch platforms; on desktop, where buttons are
-            // shorter, the space left over stays at the bottom.
+            // Self-sizing (no Expanded): Home's extraTall row is the most
+            // the card grows to, sized to hold the six buttons on touch
+            // platforms; on desktop, where buttons are shorter, the row
+            // closes up under the last one.
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(

@@ -57,6 +57,17 @@ void main() {
     },
   );
 
+  test('the trimix card lists a CMAS credential with its own number', () async {
+    final row = await ctx.db
+        .customSelect(
+          "SELECT additional_credentials, credential_card_numbers "
+          "FROM certifications WHERE id = 'demo-cert-trimix'",
+        )
+        .getSingle();
+    expect(row.read<String?>('additional_credentials'), contains('cmas'));
+    expect(row.read<String?>('credential_card_numbers'), contains('CMAS-USA-'));
+  });
+
   test('a custom agency, its level and currency are recorded', () async {
     for (final t in [
       'custom_certification_agencies',

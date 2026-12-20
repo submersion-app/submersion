@@ -15,6 +15,9 @@ import 'record_harness.dart';
 
 /// Rows that exist only as a relation on a parent: they arrive as a block.
 const _linkTables = {
+  // A group's members and a buddy's tags (issue #5814).
+  'buddy_group_members',
+  'buddy_tags',
   'course_requirement_dives',
   'dive_buddies',
   'dive_buddy_roles',

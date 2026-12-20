@@ -38,6 +38,7 @@ void main() {
     String? provider,
     DateTime? nextDue,
     String notes = '',
+    int? timeMinutes,
   }) {
     final when = date ?? DateTime(2026, 3, 14);
     return ServiceRecord(
@@ -46,6 +47,7 @@ void main() {
       serviceCategory: type,
       serviceKindId: kindId,
       serviceDate: when,
+      serviceTimeMinutes: timeMinutes,
       provider: provider,
       cost: cost,
       currency: currency,
@@ -173,6 +175,21 @@ void main() {
 
     expect(find.textContaining('Packed 2.4kg'), findsOneWidget);
     expect(find.textContaining('Next due'), findsOneWidget);
+  });
+
+  testWidgets('a row shows the time of day only when one was stated '
+      '(issue #5851)', (tester) async {
+    await pumpSection(
+      tester,
+      records: [
+        record(id: 'r1', date: DateTime(2026, 3, 14), timeMinutes: 750),
+        record(id: 'r2', date: DateTime(2026, 3, 10, 18, 42, 7, 123)),
+      ],
+      kinds: const [],
+    );
+
+    expect(find.textContaining('12:30'), findsOneWidget);
+    expect(find.textContaining('6:42'), findsNothing);
   });
 
   testWidgets('a long German task name keeps its title width', (tester) async {

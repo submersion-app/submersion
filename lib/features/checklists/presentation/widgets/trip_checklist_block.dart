@@ -465,7 +465,8 @@ class TripChecklistBlock extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Text(
-        trip.isUpcoming
+        // A trip not dated yet is still being planned (issue #5287).
+        !trip.hasDates || trip.isUpcoming
             ? context.l10n.checklists_empty_upcoming
             : context.l10n.checklists_empty_past,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -515,7 +516,7 @@ class TripChecklistBlock extends ConsumerWidget {
       final isDone = _isDone(item);
       return ChecklistItemTile(
         item: isDone == item.isDone ? item : item.copyWith(isDone: isDone),
-        showOverdue: trip.isUpcoming,
+        showOverdue: !trip.hasDates || trip.isUpcoming,
         onToggle: readOnly
             ? switch (onLockedToggle) {
                 final toggle? => (value) => toggle(item, value),

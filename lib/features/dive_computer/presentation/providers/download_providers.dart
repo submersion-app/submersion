@@ -18,7 +18,7 @@ import 'package:submersion/features/dive_computer/data/services/parsed_dive_mapp
 import 'package:submersion/features/dive_computer/domain/entities/clock_sync.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
-import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
+import 'package:submersion/features/dive_computer/domain/services/download_resume_point.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -417,32 +417,22 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
       _downloadSubscription?.cancel();
       _downloadSubscription = _service.downloadEvents.listen(_onDownloadEvent);
 
-      // Determine fingerprint for incremental download. A stored fingerprint
-      // (from a completed prior download) always wins. With none stored, a
-      // first-sync cutoff is synthesized into a timestamp-floor fingerprint
-      // for Shearwater petrel-family devices (the fork treats an unmatched
-      // fingerprint as a timestamp floor; other backends never receive a
-      // synthesized value).
-      String? fingerprint;
-      if (state.newDivesOnly) {
-        fingerprint = _computer?.lastDiveFingerprint;
-        final cutoff = state.sinceCutoff;
-        final model = device.recognizedModel;
-        if (fingerprint == null &&
-            cutoff != null &&
-            supportsTimestampFingerprintFloor(
-              vendor: model?.manufacturer,
-              product: model?.model,
-            )) {
-          fingerprint = synthesizeShearwaterFingerprint(cutoff);
-        }
-      }
+      final model = device.recognizedModel;
+      final resume = resolveDownloadResumePoint(
+        computer: _computer,
+        newDivesOnly: state.newDivesOnly,
+        sinceCutoff: state.sinceCutoff,
+        vendor: model?.manufacturer,
+        product: model?.model,
+      );
+      _log.info(resume.logLine, category: LogCategory.libdc);
 
       final syncClock = _resolveClockSync?.call(computer?.id) ?? false;
       await _service.startDownload(
         device.toPigeon(),
-        fingerprint: fingerprint,
+        fingerprint: resume.fingerprint,
         syncClock: syncClock,
+        cutoff: resume.cutoff,
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -607,7 +597,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
         firmwareVersion: firmwareVersion ?? computer.firmwareVersion,
         bluetoothAddress: address ?? computer.bluetoothAddress,
       );
-      await _repository.updateComputer(updated);
+      await _repository.updateComputer(updated, downloadStart: computer);
       // Nothing awaits this method: it is fired from the completion event so
       // the UI is not held behind a write. A startDownload for another
       // computer can therefore land while the write is in flight, and
@@ -683,6 +673,9 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
     // Keep the screen-awake hold through the platform round trip -- the UI is
     // still on the download screen until it returns -- but release it in a
     // finally so a throwing cancel can't strand the hold.
+    // A cancel can still end in a "Download succeeded" line from the native
+    // side, so say here that the diver stopped it (issue #5820).
+    _log.info('Download cancelled by the diver', category: LogCategory.libdc);
     try {
       await _service.cancelDownload();
       state = state.copyWith(phase: DownloadPhase.cancelled);

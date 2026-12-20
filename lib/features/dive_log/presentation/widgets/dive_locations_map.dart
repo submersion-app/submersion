@@ -4,9 +4,11 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
@@ -274,16 +276,22 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
               strokeWidth: 3.0,
             ),
           if (entry != null && exit != null)
+            // A fixed dark line on a light edge, so it reads on every tile
+            // style in light and dark mode alike. The line carries the edge
+            // itself rather than over an underlay layer: flutter_map rings
+            // each dot of a dotted line with its border, where an underlay
+            // would be a solid white stripe laid over the surface track. The
+            // dots are spaced wider than flutter_map's default so each ring
+            // (the line plus its edge, 5 px across) clears the next one: at
+            // the default 1.5 the rings overlapped into a white band.
             PolylineLayer(
               polylines: [
-                Polyline(
-                  points: [
-                    LatLng(entry.latitude, entry.longitude),
-                    LatLng(exit.latitude, exit.longitude),
-                  ],
+                MapTrackStyle.line(
+                  points: _driftPoints(entry, exit),
                   strokeWidth: 3.0,
-                  color: colorScheme.onSurface.withValues(alpha: 0.7),
-                  pattern: const StrokePattern.dotted(),
+                  color: MapTrackColors.driftLine,
+                  edge: MapTrackEdge.light,
+                  pattern: const StrokePattern.dotted(spacingFactor: 2),
                 ),
               ],
             ),
@@ -326,3 +334,9 @@ Widget _mapPin(ColorScheme colorScheme, IconData icon, Color color) {
     child: Center(child: Icon(icon, size: 14, color: colorScheme.onPrimary)),
   );
 }
+
+/// The straight drift line from a dive's entry to its exit.
+List<LatLng> _driftPoints(GeoPoint entry, GeoPoint exit) => [
+  LatLng(entry.latitude, entry.longitude),
+  LatLng(exit.latitude, exit.longitude),
+];

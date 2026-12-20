@@ -27,9 +27,13 @@ void unlinkMediaClearingCover<T>(
   }
 }
 
-/// In an open media card, the one checked photo becomes the record's held
-/// cover ([field]), or stops being it (issue #2023); held until Save. Null
-/// outside a sitting ([editing] null) or for anything but one photo checked.
+/// In an open media card, the one checked photo or video becomes the
+/// record's held cover ([field]), or stops being it (issue #2023); held
+/// until Save. Null outside a sitting ([editing] null) or for anything but
+/// one photo or video checked, the items CoverPhotoRepository lets stand for
+/// a record (a video through its poster frame, issue #5767). Never a
+/// signature: a buddy signature parses as a photo and only
+/// [MediaItem.isSignature] tells it apart.
 BulkAction? coverSelectionAction<T>(
   BuildContext context, {
   required EditSession<T>? editing,
@@ -39,10 +43,13 @@ BulkAction? coverSelectionAction<T>(
 }) {
   if (editing == null || checkedIds.length != 1) return null;
   final id = checkedIds.single;
-  final isPhoto = media.any(
-    (m) => m.id == id && m.mediaType == MediaType.photo,
+  final qualifies = media.any(
+    (m) =>
+        m.id == id &&
+        !m.isSignature &&
+        (m.mediaType == MediaType.photo || m.isVideo),
   );
-  if (!isPhoto) return null;
+  if (!qualifies) return null;
   final isCover = editing.valueOf(field) == id;
   return BulkAction(
     id: 'setCover',

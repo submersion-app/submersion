@@ -252,6 +252,84 @@ void main() {
     expect(row.data['list_arrangement_hlc'], isNotNull);
   });
 
+  // A drag writes the order and its customised mark in one save (issue
+  // #5940); undoing either field takes back both, so the page goes back to
+  // following the default.
+  for (final asked in [
+    'dive_detail_sections',
+    'dive_detail_order_customised',
+  ]) {
+    test('undoing $asked also undoes its pair', () async {
+      await db.customStatement(
+        'INSERT INTO diver_settings (id, diver_id, created_at, updated_at, '
+        "dive_detail_sections, dive_detail_order_customised) VALUES ('s1', "
+        "'me', 0, 0, 'dragged', 1)",
+      );
+      await db.customStatement(
+        'INSERT INTO change_log_operations (id, source, started_at, '
+        "ended_at, event_count) VALUES ('op', 'manual', 0, 0, 1)",
+      );
+      await db.customStatement(
+        'INSERT INTO change_log_events (operation_id, table_name, record_id, '
+        "action, changed_at, schema_version, settled) VALUES ('op', "
+        "'diver_settings', 's1', 'U', 1, ${AppDatabase.currentSchemaVersion}, "
+        '1)',
+      );
+      final event = (await logEvents(db)).last['id']! as int;
+      await db.customStatement(
+        'INSERT INTO change_log_fields (event_id, column_name, old_value, '
+        "new_value) VALUES (?, 'dive_detail_sections', 'before', 'dragged'), "
+        "(?, 'dive_detail_order_customised', '0', '1')",
+        [event, event],
+      );
+
+      final plan = await service.planField(event, asked);
+      // The pair is every field the entry changed, so the entry goes back
+      // whole.
+      expect(plan.wholeOperation, isTrue);
+      await service.execute(plan);
+
+      final row = await db
+          .customSelect(
+            'SELECT dive_detail_sections, dive_detail_order_customised '
+            'FROM diver_settings',
+          )
+          .getSingle();
+      expect(row.data['dive_detail_sections'], 'before');
+      expect(row.data['dive_detail_order_customised'], 0);
+    });
+  }
+
+  // Undoing one dive's field of an entry that changed the same field on
+  // another dive takes back only that dive's: the entry stays open for the
+  // other one.
+  test('a field revert in a two-dive entry leaves the entry open', () async {
+    await insertDive(db, 'dive2', diverId: 'me', notes: 'Calm');
+    await db.customStatement(
+      'INSERT INTO change_log_operations (id, source, started_at, '
+      "ended_at, event_count) VALUES ('bulk', 'manual', 0, 0, 2)",
+    );
+    final ids = <int>[];
+    for (final dive in ['dive', 'dive2']) {
+      await db.customStatement(
+        'INSERT INTO change_log_events (operation_id, table_name, record_id, '
+        "action, changed_at, schema_version, settled) VALUES ('bulk', "
+        "'dives', '$dive', 'U', 1, ${AppDatabase.currentSchemaVersion}, 1)",
+      );
+      final id = (await logEvents(db)).last['id']! as int;
+      ids.add(id);
+      await db.customStatement(
+        'INSERT INTO change_log_fields (event_id, column_name, old_value, '
+        "new_value) VALUES (?, 'notes', 'Before', 'Calm')",
+        [id],
+      );
+    }
+
+    final plan = await service.planField(ids.first, 'notes');
+    expect(plan.items, hasLength(1));
+    expect(plan.wholeOperation, isFalse);
+  });
+
   test('a composite key record reverts', () async {
     await db.customStatement(
       'INSERT INTO equipment (id, diver_id, name, type, created_at, '
@@ -320,13 +398,19 @@ void main() {
   });
 
   test('a rewritten column is blocked', () async {
-    await edit('Current');
+    // max_depth, because notes has a value repair since v445 (#5754) and a
+    // column with a repair is never blocked.
+    await db.customStatement(
+      "UPDATE dives SET max_depth = 30 WHERE id = 'dive'",
+    );
     final event = await lastEventId();
     final strict = ChangeLogRevertService(
-      rewrittenColumns: {'dives.notes': AppDatabase.currentSchemaVersion + 1},
+      rewrittenColumns: {
+        'dives.max_depth': AppDatabase.currentSchemaVersion + 1,
+      },
     );
 
-    final plan = await strict.planField(event, 'notes');
+    final plan = await strict.planField(event, 'max_depth');
 
     expect(plan.items.single.block, ChangeLogBlock.rewritten);
   });

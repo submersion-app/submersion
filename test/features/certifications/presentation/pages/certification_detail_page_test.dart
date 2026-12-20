@@ -13,6 +13,7 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_detail_page.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -557,6 +558,7 @@ void main() {
       additionalCredentials: const [
         CertificationCredential(agency: 'ssi', level: 'advancedOpenWater'),
       ],
+      credentialCardNumbers: const {'ssi': 'SSI-77', 'cmas': 'stale'},
       cardNumber: '123456789',
       expiryDate: DateTime(2020, 1, 1),
       instructorName: 'Ana Ruiz',
@@ -609,6 +611,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(row((l) => l == 'Card Number: 123456789'), findsOneWidget);
+      // An extra credential's own number, issue #5734; one for an agency
+      // the card no longer lists is not shown.
+      expect(row((l) => l == 'SSI Card Number: SSI-77'), findsOneWidget);
+      expect(row((l) => l.contains('stale')), findsNothing);
       expect(
         row((l) => l == 'Also recognized as: SSI Advanced Open Water'),
         findsOneWidget,
@@ -758,9 +764,19 @@ void main() {
       expect(find.text('Card Photos'), findsNothing);
     });
 
-    testWidgets('stacks front above back full-width, not side by side', (
+    void setViewWidth(WidgetTester tester, double width) {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = Size(width, 1600);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+    }
+
+    testWidgets('stacks front above back on a phone, not side by side', (
       tester,
     ) async {
+      setViewWidth(tester, 390);
       await pumpCert(
         tester,
         makeWithPhotos(photoFront: onePixelPng, photoBack: onePixelPng),
@@ -778,6 +794,27 @@ void main() {
       // different x instead.
       expect(backCenter.dy, greaterThan(frontCenter.dy));
       expect(backCenter.dx, closeTo(frontCenter.dx, 1));
+    });
+
+    testWidgets('puts front and back side by side on a wide pane, each '
+        'capped rather than the pane width (issue #5791)', (tester) async {
+      setViewWidth(tester, 1200);
+      await pumpCert(
+        tester,
+        makeWithPhotos(photoFront: onePixelPng, photoBack: onePixelPng),
+      );
+
+      final photos = find.byWidgetPredicate(
+        (w) => w is AspectRatio && w.aspectRatio == 1.586,
+      );
+      expect(photos, findsNWidgets(2));
+      final front = tester.getRect(photos.at(0));
+      final back = tester.getRect(photos.at(1));
+
+      expect(back.top, front.top);
+      expect(back.left, greaterThan(front.right));
+      expect(front.width, CertificationCardPhotosLayout.maxPhotoWidth);
+      expect(back.width, CertificationCardPhotosLayout.maxPhotoWidth);
     });
 
     testWidgets('renders each thumbnail uncropped (BoxFit.contain) at the '

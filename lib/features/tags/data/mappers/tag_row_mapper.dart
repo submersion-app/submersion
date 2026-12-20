@@ -28,6 +28,7 @@ Set<domain.TagScope> tagScopesOf(Tag row) => {
       domain.TagScope.media => row.appliesToMedia,
       domain.TagScope.documents => row.appliesToDocuments,
       domain.TagScope.centers => row.appliesToCenters,
+      domain.TagScope.buddies => row.appliesToBuddies,
     })
       scope,
 };

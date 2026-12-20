@@ -2,6 +2,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/trips/presentation/widgets/story/trip_story_day_plan.dart';
+import 'package:submersion/features/trips/presentation/widgets/story/trip_story_trip_page.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_map_point_providers.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -45,8 +48,11 @@ final _stats = TripWithStats(
 Future<void> pumpTab(
   WidgetTester tester, {
   required List<Override> extra,
+  TripWithStats? stats,
+  ValueNotifier<TripStorySelection?>? selection,
+  Size size = const Size(800, 2600),
 }) async {
-  tester.view.physicalSize = const Size(800, 2600);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final overrides = await getBaseOverrides();
@@ -54,8 +60,12 @@ Future<void> pumpTab(
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) =>
-            Scaffold(body: TripOverviewTab(tripWithStats: _stats)),
+        builder: (context, state) => Scaffold(
+          body: TripOverviewTab(
+            tripWithStats: stats ?? _stats,
+            selection: selection,
+          ),
+        ),
       ),
       GoRoute(path: '/dives/:id', builder: (_, _) => const Scaffold()),
     ],
@@ -82,6 +92,7 @@ List<Override> prepareOverrides() => [
   tripCylinderStatesProvider('trip-1').overrideWith((ref) async => const []),
   tripServiceAlertsProvider('trip-1').overrideWith((ref) async => const []),
   itineraryDaysProvider('trip-1').overrideWith((ref) async => const []),
+  tripMapPointsProvider.overrideWith((ref) async => const {}),
 ];
 
 Override _storyOn(DateTime today) => tripStoryProvider('trip-1').overrideWith(
@@ -97,7 +108,26 @@ Override _storyOn(DateTime today) => tripStoryProvider('trip-1').overrideWith(
 );
 
 void main() {
-  testWidgets('before departure the overview is the Prepare page', (
+  // Before departure a dated trip has the started trip's day strip, over
+  // the planned trip page rather than the story's (issue #5886).
+  testWidgets('a dated planned trip shows the day strip over the planned '
+      'trip page', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 3, 13, 9)), () async {
+      await pumpTab(
+        tester,
+        extra: [_storyOn(DateTime(2026, 3, 13)), ...prepareOverrides()],
+      );
+      expect(find.byType(TripStoryView), findsOneWidget);
+      expect(find.byType(TripDayPicker), findsOneWidget);
+      // A planned trip opens on the Trip tile, and it is the planned page.
+      expect(find.byType(TripPrepareOverview), findsOneWidget);
+      expect(find.byType(TripStoryTripPage), findsNothing);
+      expect(find.text('12 days until departure'), findsOneWidget);
+      expect(find.text('Total Dives'), findsNothing);
+    });
+  });
+
+  testWidgets("tapping a planned trip's day shows that day's page", (
     tester,
   ) async {
     await withClock(Clock.fixed(DateTime(2026, 3, 13, 9)), () async {
@@ -105,10 +135,86 @@ void main() {
         tester,
         extra: [_storyOn(DateTime(2026, 3, 13)), ...prepareOverrides()],
       );
-      expect(find.byType(TripPrepareOverview), findsOneWidget);
-      expect(find.byType(TripStoryView), findsNothing);
-      expect(find.text('12 days until departure'), findsOneWidget);
-      expect(find.text('Total Dives'), findsNothing);
+      await tester.tap(find.byKey(TripDayPicker.dayTileKey(2)));
+      await tester.pump();
+
+      expect(find.byType(TripPrepareOverview), findsNothing);
+      expect(
+        tester
+            .widget<TripStoryDayPage>(find.byType(TripStoryDayPage))
+            .day
+            .dayNumber,
+        2,
+      );
+    });
+  });
+
+  testWidgets('an undated trip shows the planned page with no strip', (
+    tester,
+  ) async {
+    final undated = Trip(
+      id: 'trip-1',
+      name: 'Bonaire',
+      createdAt: DateTime(2026, 3, 20),
+      updatedAt: DateTime(2026, 3, 20),
+    );
+    await pumpTab(
+      tester,
+      stats: TripWithStats(trip: undated, diveCount: 0),
+      extra: [
+        tripStoryProvider('trip-1').overrideWith(
+          (ref) async => buildTripStory(
+            trip: undated,
+            dives: const [],
+            itineraryDays: const [],
+            mediaByDiveId: const {},
+            sightingsByDiveId: const {},
+            checklistItems: const [],
+            today: DateTime(2026, 3, 13),
+          ),
+        ),
+        ...prepareOverrides(),
+      ],
+    );
+    expect(find.byType(TripPrepareOverview), findsOneWidget);
+    expect(find.byType(TripDayPicker), findsNothing);
+  });
+
+  testWidgets('on its first day the page becomes the story, the strip and the '
+      'chosen day kept', (tester) async {
+    final selection = ValueNotifier<TripStorySelection?>(null);
+    addTearDown(selection.dispose);
+    await withClock(Clock.fixed(DateTime(2026, 3, 24, 9)), () async {
+      await pumpTab(
+        tester,
+        selection: selection,
+        extra: [_storyOn(DateTime(2026, 3, 24)), ...prepareOverrides()],
+      );
+      await tester.tap(find.byKey(TripDayPicker.dayTileKey(2)));
+      await tester.pump();
+    });
+
+    await withClock(Clock.fixed(DateTime(2026, 3, 25, 9)), () async {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TripOverviewTab)),
+      );
+      container.invalidate(tripStoryProvider('trip-1'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(TripDayPicker), findsOneWidget);
+      expect(
+        tester
+            .widget<TripStoryDayPage>(find.byType(TripStoryDayPage))
+            .day
+            .dayNumber,
+        2,
+      );
+
+      await tester.tap(find.byKey(TripDayPicker.tripTileKey));
+      await tester.pump();
+      expect(find.byType(TripStoryTripPage), findsOneWidget);
+      expect(find.byType(TripPrepareOverview), findsNothing);
     });
   });
 
@@ -199,5 +305,45 @@ void main() {
     );
 
     expect(find.textContaining('Error'), findsOneWidget);
+  });
+
+  // Review round 1 (#5894): a planned day's link to the trip's Notes lands on
+  // the Notes card of the planned page, not at its top.
+  testWidgets("a planned day's notes link scrolls to the Notes card", (
+    tester,
+  ) async {
+    final noted = _trip.copyWith(notes: '## Day 2\nWreck dive at dawn');
+    await withClock(Clock.fixed(DateTime(2026, 3, 13, 9)), () async {
+      await pumpTab(
+        tester,
+        size: const Size(800, 700),
+        stats: TripWithStats(trip: noted, diveCount: 0),
+        extra: [
+          tripStoryProvider('trip-1').overrideWith(
+            (ref) async => buildTripStory(
+              trip: noted,
+              dives: const [],
+              itineraryDays: const [],
+              mediaByDiveId: const {},
+              sightingsByDiveId: const {},
+              checklistItems: const [],
+              today: DateTime(2026, 3, 13),
+            ),
+          ),
+          ...prepareOverrides(),
+        ],
+      );
+      await tester.tap(find.byKey(TripDayPicker.dayTileKey(2)));
+      await tester.pump();
+
+      await tester.tap(find.byKey(TripStoryDayPlan.fromTripNotesKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TripPrepareOverview), findsOneWidget);
+      final notes = find.text('Wreck dive at dawn');
+      expect(notes, findsOneWidget);
+      final screen = Offset.zero & const Size(800, 700);
+      expect(screen.contains(tester.getCenter(notes)), isTrue);
+    });
   });
 }

@@ -11,7 +11,6 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_export_units.dart';
@@ -134,6 +133,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/shared/widgets/private_capture_boundary.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:uuid/uuid.dart';
 
@@ -599,7 +599,9 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
         layout.pagePadding,
         layout.pagePadding,
       ),
-      child: RepaintBoundary(
+      // Near-miss reports never leave the device, so they stand aside while
+      // the page is captured as an image.
+      child: PrivateCaptureBoundary(
         key: _pageExportKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -639,13 +641,13 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
     );
 
     // Once the profile card scrolls away, a thin scrubbable copy pins to the
-    // top (#4423). Only in the detailed layout, where the card is a full card
-    // rather than a folded row, and only for a dive with a curve to draw.
+    // top (#4423), for a dive with a curve to draw. In either layout: the
+    // list layout builds the card only while its Profile row is unfolded, so
+    // a folded row leaves nothing on the page to pin, and an open one pins
+    // as the detailed layout's card does (#5866).
     // Keyed by dive so the master-detail pane starts afresh on a new dive.
     final pinProfile =
-        ref.watch(pinProfileOnScrollProvider) &&
-        layout == DiveDetailLayout.detailed &&
-        _chartPointCount(dive) >= 2;
+        ref.watch(pinProfileOnScrollProvider) && _chartPointCount(dive) >= 2;
     // The list's mini profile shares this dive's cursor in seconds (#5223).
     // Only this Consumer rebuilds when the chart's series changes.
     final content = Consumer(

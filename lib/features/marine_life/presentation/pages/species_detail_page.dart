@@ -12,6 +12,7 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/domain/services/species_suggestion_url.dart';
 import 'package:submersion/features/marine_life/presentation/helpers/species_suggestion_launcher.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_description_fold.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_sightings_section.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_where_seen_section.dart';
 import 'package:submersion/features/media/presentation/pages/species_tag_picker_page.dart';
@@ -41,20 +42,25 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
+import 'package:submersion/features/marine_life/presentation/editing/species_cover_sitting.dart';
 import 'package:submersion/features/marine_life/domain/species_rarity.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_cover_sheet.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_strip_tiles.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_crop_strip.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_depth_season_section.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_facts_row.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_hero.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_sightings_timeline.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/species_write_feedback.dart';
 
 part 'species_detail_page_creating.dart';
 part 'species_detail_page_editing.dart';
@@ -332,7 +338,10 @@ class _SpeciesDetailPageState extends ConsumerState<SpeciesDetailPage>
                 ],
               ),
             const SizedBox(height: 8),
-            MarkdownNotesView(description),
+            SpeciesDescriptionFold(
+              text: description,
+              child: MarkdownNotesView(description),
+            ),
           ],
         ),
       ),

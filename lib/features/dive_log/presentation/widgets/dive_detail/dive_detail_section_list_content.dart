@@ -56,7 +56,7 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         return DiveTissueLoadingSection(
           dive: dive,
           retention: retention,
-          expand: false,
+          fillHeight: false,
         );
       case DiveDetailSectionId.safetyReview:
         // The review and the incidents chip collapse independently, so
@@ -69,6 +69,12 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           hasProfile: dive.profile.isNotEmpty,
           topGap: topGap,
         );
+      case DiveDetailSectionId.incidents:
+        // Not while the dive is being created: it is not stored yet, so a
+        // report logged against it could not be saved. Otherwise shown once
+        // enabled, empty or not.
+        if (edit?.isCreating ?? false) return null;
+        return DiveIncidentsSection(diveId: dive.id, topGap: topGap);
       case DiveDetailSectionId.sacSegments:
         if (dive.profile.isEmpty) return null;
         return DiveSacSegmentsSection(dive: dive, retention: retention);
@@ -258,20 +264,21 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           retention: retention,
           stretch: stretch,
         );
-        Widget tissueCard({required bool expand}) => DiveTissueLoadingSection(
-          dive: dive,
-          retention: retention,
-          expand: expand,
-        );
+        Widget tissueCard({required bool fillHeight}) =>
+            DiveTissueLoadingSection(
+              dive: dive,
+              retention: retention,
+              fillHeight: fillHeight,
+            );
         return _PairCards(
           decoColumn(stretch: true),
-          tissueCard(expand: true),
+          tissueCard(fillHeight: true),
           // Stacked in a narrow pane there is no shared height to fill, and
-          // the stretching variants would collapse their flexible parts,
-          // the deco card, the heat map, to nothing. The combined panel
-          // stacked its natural-height cards for the same reason.
+          // the stretching deco column would collapse its flexible part, the
+          // deco card, to nothing. The combined panel stacked its
+          // natural-height cards for the same reason.
           stackedFirst: decoColumn(stretch: false),
-          stackedSecond: tissueCard(expand: false),
+          stackedSecond: tissueCard(fillHeight: false),
         );
 
       case DiveDetailSectionId.details:

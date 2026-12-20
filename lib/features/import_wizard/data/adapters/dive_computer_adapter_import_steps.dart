@@ -155,10 +155,27 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
       downloadComplete: !_downloadInterrupted,
       deliversOldestFirst: _deliversOldestFirst,
     );
+    // Say what the next download will resume from (issue #5820).
     if (resumeFingerprint != null) {
       await _computerRepository.updateLastFingerprint(
         comp.id,
         resumeFingerprint,
+      );
+      DiveComputerAdapter._log.info(
+        'Fingerprint: saved $resumeFingerprint on computer ${comp.id}, the '
+        'newest of ${importedDives.length} dives',
+      );
+    } else {
+      // importedDives is every downloaded dive, or after a cancelled import
+      // only those processed before the cancel.
+      final reason = _downloadInterrupted && !_deliversOldestFirst
+          ? 'the download was interrupted before older dives arrived'
+          : importedDives.isEmpty
+          ? 'no dives were processed to take one from'
+          : 'no downloaded dive had a fingerprint';
+      DiveComputerAdapter._log.info(
+        'Fingerprint: no new marker saved on computer ${comp.id} (it holds '
+        '${describeStoredMarker(comp)}); $reason',
       );
     }
   }

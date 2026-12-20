@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/cylinder_passports/data/repositories/cylinde
 import 'package:submersion/features/cylinder_passports/data/services/csv_fill_importer.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_image.dart';
+import 'package:submersion/features/dive_import/data/services/imported_dive_start_repair.dart';
 import 'package:submersion/features/dive_import/data/services/additional_computer_writer.dart';
 import 'package:submersion/features/dive_import/data/services/currency_restorer.dart';
 import 'package:submersion/features/dive_import/data/services/import_map_readers.dart';
@@ -42,6 +44,7 @@ import 'package:submersion/features/equipment/data/services/dive_computer_gear_l
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/pre_dive/data/services/checklist_dive_linker.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/location_service.dart';
@@ -1087,12 +1090,23 @@ class UddfEntityImporter {
       final newId = _uuid.v4();
 
       final tripTypeStr = tripData['tripType'] as String?;
+      // A trip exported with no dates stays undated (issue #5287), as does
+      // one marked so that carries only one date: never half a pair. Any
+      // other trip without them is dated on the import day, as before.
+      final (start, end) = switch ((
+        tripData['startDate'] as DateTime?,
+        tripData['endDate'] as DateTime?,
+      )) {
+        (final s?, final e?) => (s, e),
+        _ when tripData[tripDatesNotSetKey] == true => (null, null),
+        (final s, final e) => (s ?? now, e ?? now),
+      };
       final trip = Trip(
         id: newId,
         diverId: diverId,
         name: name,
-        startDate: tripData['startDate'] as DateTime? ?? now,
-        endDate: tripData['endDate'] as DateTime? ?? now,
+        startDate: start,
+        endDate: end,
         location: tripData['location'] as String?,
         resortName: tripData['resortName'] as String?,
         liveaboardName: tripData['liveaboardName'] as String?,
@@ -1154,7 +1168,8 @@ class UddfEntityImporter {
             _parseEnum(recordData['serviceCategory'], ServiceCategory.values) ??
             ServiceCategory.other,
         serviceKindId: kinds.resolve(recordData['serviceKindRef'] as String?),
-        serviceDate: serviceDate,
+        serviceDate: importedServiceDate(serviceDate),
+        serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
         currency: recordData['currency'] as String? ?? 'USD',
@@ -1392,6 +1407,8 @@ class UddfEntityImporter {
         id: newId,
         diverId: diverId,
         name: name,
+        // From the backup's private block (issue #5795); never the name.
+        nameSuffix: buddyData['nameSuffix'] as String?,
         email: buddyData['email'] as String?,
         phone: buddyData['phone'] as String?,
         // The repository reads the country code from the text.
@@ -3187,7 +3204,9 @@ class UddfEntityImporter {
       final bottomTimeSeed = statedBottomTime(diveData);
       final parsedEntryTime = diveData['entryTime'] as DateTime?;
       final entryTime = parsedEntryTime ?? dateTime;
-      final exitTime = runtime != null ? dateTime.add(runtime) : null;
+      // The runtime runs from the entry, which a filled dive's backup holds
+      // apart from its planned start (issue #5702).
+      final exitTime = runtime != null ? entryTime.add(runtime) : null;
       // Parser-emitted profile events; persisted as ProfileEvents after the
       // dive row is created. SSRF and DL7 fill `events`, the UDDF path fills
       // `profileEvents` (the app's own <profileevents> extension), the same
@@ -3898,6 +3917,10 @@ class UddfEntityImporter {
     // arrives configured, filling what the file left empty (issue #4388),
     // as a download's does.
     await settleTransmittersForDives(importedDiveIds);
+
+    // A backup taken after a fill can hold a filled dive's planned start
+    // (issue #5702); its sources are back by now.
+    await repairImportedDiveStarts(importedDiveIds);
 
     return _DiveImportResult(
       count,

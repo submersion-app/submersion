@@ -26,6 +26,7 @@ void main() {
       'airTemp',
       'visibility',
       'swell',
+      'altitude',
       'rating',
       'o2',
       'gas',
@@ -62,6 +63,8 @@ void main() {
     expect(exploreField('depth')!.dimension, FieldDimension.depth);
     expect(exploreField('sac')!.dimension, FieldDimension.pressureRate);
     expect(exploreField('o2')!.dimension, FieldDimension.percent);
+    // Read in the altitude unit, not the depth unit (#5783).
+    expect(exploreField('altitude')!.dimension, FieldDimension.altitude);
     expect(
       exploreField('waterType')!.enumValues,
       diveQueryEntity.field('waterType')!.enumValues,
@@ -80,6 +83,11 @@ void main() {
       expect(exploreField('o2')!.accepts(0.5), isFalse);
       expect(exploreField('bottomTime')!.accepts(1441), isFalse);
       expect(exploreField('diveNumber')!.accepts(-1), isFalse);
+      // Altitude goes below sea level (the Dead Sea, about -430 m) and no
+      // higher than any mountain (#5783).
+      expect(exploreField('altitude')!.accepts(-430), isTrue);
+      expect(exploreField('altitude')!.accepts(-501), isFalse);
+      expect(exploreField('altitude')!.accepts(9001), isFalse);
     },
   );
 
