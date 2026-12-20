@@ -675,6 +675,25 @@ const Map<String, Set<String>> changeLogShownMachineColumns = {
 /// one cylinder and none on the other.
 const Set<String> changeLogRevertsWithEntryOnly = {'tank_pressure_series'};
 
+/// Columns of one table that one save writes together and that only make
+/// sense together, so undoing either field of an entry undoes both. The
+/// Dive Details order and its customised mark (issue #5940): taking back a
+/// drag must also hand the order back to the default.
+const Map<String, List<Set<String>>> _revertedTogether = {
+  'diver_settings': [
+    {'dive_detail_sections', 'dive_detail_order_customised'},
+  ],
+};
+
+/// The columns undoing [column] of a [table] record takes back: [column]
+/// itself, with any column it pairs with.
+Set<String> changeLogColumnsRevertedWith(String table, String column) {
+  for (final group in _revertedTogether[table] ?? const <Set<String>>[]) {
+    if (group.contains(column)) return group;
+  }
+  return {column};
+}
+
 /// The start of an editing sitting's label, `RecordEditLabel.prefix` and its
 /// separator.
 const String changeLogRecordEditLabelStart = '${RecordEditLabel.prefix}:';

@@ -16,12 +16,16 @@ class UnitPrefs {
   final PressureUnit pressure;
   final WeightUnit weight;
   final VolumeUnit volume;
+
+  /// The altitude unit (#5783), set apart from [depth] in the settings.
+  final AltitudeUnit altitude;
   const UnitPrefs({
     required this.depth,
     required this.temperature,
     required this.pressure,
     required this.weight,
     required this.volume,
+    this.altitude = AltitudeUnit.meters,
   });
 
   @override
@@ -31,10 +35,12 @@ class UnitPrefs {
       other.temperature == temperature &&
       other.pressure == pressure &&
       other.weight == weight &&
-      other.volume == volume;
+      other.volume == volume &&
+      other.altitude == altitude;
 
   @override
-  int get hashCode => Object.hash(depth, temperature, pressure, weight, volume);
+  int get hashCode =>
+      Object.hash(depth, temperature, pressure, weight, volume, altitude);
 }
 
 const kMetricPrefs = UnitPrefs(
@@ -57,6 +63,15 @@ FieldDimension dimensionOfUnit(QueryUnit unit) => switch (unit) {
   QueryUnit.min => FieldDimension.minutes,
 };
 
+/// Whether [unit] may follow a number on a field of [dimension]. Altitude
+/// has no units of its own: it takes the length units `m` and `ft`, which
+/// [dimensionOfUnit] files under depth (#5783).
+bool unitFitsDimension(QueryUnit unit, FieldDimension dimension) {
+  final own = dimensionOfUnit(unit);
+  return own == dimension ||
+      (dimension == FieldDimension.altitude && own == FieldDimension.depth);
+}
+
 /// The unit the diver sees for [dimension] under [prefs]: what a number
 /// field's suffix shows and what a typed number without a suffix means.
 /// Null for the unitless dimensions (percent, count, none).
@@ -64,6 +79,8 @@ QueryUnit? unitForDimension(FieldDimension dimension, UnitPrefs prefs) {
   switch (dimension) {
     case FieldDimension.depth:
       return prefs.depth == DepthUnit.feet ? QueryUnit.ft : QueryUnit.m;
+    case FieldDimension.altitude:
+      return prefs.altitude == AltitudeUnit.feet ? QueryUnit.ft : QueryUnit.m;
     case FieldDimension.temperature:
       return prefs.temperature == TemperatureUnit.fahrenheit
           ? QueryUnit.f
@@ -107,6 +124,13 @@ double groundToStorage(
         _ => prefs.depth,
       };
       return from.convert(v, DepthUnit.meters);
+    case FieldDimension.altitude:
+      final from = switch (unit) {
+        QueryUnit.m => AltitudeUnit.meters,
+        QueryUnit.ft => AltitudeUnit.feet,
+        _ => prefs.altitude,
+      };
+      return from.convert(v, AltitudeUnit.meters);
     case FieldDimension.temperature:
       final from = switch (unit) {
         QueryUnit.c => TemperatureUnit.celsius,
@@ -165,7 +189,8 @@ int? _displayDecimals(FieldDimension dimension, QueryUnit? unit) =>
       FieldDimension.temperature ||
       FieldDimension.weight ||
       FieldDimension.percent => 1,
-      FieldDimension.pressure => 0,
+      // Altitude is shown whole, like pressure.
+      FieldDimension.pressure || FieldDimension.altitude => 0,
       FieldDimension.pressureRate => unit == QueryUnit.barMin ? 1 : 0,
       FieldDimension.volume => 2,
       FieldDimension.minutes ||
@@ -274,6 +299,13 @@ double _width(
         _ => prefs.depth,
       };
       return (DepthUnit.meters.convert(storage, to), typedUnit);
+    case FieldDimension.altitude:
+      final to = switch (typedUnit) {
+        QueryUnit.m => AltitudeUnit.meters,
+        QueryUnit.ft => AltitudeUnit.feet,
+        _ => prefs.altitude,
+      };
+      return (AltitudeUnit.meters.convert(storage, to), typedUnit);
     case FieldDimension.temperature:
       final to = switch (typedUnit) {
         QueryUnit.c => TemperatureUnit.celsius,

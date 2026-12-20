@@ -314,8 +314,24 @@ void main() {
           'Cylinder 3: Start pressure',
           'Cylinder 3: End pressure',
           'Cylinder 3: Volume',
+          'Cylinder 3: Role',
         ],
       );
+    });
+
+    test('a role reads as its localized name (issue #5801)', () {
+      final pair = handSetReviewValueTexts(
+        const CylinderHandSetChange(
+          tankId: 'tank-0',
+          cylinderNumber: 2,
+          field: CylinderHandSetField.role,
+          storedValue: 'deco',
+          parsedValue: 'bailout',
+        ),
+        metric,
+        l10n,
+      );
+      expect(pair, (stored: 'Deco', parsed: 'Bailout'));
     });
 
     test('a change of a kind the review does not know gets a key of its '
@@ -373,7 +389,7 @@ void main() {
     test('reads a missing value as not set', () {
       expect(
         cylinder(CylinderHandSetField.volume, null),
-        l10n.diveLog_edit_row_notSet,
+        l10n.common_placeholder_notSet,
       );
     });
 

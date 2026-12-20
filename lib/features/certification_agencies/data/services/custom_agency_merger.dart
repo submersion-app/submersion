@@ -54,7 +54,9 @@ class CustomAgencyMerger {
       .customSelect(
         'SELECT c.id AS id, COALESCE(c.diver_id, b.diver_id) AS diver_id, '
         'c.agency AS agency, '
-        'c.additional_credentials AS additional_credentials '
+        'c.additional_credentials AS additional_credentials, '
+        'c.credential_card_numbers AS credential_card_numbers, '
+        'c.card_number AS card_number '
         'FROM certifications c LEFT JOIN buddies b ON b.id = c.buddy_id '
         'WHERE c.agency = ?1 OR c.additional_credentials LIKE ?2',
         variables: [
@@ -122,6 +124,86 @@ class CustomAgencyMerger {
     ]);
   }
 
+  /// The agencies the credentials JSON [raw] lists, or none when it is
+  /// absent or unreadable.
+  static Set<String> _listedAgencies(String? raw) {
+    if (raw == null || raw.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(raw);
+      return {
+        if (decoded is List)
+          for (final item in decoded)
+            if (item is Map && item['agency'] is String)
+              item['agency'] as String,
+      };
+    } on FormatException {
+      return const {};
+    }
+  }
+
+  /// The extra credentials' card numbers [raw] (issue #5734) after [from]
+  /// becomes [to], on a card whose primary agency is [primary] after the
+  /// merge and whose own number is [cardNumber]; null when nothing changes.
+  ///
+  /// The number under [from] moves to [to], unless a credential the card
+  /// already listed under [to] has a number of its own (a key for an agency
+  /// the card did not list does not count). A number that ends up under the
+  /// primary agency, which keeps no extra number, becomes the card's own
+  /// number when that is empty, and otherwise stays where it was.
+  static ({String? numbers, String? cardNumber})? _rewriteCardNumbers(
+    String? raw,
+    String from,
+    String to, {
+    required String primary,
+    required Set<String> listedBefore,
+    required String? cardNumber,
+  }) {
+    if (raw == null || raw.isEmpty) return null;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      return null;
+    }
+    if (decoded is! Map) return null;
+    final numbers = {
+      for (final MapEntry(:key, :value) in decoded.entries) '$key': value,
+    };
+    final cardIsEmpty = cardNumber == null || cardNumber.trim().isEmpty;
+    String? folded;
+    var changed = false;
+    if (numbers.containsKey(from)) {
+      if (to == primary) {
+        if (cardIsEmpty && numbers[from] is String) {
+          folded = numbers.remove(from) as String;
+          changed = true;
+        }
+      } else if (!(listedBefore.contains(to) && numbers.containsKey(to))) {
+        numbers[to] = numbers.remove(from);
+        changed = true;
+      } else {
+        numbers.remove(from);
+        changed = true;
+      }
+    }
+    // A custom primary agency merged into an agency the card also lists as
+    // an extra credential: that credential's number now sits under the
+    // primary agency.
+    if (folded == null &&
+        to == primary &&
+        listedBefore.contains(to) &&
+        cardIsEmpty &&
+        numbers[to] is String) {
+      folded = numbers.remove(to) as String;
+      changed = true;
+    }
+    if (!changed) return null;
+    return (
+      numbers: numbers.isEmpty ? null : jsonEncode(numbers),
+      cardNumber: folded,
+    );
+  }
+
   Future<void> merge(
     String customId,
     CertificationAgency target, {
@@ -146,6 +228,16 @@ class CustomAgencyMerger {
             to,
           );
           if (agency != customId && credentials == null) continue;
+          final numbers = _rewriteCardNumbers(
+            r.readNullable<String>('credential_card_numbers'),
+            customId,
+            to,
+            primary: agency == customId ? to : agency,
+            listedBefore: _listedAgencies(
+              r.readNullable<String>('additional_credentials'),
+            ),
+            cardNumber: r.readNullable<String>('card_number'),
+          );
           await (_db.update(
             _db.certifications,
           )..where((t) => t.id.equals(id))).write(
@@ -154,6 +246,12 @@ class CustomAgencyMerger {
               additionalCredentials: credentials == null
                   ? const Value.absent()
                   : Value(credentials),
+              credentialCardNumbers: numbers == null
+                  ? const Value.absent()
+                  : Value(numbers.numbers),
+              cardNumber: numbers?.cardNumber == null
+                  ? const Value.absent()
+                  : Value(numbers!.cardNumber),
               updatedAt: Value(now),
             ),
           );

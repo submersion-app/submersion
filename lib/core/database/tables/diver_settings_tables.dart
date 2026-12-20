@@ -657,6 +657,14 @@ class DiverSettings extends Table {
   // Dive detail page layout: detailed | list (v185). A stored "compact",
   // from before that layout was dropped, reads back as detailed.
   TextColumn get diveDetailLayout => text().nullable()();
+
+  /// v458 (issue #5940): whether the diver arranged the Dive Details cards
+  /// themselves. Set by a drag that changes the order, cleared by Reset to
+  /// default. False also covers a diver from before the column, whose saved
+  /// order counts as arranged unless it is one of the shipped defaults;
+  /// untouched, the page follows the current default order.
+  BoolColumn get diveDetailOrderCustomised =>
+      boolean().withDefault(const Constant(false))();
   // Site detail page card order, visibility and fold state (v218): JSON
   // array in the dive_detail_sections format. Null reads as the defaults.
   TextColumn get siteDetailSections => text().nullable()();

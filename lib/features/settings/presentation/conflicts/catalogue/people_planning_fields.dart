@@ -128,6 +128,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => CourseField.completionDate.localizedDisplayName(l),
     FieldKind.date,
   ),
+  'credentialCardNumbers': ConflictField(
+    (l) => l.settings_conflict_field_credentialCardNumbers,
+    FieldKind.opaque,
+  ),
   'currentSetsTowardDeg': ConflictField(
     (l) => l.settings_conflict_field_currentSetsTowardDeg,
     FieldKind.number,

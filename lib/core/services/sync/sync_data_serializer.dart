@@ -14367,6 +14367,8 @@ class SyncDataSerializer {
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,
       'pinProfileOnScroll': true,
+      // v458: whether the diver arranged the Dive Details cards.
+      'diveDetailOrderCustomised': false,
       // List view modes
       'diveListViewMode': 'detailed',
       'siteListViewMode': 'detailed',

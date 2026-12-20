@@ -86,6 +86,15 @@ Current names flagged as out of script or Traditional (the ARB value itself need
 - Wikidata labels are community-edited and sometimes a plain translation of the English name, so a label can repeat a wrong catalogue name; P1843 values are sparse and often missing for the less common species and languages. Agreement of two sources is therefore evidence, not proof, and the sources are partly dependent (see the tiers).
 - Capitalisation of a source name is kept as listed apart from the first letter, so a suggestion can have odd capitals (for example "Poisson Loup à Ocelles").
 
+## Follow-up corrections
+
+The `differs` rows were then checked against sources outside the GBIF and iNaturalist pick, and a name was corrected only where two of them agree on it:
+
+- German (#5885): German Wikipedia article title and Meerwasser-Lexikon.
+- Dutch, Japanese and French (#5937): the Wikipedia article title in that language, and the Nederlands Soortenregister or Observation.org (Dutch), WoRMS (Japanese) or DORIS (French).
+
+The per-row results of the Dutch, Japanese and French checks, including the rows that were not changed, are in `species-catalogue-names/<locale>-review.csv`. Columns: id, scientificName, currentName, sourceName, wikiTitle, wikiUrl, secondSource, secondName, secondUrl, fishbase (cross-check only), newName (set only where the name was changed), decision, evidence. Decisions: `take_suggestion` and `other` (changed, to the suggested name or to another name both sources agree on), `keep` (the sources confirm the current name), `single_source`, `conflict`, `no_evidence`, `group_name`, `unverified_lead` (Wikipedia article that does not name the species) and `excluded` (met the rule but was left out by hand; the PR says why). These rows are the starting point for a review by someone who knows the language.
+
 ## Species with no exact GBIF species match (9)
 
 7 of them have a fuzzy match: GBIF suggests a close name, often a different spelling (a gender ending or a doubled letter), sometimes a name GBIF's backbone has not updated. They are not taken automatically; each needs a look at whether the catalogue's spelling or GBIF's is current.
@@ -369,3 +378,14 @@ The names of the accepted species are read (iNaturalist and Wikidata are asked f
 | sp_yellowhead_jawfish | Opistognathus aurifrons | Gelbkopf-Kieferfisch | Goldstirn-Kieferfisch | high | inat+gbif_curated |
 | sp_yellowtail_coris | Coris gaimard | Gelbschwanz-Junker | Clown-Junker | review | inat |
 | sp_yellowtail_damselfish | Microspathodon chrysurus | Gelbschwanz-Riffbarsch | Gelbschwanz-Demoisellefisch | high | inat+gbif_curated |
+
+## Spanish, Italian and Portuguese follow-up
+
+The `differs` rows for Spanish, Italian and Portuguese were checked the same way as the Dutch, Japanese and French ones: a name changed only where the species' Wikipedia article in that language and a second source agree on it, no second source lists the current name, and the name is not a genus or group name. Second sources: WoRMS and Spain's official list of commercial names (BOE) for Spanish, Observation.org and WoRMS for Italian and Portuguese. Most Spanish, Italian and Portuguese articles are titled by the scientific name, so the Wikipedia name is the one the article's lead gives. The catalogue's Portuguese is European Portuguese, and a name only used in Brazil was not taken (`variant_mismatch`). A name another catalogue species already has was not taken either (`name_collision`).
+
+Spanish needed a stricter look than the rule alone: many Spanish WoRMS names come from Mexican lists, and Spanish Wikipedia leads often give several names. Of 22 names that met the rule, 17 were left out (`excluded`): names FishBase gives only for one country, names that are not the article's main name, names FishBase contradicts, trade names, and shortened generic forms.
+
+Changed: 5 Spanish, 12 Italian and 4 Portuguese names. The per-row results are in `species-catalogue-names/<locale>-review.csv` with the columns id, scientificName, currentName, sourceName, wikiTitle, wikiUrl, secondSource, secondName, secondUrl, fishbase (cross-check only), newName (set only where the name was changed), decision and evidence.
+
+Three names that were not in the app language's script were corrected without this check: two Chinese names in Traditional characters, converted character by character to Simplified, and an Arabic name that was a romanisation, replaced by the Arabic name iNaturalist and the curated GBIF checklists agree on.
+

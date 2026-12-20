@@ -38,7 +38,7 @@ class SpeciesPictureView extends StatelessWidget {
       item: media,
       fit: fit,
       thumbnail: true,
-      // The widest species card (kSpeciesCardMaxWidth), in points.
+      // A size that suits any species tile or thumbnail, in points.
       targetSize: targetSize ?? const Size(200, 200),
     ),
     NoPicture() => SpeciesCategoryTile(category: category),
