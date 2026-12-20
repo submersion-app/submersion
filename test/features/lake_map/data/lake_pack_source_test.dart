@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -163,6 +164,40 @@ void main() {
     },
   );
 
+  test('the wide reach is only for quantized cells: a raw point in a '
+      'swissBATHY3D lake box does not claim a lake beside it', () {
+    // A pack lake just west of the Zugersee box.
+    final near = LakeLocator(
+      manifest: _locator().manifest,
+      outlines: [
+        LakeOutline(
+          waterId: 'ch-test',
+          name: 'Testsee',
+          polygons: [
+            LakePolygon(
+              outer: const [
+                GeoPoint(47.15, 8.40),
+                GeoPoint(47.15, 8.43),
+                GeoPoint(47.16, 8.43),
+                GeoPoint(47.16, 8.40),
+                GeoPoint(47.15, 8.40),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    // About 1.1 km north, outside every Swiss lake box: a cell centre.
+    const quantized = GeoPoint(47.17, 8.415);
+    expect(BathymetryRepository.quantumDegFor(quantized), greaterThan(0));
+    expect(LakePackSource.waterFor(near, quantized)?.id, 'ch-test');
+    // About 1.1 km east, inside the Zugersee box: the repository keys it
+    // raw, so it stands for itself and is in another lake.
+    const raw = GeoPoint(47.155, 8.445);
+    expect(BathymetryRepository.quantumDegFor(raw), 0);
+    expect(LakePackSource.waterFor(near, raw), isNull);
+  });
+
   group('never waits for the network', () {
     // A pack still on its way: the release endpoint has not answered.
     Future<LakeLocator?> loading() => Completer<LakeLocator?>().future;
@@ -301,6 +336,17 @@ void main() {
           isFalse,
         ),
       ),
+    );
+  });
+
+  test('a missing or refused archive is "no data", so the source behind it '
+      'can be cached instead of every lookup retrying for good', () async {
+    final s = source(
+      repo: _Repo(fail: const RangeReadException('HTTP 404', transient: false)),
+    );
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryNoDataException>()),
     );
   });
 

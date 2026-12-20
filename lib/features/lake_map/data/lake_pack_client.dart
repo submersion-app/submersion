@@ -67,6 +67,10 @@ class LakePackClient {
 
   static const _manifestFile = 'manifest.json';
 
+  /// A manifest fetched but not kept yet: kept once its outlines are on
+  /// disk, so the kept manifest always names outlines that are kept too.
+  ({LakePackManifest manifest, List<int> bytes})? _pending;
+
   void close() => _client.close();
 
   /// Null when nothing is published (HTTP 404) and nothing is kept.
@@ -83,8 +87,16 @@ class LakePackClient {
       final bytes = await _get(_url);
       if (bytes == null) return await _keptManifest();
       final manifest = _parseManifest(bytes);
-      // Kept only once it parsed, so a broken file never replaces a good one.
-      await _keep(_manifestFile, bytes);
+      // Kept only once it parsed, so a broken file never replaces a good
+      // one, and only with its outlines (see [fetchOutlines]): replacing
+      // the kept manifest first would leave a pair that cannot be used
+      // offline if the outlines then fail to download.
+      if (manifest.outlines == null) {
+        _pending = null;
+        await _keep(_manifestFile, bytes);
+      } else {
+        _pending = (manifest: manifest, bytes: bytes);
+      }
       return manifest;
     } on LakePackException catch (e) {
       failure = e;
@@ -128,7 +140,8 @@ class LakePackClient {
 
   /// The outlines of [manifest], verified against its size and checksum;
   /// empty when the release has none. Falls back to the kept copy as
-  /// [fetchManifest] does.
+  /// [fetchManifest] does. With the outlines on disk, a [manifest] just
+  /// fetched is kept too, and only then are older outlines files removed.
   Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
     final asset = manifest.outlines;
     if (asset == null) return const [];
@@ -140,7 +153,7 @@ class LakePackClient {
         throw const LakePackException(LakePackFailure.httpStatus, 'HTTP 404');
       }
       final outlines = _parseOutlines(bytes, asset);
-      await _keep(name, bytes, replacing: 'outlines-');
+      if (await _keep(name, bytes)) await _keepPending(manifest, name);
       return outlines;
     } on LakePackException catch (e) {
       failure = e;
@@ -148,12 +161,29 @@ class LakePackClient {
     final kept = await _read(name);
     if (kept != null) {
       try {
-        return _parseOutlines(kept, asset);
+        final outlines = _parseOutlines(kept, asset);
+        await _keepPending(manifest, name);
+        return outlines;
       } on LakePackException {
         // The kept copy is no use either: report the fetch's failure.
       }
     }
     throw failure;
+  }
+
+  /// Keeps [manifest] if it is the one [fetchManifest] last fetched, now
+  /// that its outlines are kept as [outlinesName]; then removes the outlines
+  /// files of older manifests, which no kept manifest names any more.
+  Future<void> _keepPending(
+    LakePackManifest manifest,
+    String outlinesName,
+  ) async {
+    final pending = _pending;
+    if (pending == null || !identical(pending.manifest, manifest)) return;
+    _pending = null;
+    if (await _keep(_manifestFile, pending.bytes)) {
+      await _removeOthers('outlines-', keep: outlinesName);
+    }
   }
 
   /// Whether a verified copy of [manifest]'s outlines is kept on disk, so a
@@ -229,28 +259,37 @@ class LakePackClient {
     }
   }
 
-  /// Keeps [bytes] as [name]; with [replacing], removes the other files
-  /// starting with it (an older revision). Best effort, never throws: a
-  /// failure only means no copy for the next time offline.
-  Future<void> _keep(String name, List<int> bytes, {String? replacing}) async {
+  /// Keeps [bytes] as [name]; true when it is kept. Best effort, never
+  /// throws: a failure only means no copy for the next time offline.
+  Future<bool> _keep(String name, List<int> bytes) async {
     try {
       final dir = await store?.call();
-      if (dir == null) return;
+      if (dir == null) return false;
       await dir.create(recursive: true);
       final file = File(p.join(dir.path, name));
       final part = File('${file.path}.part');
       await part.writeAsBytes(bytes, flush: true);
       await part.rename(file.path);
-      if (replacing != null) {
-        await for (final e in dir.list()) {
-          final base = p.basename(e.path);
-          if (e is File && base.startsWith(replacing) && base != name) {
-            await e.delete();
-          }
+      return true;
+    } on Object {
+      return false; // nothing kept this time
+    }
+  }
+
+  /// Removes the kept files starting with [prefix] other than [keep] (an
+  /// older revision). Best effort, never throws.
+  Future<void> _removeOthers(String prefix, {required String keep}) async {
+    try {
+      final dir = await store?.call();
+      if (dir == null || !await dir.exists()) return;
+      await for (final e in dir.list()) {
+        final base = p.basename(e.path);
+        if (e is File && base.startsWith(prefix) && base != keep) {
+          await e.delete();
         }
       }
     } on Object {
-      // Nothing kept this time.
+      // Removed on a later fetch.
     }
   }
 

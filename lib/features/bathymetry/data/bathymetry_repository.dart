@@ -5,6 +5,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_cache_budget.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_grid_codec.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swiss_lake_levels.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
@@ -629,6 +630,10 @@ class BathymetryRepository {
   /// cached rows never expire, so a corrected lake would otherwise keep
   /// serving its old grids. [current] holds the grid source ids of the
   /// manifest now published (see LakePackSource.gridSourceId).
+  ///
+  /// Rows a downloaded region holds (issue #5356) stay: this runs at start,
+  /// perhaps offline, where nothing could replace them. The region keeps the
+  /// grids it was downloaded with.
   Future<void> clearStaleLakePackRows(Set<String> current) async {
     final t = _db.bathymetryCache;
     final ids =
@@ -639,13 +644,17 @@ class BathymetryRepository {
             .get();
     final stale = {for (final id in ids) ?id}.difference(current);
     if (stale.isEmpty) return;
-    await (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
+    await (_db.delete(
+      t,
+    )..where((r) => r.sourceId.isIn(stale) & notPinned(_db, r.cacheKey))).go();
   }
 
   /// Deletes the rows whose cell centre [claimed] returns true for, except
   /// those whose source id starts with [exceptSourcePrefix]: cells resolved
   /// before a better regional source knew it covered them (the lake pack's
-  /// lakes, issue #1511), so the next lookup resolves them again.
+  /// lakes, issue #1511), so the next lookup resolves them again. Rows a
+  /// downloaded region holds (issue #5356) stay, as in
+  /// [clearStaleLakePackRows].
   Future<void> clearRowsClaimedBy(
     bool Function(GeoPoint center) claimed, {
     required String exceptSourcePrefix,
@@ -655,8 +664,9 @@ class BathymetryRepository {
         await (_db.selectOnly(t)
               ..addColumns([t.cacheKey, t.centerLat, t.centerLon])
               ..where(
-                t.sourceId.isNull() |
-                    t.sourceId.like('$exceptSourcePrefix%').not(),
+                (t.sourceId.isNull() |
+                        t.sourceId.like('$exceptSourcePrefix%').not()) &
+                    notPinned(_db, t.cacheKey),
               ))
             .get();
     final keys = [

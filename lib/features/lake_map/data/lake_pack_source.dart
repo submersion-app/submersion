@@ -1,10 +1,13 @@
+import 'dart:convert';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
@@ -57,12 +60,27 @@ class LakePackSource implements BathymetrySource {
   /// Switzerland) is still drawn from the pack.
   static const double reachMeters = 1600;
 
-  /// The water [point] reaches in [locator], or null (see [reachMeters]).
+  /// The water [point] reaches in [locator], or null. Only a point the
+  /// repository quantizes stands for a cell around it and gets [reachMeters];
+  /// a raw one (inside a swissBATHY3D lake, see
+  /// [BathymetryRepository.quantumDegFor]) keeps the shore tolerance, so a
+  /// neighbouring lake is not claimed for it.
   static LakeWater? waterFor(LakeLocator locator, GeoPoint point) =>
       locator.waterAt(
         point,
-        toleranceMeters: math.max(reachMeters, locator.shoreToleranceMeters),
+        toleranceMeters: BathymetryRepository.quantumDegFor(point) > 0
+            ? math.max(reachMeters, locator.shoreToleranceMeters)
+            : locator.shoreToleranceMeters,
       );
+
+  /// Identifies what decides which cells [manifest] claims: its outlines and
+  /// the archive revisions of its waters. A new key means the cells other
+  /// sources answered inside its lakes are swept again.
+  static String claimSweepKey(LakePackManifest manifest) {
+    final ids = gridSourceIds(manifest).toList()..sort();
+    final parts = [manifest.outlines?.sha256 ?? '', ...ids];
+    return sha256.convert(utf8.encode(parts.join('\n'))).toString();
+  }
 
   /// The grid source id of [water]: origin source (for the caption), water
   /// and archive revision (so grids of an old revision can be dropped).
@@ -131,9 +149,7 @@ class LakePackSource implements BathymetrySource {
       locator = await _keptSafely() ?? _seen;
     }
     if (locator != null && !identical(locator.manifest, _seen?.manifest)) {
-      for (final s in locator.manifest.sources) {
-        lakePackSourceCaptions[s.id] = '${s.name} (${s.attribution})';
-      }
+      rememberLakePackCaptions(locator.manifest);
       final callback = onLocator;
       if (callback != null) {
         callback(locator).catchError((Object e) {
@@ -252,6 +268,13 @@ class LakePackSource implements BathymetrySource {
             }),
       ]);
     } on RangeReadException catch (e) {
+      // A missing or refused archive (a moved release) stays so: falling
+      // through without a failure lets the source behind it be cached,
+      // instead of every lookup in the pack's lakes retrying for good.
+      if (!e.transient) {
+        _log.warning('Lake archive unreachable', error: e);
+        throw BathymetryNoDataException('lake archive unreachable: $e');
+      }
       throw BathymetryFetchException('lake tiles: $e');
     } on PmTilesException catch (e) {
       _log.warning('Lake archive unreadable', error: e);

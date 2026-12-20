@@ -176,6 +176,36 @@ void main() {
     expect(await orphan.exists(), isFalse);
   });
 
+  test('a cleanup that cannot list the folder fails neither the download '
+      'nor the list of offline lakes', () async {
+    final water = _water();
+    final failing = ProviderContainer(
+      overrides: [
+        lakePackManifestProvider.overrideWith(
+          (ref) async => lakeManifest(waters: [water]),
+        ),
+        lakeOfflineStoreProvider.overrideWith(
+          (ref) async => _Unlistable(
+            Directory(p.join(temp.path, 'offline')),
+            client: MockClient.streaming((req, _) async => serve(req)),
+          ),
+        ),
+        lakeTileCacheProvider.overrideWith((ref) async => cache),
+        lakeTileRepositoryProvider.overrideWith(
+          (ref) async => LakeTileRepository(cache: cache),
+        ),
+      ],
+    );
+    addTearDown(failing.dispose);
+    expect(
+      await failing.read(lakeDownloadsProvider.notifier).download(water),
+      isNull,
+    );
+    expect(await failing.read(lakeOfflineLakesProvider.future), {
+      water.id: LakeOfflineState.current,
+    });
+  });
+
   test('progress reports a fraction of the total', () {
     expect(const LakeDownloadProgress(50, 200).fraction, 0.25);
     expect(const LakeDownloadProgress(5, 0).fraction, isNull);
@@ -337,4 +367,17 @@ class _Busy extends LakeTileCache {
 
   @override
   Future<int> sizeBytes() async => 0;
+}
+
+/// An offline store whose cleanups cannot list their folder.
+class _Unlistable extends LakeOfflineStore {
+  _Unlistable(super.root, {super.client});
+
+  @override
+  Future<void> removeOlderRevisions(LakeWater water) async =>
+      throw const FileSystemException('cannot list', 'offline');
+
+  @override
+  Future<void> removeOrphans(Set<String> waterIds) async =>
+      throw const FileSystemException('cannot list', 'offline');
 }

@@ -9,6 +9,7 @@ import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 
 final _log = LoggerService.forClass(LakePackClient);
 
@@ -29,7 +30,9 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
 final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
   if (kIsWeb) return null;
   try {
-    return await ref.watch(lakePackClientProvider).fetchManifest();
+    final manifest = await ref.watch(lakePackClientProvider).fetchManifest();
+    if (manifest != null) rememberLakePackCaptions(manifest);
+    return manifest;
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
     _log.warning('Lake pack manifest unusable: $e');
@@ -62,7 +65,25 @@ final lakeKeptLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
   final kept = await ref.watch(lakePackClientProvider).kept();
   if (kept == null) return null;
   final (manifest, outlines) = kept;
+  rememberLakePackCaptions(manifest);
   return LakeLocator(manifest: manifest, outlines: outlines);
+});
+
+/// The lake locator to decide with right now, never waiting for the
+/// network: the published pack once it has loaded, else the copy kept on
+/// disk (null without one, or when it cannot be read). Rebuilds when the
+/// pack loads, so what depends on it answers again with the published pack.
+final lakeLocatorNowProvider = FutureProvider<LakeLocator?>((ref) async {
+  // Watched as a state, not awaited: a pack still loading must not hold up
+  // the answer.
+  final live = ref.watch(lakeLocatorProvider);
+  if (live.hasValue) return live.value;
+  try {
+    return await ref.watch(lakeKeptLocatorProvider.future);
+  } on Object catch (e) {
+    _log.warning('Kept lake pack unreadable', error: e);
+    return null;
+  }
 });
 
 bool _transient(LakePackException e) =>

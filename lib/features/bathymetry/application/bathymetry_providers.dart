@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/features/bathymetry/application/lake_pack_cache_sweep.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -22,6 +24,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Every dive site's own coordinate already logged in the app, regardless of
 /// diver -- bathymetry pre-caching is purely geographic, not diver-scoped.
@@ -113,16 +116,16 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // cells another source answered before the pack was known (issue
       // #1511), which the pack now draws. This replaces a selection
       // generation bump, which would drop every cached cell in the world.
-      onLocator: (locator) async {
-        await repository.clearStaleLakePackRows(
-          LakePackSource.gridSourceIds(locator.manifest),
-        );
-        await repository.clearRowsClaimedBy(
-          (center) => LakePackSource.waterFor(locator, center) != null,
-          exceptSourcePrefix: LakePackSource.gridSourcePrefix,
-        );
-      },
+      onLocator: (locator) => clearRowsOutdatedByLakePack(
+        repository,
+        locator,
+        preferences: _preferencesOrNull(ref),
+      ),
     );
+    // A cached lake pack grid is shown without asking the source, so its
+    // caption needs the kept manifest read now (it records the captions);
+    // the source's first probe reads the same copy.
+    ref.read(lakeKeptLocatorProvider.future).ignore();
     return repository = BathymetryRepository(
       db: db,
       resolver: BathymetryResolver(
@@ -150,6 +153,16 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     return null;
   }
 });
+
+/// The app's preferences, or null where none are set up (a test without
+/// them): the lake pack sweep then simply runs every time.
+SharedPreferences? _preferencesOrNull(Ref ref) {
+  try {
+    return ref.read(sharedPreferencesProvider);
+  } on Object {
+    return null;
+  }
+}
 
 /// Depth queries for Swiss dive sites via swissBATHY3D directly (Part 1 of
 /// the Bathymetrie-Daten Schweiz task) — bypasses the resolver's tiered

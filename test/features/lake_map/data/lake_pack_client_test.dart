@@ -184,6 +184,12 @@ void main() {
     Future<http.Response> offline(http.Request req) async =>
         throw http.ClientException('offline');
 
+    /// Fetches the manifest and its outlines online, which keeps both.
+    Future<void> keepPair() async {
+      final client = kept(online);
+      await client.fetchOutlines((await client.fetchManifest())!);
+    }
+
     test('without a connection the last fetched files are read', () async {
       final first = kept(online);
       await first.fetchOutlines((await first.fetchManifest())!);
@@ -200,7 +206,7 @@ void main() {
 
     test('a page that is no manifest falls back to the kept copy, and is '
         'not kept itself', () async {
-      await kept(online).fetchManifest();
+      await keepPair();
       // A captive portal answers the manifest URL with its own page.
       final m = await kept(
         (req) async => http.Response('<html>', 200),
@@ -212,7 +218,7 @@ void main() {
 
     test('a release that went away (404) still answers with the kept copy, '
         'so lakes kept offline stay usable', () async {
-      await kept(online).fetchManifest();
+      await keepPair();
       final m = await kept(
         (req) async => http.Response('', 404),
       ).fetchManifest();
@@ -220,7 +226,7 @@ void main() {
     });
 
     test('a server error falls back to the kept copy', () async {
-      await kept(online).fetchManifest();
+      await keepPair();
       final m = await kept(
         (req) async => http.Response('', 500),
       ).fetchManifest();
@@ -242,6 +248,43 @@ void main() {
       expect(pair!.$1.waters.single.id, 'ch-zuerichsee');
       expect(pair.$2.single.waterId, 'ch-zuerichsee');
       expect(await noNetwork.keepsOutlines(manifest), isTrue);
+    });
+
+    test('a new manifest is kept only with its outlines, so a failed '
+        'outlines download leaves the previous pair usable offline', () async {
+      await keepPair();
+      final newer = utf8.encode('{"type":"FeatureCollection","features":[]}');
+      final newerSha = sha256.convert(newer).toString();
+      final client = kept(
+        (req) async => req.url == _outlinesUrl
+            ? throw http.ClientException('dropped')
+            : http.Response.bytes(
+                utf8.encode(
+                  _manifest(outlinesSize: newer.length, outlinesSha: newerSha),
+                ),
+                200,
+              ),
+      );
+      final manifest = (await client.fetchManifest())!;
+      expect(manifest.outlines!.sha256, newerSha);
+      await expectLater(
+        client.fetchOutlines(manifest),
+        _fails(LakePackFailure.network),
+      );
+
+      final noNetwork = kept((req) async => fail('asked ${req.url}'));
+      final pair = await noNetwork.kept();
+      expect(
+        pair!.$1.outlines!.sha256,
+        sha256.convert(_outlines).toString(),
+        reason: 'the previous manifest and its outlines stay together',
+      );
+      expect(pair.$2.single.waterId, 'ch-zuerichsee');
+      final offlineManifest = await kept(offline).fetchManifest();
+      expect(
+        (await kept(offline).fetchOutlines(offlineManifest!)).single.waterId,
+        'ch-zuerichsee',
+      );
     });
 
     test('a damaged kept outlines file does not count as kept', () async {

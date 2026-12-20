@@ -20,7 +20,11 @@ import '../../lake_map/presentation/lake_map_fixtures.dart';
 import 'site_terrain_pane_test_support.dart';
 
 void main() {
-  Future<List<Override>> lakeOverrides({required bool inLake}) async {
+  Future<List<Override>> lakeOverrides({
+    required bool inLake,
+    Future<LakeSiteOverlay?> Function()? overlay,
+    void Function()? onRepository,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final water = lakeWater();
@@ -29,19 +33,21 @@ void main() {
       lakeMapOfferedProvider.overrideWithValue(true),
       siteLakeProvider.overrideWith((ref, id) async => inLake ? water : null),
       lakeSiteOverlayProvider.overrideWith(
-        (ref, request) async => LakeSiteOverlay(
-          water: water,
-          center: const GeoPoint(47.05, 9.05),
-          paths: const [],
-          sites: const [],
-          features: const [],
-        ),
+        (ref, request) async => overlay != null
+            ? await overlay()
+            : LakeSiteOverlay(
+                water: water,
+                center: const GeoPoint(47.05, 9.05),
+                paths: const [],
+                sites: const [],
+                features: const [],
+              ),
       ),
       lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
-      lakeTileRepositoryProvider.overrideWith(
-        (ref) async =>
-            LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
-      ),
+      lakeTileRepositoryProvider.overrideWith((ref) async {
+        onRepository?.call();
+        return LakeTileRepository(cache: LakeTileCache(Directory.systemTemp));
+      }),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
     ];
   }
@@ -68,6 +74,40 @@ void main() {
     }
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
+  });
+
+  testWidgets('retrying a failed overlay reloads the overlay and leaves the '
+      'shared tile repository alone', (tester) async {
+    var overlayBuilds = 0;
+    var repositoryBuilds = 0;
+    await tester.pumpWidget(
+      page(
+        readyState(),
+        extraOverrides: await lakeOverrides(
+          inLake: true,
+          overlay: () async {
+            overlayBuilds++;
+            throw StateError('overlay unreadable');
+          },
+          onRepository: () => repositoryBuilds++,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Retry'), findsOneWidget);
+    final overlaysBefore = overlayBuilds;
+    expect(repositoryBuilds, 1);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+    expect(overlayBuilds, greaterThan(overlaysBefore));
+    expect(
+      repositoryBuilds,
+      1,
+      reason: 'other views and the depth source read through it',
+    );
   });
 
   testWidgets('a site in no pack lake keeps the seascape', (tester) async {

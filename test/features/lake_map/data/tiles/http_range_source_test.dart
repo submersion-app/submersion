@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 
@@ -175,5 +177,44 @@ void main() {
     s.gate!.complete();
     await Future.wait(reads);
     expect(s.maxRunning, 6);
+  });
+
+  group('FileRangeSource', () {
+    late Directory temp;
+    late File file;
+
+    setUp(() async {
+      temp = await Directory.systemTemp.createTemp('file_range_');
+      file = File(p.join(temp.path, 'a.pmtiles'));
+      await file.writeAsBytes(_file);
+    });
+
+    tearDown(() async {
+      if (await temp.exists()) await temp.delete(recursive: true);
+    });
+
+    test('reads asked for before close finish, later ones never reopen the '
+        'file', () async {
+      final source = FileRangeSource(file);
+      final before = source.read(10, 5);
+      final closing = source.close();
+      expect(await before, _file.sublist(10, 15));
+      await closing;
+      // Reopening here would leak a handle nobody closes (on Windows the
+      // offline copy then cannot be deleted).
+      await expectLater(
+        source.read(0, 4),
+        throwsA(
+          isA<RangeReadException>().having(
+            (e) => e.transient,
+            'transient',
+            true,
+          ),
+        ),
+      );
+      // Nothing holds the file: it can be removed.
+      await file.delete();
+      expect(await file.exists(), isFalse);
+    });
   });
 }

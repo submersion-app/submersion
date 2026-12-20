@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/site_seascape_geometry_service.dart';
@@ -13,8 +12,6 @@ import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
-
-const _log = LoggerService('lakeSite');
 
 /// The lake pack water a dive site lies in or next to (issue #5327); null
 /// without one, without coordinates, or while the pack cannot be read: the
@@ -31,16 +28,8 @@ final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   final site = await ref.watch(siteProvider(siteId).future);
   final location = site?.location;
   if (location == null) return null;
-  // Watched as a state, not awaited: this rebuilds when the pack settles.
-  final live = ref.watch(lakeLocatorProvider);
-  if (live.hasValue) return live.value?.waterAt(location);
-  try {
-    final kept = await ref.watch(lakeKeptLocatorProvider.future);
-    return kept?.waterAt(location);
-  } on Object catch (e) {
-    _log.warning('Lake of site unknown, keeping the seascape', error: e);
-    return null;
-  }
+  final locator = await ref.watch(lakeLocatorNowProvider.future);
+  return locator?.waterAt(location);
 });
 
 /// What the lake renderer shows around one dive site: the site's recent

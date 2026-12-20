@@ -53,6 +53,9 @@ class TileMeshPool {
 
   int get pending => _workers.fold(0, (sum, w) => sum + w.pending);
 
+  /// Whether a worker still runs: once none does, every job would fail.
+  bool get alive => _workers.any((w) => !w.closed);
+
   /// Stops the workers; jobs still running fail with a [StateError].
   void close() {
     for (final w in _workers) {
@@ -154,6 +157,9 @@ class _Worker {
 Future<TileMeshData> runTileMeshJob(TileMeshJob job, [TileMeshPool? pool]) {
   // Future.sync: a bad job fails the returned future, as on native.
   if (kIsWeb) return Future.sync(() => buildTileMesh(job));
-  if (pool != null) return pool.run(job);
+  // A pool whose workers have all exited would fail every job for the rest
+  // of the session (it lives as long as the app): build on an isolate of
+  // its own instead.
+  if (pool != null && pool.alive) return pool.run(job);
   return Isolate.run(() => buildTileMesh(job));
 }

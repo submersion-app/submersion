@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 
 ProviderContainer _container(Future<http.Response> Function(http.Request) h) {
   final container = ProviderContainer(
@@ -39,6 +40,32 @@ void main() {
     await expectLater(
       c.read(lakePackManifestProvider.future),
       throwsA(isA<LakePackException>()),
+    );
+  });
+
+  test('a manifest read records its captions, for grids shown from the '
+      'cache without asking the depth source', () async {
+    const manifest = '''
+{
+  "schemaVersion": 0,
+  "release": "v0",
+  "sources": [
+    {
+      "id": "test-captions",
+      "name": "Testsee survey",
+      "attribution": "Test office (CC BY)",
+      "license": "CC BY 4.0",
+      "url": "https://example.org/survey"
+    }
+  ],
+  "waters": []
+}''';
+    addTearDown(() => lakePackSourceCaptions.remove('test-captions'));
+    final c = _container((req) async => http.Response(manifest, 200));
+    expect(await c.read(lakePackManifestProvider.future), isNotNull);
+    expect(
+      lakePackSourceCaptions['test-captions'],
+      'Testsee survey (Test office (CC BY))',
     );
   });
 }

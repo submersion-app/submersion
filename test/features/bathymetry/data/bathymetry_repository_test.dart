@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
@@ -698,6 +699,29 @@ void main() {
         exceptSourcePrefix: 'lakepack:',
       );
       expect(await pack.hasCachedAnswer(betlis), isTrue);
+    });
+
+    test('rows a downloaded region holds stay through both clears', () async {
+      // Both run at start, perhaps offline: a pinned grid deleted there
+      // could not be fetched again, and the region would lose its lakes.
+      final old = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
+      final other = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      await old.getGrid(betlis);
+      await other.getGrid(bonaire);
+      final keys = [
+        for (final row in await db.select(db.bathymetryCache).get())
+          row.cacheKey,
+      ];
+      await BathymetryRegionPinStore(db).pin('region', keys);
+      await old.clearStaleLakePackRows(const {});
+      await other.clearRowsClaimedBy(
+        (_) => true,
+        exceptSourcePrefix: 'lakepack:',
+      );
+      expect(await old.hasCachedAnswer(betlis), isTrue);
+      expect(await other.hasCachedAnswer(bonaire), isTrue);
     });
 
     test('the Swiss reset clears every lake pack row', () async {

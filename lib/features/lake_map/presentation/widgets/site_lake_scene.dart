@@ -128,9 +128,22 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     if (overlayAsync.hasError || repositoryAsync.hasError) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
-        onRetry: () => ref
-          ..invalidate(lakeSiteOverlayProvider(request))
-          ..invalidate(lakeTileRepositoryProvider),
+        onRetry: () {
+          // Reload only what failed, down to its source (as the lake map
+          // page does): the repository waits on the cache and the offline
+          // store, so reloading it alone brings their error back, and
+          // reloading it for an overlay error would close the readers other
+          // views still use.
+          if (overlayAsync.hasError) {
+            ref.invalidate(lakeSiteOverlayProvider(request));
+          }
+          if (repositoryAsync.hasError) {
+            ref
+              ..invalidate(lakeTileCacheProvider)
+              ..invalidate(lakeOfflineStoreProvider)
+              ..invalidate(lakeTileRepositoryProvider);
+          }
+        },
       );
     }
     if (overlay == null || repository == null) {

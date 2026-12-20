@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,7 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -73,6 +76,7 @@ void main() {
             lakeLocatorProvider.overrideWith(
               (ref) async => lakeLocator(manifest),
             ),
+            lakeKeptLocatorProvider.overrideWith((ref) async => null),
             sitesProvider.overrideWith(
               (ref) async => const [
                 DiveSite(id: 'in', name: 'In', location: GeoPoint(47.05, 9.05)),
@@ -83,16 +87,50 @@ void main() {
           ],
         );
         addTearDown(container.dispose);
+        // Kept alive as a page keeps it: it answers again once the pack
+        // has loaded.
+        container.listen(lakeSitesProvider('ch-test'), (_, _) {});
+        await container.read(lakeLocatorProvider.future);
         final sites = await container.read(lakeSitesProvider('ch-test').future);
         expect(sites.map((s) => s.id), ['in']);
       },
     );
 
-    test('without a locator there are no sites', () async {
+    test('while the pack is still loading, the kept copy places the sites, '
+        'so a lake view never waits for the network', () async {
       final container = ProviderContainer(
-        overrides: [lakeLocatorProvider.overrideWith((ref) async => null)],
+        overrides: [
+          // The release endpoint has not answered.
+          lakeLocatorProvider.overrideWith(
+            (ref) => Completer<LakeLocator?>().future,
+          ),
+          lakeKeptLocatorProvider.overrideWith(
+            (ref) async => lakeLocator(lakeManifest()),
+          ),
+          sitesProvider.overrideWith(
+            (ref) async => const [
+              DiveSite(id: 'in', name: 'In', location: GeoPoint(47.05, 9.05)),
+            ],
+          ),
+        ],
       );
       addTearDown(container.dispose);
+      final sites = await container
+          .read(lakeSitesProvider('ch-test').future)
+          .timeout(const Duration(seconds: 5));
+      expect(sites.map((s) => s.id), ['in']);
+    });
+
+    test('without a locator there are no sites', () async {
+      final container = ProviderContainer(
+        overrides: [
+          lakeLocatorProvider.overrideWith((ref) async => null),
+          lakeKeptLocatorProvider.overrideWith((ref) async => null),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(lakeSitesProvider('ch-test'), (_, _) {});
+      await container.read(lakeLocatorProvider.future);
       expect(
         await container.read(lakeSitesProvider('ch-test').future),
         isEmpty,

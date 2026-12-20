@@ -26,6 +26,7 @@ void main() {
         (ref) async => pack ? lakeManifest() : null,
       ),
       lakeLocatorProvider.overrideWith((ref) async => null),
+      lakeKeptLocatorProvider.overrideWith((ref) async => null),
       lakeTileRepositoryProvider.overrideWith(
         (ref) async =>
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),

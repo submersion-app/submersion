@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+const _log = LoggerService('lakeOffline');
 
 /// How a lake is kept for offline use.
 enum LakeOfflineState {
@@ -27,8 +30,16 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
   final store = await ref.watch(lakeOfflineStoreProvider.future);
   if (manifest == null || store == null) return const {};
   // Copies of waters the manifest renamed or dropped can be neither opened
-  // nor listed here, so nothing else would ever remove them.
-  await store.removeOrphans({for (final w in manifest.waters) w.id});
+  // nor listed here, so nothing else would ever remove them. Best effort:
+  // the list must not fail because the sweep did.
+  try {
+    await store.removeOrphans({for (final w in manifest.waters) w.id});
+  } on FileSystemException catch (e) {
+    _log.warning(
+      'Could not remove offline lakes no longer published',
+      error: e,
+    );
+  }
   final states = <String, LakeOfflineState>{};
   for (final water in manifest.waters) {
     if (await store.fileFor(water) != null) {
@@ -106,7 +117,13 @@ class LakeDownloadsNotifier
       // copy the open reader kept Windows from deleting during the download.
       final repository = await ref.read(lakeTileRepositoryProvider.future);
       await repository?.reopen(water);
-      await store.removeOlderRevisions(water);
+      // Best effort: the download itself succeeded, and a copy left behind
+      // goes with the next download or removal.
+      try {
+        await store.removeOlderRevisions(water);
+      } on FileSystemException catch (e) {
+        _log.warning('Could not remove an older offline lake', error: e);
+      }
       return null;
     } on LakeDownloadException catch (e) {
       return e.reason;
