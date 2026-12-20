@@ -32,6 +32,23 @@ void main() {
       expect(detectionDescription(de, result), isNot(contains('Detected')));
     });
 
+    test('leaves out the placeholder app of a generic dive CSV', () {
+      // The format detector marks a dive CSV it cannot attribute as
+      // SourceApp.generic, whose name is the English 'Unknown App'.
+      const result = DetectionResult(
+        format: ImportFormat.csv,
+        sourceApp: SourceApp.generic,
+        confidence: 0.4,
+      );
+
+      expect(detectionDescription(en, result), 'Detected CSV file');
+      expect(result.description, 'Detected CSV file');
+      expect(
+        detectionDescription(de, result),
+        de.universalImport_detected_format('CSV'),
+      );
+    });
+
     test('names the app once when the format name already starts with it', () {
       const result = DetectionResult(
         format: ImportFormat.macdiveSqlite,

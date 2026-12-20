@@ -46,10 +46,11 @@ class DetectionResult extends Equatable {
 
   /// The source app's name to show beside the format, or null when none is
   /// known or the format's name already starts with it ("MacDive XML"), so
-  /// the app is not named twice.
+  /// the app is not named twice. [SourceApp.generic] marks a dive CSV no app
+  /// could be matched to; its English placeholder name is never shown.
   String? get describedSourceApp {
     final app = sourceApp;
-    if (app == null) return null;
+    if (app == null || app == SourceApp.generic) return null;
     final appDisplay = app.displayName;
     if (format.displayName.toLowerCase().startsWith(appDisplay.toLowerCase())) {
       return null;

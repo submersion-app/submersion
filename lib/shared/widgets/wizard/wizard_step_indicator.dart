@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
@@ -38,11 +40,10 @@ class WizardStepIndicator extends StatelessWidget {
           // is named, and every dot keeps its place (issue #5945).
           final compact =
               available.isFinite && _labelsWidth(context) > available;
+          // At least a dot wide. Not clamp(): its range is invalid, and it
+          // throws, once the row is narrower than a dot.
           final activeMax = available.isFinite
-              ? (available - (labels.length - 1) * _dotSize).clamp(
-                  _dotSize,
-                  available,
-                )
+              ? math.max(_dotSize, available - (labels.length - 1) * _dotSize)
               : double.infinity;
           return Row(
             children: [
@@ -73,20 +74,28 @@ class WizardStepIndicator extends StatelessWidget {
   }
 
   /// The width the labels need side by side, each at least a dot wide.
+  ///
+  /// Measured as [Text] will draw them: [Text] turns every label bold under
+  /// the Bold Text accessibility setting and picks fallback fonts by locale,
+  /// and a narrower measure would choose the full row and then overflow it.
   double _labelsWidth(BuildContext context) {
     final base = DefaultTextStyle.of(context).style;
     final scaler = MediaQuery.textScalerOf(context);
+    final bold = MediaQuery.boldTextOf(context);
+    final locale = Localizations.maybeLocaleOf(context);
     var total = 0.0;
     for (int i = 0; i < labels.length; i++) {
+      final drawn = base.merge(
+        _WizardStepDot.labelStyle(isActive: i == currentStep),
+      );
+      final style = bold
+          ? drawn.merge(const TextStyle(fontWeight: FontWeight.bold))
+          : drawn;
       final painter = TextPainter(
-        text: TextSpan(
-          text: labels[i],
-          style: base.merge(
-            _WizardStepDot.labelStyle(isActive: i == currentStep),
-          ),
-        ),
+        text: TextSpan(text: labels[i], style: style),
         textDirection: Directionality.of(context),
         textScaler: scaler,
+        locale: locale,
         maxLines: 1,
       )..layout();
       total += painter.width > _dotSize ? painter.width : _dotSize;
@@ -163,6 +172,8 @@ class _WizardStepDot extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: labelMaxWidth),
           child: Text(
             showLabel ? label : ' ',
+            // A screen reader still names a step whose label is not drawn.
+            semanticsLabel: label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: labelStyle(isActive: isActive).copyWith(
