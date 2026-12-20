@@ -94,15 +94,23 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final link = theme.textTheme.labelLarge?.copyWith(color: scheme.primary);
+    // No fill of its own: the figure's palette is toned against the page and
+    // the card, and a container fill washed the body out in every light
+    // theme. The outline edges the tile at 3:1 or more against the card.
+    final shape = RoundedRectangleBorder(
+      side: BorderSide(color: scheme.outline),
+      borderRadius: BorderRadius.circular(Radii.r12),
+    );
 
     return MergeSemantics(
       child: Semantics(
         button: true,
         child: Material(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(Radii.r12),
+          type: MaterialType.transparency,
+          shape: shape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
+            customBorder: shape,
             onTap: widget.onPressed,
             child: Padding(
               padding: const EdgeInsets.symmetric(

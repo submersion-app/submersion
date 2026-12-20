@@ -176,6 +176,28 @@ void main() {
     expect(figureOf(tester).scene.body.massKg, 92);
   });
 
+  testWidgets('draws the figure on the card, edged in outline, with no '
+      'fill of its own', (tester) async {
+    // The figure's palette is toned against the page and the card tints;
+    // a fill of the tile's own washed the body out (issue #5976).
+    await pump(tester);
+
+    final material = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(TrimPreviewTile),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    final scheme = Theme.of(
+      tester.element(find.byType(TrimPreviewTile)),
+    ).colorScheme;
+    expect(material.type, MaterialType.transparency);
+    final shape = material.shape! as RoundedRectangleBorder;
+    expect(shape.side.color, scheme.outline);
+  });
+
   testWidgets('a tap anywhere on the tile opens the calculator', (
     tester,
   ) async {
