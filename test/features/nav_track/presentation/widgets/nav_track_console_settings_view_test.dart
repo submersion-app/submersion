@@ -14,8 +14,8 @@ const _plan = SeacraftEncPlan(
   name: 'Reef_Tour',
   origin: GeoPoint(47, 8),
   waypoints: [
-    SeacraftEncWaypoint(north: 30, east: 40, name: 'Buoy'),
-    SeacraftEncWaypoint(north: -10, east: 0),
+    SeacraftEncWaypoint(number: 1, north: 30, east: 40, name: 'Buoy'),
+    SeacraftEncWaypoint(number: 2, north: -10, east: 0),
   ],
 );
 
@@ -110,12 +110,51 @@ void main() {
       expect(find.text('1. Buoy'), findsOneWidget);
     });
 
+    testWidgets('numbers the waypoints as the console does when one was '
+        'dropped', (tester) async {
+      // The parser dropped waypoint 2 (damaged); SEL 3 still names the third.
+      await _pump(
+        tester,
+        _settings(
+          values: const {'SEL': '3'},
+          plan: const SeacraftEncPlan(
+            origin: GeoPoint(47, 8),
+            waypoints: [
+              SeacraftEncWaypoint(number: 1, north: 30, east: 40),
+              SeacraftEncWaypoint(
+                number: 3,
+                north: -10,
+                east: 0,
+                name: 'Old Wreck',
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('3. Old Wreck'), findsOneWidget);
+      expect(find.text('Waypoint 2'), findsNothing);
+      final third = find.byKey(const ValueKey('nav-track-console-waypoint-3'));
+      expect(
+        find.descendant(of: third, matching: find.text('3')),
+        findsOneWidget,
+      );
+      expect(tester.widget<Container>(third).decoration, isNotNull);
+      expect(
+        tester
+            .widget<Container>(
+              find.byKey(const ValueKey('nav-track-console-waypoint-1')),
+            )
+            .decoration,
+        isNull,
+      );
+    });
+
     testWidgets('says when a plan has no start point', (tester) async {
       await _pump(
         tester,
         _settings(
           plan: const SeacraftEncPlan(
-            waypoints: [SeacraftEncWaypoint(north: 1, east: 1)],
+            waypoints: [SeacraftEncWaypoint(number: 1, north: 1, east: 1)],
           ),
         ),
       );
@@ -157,7 +196,11 @@ void main() {
             origin: const GeoPoint(47, 8),
             waypoints: [
               for (var i = 0; i < 100; i++)
-                SeacraftEncWaypoint(north: i.toDouble(), east: 0),
+                SeacraftEncWaypoint(
+                  number: i + 1,
+                  north: i.toDouble(),
+                  east: 0,
+                ),
             ],
           ),
         ),
@@ -223,11 +266,24 @@ void main() {
       expect(placements[1].name, 'Buoy');
     });
 
+    test('numbers the waypoints as the console does', () {
+      final placements = navTrackPlanPlacements(
+        const SeacraftEncPlan(
+          origin: GeoPoint(47, 8),
+          waypoints: [
+            SeacraftEncWaypoint(number: 1, north: 1, east: 1),
+            SeacraftEncWaypoint(number: 3, north: 2, east: 2),
+          ],
+        ),
+      );
+      expect(placements.map((p) => p.number), [0, 1, 3]);
+    });
+
     test('places nothing without a start point', () {
       expect(
         navTrackPlanPlacements(
           const SeacraftEncPlan(
-            waypoints: [SeacraftEncWaypoint(north: 1, east: 1)],
+            waypoints: [SeacraftEncWaypoint(number: 1, north: 1, east: 1)],
           ),
         ),
         isEmpty,

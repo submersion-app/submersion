@@ -11,7 +11,7 @@ import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One point of a plan drawn on a map: the start ([number] 0) or a waypoint
-/// (1-based [number]), with its name and where it lands.
+/// (its [SeacraftEncWaypoint.number]), with its name and where it lands.
 typedef NavTrackPlanPlacement = ({int number, String? name, LatLng latLng});
 
 /// Where [plan]'s start point and waypoints land on a map, in order, placed
@@ -23,7 +23,7 @@ List<NavTrackPlanPlacement> navTrackPlanPlacements(SeacraftEncPlan plan) {
   if (origin == null) return const [];
   return [
     (number: 0, name: null, latLng: LatLng(origin.latitude, origin.longitude)),
-    for (final (i, waypoint) in plan.waypoints.indexed)
+    for (final waypoint in plan.waypoints)
       () {
         final geo = offsetToGeoPoint(
           origin,
@@ -31,7 +31,7 @@ List<NavTrackPlanPlacement> navTrackPlanPlacements(SeacraftEncPlan plan) {
           north: waypoint.north,
         );
         return (
-          number: i + 1,
+          number: waypoint.number,
           name: waypoint.name,
           latLng: LatLng(geo.latitude, geo.longitude),
         );

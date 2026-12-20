@@ -16,8 +16,8 @@ SeacraftEncPlan _plan({
   name: name,
   origin: origin,
   waypoints: [
-    SeacraftEncWaypoint(north: north, east: 30, name: 'Buoy'),
-    const SeacraftEncWaypoint(north: 80, east: 0),
+    SeacraftEncWaypoint(number: 1, north: north, east: 30, name: 'Buoy'),
+    const SeacraftEncWaypoint(number: 2, north: 80, east: 0),
   ],
 );
 
@@ -71,7 +71,11 @@ void main() {
                     origin: const GeoPoint(47.1, 8.3),
                     waypoints: [
                       for (var i = 0; i < 100; i++)
-                        SeacraftEncWaypoint(north: i.toDouble(), east: 0),
+                        SeacraftEncWaypoint(
+                          number: i + 1,
+                          north: i.toDouble(),
+                          east: 0,
+                        ),
                     ],
                   ),
                 ),

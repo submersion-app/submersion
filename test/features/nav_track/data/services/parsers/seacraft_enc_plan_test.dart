@@ -44,6 +44,7 @@ void main() {
       expect(plan.origin!.latitude, 47);
       expect(plan.origin!.longitude, 8);
       expect(plan.waypoints, hasLength(3));
+      expect(plan.waypoints.map((w) => w.number), [1, 2, 3]);
       expect(plan.waypoints[0].north, 50);
       expect(plan.waypoints[0].east, 20);
       expect(plan.waypoints[0].z, 0);
@@ -85,6 +86,29 @@ void main() {
         ),
       ).plan!;
       expect(plan.waypoints.map((w) => w.name), ['Buoy', 'Old Wreck', null]);
+    });
+
+    test('keeps the console\'s numbers when a waypoint is dropped', () {
+      // SEL counts every waypoint line of the plan, so a dropped waypoint
+      // must not move the ones after it up a number.
+      String withFarSecond(String sel) => _full
+          .replaceFirst('120 -40 0 Old Wreck', '0 150000 0 Far')
+          .replaceFirst('SEL 1', sel);
+      final settings = readSeacraftEncSettings(_t(withFarSecond('SEL 3')));
+      expect(settings.plan!.waypoints.map((w) => w.number), [1, 3]);
+      expect(settings.selectedWaypoint, 3);
+      expect(
+        readSeacraftEncSettings(_t(withFarSecond('SEL 2'))).selectedWaypoint,
+        isNull,
+      );
+    });
+
+    test('counts a plan line it cannot read as a waypoint', () {
+      final plan = readSeacraftEncSettings(
+        _t(_full.replaceFirst('120 -40 0 Old Wreck', 'garbled')),
+      ).plan!;
+      expect(plan.waypoints.map((w) => w.number), [1, 3]);
+      expect(plan.waypoints.map((w) => w.name), ['Buoy', null]);
     });
 
     test('trusts the waypoint lines over the count', () {

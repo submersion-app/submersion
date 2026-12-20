@@ -228,8 +228,8 @@ void main() {
         name: 'Reef_Tour',
         origin: GeoPoint(47.1, 8.3),
         waypoints: [
-          SeacraftEncWaypoint(north: 40, east: 30, name: 'Buoy'),
-          SeacraftEncWaypoint(north: 80, east: 0),
+          SeacraftEncWaypoint(number: 1, north: 40, east: 30, name: 'Buoy'),
+          SeacraftEncWaypoint(number: 2, north: 80, east: 0),
         ],
       ),
     );

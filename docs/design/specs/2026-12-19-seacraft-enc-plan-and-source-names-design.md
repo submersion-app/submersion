@@ -98,7 +98,11 @@ Rejected: it would double the change's size and risk.
 
 D7. **The selected target (`SEL n`).** `n >= 1` names waypoint `n` of the
 plan (1-based), highlighted on the card and the map. `0`, a missing value or a
-number past the last waypoint selects none. *Alternative:* 0-based. Rejected:
+number past the last waypoint selects none. A waypoint's number is its place
+among the plan's waypoint lines, counting a line the parser cannot read or
+drops (past the 100 km bound), so the card, the map and `SEL` keep the
+console's numbering; `SEL` naming a dropped waypoint selects none.
+*Alternative:* 0-based. Rejected:
 in the real data `SEL 1` is set on plans with a single waypoint.
 
 D8. **Settings are formatted where the format is known, else shown raw.**

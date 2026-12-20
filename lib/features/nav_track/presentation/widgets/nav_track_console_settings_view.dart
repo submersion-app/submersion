@@ -89,7 +89,7 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
                 padding: const EdgeInsets.only(top: Spacing.s8),
                 itemCount: plan.waypoints.length,
                 itemBuilder: (context, i) =>
-                    _waypoint(context, l10n, i + 1, plan.waypoints[i]),
+                    _waypoint(context, l10n, plan.waypoints[i]),
               ),
             ),
         ],
@@ -155,7 +155,7 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
     }
     final selected = settings.selectedWaypoint;
     if (selected != null) {
-      final name = settings.plan!.waypoints[selected - 1].name;
+      final name = settings.plan!.waypointNumbered(selected)!.name;
       rows.add((
         l10n.navTrack_console_selectedTarget,
         name == null ? '$selected' : '$selected. $name',
@@ -203,10 +203,11 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
   Widget _waypoint(
     BuildContext context,
     AppLocalizations l10n,
-    int number,
     SeacraftEncWaypoint waypoint,
   ) {
     final theme = Theme.of(context);
+    // The console's number, which skips a waypoint the parser dropped.
+    final number = waypoint.number;
     final isSelected = settings.selectedWaypoint == number;
     final distance = encOffsetDistance(
       north: waypoint.north,

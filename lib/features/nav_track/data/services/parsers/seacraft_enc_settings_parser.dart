@@ -29,13 +29,13 @@ class SeacraftEncSettings {
   /// The plan's `$` point, or null without a plan or with an implausible one.
   GeoPoint? get planOrigin => plan?.origin;
 
-  /// The selected target (`SEL n`) as a 1-based waypoint number, or null
-  /// when it names none of the plan's waypoints (D7).
+  /// The selected target (`SEL n`) as a 1-based waypoint number
+  /// ([SeacraftEncWaypoint.number]), or null when it names none of the
+  /// plan's waypoints (D7), a dropped one included.
   int? get selectedWaypoint {
     final n = int.tryParse(values['SEL'] ?? '');
-    final count = plan?.waypoints.length ?? 0;
-    if (n == null || n < 1 || n > count) return null;
-    return n;
+    if (n == null) return null;
+    return plan?.waypointNumbered(n) == null ? null : n;
   }
 }
 
@@ -52,18 +52,32 @@ class SeacraftEncPlan {
   final List<SeacraftEncWaypoint> waypoints;
 
   const SeacraftEncPlan({this.name, this.origin, this.waypoints = const []});
+
+  /// The waypoint the console numbers [number], or null when the plan has
+  /// none by that number or it was dropped.
+  SeacraftEncWaypoint? waypointNumbered(int number) {
+    for (final waypoint in waypoints) {
+      if (waypoint.number == number) return waypoint;
+    }
+    return null;
+  }
 }
 
 /// One waypoint of a plan, in metres from the plan's start point: north
 /// first, then east (D1), and a third value seen as 0 in every plan so far
 /// (D2).
 class SeacraftEncWaypoint {
+  /// The number the console gives it: its 1-based place among the plan's
+  /// waypoint lines, counting lines the parser could not read or dropped,
+  /// so it matches `SEL` and the console's own numbering.
+  final int number;
   final double north;
   final double east;
   final double z;
   final String? name;
 
   const SeacraftEncWaypoint({
+    required this.number,
     required this.north,
     required this.east,
     this.z = 0,
@@ -100,6 +114,9 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
   GeoPoint? origin;
   var hasOriginLine = false;
   final waypoints = <SeacraftEncWaypoint>[];
+  // Every waypoint line takes a number, also one that is then skipped, so
+  // the kept waypoints keep the console's numbers (SEL counts them).
+  var waypointLines = 0;
   var inPlan = false;
   var planEnded = false;
   for (var line in text.split(RegExp(r'\r?\n'))) {
@@ -129,6 +146,7 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
         continue;
       }
       if (line.startsWith('#')) continue;
+      final number = ++waypointLines;
       final match = _waypoint.firstMatch(line);
       if (match == null) continue;
       final north = double.parse(match.group(1)!);
@@ -141,6 +159,7 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
       final name = match.group(4)?.trim();
       waypoints.add(
         SeacraftEncWaypoint(
+          number: number,
           north: north,
           east: east,
           z: double.tryParse(match.group(3) ?? '') ?? 0,
