@@ -27,8 +27,10 @@ quote the dialog's new wording.
 1. **Format texts.** `transfer_import_fileImportSubtitle`,
    `transfer_import_aboutContent` and
    `universalImport_description_supportedFormats` name the logbook databases
-   of MacDive, Diving Log, DiveMate and Shearwater Cloud. All 12 languages get
-   a fresh translation of the new English text.
+   of MacDive, Diving Log, DiveMate and Shearwater Cloud. The File Import row
+   on the Transfer page (`transfer_section_importSubtitle`, one short line)
+   adds "logbooks from other apps". All 12 languages get a fresh translation
+   of the new English text.
 2. **Step labels.** `WizardStepDef` gains an optional
    `localizedLabel: String Function(AppLocalizations l10n)`. The import
    wizard's step indicator uses it when set and falls back to `label`. Every
