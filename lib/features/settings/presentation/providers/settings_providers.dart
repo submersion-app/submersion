@@ -7,6 +7,7 @@ import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
@@ -3952,9 +3953,29 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setShowProfilePanelInTableView(bool value) =>
       _update((s) => s.copyWith(showProfilePanelInTableView: value));
 
+  /// Saves [sections] (visibility, fold state) without claiming the order as
+  /// the diver's own; that is [reorderDiveDetailSections]' job.
+  ///
+  /// The list is put in the form a read of the stored row gives back (see
+  /// `resolveDiveDetailOrder`, issue #5940): an order no default ever had
+  /// reads as the diver's own, and an older default reads as the current
+  /// one. Kept as given, the settings would hold an order and flag the row
+  /// never reads back, so the next comparison with it (a sync, a reload)
+  /// would see a change nobody made.
   Future<void> setDiveDetailSections(List<DiveDetailSectionConfig> sections) {
     final copy = List<DiveDetailSectionConfig>.unmodifiable(sections);
-    return _update((s) => s.copyWith(diveDetailSections: copy));
+    return _update((s) {
+      final resolved = resolveDiveDetailOrder(
+        copy,
+        flag: s.diveDetailOrderCustomised,
+      );
+      return s.copyWith(
+        diveDetailSections: List<DiveDetailSectionConfig>.unmodifiable(
+          resolved.sections,
+        ),
+        diveDetailOrderCustomised: resolved.customised,
+      );
+    });
   }
 
   /// Saves [sections] as the diver's own arrangement of the dive detail
