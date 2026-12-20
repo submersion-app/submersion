@@ -57,6 +57,14 @@ abstract final class DiveMateDiveFields {
     final interval = DiveMateValues.surfaceInterval(extras.surfaceInterval);
     if (interval != null) dive['surfaceInterval'] = interval;
 
+    // The serial rides on the model text; split, it is what keeps one
+    // device a single registered computer (#5943).
+    final computer = DiveMateValues.computerIdentity(raw.computer);
+    if (computer != null) {
+      dive['diveComputerModel'] = computer.model;
+      dive['diveComputerSerial'] = computer.serial;
+    }
+
     if (leftover.isNotEmpty) {
       dive['notes'] = [
         if (dive['notes'] case final String notes when notes.isNotEmpty) notes,

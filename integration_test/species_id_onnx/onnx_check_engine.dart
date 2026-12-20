@@ -73,6 +73,10 @@ class _NotedWorker implements OnnxWorkerHandle {
   Future<FrameBoxes> detect(RgbaImage frame) => _worker.detect(frame);
 
   @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) =>
+      _worker.detectPeople(image);
+
+  @override
   Future<VisionMomentCrop?> cropAndEmbed(
     RgbaImage frame,
     IdentificationBox box,
@@ -146,6 +150,10 @@ class ObservedEngine implements VisionEngine, HardwareEngineSource {
   @override
   Future<VisionAnalysis> analyze({String? path, Uint8List? bytes}) =>
       engine.analyze(path: path, bytes: bytes);
+
+  @override
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes}) =>
+      engine.detectPeople(path: path, bytes: bytes);
 
   @override
   Future<VideoDetections> detectVideo({

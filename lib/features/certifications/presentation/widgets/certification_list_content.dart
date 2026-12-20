@@ -52,11 +52,14 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
-import 'package:submersion/shared/widgets/section_title_toggle.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Content widget for the certification list, used in master-detail layout.
 class CertificationListContent extends ConsumerStatefulWidget {
+  /// How many actions the phone app bar shows, for Training to reserve room
+  /// for the widest of its tabs' bars (#5947).
+  static const int phoneActionCount = 5;
+
   final void Function(String?)? onItemSelected;
   final String? selectedId;
   final bool showAppBar;
@@ -293,82 +296,86 @@ class _CertificationListContentState
       selectableIds: visibleIds,
       child: ValueListenableBuilder<SelectionState>(
         valueListenable: _selection,
-        builder: (context, selection, _) => Scaffold(
-          appBar: _pinAppBar(
-            selection.isActive
-                ? _buildSelectionBar(visibleCerts, SelectionBarShell.appBar)
-                : _buildPhoneAppBar(
-                    context,
-                    actions: [
-                      IconButton(
-                        icon: const Icon(Icons.wallet),
-                        tooltip:
-                            context.l10n.certifications_list_tooltip_walletView,
-                        onPressed: () => context.push('/certifications/wallet'),
-                      ),
-                      EntitySearchAction(
-                        subject: QuerySubject.certifications,
-                        active: ref.watch(certificationQueryProvider) != null,
-                        tooltip:
-                            context.l10n.certifications_list_tooltip_search,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.sort),
-                        tooltip: context.l10n.certifications_list_tooltip_sort,
-                        onPressed: () => showCertificationSortSheet(
-                          context,
-                          ref,
-                          currentView: CertificationView.list,
-                        ),
-                      ),
-                      QueryFilterAction(
-                        provider: certificationQueryProvider,
-                        subject: QuerySubject.certifications,
-                        root: certificationQueryEntity,
-                      ),
-                      PopupMenuButton<String>(
-                        icon: const Icon(Icons.more_vert),
-                        onSelected: (value) {
-                          if (value.startsWith('view_')) {
-                            final mode = ListViewMode.fromName(
-                              value.replaceFirst('view_', ''),
-                            );
-                            ref
-                                .read(settingsProvider.notifier)
-                                .setCertificationListViewMode(mode);
-                          }
-                        },
-                        itemBuilder: (context) {
-                          final currentMode = ref.read(
-                            certificationListViewModeProvider,
-                          );
-                          return [
-                            ...selectItemsMenuEntries(
-                              context,
-                              onSelect: _selection.enterExplicit,
-                            ),
-                            ...ListViewModeToggle.menuItems(
-                              context,
-                              currentMode: currentMode,
-                              modes: const [
-                                ListViewMode.detailed,
-                                ListViewMode.table,
-                              ],
-                            ),
-                          ];
-                        },
-                      ),
-                    ],
-                  ),
+        builder: (context, selection, _) => LayoutBuilder(
+          builder: (context, constraints) => Scaffold(
+            appBar: _pinAppBar(
+              selection.isActive
+                  ? _buildSelectionBar(visibleCerts, SelectionBarShell.appBar)
+                  : _buildPhoneAppBar(
+                      context,
+                      actions: _phoneActions(context),
+                      width: constraints.maxWidth,
+                    ),
+            ),
+            body: buildContent(),
+            floatingActionButton: selection.isActive
+                ? null
+                : widget.floatingActionButton,
           ),
-          body: buildContent(),
-          floatingActionButton: selection.isActive
-              ? null
-              : widget.floatingActionButton,
         ),
       ),
     );
   }
+
+  /// The phone app bar's actions, [CertificationListContent.phoneActionCount]
+  /// of them.
+  List<Widget> _phoneActions(BuildContext context) {
+    final actions = _phoneActionList(context);
+    assert(actions.length == CertificationListContent.phoneActionCount);
+    return actions;
+  }
+
+  List<Widget> _phoneActionList(BuildContext context) => [
+    IconButton(
+      icon: const Icon(Icons.wallet),
+      tooltip: context.l10n.certifications_list_tooltip_walletView,
+      onPressed: () => context.push('/certifications/wallet'),
+    ),
+    EntitySearchAction(
+      subject: QuerySubject.certifications,
+      active: ref.watch(certificationQueryProvider) != null,
+      tooltip: context.l10n.certifications_list_tooltip_search,
+    ),
+    IconButton(
+      icon: const Icon(Icons.sort),
+      tooltip: context.l10n.certifications_list_tooltip_sort,
+      onPressed: () => showCertificationSortSheet(
+        context,
+        ref,
+        currentView: CertificationView.list,
+      ),
+    ),
+    QueryFilterAction(
+      provider: certificationQueryProvider,
+      subject: QuerySubject.certifications,
+      root: certificationQueryEntity,
+    ),
+    PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert),
+      onSelected: (value) {
+        if (value.startsWith('view_')) {
+          final mode = ListViewMode.fromName(value.replaceFirst('view_', ''));
+          ref
+              .read(settingsProvider.notifier)
+              .setCertificationListViewMode(mode);
+        }
+      },
+      itemBuilder: (context) {
+        final currentMode = ref.read(certificationListViewModeProvider);
+        return [
+          ...selectItemsMenuEntries(
+            context,
+            onSelect: _selection.enterExplicit,
+          ),
+          ...ListViewModeToggle.menuItems(
+            context,
+            currentMode: currentMode,
+            modes: const [ListViewMode.detailed, ListViewMode.table],
+          ),
+        ];
+      },
+    ),
+  ];
 
   /// Build the full scaffold/layout for table mode.
   ///
@@ -555,10 +562,11 @@ class _CertificationListContentState
       widget.headerTitle?.pinAppBar(bar) ?? bar;
 
   /// The phone app bar: the plain title with its actions beside it, or a
-  /// [SectionHeaderTitle] with the actions on a row under it.
+  /// [SectionHeaderTitle] laid out by [sectionHeaderPhoneAppBar].
   AppBar _buildPhoneAppBar(
     BuildContext context, {
     required List<Widget> actions,
+    required double width,
   }) {
     final subtitle = certificationListCountLabel(context, ref);
     final header = widget.headerTitle;
@@ -572,11 +580,12 @@ class _CertificationListContentState
         actions: actions,
       );
     }
-    return AppBar(
-      titleSpacing: SectionTitleToggle.appBarTitleSpacing,
-      toolbarHeight: header.appBarHeight(context, subtitle),
-      title: header.build(context, SectionHeaderSlot.appBar, subtitle),
-      bottom: sectionHeaderActionsRow(actions),
+    return sectionHeaderPhoneAppBar(
+      context,
+      header: header,
+      subtitle: subtitle,
+      actions: actions,
+      width: width,
     );
   }
 

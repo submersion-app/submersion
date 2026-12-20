@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_rmv_legend.dart';
 import 'package:submersion/shared/widgets/shell_chrome_scope.dart';
 
 /// Distraction-free chart view for phones (and anyone who wants it):
@@ -132,7 +133,23 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
               key: ValueKey('planChartFullscreenChart'),
               child: Padding(
                 padding: EdgeInsets.all(Spacing.s8),
-                child: PlanProfileChart(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: PlanProfileChart()),
+                    // What the bailout line's colours mean; nothing outside
+                    // Bailout.
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        Spacing.s8,
+                        Spacing.s4,
+                        Spacing.s8,
+                        0,
+                      ),
+                      child: PlanRmvLegend(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

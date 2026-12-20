@@ -7,6 +7,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -54,8 +55,10 @@ class PhotoEditSaveService {
     required DiveRepository dives,
     required TagLinkRepository tags,
     MediaGearRepository? gear,
+    MediaDiverDismissalRepository? dismissals,
   }) : _tags = tags,
        _gear = gear ?? MediaGearRepository(),
+       _dismissals = dismissals ?? MediaDiverDismissalRepository(),
        _reader = reader,
        _tagging = tagging,
        _people = people,
@@ -73,6 +76,7 @@ class PhotoEditSaveService {
   final DiveRepository _dives;
   final TagLinkRepository _tags;
   final MediaGearRepository _gear;
+  final MediaDiverDismissalRepository _dismissals;
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -162,6 +166,7 @@ class PhotoEditSaveService {
     final id = after.item.id;
     await _writeSpecies(id, before, after);
     await _writePeople(id, before, after);
+    await _writeDiverDismissals(id, before, after);
     final pin = after.item.manualElapsedSeconds;
     if (pin != before.item.manualElapsedSeconds) {
       await _media.setManualElapsedSeconds(id, pin);
@@ -241,6 +246,19 @@ class PhotoEditSaveService {
     // A tag on a dive photo adds the dive's sighting when none exists.
     for (final speciesId in has.keys.toSet().difference(had.keys.toSet())) {
       await _tagging.tagPhoto(mediaId: id, speciesId: speciesId);
+    }
+  }
+
+  /// The dismissals the sitting held (issue #5887), under the ids it gave
+  /// them; one the store holds already is not written again.
+  Future<void> _writeDiverDismissals(
+    String id,
+    PhotoRecord before,
+    PhotoRecord after,
+  ) async {
+    final had = {for (final d in before.diverDismissals) d.id};
+    for (final d in after.diverDismissals) {
+      if (!had.contains(d.id)) await _dismissals.add(id, d.box, id: d.id);
     }
   }
 

@@ -77,6 +77,7 @@ class SuuntoFileAdapter extends SuuntoDiveImportCore {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Files',
+      localizedLabel: (l10n) => l10n.importWizard_step_files,
       icon: Icons.description_outlined,
       builder: (context) => SuuntoFileStep(
         initialFiles: initialFiles,

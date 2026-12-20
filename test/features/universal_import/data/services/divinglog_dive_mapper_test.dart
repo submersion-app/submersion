@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
@@ -159,6 +161,56 @@ void main() {
         expect(buddies, hasLength(3));
       },
     );
+
+    test('splits buddies DiveMate joins with a plus sign (#5942)', () {
+      // DiveMate writes the buddies picked for a dive as one text, joined
+      // with " + " and now and then without the spaces.
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(id: 1, buddy: 'Alice + Bob'),
+          dive(id: 2, uuid: 'u2', buddy: 'Bob+Carol'),
+        ]),
+      );
+      final dives = payload.entitiesOf(ImportEntityType.dives);
+      expect(dives[0]['buddyRefs'], ['Alice', 'Bob']);
+      expect(dives[1]['buddyRefs'], ['Bob', 'Carol']);
+      final buddies = payload
+          .entitiesOf(ImportEntityType.buddies)
+          .map((b) => b['name'])
+          .toList();
+      expect(buddies, unorderedEquals(['Alice', 'Bob', 'Carol']));
+    });
+
+    test('splits buddies written one per line (#5942)', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([dive(buddy: 'Alice\r\nBob')]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d['buddyRefs'], ['Alice', 'Bob']);
+    });
+
+    test('links dives at same-name shops to one dive center (#5943)', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        const DivingLogLogbook(
+          dives: [
+            DivingLogRawDive(id: 1, diveDate: '2024-06-01', shopId: 40),
+            DivingLogRawDive(id: 2, diveDate: '2024-06-02', shopId: 41),
+          ],
+          capabilities: DivingLogCapabilities(tables: {}, columns: {}),
+          shopsById: {
+            40: DivingLogRawShop(id: 40, name: 'Dive Friends'),
+            41: DivingLogRawShop(id: 41, name: 'Dive Friends'),
+          },
+        ),
+      );
+      final centers = payload.entitiesOf(ImportEntityType.diveCenters);
+      expect(centers, hasLength(1));
+      final refs = payload
+          .entitiesOf(ImportEntityType.dives)
+          .map((d) => d['diveCenterRef'])
+          .toSet();
+      expect(refs, {centers.single['uddfId']});
+    });
 
     test('does not duplicate a buddy who is also the divemaster', () {
       final payload = DivingLogDiveMapper.toPayload(
@@ -545,6 +597,248 @@ void main() {
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
       expect(d.containsKey('gasSwitches'), isFalse);
+    });
+
+    test('turns each ascent-warning sample into an ascent-rate event '
+        '(#5942)', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 20,
+                depthMeters: 12.0,
+                ascentWarning: true,
+              ),
+              DivingLogRawSample(
+                timeSeconds: 40,
+                depthMeters: 6.0,
+                ascentWarning: true,
+              ),
+              DivingLogRawSample(timeSeconds: 60, depthMeters: 5.0),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      // The importer drops an ascent-rate event without a rate, and Diving
+      // Log stores only the flag, so the rate is the steepest ascent over a
+      // quarter minute or more in the minute up to the flag: 8 m in 20 s
+      // each time, the slower 6 m that follow not lowering the second.
+      expect(d['events'], [
+        {'eventType': 'ascentRateWarning', 'timestamp': 20, 'value': 24.0},
+        {'eventType': 'ascentRateWarning', 'timestamp': 40, 'value': 24.0},
+      ]);
+    });
+
+    test('rates a warning flagged after the ascent by that ascent', () {
+      // Computers set the flag a little late: here the diver has already
+      // dropped back half a metre when it appears. The 18 m/min climb
+      // before it is the rate, not the descent into the flagged sample.
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 30.0),
+              DivingLogRawSample(timeSeconds: 5, depthMeters: 28.5),
+              DivingLogRawSample(timeSeconds: 10, depthMeters: 27.0),
+              DivingLogRawSample(timeSeconds: 15, depthMeters: 25.5),
+              DivingLogRawSample(timeSeconds: 20, depthMeters: 24.0),
+              DivingLogRawSample(
+                timeSeconds: 25,
+                depthMeters: 24.5,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      final value = (d['events'] as List).single['value'] as double;
+      expect(value, closeTo(18.0, 1e-9));
+    });
+
+    test('rates a warning over a quarter minute, so a one-second surge does '
+        'not set it', () {
+      // One-second samples of a steady 10 m/min ascent, with a 0.4 m wave
+      // surge at 20 s. Taken between two neighbours that surge reads as
+      // 34 m/min; over 15 s, as the app's own ascent rate smooths, it adds
+      // only 1.6.
+      final samples = [
+        for (var t = 0; t <= 30; t++)
+          DivingLogRawSample(
+            timeSeconds: t,
+            depthMeters: 20.0 - t / 6 - (t == 20 ? 0.4 : 0.0),
+            ascentWarning: t == 30,
+          ),
+      ];
+      final payload = DivingLogDiveMapper.toPayload(
+        book([dive(samples: samples)]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      final value = (d['events'] as List).single['value'] as double;
+      expect(value, closeTo(11.6, 1e-9));
+    });
+
+    test('gives a warning flagged while descending no rate, so the importer '
+        'skips it rather than show 0 m/min', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 10.0),
+              DivingLogRawSample(
+                timeSeconds: 10,
+                depthMeters: 12.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      final event = (d['events'] as List).single as Map<String, dynamic>;
+      expect(event.containsKey('value'), isFalse);
+      expect(
+        profileEventsFromParsed(
+          diveId: 'dive-1',
+          eventMaps: [event],
+          now: DateTime.utc(2024),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('looks back no further than a minute', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              // A fast ascent two minutes earlier does not rate this one.
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 40.0),
+              DivingLogRawSample(timeSeconds: 10, depthMeters: 20.0),
+              DivingLogRawSample(timeSeconds: 130, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 140,
+                depthMeters: 18.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect((d['events'] as List).single['value'], 12.0);
+    });
+
+    test(
+      'gives no rate when the only interval reaches back past the minute',
+      () {
+        // The profile decoder drops unreadable samples and keeps the others'
+        // timestamps, so two neighbours can lie minutes apart. Nothing was
+        // measured inside the minute up to the flag, so there is no rate.
+        final payload = DivingLogDiveMapper.toPayload(
+          book([
+            dive(
+              samples: const [
+                DivingLogRawSample(timeSeconds: 0, depthMeters: 35.0),
+                DivingLogRawSample(
+                  timeSeconds: 120,
+                  depthMeters: 15.0,
+                  ascentWarning: true,
+                ),
+              ],
+            ),
+          ]),
+        );
+        final d = payload.entitiesOf(ImportEntityType.dives).single;
+        final event = (d['events'] as List).single as Map<String, dynamic>;
+        expect(event.containsKey('value'), isFalse);
+      },
+    );
+
+    test('rates a warning only by intervals wholly inside the minute', () {
+      // The window opens at 10 s. The 0 s to 40 s interval (15 m/min) starts
+      // before it and is left out, so the flag takes the 2 m/min that was
+      // measured inside it.
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 30.0),
+              DivingLogRawSample(timeSeconds: 40, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 70,
+                depthMeters: 19.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect((d['events'] as List).single['value'], 2.0);
+    });
+
+    test('gives a warning on the first sample no rate', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(
+                timeSeconds: 0,
+                depthMeters: 3.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d['events'], [
+        {'eventType': 'ascentRateWarning', 'timestamp': 0},
+      ]);
+    });
+
+    test('an ascent warning survives the event mapper the importer uses', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 20,
+                depthMeters: 12.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      final events = profileEventsFromParsed(
+        diveId: 'dive-1',
+        eventMaps: (d['events'] as List).cast<Map<String, dynamic>>(),
+        now: DateTime.utc(2024),
+      );
+      expect(events, hasLength(1));
+      expect(events.single.eventType, ProfileEventType.ascentRateWarning);
+      expect(events.single.value, closeTo(24.0, 1e-9));
+    });
+
+    test('emits no events for a profile without warnings', () {
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 20.0),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(d.containsKey('events'), isFalse);
     });
 
     test('maps profile samples and raises one OTU warning per file', () {

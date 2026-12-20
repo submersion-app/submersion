@@ -593,6 +593,33 @@ void main() {
     ]);
   });
 
+  test('pack changes run one after another, never side by side', () async {
+    // The diver model's take and a background adoption both write the
+    // pack's folder (issue #5887).
+    final firstGate = Completer<void>();
+    final order = <String>[];
+    final first = service.changePack(() async {
+      order.add('first start');
+      await firstGate.future;
+      order.add('first end');
+    });
+    final second = service.changePack(() async => order.add('second'));
+    await pumpEventQueue();
+    expect(order, ['first start']);
+    firstGate.complete();
+    await Future.wait([first, second]);
+    expect(order, ['first start', 'first end', 'second']);
+  });
+
+  test('a pack change that fails does not hold the next', () async {
+    final first = service.changePack<void>(
+      () async => throw const FileSystemException('full disk'),
+    );
+    final second = service.changePack(() async => 'taken');
+    await expectLater(first, throwsA(isA<FileSystemException>()));
+    expect(await second, 'taken');
+  });
+
   test('a logbook switch while reconciling records nothing', () async {
     tagsGate = Completer<void>();
     final a = service.request(photo('m1'));

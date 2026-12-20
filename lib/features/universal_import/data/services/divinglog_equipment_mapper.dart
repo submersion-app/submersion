@@ -28,8 +28,14 @@ class DivingLogEquipmentMapper {
       // DiveMate names the item and keeps the model in `Object`; Diving Log
       // has only `Object`, so the model is read out of the name.
       final diveMateModel = _diveMateModel(item);
-      final model = diveMateModel ?? _modelFrom(name, item.manufacturer);
-      final isComputer = computers.any(
+      final named = diveMateModel ?? _modelFrom(name, item.manufacturer);
+      // A DiveMate row can be named like the computer text, serial included;
+      // the dive registers the model without it (#5943), so the row is
+      // matched, and kept, by the model too.
+      final split = book.isDiveMate
+          ? DiveMateValues.computerIdentity(named)
+          : null;
+      bool namesComputer(String model) => computers.any(
         (c) => computerNamesAgree(
           brandA: null,
           modelA: c,
@@ -37,7 +43,13 @@ class DivingLogEquipmentMapper {
           modelB: model,
         ),
       );
+      final isComputer =
+          namesComputer(named) || (split != null && namesComputer(split.model));
       final read = isComputer ? null : _typeOf(item, name);
+      final serialInName = isComputer || read?.type == EquipmentType.computer
+          ? split
+          : null;
+      final model = serialInName?.model ?? named;
       final map = <String, dynamic>{
         'name': name,
         'uddfId': key,
@@ -48,7 +60,9 @@ class DivingLogEquipmentMapper {
       if (isComputer || diveMateModel != null) map['model'] = model;
       if (read?.thickness != null) map['thickness'] = read!.thickness;
       if (item.manufacturer != null) map['brand'] = item.manufacturer;
-      if (item.serial != null) map['serialNumber'] = item.serial;
+      if (item.serial ?? serialInName?.serial case final serial?) {
+        map['serialNumber'] = serial;
+      }
       // EquipmentItem has no weight field. The importer builds it from the
       // direct keys plus `attributes`, so a top-level `weight` would be
       // read by nobody and the value would be lost on the way in.
@@ -128,10 +142,15 @@ class DivingLogEquipmentMapper {
   /// logbook would list the computer twice. Matching the row against these
   /// names is what lets the twin adopt it instead. The logbook naming the
   /// row as the computer outranks anything its name suggests: "Scubapro G2
-  /// Console" reads as an instrument.
+  /// Console" reads as an instrument. DiveMate appends the serial to the
+  /// text and the dive registers the model without it (#5943), so the
+  /// serial is dropped here too.
   static Set<String> _computerNames(DivingLogLogbook book) => {
     for (final dive in book.dives)
-      if (dive.computer?.trim() case final name? when name.isNotEmpty) name,
+      if (dive.computer?.trim() case final name? when name.isNotEmpty)
+        book.isDiveMate
+            ? DiveMateValues.computerIdentity(name)?.model ?? name
+            : name,
   };
 
   /// The model an item's [name] carries once the [manufacturer] it repeats

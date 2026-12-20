@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/pushed_back_button.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_rmv_legend.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_editor_rows.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_results_pane.dart';
@@ -26,6 +28,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/features/planner/presentation/providers/planner_layout_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/chart_mode_toggle.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_chips.dart';
@@ -80,9 +83,16 @@ bool planIsPersisted(String id, List<domain.DivePlanSummary> summaries) =>
 /// - 760-1160 px: chart column + results pane; the editor lives in a drawer
 /// - < 760 px: phone Chart + Tab Deck (Tanks / Plan / Setup / Results)
 class PlanCanvasPage extends ConsumerStatefulWidget {
-  const PlanCanvasPage({super.key, this.planId});
+  const PlanCanvasPage({super.key, this.planId, this.startFresh = false});
 
   final String? planId;
+
+  /// Whether the page opens as a fresh start, on a blank plan unless the
+  /// one the editor holds has unsaved changes (issue #5872). Set by the nav
+  /// shortcut, whose page is built by the route rather than pushed by a tap
+  /// that could start the plan first (see [openNewDivePlan]). Ignored with
+  /// a [planId].
+  final bool startFresh;
 
   @override
   ConsumerState<PlanCanvasPage> createState() => _PlanCanvasPageState();
@@ -126,6 +136,15 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
           _PlanCanvasPageState,
           'open a saved plan',
         );
+      });
+    } else if (widget.startFresh && !holdsUnsavedPlan(ref.read)) {
+      // Blank until the new plan is in, rather than showing the held one
+      // for a frame. Deferred for the same reason as the load above.
+      _opening = true;
+      Future.microtask(() {
+        if (!mounted) return;
+        startNewPlanUnlessUnsaved(ref.read);
+        setState(() => _opening = false);
       });
     }
     // What has actually been dived replaces the plan in the chain (issue

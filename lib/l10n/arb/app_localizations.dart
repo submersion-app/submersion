@@ -51184,6 +51184,18 @@ abstract class AppLocalizations {
   /// **'Model'**
   String get settings_speciesId_model;
 
+  /// Title of the Marine life page row offering the diver model that a republished pack adds (issue #5887).
+  ///
+  /// In en, this message translates to:
+  /// **'Find divers in photos'**
+  String get settings_speciesId_diverModel;
+
+  /// What that download does, under its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks the divers on your photos, so you can say who each one is.'**
+  String get settings_speciesId_diverModelOffer;
+
   /// No description provided for @settings_speciesId_modelNotDownloaded.
   ///
   /// In en, this message translates to:
@@ -61412,8 +61424,14 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_import_aboutContent.
   ///
   /// In en, this message translates to:
-  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.'**
+  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get transfer_import_aboutContent;
+
+  /// About File Import text on the Transfer page in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
+  String get transfer_import_aboutContentWeb;
 
   /// No description provided for @transfer_import_aboutTitle.
   ///
@@ -61430,8 +61448,14 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_import_fileImportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud'**
+  /// **'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud'**
   String get transfer_import_fileImportSubtitle;
+
+  /// Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, UDDF, Subsurface XML, Garmin FIT'**
+  String get transfer_import_fileImportSubtitleWeb;
 
   /// No description provided for @transfer_import_fileImportTitle.
   ///
@@ -61586,8 +61610,14 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_section_importSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'CSV, UDDF files'**
+  /// **'CSV, UDDF, and logbooks from other apps'**
   String get transfer_section_importSubtitle;
+
+  /// Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, UDDF files'**
+  String get transfer_section_importSubtitleWeb;
 
   /// No description provided for @transfer_section_importTitle.
   ///
@@ -64434,8 +64464,14 @@ abstract class AppLocalizations {
   /// Description text on the file selection step listing supported formats
   ///
   /// In en, this message translates to:
-  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.'**
+  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get universalImport_description_supportedFormats;
+
+  /// Supported formats on the file selection step in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
+  String get universalImport_description_supportedFormatsWeb;
 
   /// Error message shown when the detected file format is not supported
   ///
@@ -64958,6 +64994,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get universalImport_step_review;
+
+  /// No description provided for @universalImport_step_selectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select File'**
+  String get universalImport_step_selectFile;
+
+  /// No description provided for @universalImport_step_confirmSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Source'**
+  String get universalImport_step_confirmSource;
+
+  /// No description provided for @universalImport_step_mapFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Fields'**
+  String get universalImport_step_mapFields;
+
+  /// No description provided for @universalImport_step_divers.
+  ///
+  /// In en, this message translates to:
+  /// **'Divers'**
+  String get universalImport_step_divers;
+
+  /// No description provided for @universalImport_step_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get universalImport_step_photos;
+
+  /// No description provided for @importWizard_step_scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get importWizard_step_scan;
+
+  /// No description provided for @importWizard_step_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get importWizard_step_confirm;
+
+  /// No description provided for @importWizard_step_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get importWizard_step_download;
+
+  /// No description provided for @importWizard_step_signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get importWizard_step_signIn;
+
+  /// No description provided for @importWizard_step_fetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch'**
+  String get importWizard_step_fetch;
+
+  /// No description provided for @importWizard_step_permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get importWizard_step_permissions;
+
+  /// No description provided for @importWizard_step_dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get importWizard_step_dateRange;
+
+  /// No description provided for @importWizard_step_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get importWizard_step_files;
+
+  /// Source confirmation step: the detected file format, when no source app is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {format} file'**
+  String universalImport_detected_format(String format);
+
+  /// Source confirmation step: the file's format was not recognized.
+  ///
+  /// In en, this message translates to:
+  /// **'File format not recognized'**
+  String get universalImport_detected_unknown;
+
+  /// Source confirmation step: a SQLite database that is not a logbook this device can read.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected SQLite database'**
+  String get universalImport_detected_sqlite;
+
+  /// Source confirmation step: the detected source app and file format.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {app} {format} file'**
+  String universalImport_detected_appFormat(String app, String format);
 
   /// Title for the universal import wizard page and file selection heading
   ///
@@ -95456,6 +95594,18 @@ abstract class AppLocalizations {
   /// **'Unnamed fish'**
   String get media_species_unnamedFishLocked;
 
+  /// Screen reader label of the dot on a diver the app found in a photo and nobody has named yet (issue #5887); tapping it asks who it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed diver, tap to name'**
+  String get media_species_unnamedDiver;
+
+  /// Screen reader label of that dot on a locked photo, where it cannot be tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed diver'**
+  String get media_species_unnamedDiverLocked;
+
   /// Screen reader label of the chip that counts the species left off the viewer's one line (issue #4825); the chip itself reads +N.
   ///
   /// In en, this message translates to:
@@ -96318,6 +96468,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who is this?'**
   String get media_people_pickerTitle;
+
+  /// Action in the Who is this? picker opened from a diver the app found on a photo (issue #5887): stop asking about this person, on every device.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask about this one'**
+  String get media_people_dismissMark;
 
   /// No description provided for @media_people_searchHint.
   ///

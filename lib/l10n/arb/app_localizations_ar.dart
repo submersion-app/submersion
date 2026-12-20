@@ -32830,6 +32830,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_speciesId_model => 'النموذج';
 
   @override
+  String get settings_speciesId_diverModel => 'العثور على الغواصين في الصور';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'يضع علامة على الغواصين في صورك لتحدد من يكون كل منهم.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'لم يُنزَّل';
 
   @override
@@ -39744,7 +39751,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'استخدم \"استيراد البيانات\" للحصول على أفضل تجربة -- يكتشف تلقائيًا صيغة الملف والتطبيق المصدر. تتوفر أيضًا خيارات الصيغ الفردية أدناه للوصول المباشر.';
+      'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'حول الاستيراد';
@@ -39755,7 +39766,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'يكتشف تلقائيًا CSV و UDDF و FIT والمزيد';
+      'CSV وUDDF وSubsurface XML وGarmin FIT وسجلات MacDive وDiving Log وDiveMate وShearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV وUDDF وSubsurface XML وGarmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'استيراد البيانات';
@@ -39842,7 +39857,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transfer_section_exportTitle => 'تصدير ملف';
 
   @override
-  String get transfer_section_importSubtitle => 'ملفات CSV، UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV وUDDF وسجلات من تطبيقات أخرى';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'ملفات CSV، UDDF';
 
   @override
   String get transfer_section_importTitle => 'استيراد ملف';
@@ -42152,7 +42171,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'اختر ملف سجل غوص للاستيراد. الصيغ المدعومة تشمل CSV وUDDF وSubsurface XML وGarmin FIT.';
+      'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -42517,6 +42540,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'مراجعة';
+
+  @override
+  String get universalImport_step_selectFile => 'اختيار الملف';
+
+  @override
+  String get universalImport_step_confirmSource => 'تأكيد المصدر';
+
+  @override
+  String get universalImport_step_mapFields => 'ربط الحقول';
+
+  @override
+  String get universalImport_step_divers => 'الغواصون';
+
+  @override
+  String get universalImport_step_photos => 'الصور';
+
+  @override
+  String get importWizard_step_scan => 'بحث';
+
+  @override
+  String get importWizard_step_confirm => 'تأكيد';
+
+  @override
+  String get importWizard_step_download => 'تنزيل';
+
+  @override
+  String get importWizard_step_signIn => 'تسجيل الدخول';
+
+  @override
+  String get importWizard_step_fetch => 'جلب';
+
+  @override
+  String get importWizard_step_permissions => 'الأذونات';
+
+  @override
+  String get importWizard_step_dateRange => 'النطاق الزمني';
+
+  @override
+  String get importWizard_step_files => 'الملفات';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'تم اكتشاف ملف $format';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'لم يتم التعرف على صيغة الملف';
+
+  @override
+  String get universalImport_detected_sqlite => 'تم اكتشاف قاعدة بيانات SQLite';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'تم اكتشاف ملف $format من $app';
+  }
 
   @override
   String get universalImport_title => 'استيراد البيانات';
@@ -62204,6 +62282,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'سمكة بلا اسم';
 
   @override
+  String get media_species_unnamedDiver => 'غواص بلا اسم، اضغط لتسميته';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'غواص بلا اسم';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62987,6 +63071,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'من هذا؟';
+
+  @override
+  String get media_people_dismissMark => 'لا تسأل عن هذا الشخص';
 
   @override
   String get media_people_searchHint => 'البحث عن رفاق';
