@@ -11169,7 +11169,7 @@
   "transfer_section_computersTitle": "ダイブコンピューター",
   "transfer_section_exportSubtitle": "CSV、UDDF、PDFログブック",
   "transfer_section_exportTitle": "ファイルエクスポート",
-  "transfer_section_importSubtitle": "CSV、UDDFファイル",
+  "transfer_section_importSubtitle": "CSV、UDDF、他のアプリのログブック",
   "transfer_section_importTitle": "ファイルインポート",
   "transfer_summary_description": "ダイブデータのインポートとエクスポート",
   "transfer_summary_selectSection": "リストからセクションを選択してください",

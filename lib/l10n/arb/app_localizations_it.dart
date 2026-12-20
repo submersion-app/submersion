@@ -39340,7 +39340,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get transfer_section_exportTitle => 'Esporta file';
 
   @override
-  String get transfer_section_importSubtitle => 'File CSV, UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF e logbook di altre app';
 
   @override
   String get transfer_section_importTitle => 'Importa file';

@@ -39060,7 +39060,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get transfer_section_exportTitle => 'Bestandsexport';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF-bestanden';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF en logboeken uit andere apps';
 
   @override
   String get transfer_section_importTitle => 'Bestandsimport';

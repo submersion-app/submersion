@@ -37519,7 +37519,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transfer_section_exportTitle => 'ファイルエクスポート';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV、UDDFファイル';
+  String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
 
   @override
   String get transfer_section_importTitle => 'ファイルインポート';

@@ -39112,7 +39112,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get transfer_section_exportTitle => 'Fájlexportálás';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF fájlok';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF és más alkalmazások naplói';
 
   @override
   String get transfer_section_importTitle => 'Fájlimportálás';

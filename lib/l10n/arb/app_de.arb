@@ -11161,7 +11161,7 @@
   "transfer_section_computersTitle": "Tauchcomputer",
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF-Logbuch",
   "transfer_section_exportTitle": "Dateiexport",
-  "transfer_section_importSubtitle": "CSV-, UDDF-Dateien",
+  "transfer_section_importSubtitle": "CSV, UDDF und Logbücher anderer Apps",
   "transfer_section_importTitle": "Dateiimport",
   "transfer_summary_description": "Tauchdaten importieren und exportieren",
   "transfer_summary_selectSection": "Wähle einen Bereich aus der Liste",

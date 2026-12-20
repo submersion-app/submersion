@@ -11149,7 +11149,7 @@
   "transfer_section_computersTitle": "潜水电脑",
   "transfer_section_exportSubtitle": "CSV、UDDF、PDF 日志本",
   "transfer_section_exportTitle": "文件导出",
-  "transfer_section_importSubtitle": "CSV、UDDF 文件",
+  "transfer_section_importSubtitle": "CSV、UDDF 及其他应用的日志",
   "transfer_section_importTitle": "文件导入",
   "transfer_summary_description": "导入和导出潜水数据",
   "transfer_summary_selectSection": "从列表中选择一个部分",

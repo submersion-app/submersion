@@ -39842,7 +39842,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transfer_section_exportTitle => 'تصدير ملف';
 
   @override
-  String get transfer_section_importSubtitle => 'ملفات CSV، UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV وUDDF وسجلات من تطبيقات أخرى';
 
   @override
   String get transfer_section_importTitle => 'استيراد ملف';

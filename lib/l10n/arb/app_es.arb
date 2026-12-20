@@ -10998,7 +10998,7 @@
   "transfer_section_computersTitle": "Computadoras de buceo",
   "transfer_section_exportSubtitle": "CSV, UDDF, libro de registro PDF",
   "transfer_section_exportTitle": "Exportar archivo",
-  "transfer_section_importSubtitle": "Archivos CSV, UDDF",
+  "transfer_section_importSubtitle": "CSV, UDDF y bitácoras de otras apps",
   "transfer_section_importTitle": "Importar archivo",
   "transfer_summary_description": "Importar y exportar datos de buceo",
   "transfer_summary_selectSection": "Selecciona una sección de la lista",

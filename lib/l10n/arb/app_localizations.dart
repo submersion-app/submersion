@@ -61586,7 +61586,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_section_importSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'CSV, UDDF files'**
+  /// **'CSV, UDDF, and logbooks from other apps'**
   String get transfer_section_importSubtitle;
 
   /// No description provided for @transfer_section_importTitle.

@@ -10998,7 +10998,7 @@
   "transfer_section_computersTitle": "Duikcomputers",
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF-logboek",
   "transfer_section_exportTitle": "Bestandsexport",
-  "transfer_section_importSubtitle": "CSV, UDDF-bestanden",
+  "transfer_section_importSubtitle": "CSV, UDDF en logboeken uit andere apps",
   "transfer_section_importTitle": "Bestandsimport",
   "transfer_summary_description": "Duikgegevens importeren en exporteren",
   "transfer_summary_selectSection": "Selecteer een sectie uit de lijst",

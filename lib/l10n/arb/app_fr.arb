@@ -10716,7 +10716,7 @@
   "transfer_section_computersTitle": "Ordinateurs de plongée",
   "transfer_section_exportSubtitle": "CSV, UDDF, carnet PDF",
   "transfer_section_exportTitle": "Export de fichier",
-  "transfer_section_importSubtitle": "Fichiers CSV, UDDF",
+  "transfer_section_importSubtitle": "CSV, UDDF et carnets d'autres apps",
   "transfer_section_importTitle": "Import de fichier",
   "transfer_summary_description": "Importer et exporter les données de plongée",
   "transfer_summary_selectSection": "Sélectionnez une section dans la liste",

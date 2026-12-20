@@ -22922,7 +22922,7 @@
   "transfer_section_computersTitle": "Dive Computers",
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
-  "transfer_section_importSubtitle": "CSV, UDDF files",
+  "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",

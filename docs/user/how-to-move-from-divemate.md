@@ -42,9 +42,13 @@ Without Google Drive, copy the `DiveMate` folder from your phone to your compute
 
 ## 2. Open it in Submersion
 
-1. Open **Transfer** (on a phone it is under **More**), choose **File Import**, then tap the **File Import** card.
+![File Import, whose description names the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud](images/how-to/move-from-divemate/01-file-import.png)
+
+1. Open **Transfer** (on a phone it is under **More**), choose **File Import**, then tap the **File Import** card. Its description names the DiveMate database.
 2. Tap **Select Files** and choose `DiveMate.ddb`. On a computer you can also drag it onto the Submersion window.
-3. Submersion recognises the file as a DiveMate database. Tap **Next**.
+3. Submersion shows **Detected DiveMate file**. Tap **Next**.
+
+![Confirm Source showing a detected DiveMate file](images/how-to/move-from-divemate/02-confirm-source.png)
 
 ## 3. Link your photos
 
@@ -61,6 +65,8 @@ The review screen has a tab for each kind of record: **Dives**, **Sites**, **Bud
 - Submersion numbers your dives in date order. Tap **Options** to keep DiveMate's dive numbers instead (**Retain source dive numbers**).
 
 Tap **Import Selected**.
+
+![The review step on the Equipment tab, next to the Dives, Sites, Buddies and Dive Types tabs](images/how-to/move-from-divemate/03-review.png)
 
 ## Check it worked
 

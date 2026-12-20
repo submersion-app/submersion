@@ -10712,7 +10712,7 @@
   "transfer_section_computersTitle": "Dive computer",
   "transfer_section_exportSubtitle": "CSV, UDDF, logbook PDF",
   "transfer_section_exportTitle": "Esporta file",
-  "transfer_section_importSubtitle": "File CSV, UDDF",
+  "transfer_section_importSubtitle": "CSV, UDDF e logbook di altre app",
   "transfer_section_importTitle": "Importa file",
   "transfer_summary_description": "Importa ed esporta dati immersione",
   "transfer_summary_selectSection": "Seleziona una sezione dalla lista",

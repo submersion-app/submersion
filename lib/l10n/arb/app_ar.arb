@@ -10998,7 +10998,7 @@
   "transfer_section_computersTitle": "حواسيب الغوص",
   "transfer_section_exportSubtitle": "CSV، UDDF، سجل PDF",
   "transfer_section_exportTitle": "تصدير ملف",
-  "transfer_section_importSubtitle": "ملفات CSV، UDDF",
+  "transfer_section_importSubtitle": "CSV وUDDF وسجلات من تطبيقات أخرى",
   "transfer_section_importTitle": "استيراد ملف",
   "transfer_summary_description": "استيراد وتصدير بيانات الغوص",
   "transfer_summary_selectSection": "اختر قسمًا من القائمة",
