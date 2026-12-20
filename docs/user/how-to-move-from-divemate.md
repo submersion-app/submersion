@@ -1,6 +1,6 @@
 # Moving from DiveMate to Submersion
 
-When you finish this guide, your DiveMate logbook will be in Submersion: your dives with their profiles, and your sites, buddies, gear, dive centers, dive computers, marine life and dive photos.
+When you finish this guide, your DiveMate logbook will be in Submersion: your dives with their profiles, and your sites, buddies, gear and gear sets, dive centers, dive computers, marine life, dive photos and the pictures of your sites and gear.
 
 Submersion reads DiveMate's own database file, `DiveMate.ddb`, which holds more than any of DiveMate's other exports.
 
@@ -9,14 +9,17 @@ Submersion reads DiveMate's own database file, `DiveMate.ddb`, which holds more 
 | Comes across | Does not come across |
 |---|---|
 | Dives with their profiles, cylinders and transmitter pressures | Dives you deleted in DiveMate |
-| Dive sites, with place, region and country | Gear sets as sets: each dive keeps the gear of its set, but you create the named set again in Submersion |
-| Buddies and dive masters | Pictures of your sites and gear |
-| Gear, on every dive that used it | Your personal data (name, contact details, emergency contact): enter it in your Submersion profile |
+| Dive sites, with place, region and country | |
+| Buddies and dive masters | |
+| Gear, on every dive that used it | |
+| Gear sets, including a set inside a set | |
 | Dive centers and dive computers | |
 | Dive types | |
 | Marine life you recorded | |
-| Ratings, conditions and notes | |
+| Ratings, conditions and notes, with the weight of the gear you wore and a **Deco** tag on dives DiveMate marked as decompression dives | |
 | Photos linked to your dives | |
+| Pictures and documents of your sites and gear, such as gear manuals | |
+| Your personal data (name, contact details, blood type, emergency contact), into the fields of your profile that are still empty | |
 
 ## Before you start
 
@@ -51,7 +54,7 @@ Without Google Drive, copy the `DiveMate` folder from your phone to your compute
 
 ## 3. Link your photos
 
-If your dives have photos, Submersion asks where they are. Click **Choose photo folder...** and pick the `Media` folder; Submersion links to the dive photos there and never copies them. The pictures DiveMate keeps for sites and gear are not linked.
+If your logbook has photos, Submersion asks where they are. Click **Choose photo folder...** and pick the `Media` folder; Submersion links to the dive photos there, and to the pictures and documents DiveMate keeps for your sites and gear, and never copies them.
 
 On a phone or tablet, tap **Skip photos**. Dives import as normal; run the import again on a computer to link the photos.
 
@@ -76,6 +79,8 @@ When **Successfully Imported** appears, the summary counts each kind of record, 
 - **End pressure.** Submersion cuts a cylinder's pressure curve where you surfaced, so the end pressure can read a little higher than in DiveMate. To keep the whole curve, turn off **Cylinder pressure at surfacing** in the settings before you import.
 - **Water type.** When every dive at a site has the same water type, Submersion keeps it on the site rather than on each dive.
 - **Buddies.** A buddy written as text on some dives and picked from your buddy list on others comes in once.
+- **Your profile.** The import fills only the fields of your profile that are still empty and never replaces what you entered. Your emergency contact comes in only when your profile has none yet.
+- **Importing again.** A gear set you already have, with the same gear, is reused rather than added twice.
 
 ## If something goes wrong
 
@@ -86,5 +91,5 @@ When **Successfully Imported** appears, the summary counts each kind of record, 
 ## Next steps
 
 - [Import & Export](import-export.md): every format Submersion reads, and how duplicates are handled.
-- [Equipment](equipment.md): your imported gear and its service records, and how to set up your gear sets again.
+- [Equipment](equipment.md): your imported gear, its gear sets and service records.
 - [Set Up Sync, Backups and Photos](how-to-sync-backups-photos.md): your logbook on all your devices.
