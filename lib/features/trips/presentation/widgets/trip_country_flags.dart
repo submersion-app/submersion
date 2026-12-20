@@ -5,6 +5,7 @@ import 'package:submersion/features/trips/domain/entities/trip_country.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Whether [TripCountryFlags] would draw anything for [tripId]: flags are on
 /// and the trip has a recognised country. Lets a title fall back to plain
@@ -67,32 +68,34 @@ class TripCountryFlags extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsetsDirectional.only(start: gap),
-      child: Tooltip(
-        message: names,
-        excludeFromSemantics: true,
-        child: Semantics(
-          label: context.l10n.trips_countryFlags_semantics(names),
-          excludeSemantics: true,
-          // A Wrap, so a trip with more flags than fit on the line (all of
-          // them, on trip details) runs onto another line instead of
-          // overflowing.
-          child: Wrap(
-            spacing: 2,
-            runSpacing: 2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final country in shown)
-                CountryFlag(code: country.code, height: flagHeight),
-              if (hidden > 0) ...[
-                const SizedBox(width: 1),
-                Text(
-                  context.l10n.trips_countryFlags_more(hidden),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+      child: HoldToEditExclusion(
+        child: Tooltip(
+          message: names,
+          excludeFromSemantics: true,
+          child: Semantics(
+            label: context.l10n.trips_countryFlags_semantics(names),
+            excludeSemantics: true,
+            // A Wrap, so a trip with more flags than fit on the line (all of
+            // them, on trip details) runs onto another line instead of
+            // overflowing.
+            child: Wrap(
+              spacing: 2,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final country in shown)
+                  CountryFlag(code: country.code, height: flagHeight),
+                if (hidden > 0) ...[
+                  const SizedBox(width: 1),
+                  Text(
+                    context.l10n.trips_countryFlags_more(hidden),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

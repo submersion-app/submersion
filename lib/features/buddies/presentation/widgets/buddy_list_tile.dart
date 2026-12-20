@@ -30,6 +30,7 @@ import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Detailed list card for one buddy.
 ///
@@ -187,17 +188,25 @@ class BuddyListTile extends ConsumerWidget {
           color: statColor,
         ),
       if (buddy.email != null && buddy.email!.isNotEmpty)
-        Tooltip(
-          message: buddy.email!,
-          child: Icon(Icons.mail_outline, size: 16, color: secondaryTextColor),
+        HoldToEditExclusion(
+          child: Tooltip(
+            message: buddy.email!,
+            child: Icon(
+              Icons.mail_outline,
+              size: 16,
+              color: secondaryTextColor,
+            ),
+          ),
         ),
       if (buddy.phone != null && buddy.phone!.isNotEmpty)
-        Tooltip(
-          message: buddy.phone!,
-          child: Icon(
-            Icons.phone_outlined,
-            size: 16,
-            color: secondaryTextColor,
+        HoldToEditExclusion(
+          child: Tooltip(
+            message: buddy.phone!,
+            child: Icon(
+              Icons.phone_outlined,
+              size: 16,
+              color: secondaryTextColor,
+            ),
           ),
         ),
     ];
