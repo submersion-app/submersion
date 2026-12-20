@@ -36852,7 +36852,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      '使用「导入数据」以获得最佳体验——它会自动检测您的文件格式和来源应用。下方的各格式选项也可直接使用。';
+      '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
 
   @override
   String get transfer_import_aboutTitle => '关于导入';
@@ -36861,7 +36865,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_import_fileImportSemanticLabel => '从文件导入潜水数据';
 
   @override
-  String get transfer_import_fileImportSubtitle => 'UDDF、Subsurface、CSV、FIT 等';
+  String get transfer_import_fileImportSubtitle =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => '文件导入';
@@ -36942,7 +36951,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_section_exportTitle => '文件导出';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV、UDDF 文件';
+  String get transfer_section_importSubtitle => 'CSV、UDDF 及其他应用的日志';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV、UDDF 文件';
 
   @override
   String get transfer_section_importTitle => '文件导入';
@@ -38926,6 +38938,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
+      '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
       '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
 
   @override
@@ -39266,6 +39282,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get universalImport_step_review => '审查';
+
+  @override
+  String get universalImport_step_selectFile => '选择文件';
+
+  @override
+  String get universalImport_step_confirmSource => '确认来源';
+
+  @override
+  String get universalImport_step_mapFields => '映射字段';
+
+  @override
+  String get universalImport_step_divers => '潜水员';
+
+  @override
+  String get universalImport_step_photos => '照片';
+
+  @override
+  String get importWizard_step_scan => '扫描';
+
+  @override
+  String get importWizard_step_confirm => '确认';
+
+  @override
+  String get importWizard_step_download => '下载';
+
+  @override
+  String get importWizard_step_signIn => '登录';
+
+  @override
+  String get importWizard_step_fetch => '获取';
+
+  @override
+  String get importWizard_step_permissions => '权限';
+
+  @override
+  String get importWizard_step_dateRange => '日期范围';
+
+  @override
+  String get importWizard_step_files => '文件';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '检测到 $format 文件';
+  }
+
+  @override
+  String get universalImport_detected_unknown => '无法识别文件格式';
+
+  @override
+  String get universalImport_detected_sqlite => '检测到 SQLite 数据库';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '检测到 $app $format 文件';
+  }
 
   @override
   String get universalImport_title => '导入数据';

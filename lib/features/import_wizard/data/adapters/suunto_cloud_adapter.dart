@@ -107,6 +107,7 @@ class SuuntoCloudAdapter extends SuuntoDiveImportCore {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Sign In',
+      localizedLabel: (l10n) => l10n.importWizard_step_signIn,
       icon: Icons.login,
       builder: (context) => SuuntoCloudSignInStep(
         onSignedIn: setClient,
@@ -117,6 +118,7 @@ class SuuntoCloudAdapter extends SuuntoDiveImportCore {
     ),
     WizardStepDef(
       label: 'Fetch',
+      localizedLabel: (l10n) => l10n.importWizard_step_fetch,
       icon: Icons.cloud_download,
       builder: (context) =>
           SuuntoCloudFetchStep(client: _client, onDivesFetched: setParsedDives),
