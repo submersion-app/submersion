@@ -38,6 +38,15 @@ class SynologyShareLink {
   /// Identifies the share across hosts and codes, for caches keyed by share.
   String get key => '$origin|$pathPrefix|$code';
 
+  /// Identifies the NAS (and its Synology Photos prefix) without the share:
+  /// every album shared from it lists an item under the same id, so this
+  /// plus an item id names one photo across albums (issue #5983).
+  String get nasKey => '$origin|$pathPrefix';
+
+  /// What every API URL built for an album of this NAS starts with, for a
+  /// coarse lookup that [nasKey] then confirms.
+  String get apiUrlPrefix => apiUri.toString();
+
   /// The endpoint every API call goes to.
   Uri get apiUri => origin.replace(path: '$pathPrefix$_entryPath');
 

@@ -24,6 +24,7 @@ import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/parsers/manifest_parse_result.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/synology_nas_rows.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
@@ -31,6 +32,7 @@ import 'package:submersion/features/media/data/services/manifest_entry_rekey.dar
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
 import 'package:submersion/features/media/data/services/network_import_targets.dart';
+import 'package:submersion/features/media/data/services/synology_cross_album.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
@@ -69,7 +71,17 @@ class SubscriptionPoller {
     required this.diveLinkMatcher,
     this.activeDiverId,
     this.mergeDuplicates,
-  });
+    this.mergeAcrossAlbums,
+    SynologyNasRows? nasRows,
+  }) : nasRows = nasRows ?? SynologyNasRows();
+
+  /// Merges copies of one photo that two albums of a Synology NAS hold
+  /// (issue #5983): each pair's `missing` is the copy, `twin` the row that
+  /// keeps the photo. Null merges nothing.
+  final Future<int> Function(List<ManifestDuplicate> pairs)? mergeAcrossAlbums;
+
+  /// The rows of the other albums on a Synology NAS (issue #5983).
+  final SynologyNasRows nasRows;
 
   /// Merges rows earlier polls duplicated (issue #5404): a missing row and
   /// the one active row of the same Synology item. How many it merged.
@@ -102,6 +114,26 @@ class SubscriptionPoller {
     return true;
   }
 
+  /// Polls the active albums on the NAS of the share at [manifestUrl],
+  /// except [exceptSubscriptionId], without polling further albums from
+  /// theirs. Lets an album that still lists a photo take its row over when
+  /// the album holding it dropped it or was deleted (issue #5983). Does
+  /// nothing for a URL that is no Synology share.
+  Future<void> pollOtherAlbumsOnNas(
+    String manifestUrl,
+    DateTime now, {
+    String? exceptSubscriptionId,
+  }) async {
+    final link = SynologyShareLink.tryParseShareUrl(manifestUrl);
+    if (link == null) return;
+    for (final other in await subscriptions.listAllActive()) {
+      if (other.id == exceptSubscriptionId) continue;
+      final otherLink = SynologyShareLink.tryParseShareUrl(other.manifestUrl);
+      if (otherLink == null || otherLink.nasKey != link.nasKey) continue;
+      await _pollShared(other, now, handOver: false);
+    }
+  }
+
   /// Run one polling cycle. Returns the number of subscriptions visited
   /// (success + 304 + failure all counted). The caller is responsible for
   /// scheduling the next cycle (Task 12).
@@ -125,11 +157,18 @@ class SubscriptionPoller {
   static final Map<String, Future<void>> _running = {};
 
   /// Polls [sub], or joins the poll of it already under way.
-  Future<void> _pollShared(ManifestSubscription sub, DateTime now) {
+  ///
+  /// [handOver] polls the other albums of the NAS when this poll marked
+  /// photos missing, so an album that still lists one takes it over.
+  Future<void> _pollShared(
+    ManifestSubscription sub,
+    DateTime now, {
+    bool handOver = true,
+  }) {
     final running = _running[sub.id];
     if (running != null) return running;
     late final Future<void> run;
-    run = _pollIsolated(sub, now).whenComplete(() {
+    run = _pollIsolated(sub, now, handOver: handOver).whenComplete(() {
       if (identical(_running[sub.id], run)) _running.remove(sub.id);
     });
     _running[sub.id] = run;
@@ -138,9 +177,20 @@ class SubscriptionPoller {
 
   /// One subscription's poll, its failure recorded rather than thrown so one
   /// bad feed does not stop the others.
-  Future<void> _pollIsolated(ManifestSubscription sub, DateTime now) async {
+  Future<void> _pollIsolated(
+    ManifestSubscription sub,
+    DateTime now, {
+    required bool handOver,
+  }) async {
     try {
-      await _pollOne(sub, now);
+      final droppedShared = await _pollOne(sub, now);
+      if (droppedShared && handOver) {
+        await pollOtherAlbumsOnNas(
+          sub.manifestUrl,
+          now,
+          exceptSubscriptionId: sub.id,
+        );
+      }
     } catch (e, st) {
       _log.error(
         'Subscription poll failed: ${sub.id}',
@@ -160,7 +210,9 @@ class SubscriptionPoller {
     }
   }
 
-  Future<void> _pollOne(ManifestSubscription sub, DateTime now) async {
+  /// Polls [sub] once. Returns whether the poll marked Synology photos
+  /// missing, which another album of the NAS may still list.
+  Future<bool> _pollOne(ManifestSubscription sub, DateTime now) async {
     final outcome = await fetchService.fetch(
       Uri.parse(sub.manifestUrl),
       ifNoneMatch: sub.lastEtag,
@@ -209,9 +261,9 @@ class SubscriptionPoller {
             error: error,
             now: now,
           );
-          return;
+          return false;
         }
-        await _applyDiff(sub, outcome.parsed, now);
+        final droppedShared = await _applyDiff(sub, outcome.parsed, now);
         await _nameAfterAlbum(sub, outcome.parsed.title);
         await subscriptions.recordPollSuccess(
           sub.id,
@@ -220,7 +272,9 @@ class SubscriptionPoller {
           lastModified: outcome.lastModified,
           now: now,
         );
+        return droppedShared;
     }
+    return false;
   }
 
   /// Gives a shared album's subscription the album's name when it has none,
@@ -246,7 +300,8 @@ class SubscriptionPoller {
     return rows.any((m) => !m.isOrphaned);
   }
 
-  Future<void> _applyDiff(
+  /// Returns whether the diff marked Synology photos missing.
+  Future<bool> _applyDiff(
     ManifestSubscription sub,
     ManifestParseResult parsed,
     DateTime now,
@@ -354,14 +409,21 @@ class SubscriptionPoller {
 
     // Removed entries: present in DB, absent from the new manifest body
     // (or listed under a key that passed to another item) and not re-keyed.
+    var droppedShared = false;
     for (final m in existing) {
       if (rekeyedIds.contains(m.id)) continue;
       if (match.staleIds.contains(m.id) && !m.isOrphaned) {
         await mediaRepo.markOrphaned(m.id, true);
+        final url = m.url;
+        if (url != null && synologyNasItemIdentity(url) != null) {
+          droppedShared = true;
+        }
       }
     }
 
     await _mergeDuplicates(sub.id);
+    final share = SynologyShareLink.tryParseShareUrl(sub.manifestUrl);
+    if (share != null) await _mergeAcrossAlbums(share);
 
     // Fresh entries are resolved first and inserted only against a
     // confident dive match: nobody is here to pick a dive, and a row with
@@ -376,8 +438,14 @@ class SubscriptionPoller {
     if (adopted > 0) {
       _log.info('Polled ${sub.id}: took over $adopted detached entries');
     }
-    if (plan.fresh.isNotEmpty) {
-      final resolved = await pipeline.resolveManifestEntries(plan.fresh);
+    // A photo another album of the same NAS holds is not imported again;
+    // one that album dropped, or a deleted album left, is taken over
+    // (issue #5983).
+    final fresh = share == null
+        ? plan.fresh
+        : await _crossAlbum(sub.id, share, plan.fresh);
+    if (fresh.isNotEmpty) {
+      final resolved = await pipeline.resolveManifestEntries(fresh);
       final decided = await requestsForConfidentMatches(
         resolved,
         diveLinkMatcher,
@@ -391,6 +459,57 @@ class SubscriptionPoller {
         'Polled ${sub.id} at ${now.toIso8601String()}: '
         '${ids.length} new entries inserted, ${decided.skipped} skipped '
         '(no confident dive)',
+      );
+    }
+    return droppedShared;
+  }
+
+  /// Applies the cross-album plan for [entries] of album [subscriptionId]
+  /// and returns the entries still to import.
+  Future<List<ManifestEntry>> _crossAlbum(
+    String subscriptionId,
+    SynologyShareLink share,
+    List<ManifestEntry> entries,
+  ) async {
+    if (entries.isEmpty) return entries;
+    final others = await nasRows.otherAlbumsOf(
+      share,
+      excludeSubscriptionId: subscriptionId,
+    );
+    final plan = planSynologyCrossAlbum(entries, others);
+    final taken = await takeOverSynologyRows(
+      mediaRepo,
+      plan.takeOver,
+      subscriptionId,
+    );
+    if (taken > 0 || plan.heldElsewhere.isNotEmpty) {
+      _log.info(
+        'Polled $subscriptionId: took over $taken rows of other albums, '
+        '${plan.heldElsewhere.length} photos held by another album',
+      );
+    }
+    return plan.fresh;
+  }
+
+  /// Merges copies of one photo that several albums of [share]'s NAS
+  /// hold. A merge that fails costs only the merge.
+  Future<void> _mergeAcrossAlbums(SynologyShareLink share) async {
+    final merge = mergeAcrossAlbums;
+    if (merge == null) return;
+    try {
+      final pairs = findSynologyCrossAlbumCopies(
+        await nasRows.liveAlbumsOf(share),
+      );
+      if (pairs.isEmpty) return;
+      final merged = await merge(pairs);
+      _log.info(
+        'Merged $merged of ${pairs.length} copies held by several albums',
+      );
+    } on Object catch (e, stack) {
+      _log.warning(
+        'Could not merge copies held by several albums',
+        error: e,
+        stackTrace: stack,
       );
     }
   }

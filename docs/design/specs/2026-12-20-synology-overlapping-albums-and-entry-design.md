@@ -1,0 +1,112 @@
+# Synology Photos: overlapping albums and an entry of its own
+
+Issues #5983 (a photo in two subscribed albums is imported twice) and #5984
+(Synology Photos gets its own entry under Media sources). One PR. Builds on
+`2026-11-21-synology-photos-shared-album-design.md`.
+
+## 1. Overlapping albums (#5983)
+
+### Problem
+
+Rows of a manifest subscription are matched only within that subscription:
+the unique index covers `(subscriptionId, entryKey)`, the #5404 merge runs
+per subscription, and `planManifestAdoption` matches by URL. A Synology
+entry URL carries the album's share code, so the same photo has a different
+URL, key owner and subscription in every album. Two overlapping albums
+import it twice.
+
+### Identity across albums
+
+Synology gives every item an id that is the same in every album of one NAS
+(observed: a regular album fully inside a tag album lists the same ids,
+capture times and file sizes). `synologyNasItemIdentity(url)` reduces an
+entry or row URL to `origin|pathPrefix|itemId`, without the share code.
+`SynologyShareLink.nasKey` gives the `origin|pathPrefix` part.
+
+### Rule: a photo belongs to one album
+
+During a poll of subscription S (and during the first import from the
+manifest panel), every entry S does not hold yet, after the existing URL
+adoption, is checked against the rows of the same NAS outside S
+(`MediaRepository.getManifestRowsOnSynologyNas`):
+
+| Row found for the same NAS item | What S does |
+|---|---|
+| active row of a live subscription | nothing: the photo is already in the library |
+| row of a subscription this device has not received yet (no row, no tombstone) | nothing, as `getDetachedManifestEntriesByUrl` treats it: taking it would move it away on the device that owns it |
+| missing (orphaned) row of a live subscription | takes it over |
+| row of a deleted subscription (tombstone) or with no subscription | takes it over |
+| none | imports the entry as before |
+
+Taking over moves the row under S with S's entry key and S's URL (the old
+URL may point at a share that no longer exists), clears the missing mark
+(guarded on the verification stamp, as adoption does) and keeps the dive
+link, tags, species and people. Several candidate rows: an active one wins
+(nothing to do); otherwise the oldest (`createdAt`, then id), so every
+device picks the same.
+
+### Hand over when the holding album drops the photo
+
+When a poll of S marks Synology rows missing, the other active
+subscriptions on the same NAS are polled right away (not cascading further),
+so an album that still lists the photo takes the row over in the same cycle
+instead of a day later. Without an overlapping album the row stays missing,
+as before.
+
+### Merge copies that exist already
+
+Copies made before this change, or by a device on an older app version,
+are merged after every Synology poll: rows of live subscriptions on the
+same NAS grouped by NAS item, files not disagreeing (`manifestFilesDisagree`).
+The keeper is the oldest active row (`createdAt`, then id), the same on every
+device; every other row of the group is merged into it with the #5404
+merger (tags, species, people, gear, caption, favourite, covers, decisions)
+and removed as Unlink removes it. A group without an active row is left
+alone. The merger gets a second entry point with its own "still a pair"
+check (different subscriptions, same NAS item, keeper active); the
+per-subscription check of #5404 is unchanged.
+
+### Compatibility
+
+- No schema change, no new synced table.
+- An older app version keeps working. Polling an album whose copy a newer
+  device merged away, it imports the photo again; the next poll on a newer
+  device merges it again. This is the cost of not syncing a membership
+  table, and it ends once every device runs the new version.
+- Non-Synology feeds are untouched: their URLs have no NAS identity.
+
+## 2. An entry of its own (#5984)
+
+- **Media sources** gets a "Synology Photos" card after Immich, with the
+  Synology Photos app icon (`assets/connectors/synology_photos.png`, taken
+  from the package's own icon, drawn by `SynologyPhotosLogo` like
+  `ImmichLogo`). Health markers: the subscription reasons that concern
+  Synology subscriptions.
+- **Route** `/settings/media-sources/synology` opens `SynologyAlbumsPage`:
+  - a short guide: share the album as a link in Synology Photos, optional
+    password, and that a tag-filtered album picks up new photos by itself;
+  - the Synology subscriptions, as cards like the existing subscription card
+    (status, last poll, error, Poll now, edit, pause, delete);
+  - "Add album": opens `SynologyAddAlbumPage`, which hosts the existing
+    `ManifestModePanel` with share-specific labels. Paste, password if
+    needed, preview, subscribe; the panel already handles shares.
+  - an empty state when there are none.
+- **Network sources** lists only the non-Synology subscriptions. A
+  Synology subscription is recognised by its URL
+  (`SynologyShareLink.tryParseShareUrl`), so no stored value changes and
+  older app versions still show it under Network sources.
+- **User documentation**: `docs/user/marine-life-and-photos.md`, section
+  "Media sources", gets a "Synology Photos" part.
+
+## Decisions
+
+| Question | Decision | Rejected | Why |
+|---|---|---|---|
+| How to tell the same photo across albums | NAS origin + prefix + Synology item id | capture time + size (the entry key) | the id is the same in every album of a NAS; time and size can collide and change on a time correction |
+| Who holds a shared photo | one row, owned by one album; others take it over when it goes missing | membership table (photo in several albums) | no new synced table; older versions keep working |
+| When to hand over | poll the sibling albums of the same NAS right after rows went missing | wait for their next due poll | the photo would show as missing for up to a day |
+| Keeper of existing copies | oldest active row (createdAt, id) | row of the oldest subscription | needs only the rows; deterministic across devices |
+| Where the cross-album step runs | in the poller and in the panel's first import | in the pipeline | the pipeline knows no subscriptions; the panel imports the first batch |
+| Add flow | host `ManifestModePanel` on a page of its own | new add dialog | the panel already handles share passwords, previews and dedup |
+| Icon | the Synology Photos package icon as PNG | an own drawing | recognisable, as the Immich entry uses Immich's logo |
+| Synology subscriptions on Network sources | hidden there | listed on both pages | each album in one place; older versions still show them there |

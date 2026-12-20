@@ -1,0 +1,391 @@
+// Issue #5983: a photo in two subscribed Synology albums of one NAS is held
+// by one row, owned by one album. Real in-memory database and repositories,
+// scripted manifests per album, as in subscription_poller_rekey_test.dart.
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart'
+    as domain;
+import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
+import 'package:submersion/features/media/data/parsers/manifest_format.dart';
+import 'package:submersion/features/media/data/parsers/manifest_parse_result.dart';
+import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
+import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
+import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
+import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
+import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
+import 'package:submersion/features/media/data/services/subscription_poller.dart';
+import 'package:submersion/features/media/data/services/url_metadata_extractor.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+
+const _albumA = 'https://nas.example.com/mo/sharing/codeA';
+const _albumB = 'https://nas.example.com/mo/sharing/codeB';
+const _otherNas = 'https://other.example.org/mo/sharing/codeC';
+
+/// Serves each album's manifest as the test last set it.
+class _ScriptedFetcher extends ManifestFetchService {
+  _ScriptedFetcher() : super(client: _ThrowingClient(), credentials: _Creds());
+
+  final Map<String, List<ManifestEntry>> entries = {};
+  final List<String> fetched = [];
+
+  @override
+  Future<ManifestFetchOutcome> fetch(
+    Uri url, {
+    ManifestFormat? formatOverride,
+    String? ifNoneMatch,
+    String? ifModifiedSince,
+  }) async {
+    fetched.add(url.toString());
+    return ManifestFetchSuccess(
+      parsed: ManifestParseResult(
+        format: ManifestFormat.json,
+        entries: entries[url.toString()] ?? const [],
+      ),
+    );
+  }
+}
+
+class _ThrowingClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    throw StateError('HTTP client should not be called in unit tests');
+  }
+}
+
+class _Creds implements ManifestCredentialsLookup {
+  @override
+  Future<Map<String, String>> headersFor(Uri uri) async => const {};
+}
+
+class _NoExtractExtractor implements UrlMetadataExtractor {
+  @override
+  Future<UrlExtractionResult> extract(Uri uri) async {
+    throw StateError('Extractor should not be called');
+  }
+}
+
+class _FakeDiveRepo implements DiveRepository {
+  _FakeDiveRepo(this.dives);
+  final List<domain.Dive> dives;
+
+  @override
+  Future<List<domain.Dive>> getDivesInRange(
+    DateTime start,
+    DateTime end, {
+    String? diverId,
+  }) async => dives;
+
+  @override
+  Future<domain.Dive?> getDiveById(String id) async {
+    for (final d in dives) {
+      if (d.id == id) return d;
+    }
+    return null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A Synology entry of the album at [album] the way the album source builds
+/// one: keyed on capture time and size, its URL carrying the album's share
+/// code and the item id, which is the same in every album of the NAS.
+ManifestEntry _synology(String album, int id, DateTime takenAt) {
+  final link = SynologyShareLink.tryParseShareUrl(album)!;
+  final seconds = takenAt.millisecondsSinceEpoch ~/ 1000;
+  return ManifestEntry(
+    entryKey: 't$seconds-s${5000 + id}',
+    url: link.originalUri(id: id, cacheKey: '${id}_$seconds').toString(),
+    takenAt: takenAt,
+    width: 800,
+    height: 600,
+    mediaType: 'photo',
+    metadataComplete: true,
+  );
+}
+
+void main() {
+  late AppDatabase db;
+  late ManifestSubscriptionRepository subscriptions;
+  late MediaRepository mediaRepo;
+  late _ScriptedFetcher fetcher;
+  late List<List<ManifestDuplicate>> crossMerges;
+  late SubscriptionPoller poller;
+
+  final diveStart = DateTime.utc(2024, 6, 1, 11, 50);
+  DateTime shot(int minute) => DateTime.utc(2024, 6, 1, 12, minute);
+  final now = DateTime.utc(2024, 6, 2);
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory(setup: registerAppSqlFunctions));
+    DatabaseService.instance.setTestDatabase(db);
+    await db.customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_media_subscription_entry '
+      'ON media(subscription_id, entry_key) WHERE subscription_id IS NOT NULL',
+    );
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: const Value('d1'),
+            diveDateTime: Value(diveStart.millisecondsSinceEpoch),
+            createdAt: Value(diveStart.millisecondsSinceEpoch),
+            updatedAt: Value(diveStart.millisecondsSinceEpoch),
+          ),
+        );
+    subscriptions = ManifestSubscriptionRepository();
+    mediaRepo = MediaRepository();
+    fetcher = _ScriptedFetcher();
+    crossMerges = [];
+    poller = SubscriptionPoller(
+      subscriptions: subscriptions,
+      mediaRepo: mediaRepo,
+      fetchService: fetcher,
+      pipeline: NetworkFetchPipeline(db: db, extractor: _NoExtractExtractor()),
+      diveLinkMatcher: DiveLinkMatcher(
+        diveRepository: _FakeDiveRepo([
+          domain.Dive(
+            id: 'd1',
+            dateTime: diveStart,
+            entryTime: diveStart,
+            exitTime: diveStart.add(const Duration(minutes: 50)),
+          ),
+        ]),
+      ),
+      mergeAcrossAlbums: (pairs) async {
+        crossMerges.add(pairs);
+        return 0;
+      },
+    );
+  });
+
+  tearDown(() async {
+    await db.close();
+    DatabaseService.instance.resetForTesting();
+  });
+
+  Future<String> subscribe(String url) async =>
+      (await subscriptions.createSubscription(
+        manifestUrl: url,
+        format: ManifestFormat.json,
+      )).id;
+
+  Future<List<MediaItem>> rowsOf(String subId) =>
+      mediaRepo.getAllBySubscription(subId);
+
+  Future<List<MediaItem>> allManifestRows() async {
+    final rows = await db.select(db.media).get();
+    return [
+      for (final r in rows)
+        if (r.sourceType == 'manifestEntry') mediaItemFromRow(r, null),
+    ];
+  }
+
+  test('an album inside another imports none of the photos the other holds, '
+      'only its own', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [
+      _synology(_albumA, 1, shot(1)),
+      _synology(_albumA, 2, shot(2)),
+      _synology(_albumA, 3, shot(3)),
+    ];
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 2, shot(2)),
+      _synology(_albumB, 3, shot(3)),
+      _synology(_albumB, 4, shot(4)),
+    ];
+
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+
+    expect(await rowsOf(a), hasLength(3));
+    final ofB = await rowsOf(b);
+    expect(ofB, hasLength(1), reason: 'only item 4 is new to the library');
+    expect(SynologyShareLink.itemIdOf(Uri.parse(ofB.single.url!)), 4);
+    expect(await allManifestRows(), hasLength(4));
+  });
+
+  test('polling the album again imports nothing either', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+    await poller.pollNow(b, now);
+
+    expect(await rowsOf(b), isEmpty);
+    expect(await allManifestRows(), hasLength(1));
+  });
+
+  test('a photo that leaves the album holding it goes to an album that still '
+      'lists it, with what the user added, in the same poll', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+    final held = (await rowsOf(a)).single;
+    await mediaRepo.updateMedia(
+      held.copyWith(isFavorite: true, caption: 'Frogfish'),
+    );
+
+    fetcher.entries[_albumA] = [_synology(_albumA, 9, shot(9))];
+    await poller.pollNow(a, now);
+
+    expect((await rowsOf(a)).map((m) => m.id), isNot(contains(held.id)));
+    final taken = (await rowsOf(b)).single;
+    expect(taken.id, held.id);
+    expect(taken.isOrphaned, isFalse);
+    expect(taken.url, _synology(_albumB, 1, shot(1)).url);
+    expect(taken.entryKey, _synology(_albumB, 1, shot(1)).entryKey);
+    expect(taken.diveId, 'd1');
+    expect(taken.isFavorite, isTrue);
+    expect(taken.caption, 'Frogfish');
+  });
+
+  test(
+    'without an album that still lists it, the photo stays missing',
+    () async {
+      final a = await subscribe(_albumA);
+      await subscribe(_albumB);
+      fetcher.entries[_albumA] = [
+        _synology(_albumA, 1, shot(1)),
+        _synology(_albumA, 2, shot(2)),
+      ];
+      fetcher.entries[_albumB] = const [];
+      await poller.pollNow(a, now);
+
+      fetcher.entries[_albumA] = [_synology(_albumA, 2, shot(2))];
+      await poller.pollNow(a, now);
+
+      final missing = (await rowsOf(a)).where((m) => m.isOrphaned).toList();
+      expect(missing, hasLength(1));
+    },
+  );
+
+  test('a deleted album\'s photos go to an album that lists them', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    await poller.pollNow(a, now);
+    final held = (await rowsOf(a)).single;
+
+    await subscriptions.deleteById(a);
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(b, now);
+
+    final taken = (await rowsOf(b)).single;
+    expect(taken.id, held.id);
+    expect(taken.url, _synology(_albumB, 1, shot(1)).url);
+    expect(await allManifestRows(), hasLength(1));
+  });
+
+  test('a row of an album this device has not received yet is left alone '
+      'and not imported twice', () async {
+    final b = await subscribe(_albumB);
+    // A row synced from another device whose subscription has not arrived:
+    // no subscription row, no tombstone.
+    final entry = _synology(_albumA, 1, shot(1));
+    await mediaRepo.createMedia(
+      MediaItem(
+        id: 'foreign',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.manifestEntry,
+        url: entry.url,
+        entryKey: entry.entryKey,
+        subscriptionId: 'not-synced-yet',
+        diveId: 'd1',
+        takenAt: shot(1),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+
+    await poller.pollNow(b, now);
+
+    expect(await rowsOf(b), isEmpty);
+    final foreign = await mediaRepo.getMediaById('foreign');
+    expect(foreign?.subscriptionId, 'not-synced-yet');
+  });
+
+  test('the same item id on another NAS is another photo', () async {
+    final a = await subscribe(_albumA);
+    final c = await subscribe(_otherNas);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_otherNas] = [_synology(_otherNas, 1, shot(1))];
+
+    await poller.pollNow(a, now);
+    await poller.pollNow(c, now);
+
+    expect(await rowsOf(c), hasLength(1));
+  });
+
+  test('copies an older version made are handed to the merge, the oldest '
+      'active row keeping the photo', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    final entryA = _synology(_albumA, 1, shot(1));
+    final entryB = _synology(_albumB, 1, shot(1));
+    MediaItem row(String id, String sub, ManifestEntry e, DateTime created) =>
+        MediaItem(
+          id: id,
+          mediaType: MediaType.photo,
+          sourceType: MediaSourceType.manifestEntry,
+          url: e.url,
+          entryKey: e.entryKey,
+          subscriptionId: sub,
+          diveId: 'd1',
+          takenAt: shot(1),
+          width: 800,
+          height: 600,
+          createdAt: created,
+          updatedAt: created,
+        );
+    await mediaRepo.createMedia(row('copy-b', b, entryB, now));
+    await mediaRepo.createMedia(
+      row('first-a', a, entryA, now.subtract(const Duration(days: 1))),
+    );
+    // createMedia stamps its own time: date the rows as the test needs.
+    await db.customStatement('UPDATE media SET created_at = ? WHERE id = ?', [
+      now.millisecondsSinceEpoch,
+      'copy-b',
+    ]);
+    await db.customStatement('UPDATE media SET created_at = ? WHERE id = ?', [
+      now.subtract(const Duration(days: 1)).millisecondsSinceEpoch,
+      'first-a',
+    ]);
+    fetcher.entries[_albumA] = [entryA];
+    fetcher.entries[_albumB] = [entryB];
+
+    await poller.pollNow(b, now);
+
+    final pairs = crossMerges.expand((p) => p).toList();
+    expect(pairs, isNotEmpty);
+    expect(pairs.first.missing.id, 'copy-b');
+    expect(pairs.first.twin.id, 'first-a');
+  });
+
+  test('a feed that is no Synology share polls no other album', () async {
+    await subscribe(_albumA);
+    const feed = 'https://example.com/feed.json';
+    final f = await subscribe(feed);
+    fetcher.entries[feed] = const [];
+    await poller.pollNow(f, now);
+    expect(fetcher.fetched, [feed]);
+  });
+}
