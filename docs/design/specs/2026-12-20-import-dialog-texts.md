@@ -1,6 +1,10 @@
-# Import dialog: name app databases, translate step labels
+# Import dialog and guide: make the DiveMate import findable
 
-Issue: #5945
+Issues: #5945 (import dialog texts), #5946 (user guide)
+
+Submersion reads a DiveMate logbook database directly, but neither the app
+nor the guide said so. Both issues ship in one pull request, so the guide can
+quote the dialog's new wording.
 
 ## Problem
 
@@ -40,6 +44,9 @@ Issue: #5945
    `universalImport_detected_appFormat` ("Detected {app} {format} file"), with
    the existing rule that skips the app name when the format name already
    starts with it. `DetectionResult.description` stays for logs.
+5. **User guide.** A new page `docs/user/how-to-move-from-divemate.md`,
+   built like the Diving Log guide, listed in the sidebar, in
+   `how-to-guides.md` and in the formats table of `import-export.md`.
 
 ## Decisions
 
@@ -64,6 +71,28 @@ Issue: #5945
   read in the web app (`DeviceCapabilities.web.sqliteImport`). The web app
   already says so when such a file is picked; repeating it in a one-line
   subtitle would crowd it. The user guide (#5946) explains it.
+
+## Decisions on the guide
+
+- **DiveMate format first, DivingLog 5/6 only as a fallback.** A comparison
+  of the exports of one real logbook showed that `DiveMate.ddb` is the only
+  one that carries gear, gear sets, dive types, site regions and site and gear
+  pictures; the DivingLog 5/6 `.sql` lacks gear and dive types, Subsurface
+  XML and UDDF lose more. The guide names the fallbacks and what they lose,
+  but does not walk through them.
+- **The table shows the state after the DiveMate import fixes** (#5956,
+  #5964). The guide ships after them; documenting the old gaps would be out
+  of date on the day it is published.
+- **Only DiveMate's own wording that was seen on a device is quoted.** The
+  export dialog was seen in German only, so the guide describes the option
+  that syncs pictures instead of quoting an English label it cannot verify.
+- **The web app is a troubleshooting entry, not a step.** In the browser the
+  file is reported as not yet supported, which suggests exporting UDDF or
+  CSV; the guide says to use the app instead, since those formats lose most
+  of the logbook.
+- **Screenshots come from the test fixture**
+  (`test/fixtures/divemate/build_divemate_ddb.dart`), never from a real
+  logbook.
 
 ## Tests
 
