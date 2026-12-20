@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/theme/legible_hue.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
+import 'package:submersion/features/planner/domain/services/bailout_rmv_phases.dart';
 
 /// Theme-derived colors for the plan profile chart. Every color comes from
 /// the active [ColorScheme] so all theme presets, light and dark, render
@@ -39,8 +41,9 @@ class PlanChartPalette {
   final Color readoutBorder;
   final Color readoutText;
 
-  /// The bailout's breathing-rate phases along the time axis (issue #5646):
-  /// the problem-solving hold, hypercapnia, stressed and deco.
+  /// The bailout's breathing-rate phases (issue #5646): the problem-solving
+  /// hold, hypercapnia, stressed and deco. Each colours its stretch of the
+  /// bailout profile line and its legend dot (issue #5965).
   final Color rmvProblemSolving;
   final Color rmvHypercapnia;
   final Color rmvStressed;
@@ -85,10 +88,15 @@ class PlanChartPalette {
     final dark = theme.brightness == Brightness.dark;
     Color tint(Color base, Color over, double amount) =>
         Color.alphaBlend(over.withValues(alpha: amount), base);
+    final backdrop = dark
+        ? tint(scheme.surfaceContainerLowest, scheme.primary, 0.04)
+        : tint(scheme.surfaceContainerLow, scheme.primary, 0.03);
+    // A phase is a 2.6 px line, so it needs the 3:1 of a graphic against
+    // the backdrop; amber and green fall short of that on a light one.
+    Color phase(Color hue) =>
+        legibleHueOn(hue, backdrop, minContrast: _phaseContrast);
     return PlanChartPalette(
-      backdrop: dark
-          ? tint(scheme.surfaceContainerLowest, scheme.primary, 0.04)
-          : tint(scheme.surfaceContainerLow, scheme.primary, 0.03),
+      backdrop: backdrop,
       gridLine: scheme.outline.withValues(alpha: dark ? 0.14 : 0.18),
       axisLabel: scheme.onSurfaceVariant.withValues(alpha: 0.8),
       // Lerp toward onSurface brightens in dark themes and is a no-op in
@@ -118,12 +126,24 @@ class PlanChartPalette {
       readoutText: scheme.onSurface,
       // Fixed data hues, not scheme roles: a preset may give two roles the
       // same colour, and the four phases must read apart in every theme.
-      rmvProblemSolving: AppColors.trimix,
-      rmvHypercapnia: AppColors.error,
-      rmvStressed: AppColors.warning,
-      rmvDeco: AppColors.success,
+      rmvProblemSolving: phase(AppColors.trimix),
+      rmvHypercapnia: phase(AppColors.error),
+      rmvStressed: phase(AppColors.warning),
+      rmvDeco: phase(AppColors.success),
     );
   }
+
+  /// The contrast a phase line keeps against the backdrop: the graphics
+  /// minimum in docs/developer/ui-conventions.md.
+  static const double _phaseContrast = 3;
+
+  /// The colour of [kind]'s stretch of the bailout profile and legend.
+  Color rmvColor(BailoutRmvPhaseKind kind) => switch (kind) {
+    BailoutRmvPhaseKind.problemSolving => rmvProblemSolving,
+    BailoutRmvPhaseKind.hypercapnia => rmvHypercapnia,
+    BailoutRmvPhaseKind.stressed => rmvStressed,
+    BailoutRmvPhaseKind.deco => rmvDeco,
+  };
 
   @override
   bool operator ==(Object other) =>

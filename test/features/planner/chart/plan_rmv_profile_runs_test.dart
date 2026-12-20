@@ -1,17 +1,14 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/services/bailout_rmv_phases.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
-import 'package:submersion/features/planner/presentation/chart/plan_chart_geometry.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
-import 'package:submersion/features/planner/presentation/chart/plan_rmv_band_painter.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
 
@@ -135,86 +132,127 @@ void main() {
       );
     });
 
-    test('the painter colours each phase from the palette', () {
-      final palette = PlanChartPalette.of(ThemeData.dark());
-      final painter = PlanRmvBandPainter(
-        geometry: PlanChartGeometry(
-          size: const Size(800, 400),
-          maxTimeSeconds: bands.last.endSeconds,
-          maxDepthMeters: 60,
-          depthUnitScale: 1,
-        ),
-        palette: palette,
-        bands: bands,
-      );
+    test('the bailout profile line is coloured from the failure on', () {
+      final series = buildBailoutCanvasSeries(outcome);
+      final runs = rmvProfileRuns(series.profile, series.rmvBands);
       expect(
-        painter.colorOf(BailoutRmvPhaseKind.hypercapnia),
-        palette.rmvHypercapnia,
+        [for (final run in runs) run.kind],
+        [for (final band in bands) band.kind],
       );
-      expect(painter.colorOf(BailoutRmvPhaseKind.deco), palette.rmvDeco);
-      final recorder = ui.PictureRecorder();
-      painter.paint(Canvas(recorder), const Size(800, 400));
-      expect(recorder.endRecording(), isNotNull);
+      expect(runs.first.points.first.timeSeconds, bands.first.startSeconds);
+      expect(runs.last.points.last.timeSeconds, bands.last.endSeconds);
+      // The ascent ends on the surface, and nothing before the failure is
+      // coloured.
+      expect(runs.last.points.last.depth, 0);
+      for (final run in runs) {
+        for (final point in run.points) {
+          expect(
+            point.timeSeconds,
+            greaterThanOrEqualTo(worst.runtimeSeconds.toDouble()),
+          );
+        }
+      }
+    });
+  });
+
+  group('rmvProfileRuns (#5965)', () {
+    const profile = [
+      CanvasPoint(0, 0),
+      CanvasPoint(100, 40),
+      CanvasPoint(300, 40),
+      CanvasPoint(500, 0),
+    ];
+    const hold = CanvasRmvBand(
+      startSeconds: 200,
+      endSeconds: 250,
+      kind: BailoutRmvPhaseKind.problemSolving,
+      amv: 30,
+    );
+    const ascent = CanvasRmvBand(
+      startSeconds: 250,
+      endSeconds: 400,
+      kind: BailoutRmvPhaseKind.stressed,
+      amv: 30,
+    );
+
+    test('cuts each stretch where its phase starts and ends', () {
+      final runs = rmvProfileRuns(profile, const [hold, ascent]);
+      expect(runs, hasLength(2));
+      final first = runs.first.points;
+      expect(first.first.timeSeconds, 200);
+      expect(first.first.depth, 40);
+      expect(first.last.timeSeconds, 250);
+      // The second stretch takes the profile corner at 300 s along, and ends
+      // half-way up the ascent between 300 s and 500 s.
+      final second = runs.last.points;
+      expect([for (final p in second) p.timeSeconds], [250, 300, 400]);
+      expect(second.last.depth, closeTo(20, 1e-9));
     });
 
+    test('neighbouring stretches meet at the same point', () {
+      final runs = rmvProfileRuns(profile, const [hold, ascent]);
+      expect(
+        runs.first.points.last.timeSeconds,
+        runs.last.points.first.timeSeconds,
+      );
+      expect(runs.first.points.last.depth, runs.last.points.first.depth);
+    });
+
+    test('a phase with no duration, or none at all, colours nothing', () {
+      expect(rmvProfileRuns(profile, const []), isEmpty);
+      expect(
+        rmvProfileRuns(profile, const [
+          CanvasRmvBand(
+            startSeconds: 250,
+            endSeconds: 250,
+            kind: BailoutRmvPhaseKind.hypercapnia,
+            amv: 60,
+          ),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('a stretch past the profile is cut to it', () {
+      final runs = rmvProfileRuns(profile, const [
+        CanvasRmvBand(
+          startSeconds: 450,
+          endSeconds: 900,
+          kind: BailoutRmvPhaseKind.deco,
+          amv: 15,
+        ),
+      ]);
+      expect(runs.single.points.first.timeSeconds, 450);
+      expect(runs.single.points.last.timeSeconds, 500);
+      expect(
+        rmvProfileRuns(const [CanvasPoint(0, 0)], const [ascent]),
+        isEmpty,
+      );
+    });
+  });
+
+  group('phase colours (#5965)', () {
     test('the four phases read apart in light and dark themes', () {
       for (final theme in [ThemeData.light(), ThemeData.dark()]) {
         final palette = PlanChartPalette.of(theme);
         final colors = {
-          palette.rmvProblemSolving,
-          palette.rmvHypercapnia,
-          palette.rmvStressed,
-          palette.rmvDeco,
+          for (final kind in BailoutRmvPhaseKind.values) palette.rmvColor(kind),
         };
         expect(colors, hasLength(4));
       }
     });
 
-    test(
-      'the band never reaches up past the deepest point on a short chart',
-      () {
-        final geometry = PlanChartGeometry(
-          size: const Size(800, 80),
-          maxTimeSeconds: bands.last.endSeconds,
-          maxDepthMeters: 60,
-          depthUnitScale: 1,
-        );
-        final plot = geometry.plotRect;
-        final headroom = plot.bottom - geometry.yFor(60);
-        expect(headroom, lessThan(PlanRmvBandPainter.height));
-        expect(PlanRmvBandPainter.heightIn(geometry), lessThan(headroom));
-        // The painter clamps to the headroom; the deepest point stays clear.
-        final recorder = ui.PictureRecorder();
-        PlanRmvBandPainter(
-          geometry: geometry,
-          palette: PlanChartPalette.of(ThemeData.dark()),
-          bands: bands,
-        ).paint(Canvas(recorder), geometry.size);
-        expect(recorder.endRecording(), isNotNull);
-      },
-    );
-
-    test(
-      'no headroom at all leaves the band out instead of over the profile',
-      () {
-        final geometry = PlanChartGeometry(
-          size: const Size(800, 40),
-          maxTimeSeconds: bands.last.endSeconds,
-          maxDepthMeters: 60,
-          depthUnitScale: 1,
-        );
-        expect(PlanRmvBandPainter.heightIn(geometry), 0);
-      },
-    );
-
-    test('a normal chart gets the full band height', () {
-      final geometry = PlanChartGeometry(
-        size: const Size(800, 600),
-        maxTimeSeconds: bands.last.endSeconds,
-        maxDepthMeters: 60,
-        depthUnitScale: 1,
-      );
-      expect(PlanRmvBandPainter.heightIn(geometry), PlanRmvBandPainter.height);
+    test('each phase line reaches 3:1 against the chart backdrop', () {
+      for (final theme in [ThemeData.light(), ThemeData.dark()]) {
+        final palette = PlanChartPalette.of(theme);
+        for (final kind in BailoutRmvPhaseKind.values) {
+          expect(
+            contrastRatio(palette.rmvColor(kind), palette.backdrop),
+            greaterThanOrEqualTo(3),
+            reason: '$kind on ${theme.brightness}',
+          );
+        }
+      }
     });
   });
 }
