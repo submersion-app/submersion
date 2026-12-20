@@ -98,7 +98,9 @@ class LakeOutline extends Equatable {
   List<Object?> get props => [waterId, name, polygons];
 
   /// Throws [LakeOutlineException] when [source] is not a GeoJSON
-  /// FeatureCollection of lake outlines.
+  /// FeatureCollection of lake outlines. A ring that encloses no area is
+  /// left out (with its polygon when it is the outer ring, and the feature
+  /// when no polygon is left) rather than failing every lake of the file.
   static List<LakeOutline> parseCollection(String source) {
     final Object? json;
     try {
@@ -113,7 +115,7 @@ class LakeOutline extends Equatable {
     if (features is! List<Object?>) {
       throw const LakeOutlineException('features is not a list');
     }
-    final outlines = [for (final f in features) _feature(f)];
+    final outlines = [for (final f in features) ?_feature(f)];
     final ids = <String>{};
     for (final o in outlines) {
       if (!ids.add(o.waterId)) {
@@ -170,7 +172,7 @@ LakeBbox _boundsOf(List<LakePolygon> polygons) {
   return LakeBbox(west: w, south: s, east: e, north: n);
 }
 
-LakeOutline _feature(Object? value) {
+LakeOutline? _feature(Object? value) {
   if (value is! Map<String, Object?> || value['type'] != 'Feature') {
     throw const LakeOutlineException('feature is not a Feature');
   }
@@ -195,15 +197,26 @@ LakeOutline _feature(Object? value) {
     _ => throw LakeOutlineException('$id is not a (Multi)Polygon'),
   };
   if (polygons.isEmpty) throw LakeOutlineException('$id has no polygon');
-  return LakeOutline(waterId: id, name: name, polygons: polygons);
+  final withArea = [for (final p in polygons) ?p];
+  if (withArea.isEmpty) return null;
+  return LakeOutline(waterId: id, name: name, polygons: withArea);
 }
 
-LakePolygon _polygon(Object? value, String id) {
+/// Null when the outer ring encloses no area; a hole that encloses none is
+/// left out.
+LakePolygon? _polygon(Object? value, String id) {
   if (value is! List<Object?> || value.isEmpty) {
     throw LakeOutlineException('$id: polygon is not a list of rings');
   }
   final rings = [for (final r in value) _ring(r, id)];
-  return LakePolygon(outer: rings.first, holes: rings.sublist(1));
+  if (!_enclosesArea(rings.first)) return null;
+  return LakePolygon(
+    outer: rings.first,
+    holes: [
+      for (final hole in rings.skip(1))
+        if (_enclosesArea(hole)) hole,
+    ],
+  );
 }
 
 List<GeoPoint> _ring(Object? value, String id) {
@@ -225,9 +238,6 @@ List<GeoPoint> _ring(Object? value, String id) {
   // GeoJSON rings repeat their first point; close one that does not, so the
   // shore distance includes the closing edge.
   if (ring.first != ring.last) ring.add(ring.first);
-  if (!_enclosesArea(ring)) {
-    throw LakeOutlineException('$id: ring encloses no area');
-  }
   return ring;
 }
 
