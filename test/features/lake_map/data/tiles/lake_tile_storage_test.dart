@@ -285,6 +285,65 @@ void main() {
       expect(await (await stayer).readAsBytes(), _archive);
     });
 
+    test('a caller joining while the others cancel still downloads', () async {
+      // It joins after the last caller cancelled but before the download
+      // has stopped: failing it with "cancelled" reported a cancel it
+      // never asked for.
+      final server = _Server(_archive);
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      final water = _water();
+      Future<File>? late;
+      final quitter = store.download(
+        water,
+        cancelled: () {
+          // Runs right after the abort is decided, before it lands.
+          scheduleMicrotask(() => late ??= store.download(water));
+          return true;
+        },
+      );
+      await expectLater(quitter, throwsA(isA<LakeDownloadException>()));
+      expect(await (await late!).readAsBytes(), _archive);
+    });
+
+    test('removing a lake stops its running download first', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final body = StreamController<List<int>>();
+      final store = LakeOfflineStore(
+        root,
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(body.stream, 206),
+        ),
+      );
+      final water = _water();
+      final started = Completer<void>();
+      final download = store.download(
+        water,
+        onProgress: (_, _) {
+          if (!started.isCompleted) started.complete();
+        },
+      );
+      body.add(_archive.sublist(0, 100));
+      await started.future;
+      final removing = store.remove(water);
+      body.add(_archive.sublist(100, 200)); // the next chunk sees it
+      unawaited(body.close());
+      await expectLater(
+        download,
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.cancelled,
+          ),
+        ),
+      );
+      await removing;
+      expect(root.listSync(), isEmpty);
+    });
+
     test('the download stops once every joined caller cancels', () async {
       final server = _Server(_archive);
       final store = LakeOfflineStore(
