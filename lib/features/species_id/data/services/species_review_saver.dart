@@ -1,6 +1,7 @@
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
+import 'package:submersion/features/species_id/data/services/review_save_gate.dart';
 import 'package:submersion/features/species_id/data/services/suggestion_acceptor.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/species_id/domain/value_objects/species_revi
 /// bulk edit, so nothing here needs the record unlocked.
 class SpeciesReviewSaver {
   SpeciesReviewSaver({
+    ReviewSaveGate? gate,
     required SpeciesTaggingService tagging,
     required SuggestionAcceptor acceptor,
     required Future<void> Function(String mediaId, List<String> ids) dismiss,
@@ -30,7 +32,8 @@ class SpeciesReviewSaver {
     reclaim,
     required Future<void> Function(String mediaId) reconcile,
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
-  }) : _tagging = tagging,
+  }) : _gate = gate ?? ReviewSaveGate(),
+       _tagging = tagging,
        _acceptor = acceptor,
        _dismiss = dismiss,
        _claim = claim,
@@ -38,6 +41,8 @@ class SpeciesReviewSaver {
        _reconcile = reconcile,
        _taggedSpecies = taggedSpecies;
 
+  /// Holds the review's reloads back while a save writes (issue #5996).
+  final ReviewSaveGate _gate;
   final SpeciesTaggingService _tagging;
   final SuggestionAcceptor _acceptor;
   final Future<void> Function(String, List<String>) _dismiss;
@@ -55,31 +60,38 @@ class SpeciesReviewSaver {
 
   Future<void> save(SpeciesReviewEdits edits, List<ReviewGroup> groups) {
     if (edits.isEmpty) return Future.value();
-    return ChangeLogScope.bulk(
-      DatabaseService.instance.databaseOrNull,
-      label: ChangeLogLabels.speciesReview,
-      body: () async {
-        final touched = <String>{};
-        for (final group in groups) {
-          for (final row in [...group.tagged, ...group.suggested]) {
-            for (final item in row.items) {
-              final decision = edits.decisionFor(row.key, item.media.id);
-              if (decision == null) continue;
-              await _write(
-                row,
-                item,
-                decision,
-                edits.namedFor(row.key, item.media.id),
-              );
-              touched.add(item.media.id);
-            }
-          }
-        }
-        for (final mediaId in touched) {
-          await _reconcile(mediaId);
-        }
-      },
+    return _gate.during(
+      () => ChangeLogScope.bulk(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.speciesReview,
+        body: () => _writeAll(edits, groups),
+      ),
     );
+  }
+
+  Future<void> _writeAll(
+    SpeciesReviewEdits edits,
+    List<ReviewGroup> groups,
+  ) async {
+    final touched = <String>{};
+    for (final group in groups) {
+      for (final row in [...group.tagged, ...group.suggested]) {
+        for (final item in row.items) {
+          final decision = edits.decisionFor(row.key, item.media.id);
+          if (decision == null) continue;
+          await _write(
+            row,
+            item,
+            decision,
+            edits.namedFor(row.key, item.media.id),
+          );
+          touched.add(item.media.id);
+        }
+      }
+    }
+    for (final mediaId in touched) {
+      await _reconcile(mediaId);
+    }
   }
 
   /// Writes what the diver meant, keep or drop, against the media item's
