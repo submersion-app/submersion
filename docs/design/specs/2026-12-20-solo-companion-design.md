@@ -82,8 +82,11 @@ drift apart. `_focusBuddyKey` is unchanged; only its inputs moved.
   `COALESCE` keeps a null role from turning the `NOT` into null.
 - *Two links for one person, Solo and Buddy (legacy duplicates).* The Buddy
   link makes it a buddy dive, the safe reading.
-- *Large logs.* Two correlated `EXISTS` on the `dive_buddies.dive_id` index,
-  one more than before; the card already ran one per dive.
+- *Large logs.* Three correlated `EXISTS` per dive (`has_linked`,
+  `buddy_text` and `is_solo`), two more than before, each an index seek on
+  `idx_dive_buddies_dive_id` that stops at the first matching row: three
+  short index probes per dive on a card that already scanned every dive
+  once.
 
 ## Out of scope
 
