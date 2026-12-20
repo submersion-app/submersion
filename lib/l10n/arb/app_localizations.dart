@@ -61415,6 +61415,12 @@ abstract class AppLocalizations {
   /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get transfer_import_aboutContent;
 
+  /// About File Import text on the Transfer page in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
+  String get transfer_import_aboutContentWeb;
+
   /// No description provided for @transfer_import_aboutTitle.
   ///
   /// In en, this message translates to:
@@ -61432,6 +61438,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud'**
   String get transfer_import_fileImportSubtitle;
+
+  /// Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, UDDF, Subsurface XML, Garmin FIT'**
+  String get transfer_import_fileImportSubtitleWeb;
 
   /// No description provided for @transfer_import_fileImportTitle.
   ///
@@ -64436,6 +64448,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get universalImport_description_supportedFormats;
+
+  /// Supported formats on the file selection step in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
+  String get universalImport_description_supportedFormatsWeb;
 
   /// Error message shown when the detected file format is not supported
   ///

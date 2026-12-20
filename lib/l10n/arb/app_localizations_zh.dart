@@ -36855,6 +36855,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
 
   @override
+  String get transfer_import_aboutContentWeb =>
+      '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
+
+  @override
   String get transfer_import_aboutTitle => '关于导入';
 
   @override
@@ -36863,6 +36867,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV、UDDF、Subsurface XML、Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => '文件导入';
@@ -38928,6 +38936,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
 
   @override
   String get universalImport_error_unsupportedFormat =>
