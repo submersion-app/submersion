@@ -7,10 +7,12 @@ import 'package:submersion/features/universal_import/data/services/divinglog_raw
 DivingLogLogbook logbook(
   Map<int, DivingLogRawEquipment> equipment, {
   List<DivingLogRawDive> dives = const [],
+  bool isDiveMate = false,
 }) => DivingLogLogbook(
   dives: dives,
   capabilities: const DivingLogCapabilities(tables: {}, columns: {}),
   equipmentById: equipment,
+  isDiveMate: isDiveMate,
 );
 
 void main() {
@@ -285,6 +287,57 @@ void main() {
         );
         final item = DivingLogEquipmentMapper.entities(book).values.single;
         expect(item['type'], EquipmentType.computer.name);
+      });
+
+      test(
+        'matches a DiveMate Computer value by its model, not its serial',
+        () {
+          // DiveMate writes the serial after the model, and the import
+          // registers the computer under the model alone (#5943). Matched on
+          // the whole text, this row would get no model and the registered
+          // computer would mint a second gear item for the same device.
+          final book = logbook(
+            {
+              1: const DivingLogRawEquipment(
+                id: 1,
+                object: 'Perdix AI',
+                manufacturer: 'Shearwater',
+              ),
+            },
+            dives: [
+              const DivingLogRawDive(
+                id: 1,
+                computer: 'Shearwater Perdix AI 1A2B3C4D',
+              ),
+            ],
+            isDiveMate: true,
+          );
+          final item = DivingLogEquipmentMapper.entities(book).values.single;
+          expect(item['type'], EquipmentType.computer.name);
+          expect(item['model'], 'Perdix AI');
+        },
+      );
+
+      test('keeps a Diving Log Computer value whole', () {
+        // Only DiveMate appends a serial; a Diving Log model can end in a
+        // hex-looking word of its own.
+        final book = logbook(
+          {
+            1: const DivingLogRawEquipment(
+              id: 1,
+              object: 'Perdix AI',
+              manufacturer: 'Shearwater',
+            ),
+          },
+          dives: [
+            const DivingLogRawDive(
+              id: 1,
+              computer: 'Shearwater Perdix AI 1A2B3C4D',
+            ),
+          ],
+        );
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['type'], EquipmentType.other.name);
       });
     });
 

@@ -56,6 +56,12 @@ class ImportedComputerCandidate {
 /// import: two units of one model are common, and collapsing them would
 /// misattribute dives with no way to undo it.
 ///
+/// The one serial-less candidate a serial-bearing import does adopt is a row
+/// whose model is this model followed by this serial. DiveMate writes the
+/// two as one text, and imports before #5943 stored it whole as the model;
+/// that row is this device, named by its serial. A candidate that carries
+/// the serial in its own column still wins over it.
+///
 /// [candidates] must already be ordered by preference (most recently updated
 /// first) so every device resolves a tie the same way.
 ImportedComputerCandidate? matchImportedComputer({
@@ -69,6 +75,12 @@ ImportedComputerCandidate? matchImportedComputer({
   if (normalizedModel.isEmpty) return null;
   final normalizedSerial = normalizeComputerIdentityPart(serialNumber);
   final normalizedDiver = normalizeComputerIdentityPart(diverId);
+  final normalizedManufacturer = normalizeComputerIdentityPart(manufacturer);
+  final modelWithSerial = '$normalizedModel $normalizedSerial';
+  final fullNameWithSerial = normalizedManufacturer.isEmpty
+      ? modelWithSerial
+      : '$normalizedManufacturer $modelWithSerial';
+  ImportedComputerCandidate? serialInModel;
 
   for (final candidate in candidates) {
     if (normalizedDiver.isNotEmpty &&
@@ -95,23 +107,38 @@ ImportedComputerCandidate? matchImportedComputer({
       )) {
         return candidate;
       }
+      if (serialInModel == null && candidateSerial.isEmpty) {
+        final names = _candidateNames(candidate);
+        if (names.model == modelWithSerial ||
+            names.fullName == modelWithSerial ||
+            names.fullName == fullNameWithSerial) {
+          serialInModel = candidate;
+        }
+      }
       continue;
     }
     if (candidateSerial.isNotEmpty) continue;
 
-    final candidateModel = normalizeComputerIdentityPart(candidate.model);
-    final candidateManufacturer = normalizeComputerIdentityPart(
-      candidate.manufacturer,
-    );
-    final candidateFullName = candidateManufacturer.isEmpty
-        ? candidateModel
-        : '$candidateManufacturer $candidateModel';
+    final (model: candidateModel, fullName: candidateFullName) =
+        _candidateNames(candidate);
     if (candidateModel == normalizedModel ||
         candidateFullName == normalizedModel) {
       return candidate;
     }
   }
-  return null;
+  return serialInModel;
+}
+
+/// [candidate]'s model, and its manufacturer + model, normalized.
+({String model, String fullName}) _candidateNames(
+  ImportedComputerCandidate candidate,
+) {
+  final model = normalizeComputerIdentityPart(candidate.model);
+  final manufacturer = normalizeComputerIdentityPart(candidate.manufacturer);
+  return (
+    model: model,
+    fullName: manufacturer.isEmpty ? model : '$manufacturer $model',
+  );
 }
 
 /// The deterministic id for a dive computer named by a file import.

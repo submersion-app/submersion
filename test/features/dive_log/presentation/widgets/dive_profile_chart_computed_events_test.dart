@@ -94,7 +94,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         _chart([
-          _event(300, ProfileEventType.ascentRateWarning, EventSource.imported),
+          _event(300, ProfileEventType.ppO2High, EventSource.imported),
           _event(600, ProfileEventType.ascentRateWarning, EventSource.computed),
         ]),
       );
@@ -115,7 +115,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         _chart([
-          _event(300, ProfileEventType.ascentRateWarning, EventSource.imported),
+          _event(300, ProfileEventType.ppO2High, EventSource.imported),
           _event(600, ProfileEventType.ascentRateWarning, EventSource.computed),
         ]),
       );
@@ -139,10 +139,28 @@ void main() {
     expect(_eventLines(tester), hasLength(2));
   });
 
-  testWidgets('the plain Events toggle still hides everything', (tester) async {
+  testWidgets('imported ascent warnings alone leave computed events showing', (
+    tester,
+  ) async {
+    // Diving Log and DiveMate keep only the computer's ascent flags, not
+    // its event log (#5942), so those flags do not stand in for the app's
+    // safety stops, max depth and ppO2 markers.
     await tester.pumpWidget(
       _chart([
         _event(300, ProfileEventType.ascentRateWarning, EventSource.imported),
+        _event(600, ProfileEventType.safetyStopStart, EventSource.computed),
+      ]),
+    );
+    await tester.pump();
+    expect(_eventLines(tester), hasLength(2));
+    await tester.pumpAndSettle();
+    expect(_eventLines(tester), hasLength(2));
+  });
+
+  testWidgets('the plain Events toggle still hides everything', (tester) async {
+    await tester.pumpWidget(
+      _chart([
+        _event(300, ProfileEventType.ppO2High, EventSource.imported),
         _event(600, ProfileEventType.ascentRateWarning, EventSource.computed),
       ]),
     );
@@ -178,11 +196,13 @@ void main() {
         ),
       ]),
     );
+    // An imported ascent warning alone leaves computed events showing, so
+    // both events reach the merge without touching the toggle.
     await tester.pumpAndSettle();
-    _container.first
-        .read(profileLegendProvider.notifier)
-        .toggleComputedEvents();
-    await tester.pumpAndSettle();
+    expect(
+      _container.first.read(profileLegendProvider).showComputedEvents,
+      isTrue,
+    );
 
     final lines = _eventLines(tester);
     expect(lines, hasLength(1));

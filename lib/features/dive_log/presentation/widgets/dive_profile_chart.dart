@@ -2050,8 +2050,17 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   }
 
   /// Whether this dive carries the computer's own (imported) events.
+  ///
+  /// Ascent-rate warnings alone do not count: Diving Log and DiveMate keep
+  /// only the computer's ascent flags, not its event log (#5942), so they
+  /// do not replace the computed safety stop, max depth and ppO2 markers.
   bool get _diveHasImportedEvents =>
-      widget.events?.any((e) => e.source == EventSource.imported) ?? false;
+      widget.events?.any(
+        (e) =>
+            e.source == EventSource.imported &&
+            e.eventType != ProfileEventType.ascentRateWarning,
+      ) ??
+      false;
 
   /// Seed the legend's "Computed events" toggle from this dive: hidden when the
   /// dive carries the computer's own events, shown otherwise (issue #1523). The

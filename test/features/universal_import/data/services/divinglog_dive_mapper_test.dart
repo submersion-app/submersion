@@ -623,9 +623,9 @@ void main() {
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
       // The importer drops an ascent-rate event without a rate, and Diving
-      // Log stores only the flag, so the rate is the steepest ascent between
-      // two samples in the minute up to the flag: 8 m in 20 s each time,
-      // the slower 6 m that follow not lowering the second.
+      // Log stores only the flag, so the rate is the steepest ascent over a
+      // quarter minute or more in the minute up to the flag: 8 m in 20 s
+      // each time, the slower 6 m that follow not lowering the second.
       expect(d['events'], [
         {'eventType': 'ascentRateWarning', 'timestamp': 20, 'value': 24.0},
         {'eventType': 'ascentRateWarning', 'timestamp': 40, 'value': 24.0},
@@ -634,16 +634,20 @@ void main() {
 
     test('rates a warning flagged after the ascent by that ascent', () {
       // Computers set the flag a little late: here the diver has already
-      // dropped back a metre when it appears.
+      // dropped back half a metre when it appears. The 18 m/min climb
+      // before it is the rate, not the descent into the flagged sample.
       final payload = DivingLogDiveMapper.toPayload(
         book([
           dive(
             samples: const [
               DivingLogRawSample(timeSeconds: 0, depthMeters: 30.0),
-              DivingLogRawSample(timeSeconds: 10, depthMeters: 25.0),
+              DivingLogRawSample(timeSeconds: 5, depthMeters: 28.5),
+              DivingLogRawSample(timeSeconds: 10, depthMeters: 27.0),
+              DivingLogRawSample(timeSeconds: 15, depthMeters: 25.5),
+              DivingLogRawSample(timeSeconds: 20, depthMeters: 24.0),
               DivingLogRawSample(
-                timeSeconds: 20,
-                depthMeters: 26.0,
+                timeSeconds: 25,
+                depthMeters: 24.5,
                 ascentWarning: true,
               ),
             ],
@@ -651,9 +655,30 @@ void main() {
         ]),
       );
       final d = payload.entitiesOf(ImportEntityType.dives).single;
-      expect(d['events'], [
-        {'eventType': 'ascentRateWarning', 'timestamp': 20, 'value': 30.0},
-      ]);
+      final value = (d['events'] as List).single['value'] as double;
+      expect(value, closeTo(18.0, 1e-9));
+    });
+
+    test('rates a warning over a quarter minute, so a one-second surge does '
+        'not set it', () {
+      // One-second samples of a steady 10 m/min ascent, with a 0.4 m wave
+      // surge at 20 s. Taken between two neighbours that surge reads as
+      // 34 m/min; over 15 s, as the app's own ascent rate smooths, it adds
+      // only 1.6.
+      final samples = [
+        for (var t = 0; t <= 30; t++)
+          DivingLogRawSample(
+            timeSeconds: t,
+            depthMeters: 20.0 - t / 6 - (t == 20 ? 0.4 : 0.0),
+            ascentWarning: t == 30,
+          ),
+      ];
+      final payload = DivingLogDiveMapper.toPayload(
+        book([dive(samples: samples)]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      final value = (d['events'] as List).single['value'] as double;
+      expect(value, closeTo(11.6, 1e-9));
     });
 
     test('gives a warning flagged while descending no rate, so the importer '
