@@ -314,6 +314,106 @@ void main() {
     ]);
   });
 
+  testWidgets('tapping the handle offers the moves as a menu (#5880)', (
+    tester,
+  ) async {
+    // Flutter web does not pass custom screen reader actions to the
+    // browser, so the handle is also a plain button that opens its moves.
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
+
+    await tester.tap(find.byKey(const Key('blender-gas-drag-o2')));
+    await tester.pumpAndSettle();
+
+    // The first row has nowhere up to go.
+    final up = tester.widget<MenuItemButton>(
+      find.widgetWithText(MenuItemButton, 'Move O₂ up'),
+    );
+    expect(up.onPressed, isNull);
+
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Move O₂ down'));
+    await tester.pumpAndSettle();
+
+    const moved = [BlenderGasRole.he, BlenderGasRole.o2, BlenderGasRole.topup];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+    expect(find.widgetWithText(MenuItemButton, 'Move O₂ down'), findsNothing);
+  });
+
+  testWidgets('the handle reads as a button a screen reader can press '
+      '(#5880)', (tester) async {
+    // Flutter checks for live handles before tear-down runs, so this one is
+    // disposed in the body.
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    expect(
+      tester.getSemantics(find.byKey(const Key('blender-gas-drag-he'))),
+      isSemantics(label: 'Helium', isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('Enter on a focused handle opens its menu (#5880)', (
+    tester,
+  ) async {
+    await _pump(tester);
+    Focus.of(
+      tester.element(
+        find.descendant(
+          of: find.byKey(const Key('blender-gas-drag-he')),
+          matching: find.byIcon(Icons.drag_handle),
+        ),
+      ),
+    ).requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(MenuItemButton, 'Move Helium up'), findsOne);
+    expect(find.widgetWithText(MenuItemButton, 'Move Helium down'), findsOne);
+  });
+
+  testWidgets('dragging a row toward the screen edge scrolls the settings '
+      'page (#5880)', (tester) async {
+    // A short window, so the page has room to scroll.
+    tester.view.physicalSize = const Size(800, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    final page = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(page.position.pixels, 0);
+
+    final handle = find.byKey(const Key('blender-gas-drag-o2'));
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    final start = tester.getCenter(handle);
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(Offset(0, (495 - start.dy) / 10));
+      await tester.pump();
+    }
+    // Held at the bottom edge, the list scrolls the page under the row.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(page.position.pixels, greaterThan(0));
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a role keeps its own price after being reordered', (
     tester,
   ) async {

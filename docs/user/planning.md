@@ -535,8 +535,9 @@ Trimix blender keeps its fill gases, conditions and billing defaults (also in
 **Settings > Manage > Trimix Mixer**). There, the order of the **Fill gases**
 is the order the blender fills them in: drag a gas by its handle (≡) on the
 right of its name to move it, together with its price and purge volume. With the
-keyboard, Tab to the handle and press Alt+Up or Alt+Down; with a screen
-reader, the handle offers move up and move down. The
+keyboard, Tab to the handle and press Alt+Up or Alt+Down. Tapping or clicking
+the handle, or pressing Enter on it, opens a menu with **Move up** and **Move
+down**, which also works with a screen reader. The
 weight calculator starts fresh each time.
 To keep a dive, save the plan or log it.
 

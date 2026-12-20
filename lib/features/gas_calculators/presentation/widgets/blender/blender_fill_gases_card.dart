@@ -1,4 +1,7 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ViewportOffset;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -66,37 +69,44 @@ class BlenderFillGasesCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BlenderSectionTitle(context.l10n.gasCalculators_blender_fillGases),
-            ReorderableListView(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              // Only the handle starts a drag: the rows hold text fields,
-              // which a drag from anywhere would fight over.
-              buildDefaultDragHandles: false,
-              onReorderStart: AppHaptics.of(context).reorderLifted,
-              onReorderEnd: AppHaptics.of(context).reorderDropped,
-              // onReorderItem already adjusts newIndex for the removed row.
-              onReorderItem: (oldIndex, newIndex) =>
-                  _move(ref, order, oldIndex, newIndex),
-              children: [
-                for (var position = 0; position < order.length; position++)
-                  Padding(
-                    // Keyed by role, so a row's fields keep their state as
-                    // it moves.
+            // A viewport that never scrolls, so the list's nearest scroll
+            // view is the settings page itself: a row dragged toward the
+            // screen edge scrolls the page and can reach a slot that is off
+            // screen. A shrink-wrapped list view would scroll only itself,
+            // and it has nothing to scroll.
+            ShrinkWrappingViewport(
+              offset: _fixedOffset,
+              clipBehavior: Clip.none,
+              slivers: [
+                SliverReorderableList(
+                  itemCount: order.length,
+                  onReorderStart: AppHaptics.of(context).reorderLifted,
+                  onReorderEnd: AppHaptics.of(context).reorderDropped,
+                  // onReorderItem already adjusts newIndex for the removed
+                  // row.
+                  onReorderItem: (oldIndex, newIndex) =>
+                      _move(ref, order, oldIndex, newIndex),
+                  proxyDecorator: _liftedRow,
+                  itemBuilder: (context, position) => Padding(
                     key: ValueKey(order[position]),
                     // The same gap on every row: a gap that depended on the
                     // row's position would change size as the row moved, so
                     // the rows would jump when a drag into or out of the
                     // first slot ended.
                     padding: const EdgeInsets.only(bottom: Spacing.s16),
-                    child: _roleRow(
-                      context,
-                      ref,
-                      role: order[position],
-                      position: position,
-                      order: order,
-                      units: units,
+                    child: KeyedSubtree(
+                      key: _RowKey(order[position], priceControllers),
+                      child: _roleRow(
+                        context,
+                        ref,
+                        role: order[position],
+                        position: position,
+                        order: order,
+                        units: units,
+                      ),
                     ),
                   ),
+                ),
               ],
             ),
           ],
@@ -344,14 +354,51 @@ class BlenderFillGasesCard extends ConsumerWidget {
   }
 }
 
+/// The offset of the fill gas list's viewport, which never scrolls.
+final _fixedOffset = ViewportOffset.zero();
+
+/// The lifted row while it is dragged: raised on a [Material], which its
+/// text fields need wherever they are drawn.
+Widget _liftedRow(Widget child, int index, Animation<double> animation) {
+  return AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) => Material(
+      elevation: lerpDouble(0, 6, Curves.easeInOut.transform(animation.value))!,
+      child: child,
+    ),
+    child: child,
+  );
+}
+
+/// Keeps a fill gas row's state, and its handle's keyboard focus, as the row
+/// moves: the list's own key for a row includes its position, so it changes
+/// with every move. [owner] is the page's list of price controllers, so two
+/// cards never share a key.
+@immutable
+class _RowKey extends GlobalObjectKey {
+  const _RowKey(this.role, this.owner) : super(role);
+
+  final BlenderGasRole role;
+  final Object owner;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _RowKey && other.role == role && identical(other.owner, owner);
+
+  @override
+  int get hashCode => Object.hash(role, identityHashCode(owner));
+}
+
 /// The drag handle of one fill gas row, where its up/down arrows used to be
 /// (issue #5880).
 ///
 /// A pointer drags the row from here at once. The arrows were also reachable
 /// without one, so the handle keeps that: Tab focuses it, with a visible
 /// ring, and Alt+Up / Alt+Down move the row; a screen reader gets the same
-/// moves as custom actions. Null [onMoveUp] or [onMoveDown] means the row is
-/// already first or last.
+/// moves as custom actions. Flutter web does not hand custom actions to the
+/// browser, so the handle is also a button: a tap, a click, Enter or a
+/// screen reader's press opens a menu of the same moves. Null [onMoveUp] or
+/// [onMoveDown] means the row is already first or last.
 class _FillGasDragHandle extends StatefulWidget {
   const _FillGasDragHandle({
     required this.role,
@@ -377,6 +424,16 @@ class _FillGasDragHandle extends StatefulWidget {
 
 class _FillGasDragHandleState extends State<_FillGasDragHandle> {
   var _focusHighlight = false;
+  final _menu = MenuController();
+  final _focusNode = FocusNode(debugLabel: 'fill gas drag handle');
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _toggleMenu() => _menu.isOpen ? _menu.close() : _menu.open();
 
   @override
   Widget build(BuildContext context) {
@@ -384,38 +441,70 @@ class _FillGasDragHandleState extends State<_FillGasDragHandle> {
     final down = widget.onMoveDown;
     return ReorderableDragStartListener(
       index: widget.index,
-      child: Semantics(
-        key: Key('blender-gas-drag-${widget.role.name}'),
-        container: true,
-        label: widget.label,
-        customSemanticsActions: {
-          CustomSemanticsAction(label: widget.moveUpLabel): ?up,
-          CustomSemanticsAction(label: widget.moveDownLabel): ?down,
-        },
-        child: CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): ?up,
-            const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
-                ?down,
+      child: MenuAnchor(
+        controller: _menu,
+        childFocusNode: _focusNode,
+        menuChildren: [
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.arrow_upward),
+            onPressed: up,
+            child: Text(widget.moveUpLabel),
+          ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.arrow_downward),
+            onPressed: down,
+            child: Text(widget.moveDownLabel),
+          ),
+        ],
+        child: Semantics(
+          key: Key('blender-gas-drag-${widget.role.name}'),
+          container: true,
+          button: true,
+          label: widget.label,
+          customSemanticsActions: {
+            CustomSemanticsAction(label: widget.moveUpLabel): ?up,
+            CustomSemanticsAction(label: widget.moveDownLabel): ?down,
           },
-          child: FocusableActionDetector(
-            mouseCursor: SystemMouseCursors.grab,
-            onShowFocusHighlight: (show) =>
-                setState(() => _focusHighlight = show),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.r8),
-                border: _focusHighlight
-                    ? Border.all(
-                        color: Theme.of(context).colorScheme.primary,
-                        width: 2,
-                      )
-                    : null,
-              ),
-              child: const SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(Icons.drag_handle),
+          child: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): ?up,
+              const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
+                  ?down,
+            },
+            child: FocusableActionDetector(
+              focusNode: _focusNode,
+              mouseCursor: SystemMouseCursors.grab,
+              actions: {
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    _toggleMenu();
+                    return null;
+                  },
+                ),
+              },
+              onShowFocusHighlight: (show) =>
+                  setState(() => _focusHighlight = show),
+              // A tap opens the menu; a drag that moves past the touch slop
+              // wins over it and drags the row instead.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleMenu,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(Radii.r8),
+                    border: _focusHighlight
+                        ? Border.all(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 2,
+                          )
+                        : null,
+                  ),
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(Icons.drag_handle),
+                  ),
+                ),
               ),
             ),
           ),
