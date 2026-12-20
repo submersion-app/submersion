@@ -81,10 +81,14 @@ final swissBathyWarmKnownSitesProvider =
       return ({required isCancelled, onLakeStart}) async {
         // With the lake pack's coverage known, the per-site loop takes Swiss
         // lake grids from it (issue #1511): warming the swisstopo zips would
-        // only download what is not used. Decided from the coverage kept on
-        // this device, which never waits on the pack host.
+        // only download what is not used. A due check for the published
+        // release is waited for first (bounded by the client's timeouts): a
+        // reload is about to read every site anyway, and coverage arriving
+        // half way through the loop would key the later sites differently
+        // from the earlier ones.
         LakeLocator? coverage;
         try {
+          await ref.read(lakeLocatorProvider.notifier).refresh();
           coverage = await ref.read(lakeLocatorProvider.future);
         } on Object {
           coverage = null;

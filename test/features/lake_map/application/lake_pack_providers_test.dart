@@ -113,6 +113,7 @@ void main() {
   ProviderContainer container(
     Future<http.Response> Function(http.Request) host, {
     Duration retryInterval = const Duration(minutes: 10),
+    Duration recheckInterval = const Duration(days: 1),
   }) {
     final c = ProviderContainer(
       overrides: [
@@ -123,6 +124,7 @@ void main() {
           (ref) async => LakePackCoverageStore(temp),
         ),
         lakePackRetryIntervalProvider.overrideWithValue(retryInterval),
+        lakePackRecheckIntervalProvider.overrideWithValue(recheckInterval),
       ],
       // No automatic retry in tests: the first outcome is what is checked.
       retry: (retryCount, error) => null,
@@ -201,7 +203,7 @@ void main() {
     expect(requests, 1);
   });
 
-  test('an answered release is not fetched again this session', () async {
+  test('an answered release is not asked for again within a day', () async {
     var manifests = 0;
     final publishing = _publishing('ch-a');
     final c = container((req) {
@@ -213,6 +215,24 @@ void main() {
     await notifier.refresh();
     await notifier.refresh();
     expect(manifests, 1);
+  });
+
+  test('an app left open asks again once the answer is old', () async {
+    // A desktop app can stay open for days: a release corrected meanwhile
+    // must still reach it.
+    final hosts = [_publishing('ch-old'), _publishing('ch-new')];
+    var calls = 0;
+    final c = container((req) {
+      final host = hosts[calls < 2 ? 0 : 1];
+      calls++;
+      return host(req);
+    }, recheckInterval: Duration.zero);
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-old');
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-new');
   });
 
   test('nothing published forgets the kept coverage', () async {

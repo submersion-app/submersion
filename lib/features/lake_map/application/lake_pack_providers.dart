@@ -30,10 +30,16 @@ final lakePackCoverageStoreProvider = FutureProvider<LakePackCoverageStore?>((
 });
 
 /// How long after a failed fetch of the published release the next one may
-/// start. A fetch that answered (a release, or none published) is not
-/// repeated in the same session.
+/// start.
 final lakePackRetryIntervalProvider = Provider<Duration>(
   (ref) => const Duration(minutes: 10),
+);
+
+/// How long a fetch that answered (a release, or none published) stands
+/// before the release is asked for again, so an app left open for days still
+/// picks up a corrected lake.
+final lakePackRecheckIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(days: 1),
 );
 
 /// The lake pack coverage known on this device (issue #1511): the copy kept
@@ -51,8 +57,8 @@ final lakeLocatorProvider =
     );
 
 class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
-  /// The published release was answered this session.
-  bool _answered = false;
+  /// When the published release last answered.
+  DateTime? _answeredAt;
   DateTime? _failedAt;
   Future<void>? _running;
 
@@ -83,15 +89,21 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
     return locator;
   }
 
-  /// Fetches the published release in the background, unless it was already
-  /// answered this session or a failed fetch is more recent than
-  /// [lakePackRetryIntervalProvider]. Returns at once.
+  /// Fetches the published release in the background, unless it answered
+  /// within [lakePackRecheckIntervalProvider] or a failed fetch is more
+  /// recent than [lakePackRetryIntervalProvider]. Returns at once.
   void refreshIfDue() {
-    if (kIsWeb || _answered || _running != null) return;
+    if (kIsWeb || _running != null) return;
+    final now = DateTime.now();
+    final answeredAt = _answeredAt;
+    if (answeredAt != null &&
+        now.difference(answeredAt) <
+            ref.read(lakePackRecheckIntervalProvider)) {
+      return;
+    }
     final failedAt = _failedAt;
     if (failedAt != null &&
-        DateTime.now().difference(failedAt) <
-            ref.read(lakePackRetryIntervalProvider)) {
+        now.difference(failedAt) < ref.read(lakePackRetryIntervalProvider)) {
       return;
     }
     _running = _refresh().whenComplete(() => _running = null);
@@ -109,7 +121,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
     await future;
     try {
       final release = await ref.read(lakePackClientProvider).fetchRelease();
-      _answered = true;
+      _answeredAt = DateTime.now();
       if (release == null) {
         await _forget('nothing published');
         return;
@@ -130,7 +142,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         _log.debug('Lake pack unreachable', error: e);
         return;
       }
-      _answered = true;
+      _answeredAt = DateTime.now();
       await _forget('unusable: $e');
     } on Object catch (e) {
       _failedAt = DateTime.now();

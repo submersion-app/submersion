@@ -117,6 +117,8 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     );
     final repository = BathymetryRepository(
       db: db,
+      // A cached view also lets a due check for a newer release start.
+      onRead: () => ref.read(lakeLocatorProvider.notifier).refreshIfDue(),
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
         // swissBATHY3D and more, read as tiles that are cached and can be

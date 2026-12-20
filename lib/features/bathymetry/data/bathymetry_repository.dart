@@ -84,20 +84,25 @@ class BathymetryRepository {
   final BathymetryResolver _resolver;
   final int _byteBudget;
   final DateTime Function() _now;
+  final void Function()? _onRead;
   final Map<String, Future<BathymetryGrid?>> _inFlight = {};
 
   /// [byteBudget] caps the stored grid bytes (see
   /// [evictBathymetryCacheOverBudget]); [now] is the clock rows are stamped
-  /// with. Both are overridable for tests.
+  /// with. Both are overridable for tests. [onRead] runs at every grid
+  /// request, cache hits included, so the lake pack can check for a newer
+  /// release even when no grid is missing (issue #1511).
   BathymetryRepository({
     required LocalCacheDatabase db,
     required BathymetryResolver resolver,
     int byteBudget = kBathymetryCacheByteBudget,
     DateTime Function()? now,
+    void Function()? onRead,
   }) : _db = db,
        _resolver = resolver,
        _byteBudget = byteBudget,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _onRead = onRead;
 
   /// The cache granularity that applies to [c]: 0 (no quantization, use the
   /// raw coordinate) inside a swissBATHY3D lake or a lake pack lake,
@@ -282,6 +287,7 @@ class BathymetryRepository {
   }
 
   Future<BathymetryGrid?> getGrid(GeoPoint center) {
+    _onRead?.call();
     final key = keyFor(center);
     return _inFlight[key] ??= _guardedLoad(
       key,
@@ -306,6 +312,7 @@ class BathymetryRepository {
     double spanMeters, {
     int? maxDim,
   }) {
+    _onRead?.call();
     final key = keyFor(center, spanMeters: spanMeters);
     return _inFlight[key] ??= _guardedLoad(
       key,
@@ -375,6 +382,11 @@ class BathymetryRepository {
   /// key carries the lake's level after it (`...@8000v6@419.07`). The
   /// prefix stops before the generation, so an older grid of any
   /// generation, and of the lake at any level, can stand in.
+  ///
+  /// A lake pack key (issue #1511) also takes the grid pinned under the
+  /// cell key its point had before the pack's coverage was known: a region
+  /// downloaded then pinned the cell, and a lake square now asks for its own
+  /// coordinate.
   Future<BathymetryGrid?> _pinnedFallback(String key) async {
     final parts = key.split('@');
     if (parts.length < 2 || !parts[1].endsWith(selectionGeneration)) {
@@ -384,22 +396,38 @@ class BathymetryRepository {
       0,
       parts[1].length - selectionGeneration.length,
     );
-    final prefix = '${parts[0]}@$span';
+    final prefixes = ['${parts[0]}@$span'];
+    final coordinate = parts[0].split(',');
+    final lat = coordinate.length == 2 ? double.tryParse(coordinate[0]) : null;
+    final lon = coordinate.length == 2 ? double.tryParse(coordinate[1]) : null;
+    if (parts.length == 3 &&
+        parts[2].startsWith(lakeKeyTag) &&
+        lat != null &&
+        lon != null) {
+      double q(double v) => (v / quantumDeg).floorToDouble() * quantumDeg;
+      prefixes.add(
+        '${q(lat).toStringAsFixed(2)},${q(lon).toStringAsFixed(2)}@$span',
+      );
+    }
     final pins = _db.bathymetryRegionPins;
     final cache = _db.bathymetryCache;
-    final row =
-        await (_db.select(cache)
-              ..where(
-                (c) =>
-                    c.cacheKey.like('$prefix%') &
-                    c.status.equals('ok') &
-                    c.cacheKey.isInQuery(
-                      _db.selectOnly(pins)..addColumns([pins.cacheKey]),
-                    ),
-              )
-              ..orderBy([(c) => OrderingTerm.desc(c.fetchedAt)])
-              ..limit(1))
-            .getSingleOrNull();
+    BathymetryCacheData? row;
+    for (final prefix in prefixes) {
+      row =
+          await (_db.select(cache)
+                ..where(
+                  (c) =>
+                      c.cacheKey.like('$prefix%') &
+                      c.status.equals('ok') &
+                      c.cacheKey.isInQuery(
+                        _db.selectOnly(pins)..addColumns([pins.cacheKey]),
+                      ),
+                )
+                ..orderBy([(c) => OrderingTerm.desc(c.fetchedAt)])
+                ..limit(1))
+              .getSingleOrNull();
+      if (row != null) break;
+    }
     if (row == null) return null;
     return BathymetryGridCodec.decodeStored(
       blob: row.gridBlob,

@@ -827,6 +827,40 @@ void main() {
       expect(source.centers, hasLength(2));
     });
 
+    test('offline, a lake square takes the cell a region pinned before the '
+        'coverage was known', () async {
+      // Downloaded before the coverage arrived: the region pinned the cell.
+      LakePackCoverage.locator = null;
+      final early = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      await early.getGrid(shoreSite);
+      final cellKey = BathymetryRepository.keyFor(shoreSite);
+      expect(cellKey, '46.60,14.06@8000v6');
+      await BathymetryRegionPinStore(db).pin('region', [cellKey]);
+      // Now the coverage is known and the network is gone.
+      LakePackCoverage.locator = _narrowLake();
+      final offline = repo(
+        ScriptedSource(() => const BathymetryResolution.transientFailure()),
+      );
+      final grid = await offline.getGrid(shoreSite);
+      expect(grid, isNotNull);
+      expect(grid!.sourceId, 'gmrt');
+    });
+
+    test('every grid request runs onRead, cache hits included', () async {
+      var reads = 0;
+      final r = BathymetryRepository(
+        db: db,
+        resolver: BathymetryResolver(sources: [CenterRecordingSource()]),
+        onRead: () => reads++,
+      );
+      await r.getGrid(shoreSite);
+      await r.getGrid(shoreSite); // served from the cache
+      await r.getGridForSpan(shoreSite, 500);
+      expect(reads, 3);
+    });
+
     test('the sweep judges a lake key only against known coverage', () {
       final key = BathymetryRepository.keyFor(shoreSite);
       expect(BathymetryRepository.isCurrentKey(key), isTrue);

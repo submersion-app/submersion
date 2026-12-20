@@ -461,14 +461,15 @@ void main() {
 
       final inventory = build(location: phoneLocation(osCache));
 
+      // The kept coverage counts with the tiles: no diver downloaded it as
+      // an offline lake.
       expect(
         await categoryFor(inventory, StorageCategoryId.lakeTiles).measure(),
-        300,
+        340,
       );
-      // The kept coverage counts with the offline lakes it describes.
       expect(
         await categoryFor(inventory, StorageCategoryId.offlineLakes).measure(),
-        5040,
+        5000,
       );
     });
 

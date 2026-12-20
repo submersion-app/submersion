@@ -2,6 +2,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
@@ -14,6 +16,7 @@ import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
@@ -43,6 +46,18 @@ class _CountingSwiss extends SwissBathy3dSource {
     void Function(String lakeName, int index, int total)? onLakeStart,
   }) async => warms++;
 }
+
+/// A lake pack host answering every request with [response].
+Override _packHost(http.Response Function() response) =>
+    lakePackClientProvider.overrideWithValue(
+      LakePackClient(
+        client: MockClient((req) async => response()),
+        url: Uri.parse('https://example.org/manifest.json'),
+      ),
+    );
+
+/// A host with nothing published.
+final _noPack = _packHost(() => http.Response('', 404));
 
 /// Lake pack coverage that is known on the device from the start.
 class _KnownCoverage extends LakeCoverageNotifier {
@@ -109,6 +124,7 @@ void main() {
         knownDiveSiteLocationsProvider.overrideWith((ref) async => sites),
         // No lake pack coverage kept on this device (issue #1511).
         lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+        _noPack,
       ],
     );
     addTearDown(container.dispose);
@@ -243,17 +259,41 @@ void main() {
     }
 
     test('skips the swisstopo lakes once the lake pack coverage is kept, '
-        'even before anything else read it', () async {
+        'even offline and before anything else read it', () async {
       expect(
-        await warmsWith([lakeLocatorProvider.overrideWith(_KnownCoverage.new)]),
+        await warmsWith([
+          lakeLocatorProvider.overrideWith(_KnownCoverage.new),
+          _packHost(() => throw http.ClientException('offline')),
+        ]),
         0,
       );
+    });
+
+    test('waits for a due release check first, so a first reload ever '
+        'skips them too', () async {
+      var requests = 0;
+      expect(
+        await warmsWith([
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _packHost(() {
+            requests++;
+            return http.Response(
+              '{"schemaVersion": 0, "release": "v0", "sources": [], '
+              '"waters": []}',
+              200,
+            );
+          }),
+        ]),
+        0,
+      );
+      expect(requests, 1);
     });
 
     test('warms them while no coverage is known', () async {
       expect(
         await warmsWith([
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _noPack,
         ]),
         1,
       );
@@ -272,6 +312,7 @@ void main() {
             (ref) async => const [betlis, bonaire],
           ),
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _noPack,
         ],
       );
       addTearDown(container.dispose);
@@ -306,6 +347,7 @@ void main() {
             (ref) async => List<GeoPoint>.of(sites),
           ),
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _noPack,
         ],
       );
       addTearDown(container.dispose);
