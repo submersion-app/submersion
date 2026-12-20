@@ -15,10 +15,26 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
   return client;
 });
 
+/// How long to wait before asking for the lake pack again after a failure
+/// worth retrying (no connection, a server error); null to give up.
+///
+/// Riverpod's own policy stops after ten tries, about 40 seconds, and these
+/// providers live as long as the app, so a diver who opened it on a boat
+/// with no signal would keep no lake pack after the signal came back.
+/// Transient failures are retried for as long as they last, at most a
+/// minute apart; anything else is not retried.
+@visibleForTesting
+Duration? lakePackRetry(int retryCount, Object error) {
+  if (error is! LakePackException || !_transient(error)) return null;
+  return retryCount < 9
+      ? Duration(milliseconds: 200 << retryCount)
+      : const Duration(minutes: 1);
+}
+
 /// The published lake pack manifest; null when none is published, its
 /// schema is too new or broken, or on the web (release assets send no CORS
-/// headers, issue #1511). Network failures stay errors, so Riverpod retries
-/// them instead of keeping the pack off until the app restarts.
+/// headers, issue #1511). Network failures stay errors and are retried by
+/// [lakePackRetry], so the pack turns up once a connection does.
 final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
   if (kIsWeb) return null;
   try {
@@ -28,7 +44,7 @@ final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
     _log.warning('Lake pack manifest unusable: $e');
     return null;
   }
-});
+}, retry: lakePackRetry);
 
 /// Finds the lake of a point; null without a manifest or usable outlines.
 final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
@@ -44,7 +60,7 @@ final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
     _log.warning('Lake outlines unusable: $e');
     return null;
   }
-});
+}, retry: lakePackRetry);
 
 /// The lake pack water a point (a dive site) lies in or next to.
 final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
