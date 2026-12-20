@@ -395,7 +395,7 @@ void main() {
     });
   });
 
-  group('a row on a phone and on a desktop (issue #5127)', () {
+  group('a card on a phone and on a desktop (issues #5127 and #5996)', () {
     Future<void> at(WidgetTester tester, double width) async {
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = Size(width, 900);
@@ -406,7 +406,8 @@ void main() {
     final name = find.text('Rock Beauty');
     final keep = find.byKey(const ValueKey('species_review_keep_s:sp1'));
 
-    testWidgets('on a phone its buttons go under the name', (tester) async {
+    testWidgets('on a phone its answers go under the name, which keeps one '
+        'line', (tester) async {
       await at(tester, 400);
 
       expect(
@@ -417,12 +418,18 @@ void main() {
       expect(tester.getSize(name).height, lessThan(30));
     });
 
-    testWidgets('on a desktop its buttons sit beside it', (tester) async {
+    testWidgets('on a desktop the cards keep to a column in the middle', (
+      tester,
+    ) async {
       await at(tester, 1000);
 
+      final card = find.byKey(const ValueKey('species_review_row_s:sp1_a'));
+      final rect = tester.getRect(card);
+      expect(rect.width, lessThanOrEqualTo(kReviewMaxWidth));
+      expect(rect.left, closeTo(1000 - rect.right, 1));
       expect(
         tester.getTopLeft(keep).dy,
-        lessThan(tester.getBottomLeft(name).dy),
+        greaterThan(tester.getBottomLeft(name).dy),
       );
     });
   });
@@ -457,14 +464,22 @@ void main() {
     );
   });
 
-  testWidgets('both sections, with the dive in the title', (tester) async {
+  testWidgets('tags and suggestions as cards, the dive in the title and how '
+      'many are answered under it (issue #5996)', (tester) async {
     await pump(tester, taggedRows: [tagRow], suggestedRows: [suggestedRow]);
 
     expect(find.text('Dive 42, Punta Sur'), findsOneWidget);
-    expect(find.text('The app tagged these'), findsOneWidget);
-    expect(find.text('The app thinks these might be'), findsOneWidget);
+    expect(find.text('The app tagged this'), findsOneWidget);
+    expect(find.text('The app suggests this'), findsOneWidget);
     expect(find.text('Rock Beauty'), findsOneWidget);
     expect(find.textContaining('on 1 photo'), findsWidgets);
+    expect(find.text('Answered 0 of 2'), findsOneWidget);
+    // One dive's review is that dive: no heading over its cards.
+    expect(find.byKey(const ValueKey('species_review_dive_d1')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Answered 1 of 2'), findsOneWidget);
   });
 
   testWidgets('Yes is held until Save', (tester) async {
@@ -620,7 +635,10 @@ void main() {
       'reads it and reaches Save (issue #5854)', (tester) async {
     await pump(tester, taggedRows: [tagRow], suggestedRows: [suggestedRow]);
 
-    await tester.tap(find.byKey(const ValueKey('species_review_another_g:1')));
+    final another = find.byKey(const ValueKey('species_review_another_g:1'));
+    await tester.ensureVisible(another);
+    await tester.pumpAndSettle();
+    await tester.tap(another);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('species_review_match_5')));
     await tester.pumpAndSettle();
@@ -775,7 +793,7 @@ void main() {
     expect(find.text('Nothing to review'), findsNothing);
   });
 
-  group('Yes to all, one place per section (issue #5127)', () {
+  group('answering a dive or every dive at once (issues #5127, #5996)', () {
     ReviewRow tagRowOf(String diveId, String speciesId, String mediaId) =>
         ReviewRow(
           key: 's:$speciesId',
@@ -832,34 +850,45 @@ void main() {
       suggested: const [],
     );
 
-    testWidgets('a dive\'s Yes to all sits in its section heading', (
-      tester,
-    ) async {
+    final appBarMenu = find.byKey(const ValueKey('species_review_answer_menu'));
+
+    Future<void> choose(WidgetTester tester, Finder menu, String key) async {
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('one dive\'s Yes to all its tags is in the app bar, and '
+        'nothing there answers every dive', (tester) async {
       await pump(tester, taggedRows: [tagRow]);
 
+      await tester.tap(appBarMenu);
+      await tester.pumpAndSettle();
       expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('species_review_tagged_heading_d1')),
-          matching: find.byKey(const ValueKey('species_review_confirm_all_d1')),
-        ),
+        find.byKey(const ValueKey('species_review_confirm_all_d1')),
         findsOneWidget,
       );
-      // One dive: nothing above it to confirm every dive.
+      expect(find.text('Yes to all the app\'s tags'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('species_review_confirm_all_dives')),
         findsNothing,
       );
     });
 
-    testWidgets('a dive\'s Yes to all answers that dive\'s tags only', (
+    testWidgets('on the log, a dive\'s menu answers that dive\'s tags only', (
       tester,
     ) async {
       await pumpLog(tester, [d1, d2]);
 
-      await tester.tap(
-        find.byKey(const ValueKey('species_review_confirm_all_d1')),
+      await choose(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('species_review_dive_d1')),
+          matching: find.byType(PopupMenuButton<int>),
+        ),
+        'species_review_confirm_all_d1',
       );
-      await tester.pumpAndSettle();
       await tester.tap(save());
       await tester.pumpAndSettle();
 
@@ -869,35 +898,39 @@ void main() {
       expect(edits.decisionFor('s:sp3', 'c'), isNull);
     });
 
-    testWidgets('a species tagged on several dives counts once on top', (
-      tester,
-    ) async {
-      final again = ReviewGroup(
-        kind: ReviewGroupKind.dive,
-        diveId: 'd2',
-        diveNumber: 2,
-        tagged: [tagRowOf('d2', 'sp1', 'c')],
-        suggested: const [],
-      );
-      await pumpLog(tester, [d1, again]);
-
-      expect(find.text('2 tagged species in 2 dives'), findsOneWidget);
-    });
-
-    testWidgets('over several dives, one button on top confirms them all', (
-      tester,
-    ) async {
+    testWidgets('each dive is headed, with how many of its species are '
+        'answered', (tester) async {
       await pumpLog(tester, [d1, d2]);
 
-      expect(find.text('3 tagged species in 2 dives'), findsOneWidget);
-      final all = find.byKey(
-        const ValueKey('species_review_confirm_all_dives'),
-      );
-      await tester.tap(all);
-      await tester.pumpAndSettle();
+      for (final (dive, line) in [
+        ('d1', 'Answered 0 of 2'),
+        ('d2', 'Answered 0 of 1'),
+      ]) {
+        await tester.scrollUntilVisible(
+          find.byKey(ValueKey('species_review_dive_$dive')),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('species_review_dive_$dive')),
+            matching: find.text(line),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Answered 0 of 3'), findsOneWidget);
+    });
 
-      // Every tag decided: nothing left for it to do.
-      expect(tester.widget<TextButton>(all).onPressed, isNull);
+    testWidgets('over several dives, the app bar confirms them all, then has '
+        'nothing left to offer', (tester) async {
+      await pumpLog(tester, [d1, d2]);
+
+      await choose(tester, appBarMenu, 'species_review_confirm_all_dives');
+
+      // Every tag decided: no menu is left anywhere.
+      expect(find.byType(PopupMenuButton<int>), findsNothing);
+      expect(find.text('Answered 3 of 3'), findsOneWidget);
       await tester.tap(save());
       await tester.pumpAndSettle();
       final edits = saver.saved.single;
@@ -905,7 +938,9 @@ void main() {
       expect(edits.decisionFor('s:sp3', 'c'), ReviewDecision.confirm);
     });
 
-    testWidgets('no button on top when only one dive has tags', (tester) async {
+    testWidgets('nothing for every dive when only one dive has tags', (
+      tester,
+    ) async {
       await pumpLog(tester, [
         d1,
         ReviewGroup(
@@ -918,9 +953,47 @@ void main() {
       ]);
 
       expect(
-        find.byKey(const ValueKey('species_review_confirm_all_dives')),
+        find.descendant(
+          of: appBarMenu,
+          matching: find.byType(PopupMenuButton<int>),
+        ),
         findsNothing,
       );
+    });
+
+    testWidgets('a log of many dives and species lays out on a phone and '
+        'scrolls to the last card', (tester) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(320, 700);
+      addTearDown(tester.view.reset);
+      await pumpLog(tester, [
+        for (var dive = 0; dive < 12; dive++)
+          ReviewGroup(
+            kind: ReviewGroupKind.dive,
+            diveId: 'dv$dive',
+            diveNumber: 1000 + dive,
+            diveName: 'A dive site with a long name, $dive',
+            tagged: [
+              for (var sp = 0; sp < 5; sp++)
+                tagRowOf('dv$dive', 'sp${dive}_$sp', 'm${dive}_$sp'),
+            ],
+            suggested: const [],
+          ),
+      ]);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Answered 0 of 60'), findsOneWidget);
+
+      final last = find.byKey(const ValueKey('species_review_keep_s:sp11_4'));
+      await tester.scrollUntilVisible(
+        last,
+        600,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+      expect(find.text('Answered 1 of 60'), findsOneWidget);
     });
   });
 }

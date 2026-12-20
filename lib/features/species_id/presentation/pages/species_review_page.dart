@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/app/app_exit_guard.dart';
@@ -10,7 +12,9 @@ import 'package:submersion/features/species_id/presentation/providers/species_re
 import 'package:submersion/features/species_id/presentation/widgets/species_review_another.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_preview.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
-import 'package:submersion/features/species_id/presentation/widgets/species_review_section_heading.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_answer_menu.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_dive_header.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_progress.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -24,6 +28,10 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 /// here until Save, which writes them as one History entry; Cancel or
 /// leaving with decisions asks first. No unlock is needed: the page is a
 /// deliberate mode with its own Save, like bulk edit.
+/// How wide the column of species cards grows on a wide window (issue
+/// #5996): past this a card's photos, name and buttons drift apart.
+const double kReviewMaxWidth = 720;
+
 class SpeciesReviewPage extends ConsumerStatefulWidget {
   const SpeciesReviewPage({super.key, required this.scope});
 
@@ -95,6 +103,12 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     final heading = widget.scope is DiveReviewScope && groups.isNotEmpty
         ? _heading(l10n, groups.first)
         : null;
+    // One dive's review is that dive: its answers sit in the app bar and
+    // its cards need no heading. The log heads each dive, with its own
+    // menu, and the app bar answers every dive.
+    final headed = widget.scope is LogReviewScope || groups.length > 1;
+    final rows = [for (final group in groups) ..._rowsOf(group)];
+    final done = rows.where(_edits.value.isRowSettled).length;
 
     return PopScope(
       canPop: !_dirty && !_saving,
@@ -125,6 +139,14 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             ],
           ),
           actions: [
+            SpeciesReviewAnswerMenu(
+              key: const ValueKey('species_review_answer_menu'),
+              answers: headed
+                  ? _acrossDives(l10n, groups)
+                  : groups.isEmpty
+                  ? const []
+                  : _answers(l10n, groups.single),
+            ),
             AppBarTextAction(
               key: const ValueKey('species_review_save'),
               label: l10n.common_action_save,
@@ -132,6 +154,9 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
               onPressed: _dirty && !_saving ? () => _save(groups) : null,
             ),
           ],
+          bottom: rows.isEmpty
+              ? null
+              : SpeciesReviewProgress(done: done, total: rows.length),
         ),
         body: groupsAsync.isLoading && groupsAsync.value == null
             ? const Center(child: CircularProgressIndicator())
@@ -140,86 +165,96 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             ? Center(child: Text(l10n.common_error_tryAgain))
             : groups.isEmpty
             ? Center(child: Text(l10n.speciesReview_nothing))
-            : ListView(
-                padding: const EdgeInsets.only(bottom: Spacing.s24),
-                children: [
-                  ?_acrossDives(context, groups, tagged: true),
-                  ?_acrossDives(context, groups, tagged: false),
-                  for (final group in groups) ..._group(context, group),
-                ],
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  // A column a card can be read in at any width: on a wide
+                  // window the cards keep to the middle.
+                  final side = math.max(
+                    Spacing.s12,
+                    (constraints.maxWidth - kReviewMaxWidth) / 2,
+                  );
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      side,
+                      Spacing.s8,
+                      side,
+                      Spacing.s24,
+                    ),
+                    children: [
+                      for (final group in groups)
+                        ..._group(context, group, headed: headed),
+                    ],
+                  );
+                },
               ),
       ),
     );
   }
 
-  List<Widget> _group(BuildContext context, ReviewGroup group) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final id = reviewGroupId(group);
-    final suggestedSettled = group.suggested.every(_edits.value.isRowSettled);
+  /// [group]'s rows in the order its cards show: the app's tags by the
+  /// names shown (the rules order them by their stored English names,
+  /// issue #656), then its suggestions as listed.
+  List<ReviewRow> _rowsOf(ReviewGroup group) => [
+    ..._tagsOf(group),
+    ...group.suggested,
+  ];
+
+  List<ReviewRow> _tagsOf(ReviewGroup group) => sortedByText(
+    group.tagged,
+    (row) => reviewRowName(context.l10n, row, packNamesNow(ref)),
+  );
+
+  List<Widget> _group(
+    BuildContext context,
+    ReviewGroup group, {
+    required bool headed,
+  }) {
+    final tags = _tagsOf(group);
+    final rows = [...tags, ...group.suggested];
+    Widget card(ReviewRow row, {required bool tagged}) => Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.s8),
+      child: _row(group, row, tagged: tagged),
+    );
     return [
-      if (widget.scope is LogReviewScope)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.s16,
-            Spacing.s20,
-            Spacing.s16,
-            0,
-          ),
-          child: Text(
-            _heading(l10n, group),
-            style: theme.textTheme.titleMedium,
-          ),
+      if (headed)
+        SpeciesReviewDiveHeader(
+          key: ValueKey('species_review_dive_${reviewGroupId(group)}'),
+          title: _heading(context.l10n, group),
+          done: rows.where(_edits.value.isRowSettled).length,
+          total: rows.length,
+          answers: _answers(context.l10n, group),
         ),
-      if (group.tagged.isNotEmpty) ...[
-        // Yes to all belongs to its section, so it sits in the section's
-        // heading rather than after a list of any length (issue #5127).
-        SpeciesReviewSectionHeading(
-          key: ValueKey('species_review_tagged_heading_$id'),
-          title: l10n.speciesReview_tagged,
-          actions: [
-            TextButton(
-              key: ValueKey('species_review_confirm_all_$id'),
-              onPressed: group.tagged.every(_edits.value.isRowSettled)
-                  ? null
-                  : () => _decide(group.tagged, keep: true),
-              child: Text(l10n.speciesReview_yesToAll),
-            ),
-          ],
+      for (final row in tags) card(row, tagged: true),
+      for (final row in group.suggested) card(row, tagged: false),
+    ];
+  }
+
+  /// [group]'s answers at once, each held until Save like any decision:
+  /// Yes to the app's tags, Yes or No to its suggestions (issues #5127 and
+  /// #5762). No only dismisses; a row already answered keeps its answer.
+  /// Those with nothing left to answer are left out.
+  List<ReviewAnswerAll> _answers(AppLocalizations l10n, ReviewGroup group) {
+    final id = reviewGroupId(group);
+    final tagsLeft = !group.tagged.every(_edits.value.isRowSettled);
+    final suggestionsLeft = !group.suggested.every(_edits.value.isRowSettled);
+    return [
+      if (tagsLeft)
+        ReviewAnswerAll(
+          key: ValueKey('species_review_confirm_all_$id'),
+          label: l10n.speciesReview_yesToTags,
+          onSelected: () => _decide(group.tagged, keep: true),
         ),
-        // The rules order the tags by their stored English names; list them
-        // by the names shown (issue #656).
-        for (final row in sortedByText(
-          group.tagged,
-          (row) => reviewRowName(l10n, row, packNamesNow(ref)),
-        ))
-          _row(group, row),
-      ],
-      if (group.suggested.isNotEmpty) ...[
-        // Once the app's tags are confirmed, the suggestions left keep the
-        // dive on the review list: they are answered at once too (issue
-        // #5762). No only dismisses; a row already answered keeps its answer.
-        SpeciesReviewSectionHeading(
-          key: ValueKey('species_review_suggested_heading_$id'),
-          title: l10n.speciesReview_suggested,
-          actions: [
-            TextButton(
-              key: ValueKey('species_review_add_all_$id'),
-              onPressed: suggestedSettled
-                  ? null
-                  : () => _decide(group.suggested, keep: true),
-              child: Text(l10n.speciesReview_yesToAll),
-            ),
-            TextButton(
-              key: ValueKey('species_review_dismiss_all_$id'),
-              onPressed: suggestedSettled
-                  ? null
-                  : () => _decide(group.suggested, keep: false),
-              child: Text(l10n.speciesReview_noToAll),
-            ),
-          ],
+      if (suggestionsLeft) ...[
+        ReviewAnswerAll(
+          key: ValueKey('species_review_add_all_$id'),
+          label: l10n.speciesReview_yesToSuggestions,
+          onSelected: () => _decide(group.suggested, keep: true),
         ),
-        for (final row in group.suggested) _row(group, row),
+        ReviewAnswerAll(
+          key: ValueKey('species_review_dismiss_all_$id'),
+          label: l10n.speciesReview_noToSuggestions,
+          onSelected: () => _decide(group.suggested, keep: false),
+        ),
       ],
     ];
   }
@@ -234,80 +269,67 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     _edits.value = edits;
   }
 
-  /// One answer over every dive, on top, where the app tagged ([tagged])
-  /// or suggests species in more than one dive: Yes to all for its tags,
-  /// Yes or No to all for its suggestions (issue #5762). Each dive keeps
-  /// its own in its sections.
-  Widget? _acrossDives(
-    BuildContext context,
-    List<ReviewGroup> groups, {
-    required bool tagged,
-  }) {
-    List<ReviewRow> rowsOf(ReviewGroup group) =>
-        tagged ? group.tagged : group.suggested;
-    final dives = [
-      for (final group in groups)
-        if (rowsOf(group).isNotEmpty) group,
+  /// One answer over every dive, in the app bar, where the app tagged or
+  /// suggests species in more than one dive (issue #5762). Each dive keeps
+  /// its own on its heading.
+  List<ReviewAnswerAll> _acrossDives(
+    AppLocalizations l10n,
+    List<ReviewGroup> groups,
+  ) {
+    List<ReviewRow> left(List<ReviewRow> Function(ReviewGroup) rowsOf) {
+      final dives = [
+        for (final group in groups)
+          if (rowsOf(group).isNotEmpty) group,
+      ];
+      if (dives.length < 2) return const [];
+      final rows = [for (final group in dives) ...rowsOf(group)];
+      return rows.every(_edits.value.isRowSettled) ? const [] : rows;
+    }
+
+    final tags = left((group) => group.tagged);
+    final suggestions = left((group) => group.suggested);
+    return [
+      if (tags.isNotEmpty)
+        ReviewAnswerAll(
+          key: const ValueKey('species_review_confirm_all_dives'),
+          label: l10n.speciesReview_yesToTagsAllDives,
+          onSelected: () => _decide(tags, keep: true),
+        ),
+      if (suggestions.isNotEmpty) ...[
+        ReviewAnswerAll(
+          key: const ValueKey('species_review_add_all_dives'),
+          label: l10n.speciesReview_yesToSuggestionsAllDives,
+          onSelected: () => _decide(suggestions, keep: true),
+        ),
+        ReviewAnswerAll(
+          key: const ValueKey('species_review_dismiss_all_dives'),
+          label: l10n.speciesReview_noToSuggestionsAllDives,
+          onSelected: () => _decide(suggestions, keep: false),
+        ),
+      ],
     ];
-    if (dives.length < 2) return null;
-    final rows = [for (final group in dives) ...rowsOf(group)];
-    final settled = rows.every(_edits.value.isRowSettled);
-    // A species on several dives is one species: a row's key names its
-    // species the same way in every group.
-    final species = {for (final row in rows) row.key}.length;
-    final l10n = context.l10n;
-    TextButton answer(String key, String label, {required bool keep}) =>
-        TextButton(
-          key: ValueKey(key),
-          onPressed: settled ? null : () => _decide(rows, keep: keep),
-          child: Text(label),
-        );
-    return SpeciesReviewSectionHeading(
-      summary: true,
-      title: tagged
-          ? l10n.speciesReview_taggedInDives(species, dives.length)
-          : l10n.speciesReview_suggestedInDives(species, dives.length),
-      actions: tagged
-          ? [
-              answer(
-                'species_review_confirm_all_dives',
-                l10n.speciesReview_yesToAllDives,
-                keep: true,
-              ),
-            ]
-          : [
-              answer(
-                'species_review_add_all_dives',
-                l10n.speciesReview_yesToAllDives,
-                keep: true,
-              ),
-              answer(
-                'species_review_dismiss_all_dives',
-                l10n.speciesReview_noToAllDives,
-                keep: false,
-              ),
-            ],
-    );
   }
 
-  Widget _row(ReviewGroup group, ReviewRow row) => SpeciesReviewRowTile(
-    row: row,
-    edits: _edits.value,
-    onRow: (keep) => _edits.value = keep == null
-        ? _edits.value.undoRow(row)
-        : _edits.value.decideRow(row, keep: keep),
-    onAnother: () => _nameRow(row),
-    // Looking closer keeps every decision: the preview holds the same ones.
-    onOpen: (index) => openSpeciesReviewPreview(
-      context,
-      scope: widget.scope,
-      groupId: reviewGroupId(group),
-      rowKey: row.key,
-      initialMediaId: reviewOrder(row)[index].media.id,
-      where: _heading(context.l10n, group),
-      edits: _edits,
-    ),
-  );
+  Widget _row(ReviewGroup group, ReviewRow row, {required bool tagged}) =>
+      SpeciesReviewRowTile(
+        row: row,
+        tagged: tagged,
+        edits: _edits.value,
+        onRow: (keep) => _edits.value = keep == null
+            ? _edits.value.undoRow(row)
+            : _edits.value.decideRow(row, keep: keep),
+        onAnother: () => _nameRow(row),
+        // Looking closer keeps every decision: the preview holds the same ones.
+        onOpen: (index) => openSpeciesReviewPreview(
+          context,
+          scope: widget.scope,
+          groupId: reviewGroupId(group),
+          rowKey: row.key,
+          initialMediaId: reviewOrder(row)[index].media.id,
+          where: _heading(context.l10n, group),
+          edits: _edits,
+        ),
+      );
 
   /// The row's Another species (issue #5854): what the diver names is held
   /// for every photo of [row] not yet answered, until Save.

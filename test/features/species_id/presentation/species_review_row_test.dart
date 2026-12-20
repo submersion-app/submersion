@@ -160,6 +160,7 @@ void main() {
       SpeciesReviewEdits edits = SpeciesReviewEdits.none,
       double textScale = 1,
       Locale locale = const Locale('en'),
+      bool tagged = true,
     }) async {
       rowCalls = [];
       opened = [];
@@ -181,6 +182,7 @@ void main() {
                 children: [
                   SpeciesReviewRowTile(
                     row: r,
+                    tagged: tagged,
                     edits: edits,
                     onRow: rowCalls.add,
                     onAnother: () => anotherCalls++,
@@ -266,17 +268,18 @@ void main() {
         find.byKey(const ValueKey('species_review_another_s:sp1')),
         findsNothing,
       );
-      expect(find.byKey(const ValueKey('species_review_badge_m0')), findsOne);
+      expect(find.byIcon(Icons.change_circle), findsOne);
+      expect(find.byKey(const ValueKey('species_review_undo_s:sp1')), findsOne);
     });
 
-    testWidgets('a row of 40 photos on a phone is one line with +36', (
+    testWidgets('a row of 40 photos on a phone is one line with +38', (
       tester,
     ) async {
       await pump(tester, row(1));
       final oneHigh = tester.getSize(find.byType(SpeciesReviewRowTile)).height;
       await pump(tester, row(40));
 
-      expect(find.descendant(of: more, matching: find.text('+36')), findsOne);
+      expect(find.descendant(of: more, matching: find.text('+38')), findsOne);
       expect(
         find.byWidgetPredicate(
           (w) =>
@@ -285,10 +288,10 @@ void main() {
                 'species_review_crop_',
               ),
         ),
-        findsNWidgets(4),
+        findsNWidgets(2),
       );
       expect(tester.getSize(find.byType(SpeciesReviewRowTile)).height, oneHigh);
-      expect(find.bySemanticsLabel('36 more photos'), findsOne);
+      expect(find.bySemanticsLabel('38 more photos'), findsOne);
     });
 
     testWidgets('each crop reads its species and place', (tester) async {
@@ -305,7 +308,7 @@ void main() {
     testWidgets('tapping +N opens the first hidden photo', (tester) async {
       await pump(tester, row(40));
       await tester.tap(more);
-      expect(opened, [4]);
+      expect(opened, [2]);
     });
 
     testWidgets('a decided crop shows its badge', (tester) async {
@@ -334,6 +337,73 @@ void main() {
       expect(rowCalls, [true, false]);
     });
 
+    testWidgets('a card asks whether the species is right, under the '
+        'photos, and says the app tagged it (issue #5996)', (tester) async {
+      await pump(tester, row(2));
+      final question = find.text('Is this the right species?');
+      expect(question, findsOne);
+      expect(find.text('The app tagged this'), findsOne);
+      expect(
+        tester.getTopLeft(question).dy,
+        greaterThan(tester.getBottomLeft(crop('m0')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.byType(FilledButton)).dy,
+        greaterThan(tester.getBottomLeft(question).dy),
+      );
+    });
+
+    testWidgets('a suggested species says the app suggests it', (tester) async {
+      await pump(tester, row(2), tagged: false);
+      expect(find.text('The app suggests this'), findsOne);
+      expect(find.text('The app tagged this'), findsNothing);
+    });
+
+    testWidgets('the photos lead the card, larger than a strip\'s crops', (
+      tester,
+    ) async {
+      await pump(tester, row(2));
+      expect(tester.getSize(crop('m0')), const Size.square(kReviewCardCrop));
+      expect(kReviewCardCrop, greaterThan(kReviewCrop));
+    });
+
+    testWidgets('an answered card folds to one line, with its icon', (
+      tester,
+    ) async {
+      final r = row(3);
+      await pump(tester, r);
+      final open = tester.getSize(find.byType(SpeciesReviewRowTile)).height;
+      await pump(
+        tester,
+        r,
+        edits: SpeciesReviewEdits.none.decideRow(r, keep: true),
+      );
+
+      expect(
+        tester.getSize(find.byType(SpeciesReviewRowTile)).height,
+        lessThan(open / 2),
+      );
+      expect(find.text('Tagged'), findsOne);
+      expect(find.byIcon(Icons.check_circle), findsOne);
+      expect(find.text('Is this the right species?'), findsNothing);
+      // One crop stays, and still opens the preview.
+      await tester.tap(crop('m0'));
+      expect(opened, [0]);
+    });
+
+    testWidgets('a card answered No reads Not tagged with a cross', (
+      tester,
+    ) async {
+      final r = row(2);
+      await pump(
+        tester,
+        r,
+        edits: SpeciesReviewEdits.none.decideRow(r, keep: false),
+      );
+      expect(find.text('Not tagged'), findsOne);
+      expect(find.byIcon(Icons.cancel), findsOne);
+    });
+
     testWidgets('a settled row shows its result and Undo', (tester) async {
       final r = row(2);
       await pump(
@@ -344,6 +414,7 @@ void main() {
             .decideItem(r, r.items[1], keep: false),
       );
       expect(find.text('Tagged on 1 of 2'), findsOne);
+      expect(find.byIcon(Icons.rule), findsOne);
       await tester.tap(find.byKey(const ValueKey('species_review_undo_s:sp1')));
       expect(rowCalls, [null]);
     });
@@ -409,13 +480,13 @@ void main() {
       tester,
     ) async {
       await pump(tester, row(500), textScale: 2);
-      expect(find.text('+496'), findsOne);
+      expect(find.text('+498'), findsOne);
       final tile = tester.getRect(more);
-      final text = tester.getRect(find.text('+496'));
+      final text = tester.getRect(find.text('+498'));
       expect(text.width, lessThanOrEqualTo(tile.width));
       expect(text.height, lessThanOrEqualTo(tile.height));
       // One line, scaled down to fit, not broken over several.
-      final paragraph = tester.renderObject<RenderParagraph>(find.text('+496'));
+      final paragraph = tester.renderObject<RenderParagraph>(find.text('+498'));
       expect(
         paragraph.size.width,
         greaterThanOrEqualTo(

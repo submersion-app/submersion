@@ -39,10 +39,7 @@ void main() {
     final provider = memo.providerFor(('m1', 'i1'), CropFile(file));
     expect(provider, isA<FileImage>());
     expect((provider as FileImage).file.path, file.path);
-    expect(
-      memo.providerFor(('m1', 'i1'), CropFile(file)),
-      same(provider),
-    );
+    expect(memo.providerFor(('m1', 'i1'), CropFile(file)), same(provider));
   });
 
   test('the crop drawn longest ago is forgotten past the limit', () {

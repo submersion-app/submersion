@@ -95708,30 +95708,6 @@ abstract class AppLocalizations {
   /// **'Species to review'**
   String get speciesReview_title;
 
-  /// No description provided for @speciesReview_tagged.
-  ///
-  /// In en, this message translates to:
-  /// **'The app tagged these'**
-  String get speciesReview_tagged;
-
-  /// No description provided for @speciesReview_suggested.
-  ///
-  /// In en, this message translates to:
-  /// **'The app thinks these might be'**
-  String get speciesReview_suggested;
-
-  /// No description provided for @speciesReview_taggedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_taggedInDives(int species, int dives);
-
-  /// No description provided for @speciesReview_suggestedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_suggestedInDives(int species, int dives);
-
   /// No description provided for @speciesReview_onPhotos.
   ///
   /// In en, this message translates to:
@@ -95947,29 +95923,59 @@ abstract class AppLocalizations {
   /// **'Another species on {count} of {total}'**
   String speciesReview_resultAnother(int count, int total);
 
-  /// No description provided for @speciesReview_yesToAll.
+  /// The question above a species card's Yes, No and Another species on Species to review, for a species the app tagged or suggested alike.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all'**
-  String get speciesReview_yesToAll;
+  /// **'Is this the right species?'**
+  String get speciesReview_rightSpecies;
 
-  /// No description provided for @speciesReview_yesToAllDives.
+  /// Under the Species to review title: how many species are answered so far, of all listed.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all dives'**
-  String get speciesReview_yesToAllDives;
+  /// **'Answered {done} of {total}'**
+  String speciesReview_progress(int done, int total);
 
-  /// The Suggested section's button that dismisses every suggestion not yet answered, held until Save.
+  /// Tooltip of the menu that answers every species of a dive, or of every dive, at once.
   ///
   /// In en, this message translates to:
-  /// **'No to all'**
-  String get speciesReview_noToAll;
+  /// **'Answer all'**
+  String get speciesReview_answerAll;
 
-  /// The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save.
+  /// Menu item: confirm every species the app tagged on this dive and not yet answered, held until Save.
   ///
   /// In en, this message translates to:
-  /// **'No to all dives'**
-  String get speciesReview_noToAllDives;
+  /// **'Yes to all the app\'s tags'**
+  String get speciesReview_yesToTags;
+
+  /// Menu item: add every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to all suggestions'**
+  String get speciesReview_yesToSuggestions;
+
+  /// Menu item: dismiss every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all suggestions'**
+  String get speciesReview_noToSuggestions;
+
+  /// Menu item on the whole-log review: confirm every species the app tagged, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to the app\'s tags on every dive'**
+  String get speciesReview_yesToTagsAllDives;
+
+  /// Menu item on the whole-log review: add every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to suggestions on every dive'**
+  String get speciesReview_yesToSuggestionsAllDives;
+
+  /// Menu item on the whole-log review: dismiss every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'No to suggestions on every dive'**
+  String get speciesReview_noToSuggestionsAllDives;
 
   /// The tile at the end of a crop strip; its label reads the full count.
   ///

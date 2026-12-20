@@ -27,9 +27,9 @@ class _Saver implements SpeciesReviewSaver {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// The Suggested section answers all its rows at once too (issue #5762):
-/// once Yes to all and Save confirm the app's tags, the suggestions left
-/// keep the dive's "to review" link, and had no bulk answer of their own.
+/// Answering many species at once (issues #5762 and #5996): a dive's
+/// tags or suggestions from the menu on its heading, or in the app bar on
+/// one dive's review, and every dive's from the app bar on the log.
 void main() {
   const scope = DiveReviewScope('d1');
   late _Saver saver;
@@ -147,30 +147,47 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  final heading = find.byKey(
-    const ValueKey('species_review_suggested_heading_d1'),
-  );
-  final yesToAll = find.byKey(const ValueKey('species_review_add_all_d1'));
-  final noToAll = find.byKey(const ValueKey('species_review_dismiss_all_d1'));
   final save = find.byKey(const ValueKey('species_review_save'));
+  final appBarMenu = find.byKey(const ValueKey('species_review_answer_menu'));
+  Finder item(String key) => find.byKey(ValueKey(key));
 
-  testWidgets('with only suggestions left, the section heading offers Yes '
-      'to all and No to all', (tester) async {
+  Finder diveMenu(String diveId) => find.descendant(
+    of: find.byKey(ValueKey('species_review_dive_$diveId')),
+    matching: find.byType(PopupMenuButton<int>),
+  );
+
+  /// Taps a card's button, scrolled into view first: a card is tall.
+  Future<void> tapOnCard(WidgetTester tester, String key) async {
+    final button = find.byKey(ValueKey(key));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> choose(WidgetTester tester, Finder menu, String key) async {
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(item(key));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('with only suggestions left, one dive\'s app bar offers Yes '
+      'and No to all its suggestions, and nothing for tags', (tester) async {
     await pump(tester, suggested: suggestedRows);
 
-    expect(find.text('The app thinks these might be'), findsOneWidget);
-    expect(find.descendant(of: heading, matching: yesToAll), findsOneWidget);
-    expect(find.descendant(of: heading, matching: noToAll), findsOneWidget);
-    expect(find.text('Yes to all'), findsOneWidget);
-    expect(find.text('No to all'), findsOneWidget);
+    await tester.tap(appBarMenu);
+    await tester.pumpAndSettle();
+    expect(find.text('Yes to all suggestions'), findsOneWidget);
+    expect(find.text('No to all suggestions'), findsOneWidget);
+    expect(item('species_review_confirm_all_d1'), findsNothing);
   });
 
-  testWidgets('Yes to all adds every suggestion, and only the suggestions, '
-      'held until Save', (tester) async {
+  testWidgets('Yes to all suggestions adds every suggestion, and only the '
+      'suggestions, held until Save', (tester) async {
     await pump(tester, taggedRows: [tagRow], suggested: suggestedRows);
 
-    await tester.tap(yesToAll);
-    await tester.pumpAndSettle();
+    await choose(tester, appBarMenu, 'species_review_add_all_d1');
     expect(saver.saved, isEmpty);
 
     await tester.tap(save);
@@ -181,14 +198,12 @@ void main() {
     expect(edits.decisionFor('s:sp1', 'a'), isNull);
   });
 
-  testWidgets('No to all dismisses the rest and keeps a row already '
-      'answered', (tester) async {
+  testWidgets('No to all suggestions dismisses the rest and keeps a row '
+      'already answered', (tester) async {
     await pump(tester, suggested: suggestedRows);
 
-    await tester.tap(find.byKey(const ValueKey('species_review_keep_g:1')));
-    await tester.pumpAndSettle();
-    await tester.tap(noToAll);
-    await tester.pumpAndSettle();
+    await tapOnCard(tester, 'species_review_keep_g:1');
+    await choose(tester, appBarMenu, 'species_review_dismiss_all_d1');
     await tester.tap(save);
     await tester.pumpAndSettle();
 
@@ -197,39 +212,36 @@ void main() {
     expect(edits.decisionFor('g:2', 'c'), ReviewDecision.dismiss);
   });
 
-  testWidgets('with every suggestion answered, neither has anything left to '
-      'do', (tester) async {
+  testWidgets('with everything answered, there is no menu', (tester) async {
     await pump(tester, suggested: suggestedRows);
 
-    await tester.tap(noToAll);
-    await tester.pumpAndSettle();
+    await choose(tester, appBarMenu, 'species_review_dismiss_all_d1');
 
-    expect(tester.widget<TextButton>(yesToAll).onPressed, isNull);
-    expect(tester.widget<TextButton>(noToAll).onPressed, isNull);
+    expect(find.byType(PopupMenuButton<int>), findsNothing);
   });
 
-  testWidgets('the tagged section\'s Yes to all leaves the suggestions '
-      'unanswered', (tester) async {
+  testWidgets('Yes to all the app\'s tags leaves the suggestions to answer', (
+    tester,
+  ) async {
     await pump(tester, taggedRows: [tagRow], suggested: suggestedRows);
 
-    await tester.tap(
-      find.byKey(const ValueKey('species_review_confirm_all_d1')),
-    );
-    await tester.pumpAndSettle();
+    await choose(tester, appBarMenu, 'species_review_confirm_all_d1');
 
-    expect(tester.widget<TextButton>(yesToAll).onPressed, isNotNull);
-    expect(tester.widget<TextButton>(noToAll).onPressed, isNotNull);
+    await tester.tap(appBarMenu);
+    await tester.pumpAndSettle();
+    expect(item('species_review_confirm_all_d1'), findsNothing);
+    expect(item('species_review_add_all_d1'), findsOneWidget);
+    expect(item('species_review_dismiss_all_d1'), findsOneWidget);
   });
 
-  testWidgets('on the whole log, a dive\'s Yes to all answers that dive\'s '
+  testWidgets('on the whole log, a dive\'s menu answers that dive\'s '
       'suggestions only', (tester) async {
     await pumpLog(tester, [
       diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
       diveOf('d2', 2, suggested: [rowIn('d2', 'g:2', 'c')]),
     ]);
 
-    await tester.tap(yesToAll);
-    await tester.pumpAndSettle();
+    await choose(tester, diveMenu('d1'), 'species_review_add_all_d1');
     await tester.tap(save);
     await tester.pumpAndSettle();
 
@@ -238,43 +250,30 @@ void main() {
     expect(edits.decisionFor('g:2', 'c'), isNull);
   });
 
-  group('over several dives, one answer on top for every suggestion', () {
-    final addAllDives = find.byKey(
-      const ValueKey('species_review_add_all_dives'),
-    );
-    final dismissAllDives = find.byKey(
-      const ValueKey('species_review_dismiss_all_dives'),
-    );
+  group('over several dives, the app bar answers them all', () {
     final twoDives = [
       diveOf('d1', 1, tagged: [tagRow], suggested: [rowIn('d1', 'g:1', 'b')]),
       diveOf('d2', 2, suggested: [rowIn('d2', 'g:2', 'c')]),
     ];
 
-    testWidgets('it says how many species in how many dives', (tester) async {
-      await pumpLog(tester, twoDives);
-
-      expect(find.text('2 suggested species in 2 dives'), findsOneWidget);
-      expect(find.text('Yes to all dives'), findsOneWidget);
-      expect(find.text('No to all dives'), findsOneWidget);
-    });
-
-    testWidgets('a species suggested on several dives counts once', (
+    testWidgets('it offers Yes and No to every dive\'s suggestions', (
       tester,
     ) async {
-      await pumpLog(tester, [
-        diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
-        diveOf('d2', 2, suggested: [rowIn('d2', 'g:1', 'c')]),
-      ]);
-
-      expect(find.text('1 suggested species in 2 dives'), findsOneWidget);
-    });
-
-    testWidgets('Yes to all dives adds every dive\'s suggestions and leaves '
-        'the app\'s tags unanswered', (tester) async {
       await pumpLog(tester, twoDives);
 
-      await tester.tap(addAllDives);
+      await tester.tap(appBarMenu);
       await tester.pumpAndSettle();
+      expect(find.text('Yes to suggestions on every dive'), findsOneWidget);
+      expect(find.text('No to suggestions on every dive'), findsOneWidget);
+      // Only one dive has the app's tags: its own menu answers them.
+      expect(item('species_review_confirm_all_dives'), findsNothing);
+    });
+
+    testWidgets('Yes to suggestions on every dive adds them and leaves the '
+        'app\'s tags unanswered', (tester) async {
+      await pumpLog(tester, twoDives);
+
+      await choose(tester, appBarMenu, 'species_review_add_all_dives');
       expect(saver.saved, isEmpty);
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -285,17 +284,22 @@ void main() {
       expect(edits.decisionFor('s:sp1', 'a'), isNull);
     });
 
-    testWidgets('No to all dives dismisses the rest, keeps an earlier '
-        'answer, and then has nothing left to do', (tester) async {
+    testWidgets('No to suggestions on every dive dismisses the rest, keeps '
+        'an earlier answer, and then has nothing left to offer', (
+      tester,
+    ) async {
       await pumpLog(tester, twoDives);
 
-      await tester.tap(find.byKey(const ValueKey('species_review_keep_g:1')));
+      await tapOnCard(tester, 'species_review_keep_g:1');
+      await choose(tester, appBarMenu, 'species_review_dismiss_all_dives');
+
+      await tester.tap(appBarMenu);
       await tester.pumpAndSettle();
-      await tester.tap(dismissAllDives);
+      expect(item('species_review_add_all_dives'), findsNothing);
+      expect(item('species_review_dismiss_all_dives'), findsNothing);
+      await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
 
-      expect(tester.widget<TextButton>(addAllDives).onPressed, isNull);
-      expect(tester.widget<TextButton>(dismissAllDives).onPressed, isNull);
       await tester.tap(save);
       await tester.pumpAndSettle();
       final edits = saver.saved.single;
@@ -303,63 +307,21 @@ void main() {
       expect(edits.decisionFor('g:2', 'c'), ReviewDecision.dismiss);
     });
 
-    testWidgets('it sits on top, after the tags\' Yes to all dives', (
-      tester,
-    ) async {
-      await pumpLog(tester, [
-        diveOf('d1', 1, tagged: [tagRow], suggested: [rowIn('d1', 'g:1', 'b')]),
-        diveOf(
-          'd2',
-          2,
-          tagged: [
-            ReviewRow(
-              key: 's:sp2',
-              species: const Species(
-                id: 'sp2',
-                commonName: 'Fish sp2',
-                category: SpeciesCategory.fish,
-              ),
-              items: [
-                ReviewItem(
-                  media: testMediaItem(id: 'e', diveId: 'd2'),
-                  tag: MediaSpeciesTag(
-                    id: 't-e',
-                    mediaId: 'e',
-                    speciesId: 'sp2',
-                    createdAt: DateTime.utc(2026),
-                    unconfirmed: true,
-                  ),
-                ),
-              ],
-            ),
-          ],
-          suggested: [rowIn('d2', 'g:2', 'c')],
-        ),
-      ]);
-
-      final tagsOnTop = find.byKey(
-        const ValueKey('species_review_confirm_all_dives'),
-      );
-      expect(
-        tester.getTopLeft(addAllDives).dy,
-        greaterThan(tester.getTopLeft(tagsOnTop).dy),
-      );
-      expect(
-        tester.getTopLeft(addAllDives).dy,
-        lessThan(tester.getTopLeft(find.textContaining('Dive 1')).dy),
-      );
-    });
-
-    testWidgets('nothing on top when only one dive has suggestions', (
-      tester,
-    ) async {
+    testWidgets('nothing for every dive when only one dive has '
+        'suggestions', (tester) async {
       await pumpLog(tester, [
         diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
         diveOf('d2', 2, tagged: [tagRow]),
       ]);
 
-      expect(addAllDives, findsNothing);
-      expect(dismissAllDives, findsNothing);
+      expect(appBarMenu, findsOneWidget);
+      expect(
+        find.descendant(
+          of: appBarMenu,
+          matching: find.byType(PopupMenuButton<int>),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('on a phone, in a longer language, nothing overflows', (
@@ -369,66 +331,59 @@ void main() {
       tester.view.physicalSize = const Size(320, 900);
       addTearDown(tester.view.reset);
       await pumpLog(tester, twoDives, locale: const Locale('de'));
-
       expect(tester.takeException(), isNull);
-      expect(tester.getBottomRight(addAllDives).dx, lessThanOrEqualTo(320));
-      expect(tester.getBottomRight(dismissAllDives).dx, lessThanOrEqualTo(320));
+
+      await tester.tap(appBarMenu);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      for (final key in [
+        'species_review_add_all_dives',
+        'species_review_dismiss_all_dives',
+      ]) {
+        expect(tester.getBottomRight(item(key)).dx, lessThanOrEqualTo(320));
+      }
     });
   });
 
-  testWidgets('each section title is a heading to a screen reader', (
-    tester,
-  ) async {
+  testWidgets('each dive\'s heading is a heading to a screen reader, and '
+      'says how many of its species are answered', (tester) async {
     final handle = tester.ensureSemantics();
-    await pump(tester, taggedRows: [tagRow], suggested: suggestedRows);
+    await pumpLog(tester, [
+      diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
+      diveOf('d2', 2, suggested: suggestedRows),
+    ]);
 
-    for (final title in [
-      'The app tagged these',
-      'The app thinks these might be',
-    ]) {
-      expect(
-        tester.getSemantics(find.text(title)),
-        matchesSemantics(label: title, isHeader: true),
-      );
-    }
+    expect(
+      tester.getSemantics(find.text('Dive 1, Unknown Site')),
+      isSemantics(label: 'Dive 1, Unknown Site', isHeader: true),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('species_review_dive_d2')),
+        matching: find.text('Answered 0 of 2'),
+      ),
+      findsOneWidget,
+    );
     handle.dispose();
   });
 
-  group('at any width', () {
-    Future<void> at(WidgetTester tester, double width, Locale locale) async {
-      tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = Size(width, 900);
-      addTearDown(tester.view.reset);
-      await pump(tester, suggested: suggestedRows, locale: locale);
-    }
+  testWidgets('each card says whether the app tagged the species or only '
+      'suggests it', (tester) async {
+    await pump(tester, taggedRows: [tagRow], suggested: suggestedRows);
 
-    testWidgets('a long heading and both buttons fit without overflow', (
-      tester,
-    ) async {
-      await at(tester, 320, const Locale('de'));
-
-      expect(tester.takeException(), isNull);
-      final width = tester.getSize(heading).width;
-      expect(tester.getBottomRight(yesToAll).dx, lessThanOrEqualTo(width));
-      expect(tester.getBottomRight(noToAll).dx, lessThanOrEqualTo(width));
-    });
-
-    testWidgets('on a desktop both buttons sit beside the heading', (
-      tester,
-    ) async {
-      await at(tester, 1000, const Locale('en'));
-
-      final title = find.text('The app thinks these might be');
-      for (final button in [yesToAll, noToAll]) {
-        expect(
-          tester.getTopLeft(button).dy,
-          lessThan(tester.getBottomLeft(title).dy),
-        );
-        expect(
-          tester.getTopLeft(button).dx,
-          greaterThan(tester.getTopRight(title).dx),
-        );
-      }
-    });
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('species_review_row_s:sp1_a')),
+        matching: find.text('The app tagged this'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('species_review_row_g:1_b')),
+        matching: find.text('The app suggests this'),
+      ),
+      findsOneWidget,
+    );
   });
 }
