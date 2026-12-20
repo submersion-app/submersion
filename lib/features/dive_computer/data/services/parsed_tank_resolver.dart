@@ -4,6 +4,7 @@ import 'package:submersion/core/profile/surfacing_pressure.dart';
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 
+part 'parsed_tank_resolver_ccr_bailout.dart';
 part 'parsed_tank_resolver_ccr_diluent.dart';
 
 /// Resolve a parsed dive's gas mixes to concrete cylinders, shared by the
@@ -128,8 +129,9 @@ List<BreathedGas> breathedGasSequence(pigeon.ParsedDive parsed) {
 
 /// The [TankRole] of a cylinder with no transmitter holding the gas mix at
 /// [gasIndex] in `parsed.gasMixes`: the role [resolveParsedTanks] gives the
-/// same gas, so the gas's own usage tag and, on a rebreather dive, the bailout
-/// ranking apply. An inferred diluent (issue #1801) counts as a usage tag.
+/// same gas, so the gas's own usage tag and, on a rebreather dive, the
+/// bailout rule apply. An inferred diluent (issue #1801) counts as a usage
+/// tag.
 TankRole sensorlessTankRole(pigeon.ParsedDive parsed, int gasIndex) {
   final gasMixes = _gasMixesWithInferredDiluent(
     parsed,
@@ -245,8 +247,8 @@ _ResolvedCylinders _resolveCylinders(
     // A tank record with no usage tag of its own that the computer linked to
     // a gas holds that gas, so it takes the role the gas gets with no tank
     // record: the gas mix's tag (an inferred diluent included) and on CCR the
-    // bailout ranking (issue #1801; Divesoft and Atomics link every gas this
-    // way). One placed only by its pressure falling keeps the threshold: an
+    // bailout rule (issues #1801 and #5801; Divesoft and Atomics link every
+    // gas this way). One placed only by its pressure falling keeps the threshold: an
     // unused bailout cools while the diver is on the loop, too.
     final untagged = tank.usage == null || tank.usage == 0;
     final role = untagged && gasIndex != null && gasIndex == tank.gasMixIndex
@@ -312,7 +314,7 @@ _ResolvedCylinders _resolveCylinders(
   // every real tank/sample index so they never capture per-sample pressure.
   // These are sensorless cylinders, so they get the same roles a tankless dive
   // gives its gases: the gas's own usage tag first, then on CCR the bailout
-  // ranking (issue #2318). The breathed diluent goes first, so a dive whose
+  // rule (issues #2318 and #5801). The breathed diluent goes first, so a dive whose
   // diluent has no transmitter still gets the one used, not merely the first
   // programmed one, from [resolveDiluentGas].
   final breathedDiluent = _breathedDiluentIndex(parsed.samples, gasMixes);
@@ -420,32 +422,25 @@ String openCircuitGasRole(double o2Percent) =>
 /// -- the flag only says the gas is on a sidemount cylinder, not which side,
 /// so it cannot pick between the two.
 ///
-/// For a dive recognized as CCR, the gases left with no reported usage are
-/// the open-circuit bailout candidates and are ranked against each other
-/// instead of scored in isolation:
-/// 1. Bottom gas: the lowest O2 percentage among every gas of the dive with no
-///    reported usage (one on a transmitter included) becomes
-///    [TankRole.bailout]; a tie is broken by the higher helium percentage,
-///    and a further tie gives Bailout to every still-tied gas. A gas that
-///    only loses the helium tie-break gets no automatic Bailout role and
-///    falls through to the next rule.
-/// 2. Deco: every still-unassigned gas at or above the same 41% O2
-///    threshold [_inferRole] uses for open circuit ([_decoMinO2Percent])
-///    becomes [TankRole.deco].
-/// 3. Stage: everything still unassigned becomes [TankRole.stage].
+/// On a dive recognized as CCR every gas left with no reported usage is an
+/// open-circuit gas, and every open-circuit gas a CCR diver carries is there
+/// to bail out to, so each becomes [TankRole.bailout] (issue #5801). Before
+/// #5801 they were ranked with the open-circuit heuristic instead (see
+/// [ccrGasRolesRankedBefore5801]), so deco and intermediate bailouts came in
+/// as Deco and Stage.
 ///
-/// The ranking needs a known diluent: without one the diluent itself, often
-/// the leanest gas, would be ranked as the bottom bailout (issue #1801). So a
-/// CCR dive with no diluent among [gasMixes], tagged or inferred, and any other
-/// recognized dive mode, keep [_inferRole]'s original single-threshold
-/// heuristic for a gas with no reported usage.
+/// That needs a known diluent: without one the diluent itself would be
+/// taken for a bailout (issue #1801). So a CCR dive with no diluent among
+/// [gasMixes], tagged or inferred, and any other recognized dive mode, keep
+/// [_inferRole]'s single-threshold heuristic for a gas with no reported
+/// usage.
 Map<int, String> _inferSensorlessRoles(
   List<pigeon.GasMix> gasMixes,
   List<int> indices,
   String? diveMode,
 ) {
   final roles = <int, String>{};
-  final unranked = <int>[];
+  final untagged = <int>[];
   for (final i in indices) {
     final g = gasMixes[i];
     // Keep in step with _hasReportedUsage.
@@ -457,54 +452,25 @@ Map<int, String> _inferSensorlessRoles(
       case 3: // DC_USAGE_SIDEMOUNT
         roles[i] = TankRole.backGas.name;
       default:
-        unranked.add(i);
+        untagged.add(i);
     }
   }
 
   if (diveMode != 'ccr' || !gasMixes.any((g) => g.usage == _diluentUsage)) {
-    for (final i in unranked) {
+    for (final i in untagged) {
       roles[i] = _inferRole(null, gasMixes[i].o2Percent);
     }
     return roles;
   }
 
-  if (unranked.isNotEmpty) {
-    // Ranked against every gas of the dive with no reported usage, including
-    // one a transmitter claimed: a bailout cylinder on its own transmitter is
-    // still the bottom gas, and leaving it out would promote the leanest
-    // remaining gas (say a 50% deco gas) to Bailout (review on #2318).
-    final candidates = [
-      for (var i = 0; i < gasMixes.length; i++)
-        if (!_hasReportedUsage(gasMixes[i])) i,
-    ];
-    final lowestO2 = candidates
-        .map((i) => gasMixes[i].o2Percent)
-        .reduce((a, b) => a < b ? a : b);
-    final atLowestO2 = candidates.where(
-      (i) => _nearlyEqualPercent(gasMixes[i].o2Percent, lowestO2),
-    );
-    final highestHeAtLowestO2 = atLowestO2
-        .map((i) => gasMixes[i].hePercent)
-        .reduce((a, b) => a > b ? a : b);
-    for (final i in atLowestO2) {
-      if (unranked.contains(i) &&
-          _nearlyEqualPercent(gasMixes[i].hePercent, highestHeAtLowestO2)) {
-        roles[i] = TankRole.bailout.name;
-      }
-    }
-    for (final i in unranked) {
-      if (roles.containsKey(i)) continue;
-      roles[i] = gasMixes[i].o2Percent >= _decoMinO2Percent
-          ? TankRole.deco.name
-          : TankRole.stage.name;
-    }
+  for (final i in untagged) {
+    roles[i] = TankRole.bailout.name;
   }
-
   return roles;
 }
 
 /// Whether the computer tagged [gas] with a usage that fixes its role
-/// (oxygen, diluent or sidemount), taking it out of the bailout ranking.
+/// (oxygen, diluent or sidemount), so it is never an open-circuit bailout.
 bool _hasReportedUsage(pigeon.GasMix gas) =>
     gas.usage == 1 || gas.usage == 2 || gas.usage == 3;
 
@@ -512,8 +478,7 @@ bool _hasReportedUsage(pigeon.GasMix gas) =>
 /// noise. Each of the four platform converters independently computes
 /// `fraction * 100.0` from the native `dc_gasmix_t`, so two mixes the diver
 /// set to the same nominal percentage can differ by a few ULPs; an exact
-/// `==` would then miss a real tie in [_inferSensorlessRoles]'s bailout
-/// ranking.
+/// `==` would then miss a real tie in [_rankedBailoutCandidates].
 bool _nearlyEqualPercent(double a, double b) => (a - b).abs() < 1e-6;
 
 /// The gas-mix index (position in [gasMixes]) for [tank], preferring the

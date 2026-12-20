@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/certifications/data/repositories/certification_repository.dart';
@@ -137,6 +138,74 @@ void main() {
           expect(cleared.additionalCredentials, isEmpty);
         },
       );
+    });
+
+    group('credentialCardNumbers (issue #5734)', () {
+      Certification vdst() =>
+          createTestCert(
+            name: 'DTSA*',
+            agency: 'vdst',
+            cardNumber: 'VDST-1',
+          ).copyWith(
+            additionalCredentials: const [
+              CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+            ],
+            credentialCardNumbers: const {'cmas': 'GER/F00-1'},
+          );
+
+      test('persist and reload by agency', () async {
+        final created = await repository.createCertification(vdst());
+        final reloaded = await repository.getCertificationById(created.id);
+        expect(reloaded!.credentialCardNumbers, {'cmas': 'GER/F00-1'});
+        expect(reloaded.cardNumber, 'VDST-1');
+
+        final listed = await repository.getAllCertifications();
+        expect(listed.single.credentialCardNumbers, {'cmas': 'GER/F00-1'});
+      });
+
+      test('a save drops numbers of agencies the card no longer lists, '
+          'and blank ones', () async {
+        final created = await repository.createCertification(
+          vdst().copyWith(
+            credentialCardNumbers: const {
+              'cmas': ' GER/F00-1 ',
+              'ffessm': 'F-9',
+              'vdst': 'X',
+            },
+          ),
+        );
+        final reloaded = await repository.getCertificationById(created.id);
+        expect(reloaded!.credentialCardNumbers, {'cmas': 'GER/F00-1'});
+
+        await repository.updateCertification(
+          reloaded.copyWith(additionalCredentials: const []),
+        );
+        final row = await DatabaseService.instance.database
+            .customSelect(
+              'SELECT credential_card_numbers FROM certifications '
+              "WHERE id = '${created.id}'",
+            )
+            .getSingle();
+        expect(row.data['credential_card_numbers'], isNull);
+      });
+
+      test('a malformed column reads as no numbers', () async {
+        final created = await repository.createCertification(vdst());
+        await DatabaseService.instance.database.customStatement(
+          "UPDATE certifications SET credential_card_numbers = 'not json' "
+          "WHERE id = '${created.id}'",
+        );
+        final reloaded = await repository.getCertificationById(created.id);
+        expect(reloaded!.credentialCardNumbers, isEmpty);
+        expect(await repository.searchCertifications('x'), isA<List>());
+      });
+
+      test('search finds an extra credential number', () async {
+        await repository.createCertification(vdst());
+        await repository.createCertification(createTestCert(name: 'Other'));
+        final results = await repository.searchCertifications('F00-1');
+        expect(results.map((c) => c.name), ['DTSA*']);
+      });
     });
 
     group('getCertificationById', () {

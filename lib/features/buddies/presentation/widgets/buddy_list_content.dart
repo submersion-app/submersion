@@ -17,7 +17,6 @@ import 'package:submersion/shared/widgets/master_detail/list_position_restorer.d
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
-import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -29,18 +28,20 @@ import 'package:submersion/shared/selection/selection_app_bar.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
-import 'package:submersion/core/constants/sort_options.dart';
-import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
-import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_grouping_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_grouped_list.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_sort_sheet.dart';
 import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
 import 'package:submersion/features/buddies/presentation/widgets/dense_buddy_list_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -57,7 +58,6 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_list_co
 import 'package:submersion/features/buddies/presentation/widgets/swap/swap_with_buddy_button.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
 
 /// Content widget for the buddy list, used in master-detail layout.
 ///
@@ -198,13 +198,28 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     if (target == null || !_scrollController.hasClients) return;
     final items = ref.read(filteredBuddiesWithDiveCountProvider).value;
     if (items == null) return;
-    final index = items.indexWhere((item) => item.buddy.id == target);
+    var index = items.indexWhere((item) => item.buddy.id == target);
     if (index < 0) return;
+    var rowCount = items.length;
+    // Grouped (issue #5814): headers, repeats and folds move the row.
+    if (ref.read(buddyListViewModeProvider) != ListViewMode.table) {
+      final (:favorites, :others) = pinFavoriteBuddiesToTop(
+        items,
+        ref.read(buddySortProvider),
+      );
+      final grouped = groupedScrollTarget(
+        ref,
+        [...favorites, ...others],
+        target,
+        filtered: ref.read(buddyQueryProvider) != null,
+      );
+      if (grouped != null) (index, rowCount) = (grouped.index, grouped.count);
+    }
     _lastScrolledToId = target;
     scrollToEstimatedRow(
       _scrollController,
       index: index,
-      rowCount: items.length,
+      rowCount: rowCount,
       jump: jump,
     );
   }
@@ -277,8 +292,23 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
   /// A held modifier turns a tap into an implicit entry -- the one path that
   /// still evaporates at zero checked, since touch has no gesture entry left.
   /// Shift extends from the anchor, falling back to the highlighted row.
-  void _handleRowTap(String id, List<BuddyWithDiveCount> buddies) {
-    final orderedIds = buddies.map((b) => b.buddy.id).toList();
+  void _handleRowTap(
+    String id,
+    List<BuddyWithDiveCount> buddies, {
+    String? section,
+  }) {
+    // Grouped (issue #5814): a range follows the order on screen, inside
+    // the section of the row clicked.
+    final orderedIds =
+        (ref.read(buddyListViewModeProvider) == ListViewMode.table
+            ? null
+            : groupedVisibleOrder(
+                ref,
+                buddies,
+                filtered: ref.read(buddyQueryProvider) != null,
+                preferSection: section,
+              )) ??
+        buddies.map((b) => b.buddy.id).toList();
     if (SelectableListScope.isShiftPressed()) {
       _selectRangeTo(id, orderedIds);
       return;
@@ -624,7 +654,9 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                       icon: const Icon(Icons.more_vert),
                       tooltip: context.l10n.buddies_action_moreOptions,
                       onSelected: (value) {
-                        if (value == 'import') {
+                        if (value == manageBuddyGroupsMenuValue) {
+                          openBuddyGroups(context);
+                        } else if (value == 'import') {
                           _importFromContacts(context);
                         } else if (value.startsWith('view_')) {
                           final mode = ListViewMode.fromName(
@@ -652,6 +684,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                             ],
                           ),
                           const PopupMenuDivider(),
+                          manageBuddyGroupsMenuItem(context),
                           PopupMenuItem(
                             value: 'import',
                             child: ListTile(
@@ -853,7 +886,9 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
             icon: const Icon(Icons.more_vert, size: 20),
             tooltip: context.l10n.buddies_action_moreOptions,
             onSelected: (value) {
-              if (value == 'import') {
+              if (value == manageBuddyGroupsMenuValue) {
+                openBuddyGroups(context);
+              } else if (value == 'import') {
                 _importFromContacts(context);
               } else if (value.startsWith('view_')) {
                 final mode = ListViewMode.fromName(
@@ -879,6 +914,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                   ],
                 ),
                 const PopupMenuDivider(),
+                manageBuddyGroupsMenuItem(context),
                 PopupMenuItem(
                   value: 'import',
                   child: ListTile(
@@ -936,85 +972,99 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     );
   }
 
-  void _showSortSheet(BuildContext context) {
-    final sort = ref.read(buddySortProvider);
-    showSortBottomSheet<BuddySortField>(
-      context: context,
-      title: context.l10n.buddies_action_sortTitle,
-      currentField: sort.field,
-      currentDirection: sort.direction,
-      fields: BuddySortField.values,
-      getFieldDisplayName: (field) => field.localizedName(context.l10n),
-      getFieldIcon: (field) => field.icon,
-      onSortChanged: (field, direction) {
-        ref
-            .read(settingsProvider.notifier)
-            .setBuddySort(SortState(field: field, direction: direction));
-      },
-    );
-  }
+  void _showSortSheet(BuildContext context) => showBuddySortSheet(context, ref);
 
   Widget _buildBuddyList(
     BuildContext context,
     WidgetRef ref,
     List<BuddyWithDiveCount> buddies,
   ) {
+    final refresh = AppHaptics.of(context).refreshing(() async {
+      ref.invalidate(allBuddiesWithDiveCountProvider);
+    });
+    void move(String id) => moveListCursor(
+      context,
+      canOpen: !_isSelectionMode && widget.onItemSelected != null,
+      open: () => _handleRowTap(id, buddies),
+      highlight: () => ref.read(highlightedBuddyIdProvider.notifier).state = id,
+    );
+    final currentId =
+        widget.selectedId ?? ref.watch(highlightedBuddyIdProvider);
+    // Grouped by buddy group or tag (issue #5814); table mode stays flat.
+    if (ref.watch(buddyGroupByProvider) != BuddyGroupBy.none &&
+        ref.watch(buddyListViewModeProvider) != ListViewMode.table) {
+      return BuddyGroupedList(
+        sorted: buddies,
+        tileBuilder: (context, entry, section) =>
+            _buildTile(context, ref, entry, buddies, section: section),
+        currentBuddyId: currentId,
+        onMove: move,
+        onActivate: (id, section) =>
+            _handleRowTap(id, buddies, section: section),
+        onRefresh: refresh,
+        controller: _scrollController,
+        filtered: ref.watch(buddyQueryProvider) != null,
+      );
+    }
     return RefreshIndicator(
-      onRefresh: AppHaptics.of(context).refreshing(() async {
-        ref.invalidate(allBuddiesWithDiveCountProvider);
-      }),
+      onRefresh: refresh,
       child: KeyboardListNavigator(
         keys: [for (final b in buddies) b.buddy.id],
-        currentKey: widget.selectedId ?? ref.watch(highlightedBuddyIdProvider),
-        onMove: (id) => moveListCursor(
-          context,
-          canOpen: !_isSelectionMode && widget.onItemSelected != null,
-          open: () => _handleRowTap(id, buddies),
-          highlight: () =>
-              ref.read(highlightedBuddyIdProvider.notifier).state = id,
-        ),
+        currentKey: currentId,
+        onMove: move,
         onActivate: (id) => _handleRowTap(id, buddies),
         child: ListView.builder(
           controller: _scrollController,
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: buddies.length,
-          itemBuilder: (context, index) {
-            final buddyWithCount = buddies[index];
-            final buddy = buddyWithCount.buddy;
-            final highlightedId = ref.watch(highlightedBuddyIdProvider);
-            final isHighlighted = highlightedId == buddy.id;
-            final isSelected = widget.selectedId == buddy.id || isHighlighted;
-            final isChecked = _selectedIds.contains(buddy.id);
-            final viewMode = ref.watch(buddyListViewModeProvider);
-            final tile = switch (viewMode) {
-              ListViewMode.detailed => BuddyListTile(
-                entry: buddyWithCount,
-                isSelected: isSelected,
-                isChecked: isChecked,
-                isSelectionMode: _isSelectionMode,
-                onTap: () => _handleRowTap(buddy.id, buddies),
-              ),
-              ListViewMode.compact => CompactBuddyListTile(
-                entry: buddyWithCount,
-                isSelectionMode: _isSelectionMode,
-                isSelected: isChecked,
-                isHighlighted: !_isSelectionMode && isHighlighted,
-                onTap: () => _handleRowTap(buddy.id, buddies),
-              ),
-              ListViewMode.dense || ListViewMode.table => DenseBuddyListTile(
-                buddy: buddy,
-                diveCount: buddyWithCount.diveCount,
-                isChecked: isChecked,
-                isHighlighted: !_isSelectionMode && isHighlighted,
-                isSelectionMode: _isSelectionMode,
-                onTap: () => _handleRowTap(buddy.id, buddies),
-              ),
-            };
-            return KeyboardListItem(navigationKey: buddy.id, child: tile);
-          },
+          itemBuilder: (context, index) => KeyboardListItem(
+            navigationKey: buddies[index].buddy.id,
+            child: _buildTile(context, ref, buddies[index], buddies),
+          ),
         ),
       ),
     );
+  }
+
+  /// One buddy's row in the list's current view mode; [section] is the
+  /// grouped list's section the row sits in.
+  Widget _buildTile(
+    BuildContext context,
+    WidgetRef ref,
+    BuddyWithDiveCount buddyWithCount,
+    List<BuddyWithDiveCount> buddies, {
+    String? section,
+  }) {
+    final buddy = buddyWithCount.buddy;
+    void tap() => _handleRowTap(buddy.id, buddies, section: section);
+    final highlightedId = ref.watch(highlightedBuddyIdProvider);
+    final isHighlighted = highlightedId == buddy.id;
+    final isSelected = widget.selectedId == buddy.id || isHighlighted;
+    final isChecked = _selectedIds.contains(buddy.id);
+    return switch (ref.watch(buddyListViewModeProvider)) {
+      ListViewMode.detailed => BuddyListTile(
+        entry: buddyWithCount,
+        isSelected: isSelected,
+        isChecked: isChecked,
+        isSelectionMode: _isSelectionMode,
+        onTap: tap,
+      ),
+      ListViewMode.compact => CompactBuddyListTile(
+        entry: buddyWithCount,
+        isSelectionMode: _isSelectionMode,
+        isSelected: isChecked,
+        isHighlighted: !_isSelectionMode && isHighlighted,
+        onTap: tap,
+      ),
+      ListViewMode.dense || ListViewMode.table => DenseBuddyListTile(
+        buddy: buddy,
+        diveCount: buddyWithCount.diveCount,
+        isChecked: isChecked,
+        isHighlighted: !_isSelectionMode && isHighlighted,
+        isSelectionMode: _isSelectionMode,
+        onTap: tap,
+      ),
+    };
   }
 
   Widget _buildEmptyState(BuildContext context) {

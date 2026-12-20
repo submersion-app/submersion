@@ -21,15 +21,6 @@ import 'package:submersion/features/equipment/domain/entities/equipment_location
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tile_end_labels.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
-/// An [EquipmentListTile]'s card margin in the assembly view (issue #5071):
-/// the row's chevron gutter stands in for the start side.
-const EdgeInsetsGeometry kFramedEquipmentTileMargin =
-    EdgeInsetsDirectional.only(
-      end: Spacing.s16,
-      top: Spacing.s4,
-      bottom: Spacing.s4,
-    );
-
 /// List item widget for displaying equipment
 class EquipmentListTile extends ConsumerWidget {
   final EquipmentItem item;
@@ -67,10 +58,14 @@ class EquipmentListTile extends ConsumerWidget {
   /// the item, which fold under its row there.
   final bool rollupInstalledParts;
 
-  /// The card's margin; null keeps the list's usual 16 dp sides. The
-  /// assembly view passes [kFramedEquipmentTileMargin], its chevron gutter
-  /// taking the start side's place.
-  final EdgeInsetsGeometry? margin;
+  /// Drawn inside the card below the item (issue #5869): an assembly's fold
+  /// strip and its part rows. Null for any other card.
+  final Widget? footer;
+
+  /// Wraps the item's own row, above [footer], for the list's keyboard
+  /// stop: a stop around the whole card would also take a tap on a part
+  /// row. Null leaves the row as it is.
+  final Widget Function(Widget row)? wrapHead;
 
   /// Whether the Equipment page is sorted by hose length (issue #2149): a
   /// hose with a length then shows it in place of its type word.
@@ -94,7 +89,8 @@ class EquipmentListTile extends ConsumerWidget {
     this.partCount,
     this.hideParentId,
     this.rollupInstalledParts = false,
-    this.margin,
+    this.footer,
+    this.wrapHead,
     this.showHoseLength = false,
   });
 
@@ -140,7 +136,7 @@ class EquipmentListTile extends ConsumerWidget {
     final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
 
     return EntityListItem(
-      margin: margin,
+      footer: footer,
       color: isSelected
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
@@ -149,7 +145,10 @@ class EquipmentListTile extends ConsumerWidget {
       // One button node for the whole card, as the ListTile it replaces
       // read: a screen reader hears the name, its detail and every badge
       // together.
-      wrapInk: (ink) => MergeSemantics(child: ink),
+      wrapInk: (ink) {
+        final row = MergeSemantics(child: ink);
+        return wrapHead?.call(row) ?? row;
+      },
       child: RecordListChevronRow(
         chevronColor: secondaryTextColor,
         child: Column(

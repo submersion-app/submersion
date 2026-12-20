@@ -97,7 +97,7 @@ class DiveDetailSectionsPage extends ConsumerWidget {
     final updated = List.of(sections);
     final item = updated.removeAt(oldIndex);
     updated.insert(newIndex, item);
-    ref.read(settingsProvider.notifier).setDiveDetailSections(updated);
+    ref.read(settingsProvider.notifier).reorderDiveDetailSections(updated);
   }
 
   void _onToggle(

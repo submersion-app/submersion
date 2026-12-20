@@ -1369,6 +1369,16 @@
     }
   },
   "trips_story_dayMap_expand": "View fullscreen map",
+  "trips_worldMap_semantics": "Map of your trips",
+  "trips_worldMap_title": "Trips map",
+  "trips_worldMap_tripGroup": "{count, plural, other{{count} trips here}}",
+  "@trips_worldMap_tripGroup": {"placeholders": {"count": {"type": "int"}}},
+  "trips_planMap_semantics": "{count, plural, =1{Map of {count} place on this trip} other{Map of {count} places on this trip}}",
+  "@trips_planMap_semantics": {"placeholders": {"count": {"type": "int"}}},
+  "trips_planMap_invite": "The sites you want to dive will show on a map here.",
+  "trips_planMap_inviteAction": "Add sites",
+  "trips_planMap_placeGroup": "{count, plural, other{{count} places here}}",
+  "@trips_planMap_placeGroup": {"placeholders": {"count": {"type": "int"}}},
   "trips_story_dayMap_divePin": "Dive {number}",
   "@trips_story_dayMap_divePin": {
     "placeholders": {
@@ -2586,6 +2596,7 @@
   },
   "currencyRule_tdi_refresher_name": "TDI refresher",
   "currencyRule_iart_refresher_name": "IART refresher",
+  "currencyRule_vdst_refresher_name": "VDST refresher",
   "currencyRule_more_agencies_refresher_name": "Refresher (more agencies)",
   "@currencyRule_tdi_refresher_name": {
     "description": "Name of the built-in TDI refresher currency rule"
@@ -2714,6 +2725,7 @@
   "certifications_detail_label_agency": "Agency",
   "certifications_detail_label_alsoRecognized": "Also recognized as",
   "certifications_detail_label_cardNumber": "Card Number",
+  "certifications_detail_label_credentialCardNumber": "{agency} Card Number",
   "certifications_detail_label_certification": "Certification",
   "certifications_detail_label_expiryDate": "Expiry Date",
   "certifications_detail_label_instructorName": "Name",
@@ -2915,11 +2927,23 @@
   "certifications_detail_status_expiredOn": "Expired on {date}",
   "certifications_detail_status_expiresInDays": "Expires in {days} days",
   "certifications_detail_status_expiresOn": "Expires on {date}",
+  "certifications_list_section_inactive": "Inactive",
+  "certifications_status_superseded": "Superseded",
+  "certifications_status_archived": "Archived",
+  "certifications_detail_status_archivedHint": "Kept as a record. It no longer warns or counts.",
+  "certifications_detail_status_supersededBy": "Replaced by the card issued on {date}.",
+  "certifications_detail_status_supersededByNewer": "Replaced by a newer card.",
+  "certifications_detail_action_archive": "Archive",
+  "certifications_detail_action_restore": "Restore",
+  "certifications_detail_snackBar_archived": "Certification archived",
+  "certifications_detail_snackBar_restored": "Certification restored",
+  "certifications_summary_stat_inactive": "Inactive",
   "certifications_detail_tooltip_moreOptions": "More options",
   "certifications_ecardStack_empty_subtitle": "Add your first certification to see it here",
   "certifications_ecardStack_empty_title": "No certifications yet",
   "certifications_ecard_alsoRecognized": "Also: {recognitions}",
   "certifications_ecard_label_cardNumber": "CARD NO.",
+  "certifications_ecard_label_credentialCardNumber": "{agency} NO.",
   "certifications_ecard_label_certifiedBy": "Certified by {agency}",
   "certifications_ecard_label_diver": "DIVER",
   "certifications_ecard_label_instructor": "INSTRUCTOR",
@@ -2943,6 +2967,10 @@
   "certifications_edit_group_iartOverhead": "Overhead",
   "certifications_edit_group_iartService": "Service",
   "certifications_edit_group_iartProfessional": "Professional",
+  "certifications_edit_group_vdstGasAndTec": "Gas and tec",
+  "certifications_edit_group_vdstRebreather": "Rebreather",
+  "certifications_edit_group_vdstSpecialtyCourses": "Specialty courses",
+  "certifications_edit_group_vdstInstructorRatings": "Instructor ratings",
   "certifications_edit_help_expiryDate": "Leave empty for certifications that don't expire",
   "certifications_edit_helper_title": "Optional. Leave blank to use the certification",
   "certifications_edit_hint_cardNumber": "Enter certification card number",
@@ -3188,6 +3216,31 @@
     }
   },
   "@certifications_detail_status_expiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "@certifications_detail_label_credentialCardNumber": {
+    "description": "Label of the card number of one extra agency recognition on the certification detail page, such as the CMAS number of a card that is also a CMAS brevet",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
+      }
+    }
+  },
+  "@certifications_ecard_label_credentialCardNumber": {
+    "description": "Short upper-case label on the wallet card for the card number of one extra agency recognition the same card grants",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
+      }
+    }
+  },
+  "@certifications_detail_status_supersededBy": {
     "placeholders": {
       "date": {
         "type": "Object"
@@ -3753,6 +3806,7 @@
   "common_label_error": "Error",
   "common_label_loading": "Loading",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Not set",
   "@common_action_back": {
     "description": "Back navigation tooltip"
   },
@@ -3791,6 +3845,9 @@
   },
   "@common_placeholder_noValue": {
     "description": "Placeholder shown when a value is null or unavailable"
+  },
+  "@common_placeholder_notSet": {
+    "description": "Muted text a blank editable form row shows when it has no placeholder of its own, so the row reads as taking input"
   },
   "notesEditor_action_heading": "Heading",
   "@notesEditor_action_heading": {
@@ -4958,6 +5015,7 @@
   "diveLog_detail_label_boatName": "Boat",
   "diveLog_detail_label_boatCaptain": "Captain",
   "diveLog_detail_label_diveType": "Dive Type",
+  "diveLog_detail_label_rebreatherMount": "Rebreather Mount",
   "diveLog_detail_label_elevation": "Elevation",
   "diveLog_detail_label_entry": "Entry:",
   "diveLog_detail_label_entryMethod": "Entry Method",
@@ -5393,10 +5451,6 @@
   "diveLog_edit_row_exit": "Exit",
   "@diveLog_edit_row_exit": {
     "description": "Row label: exit date and time"
-  },
-  "diveLog_edit_row_notSet": "Not set",
-  "@diveLog_edit_row_notSet": {
-    "description": "Placeholder for unset picker rows"
   },
   "diveLog_edit_row_site": "Site",
   "@diveLog_edit_row_site": {
@@ -5962,6 +6016,18 @@
   "diveRole_builtin_solo": "Solo",
   "diveRole_builtin_student": "Student",
   "diveRole_builtin_supportDiver": "Support Diver",
+  "diveRoles_builtIn": "Built-in",
+  "@diveRoles_builtIn": {"description": "Dive Roles page: subtitle of a built-in role"},
+  "diveRoles_custom": "Custom",
+  "@diveRoles_custom": {"description": "Dive Roles page: subtitle of a role the diver created"},
+  "diveRoles_order_dragHandle": "Reorder {name}",
+  "@diveRoles_order_dragHandle": {"description": "Dive Roles page: screen reader label of a row's drag handle", "placeholders": {"name": {"type": "String"}}},
+  "diveRoles_order_reset": "Reset to default order",
+  "@diveRoles_order_reset": {"description": "Dive Roles page: app bar button that returns the dive roles to their default order"},
+  "diveRoles_order_resetDone": "Dive roles back in their default order",
+  "@diveRoles_order_resetDone": {"description": "Dive Roles page: snack bar shown after the dive roles return to their default order"},
+  "diveRoles_order_undo": "Undo",
+  "@diveRoles_order_undo": {"description": "Dive Roles page: snack bar action that restores the order a reset replaced"},
   "diveRoles_addDialog_addButton": "Add",
   "diveRoles_addDialog_nameHint": "e.g., Photographer",
   "diveRoles_addDialog_nameLabel": "Dive Role Name",
@@ -5969,8 +6035,6 @@
   "diveRoles_addDialog_title": "Add Custom Dive Role",
   "diveRoles_addTooltip": "Add dive role",
   "diveRoles_appBar_title": "Dive Roles",
-  "diveRoles_builtInHeader": "Built-in Dive Roles",
-  "diveRoles_customHeader": "Custom Dive Roles",
   "diveRoles_deleteDialog_content": "Are you sure you want to delete \"{name}\"?",
   "@diveRoles_deleteDialog_content": {
     "placeholders": {
@@ -6691,6 +6755,7 @@
   "diveLog_cylinders_gasUsed": "Gas used {amount}",
   "diveLog_cylinders_partialSeries": "Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures",
   "diveLog_cylinders_loopUse": "Loop use {rate}",
+  "diveLog_cylinders_rmvShare": "RMV {share} of {total}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
   "diveLog_cylinders_hydrotankNote": "Hydrotank pressure does not measure gas used",
@@ -7584,6 +7649,17 @@
       }
     }
   },
+  "@diveLog_cylinders_rmvShare": {
+    "description": "Cylinders card detail item for a cylinder breathed in turns with another over one shared time, as a sidemount pair is (issue #5810): its RMV is its share of the diver's RMV over that time, shown against that total, e.g. \"RMV 8.1 of 14.8 L/min\". share is the number alone; total carries the unit.",
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "@diveLog_cylinders_loopUse": {
     "description": "Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction: litres per minute, or the pressure lost per minute when the cylinder's size is unknown, e.g. \"Loop use 1.8 L/min\" or \"Loop use 0.62 bar/min\"",
     "placeholders": {
@@ -8239,6 +8315,7 @@
   "diveSites_filter_searchCountriesHint": "Type to search countries",
   "diveSites_filter_searchRegionsHint": "Type to search regions",
   "diveSites_filter_section_depthRange": "Max Depth Range",
+  "diveSites_filter_section_altitudeRange": "Altitude Range",
   "diveSites_filter_section_difficulty": "Difficulty",
   "diveSites_filter_section_location": "Location",
   "diveSites_filter_section_minRating": "Minimum Rating",
@@ -8292,6 +8369,12 @@
   "diveSites_list_activeFilter_depthRangeBoth": "{min}-{max}",
   "diveSites_list_activeFilter_depthRangeMax": "Up to {max}",
   "diveSites_list_activeFilter_depthRangeMin": "{min}+",
+  "diveSites_list_activeFilter_altitudeRangeBoth": "Altitude {min}-{max}",
+  "@diveSites_list_activeFilter_altitudeRangeBoth": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+  "diveSites_list_activeFilter_altitudeRangeMax": "Altitude up to {max}",
+  "@diveSites_list_activeFilter_altitudeRangeMax": {"placeholders": {"max": {"type": "String"}}},
+  "diveSites_list_activeFilter_altitudeRangeMin": "Altitude {min}+",
+  "@diveSites_list_activeFilter_altitudeRangeMin": {"placeholders": {"min": {"type": "String"}}},
   "diveSites_list_activeFilter_hasCoordinates": "Has coordinates",
   "diveSites_list_activeFilter_hasDives": "Has dives",
   "diveSites_list_activeFilter_region": "Region: {region}",
@@ -11281,6 +11364,8 @@
   "@equipment_list_hideParts": {"description": "Equipment list: tooltip and screen reader label of the chevron that folds an open assembly's parts away"},
   "equipment_list_partCount": "{count, plural, =1{1 part} other{{count} parts}}",
   "@equipment_list_partCount": {"description": "Equipment list assembly view: chip on an assembly row counting the parts listed under it, components and installed parts alike", "placeholders": {"count": {"type": "int"}}},
+  "equipment_list_partNamesSeparator": ", ",
+  "@equipment_list_partNamesSeparator": {"description": "Equipment list assembly view: separator between part names on a folded assembly's card, such as \"Head, Cell 1, Cell 2\""},
   "equipment_location_activeFilter": "Location",
   "@equipment_location_activeFilter": {"description": "Chip in the active filters bar when the list is filtered by location"},
   "equipment_location_tileSemantics": "Location: {name}",
@@ -11447,6 +11532,11 @@
   "equipment_serviceDialog_providerLabel": "Provider/Shop",
   "equipment_serviceDialog_serviceDateLabel": "Service Date",
   "equipment_serviceDialog_serviceDateSemanticLabel": "Pick service date",
+  "equipment_serviceDialog_serviceTimeClear": "Clear time",
+  "equipment_serviceDialog_serviceTimeHelper": "Dives from this time on count against the new interval. With no time, every dive that day counts.",
+  "equipment_serviceDialog_serviceTimeLabel": "Time",
+  "equipment_serviceDialog_serviceTimeNotSet": "Not set",
+  "equipment_serviceDialog_serviceTimeSemanticLabel": "Pick service time",
   "equipment_serviceDialog_serviceTypeLabel": "Service type",
   "equipment_serviceDialog_serviceTypeHelper": "Logging this resets the clock for this service type",
   "equipment_serviceDialog_serviceTypeRequired": "Pick a service type",
@@ -12939,13 +13029,19 @@
   },
   "marineLife_speciesPage_groupByTooltip": "Group by",
   "marineLife_speciesPage_groupBy_none": "No grouping",
-  "marineLife_speciesPage_groupBy_category": "Category",
   "marineLife_speciesPage_groupBy_firstSeen": "Year first seen",
   "marineLife_speciesPage_groupBy_trip": "Trip",
   "marineLife_speciesPage_groupBy_site": "Site",
+  "marineLife_speciesPage_groupBy_noneShort": "None",
+  "@marineLife_speciesPage_groupBy_noneShort": {"description": "The value shown in the Group menu label while the species list is not grouped"},
+  "marineLife_speciesPage_sortLabel": "Sort: {value}",
+  "@marineLife_speciesPage_sortLabel": {"description": "Label of the sort menu over the species list, carrying the current order", "placeholders": {"value": {"type": "String"}}},
+  "marineLife_speciesPage_groupLabel": "Group: {value}",
+  "@marineLife_speciesPage_groupLabel": {"description": "Label of the grouping menu over the species list, carrying the current grouping", "placeholders": {"value": {"type": "String"}}},
+  "marineLife_speciesPage_lifeListLine": "{species} · {count} new in {year}",
+  "@marineLife_speciesPage_lifeListLine": {"description": "One line over the species list: the species count, already formatted, and how many were first seen this year", "placeholders": {"count": {"type": "int"}, "species": {"type": "String"}, "year": {"type": "String"}}},
   "marineLife_speciesPage_noTrip": "No trip",
   "marineLife_speciesPage_noSite": "No site",
-  "marineLife_speciesPage_seeAll": "See all",
   "marineLife_speciesPage_showList": "Show as list",
   "marineLife_speciesPage_showCards": "Show as cards",
   "marineLife_speciesPage_practiceTooltip": "Practice naming species",
@@ -13156,6 +13252,10 @@
     }
   },
   "marineLife_speciesDetail_showFewer": "Show fewer",
+  "marineLife_speciesDetail_descriptionMore": "Show more",
+  "@marineLife_speciesDetail_descriptionMore": {"description": "Button that unfolds a long species description"},
+  "marineLife_speciesDetail_descriptionLess": "Show less",
+  "@marineLife_speciesDetail_descriptionLess": {"description": "Button that folds a long species description again"},
   "marineLife_speciesDetail_unknownSite": "Unknown site",
   "marineLife_speciesDetail_countTimes": "× {count}",
   "@marineLife_speciesDetail_countTimes": {
@@ -14090,6 +14190,354 @@
   "nav_buddies": "Buddies",
   "nav_certifications": "Certifications",
   "nav_courses": "Courses",
+  "nav_reference": "Reference",
+  "@nav_reference": {
+    "description": "Training tab label for the reference topics, such as the dive hand signals"
+  },
+  "training_reference_handSignals_title": "Hand signals",
+  "@training_reference_handSignals_title": {
+    "description": "Name of the hand signals topic in the Training Reference tab"
+  },
+  "training_reference_handSignals_subtitle": "Underwater, at the surface and with a light",
+  "@training_reference_handSignals_subtitle": {
+    "description": "Line under the hand signals topic: the kinds of signal it covers"
+  },
+  "training_reference_pickTopic": "Choose a topic to read it.",
+  "@training_reference_pickTopic": {
+    "description": "Shown in the desktop detail pane when no reference topic is open"
+  },
+  "training_signals_briefingNote": "Signals vary between agencies and regions. Agree on them with your buddy at the briefing.",
+  "@training_signals_briefingNote": {
+    "description": "Note at the top of the hand signals topic: signals vary, agree on them at the briefing"
+  },
+  "training_signals_credit": "Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.",
+  "@training_signals_credit": {
+    "description": "Credit line under the hand signals for the CC BY-SA illustrations; keep the names, Wikimedia Commons, Submersion and the licence as is"
+  },
+  "training_signals_group_basics": "Basics",
+  "@training_signals_group_basics": {
+    "description": "Hand signals topic section heading: Basics"
+  },
+  "training_signals_group_air": "Air",
+  "@training_signals_group_air": {
+    "description": "Hand signals topic section heading: Air"
+  },
+  "training_signals_group_buddy": "Buddy and direction",
+  "@training_signals_group_buddy": {
+    "description": "Hand signals topic section heading: Buddy and direction"
+  },
+  "training_signals_group_problems": "Problems",
+  "@training_signals_group_problems": {
+    "description": "Hand signals topic section heading: Problems"
+  },
+  "training_signals_group_surface": "At the surface",
+  "@training_signals_group_surface": {
+    "description": "Hand signals topic section heading: At the surface"
+  },
+  "training_signals_group_light": "Light signals",
+  "@training_signals_group_light": {
+    "description": "Hand signals topic section heading: Light signals"
+  },
+  "training_signals_ok_name": "OK",
+  "@training_signals_ok_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_ok_how": "Join thumb and index finger in a ring, other fingers straight.",
+  "@training_signals_ok_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_ok_means": "Are you OK? Or, as a reply: I'm OK.",
+  "@training_signals_ok_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_problem_name": "Problem",
+  "@training_signals_problem_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_problem_how": "Hold a flat hand palm down, fingers apart, and rock it from side to side.",
+  "@training_signals_problem_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_problem_means": "Something is wrong. Point at the problem if you can.",
+  "@training_signals_problem_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_up_name": "Up",
+  "@training_signals_up_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_up_how": "Make a fist with the thumb pointing up.",
+  "@training_signals_up_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_up_means": "Go up, or end the dive.",
+  "@training_signals_up_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_down_name": "Down",
+  "@training_signals_down_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_down_how": "Make a fist with the thumb pointing down.",
+  "@training_signals_down_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_down_means": "Go down.",
+  "@training_signals_down_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_stop_name": "Stop",
+  "@training_signals_stop_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_stop_how": "Hold up a flat hand, fingers together, palm towards your buddy.",
+  "@training_signals_stop_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_stop_means": "Stop, or hold where you are.",
+  "@training_signals_stop_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_slowDown_name": "Slow down",
+  "@training_signals_slowDown_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_slowDown_how": "Move a flat hand, palm down, slowly up and down.",
+  "@training_signals_slowDown_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_slowDown_means": "Slow down, take it easy, relax.",
+  "@training_signals_slowDown_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_levelOff_name": "Level off",
+  "@training_signals_levelOff_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_levelOff_how": "Move a flat hand, palm down and fingers spread, slowly from side to side.",
+  "@training_signals_levelOff_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_levelOff_means": "Stay at this depth.",
+  "@training_signals_levelOff_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lowOnAir_name": "Low on air",
+  "@training_signals_lowOnAir_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lowOnAir_how": "Hold up a clenched fist, steady, palm side forward.",
+  "@training_signals_lowOnAir_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lowOnAir_means": "I'm low on gas, or on reserve.",
+  "@training_signals_lowOnAir_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_outOfAir_name": "Out of air",
+  "@training_signals_outOfAir_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_outOfAir_how": "Draw a flat hand across your throat.",
+  "@training_signals_outOfAir_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_outOfAir_means": "I'm out of air. Emergency.",
+  "@training_signals_outOfAir_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_shareAir_name": "Share air",
+  "@training_signals_shareAir_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_shareAir_how": "Point to your mouth with fingers and thumb together, moving the hand to and fro.",
+  "@training_signals_shareAir_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_shareAir_means": "Give me air now.",
+  "@training_signals_shareAir_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_checkGas_name": "Check your gas",
+  "@training_signals_checkGas_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_checkGas_how": "Hold one hand flat, palm up, and lay two fingers of the other hand across it.",
+  "@training_signals_checkGas_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_checkGas_means": "How much gas do you have left?",
+  "@training_signals_checkGas_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_stayTogether_name": "Stay together",
+  "@training_signals_stayTogether_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_stayTogether_how": "Hold both index fingers side by side, touching.",
+  "@training_signals_stayTogether_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_stayTogether_means": "Stay with your buddy.",
+  "@training_signals_stayTogether_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_followMe_name": "Follow me",
+  "@training_signals_followMe_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_followMe_how": "Point the way with your index finger.",
+  "@training_signals_followMe_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_followMe_means": "Follow me in this direction.",
+  "@training_signals_followMe_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_look_name": "Look",
+  "@training_signals_look_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_look_how": "Point two fingers at your eyes, then at what to see.",
+  "@training_signals_look_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_look_means": "Look at that.",
+  "@training_signals_look_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_turnAround_name": "Turn around",
+  "@training_signals_turnAround_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_turnAround_how": "Raise your index finger and circle it.",
+  "@training_signals_turnAround_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_turnAround_means": "Turn around, or head back.",
+  "@training_signals_turnAround_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_earProblem_name": "Ear problem",
+  "@training_signals_earProblem_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_earProblem_how": "Point at your ear.",
+  "@training_signals_earProblem_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_earProblem_means": "I can't clear this ear.",
+  "@training_signals_earProblem_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_cramp_name": "Cramp",
+  "@training_signals_cramp_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_cramp_how": "Clench and open your fist, then point at the cramp.",
+  "@training_signals_cramp_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_cramp_means": "I have a cramp.",
+  "@training_signals_cramp_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_cold_name": "Cold",
+  "@training_signals_cold_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_cold_how": "Cross your arms and rub your upper arms.",
+  "@training_signals_cold_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_cold_means": "I'm cold.",
+  "@training_signals_cold_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_dizzy_name": "Dizzy",
+  "@training_signals_dizzy_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_dizzy_how": "Circle your index finger beside your head.",
+  "@training_signals_dizzy_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_dizzy_means": "I feel dizzy.",
+  "@training_signals_dizzy_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_surfaceOkHead_name": "OK, hand on head",
+  "@training_signals_surfaceOkHead_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_surfaceOkHead_how": "Touch the top of your head with one hand, elbow out to the side.",
+  "@training_signals_surfaceOkHead_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_surfaceOkHead_means": "I'm OK. Seen from further away than the hand signal.",
+  "@training_signals_surfaceOkHead_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_surfaceOkArms_name": "OK, both arms",
+  "@training_signals_surfaceOkArms_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_surfaceOkArms_how": "Join both hands above your head in a large ring.",
+  "@training_signals_surfaceOkArms_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_surfaceOkArms_means": "I'm OK. Seen from far away, such as from the boat.",
+  "@training_signals_surfaceOkArms_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_surfaceDistress_name": "Help",
+  "@training_signals_surfaceDistress_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_surfaceDistress_how": "Wave one or both arms in a wide arc.",
+  "@training_signals_surfaceDistress_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_surfaceDistress_means": "Emergency. Come and get me now.",
+  "@training_signals_surfaceDistress_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lightOk_name": "OK with a light",
+  "@training_signals_lightOk_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lightOk_how": "Draw a slow circle with the beam on the bottom.",
+  "@training_signals_lightOk_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lightOk_means": "Are you OK? Or, as a reply: I'm OK.",
+  "@training_signals_lightOk_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lightAttention_name": "Attention",
+  "@training_signals_lightAttention_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lightAttention_how": "Move the beam slowly from side to side.",
+  "@training_signals_lightAttention_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lightAttention_means": "Look at me, or look here.",
+  "@training_signals_lightAttention_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
+  "training_signals_lightEmergency_name": "Emergency",
+  "@training_signals_lightEmergency_name": {
+    "description": "Dive hand signal name"
+  },
+  "training_signals_lightEmergency_how": "Rapidly move the beam from side to side until your buddy looks, then point it away from their eyes.",
+  "@training_signals_lightEmergency_how": {
+    "description": "How to make this dive hand signal, one sentence"
+  },
+  "training_signals_lightEmergency_means": "I need help now.",
+  "@training_signals_lightEmergency_means": {
+    "description": "What this dive hand signal means, one or two short sentences"
+  },
   "nav_diveCenters": "Dive Centers",
   "nav_dives": "Dives",
   "nav_equipment": "Equipment",
@@ -16833,6 +17281,7 @@
     "description": "Short nav bar label for the Weight Calculator shortcut; must fit one bottom-bar slot."
   },
   "navShortcut_short_surfaceInterval": "Surface int.",
+  "navShortcut_short_unitConverter": "Units",
   "@navShortcut_short_surfaceInterval": {
     "description": "Short nav bar label for the Surface Interval tool shortcut; must fit one bottom-bar slot."
   },
@@ -17354,6 +17803,7 @@
   "settings_conflict_field_accessNotes": "Access notes",
   "settings_conflict_field_accountIdentifier": "Account",
   "settings_conflict_field_additionalCredentials": "Additional credentials",
+  "settings_conflict_field_credentialCardNumbers": "Additional credential card numbers",
   "settings_conflict_field_advisoryKey": "Built-in advice",
   "@settings_conflict_field_advisoryKey": {
     "description": "Sync conflict field label: which built-in advice text a certification currency rule shows."
@@ -17457,6 +17907,14 @@
   "settings_conflict_field_listArrangementHlc": "List arrangement record",
   "@settings_conflict_field_listArrangementHlc": {
     "description": "Label for a saved list arrangement in a sync conflict"
+  },
+  "settings_conflict_field_marineLifeNamingLevelHlc": "Species suggestion clock",
+  "@settings_conflict_field_marineLifeNamingLevelHlc": {
+    "description": "Label for the clock the marine life naming level (how readily species identification suggests a species) syncs under, in a sync conflict"
+  },
+  "settings_conflict_field_marineLifeNamingLevelAdopted": "Suggestion level carried over",
+  "@settings_conflict_field_marineLifeNamingLevelAdopted": {
+    "description": "Label, in a sync conflict, for the mark that the marine life naming level was carried over from a device's earlier setting rather than chosen"
   },
   "settings_conflict_sortValue": "{field}, {direction}",
   "@settings_conflict_sortValue": {
@@ -17623,6 +18081,7 @@
   "settings_conflict_field_diveComputerSerial": "Dive computer serial number",
   "settings_conflict_field_diveCount": "Dive count",
   "settings_conflict_field_diveDetailLayout": "Dive detail layout",
+  "settings_conflict_field_diveDetailOrderCustomised": "Dive detail card order customised",
   "settings_conflict_field_diveDetailSections": "Dive detail sections",
   "settings_conflict_field_diveListViewMode": "Dive list view",
   "settings_conflict_field_diveModeOverride": "Breathing mode for this segment",
@@ -17989,6 +18448,7 @@
   "settings_conflict_field_seriesIndex": "Position in series",
   "settings_conflict_field_serviceCategory": "Service type",
   "settings_conflict_field_serviceDate": "Service date",
+  "settings_conflict_field_serviceTime": "Service time",
   "settings_conflict_field_serviceReminderDays": "Service reminder days",
   "settings_conflict_field_setpointBar": "Setpoint",
   "settings_conflict_field_setpointSwitchDepth": "Setpoint switch depth",
@@ -20258,6 +20718,99 @@
   "insights_category_gas_title": "Air Consumption",
   "insights_category_geographic_subtitle": "Countries, regions & waters",
   "insights_category_geographic_title": "Geographic",
+  "insights_category_map_title": "Map",
+  "insights_category_map_subtitle": "Your dives, layer by layer",
+  "insights_map_layers_title": "Layers",
+  "insights_map_layers_show": "Show layers",
+  "insights_map_layers_hide": "Hide layers",
+  "insights_map_legend_show": "Show legend",
+  "insights_map_legend_hide": "Hide legend",
+  "insights_map_group_yourDives": "Your dives",
+  "insights_map_layer_sites": "Sites",
+  "insights_map_layer_density": "Dive density",
+  "insights_map_layer_journey": "Journey lines",
+  "insights_map_sizeBy": "Size by",
+  "insights_map_colorBy": "Color by",
+  "insights_map_size_dives": "Dives",
+  "insights_map_size_time": "Time underwater",
+  "insights_map_size_same": "Same size",
+  "insights_map_color_none": "One color",
+  "insights_map_color_measures": "Measures",
+  "insights_map_color_categories": "Categories",
+  "insights_map_measure_deepest": "Deepest depth",
+  "insights_map_measure_rating": "Rating",
+  "insights_map_category_circuit": "Circuit",
+  "insights_map_legend_noData": "No data",
+  "insights_map_legend_other": "Other",
+  "insights_map_legend_size": "Size: {measure}",
+  "@insights_map_legend_size": {"placeholders": {"measure": {"type": "String"}}},
+  "insights_map_legend_densityLow": "Fewer dives",
+  "insights_map_legend_densityHigh": "More dives",
+  "insights_map_legend_journey": "Thicker lines were traveled more often. Fainter lines are older.",
+  "insights_map_offMap": "{count, plural, one{{count} dive isn't on the map} other{{count} dives aren't on the map}}",
+  "@insights_map_offMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_dives": "{count, plural, one{{count} dive} other{{count} dives}}",
+  "@insights_map_card_dives": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_cluster_sites": "{count, plural, one{{count} site} other{{count} sites}}",
+  "@insights_map_cluster_sites": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_empty_title": "No dives on the map yet",
+  "insights_map_empty_body": "Dives appear here once their sites have coordinates.",
+  "insights_map_semantics_site": "{name}, {dives}",
+  "@insights_map_semantics_site": {"placeholders": {"name": {"type": "String"}, "dives": {"type": "String"}}},
+  "insights_map_size_species": "Species seen",
+  "insights_map_size_money": "Money spent",
+  "insights_map_measure_species": "Species seen",
+  "insights_map_measure_spentPerDive": "Spent per dive",
+  "insights_map_measure_firstVisit": "First visit",
+  "insights_map_measure_lastVisit": "Last visit",
+  "insights_map_measure_yearChange": "Last 12 months vs the 12 before",
+  "insights_map_measure_gearShare": "Gear used",
+  "insights_map_category_tide": "Tide",
+  "insights_map_category_tag": "Tag",
+  "insights_map_category_customField": "Custom field",
+  "insights_map_category_course": "Training course",
+  "insights_map_noValue_species": "No species logged",
+  "insights_map_noValue_money": "No money in {currency}",
+  "@insights_map_noValue_money": {"placeholders": {"currency": {"type": "String"}}},
+  "insights_map_noValue_yearChange": "No dives in either period",
+  "insights_map_noValue_tide": "No tide recorded",
+  "insights_map_noValue_tag": "No tags",
+  "insights_map_noValue_customField": "Field not set",
+  "insights_map_noValue_course": "No course dives",
+  "insights_map_option_field": "Field",
+  "insights_map_option_item": "Item",
+  "insights_map_option_currency": "Currency",
+  "insights_map_reason_noFields": "No custom fields logged",
+  "insights_map_reason_noGear": "No gear logged",
+  "insights_map_reason_noCosts": "No costs logged",
+  "insights_map_legend_ignoresDates": "Ignores the date range",
+  "insights_map_legend_money": "{measure} ({currency})",
+  "@insights_map_legend_money": {"placeholders": {"measure": {"type": "String"}, "currency": {"type": "String"}}},
+  "insights_map_age_underMonth": "Under 1 month",
+  "insights_map_lastVisit_withinMonth": "Within the last month",
+  "insights_map_legend_named": "{measure}: {name}",
+  "@insights_map_legend_named": {"placeholders": {"measure": {"type": "String"}, "name": {"type": "String"}}},
+  "insights_map_lastVisit_monthsAgo": "{count, plural, one{{count} month ago} other{{count} months ago}}",
+  "@insights_map_lastVisit_monthsAgo": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_lastVisit_yearsAgo": "{count, plural, one{{count} year ago} other{{count} years ago}}",
+  "@insights_map_lastVisit_yearsAgo": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_age_monthsRange": "{count, plural, one{{from}–{count} month} other{{from}–{count} months}}",
+  "@insights_map_age_monthsRange": {"placeholders": {"count": {"type": "int"}, "from": {"type": "int"}}},
+  "insights_map_age_yearsRange": "{count, plural, one{{from}–{count} year} other{{from}–{count} years}}",
+  "@insights_map_age_yearsRange": {"placeholders": {"count": {"type": "int"}, "from": {"type": "int"}}},
+  "insights_map_change_fewer": "Fewer dives",
+  "insights_map_change_same": "Same number of dives",
+  "insights_map_change_more": "More dives",
+  "insights_map_species_count": "{count, plural, one{{count} species} other{{count} species}}",
+  "@insights_map_species_count": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_age_months": "{count, plural, one{{count} month} other{{count} months}}",
+  "@insights_map_age_months": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_age_years": "{count, plural, one{{count} year} other{{count} years}}",
+  "@insights_map_age_years": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_change_manyFewer": "{count, plural, one{At least {count} fewer dive} other{At least {count} fewer dives}}",
+  "@insights_map_change_manyFewer": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_change_manyMore": "{count, plural, one{At least {count} more dive} other{At least {count} more dives}}",
+  "@insights_map_change_manyMore": {"placeholders": {"count": {"type": "int"}}},
   "insights_category_marineLife_subtitle": "Species sightings",
   "insights_category_marineLife_title": "Species",
   "insights_category_overview_title": "Overview",
@@ -20476,6 +21029,7 @@
   "insights_gas_tankConfig_extrasHeading": "Extras",
   "insights_gas_tankConfig_rebreather": "Rebreather",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Sidemount rebreather",
   "insights_gas_tankConfig_twinBackmount": "Twin backmount",
   "insights_gas_tankConfig_singleBackmount": "Single backmount",
   "insights_gas_tankConfig_other": "Other",
@@ -21048,6 +21602,18 @@
   "insights_social_soloVsBuddy_subtitle": "Diving with or without companions",
   "insights_social_soloVsBuddy_title": "Solo vs Buddy Dives",
   "insights_social_soloVsBuddy_withBuddy": "With Buddy",
+  "insights_social_othersRoles_dives": "{count, plural, =1{1 dive} other{{count} dives}}",
+  "@insights_social_othersRoles_dives": {"description": "Insights Social: dives a person held a role on, in the people sheet of the roles of others card", "placeholders": {"count": {"type": "int"}}},
+  "insights_social_othersRoles_empty": "No one else was on these dives",
+  "@insights_social_othersRoles_empty": {"description": "Insights Social: roles of others card when no one else was on the dives in scope"},
+  "insights_social_othersRoles_error": "Failed to load role data",
+  "@insights_social_othersRoles_error": {"description": "Insights Social: roles of others card when loading fails"},
+  "insights_social_othersRoles_people": "{count, plural, =1{{count} person} other{{count} people}}",
+  "@insights_social_othersRoles_people": {"description": "Insights Social: how many different people held a role, under its bar", "placeholders": {"count": {"type": "int"}}},
+  "insights_social_othersRoles_subtitle": "Dives on which someone you dived with held each role",
+  "@insights_social_othersRoles_subtitle": {"description": "Insights Social: subtitle of the roles of others card"},
+  "insights_social_othersRoles_title": "Roles of others",
+  "@insights_social_othersRoles_title": {"description": "Insights Social: title of the card counting the roles the other people on a dive held"},
   "insights_social_myRole_title": "My role",
   "@insights_social_myRole_title": {"description": "Title of the Insights card breaking dives down by the diver's own role"},
   "insights_social_myRole_subtitle": "Dives by the role you held; a dive with several roles counts under each",
@@ -22018,7 +22584,7 @@
     }
   },
   "tags_manage_narrowDialog_title": "Remove tag from existing items?",
-  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, documents, or dive centers",
+  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies",
   "tags_manage_existingTagNote": "This tag already exists. Saving adds the ticked uses to it.",
   "tags_manage_scope_dives": "Dives",
   "tags_manage_scope_equipment": "Equipment",
@@ -26560,6 +27126,8 @@
   "@handSetReview_cylinderEndPressure": {"description": "A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
   "handSetReview_cylinderVolume": "Cylinder {number}: Volume",
   "@handSetReview_cylinderVolume": {"description": "A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderRole": "Cylinder {number}: Role",
+  "@handSetReview_cylinderRole": {"description": "A cylinder's role the diver set by hand, as the hand-set values dialog names it (issue #5801)", "placeholders": {"number": {"type": "int"}}},
   "diveLog_detail_resyncSuccess": "Dive updated from the original file",
   "@diveLog_detail_resyncSuccess": {
     "description": "Snackbar shown after a successful resync"
@@ -27823,6 +28391,8 @@
   "settings_accounts_signInAgain": "Sign in again",
   "settings_accounts_differentAccount_title": "That's a different account",
   "settings_accounts_differentAccount_body": "Submersion uses {expected}, but you signed in as {signedIn}.",
+  "settings_accounts_differentAccount_otherAccountBody": "{signedIn} is a different account from the one Submersion uses, even if its email address is the same.",
+  "@settings_accounts_differentAccount_otherAccountBody": {"description": "First paragraph of that dialog when the other account cannot be told apart by its address (the same email, or none on record); signedIn is the other account", "placeholders": {"signedIn": {"type": "String"}}},
   "settings_accounts_differentAccount_nothingSynced": "Nothing was synced, and {signedIn} was not connected.",
   "@settings_accounts_differentAccount_body": {"description": "Dialog after signing in to a different account than the one in use; both are addresses", "placeholders": {"expected": {"type": "String"}, "signedIn": {"type": "String"}}},
   "@settings_accounts_differentAccount_nothingSynced": {"description": "Second paragraph of that dialog; signedIn is the other address", "placeholders": {"signedIn": {"type": "String"}}},
@@ -27968,6 +28538,7 @@
   "attrLabel_last_hydro_test": "Last hydrostatic test",
   "attrLabel_passport_id": "Passport id",
   "attrLabel_connection": "Connection",
+  "attrLabel_din_thread": "DIN thread",
   "attrLabel_cold_water_rated": "Cold-water rated",
   "attrLabel_bcd_style": "Style",
   "attrLabel_lift_capacity_kg": "Lift capacity",
@@ -28166,6 +28737,9 @@
   "attrChoice_figure_position_stage_right": "Stage, right",
   "attrChoice_connection_din": "DIN",
   "attrChoice_connection_yoke": "Yoke (INT)",
+  "attrChoice_din_thread_g58_200": "G 5/8\", 200 bar",
+  "attrChoice_din_thread_g58_300": "G 5/8\", 300 bar",
+  "attrChoice_din_thread_m26x2": "M26×2 (nitrox/O2)",
   "attrChoice_hose_type_lp": "LP (low pressure)",
   "attrChoice_hose_type_hp": "HP (high pressure)",
   "attrChoice_hose_type_lpi": "LPI (inflator)",
@@ -28949,6 +29523,70 @@
   },
   "planning_card_noFly_subtitle": "Guideline countdown from your last dives",
   "planning_card_cnsOtu_subtitle": "Live decay since your last dive",
+  "planning_card_unitConverter_title": "Unit converter",
+  "planning_card_unitConverter_subtitle": "Depth, pressure, cylinders and gas use",
+  "unitConverter_category_gasVolume": "Gas volume",
+  "unitConverter_category_cylinder": "Cylinder",
+  "unitConverter_category_sacRmv": "SAC / RMV",
+  "unitConverter_yourUnit": "Your unit",
+  "unitConverter_error_number": "Enter a number",
+  "unitConverter_error_notNegative": "Enter zero or more",
+  "unitConverter_error_positive": "Must be greater than 0",
+  "unitConverter_fieldSemantics": "{quantity}, {unit}",
+  "@unitConverter_fieldSemantics": {
+    "description": "Screen reader label of a converter field: the quantity, then the unit name.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_cylinder_waterVolume": "Water volume",
+  "unitConverter_cylinder_ratedCapacity": "Rated capacity",
+  "unitConverter_cylinder_workingPressure": "Working pressure",
+  "unitConverter_cylinder_matches": "Matches {name}",
+  "@unitConverter_cylinder_matches": {
+    "description": "Caption when the cylinder values match a known cylinder, e.g. Matches AL80.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_cylinder_readAs": "Read as {name}, rated {rated} cuft",
+  "@unitConverter_cylinder_readAs": {
+    "description": "Caption when a cuft figure divers use as a cylinder nickname (80 for an AL80) is read as that cylinder.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rated": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_cylinder_custom": "Custom",
+  "unitConverter_rates_rmvHeading": "RMV (volume per minute)",
+  "unitConverter_rates_sacHeading": "SAC (pressure per minute)",
+  "unitConverter_rates_measuredOn": "Measured on",
+  "unitConverter_unit_litersPerMinute": "Liters per minute",
+  "unitConverter_unit_cuftPerMinute": "Cubic feet per minute",
+  "unitConverter_unit_barPerMinute": "Bar per minute",
+  "unitConverter_unit_psiPerMinute": "PSI per minute",
+  "unitConverter_commonValues": "Common values",
+  "unitConverter_rates_measuredOnCylinder": "Measured on {name}",
+  "@unitConverter_rates_measuredOnCylinder": {
+    "description": "Row naming the cylinder a SAC rate was measured on, e.g. Measured on AL80.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unitConverter_rates_change": "Change",
   "settings_section_safety_title": "Safety",
   "settings_section_safety_subtitle": "Review rules, decompression & equipment",
   "settings_section_equipmentCondition_title": "Equipment condition",
@@ -32839,6 +33477,8 @@
   "species_mediterranean_parrotfish_desc": "Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.",
   "species_two_banded_seabream_name": "Two-banded Seabream",
   "species_two_banded_seabream_desc": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.",
+  "species_bowmouth_guitarfish_name": "Bowmouth Guitarfish",
+  "species_bowmouth_guitarfish_desc": "Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.",
   "common_action_done": "Done",
   "common_action_more": "More",
   "common_label_displayName": "Display name",
@@ -33646,6 +34286,8 @@
   "diveLog_filter_allComputers": "All computers",
   "diveLog_filter_noComputersRegistered": "No dive computers registered",
   "diveLog_filter_sectionDepthRangeUnit": "Depth Range ({unit})",
+  "diveLog_filter_sectionAltitudeRangeUnit": "Altitude Range ({unit})",
+  "@diveLog_filter_sectionAltitudeRangeUnit": {"placeholders": {"unit": {"type": "String"}}},
   "diveLog_filter_sectionDiveComputer": "Dive Computer",
   "diveLog_filterChip_speciesCount": "{count} species",
   "diveLog_filterChip_weekdayCount": "{count, plural, =1{{count} weekday} other{{count} weekdays}}",
@@ -33663,6 +34305,12 @@
   "@diveLog_filterChip_waterTempMin": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
   "diveLog_filterChip_waterTempMax": "Water under {value}{unit}",
   "@diveLog_filterChip_waterTempMax": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeRange": "Altitude {min} to {max}{unit}",
+  "@diveLog_filterChip_altitudeRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeMin": "Altitude over {value}{unit}",
+  "@diveLog_filterChip_altitudeMin": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeMax": "Altitude under {value}{unit}",
+  "@diveLog_filterChip_altitudeMax": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
   "diveLog_filterChip_waterTypeCount": "{count} water types",
   "diveLog_filterChip_roleCount": "{count} roles",
   "@diveLog_filterChip_roleCount": {"description": "Active filter chip for the diver's own role axis when several choices are picked (roles, or a role and Not set)", "placeholders": {"count": {"type": "int"}}},
@@ -37561,16 +38209,19 @@
   "profilePhoto_error_contactNoPhoto": "That contact does not have a photo.",
   "profilePhoto_error_contactPermission": "Contacts permission is required to choose a photo.",
   "diveComputer_merge_title": "Merge Dive Computers",
-  "diveComputer_merge_intro": "{count} records will become one. Dives, profiles and download history move to the record you keep. The other records are deleted.",
-  "diveComputer_merge_gearNote": "Each other record's Equipment item is folded into this one: its service history, documents and photos move here, and the emptied item is deleted.",
-  "@diveComputer_merge_intro": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "diveComputer_merge_keepLabel": "Keep this record",
+  "diveComputer_merge_itemsIntro": "{count} items will become one. Dives, service history, documents and photos move to the item you keep, and the other items are deleted.",
+  "@diveComputer_merge_itemsIntro": {"placeholders": {"count": {"type": "int"}}},
+  "diveComputer_merge_recordsIntro": "This computer has {count} records for the same device. They will become one, and its dives, profiles and download history are kept.",
+  "@diveComputer_merge_recordsIntro": {"placeholders": {"count": {"type": "int"}}},
+  "diveComputer_merge_keepItemLabel": "Keep this item",
+  "diveComputer_merge_addedByHand": "Added by hand",
+  "diveComputer_merge_noItem": "No Equipment item",
+  "diveComputer_merge_recordCount": "{count, plural, =1{1 record} other{{count} records}}",
+  "@diveComputer_merge_recordCount": {"placeholders": {"count": {"type": "int"}}},
+  "diveComputer_merge_itemAffectedDives": "{count, plural, =0{No dives are linked to the other items.} =1{1 dive will move to the item you keep.} other{{count} dives will move to the item you keep.}}",
+  "@diveComputer_merge_itemAffectedDives": {"placeholders": {"count": {"type": "int"}}},
+  "diveComputer_merge_itemsSnackbar": "{count, plural, =1{1 item merged into {name}} other{{count} items merged into {name}}}",
+  "@diveComputer_merge_itemsSnackbar": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
   "diveComputer_merge_serialLabel": "Serial {serial}",
   "@diveComputer_merge_serialLabel": {
     "placeholders": {
@@ -37580,14 +38231,6 @@
     }
   },
   "diveComputer_merge_noSerial": "No serial number",
-  "diveComputer_merge_affectedDives": "{count, plural, =0{No dives are attached to the other records.} =1{1 dive will move to the record you keep.} other{{count} dives will move to the record you keep.}}",
-  "@diveComputer_merge_affectedDives": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "diveComputer_merge_serialMismatchWarning": "These records report different serial numbers. They may be different physical computers.",
   "diveComputer_merge_action": "Merge",
   "diveComputer_merge_snackbar": "{count, plural, =1{1 record merged into {name}} other{{count} records merged into {name}}}",
@@ -38765,6 +39408,7 @@
   "query_dives_deco": "Decompression dive",
   "@query_dives_deco": {"description": "Field label in the query builder"},
   "query_dives_depth": "Max depth",
+  "query_dives_altitude": "Altitude",
   "@query_dives_depth": {"description": "Field label in the query builder"},
   "query_dives_diveMaster": "Dive master",
   "@query_dives_diveMaster": {"description": "Field label in the query builder"},
@@ -39056,6 +39700,7 @@
   "query_sites_lastDived": "Last dived",
   "@query_sites_lastDived": {"description": "Field label in the query builder: the date of the site's newest counted dive"},
   "query_sites_maxDepth": "Max depth",
+  "query_sites_altitude": "Altitude",
   "@query_sites_maxDepth": {"description": "Field label in the query builder"},
   "query_sites_name": "Name",
   "@query_sites_name": {"description": "Field label in the query builder"},
@@ -39835,6 +40480,8 @@
   "@settings_conflict_field_hiddenBuiltInIds": {"description": "Sync conflict dialog label for the built-in dive types, roles, site types, service types and checklists a diver hid from the pickers"},
   "settings_conflict_field_favouriteDiveTypeIds": "Favorite dive types",
   "@settings_conflict_field_favouriteDiveTypeIds": {"description": "Sync conflict dialog label for the dive types a diver starred to list first in the pickers"},
+  "settings_conflict_field_diveRoleOrder": "Dive role order",
+  "@settings_conflict_field_diveRoleOrder": {"description": "Sync conflict dialog label for the diver's own order of dive roles"},
   "settings_conflict_field_diveTypeOrder": "Dive type order",
   "@settings_conflict_field_diveTypeOrder": {"description": "Sync conflict dialog label for the diver's own order of dive types"},
   "backup_restore_copyInOtherAccount": "This backup's only copy is in another account. Choose that account for the backup copy, then try again.",
@@ -41110,6 +41757,7 @@
   "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
   "info_insights_tankConfig_decoGasBody": "Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.",
   "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
+  "info_insights_tankConfig_sidemountRebreatherBody": "Counts rebreather dives whose rebreather, in the dive's equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",
@@ -42342,5 +42990,199 @@
   "diveIncidents_contributingFactors": "What contributed",
   "@diveIncidents_contributingFactors": {"description": "Dive page Near-misses section: label above the factors that contributed to the near-miss"},
   "diveIncidents_lessonsLearned": "What would help next time",
-  "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"}
+  "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"},
+  "buddies_list_groupBy_none": "None",
+  "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
+  "buddies_list_groupBy_group": "Buddy group",
+  "@buddies_list_groupBy_group": {"description": "Buddies list grouping option: by buddy group"},
+  "buddies_list_groupBy_tag": "Tag",
+  "@buddies_list_groupBy_tag": {"description": "Buddies list grouping option: by tag"},
+  "settings_conflict_field_buddyListGroupBy": "Buddies: grouping",
+  "@settings_conflict_field_buddyListGroupBy": {"description": "Sync conflict field: how the Buddies list is grouped"},
+  "settings_conflict_field_appliesToBuddies": "Offered on buddies",
+  "@settings_conflict_field_appliesToBuddies": {"description": "Sync conflict field: whether a tag is offered on buddies"},
+  "settings_conflict_field_groupId": "Buddy group",
+  "@settings_conflict_field_groupId": {"description": "Sync conflict field: the buddy group a membership belongs to"},
+  "tags_manage_scope_buddies": "Buddies",
+  "@tags_manage_scope_buddies": {"description": "Tag scope name: buddies"},
+  "tags_manage_useForBuddies": "Use for buddies",
+  "@tags_manage_useForBuddies": {"description": "Tag editor checkbox: offer the tag on buddies"},
+  "tags_manage_buddyCount": "{count, plural, =0{0 buddies} =1{{count} buddy} other{{count} buddies}}",
+  "@tags_manage_buddyCount": {"description": "Number of buddies a tag is on", "placeholders": {"count": {"type": "int"}}},
+  "tags_manage_narrowDialog_buddies": "{count, plural, =1{This tag is on {count} buddy. Turning off \"Use for buddies\" removes it from that buddy.} other{This tag is on {count} buddies. Turning off \"Use for buddies\" removes it from those buddies.}}",
+  "@tags_manage_narrowDialog_buddies": {"description": "Warning when turning off a tag's buddy scope", "placeholders": {"count": {"type": "int"}}},
+  "tags_manage_deleteMessage_buddies": "\"{tagName}\" will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}}. This cannot be undone.",
+  "@tags_manage_deleteMessage_buddies": {"description": "Confirm deleting a tag used on buddies", "placeholders": {"tagName": {"type": "String"}, "count": {"type": "int"}}},
+  "tags_manage_bulkDeleteMessage_buddies": "These tags will be removed from {count, plural, =1{{count} buddy} other{{count} buddies}} total. This cannot be undone.",
+  "@tags_manage_bulkDeleteMessage_buddies": {"description": "Confirm deleting several tags used on buddies", "placeholders": {"count": {"type": "int"}}},
+  "tags_manage_mergeAffected_buddies": "This will affect {count, plural, =1{{count} buddy} other{{count} buddies}} total.",
+  "@tags_manage_mergeAffected_buddies": {"description": "Merge dialog: buddies affected", "placeholders": {"count": {"type": "int"}}},
+  "buddies_list_groupBy": "Group by",
+  "@buddies_list_groupBy": {"description": "Buddies sort sheet: heading of the grouping choice"},
+  "buddies_group_noGroup": "No group",
+  "@buddies_group_noGroup": {"description": "Buddies list grouped by buddy group: section of buddies in no group"},
+  "buddies_group_noTags": "No tags",
+  "@buddies_group_noTags": {"description": "Buddies list grouped by tag: section of buddies with no tag"},
+  "buddies_groups_manage": "Manage groups",
+  "@buddies_groups_manage": {"description": "Action that opens the page for managing buddy groups"},
+  "buddies_group_emptyHintGroups": "Make groups for the shops, clubs and crews you dive with.",
+  "@buddies_group_emptyHintGroups": {"description": "Hint above the Buddies list grouped by buddy group when the diver has no groups"},
+  "buddies_group_emptyHintTags": "Tag your buddies to group them here.",
+  "@buddies_group_emptyHintTags": {"description": "Hint above the Buddies list grouped by tag when no buddy has a tag"},
+  "buddies_groups_title": "Buddy groups",
+  "@buddies_groups_title": {"description": "Title of the page listing buddy groups"},
+  "buddies_groups_new": "New group",
+  "@buddies_groups_new": {"description": "Title when creating a buddy group"},
+  "buddies_groups_edit": "Edit group",
+  "@buddies_groups_edit": {"description": "Title when editing a buddy group"},
+  "buddies_groups_name": "Name",
+  "@buddies_groups_name": {"description": "Buddy group name field"},
+  "buddies_groups_nameRequired": "Enter a name",
+  "@buddies_groups_nameRequired": {"description": "Error when a buddy group has no name"},
+  "buddies_groups_duplicateName": "Another group has this name",
+  "@buddies_groups_duplicateName": {"description": "Warning under the name when another buddy group has the same name; saving is still allowed"},
+  "buddies_groups_noCenter": "No dive center",
+  "@buddies_groups_noCenter": {"description": "Shown when a buddy group links no dive center"},
+  "buddies_groups_centerHelp": "On dives at this center, the buddy picker lists this group first.",
+  "@buddies_groups_centerHelp": {"description": "Explains what linking a buddy group to a dive center does"},
+  "buddies_groups_clearCenter": "Clear dive center",
+  "@buddies_groups_clearCenter": {"description": "Tooltip: unlink the dive center from a buddy group"},
+  "buddies_groups_notes": "Notes",
+  "@buddies_groups_notes": {"description": "Buddy group notes field"},
+  "buddies_groups_members": "Members",
+  "@buddies_groups_members": {"description": "Heading of a buddy group's member list"},
+  "buddies_groups_addMembers": "Add members",
+  "@buddies_groups_addMembers": {"description": "Action that picks buddies to add to a group"},
+  "buddies_groups_searchBuddies": "Search buddies",
+  "@buddies_groups_searchBuddies": {"description": "Search field hint when picking group members"},
+  "buddies_groups_delete": "Delete group",
+  "@buddies_groups_delete": {"description": "Delete a buddy group: tooltip and dialog title"},
+  "buddies_groups_deleteConfirm": "Delete \"{name}\"? The buddies stay; only the group goes.",
+  "@buddies_groups_deleteConfirm": {"description": "Confirm deleting a buddy group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_groups_empty": "Group your buddies",
+  "@buddies_groups_empty": {"description": "Empty state title on the buddy groups page"},
+  "buddies_groups_removeMember": "Remove {name}",
+  "@buddies_groups_removeMember": {"description": "Tooltip on a member chip: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_section_groups": "Groups",
+  "@buddies_section_groups": {"description": "Buddy page section: the buddy groups the buddy is in"},
+  "buddies_groups_addToGroup": "Add to group",
+  "@buddies_groups_addToGroup": {"description": "Buddy page sitting: add the buddy to a group"},
+  "buddies_groups_newEllipsis": "New group…",
+  "@buddies_groups_newEllipsis": {"description": "Menu item: make a new buddy group and put the buddy in it"},
+  "buddies_groups_removeFrom": "Remove from {name}",
+  "@buddies_groups_removeFrom": {"description": "Tooltip on a group chip in the buddy sitting: take the buddy out of the group", "placeholders": {"name": {"type": "String"}}},
+  "buddies_detail_showBuddiesWith": "Show buddies tagged {tag}",
+  "@buddies_detail_showBuddiesWith": {"description": "Tooltip on a buddy's tag chip: show the buddies with this tag", "placeholders": {"tag": {"type": "String"}}},
+  "buddies_picker_allBuddies": "All buddies",
+  "@buddies_picker_allBuddies": {"description": "Buddy picker: heading of everyone below the dive centre's groups"},
+  "diveCenters_detail_people": "People",
+  "@diveCenters_detail_people": {"description": "Dive center page section: the buddies in the groups linked to this center"},
+  "query_buddies_groups": "Groups",
+  "@query_buddies_groups": {"description": "Query field: a buddy's groups"},
+  "query_buddies_tags": "Tags",
+  "@query_buddies_tags": {"description": "Query field: a buddy's tags"},
+  "query_buddyGroups_name": "Name",
+  "@query_buddyGroups_name": {"description": "Query field: a buddy group's name"},
+  "query_buddyGroups_notes": "Notes",
+  "@query_buddyGroups_notes": {"description": "Query field: a buddy group's notes"},
+  "query_buddyGroups_memberCount": "Member count",
+  "@query_buddyGroups_memberCount": {"description": "Query field: how many buddies a group holds"},
+  "query_buddyGroups_members": "Members",
+  "@query_buddyGroups_members": {"description": "Query field: the buddies in a group"},
+  "query_entity_buddyGroups": "Buddy groups",
+  "@query_entity_buddyGroups": {"description": "Query subject name: buddy groups"},
+  "buddies_groups_notFound": "This group no longer exists",
+  "@buddies_groups_notFound": {"description": "Shown when a buddy group page is opened for a group that was deleted"},
+  "buddies_groups_saveFailed": "Couldn't save the group",
+  "@buddies_groups_saveFailed": {"description": "Shown when saving or deleting a buddy group fails"},
+  "buddies_groups_loadFailed": "Couldn't load the group",
+  "@buddies_groups_loadFailed": {"description": "Shown when a buddy group could not be read"},
+  "buddies_groups_deleteFailed": "Couldn't delete the group",
+  "@buddies_groups_deleteFailed": {"description": "Shown when deleting a buddy group fails"},
+  "training_reference_flags_title": "Flags and shapes",
+  "@training_reference_flags_title": {"description": "Name of the Flags and shapes topic in Training > Reference"},
+  "training_reference_flags_subtitle": "Dive, boat and beach flags, and dive boat signals",
+  "@training_reference_flags_subtitle": {"description": "Line under the Flags and shapes topic in the Reference list: what it covers"},
+  "training_flags_briefingNote": "Learn to recognise them here, but on the day follow local rules and the lifeguards. Beach flags differ by country.",
+  "@training_flags_briefingNote": {"description": "Note at the top of the Flags and shapes topic: learn to recognise them, follow local rules on the day"},
+  "training_flags_sources": "Sources: International Code of Signals, COLREGS Rule 27, US state boating law (such as Florida Statutes 327.331), RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).",
+  "@training_flags_sources": {"description": "Closing line of the Flags and shapes topic: where each meaning and the artwork come from. Keep organisation names and the licence as they are"},
+  "training_flags_group_diveFlags": "Dive flags",
+  "@training_flags_group_diveFlags": {"description": "Heading of the diveFlags group in the Flags and shapes topic"},
+  "training_flags_group_boatSignals": "Dive boat signals",
+  "@training_flags_group_boatSignals": {"description": "Heading of the boatSignals group in the Flags and shapes topic"},
+  "training_flags_group_codeFlags": "Code flags",
+  "@training_flags_group_codeFlags": {"description": "Heading of the codeFlags group in the Flags and shapes topic"},
+  "training_flags_group_beachFlags": "Beach flags",
+  "@training_flags_group_beachFlags": {"description": "Heading of the beachFlags group in the Flags and shapes topic"},
+  "training_flags_alpha_name": "Code flag A (Alpha)",
+  "@training_flags_alpha_name": {"description": "Name of the alpha entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_alpha_means": "I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.",
+  "@training_flags_alpha_means": {"description": "What the alpha entry means, from its named source"},
+  "training_flags_diverDown_name": "Diver-down flag",
+  "@training_flags_diverDown_name": {"description": "Name of the diverDown entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_diverDown_means": "Divers in the water nearby; keep clear and slow down.",
+  "@training_flags_diverDown_means": {"description": "What the diverDown entry means, from its named source"},
+  "training_flags_diverDown_where": "North America and some other countries, often on a float",
+  "@training_flags_diverDown_where": {"description": "Where the diverDown entry's meaning applies"},
+  "training_flags_dayShape_name": "Ball, diamond, ball",
+  "@training_flags_dayShape_name": {"description": "Name of the dayShape entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_dayShape_means": "By day: a vessel that cannot easily manoeuvre, such as one with divers down. Keep clear.",
+  "@training_flags_dayShape_means": {"description": "What the dayShape entry means, from its named source"},
+  "training_flags_nightLights_name": "Red, white, red lights",
+  "@training_flags_nightLights_name": {"description": "Name of the nightLights entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_nightLights_means": "By night: the same as ball, diamond, ball. Keep clear.",
+  "@training_flags_nightLights_means": {"description": "What the nightLights entry means, from its named source"},
+  "training_flags_oscar_name": "O (Oscar)",
+  "@training_flags_oscar_name": {"description": "Name of the oscar entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_oscar_means": "Man overboard",
+  "@training_flags_oscar_means": {"description": "What the oscar entry means, from its named source"},
+  "training_flags_victor_name": "V (Victor)",
+  "@training_flags_victor_name": {"description": "Name of the victor entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_victor_means": "I require assistance (not distress)",
+  "@training_flags_victor_means": {"description": "What the victor entry means, from its named source"},
+  "training_flags_whiskey_name": "W (Whiskey)",
+  "@training_flags_whiskey_name": {"description": "Name of the whiskey entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_whiskey_means": "I require medical assistance",
+  "@training_flags_whiskey_means": {"description": "What the whiskey entry means, from its named source"},
+  "training_flags_novemberCharlie_name": "N over C (November, Charlie)",
+  "@training_flags_novemberCharlie_name": {"description": "Name of the novemberCharlie entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_novemberCharlie_means": "I am in distress and require immediate assistance",
+  "@training_flags_novemberCharlie_means": {"description": "What the novemberCharlie entry means, from its named source"},
+  "training_flags_beachRedYellow_name": "Red and yellow",
+  "@training_flags_beachRedYellow_name": {"description": "Name of the beachRedYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_beachRedYellow_means": "Lifeguarded area: the safest place to swim. Flown in pairs at its edges.",
+  "@training_flags_beachRedYellow_means": {"description": "What the beachRedYellow entry means, from its named source"},
+  "training_flags_beachRedYellow_where": "UK, Australia and the US",
+  "@training_flags_beachRedYellow_where": {"description": "Where the beachRedYellow entry's meaning applies"},
+  "training_flags_beachRed_name": "Red",
+  "@training_flags_beachRed_name": {"description": "Name of the beachRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_beachRed_means": "Danger: do not enter the water (UK). High hazard from surf or currents (US).",
+  "@training_flags_beachRed_means": {"description": "What the beachRed entry means, from its named source"},
+  "training_flags_beachRed_where": "Meaning differs by country",
+  "@training_flags_beachRed_where": {"description": "Where the beachRed entry's meaning applies"},
+  "training_flags_beachDoubleRed_name": "Double red",
+  "@training_flags_beachDoubleRed_name": {"description": "Name of the beachDoubleRed entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_beachDoubleRed_means": "Water closed to the public",
+  "@training_flags_beachDoubleRed_means": {"description": "What the beachDoubleRed entry means, from its named source"},
+  "training_flags_beachDoubleRed_where": "US",
+  "@training_flags_beachDoubleRed_where": {"description": "Where the beachDoubleRed entry's meaning applies"},
+  "training_flags_beachYellow_name": "Yellow",
+  "@training_flags_beachYellow_name": {"description": "Name of the beachYellow entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_beachYellow_means": "Medium hazard: take care in the water",
+  "@training_flags_beachYellow_means": {"description": "What the beachYellow entry means, from its named source"},
+  "training_flags_beachYellow_where": "US and others",
+  "@training_flags_beachYellow_where": {"description": "Where the beachYellow entry's meaning applies"},
+  "training_flags_beachChequered_name": "Black and white chequered",
+  "@training_flags_beachChequered_name": {"description": "Name of the beachChequered entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_beachChequered_means": "Zone for surfboards and other craft: swimmers stay out",
+  "@training_flags_beachChequered_means": {"description": "What the beachChequered entry means, from its named source"},
+  "training_flags_beachChequered_where": "UK and others",
+  "@training_flags_beachChequered_where": {"description": "Where the beachChequered entry's meaning applies"},
+  "training_flags_beachPurple_name": "Purple",
+  "@training_flags_beachPurple_name": {"description": "Name of the beachPurple entry in Flags and shapes. Code flags keep their Latin letter and phonetic name"},
+  "training_flags_beachPurple_means": "Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks",
+  "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
+  "training_flags_beachPurple_where": "US",
+  "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"}
 }

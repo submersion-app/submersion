@@ -19,6 +19,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_coun
 import 'package:submersion/features/buddies/domain/entities/legacy_buddy_conversion.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_card_columns.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_country_columns.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_conversion_repository.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_merge_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
@@ -492,6 +493,9 @@ class BuddyRepository {
         await clearEquipmentSellerBuddyLinks(_db, _syncRepository, [
           id,
         ], now: DateTime.now().millisecondsSinceEpoch);
+        // Their group memberships and tag links (issue #5814), tombstoned:
+        // the cascade would remove them without a word to other devices.
+        await tombstoneBuddyAffiliations(_db, _syncRepository, [id]);
         // Dive buddies will be automatically deleted due to CASCADE
         await (_db.delete(_db.buddies)..where((t) => t.id.equals(id))).go();
         await _syncRepository.logDeletion(entityType: 'buddies', recordId: id);

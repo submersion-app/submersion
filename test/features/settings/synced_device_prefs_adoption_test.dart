@@ -302,6 +302,7 @@ class _SyncRacesAdoptionRepository extends DiverSettingsRepository {
     double? pscrRatio,
     bool? profileMetricsFollowViewport,
     bool? profileZoomTimeOnly,
+    String? marineLifeNamingLevel,
   }) async {
     await DatabaseService.instance.database.customStatement(
       'UPDATE diver_settings SET pscr_ratio = 15.0, '
@@ -312,6 +313,7 @@ class _SyncRacesAdoptionRepository extends DiverSettingsRepository {
       pscrRatio: pscrRatio,
       profileMetricsFollowViewport: profileMetricsFollowViewport,
       profileZoomTimeOnly: profileZoomTimeOnly,
+      marineLifeNamingLevel: marineLifeNamingLevel,
     );
   }
 }
@@ -335,6 +337,7 @@ class _CountingProbeRepository extends DiverSettingsRepository {
       bool pscrRatio,
       bool profileMetricsFollowViewport,
       bool profileZoomTimeOnly,
+      bool marineLifeNamingLevel,
     })
   >
   unsetAdoptableColumns(String diverId) {

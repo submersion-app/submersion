@@ -44,6 +44,10 @@ String scoringLine(
       ],
       'mergedBoxes': [for (final b in result.mergedBoxes) _box(b)],
     },
+    // Present when the people detector looked (issue #5887).
+    if (result.people case final people?)
+      'people': [for (final b in people) _box(b)],
+    'peopleFailure': ?result.peopleFailure,
   });
 }
 

@@ -106,6 +106,7 @@ class SyncRepository {
     'divePlanMissionMembers': (table: 'dive_plan_mission_members', pk: 'id'),
     'equipment': (table: 'equipment', pk: 'id'),
     'equipmentSets': (table: 'equipment_sets', pk: 'id'),
+    'buddyGroups': (table: 'buddy_groups', pk: 'id'),
     // The equipmentSetItems junction is deliberately absent: it has no hlc
     // column and rides the parent set's clock (see _exportEquipmentSetItems).
     // Geofences are first-class rows with their own id and hlc, so they carry
@@ -247,6 +248,8 @@ class SyncRepository {
     'documentOwnerLinks': (table: 'document_owner_links', pk: 'id'),
     'documentTags': (table: 'document_tags', pk: 'id'),
     'diveCenterTags': (table: 'dive_center_tags', pk: 'id'),
+    'buddyGroupMembers': (table: 'buddy_group_members', pk: 'id'),
+    'buddyTags': (table: 'buddy_tags', pk: 'id'),
     'equipmentShares': (table: 'equipment_shares', pk: 'id'),
     'tripEquipment': (table: 'trip_equipment', pk: 'id'),
     'diveComputerConnections': (table: 'dive_computer_connections', pk: 'id'),

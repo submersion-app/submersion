@@ -125,7 +125,7 @@ class _DiveCenterMapContentState extends ConsumerState<DiveCenterMapContent>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.zoom_out_map, size: 20),
+                    icon: const Icon(kFitAllIcon, size: 20),
                     tooltip: context.l10n.diveCenters_tooltip_fitAllCenters,
                     onPressed: () => _camera.fitAll(_centerPoints(centers)),
                   ),

@@ -116,6 +116,8 @@ class ServiceClocksCard extends ConsumerWidget {
         ref,
         equipmentId: equipmentId,
         serviceKindId: schedule.serviceKindId,
+        // The clock as the sitting holds it, edits and all (#5851).
+        heldClock: schedule,
         onHold: (record) => holdServiceRecord(sitting, record),
       ),
     );

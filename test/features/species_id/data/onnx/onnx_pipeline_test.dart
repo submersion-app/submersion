@@ -371,9 +371,10 @@ void main() {
       classifier: classifier([1, 2, 3]),
     );
 
-    final boxes = pipeline.detectFrame(image);
+    final frame = pipeline.detectFrame(image);
 
-    expect(boxes.single.score, closeTo(0.9, 1e-6));
+    expect(frame.boxes.single.score, closeTo(0.9, 1e-6));
+    expect(frame.people, isNull);
   });
 
   test('converts a photo with a colour profile to sRGB before anything '

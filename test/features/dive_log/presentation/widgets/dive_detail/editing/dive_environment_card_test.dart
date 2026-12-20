@@ -475,7 +475,7 @@ void main() {
 
       // Entry shows the site's method as its hint; exit has no such hint.
       expect(find.text('Jetty/Dock'), findsOneWidget);
-      expect(find.text('Not specified'), findsWidgets);
+      expect(find.text('Not set'), findsWidgets);
       expect(controller.session!.valueOf(diveEntryMethodField), isNull);
       expect(controller.isDirty, isFalse);
 
@@ -485,7 +485,7 @@ void main() {
         find.text(l10nOf(tester).diveLog_edit_label_entryMethod),
       );
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(ListTile, 'Not specified'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Not set'), findsOneWidget);
       expect(find.widgetWithText(ListTile, 'Jetty/Dock'), findsOneWidget);
     });
 
@@ -502,7 +502,7 @@ void main() {
 
       await tester.tap(find.text(l10n.diveLog_edit_label_exitMethod));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, 'Not specified'));
+      await tester.tap(find.widgetWithText(ListTile, 'Not set'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.diveLog_edit_label_entryMethod));
       await tester.pumpAndSettle();
@@ -643,10 +643,12 @@ void main() {
       expect(session.working.exposureProtection, ExposureProtection.semiDry);
       expect(session.changedCardIds, {_cardId});
 
-      // Not specified clears it again.
+      // Not set clears it again.
       await tester.tap(find.text(l10n.diveLog_edit_label_exposureProtection));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.diveLog_edit_notSpecified).last);
+      await tester.tap(
+        find.widgetWithText(ListTile, l10n.common_placeholder_notSet),
+      );
       await tester.pumpAndSettle();
       expect(session.working.exposureProtection, isNull);
     });

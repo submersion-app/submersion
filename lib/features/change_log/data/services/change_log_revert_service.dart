@@ -104,13 +104,15 @@ class ChangeLogRevertService {
     // Every save to this field in the entry, not just this one: a Revert
     // goes back to what the entry found.
     final events = await _repository.getEvents(event.operationId);
+    final only = changeLogColumnsRevertedWith(event.table, column);
+    bool mine(ChangeLogEvent e) =>
+        e.table == event.table && e.recordId == event.recordId;
     final items = await _planEdits(
       [
         for (final other in events)
-          if (other.table == event.table && other.recordId == event.recordId)
-            other,
+          if (mine(other)) other,
       ],
-      only: column,
+      only: only,
       dependencies: await ChangeLogDependencyIndex.load(_db),
     );
     final operation = await _repository.getOperation(event.operationId);
@@ -120,7 +122,9 @@ class ChangeLogRevertService {
       wholeOperation:
           operation?.eventCount == events.length &&
           events.every((other) => other.action == ChangeLogAction.update) &&
-          netFieldChanges(events).length == 1,
+          netFieldChanges(
+            events,
+          ).every((c) => mine(c.event) && only.contains(c.field.column)),
     );
   }
 
@@ -294,14 +298,14 @@ class ChangeLogRevertService {
   /// row, so its edits still apply.
   Future<List<ChangeLogRevertItem>> _planEdits(
     List<ChangeLogEvent> events, {
-    String? only,
+    Set<String>? only,
     required ChangeLogDependencyIndex dependencies,
     Set<String> restoring = const {},
   }) async {
     final items = <ChangeLogRevertItem>[];
     for (final (:event, :field) in netFieldChanges(events)) {
       final column = field.column;
-      if (only != null && column != only) continue;
+      if (only != null && !only.contains(column)) continue;
       final logged = field.newValue;
       // A rung that reshaped the column (v358's ratings, issue #4415) means
       // the value goes back as it reads now, not as it was logged.

@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_data_source.da
 import 'package:submersion/features/dive_log/domain/services/avelo_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_contents.dart';
 import 'package:submersion/features/dive_log/domain/services/logged_tank_mod.dart';
+import 'package:submersion/features/dive_log/domain/services/shared_window_rmv.dart';
 import 'package:submersion/features/dive_log/domain/services/source_name_resolver.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_lookup.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
@@ -108,6 +109,9 @@ class CylindersCard extends ConsumerWidget {
       tankPressures: tankPressures,
     );
     final sacByTankId = {for (final c in cylinderSacs) c.tankId: c};
+    final sharedRmvs = {
+      for (final c in cylinderSacs) c.tankId: sharedWindowRmv(c, cylinderSacs),
+    };
     // The pressure lines the profile chart draws, for the tank figures to
     // read at its cursor (issue #4291). Always watched, so a figure keeps
     // room for its cursor label before the cursor arrives.
@@ -205,6 +209,7 @@ class CylindersCard extends ConsumerWidget {
           namer: namer,
           aveloSummary: entry.value.id == aveloTank?.id ? aveloSummary : null,
           cylinderSac: sacByTankId[entry.value.id],
+          sharedRmv: sharedRmvs[entry.value.id],
           cursorLine: cursorLines[entry.value.id],
           series: seriesByTank[entry.value.id],
           sourceNames: [
@@ -422,6 +427,7 @@ class CylindersCard extends ConsumerWidget {
     required double figureWidth,
     required CylinderNamer namer,
     required CylinderSac? cylinderSac,
+    required double? sharedRmv,
     required TankCursorLine? cursorLine,
     required List<TankPressurePoint>? series,
     required List<String> sourceNames,
@@ -605,7 +611,13 @@ class CylindersCard extends ConsumerWidget {
                 !waterDriven &&
                 cylinderSac != null &&
                 cylinderSac.hasValidSac)
-              for (final line in _consumptionLines(l10n, cylinderSac))
+              for (final line in cylinderConsumptionItems(
+                l10n,
+                units,
+                display,
+                cylinderSac,
+                sharedRmv: sharedRmv,
+              ))
                 Text(line),
             if (breathing) ...[
               Text(l10n.diveLog_cylinders_mod(modDepth)),
@@ -771,19 +783,5 @@ class CylindersCard extends ConsumerWidget {
         );
       },
     );
-  }
-
-  /// One labeled item per lane the diver displays. RMV needs this
-  /// cylinder's own volume; without one the RMV item is omitted here (the
-  /// summary row carries the volume hint, not every cylinder). Only called
-  /// when [CylinderSac.hasValidSac] is true.
-  List<String> _consumptionLines(AppLocalizations l10n, CylinderSac cylinder) {
-    final rmv = cylinder.rmv;
-    return [
-      if (display.showsSac)
-        '${l10n.gasConsumption_sac} ${units.formatSac(cylinder.sacRate!)}',
-      if (display.showsRmv && rmv != null)
-        '${l10n.gasConsumption_rmv} ${units.formatRmv(rmv)}',
-    ];
   }
 }

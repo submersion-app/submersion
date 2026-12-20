@@ -23,6 +23,11 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_picker_sections.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_rows.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_section_header.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
@@ -53,9 +58,14 @@ class BuddyPicker extends ConsumerWidget {
   /// active diver.
   final String? diveOwnerId;
 
+  /// The dive's centre: the picker lists the people of its buddy groups
+  /// first (issue #5814). Null leaves the picker as it always was.
+  final String? diveCenterId;
+
   const BuddyPicker({
     super.key,
     this.diveId,
+    this.diveCenterId,
     required this.selectedBuddies,
     required this.onChanged,
     this.diverRoleIds = const [],
@@ -201,8 +211,10 @@ class BuddyPicker extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) =>
-          _BuddySelectionSheet(selectedBuddies: selectedBuddies),
+      builder: (context) => _BuddySelectionSheet(
+        selectedBuddies: selectedBuddies,
+        diveCenterId: diveCenterId,
+      ),
     );
 
     // Update parent with the final list when sheet closes
@@ -373,8 +385,12 @@ final _log = LoggerService.forClass(BuddyPicker);
 
 class _BuddySelectionSheet extends ConsumerStatefulWidget {
   final List<BuddyWithRole> selectedBuddies;
+  final String? diveCenterId;
 
-  const _BuddySelectionSheet({required this.selectedBuddies});
+  const _BuddySelectionSheet({
+    required this.selectedBuddies,
+    this.diveCenterId,
+  });
 
   @override
   ConsumerState<_BuddySelectionSheet> createState() =>
@@ -388,6 +404,15 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
   Timer? _debounceTimer;
   List<BuddyWithDiveCount>? _lastSearchResults;
   late List<BuddyWithRole> _localSelectedBuddies;
+
+  /// The shop group sections folded in this sheet (issue #5814).
+  Set<String> _foldedGroupIds = const {};
+
+  /// The groups linked to the dive's centre (issue #5814). Listened to by
+  /// hand, as the certifications are below: a `ref.watch` here would share
+  /// `validatedCurrentDiverIdProvider` with the buddies the sheet watches,
+  /// the diamond whose auto-pause assertion that comment describes.
+  List<BuddyGroup> _linkedGroups = const [];
   Map<String, List<Certification>> _certsByBuddy =
       const <String, List<Certification>>{};
 
@@ -404,6 +429,12 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
     // pausedActiveSubscriptionCount assertion on resume for that diamond
     // dependency. Manual listeners are exempt from auto-pause, sidestepping
     // the bug while staying reactive via setState.
+    if (widget.diveCenterId case final centerId?) {
+      ref.listenManual(buddyGroupsForCenterProvider(centerId), (_, next) {
+        final value = next.value ?? const <BuddyGroup>[];
+        if (mounted) setState(() => _linkedGroups = value);
+      }, fireImmediately: true);
+    }
     ref.listenManual(allBuddyCertificationsProvider, (previous, next) {
       final value = next.value ?? const <String, List<Certification>>{};
       if (mounted) setState(() => _certsByBuddy = value);
@@ -621,14 +652,20 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
     // (issue #638); each partition is sorted independently so the toggle
     // still reorders within both groups.
     final (:favorites, :others) = pinFavoriteBuddiesToTop(buddies, sort);
-
-    final rows = <_PickerRow>[
-      if (favorites.isNotEmpty)
-        _PickerRow.header(context.l10n.diveLog_filterChip_favorites),
-      ...favorites.map(_PickerRow.entry),
-      if (favorites.isNotEmpty && others.isNotEmpty) const _PickerRow.divider(),
-      ...others.map(_PickerRow.entry),
-    ];
+    // The dive centre's people first (issue #5814).
+    final linked = _linkedGroups;
+    final rows = buddyPickerRows(
+      buildBuddyPickerSections(
+        ordered: [...favorites, ...others],
+        linkedGroups: linked,
+        foldedGroupIds: _foldedGroupIds,
+        // The query the rows shown were filtered by, so the layout changes
+        // when the results do.
+        searching: _debouncedQuery.isNotEmpty,
+      ),
+      favoritesLabel: context.l10n.diveLog_filterChip_favorites,
+      allLabel: context.l10n.buddies_picker_allBuddies,
+    );
 
     return ListView.builder(
       controller: scrollController,
@@ -636,6 +673,21 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
       itemBuilder: (context, index) {
         final row = rows[index];
         if (row.isDivider) return const Divider(height: 1);
+        if (row.group case final group?) {
+          return BuddyPickerSectionHeader(
+            group: group,
+            count: row.groupCount,
+            folded: row.groupFolded,
+            onToggle: () => setState(() {
+              _foldedGroupIds = _foldedGroupIds.contains(group.id)
+                  ? {
+                      for (final id in _foldedGroupIds)
+                        if (id != group.id) id,
+                    }
+                  : {..._foldedGroupIds, group.id};
+            }),
+          );
+        }
         if (row.header != null) {
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -883,21 +935,4 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
       return null;
     }
   }
-}
-
-/// A single row in the Add-buddy list: a section header, a divider between
-/// the favorites section and the rest, or a buddy entry.
-class _PickerRow {
-  final String? header;
-  final bool isDivider;
-  final BuddyWithDiveCount? entry;
-
-  const _PickerRow.header(this.header) : isDivider = false, entry = null;
-
-  const _PickerRow.divider() : header = null, isDivider = true, entry = null;
-
-  const _PickerRow.entry(BuddyWithDiveCount value)
-    : header = null,
-      isDivider = false,
-      entry = value;
 }

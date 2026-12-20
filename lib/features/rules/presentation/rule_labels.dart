@@ -34,6 +34,8 @@ String ruleDiveFieldLabel(AppLocalizations l, BulkField f) => switch (f) {
   BulkField.excludedFromStats => l.rules_field_excludedFromStats,
   BulkField.excludedFromGasStats => l.rules_field_excludedFromGasStats,
   BulkField.waterType => l.rules_field_waterType,
+  // Not rule fields either (#5888): the dive editor's own labels.
+  BulkField.waterTemp => l.diveLog_edit_label_waterTemp,
   BulkField.visibility => l.rules_field_visibility,
   BulkField.currentDirection => l.rules_field_currentDirection,
   BulkField.currentStrength => l.rules_field_currentStrength,
@@ -49,6 +51,7 @@ String ruleDiveFieldLabel(AppLocalizations l, BulkField f) => switch (f) {
   BulkField.decoAlgorithm => l.rules_field_decoAlgorithm,
   BulkField.decoConservatism => l.rules_field_decoConservatism,
   BulkField.diveComputerModel => l.rules_field_diveComputerModel,
+  BulkField.airTemp => l.diveLog_edit_label_airTemp,
   BulkField.windSpeed => l.rules_field_windSpeed,
   BulkField.windDirection => l.rules_field_windDirection,
   BulkField.cloudCover => l.rules_field_cloudCover,

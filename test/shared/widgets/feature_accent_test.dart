@@ -250,10 +250,13 @@ void main() {
     });
 
     testWidgets('keeps the Certifications and Courses header icons after '
-        'their nav entries merged into Training', (tester) async {
+        'their nav entries merged into Training, and gives Signals one', (
+      tester,
+    ) async {
       for (final (id, glyph) in const [
         ('certifications', Icons.card_membership),
         ('courses', Icons.school),
+        ('reference', Icons.menu_book),
       ]) {
         await tester.pumpWidget(
           _harness(

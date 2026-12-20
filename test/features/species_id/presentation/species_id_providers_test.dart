@@ -674,26 +674,38 @@ void main() {
         isFalse,
       );
 
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final notifier = NamingLevelNotifier(prefs);
+      final saved = <NamingLevel>[];
+      Future<void> save(NamingLevel level) async => saved.add(level);
+      final notifier = NamingLevelNotifier.synced(
+        null,
+        save: save,
+        loaded: () async {},
+      );
+      addTearDown(notifier.dispose);
       expect(notifier.state, NamingLevel.eager);
       expect(notifier.picked, isFalse);
 
       await notifier.setLevel(NamingLevel.balanced);
       expect(notifier.picked, isTrue);
-      expect(prefs.getString(SettingsKeys.marineLifeNamingLevel), 'balanced');
-      final reread = NamingLevelNotifier(prefs);
+      // Stored in the diver's synced settings (issue #5844).
+      expect(saved, [NamingLevel.balanced]);
+      final reread = NamingLevelNotifier.synced(
+        'balanced',
+        save: save,
+        loaded: () async {},
+      );
+      addTearDown(reread.dispose);
       expect(reread.state, NamingLevel.balanced);
       expect(reread.picked, isTrue);
     });
 
     test('an unknown stored id reads as Surer, as picked', () async {
-      SharedPreferences.setMockInitialValues({
-        SettingsKeys.marineLifeNamingLevel: 'reckless',
-      });
-      final prefs = await SharedPreferences.getInstance();
-      final notifier = NamingLevelNotifier(prefs);
+      final notifier = NamingLevelNotifier.synced(
+        'reckless',
+        save: (_) async {},
+        loaded: () async {},
+      );
+      addTearDown(notifier.dispose);
       expect(notifier.state, NamingLevel.surer);
       expect(notifier.picked, isTrue);
     });

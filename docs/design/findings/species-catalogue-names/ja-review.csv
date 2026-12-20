@@ -1,0 +1,165 @@
+id,scientificName,currentName,sourceName,wikiTitle,wikiUrl,secondSource,secondName,secondUrl,fishbase,newName,decision,evidence
+sp_achilles_tang,Acanthurus achilles,アキレスタング,アカツキハギ,アカツキハギ,https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%AB%E3%83%84%E3%82%AD%E3%83%8F%E3%82%AE,WoRMS,アカツキハギ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=272957,,アカツキハギ,take_suggestion,wiki=worms
+sp_american_alligator,Alligator mississippiensis,アメリカアリゲーター,ミシシッピアリゲーター,アメリカアリゲーター,https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E3%82%A2%E3%83%AA%E3%82%B2%E3%83%BC%E3%82%BF%E3%83%BC,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=886665,,,keep,wiki confirms current (one source)
+sp_anemone_shrimp,Ancylomenes magnificus,マグニフィセントアネモネシュリンプ,オドリカクレエビ,,,WoRMS,オドリカクレエビ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=514491,,,single_source,worms only
+sp_anna_rosefieldi,Roboastra gracilis,ロボアストラウミウシ,リュウグウウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=531059,,,no_evidence,-
+sp_arapaima,Arapaima gigas,ピラルク,ピラルクー,ピラルクー,https://ja.wikipedia.org/wiki/%E3%83%94%E3%83%A9%E3%83%AB%E3%82%AF%E3%83%BC,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1042347,,,keep,wiki confirms current (one source)
+sp_arrow_crab,Stenorhynchus seticornis,アロークラブ,ノコギリイッカクガニ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=421957,,,no_evidence,-
+sp_atlantic_torpedo_ray,Torpedo nobiliana,アトランティックトーピードレイ,アンコシビレエイ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=157868,Anko-shibire-ei,,no_evidence,-
+sp_banggai_cardinalfish,Pterapogon kauderni,アマノガワテンジクダイ,プテラポゴン・カウデルニィー,プテラポゴン・カウデルニィー,https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%86%E3%83%A9%E3%83%9D%E3%82%B4%E3%83%B3%E3%83%BB%E3%82%AB%E3%82%A6%E3%83%87%E3%83%AB%E3%83%8B%E3%82%A3%E3%83%BC,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=282494,,,single_source,wiki only
+sp_bat_ray,Myliobatis californica,バットレイ,コウモリエイ,バットレイ,https://ja.wikipedia.org/wiki/%E3%83%90%E3%83%83%E3%83%88%E3%83%AC%E3%82%A4,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=271485,,,keep,wiki confirms current (one source)
+sp_batfish_orbicular,Platax orbicularis,ミカヅキツバメウオ,ナンヨウツバメウオ,ナンヨウツバメウオ,https://ja.wikipedia.org/wiki/%E3%83%8A%E3%83%B3%E3%83%A8%E3%82%A6%E3%83%84%E3%83%90%E3%83%A1%E3%82%A6%E3%82%AA,WoRMS,ナンヨウツバメウオ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=218711,Tsubame-uo,ナンヨウツバメウオ,take_suggestion,wiki=worms
+sp_beaded_sea_anemone,Heteractis aurora,ビーデッドイソギンチャク,ジュズダマイソギンチャク,,,WoRMS,ジュズダマイソギンチャク,https://www.marinespecies.org/aphia.php?p=taxdetails&id=290088,,,single_source,worms only
+sp_bigeye,Heteropriacanthus cruentatus,グラスアイ,ゴマヒレキントキ,,,WoRMS,ゴマヒレキントキ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=127004,Gomahire-kintoki,,single_source,worms only
+sp_black_feather_star,Himerometra robustipinna,ブラックフェザースター,ジャバラハネウミシダ,,,WoRMS,ジャバラハネウミシダ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=367877,,,single_source,worms only
+sp_blackfin_barracuda,Sphyraena qenie,ブラックフィンバラクーダ,タツカマス,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=212049,,,no_evidence,-
+sp_blood_star,Henricia leviuscula,ブラッドスター,シュイロヒメヒトデ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=369117,,,no_evidence,-
+sp_blue_blubber_jellyfish,Catostylus mosaicus,ブルーブラバークラゲ,ナキツラクラゲ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=220491,,,no_evidence,-
+sp_blue_ringed_octopus,Hapalochlaena lunulata,ヒョウモンダコ,オオマルモンダコ,,,WoRMS,オオマルモンダコ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=342333,,,single_source,worms only
+sp_blue_sea_star,Linckia multifora,ブルーシースター,ゴマフヒトデ,,,WoRMS,ゴマフヒトデ | ウスイロホウキボシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207607,,,single_source,worms only
+sp_blue_spotted_crab,Portunus pelagicus,ブルースポッテッドスイミングクラブ,タイワンガザミ,タイワンガザミ,https://ja.wikipedia.org/wiki/%E3%82%BF%E3%82%A4%E3%83%AF%E3%83%B3%E3%82%AC%E3%82%B6%E3%83%9F,WoRMS,タイワンガザミ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1061754,,タイワンガザミ,take_suggestion,wiki=worms
+sp_blue_spotted_ribbontail_ray,Taeniura lymma,ブルースポッテッドリボンテールレイ,アオマダラエイ,ヤッコエイ,https://ja.wikipedia.org/wiki/%E3%83%A4%E3%83%83%E3%82%B3%E3%82%A8%E3%82%A4,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217422,,,single_source,wiki only
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,テンクロスジギンポ,ミナミギンポ,,,WoRMS,ミナミギンポ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=219334,Minamiginpo; Minamiginpo,,single_source,worms only
+sp_bobtail_squid,Euprymna berryi,ミミイカ,ニヨリミミイカ,,,WoRMS,niyori-mimi-ika | ニヨリミミイカ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=342315,,,single_source,worms only
+sp_box_jellyfish,Chironex fleckeri,ハコクラゲ,オーストラリアウンバチクラゲ,オーストラリアウンバチクラゲ,https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%BC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%AA%E3%82%A2%E3%82%A6%E3%83%B3%E3%83%90%E3%83%81%E3%82%AF%E3%83%A9%E3%82%B2,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=289593,,,single_source,wiki only
+sp_brittle_star,Ophiolepis superba,バンデッドブリットルスター,ワモンクモヒトデ,,,WoRMS,ワモンクモヒトデ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=213464,,,single_source,worms only
+sp_bubble_tip_anemone,Entacmaea quadricolor,タマイタダキイソギンチャク,サンゴイソギンチャク,ウメボシイソギンチャク科,https://ja.wikipedia.org/wiki/%E3%82%A6%E3%83%A1%E3%83%9C%E3%82%B7%E3%82%A4%E3%82%BD%E3%82%AE%E3%83%B3%E3%83%81%E3%83%A3%E3%82%AF%E7%A7%91,WoRMS,ウスカワイソギンチャク,https://www.marinespecies.org/aphia.php?p=taxdetails&id=289898,,,conflict,wiki!=worms
+sp_cabbage_coral,Turbinaria peltata,キャベツコーラル,オオスリバチサンゴ,,,WoRMS,オオスリバチサンゴ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207512,,,single_source,worms only
+sp_capybara,Hydrochoerus hydrochaeris,カピバラ,オニテンジクネズミ,カピバラ,https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%94%E3%83%90%E3%83%A9,,,,,,keep,wiki confirms current (one source)
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,カリビアンリーフスクイッド,アメリカアオリイカ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=342241,,,no_evidence,-
+sp_ceratosoma_trilobatum,Ceratosoma trilobatum,トリロベイトウミウシ,ニシキウミウシ,,,WoRMS,ニシキウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=212891,,,single_source,worms only
+sp_channel_catfish,Ictalurus punctatus,アメリカナマズ,チャネルキャットフィッシュ,アメリカナマズ,https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E3%83%8A%E3%83%9E%E3%82%BA,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=465537,,,keep,wiki confirms current (one source)
+sp_checkerboard_wrasse,Halichoeres hortulanus,カノコベラ,トカラベラ,,,WoRMS,トカラベラ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=218985,Tokarabera; Tokarabera,,single_source,worms only
+sp_chinese_pond_mussel,Sinanodonta woodiana,チャイニーズポンドマッスル,ドブガイ,ドブガイ,https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%96%E3%82%AC%E3%82%A4,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=857498,,,single_source,wiki only
+sp_chromodoris_dianae,Chromodoris dianae,ダイアナズクロモドーリス,ダイアナウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=457494,,,no_evidence,-
+sp_chromodoris_elisabethina,Chromodoris elisabethina,エリザベスズクロモドーリス,エリザベスウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=527354,,,no_evidence,-
+sp_chromodoris_lochi,Chromodoris lochi,ロッホズクロモドーリス,ミスジアオイロウミウシ,ミスジアオイロウミウシ,https://ja.wikipedia.org/wiki/%E3%83%9F%E3%82%B9%E3%82%B8%E3%82%A2%E3%82%AA%E3%82%A4%E3%83%AD%E3%82%A6%E3%83%9F%E3%82%A6%E3%82%B7,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=558198,,,single_source,wiki only
+sp_chromodoris_willani,Chromodoris willani,ウィランズクロモドーリス,ミゾレウミウシ,,,WoRMS,ミゾレウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=558217,,,single_source,worms only
+sp_cleaner_shrimp,Lysmata amboinensis,スカーレットクリーナーシュリンプ,アカシマシラヒゲエビ,アカシマシラヒゲエビ,https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%AB%E3%82%B7%E3%83%9E%E3%82%B7%E3%83%A9%E3%83%92%E3%82%B2%E3%82%A8%E3%83%93,WoRMS,アカシマシラヒゲエビ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=241289,,アカシマシラヒゲエビ,take_suggestion,wiki=worms
+sp_clown_knifefish,Chitala ornata,クラウンナイフフィッシュ,スポッテッド・ナイフフィッシュ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1022648,,,no_evidence,-
+sp_coleman_shrimp,Periclimenes colemani,コールマンシュリンプ,コールマンズシュリンプ,,,WoRMS,コールマンズシュリンプ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=514673,,,single_source,worms only
+sp_colt_coral,Cladiella australis,コルトコーラル,センジュノウトサカ,,,WoRMS,コブエダノウトサカ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=209608,,,single_source,worms only
+sp_common_minnow,Phoxinus phoxinus,ミノー,ヒメハヤ,ヒメハヤ,https://ja.wikipedia.org/wiki/%E3%83%92%E3%83%A1%E3%83%8F%E3%83%A4,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=154326,,,single_source,wiki only
+sp_coral_crab,Trapezia tigrina,サンゴガニ,アカホシサンゴガニ,,,WoRMS,アカホシサンゴガニ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=210186,,,single_source,worms only
+sp_cownose_ray,Rhinoptera bonasus,カウノーズレイ,クロガネウシバナトビエイ,クロガネウシバナトビエイ,https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%82%AC%E3%83%8D%E3%82%A6%E3%82%B7%E3%83%90%E3%83%8A%E3%83%88%E3%83%93%E3%82%A8%E3%82%A4,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=158544,Kurogane-ushibana-tobi-ei,,single_source,wiki only
+sp_crocodilefish,Cymbacephalus beauforti,クロコダイルフィッシュ,エンマゴチ,,,WoRMS,エンマゴチ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=280462,,,single_source,worms only
+sp_crown_jellyfish,Cephea cephea,クラウンクラゲ,イボクラゲ,,,WoRMS,イボクラゲ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=213582,,,single_source,worms only
+sp_cup_coral,Tubastraea coccinea,イボヤギ,ヒメイボヤギ,,,WoRMS,ヒメイボヤギ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=291251,,,single_source,worms only
+sp_decorator_crab,Camposcia retusa,デコレータークラブ,モクズセオイ,,,WoRMS,モクズセオイ | モクズショイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=208891,,,single_source,worms only
+sp_devil_ray,Mobula mobular,ジャイアントデビルレイ,イトマキエイ,イトマキエイ,https://ja.wikipedia.org/wiki/%E3%82%A4%E3%83%88%E3%83%9E%E3%82%AD%E3%82%A8%E3%82%A4,WoRMS,イトマキエイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=105858,Itomaki-ei,,excluded,wiki=worms+fishbase(romaji)
+sp_devil_scorpionfish,Scorpaenopsis diabolus,ニセフサカサゴ,ニライカサゴ,,,WoRMS,ニライカサゴ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=218110,Satsumakasago; Satsumakasago,,single_source,worms only
+sp_doctorfish,Acanthurus chirurgus,ドクターフィッシュ,ヨコシマハギ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=159580,Yokoshimahagi,,no_evidence,-
+sp_doridella_batava,Dendrodoris nigra,バタヴィアンドリッド,ホンクロシタナシウミウシ,,,WoRMS,ホンクロシタナシウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=139519,,,single_source,worms only
+sp_epaulette_shark,Hemiscyllium ocellatum,モンツキテンジクザメ,マモンツキテンジクザメ,マモンツキテンジクザメ,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%A2%E3%83%B3%E3%83%84%E3%82%AD%E3%83%86%E3%83%B3%E3%82%B8%E3%82%AF%E3%82%B6%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=281037,,,single_source,wiki only
+sp_european_sturgeon,Acipenser sturio,ヨーロッパチョウザメ,バルチックチョウザメ,バルチックチョウザメ,https://ja.wikipedia.org/wiki/%E3%83%90%E3%83%AB%E3%83%81%E3%83%83%E3%82%AF%E3%83%81%E3%83%A7%E3%82%A6%E3%82%B6%E3%83%A1,WoRMS,バルチックチョウザメ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=126279,Chôzame,,unverified_lead,wiki=worms
+sp_feather_star,Oxycomanthus bennetti,ウミシダ,リュウキュウウミシダ,リュウキュウウミシダ,https://ja.wikipedia.org/wiki/%E3%83%AA%E3%83%A5%E3%82%A6%E3%82%AD%E3%83%A5%E3%82%A6%E3%82%A6%E3%83%9F%E3%82%B7%E3%83%80,WoRMS,リュウキュウウミシダ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=246787,,リュウキュウウミシダ,take_suggestion,wiki=worms
+sp_fire_worm,Hermodice carunculata,ベアデッドファイヤーワーム,ウミケムシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=129831,,,no_evidence,-
+sp_flabellina_exoptata,Flabellina exoptata,デザイラブルフラベリナ,アデヤカミノウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=558394,,,no_evidence,-
+sp_flame_scallop,Ctenoides ales,フレイムスカロップ,ウコンハネガイ,,,WoRMS,ウコンハネガイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=505431,,,single_source,worms only
+sp_french_angelfish,Pomacanthus paru,フレンチエンゼルフィッシュ,キホシヤッコ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=276025,Kihoshi-yakko,,no_evidence,-
+sp_freshwater_crocodile,Crocodylus johnstoni,ジョンストンワニ,オーストラリアワニ,オーストラリアワニ,https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%BC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%AA%E3%82%A2%E3%83%AF%E3%83%8B,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1041088,,,single_source,wiki only
+sp_freshwater_pearl_mussel,Margaritifera margaritifera,カワシンジュガイ,ホンカワシンジュガイ,,,WoRMS,クロチョウガイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207899,,,single_source,worms only
+sp_freshwater_sponge,Spongilla lacustris,タンスイカイメン,ヌマカイメン,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=167235,,,no_evidence,-
+sp_frogspawn_coral,Euphyllia divisa,フロッグスポーンコーラル,コエダナガレハナサンゴ,,,WoRMS,コエダナガレハナサンゴ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=289215,,,single_source,worms only
+sp_fromia_starfish,Fromia monilis,エレガントスターフィッシュ,ジュズベリヒトデ,,,WoRMS,ジュズベリヒトデ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=213301,,,single_source,worms only
+sp_fusilier_bluestreak,Pterocaesio tile,ハナタカサゴ,クマササハナムロ,クマザサハナムロ,https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%9E%E3%82%B6%E3%82%B5%E3%83%8F%E3%83%8A%E3%83%A0%E3%83%AD,WoRMS,クマササハナムロ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=213656,Kumazasa-hanamuro,,conflict,wiki!=worms
+sp_giant_barb,Catlocarpio siamensis,パーカーホ,メコンオオゴイ／パーカーホー,パーカーホ,https://ja.wikipedia.org/wiki/%E3%83%91%E3%83%BC%E3%82%AB%E3%83%BC%E3%83%9B,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1019120,,,keep,wiki confirms current (one source)
+sp_giant_cuttlefish,Sepia apama,ジャイアントカトルフィッシュ,オーストラリアコウイカ,オーストラリアコウイカ,https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%BC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%AA%E3%82%A2%E3%82%B3%E3%82%A6%E3%82%A4%E3%82%AB,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=342111,,,single_source,wiki only
+sp_giant_guitarfish,Rhynchobatus djiddensis,ジャイアントギターフィッシュ,トンガリサカタザメ,,,WoRMS,トンガリサカタザメ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217378,Tongari-sakatazame,,single_source,worms only
+sp_giant_sea_bass,Stereolepis gigas,ジャイアントシーバス,コクチイシナギ,,,WoRMS,コクチイシナギ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=282884,Kokuchi-ishinagi,,single_source,worms only
+sp_giant_snakehead,Channa micropeltes,ジャイアント・スネークヘッド,レッドスネークヘッド,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=743381,,,no_evidence,-
+sp_gloomy_nudibranch,Tambja morosa,グルーミーウミウシ,アオスジリュウグウウミウシ,,,WoRMS,アオスジリュウグウウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=531173,,,single_source,worms only
+sp_glossodoris_cincta,Glossodoris cincta,グロッソドーリスウミウシ,モンジャウミウシ,,,WoRMS,チャイロウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=214506,,,single_source,worms only
+sp_goniobranchus_kuniei,Goniobranchus kuniei,クニエズウミウシ,オトヒメウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=597339,,,no_evidence,-
+sp_gray_angelfish,Pomacanthus arcuatus,グレーエンゼルフィッシュ,ネズミヤッコ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=159287,Nezumi-yakko,,no_evidence,-
+sp_great_crested_newt,Triturus cristatus,クシイモリ,ホクオウクシイモリ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1035197,,,no_evidence,-
+sp_guineafowl_pufferfish,Arothron meleagris,コクテンフグ,ミゾレフグ,ミゾレフグ,https://ja.wikipedia.org/wiki/%E3%83%9F%E3%82%BE%E3%83%AC%E3%83%95%E3%82%B0,WoRMS,ミゾレフグ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=219926,Mizorefugu; Mizorefugu,ミゾレフグ,take_suggestion,wiki=worms+fishbase(romaji)
+sp_gulf_saratoga,Scleropages jardinii,ガルフサラトガ,ノーザンバラムンディ,ノーザンバラムンディ,https://ja.wikipedia.org/wiki/%E3%83%8E%E3%83%BC%E3%82%B6%E3%83%B3%E3%83%90%E3%83%A9%E3%83%A0%E3%83%B3%E3%83%87%E3%82%A3,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=991306,,,single_source,wiki only
+sp_hammer_coral,Euphyllia ancora,ハンマーコーラル,ホソナガレハナサンゴ,,,WoRMS,ホソナガレハナサンゴ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207614,,,single_source,worms only
+sp_horn_shark,Heterodontus francisci,ホーンシャーク,カリフォルニアネコザメ,カリフォルニアネコザメ,https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%AA%E3%83%95%E3%82%A9%E3%83%AB%E3%83%8B%E3%82%A2%E3%83%8D%E3%82%B3%E3%82%B6%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=276694,,,single_source,wiki only
+sp_humphead_snapper,Macolor macularis,マダラタルミ,ホホスジタルミ,ホホスジタルミ,https://ja.wikipedia.org/wiki/%E3%83%9B%E3%83%9B%E3%82%B9%E3%82%B8%E3%82%BF%E3%83%AB%E3%83%9F,WoRMS,ホホスジタルミ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=218500,,ホホスジタルミ,take_suggestion,wiki=worms
+sp_hypselodoris_apolegma,Hypselodoris apolegma,パープルヒプセロドーリス,シンデレラウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=560044,,,no_evidence,-
+sp_hypselodoris_bullockii,Hypselodoris bullockii,ブロックズヒプセロドーリス,ゾウゲイロウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=560043,,,no_evidence,-
+sp_jorunna_funebris,Jorunna funebris,ドッテッドウミウシ,ブチウミウシ,,,WoRMS,ゼニガタウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=534383,,,single_source,worms only
+sp_kenya_tree_coral,Capnella imbricata,ケニアツリーコーラル,カワラフサトカサ,,,WoRMS,カワラフサトサカ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=287333,,,single_source,worms only
+sp_koi,Cyprinus rubrofuscus,ニシキゴイ,コイ,ニシキゴイ,https://ja.wikipedia.org/wiki/%E3%83%8B%E3%82%B7%E3%82%AD%E3%82%B4%E3%82%A4,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1021978,,,keep,wiki confirms current (one source)
+sp_leather_coral,Sarcophyton trocheliophorum,レザーコーラル,ヒダベリウミキノコ,,,WoRMS,ヒダベリウミキノコ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=209618,,,single_source,worms only
+sp_lemon_shark,Negaprion brevirostris,レモンザメ,ニシレモンザメ,ニシレモンザメ,https://ja.wikipedia.org/wiki/%E3%83%8B%E3%82%B7%E3%83%AC%E3%83%A2%E3%83%B3%E3%82%B6%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=105800,,,single_source,wiki only
+sp_leopard_shark,Triakis semifasciata,レパードシャーク,カリフォルニアドチザメ,カリフォルニアドチザメ,https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%AA%E3%83%95%E3%82%A9%E3%83%AB%E3%83%8B%E3%82%A2%E3%83%89%E3%83%81%E3%82%B6%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=279060,,,single_source,wiki only
+sp_lingcod,Ophiodon elongatus,リングコッド,キバアイナメ,キバアイナメ,https://ja.wikipedia.org/wiki/%E3%82%AD%E3%83%90%E3%82%A2%E3%82%A4%E3%83%8A%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=240745,Ainame,,single_source,wiki only
+sp_mangrove_snapper,Lutjanus griseus,マングローブスナッパー,ネズミフエダイ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=159797,Nezumifuedai; Tarumi feudai,,no_evidence,-
+sp_maori_wrasse,Oxycheilinus unifasciatus,マオリラス,ヒトスジモチノウオ,ヒトスジモチノウオ,https://ja.wikipedia.org/wiki/%E3%83%92%E3%83%88%E3%82%B9%E3%82%B8%E3%83%A2%E3%83%81%E3%83%8E%E3%82%A6%E3%82%AA,WoRMS,ヒトスジモチノウオ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=278002,Hitosuji-mochino-uo,ヒトスジモチノウオ,take_suggestion,wiki=worms+fishbase(romaji)
+sp_map_pufferfish,Arothron mappa,モヨウフグ,ケショウフグ,ケショウフグ,https://ja.wikipedia.org/wiki/%E3%82%B1%E3%82%B7%E3%83%A7%E3%82%A6%E3%83%95%E3%82%B0,WoRMS,ケショウフグ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=219930,Keshôfugu; Keshou fugu,ケショウフグ,take_suggestion,wiki=worms+fishbase(romaji)
+sp_massive_porites,Porites lobata,塊状ハマサンゴ,フカアナハマサンゴ,,,WoRMS,フカアナハマサンゴ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207225,,,single_source,worms only
+sp_mexican_tetra,Astyanax mexicanus,メキシカンテトラ,ブラインドケーブカラシン,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1021604,,,no_evidence,-
+sp_mexichromis_multituberculata,Mexichromis multituberculata,マルチチューバーキュレイテッドウミウシ,レンゲウミウシ,,,WoRMS,レンゲウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=558673,,,single_source,worms only
+sp_mushroom_coral,Fungia fungites,クサビライシ,シタザラクサビライシ,,,WoRMS,シタザラクサビライシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207350,,,single_source,worms only
+sp_muskgrass,Chara vulgaris,シャジクモ,クサシャジクモ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=547443,,,no_evidence,-
+sp_nembrotha_cristata,Nembrotha cristata,クレステッドネンブロタ,トサカリュウグウウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=527320,,,no_evidence,-
+sp_nembrotha_kubaryana,Nembrotha kubaryana,ミアミラウミウシ,アカフチリュウグウウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=527322,,,no_evidence,-
+sp_nile_perch,Lates niloticus,ナイルパーチ,ナイルアカメ,ナイルパーチ,https://ja.wikipedia.org/wiki/%E3%83%8A%E3%82%A4%E3%83%AB%E3%83%91%E3%83%BC%E3%83%81,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=218165,,,keep,wiki confirms current (one source)
+sp_northern_map_turtle,Graptemys geographica,キタチズガメ,ヒラチズガメ,ヒラチズガメ,https://ja.wikipedia.org/wiki/%E3%83%92%E3%83%A9%E3%83%81%E3%82%BA%E3%82%AC%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1485148,,,single_source,wiki only
+sp_ocellate_river_stingray,Potamotrygon motoro,オセレイトリバースティングレイ,オレンジスポットタンスイエイ,ポタモトリゴン・モトロ,https://ja.wikipedia.org/wiki/%E3%83%9D%E3%82%BF%E3%83%A2%E3%83%88%E3%83%AA%E3%82%B4%E3%83%B3%E3%83%BB%E3%83%A2%E3%83%88%E3%83%AD,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=882142,,,single_source,wiki only
+sp_olive_sea_snake,Aipysurus laevis,オリーブウミヘビ,オリーブミナミウミヘビ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=344638,,,no_evidence,-
+sp_orangutan_crab,Achaeus japonicus,オランウータンクラブ,アケウス,,,WoRMS,アケウス,https://www.marinespecies.org/aphia.php?p=taxdetails&id=441846,,,single_source,worms only
+sp_oriental_sweetlips,Plectorhinchus vittatus,アジアコショウダイ,ムスジコショウダイ,,,WoRMS,ムスジコショウダイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=218545,,,single_source,worms only
+sp_pacific_angel_shark,Squatina californica,パシフィックエンジェルシャーク,カリフォルニアカスザメ,カリフォルニアカスザメ,https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%AA%E3%83%95%E3%82%A9%E3%83%AB%E3%83%8B%E3%82%A2%E3%82%AB%E3%82%B9%E3%82%B6%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=271667,,,single_source,wiki only
+sp_pacific_sea_nettle,Chrysaora fuscescens,パシフィックシーネットル,ヤナギクラゲ,パシフィックシーネットル,https://ja.wikipedia.org/wiki/%E3%83%91%E3%82%B7%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%8D%E3%83%83%E3%83%88%E3%83%AB,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=287206,,,keep,wiki confirms current (one source)
+sp_paddle_grass,Halophila decipiens,パドルグラス,トゲウミヒルモ,,,WoRMS,トゲウミヒルモ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=145713,,,single_source,worms only
+sp_painted_spiny_lobster,Panulirus versicolor,ニシキエビ,ゴシキエビ,,,WoRMS,goshiki ebi | goshiki-ise-ebi | ゴシキエビ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=210359,Japan,,single_source,worms only
+sp_persian_carpet_flatworm,Pseudobiceros bedfordi,ペルシャンカーペットヒラムシ,ナンカイニセツノヒラムシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=484019,,,no_evidence,-
+sp_phyllidia_ocellata,Phyllidia ocellata,オセレイテッドフィリディア,キイロイボウミウシ,,,WoRMS,キイロイボウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=536623,,,single_source,worms only
+sp_phyllodesmium_poindimiei,Phyllodesmium poindimiei,ソーラーパワードウミウシ,ハナビラミノウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=534073,,,no_evidence,-
+sp_porcelain_crab,Neopetrolisthes maculatus,イソギンチャクカニダマシ,アカホシカニダマシ,,,WoRMS,コホシカニダマシ［アカボシカニダマシ］,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217271,,,single_source,worms only
+sp_porkfish,Anisotremus virginicus,ポークフィッシュ,クロオビダイ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=279625,Kuroobidai,,no_evidence,-
+sp_potato_grouper,Epinephelus tukula,ポテトグルーパー,カスリハタ,カスリハタ,https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B9%E3%83%AA%E3%83%8F%E3%82%BF,WoRMS,カスリハタ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=218246,Kasurihata,カスリハタ,take_suggestion,wiki=worms+fishbase(romaji)
+sp_pulsing_xenia,Xenia umbellata,ウミアザミ,コダチウミアザミ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=210023,,,no_evidence,-
+sp_pumpkinseed,Lepomis gibbosus,パンプキンシード,パンプキンシードサンフィッシュ,パンプキンシード,https://ja.wikipedia.org/wiki/%E3%83%91%E3%83%B3%E3%83%97%E3%82%AD%E3%83%B3%E3%82%B7%E3%83%BC%E3%83%89,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=151290,,,keep,wiki confirms current (one source)
+sp_pygmy_seahorse,Hippocampus bargibanti,ピグミーシーホース,コダマタツ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=275187,,,no_evidence,-
+sp_pyjama_shark,Poroderma africanum,パジャマシャーク,タテスジトラザメ,タテスジトラザメ,https://ja.wikipedia.org/wiki/%E3%82%BF%E3%83%86%E3%82%B9%E3%82%B8%E3%83%88%E3%83%A9%E3%82%B6%E3%83%A1,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217649,,,single_source,wiki only
+sp_queen_angelfish,Holacanthus ciliaris,クイーンエンゼルフィッシュ,ホクロヤッコ,ホクロヤッコ,https://ja.wikipedia.org/wiki/%E3%83%9B%E3%82%AF%E3%83%AD%E3%83%A4%E3%83%83%E3%82%B3,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=276012,Hokuro-yakko,,single_source,wiki only
+sp_queen_triggerfish,Balistes vetula,クイーントリガーフィッシュ,ケショウモンガラ,ケショウモンガラ,https://ja.wikipedia.org/wiki/%E3%82%B1%E3%82%B7%E3%83%A7%E3%82%A6%E3%83%A2%E3%83%B3%E3%82%AC%E3%83%A9,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=127397,Keshomongara,,single_source,wiki only
+sp_racing_stripe_flatworm,Pseudoceros ferrugineus,レーシングストライプヒラムシ,アデヤカニセツノヒラムシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=487437,,,no_evidence,-
+sp_red_bellied_piranha,Pygocentrus nattereri,ピラニアナッテリー,ピラニア・ナッテリー,ピラニア・ナッテリー,https://ja.wikipedia.org/wiki/%E3%83%94%E3%83%A9%E3%83%8B%E3%82%A2%E3%83%BB%E3%83%8A%E3%83%83%E3%83%86%E3%83%AA%E3%83%BC,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1018170,,,keep,wiki confirms current (one source)
+sp_reef_squid,Sepioteuthis australis,リーフスクイッド,オーストラリアアオリイカ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=342239,,,no_evidence,-
+sp_risbecia_tryoni,Risbecia tryoni,トライオンズリスベシア,マダライロウミウシ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=558642,,,no_evidence,-
+sp_rock_beauty,Holacanthus tricolor,ロックビューティー,ヌリワケヤッコ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=276017,Nuriwake-yakko,,no_evidence,-
+sp_round_stingray,Urobatis halleri,ラウンドスティングレイ,カリフォルニアヒラタエイ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=283085,,,no_evidence,-
+sp_sailfin_pleco,Pterygoplichthys pardalis,セイルフィンプレコ,アマゾンセイルフィンキャットフィッシュ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1021550,,,no_evidence,-
+sp_sailfin_snapper,Symphorichthys spilurus,セイルフィンスナッパー,イレズミフエダイ,イレズミフエダイ,https://ja.wikipedia.org/wiki/%E3%82%A4%E3%83%AC%E3%82%BA%E3%83%9F%E3%83%95%E3%82%A8%E3%83%80%E3%82%A4,WoRMS,イレズミフエダイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=282914,Irezumi-fuedai,イレズミフエダイ,take_suggestion,wiki=worms+fishbase(romaji)
+sp_sand_anemone,Heteractis malu,サンドイソギンチャク,チクビイソギンチャク,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=290091,,,no_evidence,-
+sp_scroll_coral,Turbinaria reniformis,スリバチサンゴ,ヨコミゾスリバチサンゴ,,,WoRMS,ヨコミゾスリバチサンゴ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207507,,,single_source,worms only
+sp_sea_apple,Pseudocolochirus violaceus,シーアップル,キンコナマコ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=210930,,,no_evidence,-
+sp_sea_hare,Aplysia dactylomela,スポッテッドアメフラシ,ジャノメアメフラシ,,,WoRMS,ジャノメアメフラシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=138753,,,single_source,worms only
+sp_sea_lettuce,Ulva lactuca,アオサ,オオバアオサ,,,WoRMS,オオバアオサ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=145984,,,single_source,worms only
+sp_sea_lily,Metacrinus rotundus,ウミユリ,トリノアシ,トリノアシ,https://ja.wikipedia.org/wiki/%E3%83%88%E3%83%AA%E3%83%8E%E3%82%A2%E3%82%B7,WoRMS,トリノアシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=562078,,トリノアシ,take_suggestion,wiki=worms
+sp_sea_pen,Virgularia gustaviana,ウミエラ,ヤナギウミエラ,,,WoRMS,ヤナギウミエラ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=213071,,,single_source,worms only
+sp_short_tail_stingray,Bathytoshia brevicaudata,ショートテールスティングレイ,ホシエイ,ホシエイ,https://ja.wikipedia.org/wiki/%E3%83%9B%E3%82%B7%E3%82%A8%E3%82%A4,WoRMS,ホシエイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=316573,Hoshi-ei; Ushi-ei,ホシエイ,take_suggestion,wiki=worms+fishbase(romaji)
+sp_shrimp_goby,Amblyeleotris steinitzi,シュタイニッツシュリンプゴビー,ヒメダテハゼ,,,WoRMS,ヒメダテハゼ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=209273,Hime-datehaze,,single_source,worms only
+sp_smooth_newt,Lissotriton vulgaris,スムースニュート,スベイモリ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1488289,,,no_evidence,-
+sp_snapping_shrimp,Alpheus bellulus,テッポウエビ,ニシキテッポウエビ,ニシキテッポウエビ,https://ja.wikipedia.org/wiki/%E3%83%8B%E3%82%B7%E3%82%AD%E3%83%86%E3%83%83%E3%83%9D%E3%82%A6%E3%82%A8%E3%83%93,WoRMS,ニシキテッポウエビ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=514833,,ニシキテッポウエビ,take_suggestion,wiki=worms
+sp_snowflake_moray,Echidna nebulosa,アラシウツボ,クモウツボ,,,WoRMS,クモウツボ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217469,Kumo-utsubo,,single_source,worms only
+sp_southern_stingray,Hypanus americanus,サザンスティングレイ,アメリカアカエイ,アメリカアカエイ,https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E3%82%A2%E3%82%AB%E3%82%A8%E3%82%A4,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1042856,Amerika-aka-ei,,single_source,wiki only
+sp_spadefish_atlantic,Chaetodipterus faber,アトランティックスペードフィッシュ,シロガネツバメウオ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=159703,Shirogane-tsubameuo,,no_evidence,-
+sp_spiny_lobster,Panulirus argus,カリビアンスパイニーロブスター,アメリカイセエビ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=382891,,,no_evidence,-
+sp_spotfin_butterflyfish,Chaetodon ocellatus,スポットフィンバタフライフィッシュ,ツマグロチョウチョウウオ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=159662,Tsumaguro-chochouo,,no_evidence,-
+sp_squat_lobster,Lauriea siagiani,コシオリエビ,サクラコシオリエビ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=392272,Japan,,no_evidence,-
+sp_striped_catfish,Plotosus lineatus,ゴンズイ,ミナミゴンズイ,,,WoRMS,ミナミゴンズイ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217659,Gonzui,,single_source,worms only
+sp_striped_snakehead,Channa striata,ストライプド・スネークヘッド,ストライプスネークヘッド,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=280130,,,no_evidence,-
+sp_sun_coral,Tubastraea faulkneri,サンコーラル,イボヤギ,,,WoRMS,イボヤギ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=291253,,,single_source,worms only
+sp_swan_mussel,Anodonta cygnea,スワンマッスル,シラトリドブガイ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=234103,,,no_evidence,-
+sp_swell_shark,Cephaloscyllium ventriosum,スウェルシャーク,アメリカナヌカザメ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=277105,,,no_evidence,-
+sp_table_coral,Acropora hyacinthus,テーブルサンゴ,クシハダミドリイシ,,,WoRMS,クシハダミドリイシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207044,,,single_source,worms only
+sp_thorny_oyster,Spondylus varians,ソーニーオイスター,ミズイリショウジョウ,,,WoRMS,ミズイリショウジョウ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207853,,,single_source,worms only
+sp_toadstool_leather_coral,Sarcophyton glaucum,ウミキノコ,オオウミキノコ,,,WoRMS,オオウミキノコ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=209621,,,single_source,worms only
+sp_torch_coral,Euphyllia glabrescens,トーチコーラル,ハナサンゴ,,,WoRMS,ハナサンゴ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=207617,,,single_source,worms only
+sp_undulated_moray,Gymnothorax undulatus,アミメウツボ,ナミウツボ,,,WoRMS,ナミウツボ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217508,Nami-utsubo; Nami-utsubo,,single_source,worms only
+sp_walking_catfish,Clarias batrachus,ヒレナマズ,ウォーキングキャットフィッシュ,ウォーキングキャットフィッシュ,https://ja.wikipedia.org/wiki/%E3%82%A6%E3%82%A9%E3%83%BC%E3%82%AD%E3%83%B3%E3%82%B0%E3%82%AD%E3%83%A3%E3%83%83%E3%83%88%E3%83%95%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=280201,,,single_source,wiki only
+sp_warty_sea_slug,Phyllidia coelestis,ワーティーウミウシ,ソライロイボウミウシ,,,WoRMS,ソライロイボウミウシ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=212836,,,single_source,worms only
+sp_weedy_seadragon,Phyllopteryx taeniolatus,ウィーディーシードラゴン,ウィーディ・シードラゴン,ウィーディーシードラゴン,https://ja.wikipedia.org/wiki/%E3%82%A6%E3%82%A3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%BC%E3%82%B7%E3%83%BC%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=282254,,,keep,wiki confirms current (one source)
+sp_west_indian_manatee,Trichechus manatus,アメリカマナティー,ニシインドマナティー,ニシインドマナティー,https://ja.wikipedia.org/wiki/%E3%83%8B%E3%82%B7%E3%82%A4%E3%83%B3%E3%83%89%E3%83%9E%E3%83%8A%E3%83%86%E3%82%A3%E3%83%BC,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=159509,,,single_source,wiki only
+sp_white_water_lily,Nymphaea alba,ヨーロッパスイレン,セイヨウスイレン,セイヨウスイレン,https://ja.wikipedia.org/wiki/%E3%82%BB%E3%82%A4%E3%83%A8%E3%82%A6%E3%82%B9%E3%82%A4%E3%83%AC%E3%83%B3,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1416197,,,single_source,wiki only
+sp_whitemouth_moray,Gymnothorax meleagris,ワカウツボ,ハナビラウツボ,,,WoRMS,ワカウツボ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=217503,Hanabira-utsubo,,keep,worms confirms current (one source)
+sp_yellow_tube_sponge,Aplysina fistularis,イエローチューブスポンジ,クダカイメン,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=169648,,,no_evidence,-
+sp_yellowbar_angelfish,Pomacanthus maculosus,イエローバーエンゼルフィッシュ,セダカヤッコ,,,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=220005,Sedakayakko,,no_evidence,-
+sp_zander,Sander lucioperca,ザンダー,パイクパーチ,パイクパーチ,https://ja.wikipedia.org/wiki/%E3%83%91%E3%82%A4%E3%82%AF%E3%83%91%E3%83%BC%E3%83%81,,,https://www.marinespecies.org/aphia.php?p=taxdetails&id=151308,,,single_source,wiki only
