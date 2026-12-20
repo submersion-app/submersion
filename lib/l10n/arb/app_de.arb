@@ -21575,5 +21575,6 @@
   "media_synologyAdd_title": "Geteiltes Album hinzufügen",
   "media_synologyAdd_linkLabel": "Freigabelink",
   "media_synologyAdd_idle": "Füge den Freigabelink des Albums ein und lies ihn ein.",
-  "media_synologyAdd_read": "Einlesen"
+  "media_synologyAdd_read": "Einlesen",
+  "media_synologyAdd_notAShare": "Das ist kein Synology-Photos-Freigabelink. Kopiere den Link des Albums unter Teilen in Synology Photos."
 }

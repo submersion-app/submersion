@@ -74620,4 +74620,8 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => 'Beolvasás';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Ez nem Synology Photos megosztási link. Másold ki az album linkjét a Synology Photos Megosztás menüjéből.';
 }

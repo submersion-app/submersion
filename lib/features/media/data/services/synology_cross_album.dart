@@ -112,18 +112,46 @@ CrossAlbumPlan planSynologyCrossAlbum(
   return CrossAlbumPlan(heldElsewhere: held, takeOver: takeOver, fresh: fresh);
 }
 
+/// [rows] without those on another diver's dive than [diverId]'s: in a
+/// logbook of several divers, each diver's album keeps its own row of a
+/// photo they share, and neither holds it for the other. A row with no
+/// dive, or on a dive with no diver, stays; a null [diverId] keeps all.
+Future<List<CrossAlbumRow>> sameDiverRows(
+  List<CrossAlbumRow> rows,
+  String? diverId,
+  Future<String?> Function(String diveId) diverOf,
+) async {
+  if (diverId == null || rows.isEmpty) return rows;
+  final owners = <String, String?>{};
+  final kept = <CrossAlbumRow>[];
+  for (final r in rows) {
+    final dive = r.row.diveId;
+    if (dive != null) {
+      final owner = owners.containsKey(dive)
+          ? owners[dive]
+          : (owners[dive] = await diverOf(dive));
+      if (owner != null && owner != diverId) continue;
+    }
+    kept.add(r);
+  }
+  return kept;
+}
+
 /// Copies of one photo held by more than one live album of a NAS (made
 /// before #5983, or by a device on an older version), each paired with the
 /// row that keeps the photo: the oldest active one, so every device merges
-/// the same way. A group without an active row, or whose files disagree, is
-/// left alone. [rows] are rows of live albums only.
+/// the same way. Only copies on the same dive are paired: two divers'
+/// rows of a shared photo, or a photo the diver put on two dives, stay
+/// apart. A group without an active row, or whose files disagree, is left
+/// alone. [rows] are rows of active albums only.
 List<ManifestDuplicate> findSynologyCrossAlbumCopies(Iterable<MediaItem> rows) {
   final byItem = <String, List<MediaItem>>{};
   for (final row in rows) {
     final url = row.url;
     final item = url == null ? null : synologyNasItemIdentity(url);
-    if (item == null || row.subscriptionId == null) continue;
-    (byItem[item] ??= []).add(row);
+    final dive = row.diveId;
+    if (item == null || row.subscriptionId == null || dive == null) continue;
+    (byItem['$item|$dive'] ??= []).add(row);
   }
   final pairs = <ManifestDuplicate>[];
   for (final group in byItem.values) {
@@ -144,10 +172,11 @@ List<ManifestDuplicate> findSynologyCrossAlbumCopies(Iterable<MediaItem> rows) {
 }
 
 /// Whether [copy] and [keeper], read again now, are still two albums'
-/// copies of one photo: different subscriptions, the same NAS item, the
-/// keeper active, the files not disagreeing.
+/// copies of one photo: different subscriptions, the same NAS item on the
+/// same dive, the keeper active, the files not disagreeing.
 bool stillSynologyCrossAlbumCopy(MediaItem copy, MediaItem keeper) {
   if (keeper.isOrphaned) return false;
+  if (copy.diveId == null || copy.diveId != keeper.diveId) return false;
   final a = copy.subscriptionId;
   final b = keeper.subscriptionId;
   if (a == null || b == null || a == b) return false;

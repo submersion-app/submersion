@@ -240,6 +240,11 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   /// reset path after an error).
   void reset() => state = const ManifestTabIdle();
 
+  /// Shows [message] for [url] without reading it: a page that only takes
+  /// a certain kind of link refuses the others before any request.
+  void refuse(String url, String message) =>
+      state = ManifestTabError(url: url, message: message);
+
   /// Triggered by the Import button. Transitions
   /// `ShowingPreview` -> `Committing` -> `Idle` (success) or
   /// `Committing` -> `Error` (failure).

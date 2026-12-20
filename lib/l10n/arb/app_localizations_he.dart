@@ -73537,4 +73537,8 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => 'קריאה';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'זה אינו קישור שיתוף של Synology Photos. העתק את קישור האלבום מתוך שיתוף ב-Synology Photos.';
 }

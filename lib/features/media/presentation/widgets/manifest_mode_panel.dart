@@ -44,6 +44,7 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/manifest_preview_pane.dart';
 import 'package:submersion/features/media/presentation/widgets/poll_interval_options.dart';
@@ -61,15 +62,23 @@ class ManifestModePanel extends ConsumerStatefulWidget {
     this.urlHint,
     this.idleHint,
     this.fetchLabel,
-    this.subscribeByDefault = false,
+    this.alwaysSubscribe = false,
+    this.notAShareMessage,
     this.onImported,
   });
 
   /// The read button's label; null keeps the manifest wording.
   final String? fetchLabel;
 
-  /// Whether a preview starts with Subscribe on (issue #5984).
-  final bool subscribeByDefault;
+  /// Whether every import subscribes, with no Subscribe switch to turn off
+  /// (issue #5984): an album is added to be kept up to date, and a one-off
+  /// import would leave a paused subscription the album list does not show.
+  final bool alwaysSubscribe;
+
+  /// When set, only a Synology Photos share link is read, and anything else
+  /// is refused with this message (issue #5984): the album list shows only
+  /// shares, so a feed added here would vanish from it.
+  final String? notAShareMessage;
 
   /// Runs after an import committed, e.g. to return to the album list.
   final VoidCallback? onImported;
@@ -96,7 +105,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(manifestTabProvider.notifier).subscribeByDefault =
-          widget.subscribeByDefault;
+          widget.alwaysSubscribe;
     });
   }
 
@@ -108,7 +117,13 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
 
   Future<void> _fetch() async {
     final notifier = ref.read(manifestTabProvider.notifier);
-    await notifier.fetch(_urlController.text);
+    final refusal = widget.notAShareMessage;
+    final text = _urlController.text.trim();
+    if (refusal != null && SynologyShareLink.tryParseShareUrl(text) == null) {
+      notifier.refuse(text, refusal);
+      return;
+    }
+    await notifier.fetch(text);
   }
 
   /// Triggered by the Import button on the preview pane. Resolves the
@@ -199,6 +214,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
       // renders the message): nothing was created.
       return;
     }
+    final undo = _undoServices();
     messenger.showSnackBar(
       SnackBar(
         // TODO(media): l10n, pluralization
@@ -213,6 +229,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
           // TODO(media): l10n
           label: 'Undo',
           onPressed: () => _undoCommit(
+            undo,
             mediaIds: ids,
             subscriptionId: subId,
             // Keep the user-created subscription if Subscribe was on; the
@@ -262,9 +279,16 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
         ? CrossAlbumPlan.empty
         : planSynologyCrossAlbum(
             plan.fresh,
-            await SynologyNasRows().otherAlbumsOf(
-              share,
-              excludeSubscriptionId: existing?.id ?? '',
+            // Another diver's row of a shared photo is theirs.
+            await sameDiverRows(
+              await SynologyNasRows().otherAlbumsOf(
+                share,
+                excludeSubscriptionId: existing?.id ?? '',
+              ),
+              ref.read(currentDiverIdProvider),
+              DiveLinkMatcher(
+                diveRepository: ref.read(diveRepositoryProvider),
+              ).diverOf,
             ),
           );
     return (
@@ -349,11 +373,15 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
               prepared.plan,
               sub.id,
             );
-            adopted += await takeOverSynologyRows(
-              ref.read(mediaRepositoryProvider),
-              prepared.cross.takeOver,
-              sub.id,
-            );
+            // Only a subscription takes rows of other albums over: a one-off
+            // import's Undo removes its own rows, not the ones it moved.
+            if (subscribe) {
+              adopted += await takeOverSynologyRows(
+                ref.read(mediaRepositoryProvider),
+                prepared.cross.takeOver,
+                sub.id,
+              );
+            }
             committedMediaIds = await pipeline.insertResolved(
               decided.requests,
               subscriptionId: sub.id,
@@ -367,6 +395,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     final ids = committedMediaIds;
     final subId = committedSubscriptionId;
     if (ids == null || subId == null) return;
+    final undo = _undoServices();
     messenger.showSnackBar(
       SnackBar(
         // TODO(media): l10n, pluralization
@@ -386,6 +415,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
           // TODO(media): l10n
           label: 'Undo',
           onPressed: () => _undoCommit(
+            undo,
             mediaIds: ids,
             subscriptionId: subId,
             // A subscription that existed before this import is never
@@ -402,20 +432,26 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   /// and (for one-shot imports only) deletes the sentinel subscription
   /// row. When the user opted into a real subscription (`Subscribe` ON),
   /// the subscription stays — only the imported entries are removed.
-  Future<void> _undoCommit({
+  ///
+  /// [services] are read while the panel is mounted: Undo stays on screen
+  /// after the page that imported was closed (the Synology add page returns
+  /// to its list), when this state can no longer read providers.
+  static Future<void> _undoCommit(
+    _UndoServices services, {
     required List<String> mediaIds,
     required String subscriptionId,
     required bool deleteSubscription,
   }) async {
-    await ref
-        .read(mediaDeletionCoordinatorProvider)
-        .deleteMultipleMedia(mediaIds);
+    await services.deletion.deleteMultipleMedia(mediaIds);
     if (deleteSubscription) {
-      await ref
-          .read(manifestSubscriptionRepositoryProvider)
-          .deleteById(subscriptionId);
+      await services.subscriptions.deleteById(subscriptionId);
     }
   }
+
+  _UndoServices _undoServices() => (
+    deletion: ref.read(mediaDeletionCoordinatorProvider),
+    subscriptions: ref.read(manifestSubscriptionRepositoryProvider),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -453,6 +489,8 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             state: state,
             onImport: _commit,
             idleHint: widget.idleHint,
+            alwaysSubscribe: widget.alwaysSubscribe,
+            errorPrefix: widget.notAShareMessage == null ? null : '',
           ),
         ),
       ],
@@ -463,11 +501,22 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
 /// State-driven body of the panel — separated out so the `switch` over the
 /// sealed [ManifestTabState] reads top-to-bottom in one place.
 class _Body extends ConsumerWidget {
-  const _Body({required this.state, required this.onImport, this.idleHint});
+  const _Body({
+    required this.state,
+    required this.onImport,
+    this.idleHint,
+    this.alwaysSubscribe = false,
+    this.errorPrefix,
+  });
 
   final ManifestTabState state;
   final Future<void> Function() onImport;
   final String? idleHint;
+  final bool alwaysSubscribe;
+
+  /// What a fetch error starts with; null keeps the manifest wording. The
+  /// Synology page shows its own, localized messages bare.
+  final String? errorPrefix;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -498,7 +547,7 @@ class _Body extends ConsumerWidget {
           alignment: Alignment.topLeft,
           // TODO(media): l10n
           child: Text(
-            'Fetch failed: $message',
+            '${errorPrefix ?? 'Fetch failed: '}$message',
             style: TextStyle(color: theme.colorScheme.error),
           ),
         );
@@ -524,6 +573,7 @@ class _Body extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               _SubscribeRow(
+                locked: alwaysSubscribe,
                 subscribe: subscribe,
                 pollIntervalSeconds: pollIntervalSeconds,
                 onSubscribeChanged: (value) {
@@ -562,12 +612,15 @@ class _Body extends ConsumerWidget {
 /// notifier; Task 14 wires actual subscription persistence on Import.
 class _SubscribeRow extends StatelessWidget {
   const _SubscribeRow({
+    this.locked = false,
     required this.subscribe,
     required this.pollIntervalSeconds,
     required this.onSubscribeChanged,
     required this.onPollIntervalChanged,
   });
 
+  /// Subscribe is always on: no switch, only the interval.
+  final bool locked;
   final bool subscribe;
   final int pollIntervalSeconds;
   final ValueChanged<bool> onSubscribeChanged;
@@ -578,16 +631,17 @@ class _SubscribeRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Checkbox(
-              value: subscribe,
-              onChanged: (value) => onSubscribeChanged(value ?? false),
-            ),
-            // TODO(media): l10n
-            const Expanded(child: Text('Subscribe to updates')),
-          ],
-        ),
+        if (!locked)
+          Row(
+            children: [
+              Checkbox(
+                value: subscribe,
+                onChanged: (value) => onSubscribeChanged(value ?? false),
+              ),
+              // TODO(media): l10n
+              const Expanded(child: Text('Subscribe to updates')),
+            ],
+          ),
         if (subscribe) ...[
           const SizedBox(height: 8),
           Padding(
@@ -753,3 +807,9 @@ class _SynologyPasswordFormState extends ConsumerState<_SynologyPasswordForm> {
     );
   }
 }
+
+/// What a pending Undo needs, read while the panel is still mounted.
+typedef _UndoServices = ({
+  MediaDeletionCoordinator deletion,
+  ManifestSubscriptionRepository subscriptions,
+});

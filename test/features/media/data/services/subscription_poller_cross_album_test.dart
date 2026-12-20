@@ -83,7 +83,10 @@ class _FakeDiveRepo implements DiveRepository {
     DateTime start,
     DateTime end, {
     String? diverId,
-  }) async => dives;
+  }) async => [
+    for (final d in dives)
+      if (diverId == null || d.diverId == diverId) d,
+  ];
 
   @override
   Future<domain.Dive?> getDiveById(String id) async {
@@ -121,6 +124,7 @@ void main() {
   late _ScriptedFetcher fetcher;
   late List<List<ManifestDuplicate>> crossMerges;
   late SubscriptionPoller poller;
+  String? activeDiver;
 
   final diveStart = DateTime.utc(2024, 6, 1, 11, 50);
   DateTime shot(int minute) => DateTime.utc(2024, 6, 1, 12, minute);
@@ -133,16 +137,20 @@ void main() {
       'CREATE UNIQUE INDEX IF NOT EXISTS idx_media_subscription_entry '
       'ON media(subscription_id, entry_key) WHERE subscription_id IS NOT NULL',
     );
-    await db
-        .into(db.dives)
-        .insert(
-          DivesCompanion(
-            id: const Value('d1'),
-            diveDateTime: Value(diveStart.millisecondsSinceEpoch),
-            createdAt: Value(diveStart.millisecondsSinceEpoch),
-            updatedAt: Value(diveStart.millisecondsSinceEpoch),
-          ),
-        );
+    for (final id in ['d1', 'd2']) {
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion(
+              id: Value(id),
+              diveDateTime: Value(diveStart.millisecondsSinceEpoch),
+              createdAt: Value(diveStart.millisecondsSinceEpoch),
+              updatedAt: Value(diveStart.millisecondsSinceEpoch),
+            ),
+          );
+    }
+    // The diver whose album is polled; a buddy dives at the same time.
+    activeDiver = 'me';
     subscriptions = ManifestSubscriptionRepository();
     mediaRepo = MediaRepository();
     fetcher = _ScriptedFetcher();
@@ -156,12 +164,22 @@ void main() {
         diveRepository: _FakeDiveRepo([
           domain.Dive(
             id: 'd1',
+            diverId: 'me',
+            dateTime: diveStart,
+            entryTime: diveStart,
+            exitTime: diveStart.add(const Duration(minutes: 50)),
+          ),
+          // A buddy's dive at the same time, in the same logbook.
+          domain.Dive(
+            id: 'd2',
+            diverId: 'buddy',
             dateTime: diveStart,
             entryTime: diveStart,
             exitTime: diveStart.add(const Duration(minutes: 50)),
           ),
         ]),
       ),
+      activeDiverId: () => activeDiver,
       mergeAcrossAlbums: (pairs) async {
         crossMerges.add(pairs);
         return 0;
@@ -388,4 +406,88 @@ void main() {
     await poller.pollNow(f, now);
     expect(fetcher.fetched, [feed]);
   });
+
+  test('two albums handing photos to each other at the same time both '
+      'finish', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    activeDiver = 'me';
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 2, shot(2))];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+
+    // Each album now lists only the other's photo.
+    fetcher.entries[_albumA] = [_synology(_albumA, 2, shot(2))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await Future.wait([
+      poller.pollNow(a, now),
+      poller.pollNow(b, now),
+    ]).timeout(const Duration(seconds: 20));
+
+    final ofA = await rowsOf(a);
+    final ofB = await rowsOf(b);
+    expect(
+      ofA
+          .where((m) => !m.isOrphaned)
+          .map((m) => SynologyShareLink.itemIdOf(Uri.parse(m.url!))),
+      [2],
+    );
+    expect(
+      ofB
+          .where((m) => !m.isOrphaned)
+          .map((m) => SynologyShareLink.itemIdOf(Uri.parse(m.url!))),
+      [1],
+    );
+    expect(await allManifestRows(), hasLength(2));
+  });
+
+  test('a buddy\'s row of a shared photo does not keep it from this '
+      'diver\'s album', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    activeDiver = 'me';
+    final buddys = _synology(_albumB, 1, shot(1));
+    await mediaRepo.createMedia(
+      MediaItem(
+        id: 'buddy-row',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.manifestEntry,
+        url: buddys.url,
+        entryKey: buddys.entryKey,
+        subscriptionId: b,
+        diveId: 'd2',
+        takenAt: shot(1),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+
+    await poller.pollNow(a, now);
+
+    final mine = await rowsOf(a);
+    expect(mine, hasLength(1));
+    expect(mine.single.diveId, 'd1');
+    expect((await mediaRepo.getMediaById('buddy-row'))?.subscriptionId, b);
+  });
+
+  test(
+    'a paused album does not keep a photo from an album that is polled',
+    () async {
+      final a = await subscribe(_albumA);
+      final b = await subscribe(_albumB);
+      fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+      await poller.pollNow(a, now);
+      final held = (await rowsOf(a)).single;
+      await subscriptions.setActive(a, false);
+
+      fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+      await poller.pollNow(b, now);
+
+      final taken = (await rowsOf(b)).single;
+      expect(taken.id, held.id);
+      expect(await allManifestRows(), hasLength(1));
+    },
+  );
 }

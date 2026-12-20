@@ -21450,5 +21450,6 @@
   "media_synologyAdd_title": "Gedeeld album toevoegen",
   "media_synologyAdd_linkLabel": "Deellink",
   "media_synologyAdd_idle": "Plak de deellink van het album en lees hem in.",
-  "media_synologyAdd_read": "Inlezen"
+  "media_synologyAdd_read": "Inlezen",
+  "media_synologyAdd_notAShare": "Dit is geen deellink van Synology Photos. Kopieer de link van het album via Delen in Synology Photos."
 }

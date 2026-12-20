@@ -76323,4 +76323,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => 'قراءة';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'هذا ليس رابط مشاركة من Synology Photos. انسخ رابط الألبوم من خيار مشاركة في Synology Photos.';
 }

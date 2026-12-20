@@ -108,8 +108,8 @@ void main() {
     );
   });
 
-  testWidgets('the form reads a link in the diver\'s words and keeps the album '
-      'up to date by default', (tester) async {
+  testWidgets('the form reads a link in the diver\'s words and always keeps '
+      'the album up to date', (tester) async {
     await pump(tester, const []);
     await tester.ensureVisible(find.byKey(const Key('synologyAddAlbum')));
     await tester.tap(find.byKey(const Key('synologyAddAlbum')));
@@ -123,7 +123,30 @@ void main() {
     await tester.tap(find.text('Read'));
     await tester.pumpAndSettle();
 
-    final box = tester.widget<Checkbox>(find.byType(Checkbox));
-    expect(box.value, isTrue);
+    // Always subscribed: no switch to turn it off, only the interval.
+    expect(find.byType(Checkbox), findsNothing);
+    expect(find.text('Poll every:'), findsOneWidget);
+  });
+
+  testWidgets('a link that is no Synology share is refused before reading', (
+    tester,
+  ) async {
+    await pump(tester, const []);
+    await tester.ensureVisible(find.byKey(const Key('synologyAddAlbum')));
+    await tester.tap(find.byKey(const Key('synologyAddAlbum')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextField),
+      'https://example.com/manifest.json',
+    );
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('This is not a Synology Photos share link'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Fetch failed'), findsNothing);
   });
 }

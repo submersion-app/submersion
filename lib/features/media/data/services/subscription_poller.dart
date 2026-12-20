@@ -166,21 +166,37 @@ class SubscriptionPoller {
   /// reach one subscription at the same time, and a provider rebuild makes
   /// a new poller while the old one's cycle still runs; two runs would both
   /// read the same rows and both import the same new entries.
-  static final Map<String, Future<void>> _running = {};
+  ///
+  /// Each run completes with whether it marked Synology photos missing.
+  static final Map<String, Future<bool>> _running = {};
 
   /// Polls [sub], or joins the poll of it already under way.
   ///
-  /// [handOver] polls the other albums of the NAS when this poll marked
-  /// photos missing, so an album that still lists one takes it over.
+  /// [handOver] then polls the other albums of the NAS when this poll
+  /// marked photos missing, so an album that still lists one takes it over
+  /// (issue #5983). The hand-over starts only once this run has left
+  /// [_running]: two albums handing over to each other at the same time
+  /// would otherwise each wait for the other's run and never finish.
   Future<void> _pollShared(
     ManifestSubscription sub,
     DateTime now, {
     bool handOver = true,
-  }) {
+  }) async {
+    final droppedShared = await _runShared(sub, now);
+    if (droppedShared && handOver) {
+      await pollOtherAlbumsOnNas(
+        sub.manifestUrl,
+        now,
+        exceptSubscriptionId: sub.id,
+      );
+    }
+  }
+
+  Future<bool> _runShared(ManifestSubscription sub, DateTime now) {
     final running = _running[sub.id];
     if (running != null) return running;
-    late final Future<void> run;
-    run = _pollIsolated(sub, now, handOver: handOver).whenComplete(() {
+    late final Future<bool> run;
+    run = _pollIsolated(sub, now).whenComplete(() {
       if (identical(_running[sub.id], run)) _running.remove(sub.id);
     });
     _running[sub.id] = run;
@@ -189,20 +205,10 @@ class SubscriptionPoller {
 
   /// One subscription's poll, its failure recorded rather than thrown so one
   /// bad feed does not stop the others.
-  Future<void> _pollIsolated(
-    ManifestSubscription sub,
-    DateTime now, {
-    required bool handOver,
-  }) async {
+  /// Returns whether the poll marked Synology photos missing.
+  Future<bool> _pollIsolated(ManifestSubscription sub, DateTime now) async {
     try {
-      final droppedShared = await _pollOne(sub, now);
-      if (droppedShared && handOver) {
-        await pollOtherAlbumsOnNas(
-          sub.manifestUrl,
-          now,
-          exceptSubscriptionId: sub.id,
-        );
-      }
+      return await _pollOne(sub, now);
     } catch (e, st) {
       _log.error(
         'Subscription poll failed: ${sub.id}',
@@ -219,6 +225,7 @@ class SubscriptionPoller {
       } catch (_) {
         // Already in error path; swallow secondary failure.
       }
+      return false;
     }
   }
 
@@ -484,9 +491,12 @@ class SubscriptionPoller {
     List<ManifestEntry> entries,
   ) async {
     if (entries.isEmpty) return entries;
-    final others = await nasRows.otherAlbumsOf(
-      share,
-      excludeSubscriptionId: subscriptionId,
+    // Another diver's row of a shared photo is theirs (several divers in
+    // one logbook): this album neither leaves the photo to it nor takes it.
+    final others = await sameDiverRows(
+      await nasRows.otherAlbumsOf(share, excludeSubscriptionId: subscriptionId),
+      activeDiverId?.call(),
+      diveLinkMatcher.diverOf,
     );
     final plan = planSynologyCrossAlbum(entries, others);
     final taken = await takeOverSynologyRows(

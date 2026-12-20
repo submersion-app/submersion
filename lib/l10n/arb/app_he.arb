@@ -21450,5 +21450,6 @@
   "media_synologyAdd_title": "הוספת אלבום משותף",
   "media_synologyAdd_linkLabel": "קישור שיתוף",
   "media_synologyAdd_idle": "הדבק את קישור השיתוף של האלבום וקרא אותו.",
-  "media_synologyAdd_read": "קריאה"
+  "media_synologyAdd_read": "קריאה",
+  "media_synologyAdd_notAShare": "זה אינו קישור שיתוף של Synology Photos. העתק את קישור האלבום מתוך שיתוף ב-Synology Photos."
 }

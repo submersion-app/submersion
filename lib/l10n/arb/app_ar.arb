@@ -21450,5 +21450,6 @@
   "media_synologyAdd_title": "إضافة ألبوم مشترك",
   "media_synologyAdd_linkLabel": "رابط المشاركة",
   "media_synologyAdd_idle": "الصق رابط مشاركة الألبوم ثم اقرأه.",
-  "media_synologyAdd_read": "قراءة"
+  "media_synologyAdd_read": "قراءة",
+  "media_synologyAdd_notAShare": "هذا ليس رابط مشاركة من Synology Photos. انسخ رابط الألبوم من خيار مشاركة في Synology Photos."
 }

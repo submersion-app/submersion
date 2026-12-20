@@ -74927,4 +74927,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => 'Einlesen';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Das ist kein Synology-Photos-Freigabelink. Kopiere den Link des Albums unter Teilen in Synology Photos.';
 }

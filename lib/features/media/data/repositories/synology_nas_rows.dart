@@ -19,8 +19,10 @@ class SynologyNasRows {
   /// rows of [excludeSubscriptionId].
   ///
   /// A row's owner is [CrossAlbumOwner.live] when this device has its
-  /// subscription, [CrossAlbumOwner.gone] when it has none or a tombstone
-  /// says it was deleted, and [CrossAlbumOwner.unknown] otherwise: a
+  /// subscription and it is active, [CrossAlbumOwner.gone] when it has
+  /// none, a tombstone says it was deleted, or it is paused (a paused album
+  /// is not polled, so it must not keep a photo from an album that is), and
+  /// [CrossAlbumOwner.unknown] otherwise: a
   /// subscription that has not synced here yet, as
   /// `MediaRepository.getDetachedManifestEntriesByUrl` treats it.
   Future<List<CrossAlbumRow>> otherAlbumsOf(
@@ -39,8 +41,14 @@ class SynologyNasRows {
             ))
             .get();
     if (rows.isEmpty) return const [];
+    final known = await db.select(db.mediaSubscriptions).get();
     final live = {
-      for (final s in await db.select(db.mediaSubscriptions).get()) s.id,
+      for (final s in known)
+        if (s.isActive) s.id,
+    };
+    final paused = {
+      for (final s in known)
+        if (!s.isActive) s.id,
     };
     final deleted = {
       for (final d in await (db.select(
@@ -57,17 +65,21 @@ class SynologyNasRows {
     ]);
     return [
       for (final MediaItem m in items)
-        (row: m, owner: _ownerOf(m.subscriptionId, live, deleted)),
+        (
+          row: m,
+          owner: _ownerOf(m.subscriptionId, live, {...deleted, ...paused}),
+        ),
     ];
   }
 
-  /// The rows of the live subscriptions on [link]'s NAS, [link]'s own
+  /// The rows of the active subscriptions on [link]'s NAS, [link]'s own
   /// album included: what the cross-album merge looks at.
   Future<List<MediaItem>> liveAlbumsOf(SynologyShareLink link) async {
     final db = _database();
     final prefix = link.apiUrlPrefix;
     final live = db.selectOnly(db.mediaSubscriptions)
-      ..addColumns([db.mediaSubscriptions.id]);
+      ..addColumns([db.mediaSubscriptions.id])
+      ..where(db.mediaSubscriptions.isActive.equals(true));
     final rows =
         await (db.select(db.media)..where(
               (t) =>

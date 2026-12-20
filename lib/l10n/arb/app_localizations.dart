@@ -116466,6 +116466,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read'**
   String get media_synologyAdd_read;
+
+  /// Add shared album page: shown when the pasted link is not a Synology Photos share link; Share is the name Synology Photos uses
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Synology Photos share link. Copy the album\'s link from Share in Synology Photos.'**
+  String get media_synologyAdd_notAShare;
 }
 
 class _AppLocalizationsDelegate

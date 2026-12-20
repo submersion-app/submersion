@@ -21450,5 +21450,6 @@
   "media_synologyAdd_title": "添加共享相册",
   "media_synologyAdd_linkLabel": "共享链接",
   "media_synologyAdd_idle": "粘贴相册的共享链接并读取。",
-  "media_synologyAdd_read": "读取"
+  "media_synologyAdd_read": "读取",
+  "media_synologyAdd_notAShare": "这不是 Synology Photos 共享链接。请在 Synology Photos 的“共享”中复制相册链接。"
 }

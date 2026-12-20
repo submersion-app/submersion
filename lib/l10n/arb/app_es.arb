@@ -21450,5 +21450,6 @@
   "media_synologyAdd_title": "Añadir álbum compartido",
   "media_synologyAdd_linkLabel": "Enlace para compartir",
   "media_synologyAdd_idle": "Pega el enlace para compartir del álbum y léelo.",
-  "media_synologyAdd_read": "Leer"
+  "media_synologyAdd_read": "Leer",
+  "media_synologyAdd_notAShare": "Este no es un enlace para compartir de Synology Photos. Copia el enlace del álbum desde Compartir en Synology Photos."
 }

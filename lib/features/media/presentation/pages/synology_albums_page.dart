@@ -121,8 +121,10 @@ class _SynologyAddAlbumPageState extends ConsumerState<SynologyAddAlbumPage> {
           urlHint: 'https://nas.example.com:5001/mo/sharing/...',
           idleHint: l10n.media_synologyAdd_idle,
           fetchLabel: l10n.media_synologyAdd_read,
-          // An album is added to be kept up to date.
-          subscribeByDefault: true,
+          // An album is added to be kept up to date, and only a share
+          // link belongs on this page.
+          alwaysSubscribe: true,
+          notAShareMessage: l10n.media_synologyAdd_notAShare,
           // Back to the list, which now shows the album; the import's
           // message stays on screen there.
           onImported: () {

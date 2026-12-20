@@ -74622,4 +74622,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => 'Inlezen';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Dit is geen deellink van Synology Photos. Kopieer de link van het album via Delen in Synology Photos.';
 }

@@ -75222,4 +75222,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => 'Lire';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Ce n\'est pas un lien de partage Synology Photos. Copiez le lien de l\'album depuis Partager dans Synology Photos.';
 }

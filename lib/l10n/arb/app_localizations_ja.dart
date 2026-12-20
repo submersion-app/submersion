@@ -71923,4 +71923,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => '読み込む';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'これは Synology Photos の共有リンクではありません。Synology Photos の[共有]からアルバムのリンクをコピーしてください。';
 }

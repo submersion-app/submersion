@@ -70350,4 +70350,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_synologyAdd_read => '读取';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      '这不是 Synology Photos 共享链接。请在 Synology Photos 的“共享”中复制相册链接。';
 }
