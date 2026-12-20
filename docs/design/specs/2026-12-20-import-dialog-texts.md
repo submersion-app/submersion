@@ -82,9 +82,13 @@ quote the dialog's new wording.
   pictures; the DivingLog 5/6 `.sql` lacks gear and dive types, Subsurface
   XML and UDDF lose more. The guide names the fallbacks and what they lose,
   but does not walk through them.
-- **The table shows the state after the DiveMate import fixes** (#5956,
-  #5964). The guide ships after them; documenting the old gaps would be out
-  of date on the day it is published.
+- **The table shows what main imports today.** Gear sets, site and gear
+  pictures and the diver's personal data do not come across, so the guide
+  says what to redo by hand. The open DiveMate import fixes (#5956, #5964)
+  add ascent warnings, buddies and computers and dive centers each once, gear
+  weight and sets, the Deco tag, the diver profile and site and gear
+  pictures; each of them updates the table when it lands, so the guide never
+  promises more than the release it ships in.
 - **Only DiveMate's own wording that was seen on a device is quoted.** The
   export dialog was seen in German only, so the guide describes the option
   that syncs pictures instead of quoting an English label it cannot verify.

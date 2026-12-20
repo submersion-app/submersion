@@ -1,6 +1,6 @@
 # Moving from DiveMate to Submersion
 
-When you finish this guide, your DiveMate logbook will be in Submersion: your dives with their profiles, and your sites, buddies, gear and gear sets, dive centers, dive computers, marine life and photos.
+When you finish this guide, your DiveMate logbook will be in Submersion: your dives with their profiles, and your sites, buddies, gear, dive centers, dive computers, marine life and dive photos.
 
 Submersion reads DiveMate's own database file, `DiveMate.ddb`, which holds more than any of DiveMate's other exports.
 
@@ -8,16 +8,15 @@ Submersion reads DiveMate's own database file, `DiveMate.ddb`, which holds more 
 
 | Comes across | Does not come across |
 |---|---|
-| Dives with their profiles, cylinders, transmitter pressures and ascent warnings | Dives you deleted in DiveMate |
-| Dive sites, with place, region, country, difficulty and pictures | The postal address and web page from your personal data |
-| Buddies and dive masters, each once, even when a dive lists several | |
-| Gear, its weight, gear sets and pictures | |
-| Dive centers and dive computers, each once | |
-| Dive types, and a **Deco** tag on dives you marked as deco dives | |
+| Dives with their profiles, cylinders and transmitter pressures | Dives you deleted in DiveMate |
+| Dive sites, with place, region and country | Gear sets as sets: each dive keeps the gear of its set, but you create the named set again in Submersion |
+| Buddies and dive masters | Pictures of your sites and gear |
+| Gear, on every dive that used it | Your personal data (name, contact details, emergency contact): enter it in your Submersion profile |
+| Dive centers and dive computers | |
+| Dive types | |
 | Marine life you recorded | |
 | Ratings, conditions and notes | |
 | Photos linked to your dives | |
-| Your name, contact details and emergency contact, where your Submersion profile is still empty | |
 
 ## Before you start
 
@@ -52,7 +51,7 @@ Without Google Drive, copy the `DiveMate` folder from your phone to your compute
 
 ## 3. Link your photos
 
-If your dives, sites or gear have photos, Submersion asks where they are. Click **Choose photo folder...** and pick the `Media` folder; Submersion links to the photos there and never copies them.
+If your dives have photos, Submersion asks where they are. Click **Choose photo folder...** and pick the `Media` folder; Submersion links to the dive photos there and never copies them. The pictures DiveMate keeps for sites and gear are not linked.
 
 On a phone or tablet, tap **Skip photos**. Dives import as normal; run the import again on a computer to link the photos.
 
@@ -87,5 +86,5 @@ When **Successfully Imported** appears, the summary counts each kind of record, 
 ## Next steps
 
 - [Import & Export](import-export.md): every format Submersion reads, and how duplicates are handled.
-- [Equipment](equipment.md): your imported gear, its sets and service records.
+- [Equipment](equipment.md): your imported gear and its service records, and how to set up your gear sets again.
 - [Set Up Sync, Backups and Photos](how-to-sync-backups-photos.md): your logbook on all your devices.
