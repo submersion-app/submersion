@@ -422,6 +422,7 @@ void main() {
         equals('Instructor Number'),
       );
       expect(CourseField.location.displayName, equals('Location'));
+      expect(CourseField.cost.displayName, equals('Cost'));
       expect(CourseField.isCompleted.displayName, equals('Completed'));
       expect(CourseField.notes.displayName, equals('Notes'));
     });
@@ -435,6 +436,7 @@ void main() {
       expect(CourseField.instructorName.shortLabel, equals('Instructor'));
       expect(CourseField.instructorNumber.shortLabel, equals('Instr. #'));
       expect(CourseField.location.shortLabel, equals('Location'));
+      expect(CourseField.cost.shortLabel, equals('Cost'));
       expect(CourseField.isCompleted.shortLabel, equals('Done'));
       expect(CourseField.notes.shortLabel, equals('Notes'));
     });
@@ -587,6 +589,14 @@ void main() {
       final value = adapter.extractValue(CourseField.cost, costed(cost: 99));
       expect(
         adapter.formatValue(CourseField.cost, value, euroUnits),
+        formatMoney(99, 'EUR'),
+      );
+    });
+
+    test('a bare number formats in the default currency', () {
+      const euroUnits = UnitFormatter(AppSettings(defaultCurrency: 'EUR'));
+      expect(
+        adapter.formatValue(CourseField.cost, 99, euroUnits),
         formatMoney(99, 'EUR'),
       );
     });

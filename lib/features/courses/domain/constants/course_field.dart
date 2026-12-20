@@ -238,6 +238,7 @@ class CourseFieldAdapter extends EntityFieldAdapter<Course, CourseField> {
       amount,
       normalizeCurrencyCode(currency, fallback: units.settings.defaultCurrency),
     ),
+    num() => formatMoney(value.toDouble(), units.settings.defaultCurrency),
     _ => '$value',
   };
 
