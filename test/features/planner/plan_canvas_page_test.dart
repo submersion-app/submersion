@@ -159,6 +159,42 @@ void main() {
     expect(find.byType(DraggableScrollableSheet), findsNothing);
   });
 
+  testWidgets('the phone layout keeps its scroll offset across the wide one', (
+    tester,
+  ) async {
+    // The full-screen chart hides the shell's rail (#5966), which can widen
+    // a landscape phone past the breakpoint while the canvas waits beneath
+    // it; coming back must not drop the diver at the top of the deck.
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpWidget(harness());
+    seed(tester);
+    await tester.pumpAndSettle();
+    ScrollPosition deck() => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    deck().jumpTo(200);
+    await tester.pump();
+
+    await setSize(tester, const Size(900, 600));
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(CustomScrollView),
+      findsNothing,
+      reason: 'the wide layout took over',
+    );
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpAndSettle();
+
+    expect(deck().pixels, 200);
+  });
+
   testWidgets('phone tabs switch between tanks, plan, setup, results', (
     tester,
   ) async {

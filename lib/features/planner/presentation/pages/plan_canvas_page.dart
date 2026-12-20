@@ -95,6 +95,9 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
   @override
   final _wideResultsController = ScrollController();
 
+  @override
+  final _phoneDeckController = _OffsetKeepingScrollController();
+
   /// Whether the saved plan this page was pushed for is still loading.
   var _opening = false;
 
@@ -165,6 +168,7 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
   @override
   void dispose() {
     _wideResultsController.dispose();
+    _phoneDeckController.dispose();
     // A replan opened from a logged dive is a throwaway experiment: once the
     // diver leaves, the planner forgets it and the next visit starts on a
     // fresh plan rather than the leftovers of someone else's dive. Saved

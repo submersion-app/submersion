@@ -61,6 +61,23 @@ and their stop tags pile up.
   roughly twice the height to work with; tuning it further is out of scope
   unless testing shows overlaps that remain.
 
+- **One tree shape in both orientations.** Portrait and landscape share
+  `Scaffold > SafeArea > Row`, only the app bar and the back column come and
+  go, and the chart's cell is keyed. Two different trees would dispose the
+  chart's state on every rotation: a pinned worst-case card, a waypoint drag
+  under way, focus.
+- **The canvas beneath keeps its scroll offset.** Hiding the rail widens a
+  landscape phone, which can push the canvas waiting beneath the full-screen
+  route past its 760 px breakpoint into the wide layout and back on pop. The
+  page now owns the phone layout's scroll controller, which starts a rebuilt
+  scroll view where the last one stopped. A `PageStorageKey` was tried and
+  dropped: every unkeyed scrollable and expansion tile in the deck would share
+  its storage slot (a `TextField` read back an expansion tile's `bool`).
+- **The series strip scrolls only itself.** `PlanSeriesNavigator` revealed its
+  selected chip with `Scrollable.ensureVisible`, which scrolls every enclosing
+  scroll view too, so each rebuild of the strip pulled the phone planner back
+  to the top. It now calls `ensureVisible` on its own scroll position.
+
 ## Tests
 
 - The page asks the shell to hide its chrome while mounted and releases it on

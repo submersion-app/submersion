@@ -62,32 +62,37 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
   Widget build(BuildContext context) {
     final landscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
-    const chart = Padding(
-      padding: EdgeInsets.all(Spacing.s8),
-      child: PlanProfileChart(),
-    );
-    if (!landscape) {
-      // The hidden shell drops its SafeArea; the app bar keeps the top clear,
-      // the bottom still needs the gesture area kept free.
-      return Scaffold(
-        appBar: AppBar(),
-        body: const SafeArea(top: false, child: chart),
-      );
-    }
+    // One tree shape in both orientations, the chart keyed in its row, so
+    // turning the phone keeps the chart's state: a pinned worst-case card,
+    // a drag under way, focus.
     return Scaffold(
+      appBar: landscape ? null : AppBar(),
+      // The hidden shell drops its SafeArea. In portrait the app bar keeps
+      // the top clear; the gesture area at the foot still needs keeping free.
       body: SafeArea(
+        top: landscape,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: Spacing.s4, top: Spacing.s4),
-              child: IconButton.filledTonal(
-                icon: const BackButtonIcon(),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.maybePop(context),
+            if (landscape)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: Spacing.s4,
+                  top: Spacing.s4,
+                ),
+                child: IconButton.filledTonal(
+                  icon: const BackButtonIcon(),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.maybePop(context),
+                ),
+              ),
+            const Expanded(
+              key: ValueKey('planChartFullscreenChart'),
+              child: Padding(
+                padding: EdgeInsets.all(Spacing.s8),
+                child: PlanProfileChart(),
               ),
             ),
-            const Expanded(child: chart),
           ],
         ),
       ),

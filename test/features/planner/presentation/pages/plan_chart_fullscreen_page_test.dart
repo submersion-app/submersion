@@ -151,6 +151,23 @@ void main() {
     });
   });
 
+  testWidgets('turning the phone keeps the chart and its state', (
+    tester,
+  ) async {
+    await openChart(tester, const Size(400, 800));
+    final before = tester.state(find.byType(PlanProfileChart));
+
+    tester.view.physicalSize = const Size(800, 400);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsNothing);
+    expect(tester.state(find.byType(PlanProfileChart)), same(before));
+
+    tester.view.physicalSize = const Size(400, 800);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(tester.state(find.byType(PlanProfileChart)), same(before));
+  });
+
   testWidgets('outside a shell the page opens without a chrome scope', (
     tester,
   ) async {
