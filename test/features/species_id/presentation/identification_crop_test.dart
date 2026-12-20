@@ -120,4 +120,79 @@ void main() {
     expect(absent, greaterThan(0));
     expect(loading, absent);
   });
+
+  group('scrolling back (issue #5996)', () {
+    /// Shows the crop, takes it away as a list does a row scrolled off,
+    /// and shows it again; [reads] answers each read in turn. Returns the
+    /// image drawn the first time.
+    Future<ImageProvider> showHideShow(
+      WidgetTester tester,
+      List<Future<IdentificationCropImage?> Function()> reads,
+    ) async {
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      var read = 0;
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            identificationCropProvider.overrideWith(
+              (ref, key) => reads[read++](),
+            ),
+          ],
+          child: ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, on, _) => SizedBox.square(
+              dimension: 48,
+              child: on
+                  ? const IdentificationCrop(
+                      mediaId: 'm1',
+                      identificationId: 'a',
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final first = tester.widget<Image>(find.byType(Image)).image;
+      shown.value = false;
+      await tester.pump();
+      // The read is dropped with its tile.
+      await tester.pump();
+      shown.value = true;
+      await tester.pump();
+      expect(read, 2, reason: 'the crop is read again on the way back');
+      return first;
+    }
+
+    testWidgets('a crop drawn lately paints at once while it is read '
+        'again', (tester) async {
+      final first = await showHideShow(tester, [
+        () async => CropBytes(Uint8List.fromList([0xFF, 0xD8])),
+        () => Completer<IdentificationCropImage?>().future,
+      ]);
+      expect(tester.widget<Image>(find.byType(Image)).image, same(first));
+    });
+
+    testWidgets('the same bytes read again draw with the same image provider, '
+        'so the decoded picture is found in the image cache', (tester) async {
+      final first = await showHideShow(tester, [
+        () async => CropBytes(Uint8List.fromList([0xFF, 0xD8])),
+        () async => CropBytes(Uint8List.fromList([0xFF, 0xD8])),
+      ]);
+      await tester.pump();
+      expect(tester.widget<Image>(find.byType(Image)).image, same(first));
+    });
+
+    testWidgets('a crop that is gone shows the placeholder, not the one '
+        'remembered', (tester) async {
+      await showHideShow(tester, [
+        () async => CropBytes(Uint8List.fromList([0xFF, 0xD8])),
+        () async => null,
+      ]);
+      await tester.pump();
+      expect(find.byType(Image), findsNothing);
+      expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
+    });
+  });
 }

@@ -14,8 +14,8 @@ import 'package:submersion/features/species_id/domain/entities/media_identificat
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
+import 'package:submersion/features/species_id/presentation/providers/identification_crop_memo.dart';
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
-import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/recorded_nearby_line.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -478,30 +478,32 @@ class IdentificationCrop extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final read = ref.watch(
-      identificationCropProvider((mediaId, identificationId)),
-    );
-    // Still being read: the placeholder's background and size, never "not
-    // on this device" for a crop that is about to show (issue #5024).
+    final key = (mediaId, identificationId);
+    final read = ref.watch(identificationCropProvider(key));
+    // Drawn through the memo (issue #5996): a tile scrolling back paints
+    // the crop it drew lately while it is read again, and the same picture
+    // read again keeps its image provider, so it is not decoded anew.
+    final memo = ref.watch(identificationCropMemoProvider);
+    final placeholder = _Placeholder(showReason: showReason);
     if (read.isLoading && !read.hasValue) {
-      return _Placeholder(showReason: showReason, loading: true);
+      final remembered = memo.remembered(key);
+      // Still being read: the placeholder's background and size, never
+      // "not on this device" for a crop that is about to show (issue #5024).
+      if (remembered == null) {
+        return _Placeholder(showReason: showReason, loading: true);
+      }
+      return _image(remembered, placeholder);
     }
     final crop = read.value;
-    final placeholder = _Placeholder(showReason: showReason);
-    return switch (crop) {
-      null => placeholder,
-      CropFile(:final file) => Image.file(
-        file,
-        fit: fit,
-        errorBuilder: (_, _, _) => placeholder,
-      ),
-      CropBytes(:final bytes) => Image.memory(
-        bytes,
-        fit: fit,
-        errorBuilder: (_, _, _) => placeholder,
-      ),
-    };
+    if (crop == null) {
+      memo.forget(key);
+      return placeholder;
+    }
+    return _image(memo.providerFor(key, crop), placeholder);
   }
+
+  Widget _image(ImageProvider provider, Widget placeholder) =>
+      Image(image: provider, fit: fit, errorBuilder: (_, _, _) => placeholder);
 }
 
 class _Placeholder extends StatelessWidget {
