@@ -13,6 +13,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/mission/mission_leg.dart';
 import 'package:submersion/features/planner/domain/entities/mission/scooter_spec.dart';
 import 'package:submersion/features/planner/domain/entities/mission/shore_exit.dart';
+import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -69,7 +70,13 @@ Future<ProviderContainer> _openRoute(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(_harness(locale: locale));
   await tester.pumpAndSettle();
-  await tester.tap(find.byType(SwitchListTile));
+  // The overhead toggle sits beside the mission toggle on open circuit.
+  await tester.tap(
+    find.descendant(
+      of: find.byType(MissionToggleRow),
+      matching: find.byType(SwitchListTile),
+    ),
+  );
   await tester.pumpAndSettle();
   final container = ProviderScope.containerOf(
     tester.element(find.byType(PlanEditorPane)),

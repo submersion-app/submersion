@@ -64,11 +64,15 @@ class TripOverviewTab extends ConsumerWidget {
     // stored while unlocked: it changes at Save (issue #4527).
     final slots = TripCardSlotsScope.maybeOf(context);
     final layout = slots?.layout ?? trip;
-    // Before the first day there is nothing to tell: the page prepares.
-    // From the first day on, in progress or past, it tells the story.
-    if (layout.startsAfter(clock.now())) {
+    // A trip not dated yet has no days: the page prepares (issue #5287).
+    if (!layout.hasDates) {
       return TripPrepareOverview(story: story, onOpenTab: onOpenTab);
     }
+    // Before the first day the Trip tile prepares, under the same day strip
+    // a trip under way has (issue #5886). From the first day on, in progress
+    // or past, it tells the story. One view either way, so the strip and the
+    // day chosen in it carry over the morning the trip starts.
+    final planned = layout.startsAfter(clock.now());
     return TripStoryView(
       story: story,
       stats: tripWithStats,
@@ -84,6 +88,13 @@ class TripOverviewTab extends ConsumerWidget {
               }
             },
       onEditDayNote: onEditDayNote,
+      tripPageBuilder: planned
+          ? (_, notesKey) => TripPrepareOverview(
+              story: story,
+              onOpenTab: onOpenTab,
+              notesKey: notesKey,
+            )
+          : null,
     );
   }
 }

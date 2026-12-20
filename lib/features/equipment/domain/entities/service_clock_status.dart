@@ -90,6 +90,11 @@ class ServiceClockStatus extends Equatable {
   final DateTime anchor;
   final DateTime? dueDate;
 
+  /// Where the clock's usage counts from, in dive wall-clock time (issue
+  /// #5851): the newest service's stated time of day, else the start of its
+  /// day. Null only for a hand-built status, which reads as [anchor].
+  final DateTime? usageFrom;
+
   /// Progress per configured usage unit. Units with no interval are absent.
   final Map<ExposureUnit, ClockUsage> usageByUnit;
   final ServiceClockSeverity severity;
@@ -103,6 +108,7 @@ class ServiceClockStatus extends Equatable {
     required this.kind,
     required this.anchor,
     this.dueDate,
+    this.usageFrom,
     int? divesSinceAnchor,
     int? divesRemaining,
     double? hoursSinceAnchor,
@@ -156,12 +162,18 @@ class ServiceClockStatus extends Equatable {
   /// clock has no date trigger.
   int? get daysUntilDue => dueDate?.difference(now).inDays;
 
+  /// What a usage reminder is armed against: [usageFrom], else [anchor].
+  /// Two services on one day share the calendar-day [anchor], but a later
+  /// stated time starts a new count, which needs a reminder of its own.
+  DateTime get usagePeriodStart => usageFrom ?? anchor;
+
   @override
   List<Object?> get props => [
     schedule,
     kind,
     anchor,
     dueDate,
+    usageFrom,
     usageByUnit,
     severity,
     now,

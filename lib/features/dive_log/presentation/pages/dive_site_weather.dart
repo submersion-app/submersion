@@ -173,8 +173,10 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
       );
       return true;
     }
-    // An hour the archive has no values for yet (the last days) answers
-    // with an empty reading: that replaces nothing.
+    // An hour the archive's models hold no values for (outside their
+    // coverage) answers with an empty reading: that replaces nothing. Recent
+    // hours are not such a case: the default model blend reaches the
+    // present day (#5968).
     if (!_replacesAnything(data)) return false;
     await repository.replaceDiveConditions(
       dive.id,

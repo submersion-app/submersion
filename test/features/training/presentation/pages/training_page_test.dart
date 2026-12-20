@@ -98,6 +98,15 @@ GoRouter _router(String initialLocation) => GoRouter(
             ),
           ),
         ),
+        GoRoute(
+          path: '/reference',
+          pageBuilder: (_, _) => trainingHostPage(
+            const TrainingPage(
+              tab: TrainingTab.reference,
+              tabBodyBuilder: _stubBody,
+            ),
+          ),
+        ),
       ],
     ),
   ],
@@ -106,7 +115,9 @@ GoRouter _router(String initialLocation) => GoRouter(
 Future<GoRouter> _pump(
   WidgetTester tester, {
   String initialLocation = '/certifications',
-  Size size = const Size(400, 800),
+  // Wide enough for three names in the test font, where every glyph is a
+  // full em: still the phone layout, which starts at 1100.
+  Size size = const Size(700, 800),
   double textScale = 1,
 }) async {
   tester.view.devicePixelRatio = 1.0;
@@ -121,6 +132,8 @@ Future<GoRouter> _pump(
       ],
       child: MaterialApp.router(
         routerConfig: router,
+        // The tests find the tabs by their English names.
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -144,6 +157,20 @@ TabController _controller(WidgetTester tester) => tester
     .widget<TabBar>(find.byKey(const ValueKey('training_section_toggle')).first)
     .controller!;
 
+/// Taps the switch's [label], scrolled into view first in case the switch
+/// scrolls (long names at large text), and waits for the switch to settle.
+Future<void> _tapTab(
+  WidgetTester tester,
+  String label, {
+  bool last = false,
+}) async {
+  final finder = last ? find.text(label).last : find.text(label).first;
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('opens on Certifications and builds Courses only when shown', (
     tester,
@@ -159,13 +186,11 @@ void main() {
   testWidgets('tapping a tab moves the address there and back', (tester) async {
     final router = await _pump(tester);
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(_location(router), '/courses');
     expect(find.text('built-courses'), findsOneWidget);
 
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Certifications', last: true);
     expect(_location(router), '/certifications');
   });
 
@@ -259,10 +284,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
+    await _tapTab(tester, 'Certifications', last: true);
 
     expect(find.text('certifications item 60'), findsOneWidget);
     expect(find.text('abc'), findsOneWidget);
@@ -306,18 +329,15 @@ void main() {
       size: const Size(1200, 800),
     );
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(_location(router), '/courses');
     router.go('/courses?selected=9');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Certifications', last: true);
     expect(_location(router), '/certifications?selected=1');
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(_location(router), '/courses?selected=9');
   });
 
@@ -334,8 +354,7 @@ void main() {
 
     router.push('/certifications');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     // A pushed page leaves currentConfiguration.uri at the page under it, so
     // read the top page's own location.
     expect(router.state.uri.toString(), '/courses');
@@ -393,7 +412,8 @@ void main() {
   testWidgets('phone: the switch, gap and count fill the standard bar', (
     tester,
   ) async {
-    await _pump(tester);
+    // A real phone width, not the harness's wider default.
+    await _pump(tester, size: const Size(400, 800));
 
     final toolbar = find.descendant(
       of: find.byType(AppBar),
@@ -419,12 +439,10 @@ void main() {
     await tester.pump();
     expect(certFocus.hasFocus, isTrue);
 
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
     expect(certFocus.hasFocus, isFalse);
 
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Certifications', last: true);
     expect(certFocus.hasFocus, isTrue);
   });
 
@@ -432,10 +450,8 @@ void main() {
     tester,
   ) async {
     final router = await _pump(tester);
-    await tester.tap(find.text('Courses').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Certifications').last);
-    await tester.pumpAndSettle();
+    await _tapTab(tester, 'Courses');
+    await _tapTab(tester, 'Certifications', last: true);
 
     router.push('/certifications/detail');
     await tester.pumpAndSettle();
@@ -444,5 +460,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the switch names all three tabs and Reference has an address', (
+    tester,
+  ) async {
+    final router = await _pump(tester);
+
+    expect(find.text('Reference'), findsWidgets);
+    await _tapTab(tester, 'Reference');
+
+    expect(_location(router), '/reference');
+    expect(find.text('built-reference'), findsOneWidget);
+    expect(_controller(tester).index, TrainingTab.reference.index);
+  });
+
+  testWidgets('Reference keeps its scroll across a switch', (tester) async {
+    await _pump(tester, initialLocation: '/reference');
+    await tester.scrollUntilVisible(
+      find.text('reference item 60'),
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('list-reference')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+
+    await _tapTab(tester, 'Courses', last: true);
+    await _tapTab(tester, 'Reference', last: true);
+
+    expect(find.text('reference item 60'), findsOneWidget);
   });
 }

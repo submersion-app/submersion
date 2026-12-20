@@ -151,6 +151,22 @@ void main() {
     expect(container.read(settingsProvider).counterdiffusionShowAll, isTrue);
   });
 
+  test('a synced change keeps the device-local haptic feedback choice '
+      '(issue #5715)', () async {
+    expect(container.read(settingsProvider).hapticFeedbackEnabled, isTrue);
+    await container
+        .read(settingsProvider.notifier)
+        .setHapticFeedbackEnabled(false);
+    final prefs = container.read(sharedPreferencesProvider);
+    expect(prefs.getBool(SettingsKeys.hapticFeedbackEnabled), isFalse);
+
+    await applyPeerRow(diverA, (row) => row.copyWith(gfHigh: 70));
+    await pumpEventQueue();
+
+    expect(container.read(settingsProvider).gfHigh, 70);
+    expect(container.read(settingsProvider).hapticFeedbackEnabled, isFalse);
+  });
+
   test('a synced pSCR ratio and viewport choice show on this device '
       '(issue #2948)', () async {
     await applyPeerRow(

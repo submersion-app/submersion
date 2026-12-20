@@ -56,12 +56,19 @@ final tripTypeField = EditField<Trip, TripType>(
   write: (t, v) => t.copyWith(tripType: v),
 );
 
-final tripDatesField = EditField<Trip, TripDates>(
+/// The trip's dates, or null for a trip not dated yet (issue #5287).
+final tripDatesField = EditField<Trip, TripDates?>(
   id: 'dates',
   cardId: _header,
-  read: (t) => (start: t.startDate, end: t.endDate),
-  write: (t, v) => t.copyWith(startDate: v.start, endDate: v.end),
+  read: tripDatesOf,
+  write: (t, v) => t.copyWith(startDate: v?.start, endDate: v?.end),
 );
+
+/// [trip]'s dates, or null when it has none (issue #5287).
+TripDates? tripDatesOf(Trip trip) => switch ((trip.startDate, trip.endDate)) {
+  (final start?, final end?) => (start: start, end: end),
+  _ => null,
+};
 
 /// When the diver flies home, as wall-clock-as-UTC ([tripReturnFlightAt]).
 final tripReturnFlightField = EditField<Trip, DateTime?>(
@@ -202,9 +209,21 @@ TripDates tripStartPicked(
 );
 
 /// The dates after the diver picks [type]: a Day trip is one calendar day,
-/// and leaving one leaves the dates for the diver to widen.
-TripDates tripTypePicked(TripType type, TripDates dates) =>
-    type == TripType.dayTrip ? (start: dates.start, end: dates.start) : dates;
+/// and leaving one leaves the dates for the diver to widen. A trip with no
+/// dates keeps none (issue #5287).
+TripDates? tripTypePicked(TripType type, TripDates? dates) =>
+    dates != null && type == TripType.dayTrip
+    ? (start: dates.start, end: dates.start)
+    : dates;
+
+/// The dates a trip with none gets when the diver picks its [start]
+/// (issue #5287): a week, as a new trip starts, or one day for a Day trip.
+TripDates tripFirstDatesPicked(DateTime start, {required TripType type}) =>
+    tripStartPicked(
+      start,
+      end: DateTime(start.year, start.month, start.day + 7),
+      type: type,
+    );
 
 /// Whether the end date is locked to the start: a Day trip of one calendar
 /// day. A Day trip stored over several days keeps its end editable, so the

@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 
 /// Breathing mode of a saved dive plan.
@@ -299,6 +300,12 @@ class DivePlan extends Equatable {
   /// must be treated as a cache of it, never edited by hand.
   final DpvMission? mission;
 
+  /// The overhead (cave) settings of an open-circuit plan (issue #5534), or
+  /// null for a plan without them. When enabled, the segments whose id
+  /// starts with `overhead-` are generated from them and the diver's
+  /// segments: a cache for older builds, never edited by hand.
+  final PlanOverhead? overhead;
+
   const DivePlan({
     required this.id,
     required this.name,
@@ -372,6 +379,7 @@ class DivePlan extends Equatable {
     this.plannedWeightKg,
     this.plannedWeightPlacement,
     this.mission,
+    this.overhead,
   });
 
   /// Pure spec defaults (0.7 shallow, 1.3 below 10 m), the last resort for
@@ -543,6 +551,8 @@ class DivePlan extends Equatable {
     Map<String, double>? plannedWeightPlacement,
     DpvMission? mission,
     bool clearMission = false,
+    PlanOverhead? overhead,
+    bool clearOverhead = false,
   }) {
     return DivePlan(
       id: id ?? this.id,
@@ -677,6 +687,7 @@ class DivePlan extends Equatable {
           ? null
           : (plannedWeightPlacement ?? this.plannedWeightPlacement),
       mission: clearMission ? null : (mission ?? this.mission),
+      overhead: clearOverhead ? null : (overhead ?? this.overhead),
     );
   }
 
@@ -755,6 +766,7 @@ class DivePlan extends Equatable {
     plannedWeightKg,
     plannedWeightPlacement,
     mission,
+    overhead,
   ];
 }
 

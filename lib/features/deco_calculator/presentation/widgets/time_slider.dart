@@ -3,6 +3,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Slider for adjusting bottom time, from the shortest the depth allows
 /// ([calcMinTimeProvider]) to 120 minutes.
@@ -73,9 +74,14 @@ class TimeSlider extends ConsumerWidget {
               min: minTime.toDouble(),
               max: 120,
               divisions: 120 - minTime,
-              onChanged: (value) {
-                ref.read(calcTimeProvider.notifier).state = value.round();
-              },
+              onChanged: AppHaptics.of(context).slider(
+                (value) {
+                  ref.read(calcTimeProvider.notifier).state = value.round();
+                },
+                min: minTime.toDouble(),
+                max: 120,
+                stepped: true,
+              ),
             ),
           ),
         ),

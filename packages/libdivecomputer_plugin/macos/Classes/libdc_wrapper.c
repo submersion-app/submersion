@@ -26,6 +26,21 @@ void libdc_set_log_callback(libdc_log_callback_fn callback, void *userdata) {
     g_log_userdata = userdata;
 }
 
+int libdc_log_level_exported(int level) {
+    return level == DC_LOGLEVEL_ERROR || level == DC_LOGLEVEL_WARNING ||
+           level == LIBDC_LOGLEVEL_SUMMARY;
+}
+
+const char *libdc_log_level_name(int level) {
+    switch (level) {
+    case DC_LOGLEVEL_ERROR: return "ERROR";
+    case DC_LOGLEVEL_WARNING: return "WARN";
+    case DC_LOGLEVEL_INFO:
+    case LIBDC_LOGLEVEL_SUMMARY: return "INFO";
+    default: return "DEBUG";
+    }
+}
+
 const char *libdc_get_version(void) {
     return dc_version(NULL);
 }
@@ -33,9 +48,10 @@ const char *libdc_get_version(void) {
 // Whether a backend delivers dives oldest-first. Upstream libdivecomputer is
 // newest-first throughout; the fork reverses only the shearwater_petrel.c
 // profile loop (issue #480). A family added to that list must have its
-// driver's foreach loop reversed too.
-static int family_delivers_oldest_first(dc_family_t family) {
-    return family == DC_FAMILY_SHEARWATER_PETREL;
+// driver's foreach loop reversed too. The download cutoff (issue #5820)
+// reads this to decide whether a download may stop at the cutoff.
+int libdc_family_delivers_oldest_first(unsigned int family) {
+    return family == (unsigned int)DC_FAMILY_SHEARWATER_PETREL;
 }
 
 // Copies a descriptor's identity into info, with its raw transport bitmask.
@@ -44,8 +60,8 @@ static void fill_info(libdc_descriptor_info_t *info, dc_descriptor_t *desc) {
     info->product = dc_descriptor_get_product(desc);
     info->model = dc_descriptor_get_model(desc);
     info->transports = dc_descriptor_get_transports(desc);
-    info->delivers_oldest_first =
-        family_delivers_oldest_first(dc_descriptor_get_type(desc));
+    info->delivers_oldest_first = libdc_family_delivers_oldest_first(
+        (unsigned int)dc_descriptor_get_type(desc));
 }
 
 // Internal iterator state.
@@ -541,8 +557,14 @@ void libdc_parsed_dive_free(libdc_parsed_dive_t *dive) {
 // Families whose DEVINFO model shares the descriptor table's code space. Add
 // one only with evidence from its backend source: the model must be read
 // from the device and compared against descriptor model codes there.
+//
+// Shearwater Petrel family (issue #5877): shearwater_petrel.c reads the model
+// with RDBI 0x8060 and emits it as the DEVINFO model, and its timesync
+// compares that same byte against TERIC, a descriptor model code. A Perdix AI
+// advertises plain "Perdix", so only this report can name it.
 static int reported_model_family_allowed(dc_family_t family) {
-    return family == DC_FAMILY_CRESSI_GOA;
+    return family == DC_FAMILY_CRESSI_GOA ||
+           family == DC_FAMILY_SHEARWATER_PETREL;
 }
 
 int libdc_resolve_reported_product(const char *vendor, const char *product,
@@ -562,6 +584,7 @@ int libdc_resolve_reported_product(const char *vendor, const char *product,
 
     // Pass 1: the family of the descriptor the download used.
     dc_family_t family = DC_FAMILY_NULL;
+    unsigned int transports = 0;
     int found = 0;
     dc_descriptor_t *desc = NULL;
     while (dc_iterator_next(iter, &desc) == DC_STATUS_SUCCESS) {
@@ -571,6 +594,7 @@ int libdc_resolve_reported_product(const char *vendor, const char *product,
             strcmp(p, product) == 0 &&
             dc_descriptor_get_model(desc) == model) {
             family = dc_descriptor_get_type(desc);
+            transports = dc_descriptor_get_transports(desc);
             found = 1;
         }
         dc_descriptor_free(desc);
@@ -580,27 +604,42 @@ int libdc_resolve_reported_product(const char *vendor, const char *product,
         return 0;
     }
 
-    // Pass 2: the row the device named.
+    // Pass 2: the row the device named. A code can name several rows (the
+    // Shearwater Petrel and Petrel 2 are both 3, the Tern and Tern TX both
+    // 12). Only a row sharing a transport with the opening one can be the
+    // device, and a code that still names two rows is not guessed at.
     if (dc_descriptor_iterator(&iter) != DC_STATUS_SUCCESS || iter == NULL) {
         return 0;
     }
-    int resolved = 0;
+    int candidates = 0;
+    const char *named = NULL;
+    char named_copy[64];
     while (dc_iterator_next(iter, &desc) == DC_STATUS_SUCCESS) {
         const char *v = dc_descriptor_get_vendor(desc);
         const char *p = dc_descriptor_get_product(desc);
-        if (!resolved && v != NULL && p != NULL && strcmp(v, vendor) == 0 &&
+        if (v != NULL && p != NULL && strcmp(v, vendor) == 0 &&
             dc_descriptor_get_type(desc) == family &&
-            dc_descriptor_get_model(desc) == reported_model) {
-            size_t len = strlen(p);
-            if (len < product_out_size) {
-                memcpy(product_out, p, len + 1);
-                resolved = 1;
+            dc_descriptor_get_model(desc) == reported_model &&
+            (dc_descriptor_get_transports(desc) & transports) != 0) {
+            candidates++;
+            // The descriptor's strings die with it: keep a copy.
+            if (candidates == 1 && strlen(p) < sizeof(named_copy)) {
+                memcpy(named_copy, p, strlen(p) + 1);
+                named = named_copy;
             }
         }
         dc_descriptor_free(desc);
     }
     dc_iterator_free(iter);
-    return resolved;
+    if (candidates != 1 || named == NULL) {
+        return 0;
+    }
+    size_t len = strlen(named);
+    if (len >= product_out_size) {
+        return 0;
+    }
+    memcpy(product_out, named, len + 1);
+    return 1;
 }
 
 // ============================================================

@@ -6,7 +6,9 @@ import 'package:submersion/features/dive_centers/presentation/price_labels.dart'
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// The gap after a centre's logo. It is off the spacing scale, kept at the
@@ -51,135 +53,114 @@ class CompactDiveCenterListTile extends StatelessWidget {
         : null;
     final secondaryTextColor = colorScheme.onSurfaceVariant;
 
-    final card = Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: Spacing.s16,
-        vertical: Spacing.s2,
-      ),
+    final card = EntityListItem(
+      layout: EntityListItemLayout.compact,
       color: cardColor,
-      child: Semantics(
-        button: true,
-        label: center.name,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(Radii.r12),
-          child: Padding(
-            padding: const EdgeInsets.all(kRecordCardCompactPadding),
-            child: RecordListChevronRow(
-              chevronSize: RecordListChevron.compactSize,
-              chevronColor: secondaryTextColor,
-              // The row's width caps the price label, so a narrow phone
-              // keeps room for the place (issue #5671).
-              child: LayoutBuilder(
-                builder: (context, constraints) => Row(
+      onTap: onTap,
+      semanticsLabel: center.name,
+      selected: isSelected,
+      child: RecordListChevronRow(
+        chevronSize: RecordListChevron.compactSize,
+        chevronColor: secondaryTextColor,
+        // The row's width caps the price label, so a narrow phone
+        // keeps room for the place (issue #5671).
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              // The checkbox sits beside the whole two-line block rather
+              // than on line 1, so it stays vertically centred against it.
+              SelectionCheckboxSlot(
+                isSelectionMode: isSelectionMode,
+                isChecked: isChecked,
+                onChanged: onCheckChanged,
+              ),
+              // A logo only when the center has one; the compact row has
+              // no store icon to replace (#4460).
+              if (center.logo != null) ...[
+                DiveCenterAvatar(
+                  logo: center.logo,
+                  radius: 16,
+                  shape: DiveCenterAvatarShape.roundedSquare,
+                  cornerRadius: Radii.r6,
+                ),
+                const SizedBox(width: _logoGap),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // The checkbox sits beside the whole two-line block rather
-                    // than on line 1, so it stays vertically centred against it.
-                    SelectionCheckboxSlot(
-                      isSelectionMode: isSelectionMode,
-                      isChecked: isChecked,
-                      onChanged: onCheckChanged,
-                    ),
-                    // A logo only when the center has one; the compact row has
-                    // no store icon to replace (#4460).
-                    if (center.logo != null) ...[
-                      DiveCenterAvatar(
-                        logo: center.logo,
-                        radius: 16,
-                        shape: DiveCenterAvatarShape.roundedSquare,
-                        cornerRadius: Radii.r6,
-                      ),
-                      const SizedBox(width: _logoGap),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Line 1: center name, dive count
-                          Row(
-                            children: [
-                              Expanded(
-                                child: DiveCenterNameWithTag(
-                                  closed: center.isPermanentlyClosed,
-                                  gap: Spacing.s6,
-                                  name: Text(
-                                    center.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: Spacing.s8),
-                              Text(
-                                '$diveCount dives',
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: secondaryTextColor),
-                              ),
-                            ],
+                    // Line 1: center name, dive count
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DiveCenterNameWithTag(
+                            closed: center.isPermanentlyClosed,
+                            gap: Spacing.s6,
+                            name: Text(
+                              center.name,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          // Line 2: location, and the price per dive
-                          if (center.fullLocationString != null ||
-                              priceLabel != null) ...[
-                            const SizedBox(height: Spacing.s2),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Align(
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: LocationWithFlag(
-                                      section: FlagSection.diveCenters,
-                                      country: center.country,
-                                      text: Text(
-                                        center.fullLocationString ?? '',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: secondaryTextColor,
-                                            ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ),
+                        ),
+                        const SizedBox(width: Spacing.s8),
+                        Text(
+                          context.l10n.diveCenters_label_diveCount(diveCount),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: secondaryTextColor),
+                        ),
+                      ],
+                    ),
+                    // Line 2: location, and the price per dive
+                    if (center.fullLocationString != null ||
+                        priceLabel != null) ...[
+                      const SizedBox(height: Spacing.s2),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: LocationWithFlag(
+                                section: FlagSection.diveCenters,
+                                country: center.country,
+                                text: Text(
+                                  center.fullLocationString ?? '',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: secondaryTextColor),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                // Capped, so a long translated "from" label
-                                // cannot push past the row, and wrapped rather
-                                // than cut, so the amount always shows (issue
-                                // #5671).
-                                if (priceLabel case final label?) ...[
-                                  const SizedBox(width: Spacing.s8),
-                                  ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxWidth: listPriceLabelMaxWidth(
-                                        constraints.maxWidth,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      label,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                      textAlign: TextAlign.end,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                              ),
+                            ),
+                          ),
+                          // Capped, so a long translated "from" label
+                          // cannot push past the row, and wrapped rather
+                          // than cut, so the amount always shows (issue
+                          // #5671).
+                          if (priceLabel case final label?) ...[
+                            const SizedBox(width: Spacing.s8),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: listPriceLabelMaxWidth(
+                                  constraints.maxWidth,
+                                ),
+                              ),
+                              child: Text(
+                                label,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                                textAlign: TextAlign.end,
+                              ),
                             ),
                           ],
                         ],
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

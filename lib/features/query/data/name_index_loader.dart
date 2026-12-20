@@ -32,6 +32,8 @@ class NameIndexLoader {
     QuerySubject.computers,
     QuerySubject.courses,
     QuerySubject.buddies,
+    // A buddy's groups (#5814), named by `buddies.groups`.
+    QuerySubject.buddyGroups,
     QuerySubject.tags,
     QuerySubject.diveTypes,
     // The diver's own roles (#4409), named by `dives.myRole`.

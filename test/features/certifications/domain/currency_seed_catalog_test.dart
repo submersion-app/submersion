@@ -75,6 +75,68 @@ void main() {
     );
   });
 
+  test('vdst_refresher covers its own DTSA ladder plus the CMAS star '
+      'ladder and the generic tech levels VDST offered before it had its own '
+      'course list (issue #5735)', () async {
+    final scope = await scopeOf('vdst_refresher');
+    expect(scope.agencies, {CertificationAgency.vdst});
+    expect(
+      scope.levels,
+      laddersOf(scope.agencies)
+          .union(
+            // A VDST card saved before keeps a CMAS star level; it keeps the
+            // activity clock more_agencies_refresher gave it.
+            CertificationLevelCatalog.ladderFor(
+              CertificationAgency.cmas,
+            ).toSet(),
+          )
+          .union(const {
+            // The same for a card saved with a level of the old shared
+            // specialties pool that more_agencies_refresher covered.
+            CertificationLevel.nitrox,
+            CertificationLevel.advancedNitrox,
+            CertificationLevel.decompression,
+            CertificationLevel.trimix,
+            CertificationLevel.cavern,
+            CertificationLevel.cave,
+            CertificationLevel.rebreather,
+          }),
+    );
+  });
+
+  test("VDST's own rebreather, cavern and decompression courses join the "
+      'specialty currency rules (issue #5735)', () async {
+    expect(
+      (await scopeOf('rebreather_currency')).levels,
+      containsAll(const [
+        CertificationLevel.vdstScrRec,
+        CertificationLevel.vdstCcrBasic,
+        CertificationLevel.vdstCcrRec,
+        CertificationLevel.vdstCcrNormoxicTrimix,
+        CertificationLevel.vdstCcrAdvancedTrimix,
+      ]),
+    );
+    expect(
+      (await scopeOf('cave_currency')).levels,
+      contains(CertificationLevel.vdstCavern),
+    );
+    expect(
+      (await scopeOf('deco_currency')).levels,
+      containsAll(const [
+        CertificationLevel.vdstNitrox2,
+        CertificationLevel.vdstNitrox3,
+        CertificationLevel.vdstTecBasic,
+        CertificationLevel.vdstTrimix1,
+        CertificationLevel.vdstTrimix2,
+      ]),
+    );
+  });
+
+  test('more_agencies_refresher no longer lists VDST (issue #5735)', () async {
+    final scope = await scopeOf('more_agencies_refresher');
+    expect(scope.agencies, isNot(contains(CertificationAgency.vdst)));
+  });
+
   test('no refresher matches a dated safety credential', () async {
     for (final id in const [
       'padi_reactivate',
@@ -82,6 +144,7 @@ void main() {
       'generic_refresher',
       'tdi_refresher',
       'iart_refresher',
+      'vdst_refresher',
     ]) {
       final scope = await scopeOf(id);
       expect(
@@ -105,6 +168,7 @@ void main() {
         'generic_refresher',
         'tdi_refresher',
         'iart_refresher',
+        'vdst_refresher',
         'more_agencies_refresher',
       ])
         ...(await scopeOf(id)).agencies,

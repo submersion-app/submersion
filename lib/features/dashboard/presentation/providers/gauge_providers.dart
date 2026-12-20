@@ -9,6 +9,7 @@ import 'package:submersion/features/data_quality/presentation/providers/data_qua
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
@@ -87,12 +88,16 @@ class GearGauge {
   /// than the equipment list (issue #816).
   final String itemId;
   final String itemName;
+
+  /// What tells the item apart from same-named gear (issue #5622).
+  final List<GearMark> marks;
   final ServiceClockStatus status;
 
   const GearGauge({
     required this.type,
     required this.itemId,
     required this.itemName,
+    this.marks = const [],
     required this.status,
   });
 }
@@ -257,13 +262,15 @@ GearSeverityGroup? _severityGroup(List<GearGauge> gauges) {
 ) {
   final overdue = <GearGauge>[];
   final dueSoon = <GearGauge>[];
+  final names = gearDisplayNames(clocks.map((e) => e.item));
   for (final entry in clocks) {
     final worst = _worstStatus(entry.statuses);
     if (worst == null || worst.severity == ServiceClockSeverity.ok) continue;
     final gauge = GearGauge(
       type: entry.item.type,
       itemId: entry.item.id,
-      itemName: entry.item.name,
+      itemName: names[entry.item.id]!.name,
+      marks: names[entry.item.id]!.marks,
       status: worst,
     );
     (worst.severity == ServiceClockSeverity.overdue ? overdue : dueSoon).add(
@@ -273,13 +280,17 @@ GearSeverityGroup? _severityGroup(List<GearGauge> gauges) {
   return (overdue: _severityGroup(overdue), dueSoon: _severityGroup(dueSoon));
 }
 
-/// The next trip whose start date is still ahead, or null.
+/// The next trip whose start date is still ahead, or null. A trip with no
+/// dates is never next (issue #5287).
 Trip? nextUpcomingTrip(List<Trip> trips, DateTime now) {
   Trip? next;
+  DateTime? nextStart;
   for (final trip in trips) {
-    if (!trip.startDate.isAfter(now)) continue;
-    if (next == null || trip.startDate.isBefore(next.startDate)) {
+    final start = trip.startDate;
+    if (start == null || !start.isAfter(now)) continue;
+    if (nextStart == null || start.isBefore(nextStart)) {
       next = trip;
+      nextStart = start;
     }
   }
   return next;

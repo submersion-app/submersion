@@ -97,7 +97,9 @@ void main() {
 
     final tags = planStopTags(series: series, formatDepth: _metres);
 
-    expect(tags.map((t) => t.label), ['12m 2′', '9m 3′', '6m 6′', '3m 13′']);
+    // The default problem-solving hold (#5628) loads the tissues before
+    // the ascent; it is no stop and carries no tag.
+    expect(tags.map((t) => t.label), ['12m 3′', '9m 4′', '6m 7′', '3m 16′']);
     expect(
       tags.fold(0, (sum, tag) => sum + tag.marker.minutes),
       bailoutScheduleMinutes(bailout).deco,

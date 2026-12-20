@@ -11,6 +11,7 @@ import 'package:submersion/features/certifications/data/repositories/certificati
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/domain/constants/certification_field.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
@@ -250,9 +251,12 @@ final expiringCertificationsProvider =
         validatedCurrentDiverIdProvider.future,
       );
       ref.invalidateSelfWhen(repository.watchCertificationsChanges());
-      return repository.getExpiringCertifications(
-        days,
-        diverId: validatedDiverId,
+      return _withoutSuperseded(
+        ref,
+        await repository.getExpiringCertifications(
+          days,
+          diverId: validatedDiverId,
+        ),
       );
     });
 
@@ -265,8 +269,28 @@ final expiredCertificationsProvider = FutureProvider<List<Certification>>((
     validatedCurrentDiverIdProvider.future,
   );
   ref.invalidateSelfWhen(repository.watchCertificationsChanges());
-  return repository.getExpiredCertifications(diverId: validatedDiverId);
+  return _withoutSuperseded(
+    ref,
+    await repository.getExpiredCertifications(diverId: validatedDiverId),
+  );
 });
+
+/// [certifications] without the ones a newer card of the diver's supersedes
+/// (issue #5601). The queries already skip archived rows; supersession needs
+/// every card of the holder, so it is decided over the diver's whole list.
+Future<List<Certification>> _withoutSuperseded(
+  Ref ref,
+  List<Certification> certifications,
+) async {
+  if (certifications.isEmpty) return certifications;
+  final superseding = supersedingCertifications(
+    await ref.read(certificationMetadataProvider.future),
+  );
+  return [
+    for (final c in certifications)
+      if (!superseding.containsKey(c.id)) c,
+  ];
+}
 
 /// Certifications by agency id (built-in enum name or custom id) provider
 final certificationsByAgencyProvider =
@@ -374,7 +398,35 @@ class CertificationListNotifier
     await _repository.deleteCertification(id);
     await refresh();
   }
+
+  /// Archives [id], or restores it (issue #5601).
+  Future<void> setArchived(String id, {required bool archived}) async {
+    await _repository.setArchived(id, archived: archived);
+    await refresh();
+    _ref.invalidate(certificationByIdProvider(id));
+  }
 }
+
+/// Each of the active diver's superseded certifications mapped to the newest
+/// card that replaces it (issue #5601). Over [certificationMetadataProvider],
+/// the list currency is evaluated over, so the two never disagree. Empty
+/// until it loads, or when it fails, so a card never reads as superseded on
+/// a guess.
+final certificationSupersessionProvider = Provider<Map<String, Certification>>(
+  (ref) => supersedingCertifications(
+    ref.watch(certificationMetadataProvider).value ?? const [],
+  ),
+);
+
+/// [certification]'s activity: archived by hand, superseded by a newer card
+/// of the diver's, or active.
+CertificationActivity watchCertificationActivity(
+  WidgetRef ref,
+  Certification certification,
+) => certificationActivity(
+  certification,
+  ref.watch(certificationSupersessionProvider),
+);
 
 final certificationListNotifierProvider =
     StateNotifierProvider<

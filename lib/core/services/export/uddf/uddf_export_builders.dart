@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
+import 'package:submersion/core/services/export/uddf/uddf_buddy_name_suffixes.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/constants/enums.dart' hide Visibility;
 import 'package:submersion/core/constants/enums.dart' as enums;
@@ -753,6 +754,9 @@ class UddfExportBuilders {
     // Each item's tag ids (issue #1942); an item absent from it writes none.
     Map<String, List<String>> equipmentTagIdsByItem = const {},
     List<Certification>? certifications,
+    // The backup's buddies, whose name suffixes have no UDDF element
+    // (issue #5795). Left null by an export shared with other people.
+    List<Buddy>? buddies,
     // Certification currency rows (issue #2267); built-ins are dropped.
     CurrencyBackupData currency = const CurrencyBackupData(),
     // Names custom agencies and levels on export (issue #690).
@@ -870,6 +874,10 @@ class UddfExportBuilders {
         // records would write no <applicationdata> at all, and the dumps in
         // <divecomputercontrol> would lose their descriptors.
         (dataSources?.isNotEmpty ?? false) ||
+        // A backup whose only extra payload is a buddy's name suffix
+        // (issue #5795).
+        (buddies?.any((b) => Buddy.normalizeNameSuffix(b.nameSuffix) != null) ??
+            false) ||
         UddfSourceAttribution.hasSeries(
           dives: attributedDives,
           pressures: diveTankPressures,
@@ -1080,6 +1088,10 @@ class UddfExportBuilders {
 
             UddfCertificationCurrency.write(builder, currency);
 
+            if (buddies != null) {
+              UddfBuddyNameSuffixes.write(builder, buddies);
+            }
+
             // Dive Centers
             if (diveCenters != null && diveCenters.isNotEmpty) {
               builder.element(
@@ -1223,6 +1235,13 @@ class UddfExportBuilders {
                           'servicedate',
                           nest: record.serviceDate.toIso8601String(),
                         );
+                        // Wall-clock minutes after midnight (#5851).
+                        if (record.serviceTimeMinutes case final minutes?) {
+                          builder.element(
+                            'servicetimeminutes',
+                            nest: '$minutes',
+                          );
+                        }
                         if (record.provider != null) {
                           builder.element('provider', nest: record.provider);
                         }
@@ -1307,6 +1326,10 @@ class UddfExportBuilders {
                         builder.element(
                           'appliestocenters',
                           nest: tag.appliesTo(TagScope.centers).toString(),
+                        );
+                        builder.element(
+                          'appliestobuddies',
+                          nest: tag.appliesTo(TagScope.buddies).toString(),
                         );
                       },
                     );
@@ -1778,7 +1801,8 @@ class UddfExportBuilders {
               );
             }
 
-            // Trip extended data (resort/liveaboard names, trip type - not in UDDF standard)
+            // Trip extended data (resort/liveaboard names, trip type, and
+            // the mark of a trip not dated yet - not in UDDF standard)
             if (trips != null && trips.isNotEmpty) {
               final tripsWithExtendedData = trips.where(
                 (t) =>
@@ -1786,6 +1810,7 @@ class UddfExportBuilders {
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
                     t.tripType != TripType.shore ||
+                    !t.hasDates ||
                     t.visibilityScalePreset != null ||
                     t.visibilityExcellentM != null ||
                     t.visibilityGoodM != null ||
@@ -1819,6 +1844,11 @@ class UddfExportBuilders {
                               'triptype',
                               nest: trip.tripType.name,
                             );
+                          }
+                          // Deliberately undated (issue #5287), told apart
+                          // from a foreign trip that simply has no dates.
+                          if (!trip.hasDates) {
+                            builder.element('datesnotset', nest: 'true');
                           }
                           // The trip's own visibility scale (issue #5543),
                           // and its kept Custom thresholds in metres.

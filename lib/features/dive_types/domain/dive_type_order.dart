@@ -5,6 +5,7 @@
 /// screen, built-in and custom types mixed. No Flutter imports.
 library;
 
+import 'package:submersion/core/ordering/id_order.dart';
 import 'package:submersion/core/text/text_sort.dart';
 
 /// [types] in the diver's [order].
@@ -21,24 +22,11 @@ List<T> orderDiveTypes<T>(
   List<String>? order, {
   required String Function(T) idOf,
   required String Function(T) nameOf,
-}) {
-  final alphabetical = [...types]
-    ..sort(foldedTextComparator(nameOf, tieBreak: idOf));
-  if (order == null || order.isEmpty) return alphabetical;
-
-  final byId = {for (final type in types) idOf(type): type};
-  final placed = <String>{};
-  final ordered = <T>[];
-  for (final id in order) {
-    final type = byId[id];
-    if (type != null && placed.add(id)) ordered.add(type);
-  }
-  return [
-    ...ordered,
-    for (final type in alphabetical)
-      if (!placed.contains(idOf(type))) type,
-  ];
-}
+}) => orderedByIds(
+  [...types]..sort(foldedTextComparator(nameOf, tieBreak: idOf)),
+  order,
+  idOf: idOf,
+);
 
 /// [displayedIds] with the id at [oldIndex] moved to [newIndex], using the
 /// indices a reorderable list's `onReorderItem` reports.
@@ -46,18 +34,11 @@ List<String> movedDiveTypeOrder(
   List<String> displayedIds,
   int oldIndex,
   int newIndex,
-) {
-  final updated = [...displayedIds];
-  final id = updated.removeAt(oldIndex);
-  updated.insert(newIndex, id);
-  return List.unmodifiable(updated);
-}
+) => movedIdOrder(displayedIds, oldIndex, newIndex);
 
 /// Each id's position in [orderedIds], for sorting a dive's type ids without
 /// re-deriving the order per row.
-Map<String, int> diveTypeRanks(List<String> orderedIds) => {
-  for (var i = 0; i < orderedIds.length; i++) orderedIds[i]: i,
-};
+Map<String, int> diveTypeRanks(List<String> orderedIds) => idRanks(orderedIds);
 
 /// [ids] sorted by their rank in [ranks]. Ids missing from [ranks] (a type
 /// not loaded yet, or deleted under a dive that still names it) keep their
@@ -65,14 +46,4 @@ Map<String, int> diveTypeRanks(List<String> orderedIds) => {
 List<String> sortedByDiveTypeRank(
   Iterable<String> ids,
   Map<String, int> ranks,
-) {
-  final list = ids.toList();
-  if (ranks.isEmpty) return list;
-  final unranked = ranks.length;
-  final indexed = [for (var i = 0; i < list.length; i++) (i, list[i])];
-  indexed.sort((a, b) {
-    final byRank = (ranks[a.$2] ?? unranked).compareTo(ranks[b.$2] ?? unranked);
-    return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
-  });
-  return [for (final entry in indexed) entry.$2];
-}
+) => sortedByIdRank(ids, ranks);

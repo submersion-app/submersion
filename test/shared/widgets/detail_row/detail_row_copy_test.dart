@@ -11,6 +11,7 @@ import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/detail_row/render_detail_row.dart';
 
 import '../../../support/clipboard_recorder.dart';
+import '../../../support/haptics_recorder.dart';
 
 const _cardNumber = '2204198700453318762-AOW';
 
@@ -22,18 +23,21 @@ Future<void> _pump(
   TextDirection textDirection = TextDirection.ltr,
   TargetPlatform platform = TargetPlatform.android,
 }) {
+  // The app shell's scope, so the copy's own haptic fires.
   return tester.pumpWidget(
-    MaterialApp(
-      theme: ThemeData(platform: platform),
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Directionality(
-        textDirection: textDirection,
-        child: Scaffold(
-          body: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: SizedBox(width: width, child: child),
+    withHaptics(
+      MaterialApp(
+        theme: ThemeData(platform: platform),
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Directionality(
+          textDirection: textDirection,
+          child: Scaffold(
+            body: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(width: width, child: child),
+            ),
           ),
         ),
       ),

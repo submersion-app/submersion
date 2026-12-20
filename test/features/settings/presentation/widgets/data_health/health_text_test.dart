@@ -55,6 +55,18 @@ void main() {
     }
   });
 
+  test("an Immich server's problems name the server", () {
+    expect(
+      text(HealthReason.mediaImmichKeyRejected, name: 'photos.example.test'),
+      "Immich server photos.example.test no longer accepts this device's "
+      'API key',
+    );
+    expect(
+      text(HealthReason.mediaImmichFailing, name: 'photos.example.test'),
+      'Immich server photos.example.test could not be checked for photos',
+    );
+  });
+
   test('a copy needing a sign-in reads as the missing copy', () {
     expect(
       text(HealthReason.backupCloudSignIn),

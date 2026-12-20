@@ -61,6 +61,9 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               ),
             ),
           ],
+          // Its people (issue #5814): the members of the buddy groups linked
+          // to it, read only; nothing when no group links it.
+          _calculated(DiveCenterPeopleSection(centerId: stored.id)),
           const Divider(height: 32),
           _framed(
             DiveCenterCardId.contact,

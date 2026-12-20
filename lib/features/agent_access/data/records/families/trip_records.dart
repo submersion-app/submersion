@@ -28,7 +28,7 @@ List<RecordEntry> tripEntries(RecordRepositories r) => [
     name: 'trips',
     table: 'trips',
     scope: _tripScope,
-    orderBy: 'r0.start_date DESC',
+    orderBy: 'r0.start_date IS NULL, r0.start_date DESC',
     load: (ids, load) => loadEachOrAll(
       ids,
       r.trips.getTripById,

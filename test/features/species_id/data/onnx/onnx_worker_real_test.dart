@@ -69,7 +69,7 @@ void main() {
     expect(fish.embedding, Float32List.fromList([1, 2, 3]));
     expect(fish.cropJpeg.sublist(0, 2), [0xFF, 0xD8]);
 
-    expect((await worker.detect(image)).single.score, closeTo(0.9, 1e-6));
+    expect((await worker.detect(image)).boxes.single.score, closeTo(0.9, 1e-6));
     final crop = await worker.cropAndEmbed(
       image,
       const IdentificationBox(x: 0.25, y: 0.25, width: 0.5, height: 0.5),

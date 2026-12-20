@@ -18,6 +18,7 @@ void main() {
     'tags_manage_scope_media',
     'tags_manage_scope_documents',
     'tags_manage_scope_centers',
+    'tags_manage_scope_buddies',
   ];
 
   final arbFiles = Directory(

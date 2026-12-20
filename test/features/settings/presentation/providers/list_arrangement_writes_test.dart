@@ -8,6 +8,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_grouping.dart';
 import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
@@ -110,6 +111,7 @@ void main() {
     );
     await notifier.setSiteGroupBy(SiteGroupBy.values.last);
     await notifier.setCertificationGroupBy(CertificationGroupBy.values.last);
+    await notifier.setBuddyGroupBy(BuddyGroupBy.tag);
     await notifier.setEquipmentGroupByLocation(true);
 
     final a = (await stored()).listArrangements;
@@ -123,6 +125,7 @@ void main() {
     expect(a.equipmentSort, 'name:descending');
     expect(a.siteGroupBy, SiteGroupBy.values.last.name);
     expect(a.certificationGroupBy, CertificationGroupBy.values.last.name);
+    expect(a.buddyGroupBy, 'tag');
     expect(a.equipmentGroupByLocation, isTrue);
     expect(a.diveSort, isNull);
   });

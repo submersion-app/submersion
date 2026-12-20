@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
 
+import 'package:submersion/core/services/export/uddf/uddf_buddy_name_suffixes.dart';
 import 'package:submersion/core/constants/enums.dart' as enums;
 import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -436,6 +437,12 @@ class UddfFullImportService {
 
         // Certification currency (issue #2267)
         currency = UddfCertificationCurrency.parse(submersionElement);
+
+        // Buddy name suffixes (issue #5795), onto the buddies they name.
+        for (final MapEntry(key: ref, value: suffix)
+            in UddfBuddyNameSuffixes.parse(submersionElement).entries) {
+          buddyMap[ref]?['nameSuffix'] = suffix;
+        }
 
         // Parse dive centers
         final centersSection = submersionElement
@@ -1195,7 +1202,11 @@ class UddfFullImportService {
     for (final trip in undatedTrips) {
       final uddfId = trip['uddfId'] as String?;
       final range = uddfId == null ? null : ranges[uddfId];
-      final nameDate = trip['_nameDate'] as DateTime?;
+      // A trip exported with no dates takes only its dives' days, since
+      // dives win; with none it stays undated (issue #5287).
+      final nameDate = trip[tripDatesNotSetKey] == true
+          ? null
+          : trip['_nameDate'] as DateTime?;
       final start = range?.earliest ?? nameDate;
       final end = range?.latest ?? nameDate;
       // Trip dates are calendar days in the diver's own frame, while dive
@@ -1441,8 +1452,11 @@ class UddfFullImportService {
         beforeElement,
         'entrytime',
       );
+      // The wall clock flagged UTC, as <datetime> reads: read as an instant,
+      // a time with no zone came back local and an offset moved it, so the
+      // entry stood hours off the start (issue #5702).
       if (entryTime != null) {
-        diveData['entryTime'] = DateTime.tryParse(entryTime);
+        diveData['entryTime'] = UddfImportParsers.parseDiveDateTime(entryTime);
       }
 
       // Parse altitude for altitude diving

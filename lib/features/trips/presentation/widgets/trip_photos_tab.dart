@@ -41,6 +41,9 @@ class TripPhotosTab extends ConsumerWidget {
     }
 
     final session = slots.session;
+    // Scans find photos by the trip's dates: none for a trip not dated yet
+    // (issue #5287). Adding photos by hand still works.
+    final dated = slots.shown.hasDates;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -48,13 +51,21 @@ class TripPhotosTab extends ConsumerWidget {
         children: [
           TripPhotoSection(
             tripId: tripId,
-            onScanPressed: () => run(scanTripPhotosInSitting),
+            onScanPressed: dated ? () => run(scanTripPhotosInSitting) : null,
             // Photos on the trip itself (issue #1746): like Scan, a tap on
             // a locked trip unlocks it first. A browser links none.
             onAddPressed: ref.watch(deviceCapabilitiesProvider).mediaAttach
                 ? () => run(TripMediaImportHelper.addPhotosInSitting)
                 : null,
-            onLightroomScanPressed: () => run(scanLightroomForTripInSitting),
+            onLightroomScanPressed: dated
+                ? () => run(scanLightroomForTripInSitting)
+                : null,
+            // None where media is read-only (a browser), as on the dive card,
+            // or for a trip not dated yet.
+            onImmichScanPressed:
+                dated && ref.watch(deviceCapabilitiesProvider).mediaAttach
+                ? () => run(scanImmichForTripInSitting)
+                : null,
             // The gallery follows the trip's lock: handed the sitting while
             // the page is unlocked, it scans into it; locked, it scans not.
             onOpenGallery: (context) => pushRecordSatellite<Trip, void>(

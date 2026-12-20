@@ -307,9 +307,14 @@ class MediaItem extends Equatable {
   /// [originalFilename] is missing or blank -- some import sources (e.g.
   /// the desktop file picker) report an empty string rather than null,
   /// which a plain `??` fallback misses and produces an empty path.
+  ///
+  /// Only the name's last part: a photo service names the file (Immich's
+  /// `originalFileName`), and folders in it ("../") must never place a
+  /// share file outside its own folder.
   String get shareFilename {
-    final name = originalFilename;
-    if (name != null && name.isNotEmpty) return name;
+    final full = originalFilename ?? '';
+    final name = full.substring(full.lastIndexOf(RegExp(r'[/\\]')) + 1);
+    if (name.isNotEmpty && name != '.' && name != '..') return name;
     return isVideo ? 'dive_video.mp4' : 'dive_photo.jpg';
   }
 

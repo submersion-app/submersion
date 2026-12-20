@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/trips/data/repositories/undated_trip_dive_repair.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
@@ -78,11 +79,10 @@ class TripRepository {
     ]),
   );
 
-  /// Get all trips ordered by start date (most recent first)
+  /// Get all trips, most recent first and trips with no dates last.
   Future<List<domain.Trip>> getAllTrips({String? diverId}) async {
     try {
-      final query = _db.select(_db.trips)
-        ..orderBy([(t) => OrderingTerm.desc(t.startDate)]);
+      final query = _db.select(_db.trips)..orderBy(tripsLatestFirst);
 
       VisibilityFilter.applyToTrips(_db, query, diverId);
 
@@ -133,7 +133,7 @@ class TripRepository {
            OR search_fold(resort_name) LIKE ?
            OR search_fold(liveaboard_name) LIKE ?)
         ${vis.whereClause}
-        ORDER BY start_date DESC
+        ORDER BY start_date IS NULL, start_date DESC
       ''', variables: variables).get();
 
       return results.map((row) => tripFromData(row.data)).toList();
@@ -147,6 +147,7 @@ class TripRepository {
   Future<domain.Trip> createTrip(domain.Trip trip) async {
     try {
       _log.info('Creating trip: ${trip.name}');
+      checkTripDates(trip);
       final id = trip.id.isEmpty ? _uuid.v4() : trip.id;
       final now = DateTime.now();
       // The link is checked inside the insert's transaction, as updateTrip
@@ -165,8 +166,8 @@ class TripRepository {
                 id: Value(id),
                 diverId: Value(trip.diverId),
                 name: Value(trip.name),
-                startDate: Value(trip.startDate.millisecondsSinceEpoch),
-                endDate: Value(trip.endDate.millisecondsSinceEpoch),
+                startDate: Value(trip.startDate?.millisecondsSinceEpoch),
+                endDate: Value(trip.endDate?.millisecondsSinceEpoch),
                 location: Value(trip.location),
                 resortName: Value(trip.resortName),
                 liveaboardName: Value(trip.liveaboardName),
@@ -225,6 +226,7 @@ class TripRepository {
   }) async {
     try {
       _log.info('Updating trip: ${trip.id}');
+      checkTripDates(trip);
       final now = DateTime.now().millisecondsSinceEpoch;
       // Only the owner changes sharing (issue #2594): another profile's save
       // keeps the stored flag, whatever its page state says.
@@ -257,8 +259,8 @@ class TripRepository {
         await (_db.update(_db.trips)..where((t) => t.id.equals(trip.id))).write(
           TripsCompanion(
             name: Value(trip.name),
-            startDate: Value(trip.startDate.millisecondsSinceEpoch),
-            endDate: Value(trip.endDate.millisecondsSinceEpoch),
+            startDate: Value(trip.startDate?.millisecondsSinceEpoch),
+            endDate: Value(trip.endDate?.millisecondsSinceEpoch),
             location: Value(trip.location),
             resortName: Value(trip.resortName),
             liveaboardName: Value(trip.liveaboardName),
@@ -281,6 +283,7 @@ class TripRepository {
             updatedAt: Value(now),
           ),
         );
+        await afterTripDatesSaved(_db, _syncRepository, trip, now: now);
         // A side trip moved to another larger trip, or made a trip of its
         // own, drops its dives' links to the old larger trip's cylinders
         // (issue #3658). After the write, so the rule reads the new parent.
@@ -301,12 +304,13 @@ class TripRepository {
       // A shortened or moved trip drops the plan-only itinerary days it no
       // longer covers (#2325). Cleanup only: the trip is saved, so a
       // failure here is logged rather than reported as a failed save.
-      if (dropBarePlanDays) {
+      // A trip with no dates keeps its days, hidden (issue #5287).
+      if (dropBarePlanDays && trip.hasDates) {
         try {
           await _itineraryDays.deleteBarePlanDaysOutside(
             trip.id,
-            trip.startDate,
-            trip.endDate,
+            trip.startDate!,
+            trip.endDate!,
           );
         } catch (e, stackTrace) {
           _log.error(
@@ -770,7 +774,7 @@ class TripRepository {
         ${vis.whereClause}
         $onlyIds
         GROUP BY t.id
-        ORDER BY t.start_date DESC
+        ORDER BY t.start_date IS NULL, t.start_date DESC
       ''', variables: variables).get();
 
       return rows.map((row) {

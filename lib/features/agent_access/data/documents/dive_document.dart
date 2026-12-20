@@ -191,6 +191,7 @@ Map<String, Object?> diveWeightDocument(DiveWeight w) => {
 Map<String, Object?> diveBuddyDocument(BuddyWithRole b) => {
   'id': b.buddy.id,
   'name': b.buddy.name,
+  'name_suffix': b.buddy.nameSuffix,
   'roles': [for (final r in b.roles) r.name],
 };
 

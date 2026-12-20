@@ -728,7 +728,7 @@ class QueryParser {
               ),
             );
           }
-          if (dimensionOfUnit(unit) != field.dimension) {
+          if (!unitFitsDimension(unit, field.dimension)) {
             throw _Abort(
               _err(
                 QueryErrorCode.wrongUnitForField,

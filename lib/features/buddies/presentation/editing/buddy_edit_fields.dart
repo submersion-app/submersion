@@ -24,6 +24,7 @@ T? _or<T>(Object? value, T? kept) =>
 Buddy _with(
   Buddy b, {
   String? name,
+  Object? nameSuffix = _keep,
   Object? email = _keep,
   Object? phone = _keep,
   Object? country = _keep,
@@ -39,6 +40,7 @@ Buddy _with(
   diverId: b.diverId,
   linkedDiverId: _or<String>(linkedDiverId, b.linkedDiverId),
   name: name ?? b.name,
+  nameSuffix: _or<String>(nameSuffix, b.nameSuffix),
   email: _or<String>(email, b.email),
   phone: _or<String>(phone, b.phone),
   country: _or<String>(country, b.country),
@@ -91,6 +93,19 @@ final buddyNameField = EditField<Buddy, String>(
   read: (b) => b.name,
   write: (b, v) => _with(b, name: v.trim()),
   equals: (a, b) => a.trim() == b.trim(),
+);
+
+/// The longest name suffix the editor takes (issue #5795).
+const buddyNameSuffixMaxLength = 60;
+
+/// Optional: a label after the name that tells same-named buddies apart
+/// (issue #5795). Blank is stored as none.
+final buddyNameSuffixField = EditField<Buddy, String?>(
+  id: 'nameSuffix',
+  cardId: _header,
+  read: (b) => b.nameSuffix,
+  write: (b, v) => _with(b, nameSuffix: _orNone(v)),
+  equals: _sameText,
 );
 
 final buddyFavoriteField = EditField<Buddy, bool>(

@@ -28,9 +28,11 @@ void main() {
   final specKey = EquipmentAttributeCatalog.attributesFor(
     EquipmentType.regulator,
   ).first.key;
+  // A spec field that stands on its own: a dependent one, such as the DIN
+  // thread (issue #5808), is dropped by a save without its parent.
   final otherSpecKey = EquipmentAttributeCatalog.attributesFor(
     EquipmentType.regulator,
-  )[1].key;
+  ).where((d) => d.shownWhen == null).elementAt(1).key;
 
   Future<EquipmentItem> stored() async =>
       (await equipment.getEquipmentById('g1'))!;

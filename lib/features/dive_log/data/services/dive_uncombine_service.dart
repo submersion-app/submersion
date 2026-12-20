@@ -21,6 +21,7 @@ import 'package:submersion/features/dive_log/data/services/data_source_strand.da
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/merge_gap_fill.dart';
+import 'package:submersion/features/dive_log/data/services/source_departure_dive_start.dart';
 import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/data/services/uncombine_timeline_items.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
@@ -310,6 +311,7 @@ class DiveUncombineService {
           ]),
           now: now,
         );
+        await repairStartAfterSourceLeft(_db, diveId);
       });
     } catch (e, stackTrace) {
       _log.error(

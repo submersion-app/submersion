@@ -49,6 +49,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/site_dives/s
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_hero_band.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/duplicate_site_action.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_properties_menu.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_rating_stars.dart';
@@ -101,6 +102,9 @@ import 'package:submersion/features/divers/presentation/providers/item_shares_pr
 import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 import 'package:submersion/shared/widgets/shared_items/share_target_dialog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_species_sitting.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
@@ -383,6 +387,11 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   /// content.
   static const _cardPadding = EdgeInsets.all(12);
 
+  /// The map preview's key, so the map keeps its state (and its tiles) as
+  /// it moves between the cover band and the map card, or between the
+  /// band's two layouts (issue #5906).
+  final _mapPreviewKey = GlobalKey(debugLabel: 'site-map-preview');
+
   @override
   void dispose() {
     disposeEditing();
@@ -418,15 +427,15 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (site.hasCoordinates) ...[
-            _buildMapSection(context, ref, site),
-            const SizedBox(height: kSiteDetailCardGap),
-          ],
+          // A cover photo joins the map in one band (issue #5906).
+          _followingSitting((context) => _buildTopBand(context, site)),
           RecordCardFrame<DiveSite>(
             card: siteHeaderCard,
             child: _followingSitting(
               (context) => SiteDetailHeader(
                 site: site,
+                // The band above draws the cover, beside the map.
+                drawsCover: false,
                 types: _heldList(siteTypesList),
                 // The header block's editor reviews the offer.
                 offerReviewable: false,
@@ -1124,117 +1133,164 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     return removed;
   }
 
+  /// The top of the page, above the header: the cover photo and the map
+  /// joined in one band when the site has a cover (issue #5906), else the
+  /// map card, else nothing. While the header block's editor is open it
+  /// shows the cover with its controls, so the band leaves it out.
+  Widget _buildTopBand(BuildContext context, DiveSite site) => Consumer(
+    // The cover is watched with the Consumer's own ref: this runs in a
+    // child's build, after the page's own build has settled what it
+    // watches, so the page's ref would drop and re-open the subscription
+    // on every rebuild.
+    builder: (context, coverRef, _) {
+      final headerOpen =
+          maybeEditController?.openCardIds.contains(siteHeaderCardId) ?? false;
+      final cover = headerOpen
+          ? null
+          : watchShownCover<DiveSite>(
+              coverRef,
+              context,
+              owner: CoverOwner.site,
+              ownerId: site.id,
+              storedId: site.coverMediaId,
+              field: siteCoverField,
+            );
+      return _topBandFor(context, site, cover);
+    },
+  );
+
+  /// [_buildTopBand]'s band for [cover], or none.
+  Widget _topBandFor(BuildContext context, DiveSite site, MediaItem? cover) {
+    final Widget top;
+    if (cover != null) {
+      top = SiteHeroBand(
+        cover: cover,
+        title: site.name,
+        map: site.hasCoordinates ? _buildMapPreview(context, ref, site) : null,
+      );
+    } else if (site.hasCoordinates) {
+      top = _buildMapSection(context, ref, site);
+    } else {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: kSiteDetailCardGap),
+      child: top,
+    );
+  }
+
   Widget _buildMapSection(BuildContext context, WidgetRef ref, DiveSite site) {
+    // Flat 2D preview: the seascape has its own card further down, and the
+    // header's terrain button and the fullscreen map open it big. A 200px
+    // strip is too short to orbit, so it carries no mode toggle.
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(height: 200, child: _buildMapPreview(context, ref, site)),
+    );
+  }
+
+  /// The locked map preview with its fullscreen button, filling whatever
+  /// size it is given: the map card's, or its share of the cover band.
+  Widget _buildMapPreview(BuildContext context, WidgetRef ref, DiveSite site) {
     final colorScheme = Theme.of(context).colorScheme;
     final siteLocation = LatLng(
       site.location!.latitude,
       site.location!.longitude,
     );
 
-    // Flat 2D preview: the seascape has its own card further down, and the
-    // header's terrain button and the fullscreen map open it big. A 200px
-    // strip is too short to orbit, so it carries no mode toggle.
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: 200,
-        child: Stack(
-          children: [
-            LockedMapScrollPassthrough(
-              child: LockedMapInteraction(
-                builder: (locked) => FlutterMap(
-                  key: ValueKey(
-                    '${site.location!.latitude}_${site.location!.longitude}',
-                  ),
-                  options: MapOptions(
-                    initialCenter: siteLocation,
-                    initialZoom: 14.0,
-                    minZoom: 2.0,
-                    maxZoom: 18.0,
-                    // Locked: the preview sits in the scrolling detail page, and
-                    // a map that takes gestures there catches the wheel or drag
-                    // as soon as it scrolls under the pointer (issue #3156). The
-                    // fullscreen button opens the interactive map.
-                    interactionOptions: locked,
-                  ),
-                  children: [
-                    const SubmersionMapLayers(
-                      overlays: MapOverlayScope.depthOnly,
-                    ),
-                    SiteFeatureMarkerLayer(
-                      siteId: site.id,
-                      // The page edits features only in their open card.
-                      readOnly: true,
-                      features: _heldList(siteFeaturesList),
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: siteLocation,
-                          width: 50,
-                          height: 50,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: colorScheme.onPrimary,
-                                width: 2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
+    return Stack(
+      key: _mapPreviewKey,
+      children: [
+        LockedMapScrollPassthrough(
+          child: LockedMapInteraction(
+            builder: (locked) => FlutterMap(
+              key: ValueKey(
+                '${site.location!.latitude}_${site.location!.longitude}',
+              ),
+              options: MapOptions(
+                initialCenter: siteLocation,
+                initialZoom: 14.0,
+                minZoom: 2.0,
+                maxZoom: 18.0,
+                // Locked: the preview sits in the scrolling detail page, and
+                // a map that takes gestures there catches the wheel or drag
+                // as soon as it scrolls under the pointer (issue #3156). The
+                // fullscreen button opens the interactive map.
+                interactionOptions: locked,
+              ),
+              children: [
+                const SubmersionMapLayers(overlays: MapOverlayScope.depthOnly),
+                SiteFeatureMarkerLayer(
+                  siteId: site.id,
+                  // The page edits features only in their open card.
+                  readOnly: true,
+                  features: _heldList(siteFeaturesList),
+                ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: siteLocation,
+                      width: 50,
+                      height: 50,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: colorScheme.onPrimary,
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Center(
-                              child: Icon(
-                                Icons.scuba_diving,
-                                size: 24,
-                                color: colorScheme.onPrimary,
-                              ),
-                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.scuba_diving,
+                            size: 24,
+                            color: colorScheme.onPrimary,
                           ),
                         ),
-                      ],
-                    ),
-                    const MapAttribution(overlays: MapOverlayScope.none),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              right: 8,
-              top: 8,
-              child: Material(
-                color: colorScheme.surface.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(4),
-                child: Semantics(
-                  button: true,
-                  label:
-                      context.l10n.diveSites_detail_semantics_viewFullscreenMap,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(4),
-                    onTap: () => _showFullscreenMap(context, ref, site),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Icon(
-                        Icons.fullscreen,
-                        size: 20,
-                        color: colorScheme.primary,
                       ),
                     ),
+                  ],
+                ),
+                const MapAttribution(overlays: MapOverlayScope.none),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          right: 8,
+          top: 8,
+          child: Material(
+            color: colorScheme.surface.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(4),
+            child: Semantics(
+              button: true,
+              label: context.l10n.diveSites_detail_semantics_viewFullscreenMap,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(4),
+                onTap: () => _showFullscreenMap(context, ref, site),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    Icons.fullscreen,
+                    size: 20,
+                    color: colorScheme.primary,
                   ),
                 ),
               ),
             ),
-            // No map style switcher on the locked preview: the fullscreen map
-            // carries one.
-          ],
+          ),
         ),
-      ),
+        // No map style switcher on the locked preview: the fullscreen map
+        // carries one.
+      ],
     );
   }
 
