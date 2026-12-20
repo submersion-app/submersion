@@ -260,7 +260,20 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
 
   // ---------------------------------------------------------------- role
 
-  void _onRole(TankRole role) => _emitOnLimit(_item.copyWith(tankRole: role));
+  void _onRole(TankRole role) {
+    // A hose turned back into a cylinder gives up a transmitter another
+    // cylinder took while it was a hose (issue #5753): a hose's no longer
+    // counts as taken ([takenTransmitters]), so two must not share it.
+    final transmitter = _item.transmitterEquipmentId;
+    final taken =
+        !_item.tankRole.isCylinder &&
+        role.isCylinder &&
+        transmitter != null &&
+        widget.takenTransmitters.contains(transmitter);
+    _emitOnLimit(
+      _item.copyWith(tankRole: role, clearTransmitterEquipmentId: taken),
+    );
+  }
 
   /// Emits [next], a role or mix change, with the MOD for the limit it
   /// follows: a MOD set by hand moves to [_setAsideMods] when [next] is on a

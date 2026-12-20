@@ -625,10 +625,13 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     ).withRegulators(_regulatorIds);
   }
 
-  void _notifyChange() {
+  void _notifyChange({bool dropTripLink = false}) {
     final typed = _typedGasMix();
     if (typed.isPossible) _lastPossibleMix = typed;
-    widget.onChanged(_currentTank());
+    final tank = _currentTank();
+    widget.onChanged(
+      dropTripLink ? tank.copyWith(clearTripCylinderId: true) : tank,
+    );
   }
 
   @override
@@ -844,6 +847,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           .toList(),
       onChanged: (value) {
         if (value != null) {
+          final dropTripLink = _regainsTakenSlot(_role, value);
           setState(() {
             _role = value;
             // A CCR oxygen supply cylinder feeds pure O2 into the loop
@@ -856,7 +860,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
               _heController.text = formatDecimalForInput(_lastValidHe);
             }
           });
-          _notifyChange();
+          _notifyChange(dropTripLink: dropTripLink);
         }
       },
     );

@@ -1,6 +1,4 @@
-import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
-import 'package:submersion/core/constants/enums.dart';
 
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/profile_gas_segment.dart';
@@ -49,7 +47,7 @@ class TankSchedule extends Equatable {
     // (issue #5753), as the dive's own analysis starts on it.
     final primary = breathing.isEmpty
         ? null
-        : breathing.firstWhereOrNull((t) => t.role == TankRole.surfaceSupply) ??
+        : surfaceSupplyTankOf(breathing) ??
               breathing.firstWhere(
                 (t) => backmountRoles.contains(t.role),
                 orElse: () => breathing.first,

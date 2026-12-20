@@ -171,10 +171,9 @@ DiveTank? startingTankOf({
   // A surface supply hose is the dive's main supply (issue #5753), wherever
   // the list puts it: a bailout or pony listed first is carried, not the
   // gas the dive started on.
-  final hose = breathing
-      .sortedBy<num>((t) => t.order)
-      .firstWhereOrNull((t) => t.role == TankRole.surfaceSupply);
-  return diluent ?? hose ?? sacReferenceTankOf(breathing)!;
+  return diluent ??
+      surfaceSupplyTankOf(breathing) ??
+      sacReferenceTankOf(breathing)!;
 }
 
 /// The periods, in seconds and time order, when [tank] was breathed: from the

@@ -10,6 +10,19 @@ extension _HoseRow on _TankEditorState {
   /// still goes to every selected tank.
   bool get _isHose => widget.hoseAware && widget.showRole && !_role.isCylinder;
 
+  /// Whether turning this row from [from] into [to] gives a cylinder back a
+  /// trip slot another tank took while it was a hose: the hose carries its
+  /// link until the save, but no longer counts as holding it
+  /// ([tripCylinderIdsTakenFor]), so the slot may have gone meanwhile and
+  /// two tanks must not share it.
+  bool _regainsTakenSlot(TankRole from, TankRole to) {
+    final link = widget.tank.tripCylinderId;
+    return !from.isCylinder &&
+        to.isCylinder &&
+        link != null &&
+        widget.takenTripCylinderIds.contains(link);
+  }
+
   /// The header title with no host title: a hose by its role, not as a
   /// numbered cylinder.
   String get _numberOrRoleTitle => _isHose

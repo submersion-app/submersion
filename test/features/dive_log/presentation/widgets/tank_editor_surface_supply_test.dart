@@ -21,6 +21,7 @@ void main() {
     DiveTank tank, {
     bool showRole = true,
     bool feedBack = false,
+    Set<String> takenSlots = const {},
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -56,6 +57,7 @@ void main() {
                   onChanged: (t) => setState(() => changes.add(t)),
                   onRemove: () {},
                   showRole: showRole,
+                  takenTripCylinderIds: takenSlots,
                 ),
               ),
             ),
@@ -141,6 +143,28 @@ void main() {
     expect(find.widgetWithText(TextField, 'Volume'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'O2'), '32');
     expect(changes.last.volume, 12);
+  });
+
+  testWidgets('a slot taken while it was a hose is given up (#5753)', (
+    tester,
+  ) async {
+    // A hose's link no longer counts as taken, so another tank may take the
+    // slot; turned back into a cylinder, this row gives it up rather than
+    // share it.
+    final changes = await pump(
+      tester,
+      const DiveTank(
+        id: 't',
+        role: TankRole.surfaceSupply,
+        tripCylinderId: 'slot',
+      ),
+      feedBack: true,
+      takenSlots: {'slot'},
+    );
+
+    await pickRole(tester, TankRole.backGas);
+    expect(changes.last.role, TankRole.backGas);
+    expect(changes.last.tripCylinderId, isNull);
   });
 
   testWidgets('a trip-linked tank keeps its fields through a hose switch', (

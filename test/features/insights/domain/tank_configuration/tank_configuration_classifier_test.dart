@@ -51,6 +51,17 @@ void main() {
     ),
   );
 
+  // Issue #5753: a hose is the gas the dive starts on, wherever it is
+  // listed, so a downloaded bailout listed first is carried, not breathed.
+  test('a bailout listed before the hose adds no gas', () {
+    final r = classify([
+      tank(TankRole.bailout, o2: 32, computerId: 'c1', sourceTankIndex: 0),
+      tank(TankRole.surfaceSupply),
+    ]);
+    expect(r.base, TankBaseConfiguration.surfaceSupply);
+    expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+  });
+
   // Issue #5785: a rebreather dive whose rebreather item is worn in
   // sidemount has its own base, so every dive still has exactly one.
   group('sidemount rebreather (issue #5785)', () {

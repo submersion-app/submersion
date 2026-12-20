@@ -23,7 +23,12 @@ void main() {
     AppSettings(volumeUnit: VolumeUnit.liters, pressureUnit: PressureUnit.bar),
   );
 
-  Widget host(TankRole role) => testApp(
+  Widget host(
+    TankRole role, {
+    String? transmitter,
+    Set<String> taken = const {},
+    ValueChanged<CylinderConfigItem>? onChanged,
+  }) => testApp(
     locale: const Locale('en'),
     overrides: [
       tankPresetsProvider.overrideWith(
@@ -38,12 +43,14 @@ void main() {
           id: 'i1',
           configId: 'c1',
           tankRole: role,
+          transmitterEquipmentId: transmitter,
           createdAt: now,
           updatedAt: now,
         ),
         number: 1,
         units: metric,
-        onChanged: (_) {},
+        takenTransmitters: taken,
+        onChanged: onChanged ?? (_) {},
         onRemove: () {},
       ),
     ),
@@ -63,6 +70,33 @@ void main() {
     expect(field('O2'), findsOneWidget);
     // Its label is offered as what it is, not as a numbered cylinder.
     expect(find.text('Cylinder 1'), findsNothing);
+  });
+
+  testWidgets('a transmitter taken while it was a hose is given up', (
+    tester,
+  ) async {
+    // A hose's transmitter no longer counts as taken (issue #5753), so
+    // another cylinder may take it; turned back into a cylinder, this item
+    // gives it up rather than share it.
+    final changes = <CylinderConfigItem>[];
+    await tester.pumpWidget(
+      host(
+        TankRole.surfaceSupply,
+        transmitter: 'tx',
+        taken: {'tx'},
+        onChanged: changes.add,
+      ),
+    );
+    await tester.pumpAndSettle();
+    tester
+        .widget<DropdownButtonFormField<TankRole>>(
+          find.byType(DropdownButtonFormField<TankRole>),
+        )
+        .onChanged!(TankRole.pony);
+    await tester.pumpAndSettle();
+
+    expect(changes.last.tankRole, TankRole.pony);
+    expect(changes.last.transmitterEquipmentId, isNull);
   });
 
   testWidgets('a cylinder item keeps them', (tester) async {

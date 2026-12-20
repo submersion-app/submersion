@@ -144,7 +144,8 @@ List<DiveTank> _breathed(TankConfigurationDive dive) {
   final startingId =
       first != null && first.timestamp <= startingSwitchGraceSeconds
       ? first.tankId
-      : sacReferenceTankOf(tanks)!.id;
+      // A surface supply hose is the start wherever it is listed (#5753).
+      : (surfaceSupplyTankOf(tanks) ?? sacReferenceTankOf(tanks)!).id;
   final switched = {for (final s in switches) s.tankId};
   bool addedByHand(DiveTank t) {
     if (_emergencyRoles.contains(t.role) || _stamped(t)) return false;
