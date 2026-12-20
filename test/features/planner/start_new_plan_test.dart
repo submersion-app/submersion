@@ -198,16 +198,6 @@ void main() {
       expect(c.read(divePlanNotifierProvider).id, 'held');
     });
 
-    testWidgets('a saved plan still to offer deleting the log entries of '
-        'removed dives stays', (tester) async {
-      await pumpHome(tester, Held.saved);
-      c.read(removedLinkedDiveIdsProvider.notifier).state = {'logged-dive'};
-      expect(c.read(planSeriesDirtyProvider), isFalse);
-
-      expect(startNewPlanUnlessUnsaved(c.read), isFalse);
-      expect(c.read(divePlanNotifierProvider).id, 'held');
-    });
-
     testWidgets('a blank plan starts over blank', (tester) async {
       await pumpHome(tester, Held.blank);
 

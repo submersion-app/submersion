@@ -16,7 +16,8 @@ a blank plan. On phones, where the OS keeps the app alive for days, tapping
 | Blank, untouched plan | a new, blank plan |
 | Plan or series with unsaved changes | that plan, unchanged |
 | Plan handed over and never saved (deco calculator) | that plan, unchanged |
-| Saved plan with removed dives' log entries not yet offered for deletion | that plan, unchanged |
+| Saved plan with removed dives' log entries still planned, not yet offered for deletion | that plan, unchanged |
+| Saved plan whose planned dives are still being written to the log | that plan, unchanged |
 
 Fresh-start entry points: the Planning hub's **Dive Planner** row (tap and
 Enter), the **Dive Planner** nav shortcut, the dashboard's **Dive Planner**
@@ -62,7 +63,17 @@ quick action, and the "no saved plans yet" row of the saved plans list.
    review). `removedLinkedDiveIdsProvider` holds, in memory only, the log
    entries of dives removed from a series until "Update planned dives"
    offers to delete them. A saved, unchanged series can still carry them,
-   and a new plan would drop the offer, so a non-empty set keeps the plan.
+   and a new plan would drop the offer, so they keep the plan while one of
+   their entries is still only planned (`removedEntriesPendingProvider`,
+   the log state's own `removedPending`). Rejected: any non-empty set, since
+   an entry dived or deleted since is never offered and so its id is never
+   cleared; the planner would keep reopening that series.
+
+   **A planned-dives update still writing counts as unsaved too** (found in
+   review). `updatePlannedDives` outlives the page and saves the plan the
+   editor holds once its entries are written, so a new plan swapped in
+   meanwhile would be saved in its place. `plannedDivesUpdatesInFlightProvider`
+   counts the updates under way, and a fresh start waits for them.
 3. **Where the rule runs.** At the fresh-start entry points, not in
    `PlanCanvasPage` for every route without a plan id. Rejected: resetting on
    every `/planning/dive-planner` build, because the deco calculator, the dive
@@ -100,6 +111,9 @@ quick action, and the "no saved plans yet" row of the saved plans list.
   the hub row for both cases.
 - `test/core/router/nav_shortcut_pages_test.dart`: the shortcut builds the
   planner with `startFresh`.
+- `test/features/planner/series/start_new_plan_log_test.dart`: a removed
+  dive's entry still planned keeps the series, one dived does not, and an
+  update still writing keeps the plan.
 - `test/shared/widgets/main_scaffold_shortcuts_test.dart`: tapping the
   shortcut back to its page under a pushed page starts a new plan, and keeps
   one with unsaved changes.
