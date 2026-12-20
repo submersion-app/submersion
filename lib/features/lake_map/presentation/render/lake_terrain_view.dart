@@ -23,6 +23,7 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart'
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_start_view.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
 import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
 
@@ -224,12 +225,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final vm.Vector3 start;
     final double pitch;
     if (focus == null) {
-      start = vm.Vector3(
-        0,
-        math.max(2000.0, reach * 0.6),
-        -(halfZ + reach * 0.6),
-      );
-      pitch = -0.45;
+      final view = lakeStartView(halfX: halfX, halfZ: halfZ);
+      start = view.position;
+      pitch = view.pitch;
     } else {
       // Close enough to see the site's surroundings, far enough to see the
       // lake bed around it.

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
@@ -155,7 +156,12 @@ class LakePackClient {
     try {
       // Always UTF-8: release assets come without a charset, and
       // `response.body` would then read lake names as Latin-1.
-      return LakePackManifest.parse(utf8.decode(bytes, allowMalformed: true));
+      return LakePackManifest.parse(
+        utf8.decode(bytes, allowMalformed: true),
+        // A pack built locally is tested over the pipeline's plain-http
+        // test server; release builds take https only.
+        allowLoopbackHttp: kDebugMode,
+      );
     } on LakePackManifestException catch (e) {
       throw LakePackException(
         e.reason == LakePackManifestFailure.unsupportedFormat
