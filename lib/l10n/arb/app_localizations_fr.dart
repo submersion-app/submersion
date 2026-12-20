@@ -43961,7 +43961,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count plongées reliées automatiquement à des sites',
-      one: '1 plongée reliée automatiquement à un site',
+      one: '$count plongée reliée automatiquement à un site',
     );
     return '$_temp0';
   }

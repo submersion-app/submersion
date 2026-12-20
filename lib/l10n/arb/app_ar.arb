@@ -12011,7 +12011,7 @@
   "settings_siteMatch_usePhone_title": "استخدام موقع الهاتف",
   "settings_siteMatch_usePhone_subtitle": "لأحدث غطسة في التنزيل، إذا انتهت خلال آخر 3 ساعات ولم يسجّل كمبيوتر الغوص أي موقع",
   "siteMatchReview_sourcePhone": "من موقع الهاتف",
-  "importSummary_autoSites_title": "{count, plural, =1{تم ربط غطسة واحدة بموقع تلقائيًا} other{تم ربط {count} غطسات بمواقع تلقائيًا}}",
+  "importSummary_autoSites_title": "{count, plural, =1{تم ربط غطسة واحدة بموقع تلقائيًا} two{تم ربط غطستين بموقعين تلقائيًا} few{تم ربط {count} غطسات بمواقع تلقائيًا} many{تم ربط {count} غطسة بمواقع تلقائيًا} other{تم ربط {count} غطسة بمواقع تلقائيًا}}",
   "importSummary_autoSites_entry": "{site} ({distance})",
   "importSummary_autoSites_undo": "تراجع",
   "importSummary_autoSites_undone": "تم التراجع عن الربط التلقائي بالمواقع",

@@ -44514,7 +44514,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم ربط $count غطسات بمواقع تلقائيًا',
+      other: 'تم ربط $count غطسة بمواقع تلقائيًا',
+      many: 'تم ربط $count غطسة بمواقع تلقائيًا',
+      few: 'تم ربط $count غطسات بمواقع تلقائيًا',
+      two: 'تم ربط غطستين بموقعين تلقائيًا',
       one: 'تم ربط غطسة واحدة بموقع تلقائيًا',
     );
     return '$_temp0';

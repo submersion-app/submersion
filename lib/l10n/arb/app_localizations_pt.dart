@@ -43825,7 +43825,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count mergulhos associados a locais automaticamente',
-      one: '1 mergulho associado a um local automaticamente',
+      one: '$count mergulho associado a um local automaticamente',
     );
     return '$_temp0';
   }

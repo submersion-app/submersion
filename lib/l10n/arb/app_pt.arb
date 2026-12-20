@@ -12011,7 +12011,7 @@
   "settings_siteMatch_usePhone_title": "Usar a localização do telefone",
   "settings_siteMatch_usePhone_subtitle": "Para o mergulho mais recente de um download, se terminou nas últimas 3 horas e o computador não registou nenhuma posição",
   "siteMatchReview_sourcePhone": "pela localização do telefone",
-  "importSummary_autoSites_title": "{count, plural, =1{1 mergulho associado a um local automaticamente} other{{count} mergulhos associados a locais automaticamente}}",
+  "importSummary_autoSites_title": "{count, plural, =1{{count} mergulho associado a um local automaticamente} other{{count} mergulhos associados a locais automaticamente}}",
   "importSummary_autoSites_entry": "{site} ({distance})",
   "importSummary_autoSites_undo": "Desfazer",
   "importSummary_autoSites_undone": "Associações automáticas a locais desfeitas",
