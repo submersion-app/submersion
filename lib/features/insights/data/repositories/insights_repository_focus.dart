@@ -16,11 +16,10 @@ extension InsightsRepositoryFocus on InsightsRepository {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd');
-      // Drift binds positionally: the visibility thresholds and the Solo
-      // role id sit in the SELECT list, ahead of the WHERE placeholders.
+      // Drift binds positionally: the visibility thresholds sit in the
+      // SELECT list, ahead of the WHERE placeholders.
       final params = [
         ...VisibilityBandSql.params(visibilityScales),
-        DiveRole.soloId,
         ?diverId,
         ...df.params,
       ];
@@ -73,11 +72,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
             LIMIT 1),
             -- No suit in the gear: the protection recorded on the dive.
             $_loggedSuitKeySql) AS suit_key,
-          EXISTS (SELECT 1 FROM dive_buddies db
-            WHERE db.dive_id = d.id AND ${buddyLinkCountsSql('db')})
-            AS has_linked_buddy,
-          NULLIF(TRIM(d.buddy), '') AS buddy_text,
-          COALESCE(d.diver_role = ?, 0) AS is_solo
+          ${soloVsBuddyColumnsSql('d')}
         FROM dives d
         LEFT JOIN dive_sites s ON s.id = d.site_id
         ${VisibilityBandSql.tripJoins('d')}
@@ -121,7 +116,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
             weight: row.read<double?>('weight_amount'),
             suitKey: _focusSuitKey(row.read<String?>('suit_key')),
             buddyKey: _focusBuddyKey(
-              hasLinked: row.read<bool>('has_linked_buddy'),
+              hasLinked: row.read<bool>('has_linked'),
               text: row.read<String?>('buddy_text'),
               isSolo: row.read<bool>('is_solo'),
             ),

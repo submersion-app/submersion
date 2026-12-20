@@ -10,3 +10,31 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 /// Spec: docs/design/specs/2026-12-04-other-diver-role-design.md
 String buddyLinkCountsSql(String alias) =>
     "($alias.role IS NULL OR $alias.role <> '${DiveRole.otherDiverId}')";
+
+/// Whether the `dive_buddies` row [alias] is a companion recorded as Solo
+/// (issue #5978). Solo excludes every other role in `DiveRoleSet`, and
+/// `resolve` reads a Solo scalar as the whole set, so the scalar column
+/// alone decides. Binds no parameters.
+///
+/// Spec: docs/design/specs/2026-12-20-solo-companion-design.md
+String buddyLinkIsSoloSql(String alias) =>
+    "COALESCE($alias.role = '${DiveRole.soloId}', 0)";
+
+/// The columns the Solo vs Buddy card reads from the dive [dive] (a table
+/// alias): `has_linked` (a linked person who was the diver's buddy),
+/// `buddy_text` (the legacy free-text buddy) and `is_solo` (the diver or a
+/// companion recorded as Solo). Neither an Other Diver (#5361) nor a Solo
+/// companion (#5978) is a buddy here, though the buddy rankings, which read
+/// [buddyLinkCountsSql], still count a Solo companion. Binds no parameters.
+String soloVsBuddyColumnsSql(String dive) =>
+    '''
+  EXISTS (SELECT 1 FROM dive_buddies sb
+    WHERE sb.dive_id = $dive.id AND ${buddyLinkCountsSql('sb')}
+      AND NOT ${buddyLinkIsSoloSql('sb')})
+    AS has_linked,
+  NULLIF(TRIM($dive.buddy), '') AS buddy_text,
+  (COALESCE($dive.diver_role = '${DiveRole.soloId}', 0)
+    OR EXISTS (SELECT 1 FROM dive_buddies ss
+      WHERE ss.dive_id = $dive.id AND ${buddyLinkIsSoloSql('ss')}))
+    AS is_solo
+''';

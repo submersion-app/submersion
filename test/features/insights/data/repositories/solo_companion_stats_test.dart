@@ -1,0 +1,153 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
+import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/data/repositories/observation_inputs_queries.dart';
+import 'package:submersion/features/insights/domain/observations/observation_inputs.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// Issue #5978: a companion whose role on a dive is Solo says nobody dived
+/// together, so the Solo vs Buddy card counts the dive as solo, while the
+/// buddy rankings keep counting the companion. Every dive belongs to diver A.
+///
+/// - a: Kai as Solo; no own role.
+/// - b: Kai as Solo; own role Solo.
+/// - c: Kai and Mo, both as Solo; no own role.
+/// - d: Kai as Solo and Ana as Buddy; no own role.
+/// - e: nobody; no own role.
+/// - f: Kai as Solo; free-text buddy naming someone; no own role.
+/// - g: Kai as Solo and Sam as Other Diver; no own role.
+/// - h: Ana as Buddy; no own role.
+/// - i: Sam as Other Diver; no own role.
+/// - j: Kai as Solo; own role Instructor.
+void main() {
+  late AppDatabase db;
+  late InsightsRepository repository;
+  final now = DateTime.utc(2026, 1, 1).millisecondsSinceEpoch;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    repository = InsightsRepository();
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion(
+            id: const Value('A'),
+            name: const Value('A'),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    const ownRoles = {'b': DiveRole.soloId, 'j': DiveRole.instructorId};
+    for (final (i, id) in 'abcdefghij'.split('').indexed) {
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion(
+              id: Value(id),
+              diverId: const Value('A'),
+              diverRole: Value(ownRoles[id]),
+              buddy: Value(id == 'f' ? 'Lou' : null),
+              diveDateTime: Value(now + i * 86400000),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+    }
+    for (final name in ['Kai', 'Mo', 'Ana', 'Sam']) {
+      await db
+          .into(db.buddies)
+          .insert(
+            BuddiesCompanion(
+              id: Value(name.toLowerCase()),
+              diverId: const Value('A'),
+              name: Value(name),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+    }
+    var n = 0;
+    Future<void> link(String dive, String buddy, String role) => db
+        .into(db.diveBuddies)
+        .insert(
+          DiveBuddiesCompanion(
+            id: Value('l${n++}'),
+            diveId: Value(dive),
+            buddyId: Value(buddy),
+            role: Value(role),
+            createdAt: Value(now),
+          ),
+        );
+    for (final dive in ['a', 'b', 'c', 'd', 'f', 'g', 'j']) {
+      await link(dive, 'kai', DiveRole.soloId);
+    }
+    await link('c', 'mo', DiveRole.soloId);
+    await link('d', 'ana', DiveRole.buddyId);
+    await link('g', 'sam', DiveRole.otherDiverId);
+    await link('h', 'ana', DiveRole.buddyId);
+    await link('i', 'sam', DiveRole.otherDiverId);
+  });
+
+  tearDown(() async {
+    await tearDownTestDatabase();
+  });
+
+  test(
+    'Solo vs buddy counts a dive whose companions are all Solo as solo',
+    () async {
+      final counts = await repository.getSoloVsBuddyCount(diverId: 'A');
+      expect(counts, (solo: 5, buddy: 3, notRecorded: 2));
+    },
+  );
+
+  test('Solo vs buddy drill-in opens the same dives it counts', () async {
+    final ids = await repository.getSoloVsBuddyDiveIds(diverId: 'A');
+    expect(ids.solo.toSet(), {'a', 'b', 'c', 'g', 'j'});
+    expect(ids.buddy.toSet(), {'d', 'f', 'h'});
+    expect(ids.notRecorded.toSet(), {'e', 'i'});
+  });
+
+  test('focus factor rows read a Solo companion as a solo dive', () async {
+    final rows = await repository.getFocusFactorRows(
+      diverId: 'A',
+      visibilityScales: const VisibilityScales.uniform(
+        VisibilityScale.tropical,
+      ),
+    );
+    expect(
+      {for (final r in rows) r.diveId: r.buddyKey},
+      {
+        'a': 'solo',
+        'b': 'solo',
+        'c': 'solo',
+        'd': 'buddy',
+        'e': null,
+        'f': 'buddy',
+        'g': 'solo',
+        'h': 'buddy',
+        'i': null,
+        'j': 'solo',
+      },
+    );
+  });
+
+  test('Top Buddies keeps counting a Solo companion', () async {
+    final top = await repository.getTopBuddies(diverId: 'A');
+    expect(
+      {for (final r in top) r.name: r.count},
+      {'Kai': 7, 'Ana': 2, 'Mo': 1},
+    );
+  });
+
+  test('observation inputs keep a Solo companion as a dive buddy', () async {
+    final dives = await ObservationInputsQueries().dives(diverId: 'A');
+    final byId = {for (final d in dives) d.id: d.buddies};
+    expect(byId['a'], const [ObservationBuddy(id: 'kai', name: 'Kai')]);
+    expect(byId['i'], const <ObservationBuddy>[]);
+  });
+}

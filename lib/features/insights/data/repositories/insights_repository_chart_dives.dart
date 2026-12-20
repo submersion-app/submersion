@@ -110,16 +110,9 @@ String _warmestSuitOrderSql(String e, String ea, String es) =>
     $es.value_text IS NULL, TRIM($es.value_text), $e.id
 ''';
 
-/// What `_focusBuddyKey` reads from a dive. Binds [DiveRole.soloId] first.
-/// An Other Diver is not a linked buddy (issue #5361).
-final _soloBuddyColumnsSql =
-    '''
-  EXISTS (SELECT 1 FROM dive_buddies db
-    WHERE db.dive_id = d.id AND ${buddyLinkCountsSql('db')})
-    AS has_linked,
-  NULLIF(TRIM(d.buddy), '') AS buddy_text,
-  COALESCE(d.diver_role = ?, 0) AS is_solo
-''';
+/// What `_focusBuddyKey` reads from a dive. Neither an Other Diver
+/// (issue #5361) nor a Solo companion (issue #5978) is a linked buddy.
+final _soloBuddyColumnsSql = soloVsBuddyColumnsSql('d');
 
 /// The dives behind one number on an Insights chart (issue #3805), resolved
 /// when the diver opens them.
@@ -294,8 +287,7 @@ mixin InsightsChartDives {
             WHERE 1=1 ${_diverClause(diverId)} ${df.clause}
             ''',
             variables: [
-              for (final p in [DiveRole.soloId, ?diverId, ...df.params])
-                Variable(p),
+              for (final p in [?diverId, ...df.params]) Variable(p),
             ],
           )
           .get();

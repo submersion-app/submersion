@@ -1871,10 +1871,12 @@ class InsightsRepository with InsightsChartDives {
   /// groups the dives with no linked buddy by their text, so only the
   /// distinct texts cross into Dart, not one row per dive.
   ///
-  /// A dive without a buddy is solo only when the diver's own role on it is
-  /// the built-in Solo role. Otherwise nothing says whether they dived alone
-  /// or just never filled the buddy in, so it counts as not recorded
-  /// (issue #1998). A recorded buddy wins over a Solo role.
+  /// A dive without a buddy is solo only when someone on it is recorded as
+  /// Solo: the diver's own role, or a companion whose role is Solo, which
+  /// says nobody dived together and so makes no buddy (issue #5978).
+  /// Otherwise nothing says whether they dived alone or just never filled
+  /// the buddy in, so it counts as not recorded (issue #1998). A recorded
+  /// buddy wins over a Solo role.
   Future<({int solo, int buddy, int notRecorded})> getSoloVsBuddyCount({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -1882,9 +1884,7 @@ class InsightsRepository with InsightsChartDives {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd');
-      // The Solo role id binds first: its placeholder sits in the inner
-      // SELECT list, ahead of the WHERE clause's.
-      final params = [DiveRole.soloId, ?diverId, ...df.params];
+      final params = [?diverId, ...df.params];
 
       // A dive with a linked buddy groups with a NULL text, since its text
       // cannot change the answer.
