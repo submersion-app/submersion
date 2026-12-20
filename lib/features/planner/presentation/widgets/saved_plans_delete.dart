@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -5,6 +7,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
@@ -84,7 +87,7 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
     // then would remove what the diver did not confirm: one dive of the
     // series a plan joined, or a dive a series gained. Nothing is deleted;
     // the list shows the change and the diver can choose again.
-    if (await _anyMembershipChanged(seriesRepository, rows)) {
+    if (await _anyMembershipChanged(plansRepository, rows)) {
       LoggerService.forClass(
         SavedPlansList,
       ).warning('Saved plans changed before their delete; nothing deleted');
@@ -137,26 +140,57 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
 /// Whether any of [rows] no longer has the dives it showed: a single plan
 /// now in a series, or a series whose dives are not the ones listed. A row
 /// already gone counts as unchanged, since deleting it again does nothing.
+///
+/// Read as summaries, from the plans' own columns: no plan is decoded, so a
+/// dive that cannot be opened does not keep its series from being deleted,
+/// and a large selection costs a few reads rather than one per row.
 Future<bool> _anyMembershipChanged(
-  DivePlanSeriesRepository seriesRepository,
+  DivePlanRepository plansRepository,
   List<SavedPlanRow> rows,
 ) async {
+  final shownIds = [
+    for (final row in rows)
+      for (final dive in row.dives) dive.id,
+  ];
+  // Each read also returns every plan now in the chunk's series. A chunk
+  // binds its ids twice, so it stays well under SQLite's oldest variable
+  // limit (999).
+  final current = <String, DivePlanSummary>{};
+  for (var i = 0; i < shownIds.length; i += _membershipChunk) {
+    final end = math.min(i + _membershipChunk, shownIds.length);
+    for (final plan in await plansRepository.getAllPlanSummaries(
+      ids: shownIds.sublist(i, end),
+    )) {
+      current[plan.id] = plan;
+    }
+  }
+  final membersOf = <String, Set<String>>{};
+  for (final plan in current.values) {
+    if (plan.seriesId case final id?) {
+      membersOf.putIfAbsent(id, () => {}).add(plan.id);
+    }
+  }
   for (final row in rows) {
     final seriesId = row.plan.seriesId;
     if (seriesId == null) {
-      if (await seriesRepository.seriesIdForPlan(row.plan.id) != null) {
-        return true;
-      }
+      if (current[row.plan.id]?.seriesId != null) return true;
       continue;
     }
-    final stored = await seriesRepository.getSeries(seriesId);
-    if (stored == null) continue;
-    final now = {for (final dive in stored.dives) dive.plan.id};
     final shown = {for (final dive in row.dives) dive.id};
+    final now = membersOf[seriesId];
+    if (now == null) {
+      // The series is gone. Its dives must have gone with it: one still
+      // saved elsewhere would survive a delete the diver confirmed.
+      if (shown.any(current.containsKey)) return true;
+      continue;
+    }
     if (now.length != shown.length || !now.containsAll(shown)) return true;
   }
   return false;
 }
+
+/// Plan ids per membership read; see [_anyMembershipChanged].
+const _membershipChunk = 400;
 
 /// [_forgetDeletedPlan] after a failed delete: the planner lets go of the
 /// plan or series it holds only once it is really gone. When that cannot be

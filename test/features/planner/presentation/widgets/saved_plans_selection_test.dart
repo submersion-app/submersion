@@ -55,6 +55,16 @@ class _FailingRepository extends DivePlanRepository {
   }
 }
 
+/// A series repository that cannot open a series, as when one of its dives
+/// fails to decode; deleting it needs no decoding and still works.
+class _UnreadableSeriesRepository extends DivePlanSeriesRepository {
+  _UnreadableSeriesRepository({super.plans});
+
+  @override
+  Future<StoredSeries?> getSeries(String id) async =>
+      throw const FormatException('unknown segment type');
+}
+
 /// Saved plans can be selected and deleted like the app's other lists
 /// (issue #5874): Select items on any width, Ctrl/Shift-click on desktop,
 /// delete through the selection bar after a confirmation.
@@ -468,6 +478,38 @@ void main() {
       expect(find.text('Something went wrong. Please try again.'), findsOne);
       final stored = await tester.runAsync(() => series.getSeries('s1'));
       expect(stored!.dives, hasLength(3));
+    });
+
+    testWidgets('a series whose dives cannot be opened is still deleted', (
+      tester,
+    ) async {
+      await seedSeries(tester);
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            ...overrides(),
+            divePlanSeriesRepositoryProvider.overrideWithValue(
+              _UnreadableSeriesRepository(plans: plans),
+            ),
+          ],
+          child: const PlannedDivesPage(),
+        ),
+      );
+      await settle(tester);
+
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reef day'));
+      await tester.pumpAndSettle();
+      await deleteFromBar(tester);
+      await confirm(tester);
+
+      expect(find.text('1 deleted'), findsOneWidget);
+      expect(await savedNames(tester), isEmpty);
     });
   });
 
