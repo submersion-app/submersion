@@ -2,6 +2,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -248,11 +249,13 @@ class PdfSharedComponents {
 
   /// The Official Stamp box: empty for a hand stamp, or holding [stampSvg],
   /// a dive center's stamp already checked with `StampSvg.parse` (issue
-  /// #6013), fitted inside it.
+  /// #6013), fitted inside it and shifted by [placement] the way a hand
+  /// stamp lands a little off centre.
   static pw.Widget buildStampArea({
     required String label,
     double size = 100,
     String? stampSvg,
+    StampPlacement placement = StampPlacement.centred,
   }) {
     return pw.Container(
       width: size,
@@ -286,9 +289,12 @@ class PdfSharedComponents {
                       ),
                     ),
                   )
-                : pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child: pw.SvgImage(svg: stampSvg, fit: pw.BoxFit.contain),
+                : pw.Transform.translate(
+                    offset: PdfPoint(placement.dx, -placement.dy),
+                    child: pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.SvgImage(svg: stampSvg, fit: pw.BoxFit.contain),
+                    ),
                   ),
           ),
         ],

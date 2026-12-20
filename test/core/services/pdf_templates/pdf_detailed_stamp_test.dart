@@ -95,6 +95,24 @@ void main() {
     expect(pdfVisibleText(bytes), isNot(contains('Official Stamp')));
   });
 
+  test(
+    "each dive's stamp lands in its own spot, the same on every export",
+    () async {
+      final shared = center('c1', stampSvg: stamp);
+      List<String> stampStreams(List<int> bytes) => pdfContentStreams(
+        bytes,
+      ).where((s) => RegExp(r'(^|\s)f\*(\s|$)').hasMatch(s)).toList();
+
+      final first = stampStreams(await render([dive('a1', shared)]));
+      final again = stampStreams(await render([dive('a1', shared)]));
+      final other = stampStreams(await render([dive('b7', shared)]));
+
+      expect(first, isNotEmpty);
+      expect(again, first, reason: 'a re-export must look the same');
+      expect(other, isNot(first), reason: 'another dive is stamped elsewhere');
+    },
+  );
+
   test('dives at one center share one parse of its stamp', () async {
     final shared = center('c1', stampSvg: stamp);
     final template = PdfTemplateDetailed();

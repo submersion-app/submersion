@@ -26,6 +26,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_front_matter.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_profile_chart.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_profile_series.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_template_builder.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -284,7 +285,11 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       ..._customFieldsSection(dive, l10n),
       ..._signatureSection(signatures, dates: dates, l10n: l10n),
       if (includeVerificationAreas)
-        ..._verificationSection(l10n, stampSvg: stampSvg),
+        ..._verificationSection(
+          l10n,
+          stampSvg: stampSvg,
+          stampPlacement: StampPlacement.forDive(dive.id),
+        ),
     ];
   }
 
@@ -973,6 +978,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
   List<pw.Widget> _verificationSection(
     AppLocalizations l10n, {
     String? stampSvg,
+    StampPlacement stampPlacement = StampPlacement.centred,
   }) {
     return [
       _sectionTitle(l10n.pdf_sectionVerification),
@@ -991,6 +997,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
           PdfSharedComponents.buildStampArea(
             label: l10n.pdf_officialStamp,
             stampSvg: stampSvg,
+            placement: stampPlacement,
           ),
         ],
       ),
