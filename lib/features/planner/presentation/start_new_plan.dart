@@ -35,11 +35,16 @@ bool startNewPlanUnlessUnsaved(ProviderReader read) {
 ///   leave prompt use, so an edited dive of a series keeps the whole series;
 /// - or a plan with segments that was never saved, as a plan or as a series.
 ///   A hand-off (the dive lab, a replan of a logged dive, What if) loads its
-///   plan clean, yet it is stored nowhere until the diver saves it.
+///   plan clean, yet it is stored nowhere until the diver saves it;
+/// - or log entries of dives removed from the series that "Update planned
+///   dives" has not offered to delete yet ([removedLinkedDiveIdsProvider]).
+///   They are held only in memory, so a saved, unchanged series can still
+///   carry them, and a new plan would drop the offer.
 ///
 /// A blank plan holds nothing to lose.
 bool holdsUnsavedPlan(ProviderReader read) {
   if (read(planSeriesDirtyProvider)) return true;
+  if (read(removedLinkedDiveIdsProvider).isNotEmpty) return true;
   if (read(divePlanNotifierProvider).segments.isEmpty) return false;
   final saved =
       read(divePlanNotifierProvider.notifier).isPersisted ||

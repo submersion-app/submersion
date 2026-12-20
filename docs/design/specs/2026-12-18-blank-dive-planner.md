@@ -15,7 +15,8 @@ a blank plan. On phones, where the OS keeps the app alive for days, tapping
 | Saved plan, unchanged since | a new, blank plan |
 | Blank, untouched plan | a new, blank plan |
 | Plan or series with unsaved changes | that plan, unchanged |
-| Plan handed over and never saved (dive lab, replan, What if) | that plan, unchanged |
+| Plan handed over and never saved (deco calculator) | that plan, unchanged |
+| Saved plan with removed dives' log entries not yet offered for deletion | that plan, unchanged |
 
 Fresh-start entry points: the Planning hub's **Dive Planner** row (tap and
 Enter), the **Dive Planner** nav shortcut, the dashboard's **Dive Planner**
@@ -51,6 +52,17 @@ quick action, and the "no saved plans yet" row of the saved plans list.
    neither persisted nor part of a saved series therefore stays. Rejected:
    marking hand-off plans dirty, which would also light the Save button and
    trigger the leave prompt on a plan the diver has not touched.
+   Only the deco calculator's hand-off reaches a fresh start this way. The
+   dive lab, a replan and What if set `sourceDiveId`, and
+   `PlanCanvasPage.dispose` already discards such a single plan when the
+   diver leaves the planner, before any fresh-start entry point can be
+   tapped; the user guide says so rather than promising they stay.
+
+   **A pending removed-dives offer counts as unsaved too** (found in
+   review). `removedLinkedDiveIdsProvider` holds, in memory only, the log
+   entries of dives removed from a series until "Update planned dives"
+   offers to delete them. A saved, unchanged series can still carry them,
+   and a new plan would drop the offer, so a non-empty set keeps the plan.
 3. **Where the rule runs.** At the fresh-start entry points, not in
    `PlanCanvasPage` for every route without a plan id. Rejected: resetting on
    every `/planning/dive-planner` build, because the deco calculator, the dive
