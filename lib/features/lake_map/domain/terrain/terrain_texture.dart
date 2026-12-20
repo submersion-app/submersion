@@ -48,7 +48,9 @@ Uint8List bakeTerrainTexture(Float32List heights, int n, TileMeshJob job) {
         final dzdx = (eR - eL) * inv2p;
         final dzdy = (eU - eD) * inv2p;
         final slope = math.atan(math.sqrt(dzdx * dzdx + dzdy * dzdy));
-        final aspect = math.atan2(dzdy, -dzdx);
+        // Compass bearing of the downslope (dzdy is north minus south), so
+        // the light comes from the north-west like the material's.
+        final aspect = math.atan2(-dzdx, -dzdy);
         final shade =
             cosZ * math.cos(slope) +
             sinZ * math.sin(slope) * math.cos(azimuth - aspect);

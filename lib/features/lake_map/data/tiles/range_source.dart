@@ -34,11 +34,15 @@ class FileRangeSource implements RangeSource {
   final File file;
   RandomAccessFile? _raf;
   Future<void> _queue = Future.value();
+  bool _closed = false;
 
   @override
   Future<Uint8List> read(int offset, int length) {
     // RandomAccessFile allows one operation at a time: serialize.
     final result = _queue.then((_) async {
+      // Closed stays closed: reopening here would leave a handle nobody
+      // closes, and on Windows keep the file from being deleted.
+      if (_closed) throw const RangeReadException('source closed');
       final raf = _raf ??= await file.open();
       await raf.setPosition(offset);
       return raf.read(length);
@@ -49,6 +53,7 @@ class FileRangeSource implements RangeSource {
 
   @override
   Future<void> close() async {
+    _closed = true;
     await _queue;
     await _raf?.close();
     _raf = null;

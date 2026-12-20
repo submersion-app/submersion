@@ -29,8 +29,27 @@ void main() {
     expect(await c.read(lakePackManifestProvider.future), isNull);
   });
 
-  test('a broken manifest means no pack, not an error', () async {
+  test('a page that is no manifest stays an error, so it is retried', () async {
+    // A captive portal answers the manifest URL with its own page: turning
+    // the pack off for the session would let other sources' grids be
+    // cached as final for its lakes.
     final c = _container((req) async => http.Response('<html>', 200));
+    await expectLater(
+      c.read(lakePackManifestProvider.future),
+      throwsA(
+        isA<LakePackException>().having(
+          (e) => e.reason,
+          'reason',
+          LakePackFailure.malformed,
+        ),
+      ),
+    );
+  });
+
+  test('a manifest of a newer schema means no pack', () async {
+    final c = _container(
+      (req) async => http.Response('{"schemaVersion": 99}', 200),
+    );
     expect(await c.read(lakePackManifestProvider.future), isNull);
   });
 

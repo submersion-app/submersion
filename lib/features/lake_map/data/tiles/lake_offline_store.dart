@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -86,6 +87,35 @@ class LakeOfflineStore {
   static String? revisionOf(LakeWater water, File file) =>
       _ours(water, finishedOnly: true).firstMatch(p.basename(file.path))?[1];
 
+  /// Bytes of [water]'s unfinished download of its current revision, kept
+  /// so a new download resumes; 0 without one.
+  Future<int> partialBytes(LakeWater water) async {
+    final part = File('${_file(water).path}.part');
+    return await part.exists() ? await part.length() : 0;
+  }
+
+  /// Removes the archives, finished or partial, of lakes not in
+  /// [waterIds]: a lake a newer release dropped or renamed would otherwise
+  /// keep its copy on the device with no row to remove it from.
+  Future<void> removeUnknown(Set<String> waterIds) async {
+    if (!await root.exists()) return;
+    await for (final e in root.list()) {
+      if (e is! File) continue;
+      final id = _anyArchive.firstMatch(p.basename(e.path))?[1];
+      if (id == null || waterIds.contains(id)) continue;
+      try {
+        await e.delete();
+      } on FileSystemException {
+        // In use: removed on a later call.
+      }
+    }
+  }
+
+  /// The name of any lake's archive in this store, the lake id first.
+  static final _anyArchive = RegExp(
+    r'^([a-z]{2}-[a-z0-9-]+)-[0-9a-f]{12}\.pmtiles(\.part)?$',
+  );
+
   /// Bytes used by every offline lake, finished or partial.
   Future<int> sizeBytes() async {
     if (!await root.exists()) return 0;
@@ -136,8 +166,7 @@ class LakeOfflineStore {
       }
       final ok =
           await part.length() == water.asset.size &&
-          (await sha256.bind(part.openRead()).first).toString() ==
-              water.asset.sha256;
+          await _sha256Of(part.path) == water.asset.sha256;
       if (!ok) {
         await part.delete();
         throw const LakeDownloadException(LakeDownloadFailure.checksumMismatch);
@@ -152,6 +181,12 @@ class LakeOfflineStore {
 
   /// Removes [water]'s offline copy (every revision) and partial download.
   Future<void> remove(LakeWater water) => _removeOtherRevisions(water);
+
+  /// Removes every file of [water] but the verified copy of its current
+  /// revision: older revisions a finished download could not delete while
+  /// they were in use.
+  Future<void> prune(LakeWater water) async =>
+      _removeOtherRevisions(water, keep: await fileFor(water));
 
   Future<void> _fetch(
     LakeWater water,
@@ -228,6 +263,13 @@ class LakeOfflineStore {
       }
     }
   }
+
+  /// SHA-256 of the file at [path], hex, hashed on a background isolate:
+  /// an archive can be hundreds of megabytes, and hashing it on the UI
+  /// isolate would stall the settings page for seconds.
+  static Future<String> _sha256Of(String path) => Isolate.run(
+    () async => (await sha256.bind(File(path).openRead()).first).toString(),
+  );
 
   static Future<void> _discard(http.StreamedResponse response) async {
     try {

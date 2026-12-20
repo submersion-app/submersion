@@ -31,7 +31,8 @@ class OfflineMapsPage extends ConsumerWidget {
           if (lakeMapOffered) {
             ref
               ..invalidate(lakeStorageUsageProvider)
-              ..invalidate(lakeOfflineLakesProvider);
+              ..invalidate(lakeOfflineLakesProvider)
+              ..invalidate(lakePartialDownloadsProvider);
           }
         }),
         // Not a lazy ListView: each section holds state that must outlive

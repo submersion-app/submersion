@@ -33,6 +33,10 @@ class LakeTileRepository {
   final RemoteSourceFactory _remote;
   final Map<String, Future<_Open>> _readers = {};
 
+  /// Lakes whose files are being changed ([whileClosed]), by water id: reads
+  /// of them wait until the change is done.
+  final Map<String, Future<void>> _paused = {};
+
   /// The tile's bytes (WebP, Terrarium-encoded elevation), or null when the
   /// archive has no tile there. Throws [RangeReadException] or
   /// [PmTilesException] when the archive cannot be read.
@@ -51,6 +55,8 @@ class LakeTileRepository {
     // The cache only holds network tiles, which are the current revision.
     final cached = await cache.get(water, z, x, y);
     if (cached != null) return (bytes: cached, revision: water.asset.revision);
+    final paused = _paused[water.id];
+    if (paused != null) await paused;
     final open = await _reader(water);
     final bytes = await open.reader.tile(z, x, y);
     if (bytes != null && !open.local) {
@@ -60,14 +66,44 @@ class LakeTileRepository {
   }
 
   /// The archive header of [water] (zoom range, bounds).
-  Future<PmTilesHeader> header(LakeWater water) async =>
-      (await _reader(water)).reader.header;
+  Future<PmTilesHeader> header(LakeWater water) async {
+    final paused = _paused[water.id];
+    if (paused != null) await paused;
+    return (await _reader(water)).reader.header;
+  }
 
   /// Drops the open reader of [water], so the next read picks up a new
   /// offline copy or its removal.
   Future<void> reopen(LakeWater water) async {
     final open = _readers.remove(_key(water));
     if (open != null) await _closeQuietly(open);
+  }
+
+  /// Runs [change] (removing or replacing [water]'s offline files) with no
+  /// reader of that lake open, in any revision. Reads that start meanwhile
+  /// wait for it, so none reopens a file being deleted, which on Windows
+  /// would keep it on disk.
+  Future<void> whileClosed(
+    LakeWater water,
+    Future<void> Function() change,
+  ) async {
+    final previous = _paused[water.id];
+    final done = Completer<void>();
+    _paused[water.id] = done.future;
+    try {
+      await previous;
+      final keys = [
+        for (final k in _readers.keys)
+          if (k.startsWith('${water.id}@')) k,
+      ];
+      for (final k in keys) {
+        await _closeQuietly(_readers.remove(k)!);
+      }
+      await change();
+    } finally {
+      if (identical(_paused[water.id], done.future)) _paused.remove(water.id);
+      done.complete();
+    }
   }
 
   Future<void> close() async {

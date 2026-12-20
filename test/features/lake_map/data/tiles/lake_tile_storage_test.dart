@@ -222,7 +222,90 @@ void main() {
     });
   });
 
+  test('copies of lakes the manifest no longer has are removed, a stopped '
+      'download is measured', () async {
+    final root = Directory(p.join(temp.path, 'offline'));
+    await root.create(recursive: true);
+    final store = LakeOfflineStore(root);
+    final water = _water();
+    final kept = File(
+      p.join(root.path, '${water.id}-${water.asset.revision}.pmtiles'),
+    );
+    final dropped = File(p.join(root.path, 'ch-dropped-${'c' * 12}.pmtiles'));
+    final droppedPart = File(
+      p.join(root.path, 'ch-dropped-${'d' * 12}.pmtiles.part'),
+    );
+    for (final f in [kept, dropped, droppedPart]) {
+      await f.writeAsBytes([1, 2, 3]);
+    }
+    expect(await store.partialBytes(water), 0);
+    final part = File('${kept.path}.part');
+    await part.writeAsBytes([1, 2]);
+    expect(await store.partialBytes(water), 2);
+
+    await store.removeUnknown({water.id});
+    expect(await kept.exists(), isTrue);
+    expect(await part.exists(), isTrue, reason: 'resume data of a known lake');
+    expect(await dropped.exists(), isFalse);
+    expect(await droppedPart.exists(), isFalse);
+  });
+
+  test('a closed file source does not reopen its file', () async {
+    final file = File(p.join(temp.path, 'archive.pmtiles'));
+    await file.writeAsBytes(_archive);
+    final source = FileRangeSource(file);
+    expect(await source.read(0, 7), 'PMTiles'.codeUnits);
+    await source.close();
+    // A read that comes after the close (one in flight on a dropped
+    // reader) fails instead of leaving a handle nobody closes.
+    await expectLater(source.read(0, 7), throwsA(isA<RangeReadException>()));
+    // So the file can go, on Windows too.
+    await file.delete();
+  });
+
   group('LakeTileRepository', () {
+    test('reads wait while a lake\'s files change, then read afresh', () async {
+      final water = _water();
+      final file = File(
+        p.join(
+          temp.path,
+          'offline',
+          '${water.id}-${water.asset.revision}.pmtiles',
+        ),
+      );
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(_archive);
+      final server = _Server(_archive);
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        offline: LakeOfflineStore(Directory(p.join(temp.path, 'offline'))),
+        remote: (url) => HttpRangeSource(
+          url,
+          client: MockClient.streaming((req, _) => server.handle(req)),
+        ),
+      );
+      // The offline copy is open.
+      await repo.tile(water, 1, 1, 0);
+      expect(server.requests, 0);
+
+      final release = Completer<void>();
+      final removal = repo.whileClosed(water, () async {
+        await release.future;
+        await file.delete(); // no reader holds it
+      });
+      var read = false;
+      final pending = repo.tile(water, 1, 0, 0).then((_) => read = true);
+      await pumpEventQueue();
+      expect(read, isFalse, reason: 'a read waits for the change');
+
+      release.complete();
+      await removal;
+      await pending;
+      // The copy is gone: the read went to the network.
+      expect(server.requests, greaterThan(0));
+      await repo.close();
+    });
+
     test('reads over the network once, then from the cache', () async {
       final server = _Server(_archive);
       final repo = LakeTileRepository(

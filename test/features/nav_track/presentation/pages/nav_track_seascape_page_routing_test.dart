@@ -1,10 +1,20 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_seascape_page.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -12,6 +22,7 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_pane.da
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
     show readyState;
 
@@ -126,6 +137,61 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
+    },
+  );
+
+  testWidgets(
+    'a route at a site in a pack lake opens the pane without building the '
+    'seascape first',
+    (tester) async {
+      final overrides = await getBaseOverrides();
+      final temp = Directory.systemTemp.createTempSync('nav_lake_');
+      addTearDown(() => temp.deleteSync(recursive: true));
+      final water = lakeWater();
+      var seascapeBuilt = false;
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...overrides,
+            lakeMapOfferedProvider.overrideWithValue(true),
+            navTrackByIdProvider(
+              't1',
+            ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
+            siteLakeProvider('site-1').overrideWith((ref) async => water),
+            siteSeascapeProvider((
+              siteId: 'site-1',
+              isolatePaths: true,
+            )).overrideWith((ref) async {
+              seascapeBuilt = true;
+              return readyState();
+            }),
+            lakeSiteOverlayProvider.overrideWith(
+              (ref, request) async => LakeSiteOverlay(
+                water: water,
+                center: const GeoPoint(47.05, 9.05),
+                paths: const [],
+                sites: const [],
+                features: const [],
+              ),
+            ),
+            lakeActivePathProvider.overrideWith((ref, request) async => null),
+            lakePackManifestProvider.overrideWith(
+              (ref) async => lakeManifest(),
+            ),
+            lakeTileRepositoryProvider.overrideWith(
+              (ref) async => LakeTileRepository(cache: LakeTileCache(temp)),
+            ),
+            lakeMeshPoolProvider.overrideWith((ref) async => null),
+          ],
+          child: const NavTrackSeascapePage(trackId: 't1'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(SiteTerrainPane), findsOneWidget);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+      expect(seascapeBuilt, isFalse);
     },
   );
 }

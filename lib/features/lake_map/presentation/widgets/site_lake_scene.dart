@@ -201,22 +201,30 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         ),
         if (_status == LakeViewStatus.starting)
           const Center(child: CircularProgressIndicator()),
-        if (_status == LakeViewStatus.ready) ...[
-          Positioned(
-            right: Spacing.s8,
-            bottom: Spacing.s8,
-            child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
-          ),
+        // The legend above the credit, so a long credit on a narrow card
+        // wraps under it instead of running beneath it.
+        if (_status == LakeViewStatus.ready)
           Positioned(
             left: Spacing.s8,
+            right: Spacing.s8,
             bottom: Spacing.s8,
-            child: LakeMapAttribution(
-              sources: manifest == null
-                  ? const <LakeSource>[]
-                  : lakeSourcesOf(manifest, water),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+                const SizedBox(height: Spacing.s4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: LakeMapAttribution(
+                    sources: manifest == null
+                        ? const <LakeSource>[]
+                        : lakeSourcesOf(manifest, water),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
       ],
     );
   }

@@ -8,6 +8,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 const _log = LoggerService('lakeOffline');
@@ -30,6 +31,11 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
   final manifest = await ref.watch(lakePackManifestProvider.future);
   final store = await ref.watch(lakeOfflineStoreProvider.future);
   if (manifest == null || store == null) return const {};
+  // Copies of lakes this manifest no longer has would have no row to be
+  // removed from: they go here, before the rows are listed.
+  if (manifest.waters.isNotEmpty) {
+    await store.removeUnknown({for (final w in manifest.waters) w.id});
+  }
   final states = <String, LakeOfflineState>{};
   for (final water in manifest.waters) {
     if (await store.fileFor(water) != null) {
@@ -39,6 +45,21 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
     }
   }
   return states;
+});
+
+/// Bytes of each lake's unfinished download, by id, so the settings can
+/// resume it or remove it; lakes without one are absent.
+final lakePartialDownloadsProvider = FutureProvider<Map<String, int>>((
+  ref,
+) async {
+  final manifest = await ref.watch(lakePackManifestProvider.future);
+  final store = await ref.watch(lakeOfflineStoreProvider.future);
+  if (manifest == null || store == null) return const {};
+  return {
+    for (final water in manifest.waters)
+      if (await store.partialBytes(water) case final bytes when bytes > 0)
+        water.id: bytes,
+  };
 });
 
 /// Bytes the lake map keeps on this device: tiles cached while viewing, and
@@ -85,25 +106,29 @@ class LakeDownloadsNotifier
     _cancelled.remove(water.id);
     _set(water.id, LakeDownloadProgress(0, water.asset.size));
     try {
-      await store.download(
-        water,
-        onProgress: (received, total) {
-          // A step per half percent: a chunk arrives every few kilobytes,
-          // and a rebuild for each would keep the page busy for nothing.
-          final shown = state[water.id]?.received ?? 0;
-          if (received - shown >= total / 200 || received >= total) {
-            _set(water.id, LakeDownloadProgress(received, total));
-          }
-        },
-        cancelled: () => _cancelled.contains(water.id),
-      );
-      // Open the lake from the new copy from now on.
-      final repository = await ref.read(lakeTileRepositoryProvider.future);
-      await repository?.reopen(water);
-      await _dropStaleGrids();
+      try {
+        await store.download(
+          water,
+          onProgress: (received, total) {
+            // A step per half percent: a chunk arrives every few kilobytes,
+            // and a rebuild for each would keep the page busy for nothing.
+            final shown = state[water.id]?.received ?? 0;
+            if (received - shown >= total / 200 || received >= total) {
+              _set(water.id, LakeDownloadProgress(received, total));
+            }
+          },
+          cancelled: () => _cancelled.contains(water.id),
+        );
+      } on LakeDownloadException catch (e) {
+        return e.reason;
+      } on Object catch (e) {
+        // Anything else (the folder unreadable, ...) is still reported to
+        // the diver rather than escaping the button's handler.
+        _log.warning('Lake download failed', error: e);
+        return LakeDownloadFailure.storage;
+      }
+      await _useNewCopy(water, store);
       return null;
-    } on LakeDownloadException catch (e) {
-      return e.reason;
     } finally {
       _cancelled.remove(water.id);
       state = {
@@ -112,6 +137,7 @@ class LakeDownloadsNotifier
       };
       ref
         ..invalidate(lakeOfflineLakesProvider)
+        ..invalidate(lakePartialDownloadsProvider)
         ..invalidate(lakeStorageUsageProvider);
     }
   }
@@ -125,16 +151,45 @@ class LakeDownloadsNotifier
   /// Removes the offline copy of [water]; the lake is read over the network
   /// again.
   Future<void> remove(LakeWater water) async {
-    // Close the open archive first: a file in use cannot be deleted on
-    // Windows.
-    final repository = await ref.read(lakeTileRepositoryProvider.future);
-    await repository?.reopen(water);
     final store = await ref.read(lakeOfflineStoreProvider.future);
-    await store?.remove(water);
+    if (store != null) {
+      // No reader may hold the file while it goes: a file in use cannot be
+      // deleted on Windows.
+      await _withoutReaders(water, () => store.remove(water));
+    }
     await _dropStaleGrids();
     ref
       ..invalidate(lakeOfflineLakesProvider)
+      ..invalidate(lakePartialDownloadsProvider)
       ..invalidate(lakeStorageUsageProvider);
+  }
+
+  /// Reads the lake from its new copy from now on, and removes the older
+  /// revisions the download could not delete while they were in use. Best
+  /// effort: the download itself is done.
+  Future<void> _useNewCopy(LakeWater water, LakeOfflineStore store) async {
+    try {
+      await _withoutReaders(water, () => store.prune(water));
+    } on Object catch (e) {
+      _log.warning('Could not tidy up after a lake download', error: e);
+    }
+    await _dropStaleGrids();
+  }
+
+  /// Runs [change] on [water]'s offline files with no reader of the lake
+  /// open (see [LakeTileRepository.whileClosed]).
+  Future<void> _withoutReaders(
+    LakeWater water,
+    Future<void> Function() change,
+  ) async {
+    LakeTileRepository? repository;
+    try {
+      repository = await ref.read(lakeTileRepositoryProvider.future);
+    } on Object {
+      repository = null; // nothing open to close
+    }
+    if (repository == null) return change();
+    return repository.whileClosed(water, change);
   }
 
   /// Drops cached bathymetry grids of lake revisions no longer current: a

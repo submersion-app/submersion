@@ -11,14 +11,17 @@ import 'lake_map_fixtures.dart';
 void main() {
   const english = Locale('en');
 
-  List<Object> overrides({Map<String, LakeOfflineState> offline = const {}}) =>
-      [
-        lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
-        lakeOfflineLakesProvider.overrideWith((ref) async => offline),
-        lakeStorageUsageProvider.overrideWith(
-          (ref) async => (cacheBytes: 2048, offlineBytes: 0),
-        ),
-      ];
+  List<Object> overrides({
+    Map<String, LakeOfflineState> offline = const {},
+    Map<String, int> partial = const {},
+  }) => [
+    lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+    lakeOfflineLakesProvider.overrideWith((ref) async => offline),
+    lakePartialDownloadsProvider.overrideWith((ref) async => partial),
+    lakeStorageUsageProvider.overrideWith(
+      (ref) async => (cacheBytes: 2048, offlineBytes: 0),
+    ),
+  ];
 
   Widget page(List<Object> overrides) => testApp(
     locale: english,
@@ -63,12 +66,25 @@ void main() {
     expect(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')), findsOne);
   });
 
+  testWidgets('a stopped download can be resumed or removed', (tester) async {
+    await tester.pumpWidget(page(overrides(partial: {'ch-test': 512})));
+    await tester.pumpAndSettle();
+    expect(find.text('512 B of 1 B'), findsOneWidget);
+    expect(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')), findsOne);
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove Testsee?'), findsOneWidget);
+  });
+
   testWidgets('without a pack the section says so', (tester) async {
     await tester.pumpWidget(
       page([
         lakePackManifestProvider.overrideWith((ref) async => null),
         lakeOfflineLakesProvider.overrideWith(
           (ref) async => const <String, LakeOfflineState>{},
+        ),
+        lakePartialDownloadsProvider.overrideWith(
+          (ref) async => const <String, int>{},
         ),
         lakeStorageUsageProvider.overrideWith(
           (ref) async => (cacheBytes: 0, offlineBytes: 0),

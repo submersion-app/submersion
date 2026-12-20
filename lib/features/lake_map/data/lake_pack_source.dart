@@ -13,6 +13,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/data/tiles/pmtiles_reader.dart';
 import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_coverage.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 const _log = LoggerService('lakePackSource');
@@ -53,18 +54,6 @@ class LakePackSource implements BathymetrySource {
   /// kept on disk); null when this device never kept one. See [_mayCover].
   final Future<List<LakeBbox>?> Function()? _knownWaters;
   Future<List<LakeBbox>>? _coverage;
-
-  /// Where the published pack's waters lie (Swiss lakes, Woerthersee), for
-  /// a device that never kept a manifest. Wide enough for the release it was
-  /// written for; once a manifest is kept, its own extents decide.
-  static const fallbackCoverage = [
-    LakeBbox(west: 5.8, south: 45.5, east: 15.2, north: 48.0),
-  ];
-
-  /// How far outside a water's extent a point may still be in it: beyond
-  /// the locator's shore tolerance and the resolver's quantized fetch
-  /// centres, which can lie a cache cell away from the site.
-  static const double coverageMarginMeters = 2500;
 
   /// The grid source id of [water]: origin source (for the caption), water
   /// and the archive revision its tiles came from ([revision], the current
@@ -136,7 +125,7 @@ class LakePackSource implements BathymetrySource {
 
   /// Whether [point] may lie in or next to a pack lake, decided without the
   /// network: from the manifest already read, else the kept one, else
-  /// [fallbackCoverage]. A point outside never waits on the pack and never
+  /// [lakePackFallbackCoverage]. A point outside never waits on the pack and never
   /// fails because of it, so the other sources answer, and are cached, as
   /// they were before the pack (review on #5739).
   Future<bool> _mayCover(GeoPoint point) async {
@@ -144,24 +133,14 @@ class LakePackSource implements BathymetrySource {
     final boxes = seen != null
         ? [for (final w in seen.waters) w.bbox]
         : await (_coverage ??= _readCoverage());
-    const margin = coverageMarginMeters / _metresPerDegree;
-    final cosLat = math.cos(point.latitude * math.pi / 180).abs();
-    final lonMargin = cosLat < 0.01 ? 180.0 : margin / cosLat;
-    return boxes.any(
-      (b) => b.contains(
-        point.latitude,
-        point.longitude,
-        marginDegrees: margin,
-        marginLonDegrees: lonMargin,
-      ),
-    );
+    return mayLieInLake(point, boxes);
   }
 
   Future<List<LakeBbox>> _readCoverage() async {
     try {
-      return await _knownWaters?.call() ?? fallbackCoverage;
+      return await _knownWaters?.call() ?? lakePackFallbackCoverage;
     } on Object {
-      return fallbackCoverage;
+      return lakePackFallbackCoverage;
     }
   }
 

@@ -114,6 +114,7 @@ class _LakeTile extends ConsumerWidget {
       lakeDownloadsProvider.select((s) => s[water.id]),
     );
     final offline = ref.watch(lakeOfflineLakesProvider).value?[water.id];
+    final partial = ref.watch(lakePartialDownloadsProvider).value?[water.id];
     final size = formatBytes(water.asset.size);
     final Widget subtitle;
     final Widget trailing;
@@ -138,6 +139,28 @@ class _LakeTile extends ConsumerWidget {
         tooltip: l10n.lakeMap_offline_cancel,
         onPressed: () =>
             ref.read(lakeDownloadsProvider.notifier).cancel(water.id),
+      );
+    } else if (offline == null && partial != null) {
+      // A stopped download: resume it, or give its space back.
+      subtitle = Text(
+        l10n.lakeMap_offline_progress(formatBytes(partial), size),
+      );
+      trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            key: ValueKey('lakeOfflineDownload_${water.id}'),
+            icon: const Icon(Icons.download_outlined),
+            tooltip: l10n.lakeMap_offline_download,
+            onPressed: () => _download(context, ref),
+          ),
+          IconButton(
+            key: ValueKey('lakeOfflineRemove_${water.id}'),
+            icon: const Icon(Icons.delete_outline),
+            tooltip: l10n.lakeMap_offline_remove,
+            onPressed: () => _remove(context, ref),
+          ),
+        ],
       );
     } else if (offline != null) {
       final outdated = offline == LakeOfflineState.outdated;

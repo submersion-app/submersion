@@ -54,6 +54,19 @@ class _Grids implements BathymetryRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A store whose folder cannot be read: no LakeDownloadException, just
+/// the file system's own error.
+class _Unreadable extends LakeOfflineStore {
+  _Unreadable(super.root);
+
+  @override
+  Future<File> download(
+    LakeWater water, {
+    void Function(int received, int total)? onProgress,
+    bool Function()? cancelled,
+  }) async => throw const FileSystemException('permission denied');
+}
+
 void main() {
   late Directory temp;
   late _Grids grids;
@@ -146,6 +159,24 @@ void main() {
     await downloads.remove(water);
     expect(grids.sweeps, [current, current]);
   });
+
+  test(
+    'a download that fails in an unexpected way is still reported',
+    () async {
+      final broken = ProviderContainer(
+        overrides: [
+          bathymetryRepositoryProvider.overrideWithValue(grids),
+          lakeOfflineStoreProvider.overrideWith(
+            (ref) async => _Unreadable(temp),
+          ),
+        ],
+      );
+      addTearDown(broken.dispose);
+      final downloads = broken.read(lakeDownloadsProvider.notifier);
+      expect(await downloads.download(_water()), LakeDownloadFailure.storage);
+      expect(broken.read(lakeDownloadsProvider), isEmpty);
+    },
+  );
 
   test('a failed download reports why and leaves the lake online', () async {
     failNext = true;

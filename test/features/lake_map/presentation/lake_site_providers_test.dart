@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_featu
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_coverage.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 
@@ -79,6 +80,7 @@ void main() {
 
     ProviderContainer container({
       LakeWaterLookup? lakeAt,
+      List<LakeBbox> known = lakePackFallbackCoverage,
       ({ReckonedPath path, GeoPoint? anchorPoint, bool hasLinkedRoute})?
       activeSource,
     }) {
@@ -92,6 +94,7 @@ void main() {
               _ => null,
             },
           ),
+          lakeKnownWatersProvider.overrideWith((ref) async => known),
           lakeAtProvider.overrideWith(
             (ref, point) async => (lakeAt ?? (_) => water)(point),
           ),
@@ -112,6 +115,25 @@ void main() {
       expect(await c.read(siteLakeProvider('site-none').future), isNull);
       expect(await c.read(siteLakeProvider('gone').future), isNull);
     });
+
+    test(
+      'a site far from every known lake does not wait for the pack',
+      () async {
+        var looked = 0;
+        final c = container(
+          // The kept manifest's only lake lies elsewhere.
+          known: const [
+            LakeBbox(west: 10.6, south: 45.6, east: 10.9, north: 45.9),
+          ],
+          lakeAt: (_) {
+            looked++;
+            return lakeWater();
+          },
+        );
+        expect(await c.read(siteLakeProvider('site-in').future), isNull);
+        expect(looked, 0, reason: 'the manifest and outlines are not fetched');
+      },
+    );
 
     test('a failing lookup keeps the seascape instead of failing', () async {
       final c = container(lakeAt: (_) => throw StateError('pack unreadable'));

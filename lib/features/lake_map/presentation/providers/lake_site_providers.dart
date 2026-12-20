@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_coverage.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
 
@@ -27,6 +28,11 @@ final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   final location = site?.location;
   if (location == null) return null;
   try {
+    // Far from every lake the pack is known to have, decided without the
+    // network: the views waiting on this answer need not wait for the
+    // pack's manifest and outlines to download.
+    final known = await ref.watch(lakeKnownWatersProvider.future);
+    if (!mayLieInLake(location, known)) return null;
     return await ref.watch(lakeAtProvider(location).future);
   } on Object catch (e) {
     _log.warning('Lake of site unknown, keeping the seascape', error: e);

@@ -9,6 +9,7 @@ import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_coverage.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 final _log = LoggerService.forClass(LakePackClient);
@@ -24,21 +25,27 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
 });
 
 /// The published lake pack manifest; null when none is published, its
-/// schema is too new or broken, or on the web (release assets send no CORS
-/// headers, issue #1511). Network failures stay errors, so Riverpod retries
-/// them instead of keeping the pack off until the app restarts.
+/// schema is too new, or on the web (release assets send no CORS headers,
+/// issue #1511). Every other failure stays an error, so Riverpod retries it
+/// instead of keeping the pack off until the app restarts: a network
+/// failure, and a page that is no manifest, which is what a captive portal
+/// answers. Turned off for the session, the pack would let other sources'
+/// grids be cached as final for its lakes.
 final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
   if (kIsWeb) return null;
   try {
     return await ref.watch(lakePackClientProvider).fetchManifest();
   } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
+    if (e.reason != LakePackFailure.unsupportedFormat) rethrow;
     _log.warning('Lake pack manifest unusable: $e');
     return null;
   }
 });
 
 /// Finds the lake of a point; null without a manifest or usable outlines.
+/// Outlines that match the manifest's checksum but do not parse are broken
+/// for good (null); every other failure, a portal's page among them (it
+/// fails the checksum), stays an error that Riverpod retries.
 final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
   final manifest = await ref.watch(lakePackManifestProvider.future);
   if (manifest == null) return null;
@@ -48,10 +55,20 @@ final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
         .fetchOutlines(manifest);
     return LakeLocator(manifest: manifest, outlines: outlines);
   } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
+    if (e.reason != LakePackFailure.malformed) rethrow;
     _log.warning('Lake outlines unusable: $e');
     return null;
   }
+});
+
+/// Extents of the waters the pack is known to have, read without the
+/// network: from the manifest kept on disk, else [lakePackFallbackCoverage].
+/// Read once a session; empty on the web, which reads no lake pack.
+final lakeKnownWatersProvider = FutureProvider<List<LakeBbox>>((ref) async {
+  if (kIsWeb) return const [];
+  final kept = await ref.watch(lakePackClientProvider).keptManifest();
+  if (kept == null) return lakePackFallbackCoverage;
+  return [for (final w in kept.waters) w.bbox];
 });
 
 /// The lake pack water a point (a dive site) lies in or next to.
@@ -62,7 +79,3 @@ final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
   final locator = await ref.watch(lakeLocatorProvider.future);
   return locator?.waterAt(point);
 });
-
-bool _transient(LakePackException e) =>
-    e.reason == LakePackFailure.network ||
-    e.reason == LakePackFailure.httpStatus;

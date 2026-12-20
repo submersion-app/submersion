@@ -224,10 +224,18 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             top: Spacing.s8,
             child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
           ),
+          // Bounded on both sides, so a long credit wraps on a phone
+          // instead of running past the screen edge.
           Positioned(
             left: Spacing.s8,
+            right: Spacing.s8,
             bottom: Spacing.s8,
-            child: SafeArea(child: LakeMapAttribution(sources: sources)),
+            child: SafeArea(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: LakeMapAttribution(sources: sources),
+              ),
+            ),
           ),
         ],
       ],
