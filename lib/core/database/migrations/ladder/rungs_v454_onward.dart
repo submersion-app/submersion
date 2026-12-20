@@ -60,5 +60,11 @@ extension RungsFromV454 on AppDatabase {
     // #5850, #5940): a database past a rung never runs it.
     if (from < 459) await _applyVdstCourseListToCurrencyRules();
     if (from < 459) await reportProgress();
+
+    // v460 (issue #5912): courses.cost and courses.cost_currency, what the
+    // diver paid for a course. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 460) await _assertCourseCostColumns();
+    if (from < 460) await reportProgress();
   }
 }

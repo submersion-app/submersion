@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 459;
+  static const int currentSchemaVersion = 460;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2189,6 +2189,9 @@ class AppDatabase extends _$AppDatabase {
     // passed them (#5844, #5850, #5940): a database past a rung never runs
     // it.
     459,
+    // v460: courses.cost and courses.cost_currency (issue #5912). Nullable
+    // columns an older peer omits, so the floor does not move.
+    460,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
