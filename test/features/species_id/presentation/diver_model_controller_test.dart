@@ -120,8 +120,14 @@ class _Store extends SpeciesPackStore {
 
   var size = 123;
 
+  /// Set to make reading the pack's size fail.
+  Object? sizeFailure;
+
   @override
-  Future<int> sizeBytes() async => size;
+  Future<int> sizeBytes() async {
+    if (sizeFailure != null) throw sizeFailure!;
+    return size;
+  }
 
   /// A model zip already in the pack folder, from an unpack that failed.
   File? leftOver;
@@ -284,6 +290,24 @@ void main() {
 
     final shown = container.read(speciesPackControllerProvider);
     expect((shown as PackInstalled).bytes, 50000123);
+  });
+
+  test('a size that cannot be read after the take is no failure', () async {
+    await offer();
+    store.sizeFailure = const FileSystemException('cannot walk the pack');
+    final seen = <DiverModelState>[];
+    final sub = container.listen(
+      diverModelControllerProvider,
+      (_, next) => seen.add(next),
+    );
+    addTearDown(sub.close);
+
+    await container.read(diverModelControllerProvider.notifier).download();
+    await container.read(installedSpeciesPackProvider.future);
+
+    expect(store.taken, ['people.download']);
+    // Never shown as failed, not even for a moment.
+    expect(seen.whereType<DiverModelFailed>(), isEmpty);
   });
 
   test('an unexpected error fails the download and never sticks', () async {

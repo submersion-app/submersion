@@ -107,6 +107,7 @@ class DiverModelController extends Notifier<DiverModelState> {
     final leftOver = store.peopleModelInPack(installed, published);
     final dest =
         leftOver ?? File(store.peopleModelDownloadPath(installed, published));
+    var taken = false;
     try {
       if (leftOver == null) {
         await ref
@@ -124,33 +125,28 @@ class DiverModelController extends Notifier<DiverModelState> {
       // Taken as the pack and the published manifest stand now: the
       // background check may have taken a republish during the download,
       // which the manifests read before it would undo.
-      final taken = await ref
-          .read(mediaIdentificationServiceProvider)
-          .changePack(() async {
-            final now = await store.installed();
-            final offer = _offerFrom(
-              now,
-              ref.read(speciesPackControllerProvider.notifier).published,
-            );
-            if (now == null ||
-                offer == null ||
-                offer.entry.sha256 != entry.sha256) {
-              return false;
-            }
-            await store.adoptPeopleModel(now, offer.published, dest);
-            return true;
-          });
+      taken = await ref.read(mediaIdentificationServiceProvider).changePack(
+        () async {
+          final now = await store.installed();
+          final offer = _offerFrom(
+            now,
+            ref.read(speciesPackControllerProvider.notifier).published,
+          );
+          if (now == null ||
+              offer == null ||
+              offer.entry.sha256 != entry.sha256) {
+            return false;
+          }
+          await store.adoptPeopleModel(now, offer.published, dest);
+          return true;
+        },
+      );
       if (!taken && leftOver == null && dest.existsSync()) {
         await dest.delete();
       }
       _busy = false;
       ref.invalidate(installedSpeciesPackProvider);
       ref.invalidateSelf();
-      if (taken) {
-        await ref
-            .read(speciesPackControllerProvider.notifier)
-            .packSizeChanged();
-      }
     } on PackDownloadException catch (e) {
       state = e.reason == PackDownloadFailure.cancelled
           ? DiverModelOffered(entry.size)
@@ -170,6 +166,17 @@ class DiverModelController extends Notifier<DiverModelState> {
     } finally {
       // Whatever ended it, the row takes taps again.
       _busy = false;
+    }
+    // Apart from the take: the model is in, whatever reading the pack's
+    // size on disk does.
+    if (taken) {
+      try {
+        await ref
+            .read(speciesPackControllerProvider.notifier)
+            .packSizeChanged();
+      } on Object catch (e) {
+        _log.warning('Could not read the pack size again', error: e);
+      }
     }
   }
 
