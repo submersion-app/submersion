@@ -345,6 +345,39 @@ mixin InsightsChartDives {
     );
   }
 
+  /// The dives behind one site's bubble on the Insights map: that site's
+  /// dives under [filter].
+  Future<List<String>> getSiteMapDiveIds({
+    required String siteId,
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) {
+    final df = _diveFilter(filter, alias: 'd');
+    return _diveIds(
+      'SELECT d.id AS id FROM dives d '
+      'WHERE d.site_id = ? ${_diverClause(diverId)} ${df.clause} '
+      'ORDER BY d.dive_date_time DESC',
+      [siteId, ?diverId, ...df.params],
+    );
+  }
+
+  /// The dives under [filter] the Insights map cannot draw: no site, or a
+  /// site without usable coordinates.
+  Future<List<String>> getOffMapDiveIds({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) {
+    final df = _diveFilter(filter, alias: 'd');
+    return _diveIds(
+      'SELECT d.id AS id FROM dives d '
+      'LEFT JOIN dive_sites s ON s.id = d.site_id '
+      'WHERE (s.id IS NULL OR NOT (${_siteOnMapSql('s')})) '
+      '${_diverClause(diverId)} ${df.clause} '
+      'ORDER BY d.dive_date_time DESC',
+      [?diverId, ...df.params],
+    );
+  }
+
   String _diverClause(String? diverId) =>
       diverId != null ? 'AND d.diver_id = ?' : '';
 

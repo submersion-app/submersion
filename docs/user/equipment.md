@@ -183,13 +183,22 @@ Submersion has 48 equipment types:
 Retired, sold and wanted items stay out of the dive pickers, sets and
 statistics.
 
+When you set an item to **Retired**, **Sold** or **Lost**, a date appears
+under the status: **Retired on**, **Sold on** or **Lost on**. It starts at
+today; change it to the day the item really left you, or clear it. How long
+you owned the item then runs from the purchase date to that day. An item that
+is gone but has no date shows no ownership time at all, rather than counting
+up to today. Setting the item back to a status such as Active clears the date.
+Gear imported from divelogs.de brings its discard date along.
+
 ## The item page
 
 Open an item to see everything about it. The page shows only the cards that
 apply to the item's type.
 
 - **Details:** status, the number of **Dives** and **Trips** the item was used
-  on (tap either to see them), purchase details and how long you have owned it.
+  on (tap either to see them), purchase details, when a retired, sold or lost item
+  left you, and how long you owned it.
   Neither counts planned dives, and those lists leave them out too. Trips
   counts the trips its list shows, so a dive on a side trip counts both the
   side trip and its parent, and trips you have hidden are left out.

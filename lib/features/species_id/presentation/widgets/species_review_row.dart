@@ -7,6 +7,7 @@ import 'package:submersion/features/species_id/domain/entities/species_review.da
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/recorded_nearby_line.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_another.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -30,13 +31,30 @@ String reviewRowName(AppLocalizations l10n, ReviewRow row, PackNames names) {
 String reviewGroupId(ReviewGroup group) => group.diveId ?? group.kind.name;
 
 /// What a row comes to once every photo has an answer (issue #5340): Tagged,
-/// Not tagged, or on how many it is tagged; null while any is open.
+/// Not tagged, or on how many it is tagged; null while any is open. A row
+/// answered with another species (issue #5854) reads as the species named,
+/// by [nameOf], when every photo is that one species, else on how many.
 String? reviewRowResult(
   AppLocalizations l10n,
   ReviewRow row,
-  SpeciesReviewEdits edits,
-) {
+  SpeciesReviewEdits edits, {
+  String Function(NamedSpecies named)? nameOf,
+}) {
   if (!edits.isRowSettled(row)) return null;
+  final another = [
+    for (final i in row.items) ?edits.namedFor(row.key, i.media.id),
+  ];
+  if (another.isNotEmpty) {
+    if (another.length == row.items.length && another.toSet().length == 1) {
+      final named = another.first;
+      return l10n.speciesReview_resultNamedAs(
+        nameOf?.call(named) ??
+            named.species?.commonName ??
+            named.candidate!.commonName,
+      );
+    }
+    return l10n.speciesReview_resultAnother(another.length, row.items.length);
+  }
   final kept = row.items
       .where((i) => edits.decisionFor(row.key, i.media.id)!.keeps)
       .length;
@@ -53,6 +71,7 @@ class SpeciesReviewRowTile extends ConsumerWidget {
     required this.row,
     required this.edits,
     required this.onRow,
+    required this.onAnother,
     required this.onOpen,
   });
 
@@ -61,6 +80,9 @@ class SpeciesReviewRowTile extends ConsumerWidget {
 
   /// Yes or No for every photo not yet answered; null undoes the row.
   final void Function(bool? keep) onRow;
+
+  /// Another species for every photo not yet answered (issue #5854).
+  final VoidCallback onAnother;
 
   /// Opens the preview at a photo, by its place in [reviewOrder].
   final void Function(int index) onOpen;
@@ -80,7 +102,12 @@ class SpeciesReviewRowTile extends ConsumerWidget {
   Widget _build(BuildContext context, PackNames names, {required bool narrow}) {
     final l10n = context.l10n;
     final name = reviewRowName(l10n, row, names);
-    final result = reviewRowResult(l10n, row, edits);
+    final result = reviewRowResult(
+      l10n,
+      row,
+      edits,
+      nameOf: (named) => namedSpeciesName(l10n, named, names),
+    );
     final actions = result != null
         ? _Settled(
             label: result,
@@ -90,9 +117,12 @@ class SpeciesReviewRowTile extends ConsumerWidget {
         : _Buttons(
             keepKey: ValueKey('species_review_keep_${row.key}'),
             dropKey: ValueKey('species_review_drop_${row.key}'),
+            anotherKey: ValueKey('species_review_another_${row.key}'),
             dropTooltip: l10n.speciesReview_notSpecies(name),
+            anotherTooltip: l10n.speciesReview_anotherTooltip(name),
             onKeep: () => onRow(true),
             onDrop: () => onRow(false),
+            onAnother: onAnother,
           );
     final best = row.best;
     return Column(
@@ -135,6 +165,7 @@ class SpeciesReviewRowTile extends ConsumerWidget {
             name: name,
             edits: edits,
             onOpen: onOpen,
+            nameOf: (named) => namedSpeciesName(l10n, named, names),
           ),
         ),
       ],
@@ -166,17 +197,23 @@ const double kReviewRowNarrow = 520;
 class _Buttons extends StatelessWidget {
   const _Buttons({
     required this.dropTooltip,
+    required this.anotherTooltip,
     required this.keepKey,
     required this.dropKey,
+    required this.anotherKey,
     required this.onKeep,
     required this.onDrop,
+    required this.onAnother,
   });
 
   final String dropTooltip;
+  final String anotherTooltip;
   final Key keepKey;
   final Key dropKey;
+  final Key anotherKey;
   final VoidCallback onKeep;
   final VoidCallback onDrop;
+  final VoidCallback onAnother;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -193,6 +230,21 @@ class _Buttons extends StatelessWidget {
           key: dropKey,
           onPressed: onDrop,
           child: Text(context.l10n.speciesReview_no),
+        ),
+      ),
+      // Flexible: a long translation wraps rather than pushing the row's
+      // buttons off a small phone.
+      Flexible(
+        child: Tooltip(
+          message: anotherTooltip,
+          child: TextButton(
+            key: anotherKey,
+            onPressed: onAnother,
+            child: Text(
+              context.l10n.speciesReview_another,
+              textAlign: TextAlign.center,
+            ),
+          ),
         ),
       ),
     ],

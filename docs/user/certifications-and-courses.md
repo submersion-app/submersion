@@ -22,7 +22,7 @@ Tap **Add Certification** on the Certifications list. The new certification open
 |-------|-------|
 | **Agency** | Required. PADI, SSI, NAUI, SDI, TDI, GUE, RAID, BSAC, CMAS, IANTD, PSAI, FFESSM, ACUC, DAN or Other, plus any agencies you add yourself |
 | **Certification** | Required. Pick from the agency's catalog, grouped into **Progression** and **Specialties**, or choose **Add custom certification...** |
-| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as" |
+| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as". Each recognition from another agency has its own optional **Card Number**, for example the CMAS number of a card that is also a CMAS brevet |
 | **Name on card** | Optional, when the card's wording differs from the catalog name |
 | **Card Number** | Your diver number from the card |
 | **Issue Date** / **Expiry Date** | Leave the expiry empty for certifications that do not expire |
@@ -41,6 +41,26 @@ days of expiry its detail page shows "Expires in N days" and its wallet card is
 marked **EXPIRING**; after the date the card reads **EXPIRED** and the detail
 page says "This certification has expired". Certifications without an expiry
 date show **No Expiration**.
+
+### Renewed and outgrown certifications
+
+A certification you keep only as a record stops warning:
+
+- **Renewed cards.** When you add a newer card with the same agency, level and
+  name (a yearly licence, a replacement card), the older card is marked
+  **Superseded** on its own. Only the newest card warns as it runs out. The
+  name is compared ignoring case and surrounding spaces, and it counts even
+  with a level: two first aid cards with different course names are two
+  credentials, not a renewal.
+- **Outgrown cards.** For a card that is no longer in use, a 1-star card after
+  your 3-star for instance, unlock its detail page and choose **Archive** in the
+  menu. **Restore** makes it active again.
+
+A superseded or archived card keeps its dates and photos. It no longer shows
+an expiry warning, counts towards the home screen's certifications chip or
+Coming due panel, or takes part in currency. When the list is grouped by
+status it sits in an **Inactive** group at the end; otherwise a neutral badge
+marks it.
 
 ### Currency: refreshers and renewals
 

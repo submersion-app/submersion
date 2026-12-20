@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_import/data/services/imported_profile_r
 import 'package:submersion/features/dive_import/data/services/missing_computer_attacher.dart';
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
+import 'package:submersion/features/dive_import/data/services/resynced_dive_start.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
@@ -226,6 +227,16 @@ class DiveReimportService {
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
           source: primary,
           startSetByHand: startSetByHand,
+          startFollowsEntry: startFollowsEntry(rowBefore, sourceRows),
+        );
+        // A dive still holding a fill's planned start beside the computer's
+        // entry starts at the entry, as the import and every peer's sync
+        // apply leave it (issue #5702).
+        await repairResyncedDiveStart(
+          db,
+          _syncRepository,
+          diveId: diveId,
+          now: now,
         );
         // A file whose start puts the dive on another day takes its trip
         // along, as the dive editor's Save does.
@@ -588,6 +599,7 @@ class DiveReimportService {
     required Iterable<HandSetChange> replaceHandSet,
     required DiveDataSourcesData? source,
     required bool startSetByHand,
+    required bool startFollowsEntry,
   }) async {
     final diveId = diveRow.id;
     final marked = startSetByHand
@@ -600,6 +612,7 @@ class DiveReimportService {
         diveData: diveData,
         now: now,
         editDepths: editDepths,
+        startFollowsEntry: startFollowsEntry,
       ),
       marked,
       replace: replaceHandSet,
@@ -693,6 +706,7 @@ class DiveReimportService {
             diveData: diveData,
             now: DateTime.now(),
             editDepths: editDepths,
+            startFollowsEntry: startFollowsEntry(storedRow, sourceRows),
           ),
           diveRow,
           source: primary,
@@ -767,17 +781,22 @@ class DiveReimportService {
 
   /// The dive row values [diveData] gives [diveId] (see [_updateDiveRow]).
   /// [editDepths] are a live profile edit's, which the dive keeps showing.
+  /// With [startFollowsEntry] the start is the one the v443 repair leaves
+  /// (see [resyncedDiveStart]).
   Future<DivesCompanion> _diveRowCompanion({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
     required ProfileDepthSummary? editDepths,
+    required bool startFollowsEntry,
   }) async {
     final dateTime = _asDateTime(diveData['dateTime']);
     final runtime = _parsedRuntime(diveData);
     final entryTime = _asDateTime(diveData['entryTime']) ?? dateTime;
+    // The runtime runs from the entry, which a filled dive's backup holds
+    // apart from its planned start (issue #5702), as the import reads it.
     final exitTime = dateTime != null && runtime != null
-        ? dateTime.add(runtime)
+        ? (entryTime ?? dateTime).add(runtime)
         : null;
     final avgDepth = _asDouble(diveData['avgDepth']);
     final waterTemp = _asDouble(diveData['waterTemp']);
@@ -824,7 +843,13 @@ class DiveReimportService {
       ),
       runtime: Value(runtime?.inSeconds),
       diveDateTime: dateTime != null
-          ? Value(dateTime.millisecondsSinceEpoch)
+          ? Value(
+              resyncedDiveStart(
+                dateTime,
+                entryTime,
+                followsEntry: startFollowsEntry,
+              ),
+            )
           : const Value.absent(),
       entryTime: Value(entryTime?.millisecondsSinceEpoch),
       exitTime: Value(exitTime?.millisecondsSinceEpoch),
@@ -996,8 +1021,10 @@ class DiveReimportService {
           // transmitter setup below, which fills only a back gas. Pairing
           // in order is no evidence the row is the Hydrotank, so the role
           // waits for a serial or start pressure that says so.
+          // A role the diver marked as set by hand stays (issue #5801).
           tankRole:
-              identifiesStoredCylinder(row, serials[i], starts[i]) &&
+              !roleSetByHand(row) &&
+                  identifiesStoredCylinder(row, serials[i], starts[i]) &&
                   upgradesToHydrotank(
                     storedRole: row.tankRole,
                     storedRoleSource: row.roleSource,
@@ -1524,8 +1551,9 @@ class DiveReimportService {
     final runtime = _parsedRuntime(diveData);
     final avgDepth = _asDouble(diveData['avgDepth']);
     final entryTime = _asDateTime(diveData['entryTime']) ?? dateTime;
+    // From the entry, as the dive row's (see [_diveRowCompanion]).
     final exitTime = dateTime != null && runtime != null
-        ? dateTime.add(runtime)
+        ? (entryTime ?? dateTime).add(runtime)
         : _asDateTime(diveData['exitTime']);
 
     return DiveDataSourcesCompanion(

@@ -46,6 +46,14 @@ final transferSections = [
     color: Colors.indigo,
   ),
   TransferSection(
+    id: 'navConsoles',
+    icon: Icons.route,
+    titleBuilder: (context) => context.l10n.transfer_section_navConsolesTitle,
+    subtitleBuilder: (context) =>
+        context.l10n.transfer_section_navConsolesSubtitle,
+    color: Colors.indigo,
+  ),
+  TransferSection(
     id: 'cloud',
     icon: Icons.cloud_download,
     titleBuilder: (context) => context.l10n.transfer_section_cloudTitle,
@@ -65,14 +73,18 @@ Widget transferSectionHeader(BuildContext context, String title) {
   );
 }
 
+/// The sections that need a device's own Bluetooth or USB.
+const _deviceSections = {'computers', 'navConsoles'};
+
 /// The sections this device offers: every one natively, and no dive
-/// computers in a browser, which has no Bluetooth or USB to reach them.
+/// computers or navigation consoles in a browser, which has no Bluetooth or
+/// USB to reach them.
 final transferSectionsProvider = Provider<List<TransferSection>>((ref) {
   final caps = ref.watch(deviceCapabilitiesProvider);
   if (caps.diveComputerDownload) return transferSections;
   return [
     for (final section in transferSections)
-      if (section.id != 'computers') section,
+      if (!_deviceSections.contains(section.id)) section,
   ];
 });
 

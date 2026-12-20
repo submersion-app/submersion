@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_map_pins.dart';
@@ -22,7 +23,13 @@ import 'package:submersion/features/maps/presentation/widgets/map_interaction_op
 class SpeciesWhereSeenSection extends ConsumerWidget {
   final String speciesId;
 
-  static const double mapHeight = 160;
+  static const double mapHeight = 120;
+
+  /// The row width, at text scale 1, below which the sites and the Open full
+  /// map button no longer share a line: the button's width plus room for a
+  /// few words of site names. Scaled with the text, so a large text size
+  /// stacks them on a phone.
+  static const double _minRowWidth = 260;
 
   const SpeciesWhereSeenSection({super.key, required this.speciesId});
 
@@ -51,14 +58,14 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
       key: const ValueKey('species_where_seen_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
+        const SizedBox(height: Spacing.s16),
         Text(
           l10n.speciesMap_whereSeen_title,
-          style: theme.textTheme.titleMedium?.copyWith(
+          style: theme.textTheme.titleSmall?.copyWith(
             color: theme.colorScheme.primary,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s8),
         Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -70,25 +77,28 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
                   child: _MiniMap(pins: pins),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        // A failed read says so; "not logged" would be a
-                        // claim the page cannot make.
-                        pinsAsync.hasError
-                            ? l10n.speciesMap_error_loading
-                            // Nothing to claim until the read is back.
-                            : !pinsAsync.hasValue
-                            ? ''
-                            : topSites.isEmpty
-                            ? l10n.speciesMap_whereSeen_empty
-                            : topSites,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                    TextButton.icon(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.s16,
+                  Spacing.s12,
+                  Spacing.s8,
+                  Spacing.s8,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final sites = Text(
+                      // A failed read says so; "not logged" would be a
+                      // claim the page cannot make.
+                      pinsAsync.hasError
+                          ? l10n.speciesMap_error_loading
+                          // Nothing to claim until the read is back.
+                          : !pinsAsync.hasValue
+                          ? ''
+                          : topSites.isEmpty
+                          ? l10n.speciesMap_whereSeen_empty
+                          : topSites,
+                      style: theme.textTheme.bodyMedium,
+                    );
+                    final openMap = TextButton.icon(
                       icon: const Icon(Icons.map_outlined),
                       label: Text(l10n.speciesMap_whereSeen_openFullMap),
                       // Encoded, so an id holding '+' or '&' arrives intact.
@@ -98,8 +108,38 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
                           queryParameters: {'species': speciesId},
                         ).toString(),
                       ),
-                    ),
-                  ],
+                    );
+                    // A narrow card at a large text size has no room for
+                    // both: the button goes below instead of squeezing the
+                    // sites into a column of word fragments.
+                    // By the factor the body text grows: a nonlinear scaler
+                    // (Android 14) barely enlarges a "font size" of 260, so
+                    // scaling the width itself would never stack.
+                    final body = theme.textTheme.bodyMedium?.fontSize ?? 14;
+                    final factor =
+                        MediaQuery.textScalerOf(context).scale(body) / body;
+                    final stacked =
+                        constraints.maxWidth < _minRowWidth * factor;
+                    return stacked
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Spacing.s8,
+                                ),
+                                child: sites,
+                              ),
+                              openMap,
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              Expanded(child: sites),
+                              openMap,
+                            ],
+                          );
+                  },
                 ),
               ),
             ],

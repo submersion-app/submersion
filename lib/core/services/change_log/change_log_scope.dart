@@ -42,6 +42,10 @@ abstract final class ChangeLogLabels {
   static const bulkEdit = 'bulk_edit';
   static const bulkDelete = 'bulk_delete';
   static const deletedRecord = 'deleted_record';
+
+  /// A certification archived or restored from its page (issue #5601).
+  static const archiveCertification = 'archive_certification';
+  static const restoreCertification = 'restore_certification';
   static const merge = 'merge';
   static const undoMerge = 'undo_merge';
   static const undoRule = 'undo_rule';
@@ -56,6 +60,9 @@ abstract final class ChangeLogLabels {
   static const speciesReview = 'species_review';
   static const gearFileConversion = 'gear_file_conversion';
   static const galleryBackfill = 'gallery_backfill';
+
+  /// A connector's background poll linking new photos to dives (Immich).
+  static const connectorPoll = 'connector_poll';
   static const mediaCleanup = 'media_cleanup';
   static const accountMigration = 'account_migration';
   static const qualityRepair = 'quality_repair';
@@ -93,6 +100,40 @@ abstract final class ChangeLogLabels {
 abstract final class ChangeLogScope {
   /// In a scope's zone, so a bulk action can tell it is part of one.
   static final _scopeKey = Object();
+
+  /// Set inside a [suppressed] body to the token of the suppression it
+  /// runs under, so a suppression started there can tell its caller's from
+  /// another job's or one a job that died left in the shared row.
+  static final _suppressionKey = Object();
+
+  /// The tokens of the suppressions this process holds, by database. A
+  /// database's shared row ends only when its last one does: a job ending
+  /// while another still runs would otherwise log the rest of the other's
+  /// body. Replaced whole on each change, never changed in place.
+  static Map<AppDatabase, Set<Object>> _holders = const {};
+
+  static Set<Object> _heldOn(AppDatabase db) => _holders[db] ?? const {};
+
+  /// Files [token] as a holder of [db]'s suppression.
+  static void _hold(AppDatabase db, Object token) =>
+      _holders = Map.unmodifiable({
+        ..._holders,
+        db: Set<Object>.unmodifiable({..._heldOn(db), token}),
+      });
+
+  /// Takes [token] off [db]'s holders; true when none is left.
+  static bool _letGo(AppDatabase db, Object token) {
+    final rest = {
+      for (final held in _heldOn(db))
+        if (!identical(held, token)) held,
+    };
+    _holders = Map.unmodifiable({
+      for (final MapEntry(:key, :value) in _holders.entries)
+        if (!identical(key, db)) key: value,
+      if (rest.isNotEmpty) db: Set<Object>.unmodifiable(rest),
+    });
+    return rest.isEmpty;
+  }
 
   /// The operation of the scope running in this zone.
   static String? get currentOperationId => Zone.current[_scopeKey] as String?;
@@ -237,20 +278,38 @@ abstract final class ChangeLogScope {
     required Future<T> Function() body,
   }) async {
     if (db == null) return body();
-    final held = await _suppress(db, lease);
+    // Inside the body of another suppression still in place, such as a
+    // library adoption running a data repair that silences its own writes
+    // (issue #5702), that one is left as it stands: ending it here would log
+    // the rest of its body. Work left over from a suppression that ended
+    // holds its own, as does a caller meeting another job's lease or one a
+    // job that died left behind.
+    final outer = Zone.current[_suppressionKey];
+    final nested =
+        outer != null && _heldOn(db).contains(outer) && await _isSuppressed(db);
+    final token = Object();
+    final held = !nested && await _suppress(db, lease);
+    if (held) _hold(db, token);
     final renewal = held
         ? Timer.periodic(_renewEvery, (_) => _suppress(db, lease))
         : null;
+    Future<void> release() async {
+      renewal?.cancel();
+      if (!held) return;
+      if (_letGo(db, token)) await _endSuppression(db);
+    }
+
     final T result;
     try {
-      result = await body();
+      result = await runZoned(
+        body,
+        zoneValues: {_suppressionKey: held ? token : outer},
+      );
     } catch (_) {
-      renewal?.cancel();
-      if (held) await _endSuppression(db);
+      await release();
       rethrow;
     }
-    renewal?.cancel();
-    if (held) await _endSuppression(db);
+    await release();
     if (!recordSummary) return result;
     await summary(
       db,
@@ -414,6 +473,28 @@ abstract final class ChangeLogScope {
     } catch (error, stackTrace) {
       _log.warning(
         'Could not suppress the change log',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
+  /// Whether a suppression whose lease has not lapsed is in place. False
+  /// when it cannot be read, so the caller suppresses as it would alone.
+  static Future<bool> _isSuppressed(AppDatabase db) async {
+    try {
+      final row = await db
+          .customSelect(
+            'SELECT COALESCE(suppressed_until, 0) > ? AS live '
+            'FROM change_log_context WHERE id = 1',
+            variables: [Variable<int>(_now())],
+          )
+          .getSingleOrNull();
+      return row?.read<int>('live') == 1;
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not read the change log suppression',
         error: error,
         stackTrace: stackTrace,
       );

@@ -239,8 +239,9 @@ void main() {
             .firstWhere((u) => u.tankId == 'supply')
             .problemSolvingLiters,
         closeTo(
+          // Stressed SAC, no RMV factor on a loop plan (#5628).
           config.sacBottom *
-              config.buddyFactor *
+              config.sacStressedFactor *
               3 *
               environment.pressureAtDepth(40) *
               100 /

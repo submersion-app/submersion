@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/database/owner_link_identity.dart';
 
 /// v433 (issue #5272): a photo, video or document can belong to many
@@ -75,7 +76,12 @@ void main() {
   test('v433 is in the ladder and is the sync floor', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(433));
     expect(AppDatabase.migrationVersions, contains(433));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, 433);
+    // The floor moved on to 442 with trips without dates (#5287); this
+    // rung raised it to at least 433.
+    expect(
+      AppDatabase.minimumCompatibleSchemaVersion,
+      greaterThanOrEqualTo(433),
+    );
   });
 
   test('v433 moves each media owner column into one link', () async {
@@ -181,6 +187,85 @@ void main() {
     );
 
     expect(await rows(db, 'SELECT id FROM media_owner_links'), isEmpty);
+    expect(await rows(db, 'SELECT dive_id FROM media'), [
+      {'dive_id': null},
+    ]);
+  });
+
+  // An install upgraded through ALTER TABLE has media.trip_id with no
+  // foreign key. A trip a sync has not brought yet is kept there, open
+  // after open, for the apply that brings it to fold (issue #5719).
+  test('a missing owner in a column with no foreign key is kept', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (db) async {
+        final before = await rows(
+          db,
+          "SELECT sql FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'media'",
+        );
+        await db.customStatement('PRAGMA writable_schema = ON');
+        await db.customStatement(
+          "UPDATE sqlite_master SET sql = replace(sql, "
+          "' REFERENCES trips (id) ON DELETE SET NULL', '') "
+          "WHERE type = 'table' AND name = 'media'",
+        );
+        await db.customStatement('PRAGMA writable_schema = OFF');
+        final after = await rows(
+          db,
+          "SELECT sql FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'media'",
+        );
+        // The fixture must really have dropped the key.
+        expect(after.single['sql'], isNot(before.single['sql']));
+        // This connection still holds the old schema; the reopen reads
+        // the edited one.
+        await db.customStatement('PRAGMA foreign_keys = OFF');
+        await insertMedia(db, 'm1');
+        await db.customStatement(
+          "UPDATE media SET trip_id = 'later' WHERE id = 'm1'",
+        );
+        // A trip some device deleted never arrives: its column goes, as
+        // the foreign-key repair drops a hold on a tombstoned parent.
+        await db.customStatement(
+          'INSERT INTO deletion_log (id, entity_type, record_id, deleted_at) '
+          "VALUES ('t-gone', 'trips', 'gone', 1)",
+        );
+        await insertMedia(db, 'm2');
+        await db.customStatement(
+          "UPDATE media SET trip_id = 'gone' WHERE id = 'm2'",
+        );
+        await db.customStatement('PRAGMA foreign_keys = ON');
+      }),
+    );
+
+    expect(await rows(db, 'SELECT id FROM media_owner_links'), isEmpty);
+    expect(await rows(db, 'SELECT id, trip_id FROM media ORDER BY id'), [
+      {'id': 'm1', 'trip_id': 'later'},
+      {'id': 'm2', 'trip_id': null},
+    ]);
+  });
+
+  // A partial schema (a migration fixture) can lack an old owner column
+  // the early exit probes: it reads as set, and the fold goes on over the
+  // columns there are.
+  test('the arrived-owner fold runs on a schema without a column', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (_) async {}),
+    );
+    for (final trigger in const [
+      'media_owner_fold_i',
+      'media_owner_fold_u',
+      'change_log_trg_media_i',
+      'change_log_trg_media_u',
+      'change_log_trg_media_d',
+    ]) {
+      await db.customStatement('DROP TRIGGER IF EXISTS $trigger');
+    }
+    await db.customStatement('DROP INDEX IF EXISTS idx_media_dive_center_id');
+    await db.customStatement('ALTER TABLE media DROP COLUMN dive_center_id');
+    await insertMedia(db, 'm1');
+
+    expect(await foldArrivedLegacyOwners(db), 0);
   });
 
   test('v433 drops the per-owner asset unique indexes', () async {
@@ -219,6 +304,73 @@ void main() {
         {'dive_id': null, 'site_id': null},
       ],
     );
+  });
+
+  // Issue #5719: an install that made the first trigger body, whose
+  // INSERT OR IGNORE gave way to an upsert's ABORT, gets this build's body
+  // when it next opens.
+  test('an earlier fold trigger is replaced on open', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (db) async {
+        await db.customStatement(
+          'CREATE TRIGGER documents_owner_fold_u AFTER UPDATE OF trip_id '
+          'ON documents WHEN NEW.trip_id IS NOT NULL BEGIN SELECT 1; END',
+        );
+      }),
+    );
+
+    final stored = await rows(
+      db,
+      "SELECT sql FROM sqlite_master WHERE type = 'trigger' "
+      "AND name = 'documents_owner_fold_u'",
+    );
+    expect(stored, hasLength(1));
+    expect(
+      stored.single['sql'],
+      contains('NOT EXISTS (SELECT 1 FROM document_owner_links'),
+    );
+  });
+
+  test('a current fold trigger pair is left as it is', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (_) async {}),
+    );
+    // Opens the database, which installs the current pair.
+    await rows(db, 'SELECT 1');
+    Future<int> schemaVersion() async =>
+        (await rows(db, 'PRAGMA schema_version')).single.values.single as int;
+    final before = await schemaVersion();
+
+    await assertLegacyOwnerTriggers(db);
+
+    // Any drop or create would have bumped the schema cookie.
+    expect(await schemaVersion(), before);
+  });
+
+  test('an upsert of a row already folded keeps its one link', () async {
+    final db = reopen(
+      await databaseAt(
+        429,
+        (db) => db.customStatement(
+          'INSERT INTO documents (id, diver_id, site_id, type, created_at, '
+          "updated_at) VALUES ('x1', 'diver', 's1', 'permit', 1, 1)",
+        ),
+      ),
+    );
+
+    await db.customStatement(
+      'INSERT INTO documents (id, diver_id, site_id, type, created_at, '
+      "updated_at) VALUES ('x1', 'diver', 's1', 'permit', 1, 2) "
+      'ON CONFLICT (id) DO UPDATE SET site_id = excluded.site_id, '
+      'updated_at = excluded.updated_at',
+    );
+
+    expect(await rows(db, 'SELECT id FROM document_owner_links'), [
+      {'id': documentOwnerLinkId('x1', 'site', 's1')},
+    ]);
+    expect(await rows(db, 'SELECT site_id FROM documents'), [
+      {'site_id': null},
+    ]);
   });
 
   test('a link to the same owner is made once', () async {

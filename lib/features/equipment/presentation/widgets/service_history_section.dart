@@ -598,6 +598,13 @@ class _ServiceRecordTile extends ConsumerWidget {
     // category of work". Issue #829 asks for both, and the task is the one
     // that identifies the row, so it takes the title.
     final kindName = kindsById[record.serviceKindId]?.name;
+    // A time of day only when the diver gave one (issue #5851).
+    final minutes = record.serviceTimeMinutes;
+    final when = minutes == null
+        ? units.formatDate(record.serviceDate)
+        : '${units.formatDate(record.serviceDate)} '
+              '${l10n.formatter_connector_at} '
+              '${units.formatMinutesOfDay(minutes)}';
     final typeLabel = record.serviceCategory.label(l10n);
     // A firmware update names the version it installed (issue #5104).
     final status = ref.watch(firmwareStatusProvider(record.equipmentId));
@@ -641,9 +648,7 @@ class _ServiceRecordTile extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            kindName == null
-                ? units.formatDate(record.serviceDate)
-                : '$typeLabel · ${units.formatDate(record.serviceDate)}',
+            kindName == null ? when : '$typeLabel · $when',
             style: theme.textTheme.bodySmall,
           ),
           if (providerAndCost.isNotEmpty)

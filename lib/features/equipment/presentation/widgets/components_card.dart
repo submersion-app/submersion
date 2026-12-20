@@ -21,6 +21,7 @@ import 'package:submersion/features/equipment/presentation/widgets/component_rol
 import 'package:submersion/features/equipment/presentation/widgets/part_of_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
@@ -337,6 +338,9 @@ class _ComponentsListState extends State<_ComponentsList> {
   @override
   Widget build(BuildContext context) {
     return ReorderableListView(
+      onReorderStart: AppHaptics.of(context).reorderLifted,
+      onReorderEnd: AppHaptics.of(context).reorderDropped,
+
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       buildDefaultDragHandles: false,

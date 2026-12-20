@@ -1,0 +1,171 @@
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
+import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
+import 'package:submersion/features/media/data/services/media_import_service.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/data/services/species_tagging_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+
+/// Makes a picture from outside the app the cover of a species (issue
+/// #5771): the diver's own photo not yet in Submersion, or anyone else's.
+///
+/// The picture is linked where it lives, never copied. A picture the diver
+/// already has (on one of their records, or kept with no place) is reused;
+/// otherwise it is kept in the library with no place. Either way it is
+/// tagged with the species, so the cover query finds it, then made the
+/// cover, which makes it eligible for cloud copies.
+class SpeciesCoverAdopter {
+  SpeciesCoverAdopter({
+    required MediaImportService imports,
+    required MediaRepository media,
+    required ExistingMediaMatcher Function() matcher,
+    required LinkedGalleryAssets linkedGalleryAssets,
+    required SpeciesTaggingService tagging,
+    required SpeciesCoverRepository covers,
+    required void Function(String mediaId) enqueueUpload,
+    required Future<({String? storeId, bool takesOver})> Function() storeScope,
+  }) : _imports = imports,
+       _media = media,
+       _matcher = matcher,
+       _linked = linkedGalleryAssets,
+       _tagging = tagging,
+       _covers = covers,
+       _enqueueUpload = enqueueUpload,
+       _storeScope = storeScope;
+
+  final MediaImportService _imports;
+  final MediaRepository _media;
+
+  /// Built for each pick: a matcher holds a database, which a restore or a
+  /// library adopt can swap while the adopter lives.
+  final ExistingMediaMatcher Function() _matcher;
+  final LinkedGalleryAssets _linked;
+  final SpeciesTaggingService _tagging;
+  final SpeciesCoverRepository _covers;
+  final void Function(String mediaId) _enqueueUpload;
+
+  /// The store this device uploads to and whether it takes over rows
+  /// copied to another, as the backfill reads them.
+  final Future<({String? storeId, bool takesOver})> Function() _storeScope;
+  final _log = LoggerService.forClass(SpeciesCoverAdopter);
+
+  /// An unsaved item of [asset], as [adopt] would keep it, to show the
+  /// picture before it is adopted: the species page's sitting holds the
+  /// choice until Save (issue #5916). Writes nothing.
+  MediaItem previewOf(AssetInfo asset) => _imports.unsavedItemFor(asset);
+
+  /// Makes [asset] the cover of [speciesId] for [diverId] and returns its
+  /// media id. A failure before the cover is written leaves the old cover.
+  /// With [queueUpload] false the upload waits for the caller, which runs
+  /// [queueIfNewlyEligible] once its own transaction has committed.
+  Future<String> adopt({
+    required String diverId,
+    required String speciesId,
+    required AssetInfo asset,
+    bool queueUpload = true,
+  }) async {
+    try {
+      // The identity the import would give the row: a desktop pick is a
+      // file, anything else a photo library asset.
+      final path = asset.filePath;
+      final isFile = path != null && path.isNotEmpty;
+      final owned = await _matcher().match(
+        platformAssetId: isFile ? null : asset.id,
+        localPath: isFile ? path : null,
+        diverId: diverId,
+      );
+      final kept = owned != null
+          ? null
+          : await _media.findUnplacedMatch(
+              platformAssetId: isFile ? null : asset.id,
+              localPath: isFile ? path : null,
+            );
+      final mediaId = owned ?? kept ?? await _importKept(asset);
+      await _tagging.tagPhoto(mediaId: mediaId, speciesId: speciesId);
+      await _covers.setCover(
+        diverId: diverId,
+        speciesId: speciesId,
+        mediaId: mediaId,
+      );
+      if (queueUpload) await queueIfNewlyEligible(mediaId);
+      return mediaId;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to make a picture the cover of species $speciesId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Makes one of the species' own pictures the cover (a crop when
+  /// [identificationId] is set), and queues it for upload when that makes
+  /// it newly eligible: a photo kept with no place (issue #5771). With
+  /// [queueUpload] false the upload waits for the caller, as in [adopt].
+  Future<void> useTile({
+    required String diverId,
+    required String speciesId,
+    required String mediaId,
+    String? identificationId,
+    bool queueUpload = true,
+  }) async {
+    await _covers.setCover(
+      diverId: diverId,
+      speciesId: speciesId,
+      mediaId: mediaId,
+      identificationId: identificationId,
+    );
+    if (queueUpload) await queueIfNewlyEligible(mediaId);
+  }
+
+  /// Queues [mediaId] when a backfill would upload it now, by the
+  /// backfill's own rule (`MediaRepository.isUploadCandidate`): a photo kept
+  /// with no place becomes eligible by being a cover, while a row already
+  /// copied, another device's row or a web link is left alone.
+  ///
+  /// Best effort: the cover is already written, and a lookup that fails
+  /// only leaves the upload to the next backfill.
+  Future<void> queueIfNewlyEligible(String mediaId) async {
+    try {
+      final scope = await _storeScope();
+      final candidate = await _media.isUploadCandidate(
+        mediaId,
+        storeId: scope.storeId,
+        takesOver: scope.takesOver,
+      );
+      if (candidate) _enqueueUpload(mediaId);
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not check whether cover $mediaId needs uploading',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  Future<String> _importKept(AssetInfo asset) async {
+    // Queued only once it is the cover: until then it is not uploadable,
+    // and a failed tag or cover write must upload nothing.
+    final result = await _imports.importPhotosUnplaced(
+      selectedAssets: [asset],
+      queueUploads: false,
+    );
+    if (result.failures.isNotEmpty) {
+      throw StateError(result.failures.values.first);
+    }
+    if (result.imported.isNotEmpty) return result.imported.single.id;
+    // Skipped as a picture already kept with no place, under the asset id
+    // of the device that kept it (#885): the row this device knows it by.
+    if (asset.filePath == null || asset.filePath!.isEmpty) {
+      for (final row in await _media.getGalleryLinksUnplaced()) {
+        if ((await _linked.idsOnThisDevice([row])).contains(asset.id)) {
+          return row.id;
+        }
+      }
+    }
+    throw StateError('The picture was not imported');
+  }
+}

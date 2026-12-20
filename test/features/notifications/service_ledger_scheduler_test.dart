@@ -148,12 +148,12 @@ void main() {
       // whenever the run happens near midnight and the 14-day window
       // crosses a daylight-saving change, and .day then disagrees.
       final expectedDay = DateTime(
-        trip.startDate.year,
-        trip.startDate.month,
-        trip.startDate.day - 14,
+        trip.startDate!.year,
+        trip.startDate!.month,
+        trip.startDate!.day - 14,
       );
       expect(reminder.fireAt.day, expectedDay.day);
-      expect(reminder.fireAt.isBefore(trip.startDate), isTrue);
+      expect(reminder.fireAt.isBefore(trip.startDate!), isTrue);
     },
   );
 

@@ -672,7 +672,7 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
   /// Extra lines under a revision entry: the source it belongs to when the
   /// dive has more than one, so two "Computer Import" entries can be told
   /// apart, and what a legacy entry is. Sources sharing a name are told
-  /// apart by file, as the cylinder rows do ([tankSourceName]).
+  /// apart by file ([tankSourceName]).
   List<String> _revisionDetails(
     BuildContext context,
     ProfileSeriesRevision revision,

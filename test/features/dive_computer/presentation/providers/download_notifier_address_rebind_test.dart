@@ -74,7 +74,9 @@ void main() {
     when(
       service.startDownload(any, fingerprint: anyNamed('fingerprint')),
     ).thenAnswer((_) async {});
-    when(repository.updateComputer(any)).thenAnswer((invocation) async {
+    when(
+      repository.updateComputer(any, downloadStart: anyNamed('downloadStart')),
+    ).thenAnswer((invocation) async {
       updates.add(invocation.positionalArguments.first as DiveComputer);
     });
     notifier = DownloadNotifier(service: service, repository: repository);
@@ -205,7 +207,12 @@ void main() {
       );
       await pumpEventQueue();
       expect(updates, isEmpty);
-      verifyNever(repository.updateComputer(any));
+      verifyNever(
+        repository.updateComputer(
+          any,
+          downloadStart: anyNamed('downloadStart'),
+        ),
+      );
     });
 
     // The completion handler fires the persist without awaiting it, so the
@@ -219,7 +226,12 @@ void main() {
         const secondStaleAddress = 'A1B2C3D4-0000-4000-8000-000000000001';
         const secondFreshAddress = 'A1B2C3D4-0000-4000-8000-000000000002';
         final firstWrite = Completer<void>();
-        when(repository.updateComputer(any)).thenAnswer((invocation) async {
+        when(
+          repository.updateComputer(
+            any,
+            downloadStart: anyNamed('downloadStart'),
+          ),
+        ).thenAnswer((invocation) async {
           updates.add(invocation.positionalArguments.first as DiveComputer);
           if (updates.length == 1) await firstWrite.future;
         });

@@ -12,6 +12,7 @@ DiveTank _tank(
   String? computerId,
   String? sourceId,
   List<String>? sharedComputerIds,
+  String? transmitterSerial,
 }) => DiveTank(
   id: id,
   role: role,
@@ -19,6 +20,7 @@ DiveTank _tank(
   computerId: computerId,
   sourceId: sourceId,
   sharedComputerIds: sharedComputerIds,
+  transmitterSerial: transmitterSerial,
 );
 
 Set<String> _counted(
@@ -73,6 +75,88 @@ void main() {
         _counted([
           _tank('a', o2: 32, computerId: 'primary'),
           _tank('b', role: TankRole.stage, o2: 32.4, computerId: 'other'),
+        ]),
+        {'a'},
+      );
+    });
+
+    test('the other side of a sidemount pair on another computer counts '
+        '(issue #5810)', () {
+      // Each computer logged one side on one transmitter: one gas, both a
+      // bottom gas, but two cylinders.
+      expect(
+        _counted([
+          _tank(
+            'r',
+            role: TankRole.sidemountRight,
+            o2: 33,
+            computerId: 'primary',
+          ),
+          _tank('l', role: TankRole.sidemountLeft, o2: 33, computerId: 'other'),
+        ]),
+        {'r', 'l'},
+      );
+    });
+
+    test('another computer\'s copy of one sidemount side is a copy', () {
+      expect(
+        _counted([
+          _tank(
+            'r',
+            role: TankRole.sidemountRight,
+            o2: 33,
+            computerId: 'primary',
+          ),
+          _tank(
+            'l',
+            role: TankRole.sidemountLeft,
+            o2: 33,
+            computerId: 'primary',
+          ),
+          _tank(
+            'l2',
+            role: TankRole.sidemountLeft,
+            o2: 33,
+            computerId: 'other',
+          ),
+        ]),
+        {'r', 'l'},
+      );
+    });
+
+    test('a cylinder on a transmitter of its own counts (issue #5810)', () {
+      expect(
+        _counted([
+          _tank('a', o2: 32, computerId: 'primary', transmitterSerial: '1'),
+          _tank('b', o2: 32, computerId: 'other', transmitterSerial: '2'),
+        ]),
+        {'a', 'b'},
+      );
+      // One transmitter is one cylinder, whatever side each computer said.
+      expect(
+        _counted([
+          _tank(
+            'r',
+            role: TankRole.sidemountRight,
+            o2: 33,
+            computerId: 'primary',
+            transmitterSerial: '1',
+          ),
+          _tank(
+            'l',
+            role: TankRole.sidemountLeft,
+            o2: 32,
+            computerId: 'other',
+            transmitterSerial: '1',
+          ),
+        ]),
+        {'r'},
+      );
+      // One transmitter paired to both computers is one cylinder.
+      expect(
+        _counted([
+          _tank('a', o2: 32, computerId: 'primary', transmitterSerial: '1'),
+          _tank('b', o2: 32, computerId: 'other', transmitterSerial: '1'),
         ]),
         {'a'},
       );

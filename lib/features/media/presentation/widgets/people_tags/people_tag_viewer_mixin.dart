@@ -14,7 +14,6 @@ import 'package:submersion/features/media/presentation/editing/photo_edit_fields
 import 'package:submersion/features/media/presentation/editing/photo_held_writes.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
-import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/helpers/face_box_geometry.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/add_to_dive_offer.dart';
@@ -24,9 +23,10 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Whether a face box can be placed on [item] here (issue #1745). A photo
 /// needs its size known, to map a tap onto it. A video also needs a player
-/// that is ready on this device: a connector video only ever shows its
-/// poster, and a missing file never loads. Where it cannot, tag mode offers
-/// only "Tag without a spot".
+/// that is ready on this device: a Lightroom video, or an Immich one without
+/// the key here, shows only its poster, and a missing file never loads.
+/// An Immich video streamed with the key plays like any other. Where it
+/// cannot, tag mode offers only "Tag without a spot".
 bool canPlaceSpot(
   MediaItem item, {
   required bool videoReady,
@@ -34,7 +34,7 @@ bool canPlaceSpot(
 }) {
   if (imageSize == null || imageSize.isEmpty) return false;
   if (!item.isVideo) return true;
-  return videoReady && item.sourceType != MediaSourceType.serviceConnector;
+  return videoReady;
 }
 
 /// What the gallery's pages need from the viewer's tag mode: whether it is
@@ -262,7 +262,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
         createdAt: now,
         updatedAt: now,
       ),
-      buddyName: choice is BuddyChoice ? choice.buddy.name : null,
+      buddyName: choice is BuddyChoice ? choice.buddy.labelWithSuffix : null,
     );
     _holdPeople(
       session,
@@ -298,7 +298,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
         diverId: choice is MeChoice ? choice.diverId : null,
         updatedAt: DateTime.now(),
       ),
-      buddyName: choice is BuddyChoice ? choice.buddy.name : null,
+      buddyName: choice is BuddyChoice ? choice.buddy.labelWithSuffix : null,
     );
     _holdPeople(
       session,

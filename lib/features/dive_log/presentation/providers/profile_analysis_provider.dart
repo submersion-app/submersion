@@ -9,6 +9,7 @@ import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/features/dive_log/domain/services/computer_consumption_inputs.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_gas_drawdowns.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
@@ -1605,28 +1606,40 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     // split follows time and ambient pressure alone, so the curve would be
     // flat at the dive's mean by construction and look like a measured
     // trend. Its segment and phase rows still carry the same totals and
-    // mean. A computer's own analysis splits its own
-    // series' drop: the logged start and end pressures of a cylinder two
-    // computers shared are the primary's.
+    // mean. A computer's own analysis reads the cylinders as its segment
+    // card does ([computerConsumptionInputs]): its own series' drop on a
+    // cylinder it logged, and every cylinder only another computer logged
+    // too, so the curve is the diver's whole consumption (issue #5810). Its
+    // readings may all be another computer's: a computer that logged its
+    // cylinder by hand still draws the curve its partner's transmitter
+    // shapes.
     List<double>? consumptionPressures;
-    if (pressures != null &&
-        scopedTankPressures != null &&
-        dive.diveMode == DiveMode.oc) {
+    final consumption = computerId == null || dive.diveMode != DiveMode.oc
+        ? null
+        : computerConsumptionInputs(
+            tanks: dive.tanks,
+            computerId: computerId,
+            gasSwitches: await repository.getGasSwitchesForDive(diveId),
+            ownPressures: scopedTankPressures ?? const {},
+            sourceProfiles: (await ref.watch(
+              sourceProfilesProvider(diveId).future,
+            )).values,
+            divePressures:
+                cylindersOnlyOthersLogged(dive.tanks, computerId).isEmpty
+                ? const {}
+                : await ref
+                      .watch(tankPressureRepositoryProvider)
+                      .getTankPressuresForDive(diveId),
+          );
+    final shapedByReadings = consumption == null
+        ? pressures != null && scopedTankPressures != null
+        : consumption.tankPressures.isNotEmpty;
+    if (shapedByReadings && dive.diveMode == DiveMode.oc) {
       final drawdowns = DiveGasDrawdowns.of(
         profile: profile,
-        tanks: computerId == null
-            ? tanks
-            : [
-                for (final t in tanks)
-                  (scopedTankPressures[t.id]?.isNotEmpty ?? false)
-                      ? t.copyWith(
-                          clearStartPressure: true,
-                          clearEndPressure: true,
-                        )
-                      : t,
-              ],
-        gasSwitches: await scopedGasSwitches(),
-        tankPressures: scopedTankPressures,
+        tanks: consumption?.tanks ?? tanks,
+        gasSwitches: consumption?.gasSwitches ?? await scopedGasSwitches(),
+        tankPressures: consumption?.tankPressures ?? scopedTankPressures,
         environment: environment,
         gasModel: GasModel.ideal,
         runtimeSeconds: computerId == null

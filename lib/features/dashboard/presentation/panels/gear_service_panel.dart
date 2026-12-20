@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
@@ -8,10 +9,14 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_whole_rows.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/equipment_service_navigation.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_marks_line.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_status_providers.dart';
 import 'package:submersion/features/firmware/presentation/widgets/home_firmware_rows.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -25,6 +30,7 @@ class GearServicePanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final units = ref.watch(unitFormatterProvider);
     final bars = ref.watch(homeGearServiceProvider);
     final list = bars.value ?? const <GearServiceBar>[];
     // Firmware updates follow the service bars (issue #5104).
@@ -55,7 +61,8 @@ class GearServicePanel extends ConsumerWidget {
       semanticsValue: !bars.hasValue
           ? ''
           : list.isNotEmpty
-          ? '${list.first.itemName} ${gearRemainingText(l10n, list.first.status)}'
+          ? '${_barSemantics(l10n, units, list.first)} '
+                '${gearRemainingText(l10n, list.first.status)}'
           // With no clocks the panel shows its firmware updates (#5104).
           : updates.isNotEmpty
           ? '${updates.first.item.name} '
@@ -101,13 +108,20 @@ class GearServicePanel extends ConsumerWidget {
             for (final bar in b)
               if (bar.status.severity == ServiceClockSeverity.ok) bar,
           ].take(firmwareRoom - firmwareShown);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
+          // Whole rows only: a cut between a two-line row's name and the
+          // line that tells it apart would read like its namesake (#5622).
+          // Every row ends in HomeBarRow's bottom padding, the firmware
+          // lines too, so that padding is the slack.
+          return HomeWholeRows(
+            slack: HomeBarRow.bottomPadding,
             children: [
-              for (final bar in due) _barRow(l10n, bar),
-              if (updates.isNotEmpty)
-                HomeFirmwareRows(updates: updates, limit: firmwareRoom),
-              for (final bar in healthy) _barRow(l10n, bar),
+              for (final bar in due) _barRow(l10n, units, bar),
+              ...homeFirmwareRowList(
+                context,
+                updates: updates,
+                limit: firmwareRoom,
+              ),
+              for (final bar in healthy) _barRow(l10n, units, bar),
             ],
           );
         },
@@ -116,8 +130,25 @@ class GearServicePanel extends ConsumerWidget {
   }
 }
 
-Widget _barRow(AppLocalizations l10n, GearServiceBar bar) => HomeBarRow(
-  label: bar.itemName,
+// The row names the item and the service due (issue #5622). What tells
+// same-named gear apart goes on a line of its own, with the service type,
+// so a long name can never cut it off, and the service type gives way
+// before the marks do (GearMarksLine); without marks, the service type
+// follows the name. The value is never cut.
+Widget _barRow(
+  AppLocalizations l10n,
+  UnitFormatter units,
+  GearServiceBar bar,
+) => HomeBarRow(
+  label: bar.marks.isEmpty
+      ? withServiceKind(bar.itemName, bar.status.kind.name)
+      : bar.itemName,
+  detail: bar.marks.isEmpty
+      ? null
+      : GearMarksLine(
+          marks: gearMarksText(l10n, units, bar.marks),
+          serviceKind: bar.status.kind.name,
+        ),
   value: gearRemainingText(l10n, bar.status),
   fraction: bar.fraction,
   tone: switch (bar.status.severity) {
@@ -125,6 +156,16 @@ Widget _barRow(AppLocalizations l10n, GearServiceBar bar) => HomeBarRow(
     ServiceClockSeverity.dueSoon => HomeBarTone.warn,
     _ => HomeBarTone.ok,
   },
+);
+
+/// A bar's row read as one line: the item, its marks and the service due.
+String _barSemantics(
+  AppLocalizations l10n,
+  UnitFormatter units,
+  GearServiceBar bar,
+) => withServiceKind(
+  gearAlertNameText(l10n, units, GearAlertName(bar.itemName, bar.marks)),
+  bar.status.kind.name,
 );
 
 /// What is left on a service clock, in the measure that runs out first:

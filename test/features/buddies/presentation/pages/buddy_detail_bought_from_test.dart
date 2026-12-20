@@ -28,6 +28,25 @@ void main() {
     expect(find.text('Apeks XTX50'), findsOneWidget);
   });
 
+  testWidgets('the title names the buddy with its suffix (issue #5795)', (
+    tester,
+  ) async {
+    await pumpBuddyPage(
+      tester,
+      buddy: alex.copyWith(nameSuffix: 'Egypt'),
+      equipment: [
+        EquipmentItem(
+          id: 'reg',
+          name: 'Apeks XTX50',
+          type: EquipmentType.regulator,
+          sellerBuddyId: alex.id,
+        ),
+      ],
+    );
+
+    expect(find.text('Bought from Alex (Egypt)'), findsOneWidget);
+  });
+
   testWidgets('a buddy who sold nothing shows no trace of it', (tester) async {
     await pumpBuddyPage(tester);
 

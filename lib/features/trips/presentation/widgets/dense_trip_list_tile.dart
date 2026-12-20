@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/trips/presentation/widgets/trip_country_flag
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Single-row flat tile for the trip list (maximum density).
@@ -58,111 +60,95 @@ class DenseTripListTile extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final startStr = units.formatMonthDayWithYear(trip.startDate);
     final endStr = units.formatMonthDayWithYear(trip.endDate);
-    final dateRangeStr = '$startStr - $endStr';
+    final dateRangeStr = trip.hasDates
+        ? '$startStr - $endStr'
+        : context.l10n.trips_list_datesNotSet;
 
-    return Semantics(
-      button: true,
-      label: '${trip.name}, $dateRangeStr',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: rowColor,
-          border: Border(
-            bottom: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-              width: 0.5,
-            ),
+    return EntityListItem(
+      layout: EntityListItemLayout.dense,
+      color: rowColor,
+      onTap: onTap,
+      semanticsLabel: '${trip.name}, $dateRangeStr',
+      selected: isSelected,
+      wrapInk: (ink) => UpcomingTripStripe(show: isUpcoming, child: ink),
+      child: Row(
+        children: [
+          SelectionCheckboxSlot(
+            isSelectionMode: isSelectionMode,
+            isChecked: isChecked,
+            onChanged: onCheckChanged,
+            gap: Spacing.s8,
           ),
-        ),
-        child: UpcomingTripStripe(
-          show: isUpcoming,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: kRecordRowDenseHorizontalPadding,
-                vertical: 10,
-              ),
-              child: Row(
-                children: [
-                  SelectionCheckboxSlot(
-                    isSelectionMode: isSelectionMode,
-                    isChecked: isChecked,
-                    onChanged: onCheckChanged,
-                    gap: 8,
-                  ),
-                  // Trip name (expanded), then how it nests
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            trip.name,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(fontWeight: FontWeight.w600),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        TripCountryFlags(tripId: trip.id, maxFlags: 3, gap: 6),
-                        if (nestingNote != null) ...[
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              nestingNote!,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: secondaryTextColor),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ],
+          // Trip name (expanded), then how it nests
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    trip.name,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  if (showSharedBadge) ...[
-                    const SizedBox(width: 6),
-                    Tooltip(
-                      message:
-                          context.l10n.accessibility_label_sharedWithProfiles,
-                      child: Icon(
-                        Icons.people_outline,
-                        size: 16,
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(width: 8),
-                  // Abbreviated date range (~100px)
-                  SizedBox(
-                    width: 100,
+                ),
+                TripCountryFlags(tripId: trip.id, maxFlags: 3, gap: Spacing.s6),
+                if (nestingNote != null) ...[
+                  const SizedBox(width: Spacing.s8),
+                  Flexible(
                     child: Text(
-                      dateRangeStr,
+                      nestingNote!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: secondaryTextColor,
                       ),
                       overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Dive count (~40px)
-                  SizedBox(
-                    width: 40,
-                    child: Text(
-                      '${tripWithStats.diveCount}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: secondaryTextColor,
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                  RecordListChevron(
-                    size: RecordListChevron.denseSize,
-                    color: secondaryTextColor,
                   ),
                 ],
-              ),
+              ],
             ),
           ),
-        ),
+          if (showSharedBadge) ...[
+            const SizedBox(width: Spacing.s6),
+            Tooltip(
+              message: context.l10n.accessibility_label_sharedWithProfiles,
+              child: Icon(
+                Icons.people_outline,
+                size: 16,
+                color: colorScheme.primary,
+              ),
+            ),
+          ],
+          const SizedBox(width: Spacing.s8),
+          // Abbreviated date range (~100px)
+          SizedBox(
+            width: 100,
+            child: Text(
+              dateRangeStr,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: secondaryTextColor),
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+            ),
+          ),
+          const SizedBox(width: Spacing.s8),
+          // Dive count (~40px)
+          SizedBox(
+            width: 40,
+            child: Text(
+              '${tripWithStats.diveCount}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: secondaryTextColor),
+              textAlign: TextAlign.right,
+            ),
+          ),
+          RecordListChevron(
+            size: RecordListChevron.denseSize,
+            color: secondaryTextColor,
+          ),
+        ],
       ),
     );
   }

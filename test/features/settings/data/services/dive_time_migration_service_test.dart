@@ -127,8 +127,8 @@ void main() {
               TripsCompanion.insert(
                 id: 't1',
                 name: 'Trip',
-                startDate: DateTime(2026, 7, 1).millisecondsSinceEpoch,
-                endDate: DateTime(2026, 7, 1).millisecondsSinceEpoch,
+                startDate: Value(DateTime(2026, 7, 1).millisecondsSinceEpoch),
+                endDate: Value(DateTime(2026, 7, 1).millisecondsSinceEpoch),
                 createdAt: 1,
                 updatedAt: 1,
               ),

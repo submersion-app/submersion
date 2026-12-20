@@ -6,6 +6,7 @@ import 'package:submersion/core/services/export/csv/codec/csv_attribute_codec.da
 import 'package:submersion/core/services/export/csv/codec/csv_column.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_list_codec.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
@@ -166,6 +167,27 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           (stray ? strays : attributes).add(_attribute(parsed));
         }
       }
+      // A curated value whose dependency the row does not meet, such as a
+      // DIN thread without a DIN connection (issue #5808), is kept as the
+      // diver's own field, like a stray choice: as a curated one the save
+      // would drop it.
+      final curatedText = {
+        for (final a in attributes)
+          if (a['isCustom'] != true)
+            a['key'] as String: a['valueText'] as String?,
+      };
+      final unmet = [
+        for (final a in attributes)
+          if (a['isCustom'] != true)
+            if (EquipmentAttributeCatalog.defFor(a['key'] as String)
+                case final def?
+                when !attributeDependencyMet(def, (k) => curatedText[k]))
+              a,
+      ];
+      attributes.removeWhere(unmet.contains);
+      strays.addAll([
+        for (final a in unmet) {...a, 'isCustom': true},
+      ]);
       attributes.addAll(strays);
 
       final lastService = table.date(row, 'Last Service');

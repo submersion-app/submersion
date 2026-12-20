@@ -41,6 +41,16 @@ void main() {
     centers: {anchor.id: anchor},
   );
 
+  test('a linked buddy reads with its name suffix (issue #5795)', () {
+    final egypt = anna.copyWith(nameSuffix: 'Egypt');
+    final seller = resolveEquipmentSeller(
+      item(retailer: 'Anna', buddy: 'b1'),
+      buddies: {egypt.id: egypt},
+      centers: const {},
+    )!;
+    expect(seller.name, 'Anna B. (Egypt)');
+  });
+
   test('a linked buddy reads with its current name, not the snapshot', () {
     final seller = resolve(item(retailer: 'Anna', buddy: 'b1'))!;
     expect(seller.kind, EquipmentSellerKind.buddy);

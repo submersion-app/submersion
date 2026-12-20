@@ -93,6 +93,8 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
     DiveColumnFilterKind.number,
     decimals: 1,
   ),
+  // The dive's own altitude, else its site's, shown whole (#5783).
+  DiveField.altitude: DiveColumnFilter('altitude', DiveColumnFilterKind.number),
   DiveField.waterTemp: DiveColumnFilter(
     'waterTemp',
     DiveColumnFilterKind.number,
@@ -193,7 +195,6 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
 /// Columns with no registry field: their header menu offers only Hide.
 const Set<DiveField> kUnfilterableDiveColumns = {
   DiveField.currentDirection,
-  DiveField.altitude,
   DiveField.surfacePressure,
   DiveField.windSpeed,
   DiveField.cloudCover,

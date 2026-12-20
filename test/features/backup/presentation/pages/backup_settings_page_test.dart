@@ -407,7 +407,7 @@ void main() {
       tempDir = await Directory.systemTemp.createTemp('bsp_restore_');
       // Created synchronously here: real file IO started inside a
       // testWidgets body never completes (fake-async zone).
-      pickedPath = '${tempDir.path}/picked.db';
+      pickedPath = p.join(tempDir.path, 'picked.db');
       File(pickedPath).writeAsStringSync('db');
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();

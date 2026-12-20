@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -86,6 +87,9 @@ void main() {
     List<Diver> divers = const [],
     String? ownerReferenceDiverId,
     String? Function(String equipmentId)? overlapNote,
+    void Function(EquipmentItem)? onTap,
+    Locale locale = const Locale('en'),
+    bool showServiceStatus = false,
   }) => ProviderScope(
     overrides: [
       allDiversProvider.overrideWith((ref) async => divers),
@@ -94,15 +98,18 @@ void main() {
       settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       equipmentComponentsIndexProvider.overrideWith((ref) async => template),
       activeComponentIdsProvider.overrideWith((ref) async => activeParts),
+      equipmentRollupClockProvider.overrideWith((ref) async => const {}),
     ],
     child: MaterialApp(
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: DiveGearTreeView(
             links: gear ?? links,
+            onTap: onTap,
+            showServiceStatus: showServiceStatus,
             onRemovePart: onRemovePart,
             onRemoveSubtree: onRemoveSubtree,
             onRemoveSet: onRemoveSet,
@@ -152,6 +159,9 @@ void main() {
       ),
     ], const []);
 
+    // A dense row carries the owner as the compact icon (issue #5542),
+    // naming them in its tooltip, so the badge costs the name no width
+    // (issue #5859).
     testWidgets('gear another profile owns shows its owner', (tester) async {
       await tester.pumpWidget(
         build(
@@ -163,10 +173,42 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('equipment-owner-chip-owner')),
+        find.byKey(const ValueKey('equipment-owner-icon-owner')),
         findsOneWidget,
       );
-      expect(find.text('Bill'), findsOneWidget);
+      expect(find.byTooltip('Bill'), findsOneWidget);
+    });
+
+    testWidgets('the owner icon counts toward the room a name keeps', (
+      tester,
+    ) async {
+      // 332 wide leaves this row's name just enough room beside the type
+      // column, until the owner's icon takes its share.
+      tester.view.physicalSize = const Size(332, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<Rect> labelOver(String reference) async {
+        await tester.pumpWidget(
+          build(
+            arrangement: EquipmentArrangement.defaults,
+            gear: ownersReg,
+            divers: divers,
+            ownerReferenceDiverId: reference,
+            onTap: (_) {},
+            rowTrailing: (_) => const SizedBox.square(dimension: 48),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getRect(
+          find.byKey(const ValueKey('equipment-group-header-regulator')),
+        );
+      }
+
+      final tile = find.byKey(const ValueKey('gear-row-reg'));
+      final own = await labelOver('owner');
+      expect(own.right, lessThanOrEqualTo(tester.getRect(tile).left));
+      final shared = await labelOver('wife');
+      expect(shared.bottom, lessThanOrEqualTo(tester.getRect(tile).top));
     });
 
     testWidgets('the dive diver own gear shows no chip', (tester) async {
@@ -180,7 +222,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('equipment-owner-chip-owner')),
+        find.byKey(const ValueKey('equipment-owner-icon-owner')),
         findsNothing,
       );
     });
@@ -481,5 +523,326 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.info_outline), findsNothing);
     });
+  });
+
+  // A grouped list names each type in a column at the left, beside the
+  // type's first row, rather than on a heading row of its own: most types
+  // on a dive hold one item, so a heading row nearly doubled the card's
+  // height (issue #5859).
+  group('type gutter (issue #5859)', () {
+    final rig = gearLinksFor(
+      [
+        item('mask', 'Cressi mask', EquipmentType.mask),
+        item('teric1', 'Teric black', EquipmentType.computer),
+        item('teric2', 'Teric bronze', EquipmentType.computer),
+        item('reg', 'Cold water reg', EquipmentType.regulator),
+        item('hose', 'Long hose', EquipmentType.hose),
+      ],
+      const [GearProvenance(equipmentId: 'hose', viaEquipmentId: 'reg')],
+    );
+    const grouped = EquipmentArrangement.defaults;
+    Finder header(EquipmentType type) =>
+        find.byKey(ValueKey('equipment-group-header-${type.name}'));
+    Finder row(String id) => find.byKey(ValueKey('gear-row-$id'));
+
+    testWidgets('a type label sits beside its first row, not above it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      for (final (type, id) in [
+        (EquipmentType.mask, 'mask'),
+        (EquipmentType.computer, 'teric1'),
+        (EquipmentType.regulator, 'reg'),
+      ]) {
+        final label = tester.getRect(header(type));
+        final tile = tester.getRect(row(id));
+        expect(label.right, lessThanOrEqualTo(tile.left), reason: id);
+        expect(label.center.dy, closeTo(tile.center.dy, 1), reason: id);
+      }
+    });
+
+    testWidgets('every top-level row starts at the same column', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      final lefts = {
+        for (final id in ['mask', 'teric1', 'teric2', 'reg'])
+          tester.getTopLeft(row(id)).dx,
+      };
+      expect(lefts, hasLength(1));
+      // The second computer shares its type's label: no label of its own.
+      expect(header(EquipmentType.computer), findsOneWidget);
+    });
+
+    testWidgets('no row is spent on a heading', (tester) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      final groupedHeight = tester
+          .getSize(find.byType(DiveGearTreeView))
+          .height;
+      await tester.pumpWidget(build(arrangement: flat, gear: rig));
+      await tester.pumpAndSettle();
+      final flatHeight = tester.getSize(find.byType(DiveGearTreeView)).height;
+      expect(groupedHeight, closeTo(flatHeight, 1));
+    });
+
+    testWidgets('parts indent past the gutter, under their assembly', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(arrangement: grouped, gear: rig));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Show parts'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(row('hose')).dx,
+        greaterThan(tester.getTopLeft(row('reg')).dx),
+      );
+    });
+
+    testWidgets('a flat list has no gutter', (tester) async {
+      await tester.pumpWidget(build(arrangement: flat, gear: rig));
+      await tester.pumpAndSettle();
+      final treeLeft = tester.getTopLeft(find.byType(DiveGearTreeView)).dx;
+      expect(tester.getTopLeft(row('mask')).dx, treeLeft);
+      expect(find.byType(EquipmentGroupHeader), findsNothing);
+    });
+
+    // How many lines [text]'s characters from [from] to [to] fall on, in
+    // the paragraph that renders [text].
+    int linesSpanned(WidgetTester tester, String text, int from, int to) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+      return paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: from, extentOffset: to),
+          )
+          .map((box) => box.top)
+          .toSet()
+          .length;
+    }
+
+    testWidgets('large text keeps every word of a type name whole', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: build(arrangement: grouped, gear: rig),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // "Computer" of "Dive Computer" stays on one line.
+      expect(linesSpanned(tester, 'Dive Computer', 5, 13), 1);
+    });
+
+    testWidgets('on a phone a long type name wraps between its words', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          gear: gearLinksFor([
+            item('teric', 'Teric black', EquipmentType.computer),
+          ], const []),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.computer));
+      final tile = tester.getRect(row('teric'));
+      // Still beside the row, wrapped onto two lines rather than widening
+      // the column to the whole name, and never inside "Computer".
+      expect(label.right, lessThanOrEqualTo(tile.left));
+      expect(linesSpanned(tester, 'Dive Computer', 0, 13), 2);
+      expect(linesSpanned(tester, 'Dive Computer', 5, 13), 1);
+    });
+
+    testWidgets('a Japanese type name wraps between characters, as CJK '
+        'text may', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          locale: const Locale('ja'),
+          gear: gearLinksFor([
+            item('teric', 'Teric black', EquipmentType.computer),
+          ], const []),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // The whole name is no single unbreakable word: the column keeps to
+      // its cap rather than growing to the name's full width.
+      expect(
+        tester.getSize(header(EquipmentType.computer)).width,
+        lessThanOrEqualTo(360 * DiveGearTreeView.maxGutterScreenShare),
+      );
+    });
+
+    testWidgets('the service dot counts toward the room a name keeps', (
+      tester,
+    ) async {
+      // 328 wide leaves the regulator's name just enough room beside the
+      // type column, until a present-tense view reserves the dot's place.
+      tester.view.physicalSize = const Size(328, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<Rect> labelWith({required bool serviceStatus}) async {
+        await tester.pumpWidget(
+          build(
+            arrangement: grouped,
+            gear: gearLinksFor([
+              item('reg', 'Cold water reg', EquipmentType.regulator),
+            ], const []),
+            onTap: (_) {},
+            rowTrailing: (_) => const SizedBox.square(dimension: 48),
+            showServiceStatus: serviceStatus,
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getRect(header(EquipmentType.regulator));
+      }
+
+      final past = await labelWith(serviceStatus: false);
+      expect(past.right, lessThanOrEqualTo(tester.getRect(row('reg')).left));
+      final present = await labelWith(serviceStatus: true);
+      expect(present.bottom, lessThanOrEqualTo(tester.getRect(row('reg')).top));
+    });
+
+    testWidgets('wherever the column shows, every name keeps its room', (
+      tester,
+    ) async {
+      // The invariant behind the fallback, checked across phone widths:
+      // the width ListTile hands a row's title, after its icon and its
+      // trailing controls with their gap, never drops below minNameWidth.
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      final one = gearLinksFor([
+        item('reg', 'Cold water reg', EquipmentType.regulator),
+      ], const []);
+      for (var width = 300.0; width <= 420; width += 2) {
+        tester.view.physicalSize = Size(width, 800);
+        await tester.pumpWidget(
+          build(
+            arrangement: grouped,
+            gear: one,
+            onTap: (_) {},
+            rowTrailing: (_) => const SizedBox.square(dimension: 48),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final label = tester.getRect(header(EquipmentType.regulator));
+        if (label.right > tester.getRect(row('reg')).left) continue;
+        final title = tester.renderObject<RenderParagraph>(
+          find.text('Cold water reg'),
+        );
+        expect(
+          title.constraints.maxWidth,
+          greaterThanOrEqualTo(DiveGearTreeView.minNameWidth),
+          reason: 'at $width wide',
+        );
+      }
+    });
+
+    testWidgets('a spaced slash stays with the word before it', (tester) async {
+      // No line may start with "/", so "galleggiante /" is one piece the
+      // column must hold whole.
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          locale: const Locale('it'),
+          gear: gearLinksFor([
+            item('arm', 'Arm', EquipmentType.floatArm),
+          ], const []),
+        ),
+      );
+      await tester.pumpAndSettle();
+      const name = 'Braccio galleggiante / Galleggiante';
+      expect(linesSpanned(tester, name, 8, 22), 1);
+    });
+
+    testWidgets('a label that would need more than three lines goes back '
+        'to headings', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+          child: build(
+            arrangement: grouped,
+            locale: const Locale('ja'),
+            gear: gearLinksFor([
+              item('teric', 'Teric black', EquipmentType.computer),
+            ], const []),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.computer));
+      expect(label.bottom, lessThanOrEqualTo(tester.getRect(row('teric')).top));
+    });
+
+    testWidgets('a list too narrow for the column goes back to headings', (
+      tester,
+    ) async {
+      // The edit card on a phone: the regulator is behind its template, so
+      // its row carries update, expand and remove beside its name.
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          gear: rig,
+          onRemoveSubtree: (_) {},
+          onRemovePart: (_) {},
+          onUpdateAssembly: (_) {},
+          template: grownTemplate,
+          activeParts: const {'hose', 'first'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.regulator));
+      final tile = tester.getRect(row('reg'));
+      expect(label.bottom, lessThanOrEqualTo(tile.top));
+      expect(tester.getTopLeft(row('mask')).dx, tile.left);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the same edit card on a wide screen keeps the column', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        build(
+          arrangement: grouped,
+          gear: rig,
+          onRemoveSubtree: (_) {},
+          onRemovePart: (_) {},
+          onUpdateAssembly: (_) {},
+          template: grownTemplate,
+          activeParts: const {'hose', 'first'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.getRect(header(EquipmentType.regulator));
+      final tile = tester.getRect(row('reg'));
+      expect(label.right, lessThanOrEqualTo(tile.left));
+    });
+  });
+
+  testWidgets('rows are compact', (tester) async {
+    await tester.pumpWidget(build(arrangement: flat));
+    await tester.pumpAndSettle();
+    final tile = tester.widget<ListTile>(
+      find.byKey(const ValueKey('gear-row-mask')),
+    );
+    expect(tile.dense, isTrue);
+    expect(tile.visualDensity, VisualDensity.compact);
   });
 }

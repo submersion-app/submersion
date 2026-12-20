@@ -28,7 +28,7 @@ class LabInterventionChips extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final draft = ref.watch(labDraftProvider(diveId));
     final notifier = ref.read(labDraftProvider(diveId).notifier);
-    String tankName(String id) => labTankName(inputs.tanks, id);
+    String tankName(String id) => labTankName(l10n, inputs.tanks, id);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

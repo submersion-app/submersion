@@ -10,6 +10,7 @@ import 'package:submersion/features/data_quality/domain/quality_thresholds.dart'
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector.dart';
 import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 
 /// Flags recorded gas/depth combinations that contradict physics or
 /// procedure: the recorded mix or the recorded switch depth is wrong.
@@ -27,8 +28,11 @@ class GasModDetector extends QualityDetector {
   /// 5: the time an impossible mix is breathed is not judged (issue #4714);
   /// the bump retires the ppO2 findings a mix stored 100 times too high
   /// raised.
+  /// 6: the starting gas follows the cylinder role, not the sort order
+  /// (issue #5607); the bump retires the ppO2 findings a deco bottle sorted
+  /// first raised.
   @override
-  int get version => 5;
+  int get version => 6;
   @override
   QualityCategory get category => QualityCategory.gas;
 
@@ -52,13 +56,20 @@ class GasModDetector extends QualityDetector {
     final ppO2CriticalBar =
         ppO2WarnBar +
         (QualityThresholds.ppO2CriticalBar - QualityThresholds.ppO2WarnBar);
-    final ordered = [...tanks]..sort((a, b) => a.order.compareTo(b.order));
+    // The dive starts on the back gas by role, or on the gas a switch at the
+    // first sample names, as everywhere else in the app. A deco bottle that
+    // merely sorts first is not breathed from the surface (issue #5607).
+    final startingTank = startingTankOf(
+      tanks: tanks,
+      switches: switches,
+      diveStart: ctx.primarySamples.firstOrNull?.t ?? 0,
+    )!;
 
     domain.DiveTank? tankById(String tid) =>
         tanks.firstWhereOrNull((t) => t.id == tid);
 
     domain.GasMix mixAt(int t) {
-      var active = ordered.first;
+      var active = startingTank;
       for (final sw in switches) {
         if (sw.timestamp <= t) {
           active = tankById(sw.tankId) ?? active;

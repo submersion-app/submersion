@@ -266,7 +266,13 @@ class DocumentRepository with _DocumentClearanceQueries {
           'SELECT d.*, '
           '(SELECT COUNT(*) FROM document_pages p WHERE p.document_id = d.id) '
           'AS page_count, '
-          'COALESCE(s.name, t.name, e.name, c.name, cert.name, b.name, '
+          'COALESCE(s.name, t.name, e.name, c.name, cert.name, '
+          // A buddy owner with its suffix (issue #5795), as buddyLabel
+          // formats it; null when no buddy is joined.
+          // TRIM with tab, LF and CR too, as Dart's trim reads blanks.
+          "b.name || CASE WHEN TRIM(COALESCE(b.name_suffix, ''), "
+          "' ' || char(9, 10, 13)) = '' THEN '' ELSE ' (' || "
+          "TRIM(b.name_suffix, ' ' || char(9, 10, 13)) || ')' END, "
           'dc.name) AS owner_label, '
           'dv.id AS owner_dive_id, dv.dive_number AS owner_dive_number, '
           'dv.name AS owner_dive_name, dvs.name AS owner_dive_site, '

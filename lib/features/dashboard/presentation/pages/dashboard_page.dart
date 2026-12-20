@@ -33,6 +33,7 @@ import 'package:submersion/features/dashboard/presentation/widgets/dashboard_gri
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_row.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
@@ -46,6 +47,7 @@ import 'package:submersion/features/species_id/presentation/widgets/species_batc
 import 'package:submersion/features/species_id/presentation/widgets/species_new_media_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Home as a technical dashboard (issue #4824): the welcome banner and the
 /// status lights, pinned above a grid of panels whose rows always run edge
@@ -177,7 +179,9 @@ class DashboardPage extends ConsumerWidget {
             if (lights) const HomeLightsRow(),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () async => _refresh(ref),
+                onRefresh: AppHaptics.of(
+                  context,
+                ).refreshing(() async => _refresh(ref)),
                 child: CustomScrollView(
                   slivers: [
                     // The gap under the pinned header. The lights' hit areas
@@ -236,13 +240,17 @@ class DashboardPage extends ConsumerWidget {
                                   rows.isEmpty ||
                                   rows.first.panels.first !=
                                       HomePanelType.keyNumbers,
+                              // A row like the others, so it closes up
+                              // under its buttons (issue #5818).
                               leading: noDives
-                                  ? SizedBox(
-                                      height: homeRowHeight(
+                                  ? HomePanelRow(
+                                      flexes: const [1],
+                                      gap: 0,
+                                      maxHeight: homeRowHeight(
                                         HomePanelHeight.medium,
                                         context,
                                       ),
-                                      child: const FirstDivePanel(),
+                                      children: const [FirstDivePanel()],
                                     )
                                   : null,
                             ),

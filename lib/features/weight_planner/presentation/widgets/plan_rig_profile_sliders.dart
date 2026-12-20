@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/plan_rig_provider.dart';
 import 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The planned dive's max depth and bottom time (issue #5028), on the shared
 /// planning rig. The thumb and label follow a drag live; the rig, and so the
@@ -52,7 +53,12 @@ class _PlanRigProfileSlidersState extends ConsumerState<PlanRigProfileSliders> {
           divisions:
               (PlanRigProfileFields.maxDepthM - PlanRigProfileFields.minDepthM)
                   .round(),
-          onChanged: (v) => setState(() => _depthDraft = v),
+          onChanged: AppHaptics.of(context).slider(
+            (v) => setState(() => _depthDraft = v),
+            min: PlanRigProfileFields.minDepthM,
+            max: PlanRigProfileFields.maxDepthM,
+            stepped: true,
+          ),
           onChangeEnd: (v) {
             setState(() => _depthDraft = null);
             notifier.setMaxDepth(v);
@@ -73,7 +79,12 @@ class _PlanRigProfileSlidersState extends ConsumerState<PlanRigProfileSliders> {
           max: PlanRigProfileFields.maxMinutes.toDouble(),
           divisions:
               PlanRigProfileFields.maxMinutes - PlanRigProfileFields.minMinutes,
-          onChanged: (v) => setState(() => _bottomDraft = v.round()),
+          onChanged: AppHaptics.of(context).slider(
+            (v) => setState(() => _bottomDraft = v.round()),
+            min: PlanRigProfileFields.minMinutes.toDouble(),
+            max: PlanRigProfileFields.maxMinutes.toDouble(),
+            stepped: true,
+          ),
           onChangeEnd: (v) {
             setState(() => _bottomDraft = null);
             notifier.setBottomMinutes(v.round());

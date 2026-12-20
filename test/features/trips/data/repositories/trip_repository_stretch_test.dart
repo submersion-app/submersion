@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -20,8 +21,8 @@ void main() {
           TripsCompanion.insert(
             id: 't',
             name: 'Roatan',
-            startDate: DateTime(2026, 3, 5).millisecondsSinceEpoch,
-            endDate: DateTime(2026, 3, 10).millisecondsSinceEpoch,
+            startDate: Value(DateTime(2026, 3, 5).millisecondsSinceEpoch),
+            endDate: Value(DateTime(2026, 3, 10).millisecondsSinceEpoch),
             createdAt: 1,
             updatedAt: 1,
           ),
@@ -39,7 +40,7 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  Future<DateTime> endDate() async => (await trips.getTripById('t'))!.endDate;
+  Future<DateTime> endDate() async => (await trips.getTripById('t'))!.endDate!;
 
   test('assignDivesToTrip stretches', () async {
     await trips.assignDivesToTrip(['late'], 't');

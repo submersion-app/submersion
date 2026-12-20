@@ -73,5 +73,10 @@ String healthReasonText(
       l10n.dataHealth_media_subscriptionPassword(name),
     HealthReason.mediaSubscriptionFailing =>
       l10n.dataHealth_media_subscriptionFailing(name),
+    HealthReason.mediaImmichKeyRejected =>
+      l10n.dataHealth_media_immichKeyRejected(name),
+    HealthReason.mediaImmichFailing => l10n.dataHealth_media_immichFailing(
+      name,
+    ),
   };
 }

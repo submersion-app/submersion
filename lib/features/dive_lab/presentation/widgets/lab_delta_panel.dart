@@ -73,7 +73,7 @@ class LabDeltaPanel extends ConsumerWidget {
     final colorFn = colorFnForScheme(ref.watch(tissueColorSchemeProvider));
     final value = outcome;
     final loading = recomputing;
-    String tankName(String id) => labTankName(inputs.tanks, id);
+    String tankName(String id) => labTankName(l10n, inputs.tanks, id);
 
     if (value == null) {
       final failure = error;
