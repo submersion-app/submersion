@@ -1,15 +1,31 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_sharing_detector.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_highlight_range.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
-/// Colour of a gas sharing band, its edge lines and its tooltip bullet. A
-/// share is an event of the dive and not a fault, so it takes the theme's
-/// tertiary accent rather than a warning colour.
-Color gasSharingColor(ColorScheme scheme) => scheme.tertiary;
+/// Colour of a gas sharing period's edge lines and tooltip bullet: the
+/// accent of the theme's warn swatch ([StatusColors.warn]). Amber reads at a
+/// glance as an event out of the ordinary, and keeps the period apart from a
+/// selected finding's highlight, which takes the scheme's tertiary or
+/// onSurfaceVariant.
+Color gasSharingColor(StatusSwatch warn) => warn.accent;
+
+/// The faint amber wash of a gas sharing band. A quiet fill under the depth
+/// trace, not a block: light mode takes the swatch's pale outline amber,
+/// dark mode its bright accent, each weak enough that the profile and the
+/// grid read through it.
+Color gasSharingFill(StatusSwatch warn, Brightness brightness) =>
+    brightness == Brightness.dark
+    ? warn.accent.withValues(alpha: 0.10)
+    : warn.outline.withValues(alpha: 0.16);
+
+/// Dash pattern of the edge lines: dashed and half strength, so the edges
+/// mark the period without framing it like a range selection.
+const List<int> gasSharingEdgeDash = [3, 3];
 
 /// The gas sharing findings among [findings], in the order given. The chart
 /// receives only findings that are not dismissed and whose rule is on.
@@ -39,19 +55,18 @@ List<SafetyFinding> _drawnFindings(
 ];
 
 /// Bands for the periods of [findings] inside the visible window (issue
-/// #5709), except the selected one ([selectedFindingId]). The fill is
-/// stronger on a dark surface, where the same alpha reads weaker.
+/// #5709), except the selected one ([selectedFindingId]), in the
+/// [gasSharingFill] wash.
 List<VerticalRangeAnnotation> gasSharingBands(
   List<SafetyFinding>? findings, {
-  required ColorScheme scheme,
+  required StatusSwatch warn,
+  required Brightness brightness,
   required double visibleMinX,
   required double visibleMaxX,
   String? selectedFindingId,
 }) {
-  final color = gasSharingColor(scheme);
-  final fill = color.withValues(
-    alpha: scheme.brightness == Brightness.dark ? 0.22 : 0.14,
-  );
+  final color = gasSharingColor(warn);
+  final fill = gasSharingFill(warn, brightness);
   final bands = <VerticalRangeAnnotation>[];
   for (final finding in _drawnFindings(findings, selectedFindingId)) {
     final span = visibleHighlightSpan(
@@ -75,17 +90,22 @@ List<VerticalRangeAnnotation> gasSharingBands(
 /// own. fl_chart asserts on lines outside the window, so those are left out.
 List<VerticalLine> gasSharingEdgeLines(
   List<SafetyFinding>? findings, {
-  required ColorScheme scheme,
+  required StatusSwatch warn,
   required double visibleMinX,
   required double visibleMaxX,
   String? selectedFindingId,
 }) {
-  final color = gasSharingColor(scheme);
+  final color = gasSharingColor(warn).withValues(alpha: 0.55);
   return [
     for (final finding in _drawnFindings(findings, selectedFindingId))
       for (final t in [finding.startTimestamp!, finding.endTimestamp!])
         if (t >= visibleMinX && t <= visibleMaxX)
-          VerticalLine(x: t.toDouble(), color: color, strokeWidth: 1),
+          VerticalLine(
+            x: t.toDouble(),
+            color: color,
+            strokeWidth: 1,
+            dashArray: gasSharingEdgeDash,
+          ),
   ];
 }
 
@@ -95,7 +115,7 @@ List<({String label, String value, Color bulletColor})> gasSharingTooltip(
   List<SafetyFinding>? findings,
   int timestamp, {
   required AppLocalizations l10n,
-  required ColorScheme scheme,
+  required StatusSwatch warn,
 }) {
   for (final finding in gasSharingFindings(findings)) {
     if (timestamp < finding.startTimestamp! ||
@@ -111,7 +131,7 @@ List<({String label, String value, Color bulletColor})> gasSharingTooltip(
             : ratio == null
             ? '--'
             : l10n.diveLog_tooltip_gasSharing_donor(ratio.toStringAsFixed(1)),
-        bulletColor: gasSharingColor(scheme),
+        bulletColor: gasSharingColor(warn),
       ),
     ];
   }

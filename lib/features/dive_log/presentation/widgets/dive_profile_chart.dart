@@ -89,6 +89,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_event_
 import 'package:submersion/features/dive_log/presentation/widgets/profile_highlight_range.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/counterdiffusion_overlay.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_sharing_overlay.dart';
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/dive_log/domain/entities/counterdiffusion_analysis.dart';
 import 'package:submersion/core/ui/trackpad_zoom_recognizer.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/profile_event_label.dart';
@@ -3004,7 +3005,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         widget.safetyFindings,
         point.timestamp,
         l10n: l10n,
-        scheme: Theme.of(context).colorScheme,
+        warn: StatusColors.of(context).warn,
       ))
         TooltipRow(
           label: row.label,
@@ -5090,7 +5091,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 ),
                 ...gasSharingEdgeLines(
                   widget.safetyFindings,
-                  scheme: colorScheme,
+                  warn: StatusColors.of(context).warn,
                   visibleMinX: visibleMinX,
                   visibleMaxX: visibleMaxX,
                   selectedFindingId: widget.selectedSafetyFindingId,
@@ -8004,7 +8005,8 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     annotations.addAll(
       gasSharingBands(
         widget.safetyFindings,
-        scheme: Theme.of(context).colorScheme,
+        warn: StatusColors.of(context).warn,
+        brightness: Theme.of(context).brightness,
         visibleMinX: visibleMinX,
         visibleMaxX: visibleMaxX,
         selectedFindingId: widget.selectedSafetyFindingId,
