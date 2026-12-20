@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "retired": {
     "sp_great_hammerhead": "sp_scalloped_hammerhead_shark",
     "sp_wobbegong": "sp_spotted_wobbegong",
@@ -5478,6 +5478,14 @@
       "category": "fish",
       "taxonomyClass": "Actinopterygii",
       "description": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs."
+    },
+    {
+      "id": "sp_bowmouth_guitarfish",
+      "commonName": "Bowmouth Guitarfish",
+      "scientificName": "Rhina ancylostomus",
+      "category": "ray",
+      "taxonomyClass": "Chondrichthyes",
+      "description": "Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs."
     }
   ]
 }

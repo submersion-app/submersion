@@ -57175,6 +57175,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sargo plateado con dos anchas bandas negras, una en la nuca y otra delante de la cola, que forma bancos sobre arrecifes rocosos del Mediterráneo y el Atlántico oriental.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Tiburón raya';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Raya con aspecto de tiburón, de cabeza ancha y redondeada, con crestas espinosas sobre los ojos y el lomo y puntos blancos sobre fondo gris, que reposa en la arena cerca de los arrecifes del Indopacífico occidental.';
+
+  @override
   String get common_action_done => 'Listo';
 
   @override

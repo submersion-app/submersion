@@ -57259,6 +57259,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sar argenté marqué de deux larges bandes noires, l\'une sur la nuque et l\'autre avant la queue, qui circule en bancs au-dessus des récifs rocheux de Méditerranée et de l\'Atlantique est.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Raie-guitare à nez rond';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Raie à l\'allure de requin, à la tête large et arrondie, aux crêtes épineuses au-dessus des yeux et sur le dos et aux points blancs sur fond gris, posée sur le sable près des récifs de l\'Indo-Pacifique ouest.';
+
+  @override
   String get common_action_done => 'Terminé';
 
   @override

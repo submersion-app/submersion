@@ -89748,6 +89748,18 @@ abstract class AppLocalizations {
   /// **'Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.'**
   String get species_two_banded_seabream_desc;
 
+  /// No description provided for @species_bowmouth_guitarfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bowmouth Guitarfish'**
+  String get species_bowmouth_guitarfish_name;
+
+  /// No description provided for @species_bowmouth_guitarfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.'**
+  String get species_bowmouth_guitarfish_desc;
+
   /// Dismiss a finished operation
   ///
   /// In en, this message translates to:

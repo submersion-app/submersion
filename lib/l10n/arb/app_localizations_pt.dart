@@ -57124,6 +57124,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sargo prateado com duas largas faixas negras, uma na nuca e outra antes da cauda, que forma cardumes sobre recifes rochosos do Mediterrâneo e do Atlântico oriental.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Raia-viola-de-espinhos';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Raia com aspeto de tubarão, cabeça larga e arredondada, cristas espinhosas sobre os olhos e ao longo do dorso e pintas brancas sobre fundo cinzento, que repousa na areia junto aos recifes do Indo-Pacífico ocidental.';
+
+  @override
   String get common_action_done => 'Concluído';
 
   @override
