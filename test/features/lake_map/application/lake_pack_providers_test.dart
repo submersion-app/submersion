@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
@@ -202,6 +203,30 @@ void main() {
     expect(locator!.outlines.single.waterId, 'ch-a');
   });
 
+  test('a network failure is retried for as long as it lasts', () {
+    fakeAsync((async) {
+      var calls = 0;
+      final c = _container((req) async {
+        calls++;
+        // Offline for longer than Riverpod's own ten retries, then online
+        // with nothing published.
+        if (calls <= 12) throw http.ClientException('offline');
+        return http.Response('', 404);
+      });
+      c.listen(lakePackManifestProvider, (_, _) {});
+      async.flushMicrotasks();
+      final failing = c.read(lakePackManifestProvider);
+      expect(failing.error, isA<LakePackException>());
+      expect(failing.isLoading, isTrue); // a retry is pending
+      async.elapse(const Duration(minutes: 10));
+      expect(calls, 13);
+      final settled = c.read(lakePackManifestProvider);
+      expect(settled.hasError, isFalse);
+      expect(settled.hasValue, isTrue);
+      expect(settled.value, isNull);
+    });
+  });
+
   group('retry', () {
     test('network failures and server errors are retried without end', () {
       for (final e in [
@@ -226,6 +251,20 @@ void main() {
         expect(lakePackRetry(0, e), isNull, reason: '$e');
       }
       expect(lakePackRetry(0, StateError('bug')), isNull);
+    });
+
+    test('backs off to at most a minute and never gives up', () {
+      const offline = LakePackException(LakePackFailure.network);
+      expect(lakePackRetry(0, offline), const Duration(milliseconds: 200));
+      expect(lakePackRetry(3, offline), const Duration(milliseconds: 1600));
+      expect(lakePackRetry(8, offline), const Duration(milliseconds: 51200));
+      expect(lakePackRetry(9, offline), const Duration(minutes: 1));
+      expect(lakePackRetry(500, offline), const Duration(minutes: 1));
+    });
+
+    test('drives both lake pack providers', () {
+      expect(lakePackManifestProvider.retry, lakePackRetry);
+      expect(lakeLocatorProvider.retry, lakePackRetry);
     });
   });
 }
