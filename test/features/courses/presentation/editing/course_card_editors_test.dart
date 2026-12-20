@@ -6,7 +6,9 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/editing/certification_card_editors.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_editors.dart';
+import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -15,7 +17,12 @@ import '../../../../helpers/test_app.dart';
 /// Each course card editor sets only its own card's values, with the edit
 /// form's widgets and rules (issue #4527, phase 3).
 void main() {
-  Course course({DateTime? start, DateTime? completion}) => Course(
+  Course course({
+    DateTime? start,
+    DateTime? completion,
+    double? cost,
+    String? costCurrency,
+  }) => Course(
     id: 'k1',
     diverId: 'd',
     name: 'Rescue',
@@ -23,6 +30,8 @@ void main() {
     startDate: start ?? DateTime(2026, 3, 1),
     completionDate: completion,
     location: 'Reef',
+    cost: cost,
+    costCurrency: costCurrency,
     notes: 'Calm',
     createdAt: DateTime(2026),
     updatedAt: DateTime(2026),
@@ -249,5 +258,89 @@ void main() {
     await enterDateInPicker(tester, DateTime(year, 2, 1));
 
     expect(session.working.completionDate, DateTime(year, 2, 1));
+  });
+
+  group('Details cost (#5912)', () {
+    final l = AppLocalizationsEn();
+    final costField = find.byKey(const ValueKey('course-edit-cost'));
+
+    Future<EditSession<Course>> pumpDetails(
+      WidgetTester tester, {
+      double? cost,
+      String? costCurrency,
+    }) async {
+      final session = EditSession(
+        course(cost: cost, costCurrency: costCurrency),
+      );
+      addTearDown(session.dispose);
+      await pumpEditor(tester, CourseDetailsCardEditor(session: session));
+      return session;
+    }
+
+    testWidgets('typing a cost sets it on Details', (tester) async {
+      final session = await pumpDetails(tester);
+      await tester.enterText(costField, '450.5');
+      await tester.pump();
+      expect(session.valueOf(courseCostField), 450.5);
+      expect(session.changedCardIds, {'details'});
+    });
+
+    testWidgets('reads a comma decimal', (tester) async {
+      final session = await pumpDetails(tester);
+      await tester.enterText(costField, '450,5');
+      await tester.pump();
+      expect(session.valueOf(courseCostField), 450.5);
+    });
+
+    testWidgets('a stored cost shows, and clearing it stores none', (
+      tester,
+    ) async {
+      final session = await pumpDetails(tester, cost: 450.5);
+      expect(find.widgetWithText(TextField, '450.5'), findsOneWidget);
+      await tester.enterText(costField, '');
+      await tester.pump();
+      expect(session.valueOf(courseCostField), isNull);
+    });
+
+    testWidgets('negative or unreadable text shows an error and keeps the '
+        'last value', (tester) async {
+      final session = await pumpDetails(tester, cost: 10);
+      await tester.enterText(costField, '-20');
+      await tester.pump();
+      expect(find.text(l.numberInput_notNegative), findsOneWidget);
+      expect(session.valueOf(courseCostField), 10);
+
+      await tester.enterText(costField, '1.2.3');
+      await tester.pump();
+      expect(find.text(l.numberInput_invalidNumber('.')), findsOneWidget);
+      expect(session.valueOf(courseCostField), 10);
+    });
+
+    testWidgets('no currency shows the default one', (tester) async {
+      await pumpDetails(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('course-edit-cost-currency')),
+          matching: find.text('USD'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a stored currency shows, and picking one sets it', (
+      tester,
+    ) async {
+      final session = await pumpDetails(tester, costCurrency: 'GBP');
+      final currency = find.byKey(const ValueKey('course-edit-cost-currency'));
+      expect(
+        find.descendant(of: currency, matching: find.text('GBP')),
+        findsOneWidget,
+      );
+      await tester.tap(currency);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('currency-picker-EUR')));
+      await tester.pumpAndSettle();
+      expect(session.valueOf(courseCostCurrencyField), 'EUR');
+    });
   });
 }

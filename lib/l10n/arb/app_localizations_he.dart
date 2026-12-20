@@ -6425,6 +6425,12 @@ class AppLocalizationsHe extends AppLocalizations {
       'קשר את ההסמכות שהושגו מקורס זה';
 
   @override
+  String get courses_field_cost => 'עלות';
+
+  @override
+  String get courses_field_costCurrency => 'מטבע';
+
+  @override
   String get courses_field_location => 'מיקום';
 
   @override
@@ -6447,6 +6453,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'מדריך מס\'';
+
+  @override
+  String get courses_label_cost => 'עלות';
 
   @override
   String get courses_label_location => 'מיקום';
@@ -51019,6 +51028,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'מספר המדריך';
 
   @override
+  String get enum_courseField_cost => 'עלות';
+
+  @override
   String get enum_courseField_location => 'מיקום';
 
   @override
@@ -51047,6 +51059,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'מדריך #';
+
+  @override
+  String get enum_courseField_cost_short => 'עלות';
 
   @override
   String get enum_courseField_location_short => 'מיקום';

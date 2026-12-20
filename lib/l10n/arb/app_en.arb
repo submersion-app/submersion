@@ -3979,6 +3979,8 @@
   "@courses_field_linkCertificationsHint": {
     "description": "Hint under the Earned Certifications header in the course editor"
   },
+  "courses_field_cost": "Cost",
+  "courses_field_costCurrency": "Currency",
   "courses_field_location": "Location",
   "courses_field_notes": "Notes",
   "courses_filter_all": "All",
@@ -3987,6 +3989,7 @@
   "courses_label_completionDate": "Completion Date",
   "courses_label_courseInProgress": "Course is in progress",
   "courses_label_instructorNumber": "Instructor #",
+  "courses_label_cost": "Cost",
   "courses_label_location": "Location",
   "courses_label_name": "Name",
   "courses_label_startDate": "Start Date",
@@ -32073,6 +32076,7 @@
   "enum_courseField_durationDays": "Duration",
   "enum_courseField_instructorName": "Instructor Name",
   "enum_courseField_instructorNumber": "Instructor Number",
+  "enum_courseField_cost": "Cost",
   "enum_courseField_location": "Location",
   "enum_courseField_isCompleted": "Completed",
   "enum_courseField_notes": "Notes",
@@ -32083,6 +32087,7 @@
   "enum_courseField_durationDays_short": "Duration",
   "enum_courseField_instructorName_short": "Instructor",
   "enum_courseField_instructorNumber_short": "Instr. #",
+  "enum_courseField_cost_short": "Cost",
   "enum_courseField_location_short": "Location",
   "enum_courseField_isCompleted_short": "Done",
   "enum_courseField_notes_short": "Notes",

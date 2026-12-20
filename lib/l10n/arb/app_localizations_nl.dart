@@ -6539,6 +6539,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Koppel de certificeringen verdiend bij deze cursus';
 
   @override
+  String get courses_field_cost => 'Kosten';
+
+  @override
+  String get courses_field_costCurrency => 'Valuta';
+
+  @override
   String get courses_field_location => 'Locatie';
 
   @override
@@ -6561,6 +6567,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Instructeur #';
+
+  @override
+  String get courses_label_cost => 'Kosten';
 
   @override
   String get courses_label_location => 'Locatie';
@@ -51903,6 +51912,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Instructeurnummer';
 
   @override
+  String get enum_courseField_cost => 'Kosten';
+
+  @override
   String get enum_courseField_location => 'Locatie';
 
   @override
@@ -51931,6 +51943,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Instr.nr.';
+
+  @override
+  String get enum_courseField_cost_short => 'Kosten';
 
   @override
   String get enum_courseField_location_short => 'Locatie';

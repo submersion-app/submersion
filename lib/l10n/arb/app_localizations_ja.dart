@@ -6310,6 +6310,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_field_linkCertificationsHint => 'このコースで取得した認定をリンク';
 
   @override
+  String get courses_field_cost => '費用';
+
+  @override
+  String get courses_field_costCurrency => '通貨';
+
+  @override
   String get courses_field_location => '場所';
 
   @override
@@ -6332,6 +6338,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'インストラクター番号';
+
+  @override
+  String get courses_label_cost => '費用';
 
   @override
   String get courses_label_location => '場所';
@@ -50001,6 +50010,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'インストラクター番号';
 
   @override
+  String get enum_courseField_cost => '費用';
+
+  @override
   String get enum_courseField_location => '場所';
 
   @override
@@ -50029,6 +50041,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'イントラ番号';
+
+  @override
+  String get enum_courseField_cost_short => '費用';
 
   @override
   String get enum_courseField_location_short => '場所';
