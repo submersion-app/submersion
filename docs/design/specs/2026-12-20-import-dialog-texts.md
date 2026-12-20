@@ -31,7 +31,7 @@ quote the dialog's new wording.
    on the Transfer page (`transfer_section_importSubtitle`, one short line)
    adds "logbooks from other apps". All 12 languages get a fresh translation
    of the new English text. The web app shows a `...Web` variant of each of
-   the three that lists only the file formats (see the decisions).
+   the four that names no databases (see the decisions).
 2. **Step labels.** `WizardStepDef` gains an optional
    `localizedLabel: String Function(AppLocalizations l10n)`. The import
    wizard's step indicator uses it when set and falls back to `label`. Every
@@ -65,6 +65,11 @@ quote the dialog's new wording.
   share the same indicator and the same gap. Leaving them English would keep
   the problem the issue describes in half the wizards; the change per adapter
   is one line.
+- **Two detections get a sentence of their own.** Confirm Source splices
+  the format's name into the translated sentence, which suits the formats
+  named after a product or an app. An unrecognised file ("Unknown") and a
+  SQLite database the device could not tell apart ("SQLite Database") have
+  generic English names, so each has its own translated sentence instead.
 - **`displayName` stays English.** It is stored as the change log label and
   as the rule source label. A translated name stored at import time would
   stay in that language after the diver switches the app's language, so only
@@ -73,9 +78,11 @@ quote the dialog's new wording.
 - **The web app lists only the file formats.** The databases cannot be read
   in the web app (`DeviceCapabilities.web.sqliteImport`), and that includes
   Shearwater Cloud, which the texts named before this change. So each of the
-  three texts (the Transfer row subtitle, the About card, the file selection
-  line) has a `...Web` variant without them, picked by `ImportFormatsText`
-  from the same capability the importer checks. The variants do not explain
+  four texts (the Transfer list's Import row, the File Import row's
+  subtitle, the About card, the file selection line) has a `...Web` variant
+  without them, picked by `ImportFormatsText` from the same capability the
+  importer checks. The Import row's variant is its old wording, "CSV, UDDF
+  files". The variants do not explain
   the limit: the web app already says so when such a file is picked, and the
   user guide (#5946) explains it.
 

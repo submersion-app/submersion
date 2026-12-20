@@ -37530,6 +37530,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
 
   @override
+  String get transfer_section_importSubtitleWeb => 'CSV、UDDFファイル';
+
+  @override
   String get transfer_section_importTitle => 'ファイルインポート';
 
   @override
@@ -40012,6 +40015,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String universalImport_detected_format(String format) {
     return '$format ファイルを検出しました';
   }
+
+  @override
+  String get universalImport_detected_unknown => 'ファイル形式を認識できませんでした';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite データベースを検出しました';
 
   @override
   String universalImport_detected_appFormat(String app, String format) {

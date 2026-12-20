@@ -36954,6 +36954,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_section_importSubtitle => 'CSV、UDDF 及其他应用的日志';
 
   @override
+  String get transfer_section_importSubtitleWeb => 'CSV、UDDF 文件';
+
+  @override
   String get transfer_section_importTitle => '文件导入';
 
   @override
@@ -39323,6 +39326,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String universalImport_detected_format(String format) {
     return '检测到 $format 文件';
   }
+
+  @override
+  String get universalImport_detected_unknown => '无法识别文件格式';
+
+  @override
+  String get universalImport_detected_sqlite => '检测到 SQLite 数据库';
 
   @override
   String universalImport_detected_appFormat(String app, String format) {

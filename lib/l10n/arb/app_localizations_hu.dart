@@ -39124,6 +39124,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'CSV, UDDF és más alkalmazások naplói';
 
   @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF fájlok';
+
+  @override
   String get transfer_section_importTitle => 'Fájlimportálás';
 
   @override
@@ -41664,6 +41667,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String universalImport_detected_format(String format) {
     return '$format-fájl felismerve';
   }
+
+  @override
+  String get universalImport_detected_unknown => 'Ismeretlen fájlformátum';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite-adatbázis felismerve';
 
   @override
   String universalImport_detected_appFormat(String app, String format) {

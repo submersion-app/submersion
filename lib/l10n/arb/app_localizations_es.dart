@@ -39352,6 +39352,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'CSV, UDDF y bitácoras de otras apps';
 
   @override
+  String get transfer_section_importSubtitleWeb => 'Archivos CSV, UDDF';
+
+  @override
   String get transfer_section_importTitle => 'Importar archivo';
 
   @override
@@ -41911,6 +41914,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String universalImport_detected_format(String format) {
     return 'Archivo $format detectado';
   }
+
+  @override
+  String get universalImport_detected_unknown =>
+      'Formato de archivo no reconocido';
+
+  @override
+  String get universalImport_detected_sqlite =>
+      'Base de datos SQLite detectada';
 
   @override
   String universalImport_detected_appFormat(String app, String format) {

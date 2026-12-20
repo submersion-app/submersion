@@ -16,6 +16,11 @@ class ImportFormatsText {
   /// [DeviceCapabilities.sqliteImport] of this device.
   final bool readsDatabases;
 
+  /// The Import row's subtitle in the Transfer list.
+  String get transferSectionSubtitle => readsDatabases
+      ? l10n.transfer_section_importSubtitle
+      : l10n.transfer_section_importSubtitleWeb;
+
   /// The File Import row's subtitle on the Transfer page.
   String get transferSubtitle => readsDatabases
       ? l10n.transfer_import_fileImportSubtitle

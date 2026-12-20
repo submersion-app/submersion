@@ -22925,6 +22925,7 @@
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
   "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
+  "transfer_section_importSubtitleWeb": "CSV, UDDF files",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",
@@ -24511,6 +24512,8 @@
   "importWizard_step_dateRange": "Date Range",
   "importWizard_step_files": "Files",
   "universalImport_detected_format": "Detected {format} file",
+  "universalImport_detected_unknown": "File format not recognized",
+  "universalImport_detected_sqlite": "Detected SQLite database",
   "@universalImport_detected_format": {
     "description": "Source confirmation step: the detected file format, when no source app is known.",
     "placeholders": {
@@ -24678,6 +24681,15 @@
   },
   "@universalImport_description_supportedFormatsWeb": {
     "description": "Supported formats on the file selection step in the web app, which reads no logbook databases"
+  },
+  "@transfer_section_importSubtitleWeb": {
+    "description": "Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases"
+  },
+  "@universalImport_detected_unknown": {
+    "description": "Source confirmation step: the file's format was not recognized."
+  },
+  "@universalImport_detected_sqlite": {
+    "description": "Source confirmation step: a SQLite database that is not a logbook this device can read."
   },
   "@universalImport_error_unsupportedFormat": {
     "description": "Error message shown when the detected file format is not supported"

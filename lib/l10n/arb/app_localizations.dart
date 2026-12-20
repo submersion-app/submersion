@@ -61601,6 +61601,12 @@ abstract class AppLocalizations {
   /// **'CSV, UDDF, and logbooks from other apps'**
   String get transfer_section_importSubtitle;
 
+  /// Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, UDDF files'**
+  String get transfer_section_importSubtitleWeb;
+
   /// No description provided for @transfer_section_importTitle.
   ///
   /// In en, this message translates to:
@@ -65060,6 +65066,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Detected {format} file'**
   String universalImport_detected_format(String format);
+
+  /// Source confirmation step: the file's format was not recognized.
+  ///
+  /// In en, this message translates to:
+  /// **'File format not recognized'**
+  String get universalImport_detected_unknown;
+
+  /// Source confirmation step: a SQLite database that is not a logbook this device can read.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected SQLite database'**
+  String get universalImport_detected_sqlite;
 
   /// Source confirmation step: the detected source app and file format.
   ///

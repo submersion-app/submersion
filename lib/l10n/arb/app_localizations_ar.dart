@@ -39854,6 +39854,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'CSV وUDDF وسجلات من تطبيقات أخرى';
 
   @override
+  String get transfer_section_importSubtitleWeb => 'ملفات CSV، UDDF';
+
+  @override
   String get transfer_section_importTitle => 'استيراد ملف';
 
   @override
@@ -42574,6 +42577,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String universalImport_detected_format(String format) {
     return 'تم اكتشاف ملف $format';
   }
+
+  @override
+  String get universalImport_detected_unknown => 'لم يتم التعرف على صيغة الملف';
+
+  @override
+  String get universalImport_detected_sqlite => 'تم اكتشاف قاعدة بيانات SQLite';
 
   @override
   String universalImport_detected_appFormat(String app, String format) {

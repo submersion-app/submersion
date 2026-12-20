@@ -38372,6 +38372,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'CSV, UDDF ויומנים מאפליקציות אחרות';
 
   @override
+  String get transfer_section_importSubtitleWeb => 'קבצי CSV, UDDF';
+
+  @override
   String get transfer_section_importTitle => 'ייבוא קובץ';
 
   @override
@@ -40889,6 +40892,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String universalImport_detected_format(String format) {
     return 'זוהה קובץ $format';
   }
+
+  @override
+  String get universalImport_detected_unknown => 'פורמט הקובץ לא זוהה';
+
+  @override
+  String get universalImport_detected_sqlite => 'זוהה מסד נתונים SQLite';
 
   @override
   String universalImport_detected_appFormat(String app, String format) {

@@ -82,5 +82,43 @@ void main() {
         expect(detectionDescription(en, result), result.description);
       }
     });
+
+    test('says when the format was not recognised', () {
+      // ImportFormat.unknown's name is the English word 'Unknown'.
+      const result = DetectionResult(
+        format: ImportFormat.unknown,
+        confidence: 0,
+      );
+
+      expect(
+        detectionDescription(en, result),
+        en.universalImport_detected_unknown,
+      );
+      expect(
+        detectionDescription(de, result),
+        de.universalImport_detected_unknown,
+      );
+      expect(detectionDescription(de, result), isNot(contains('Unknown')));
+    });
+
+    test('names a SQLite database this device cannot read in the '
+        "diver's language", () {
+      // The web app leaves a logbook database as ImportFormat.sqlite, whose
+      // name is the English 'SQLite Database'.
+      const result = DetectionResult(
+        format: ImportFormat.sqlite,
+        confidence: 0.6,
+      );
+
+      expect(
+        detectionDescription(en, result),
+        en.universalImport_detected_sqlite,
+      );
+      expect(
+        detectionDescription(de, result),
+        de.universalImport_detected_sqlite,
+      );
+      expect(detectionDescription(de, result), isNot(contains('Database')));
+    });
   });
 }

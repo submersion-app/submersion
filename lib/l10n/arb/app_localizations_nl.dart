@@ -39072,6 +39072,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'CSV, UDDF en logboeken uit andere apps';
 
   @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF-bestanden';
+
+  @override
   String get transfer_section_importTitle => 'Bestandsimport';
 
   @override
@@ -41619,6 +41622,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String universalImport_detected_format(String format) {
     return '$format-bestand herkend';
   }
+
+  @override
+  String get universalImport_detected_unknown => 'Bestandsformaat niet herkend';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite-database herkend';
 
   @override
   String universalImport_detected_appFormat(String app, String format) {
