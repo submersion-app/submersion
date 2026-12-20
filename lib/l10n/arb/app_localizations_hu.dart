@@ -66802,7 +66802,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_pickerGroup_weather => 'Időjárás';
 
   @override
-  String get rules_pickerGroup_decoComputer => 'Deko és búvárkomputer';
+  String get rules_pickerGroup_decoComputer => 'Dekó és búvárkomputer';
 
   @override
   String get rules_pickerGroup_rebreather => 'Merülési mód és rebreather';
