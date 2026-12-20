@@ -26562,7 +26562,7 @@
   "settings_siteMatch_autoAssign_title": "Assign dive site automatically",
   "settings_siteMatch_autoAssign_subtitle": "After a dive computer download, link each new dive to your nearest own site within the matching distance",
   "settings_siteMatch_usePhone_title": "Use phone location",
-  "settings_siteMatch_usePhone_subtitle": "For dives that ended in the last 3 hours when the dive computer recorded no position",
+  "settings_siteMatch_usePhone_subtitle": "For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position",
   "siteMatchReview_sourcePhone": "from phone location",
   "importSummary_autoSites_title": "{count, plural, =1{1 dive linked to a site automatically} other{{count} dives linked to sites automatically}}",
   "@importSummary_autoSites_title": {"description": "Import summary: how many downloaded dives were linked to an own site automatically (issue #5967)", "placeholders": {"count": {"type": "int"}}},

@@ -12009,7 +12009,7 @@
   "settings_siteMatch_autoAssign_title": "Asignar el sitio automáticamente",
   "settings_siteMatch_autoAssign_subtitle": "Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia",
   "settings_siteMatch_usePhone_title": "Usar la ubicación del teléfono",
-  "settings_siteMatch_usePhone_subtitle": "Para inmersiones que terminaron en las últimas 3 horas cuando el ordenador no registró ninguna posición",
+  "settings_siteMatch_usePhone_subtitle": "Para la inmersión más reciente de una descarga, si terminó en las últimas 3 horas y el ordenador no registró ninguna posición",
   "siteMatchReview_sourcePhone": "según la ubicación del teléfono",
   "importSummary_autoSites_title": "{count, plural, =1{1 inmersión vinculada a un sitio automáticamente} other{{count} inmersiones vinculadas a sitios automáticamente}}",
   "importSummary_autoSites_entry": "{site} ({distance})",

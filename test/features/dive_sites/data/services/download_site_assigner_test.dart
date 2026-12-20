@@ -119,6 +119,36 @@ void main() {
     expect(result.linked.single.source, AutoSitePointSource.phone);
   });
 
+  test('gives the phone position to the newest dive only', () async {
+    // Two dives today, at two sites: the phone stands at the second.
+    log.dives['first'] = dive('first', start: DateTime.utc(2026, 7, 1, 9));
+    log.dives['second'] = dive('second', start: DateTime.utc(2026, 7, 1, 13));
+
+    final result = await log
+        .assigner(phoneFix: phoneAt(north(80)))
+        .assign(profileA(['second', 'first']));
+
+    expect(result.linked.map((l) => l.diveId), ['second']);
+    expect(result.linked.single.point, north(80));
+    expect(log.dives['first']!.site, isNull);
+    expect(result.phonePoints, isEmpty);
+  });
+
+  test('keeps a phone position for a site without coordinates', () async {
+    log.dives['d1'] = dive(
+      'd1',
+      site: const DiveSite(id: 'placeholder', name: 'Somewhere'),
+    );
+
+    final result = await log
+        .assigner(phoneFix: phoneAt(north(10)))
+        .assign(profileA(['d1']));
+
+    expect(result.linked, isEmpty);
+    expect(result.phonePoints, {'d1': north(10)});
+    expect(log.writes, isEmpty);
+  });
+
   test(
     'ignores the phone position for an older dive in the same download',
     () async {
@@ -226,7 +256,7 @@ void main() {
 
       final unlinked = await assigner.undo(result.linked);
 
-      expect(unlinked, 1);
+      expect(unlinked.map((e) => e.diveId), ['d1']);
       expect(log.dives['d1']!.site, isNull);
     });
 
@@ -241,7 +271,7 @@ void main() {
 
       final unlinked = await assigner.undo(result.linked);
 
-      expect(unlinked, 0);
+      expect(unlinked, isEmpty);
       expect(log.writes, isEmpty);
       expect(log.dives['moved']!.site?.id, 'jetty');
     });

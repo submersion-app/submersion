@@ -28,6 +28,8 @@ void main() {
   late int capturesMade;
   late DownloadSiteLinkSettings settings;
   late List<PhoneFix?> fixesGiven;
+  late List<String> operationsUndone;
+  late bool operationUndoWhole;
 
   setUp(() {
     dives = {};
@@ -38,6 +40,8 @@ void main() {
     capturesMade = 0;
     settings = (enabled: true, usePhone: true, radiusMeters: 100);
     fixesGiven = [];
+    operationsUndone = [];
+    operationUndoWhole = true;
   });
 
   tearDown(() => positions.close());
@@ -75,9 +79,19 @@ void main() {
       capturesMade++;
       return DownloadPhoneFixCapture(openStream: () async => positions.stream);
     },
-    changeLog: <T>(label, body) {
+    changeLog: <T>(label, operationId, body) {
       changeLogLabels.add(label);
       return body();
+    },
+    undoOperation: (operationId) async {
+      operationsUndone.add(operationId);
+      if (operationUndoWhole) {
+        // As the change log would: every dive back without its site.
+        for (final id in dives.keys.toList()) {
+          dives[id] = dives[id]!.copyWith(clearSite: true);
+        }
+      }
+      return operationUndoWhole;
     },
   );
 
@@ -199,20 +213,53 @@ void main() {
     expect(fixesGiven, isEmpty);
   });
 
-  test('undoes the links it made, as its own change', () async {
+  test('undo reverts the link operation as a whole', () async {
     dives['d1'] = recentDive('d1', exit: origin);
     final l = linker();
     final result = await l.link(resultOf(['d1']));
 
-    final unlinked = await l.undo(result.linked);
+    await l.undo(result.linked);
 
-    expect(unlinked, 1);
+    expect(operationsUndone, hasLength(1));
+    expect(dives['d1']!.site, isNull);
+    // The revert did it all; no unlink of its own was needed.
+    expect(changeLogLabels, ['auto_site_link']);
+  });
+
+  test('undo unlinks itself where the revert fell short', () async {
+    operationUndoWhole = false;
+    dives['d1'] = recentDive('d1', exit: origin);
+    final l = linker();
+    final result = await l.link(resultOf(['d1']));
+
+    await l.undo(result.linked);
+
     expect(dives['d1']!.site, isNull);
     expect(changeLogLabels, ['auto_site_link', 'undo_auto_site_link']);
   });
 
+  test('undo hands a phone-placed dive back to the site review', () async {
+    dives['d1'] = recentDive('d1');
+    final l = linker()..start();
+    await Future<void>.delayed(Duration.zero);
+    positions.add(
+      PhoneFix(point: north(20), accuracyMeters: 9, takenAtWallClock: now),
+    );
+    await Future<void>.delayed(Duration.zero);
+    final result = await l.link(resultOf(['d1']));
+    expect(result.linked.single.source, AutoSitePointSource.phone);
+    expect(recorded, isEmpty);
+
+    await l.undo(result.linked);
+
+    expect(recorded, [
+      {'d1': north(20)},
+    ]);
+  });
+
   test('undo before any link does nothing', () async {
-    expect(await linker().undo(const []), 0);
+    await linker().undo(const []);
+    expect(operationsUndone, isEmpty);
   });
 
   test('never throws when the sites cannot be reached', () async {

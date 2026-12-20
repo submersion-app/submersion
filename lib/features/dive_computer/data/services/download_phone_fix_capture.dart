@@ -24,7 +24,7 @@ class DownloadPhoneFixCapture {
     PhoneFixStreamOpener? openStream,
     this.goodEnoughMeters = 10,
     this.maxDuration = const Duration(minutes: 10),
-  }) : _openStream = openStream ?? geolocatorPhoneFixes;
+  }) : _openStream = openStream ?? (() => geolocatorPhoneFixes());
 
   final PhoneFixStreamOpener _openStream;
 
@@ -103,12 +103,21 @@ PhoneFix phoneFixFromPosition(Position position) => PhoneFix(
   takenAtWallClock: asWallClockUtc(position.timestamp.toLocal()),
 );
 
-/// The device's live positions, asking for the location permission when it
-/// was never asked. Null when location is off or the permission refused.
-Future<Stream<PhoneFix>?> geolocatorPhoneFixes() async {
+/// The device's live positions. Null when location is off or the
+/// permission not granted.
+///
+/// Asks for the permission only when [mayAsk] says so, and then calls
+/// [onAsked]: the wizard asks once per device, so a diver who declined is
+/// not met by the prompt at every download (Android keeps reporting a
+/// declined permission as askable).
+Future<Stream<PhoneFix>?> geolocatorPhoneFixes({
+  bool mayAsk = false,
+  void Function()? onAsked,
+}) async {
   if (!await Geolocator.isLocationServiceEnabled()) return null;
   var permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) {
+  if (permission == LocationPermission.denied && mayAsk) {
+    onAsked?.call();
     permission = await Geolocator.requestPermission();
   }
   if (permission == LocationPermission.denied ||

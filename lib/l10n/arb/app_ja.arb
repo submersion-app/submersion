@@ -12689,7 +12689,7 @@
   "settings_siteMatch_autoAssign_title": "ダイブサイトを自動で割り当てる",
   "settings_siteMatch_autoAssign_subtitle": "ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます",
   "settings_siteMatch_usePhone_title": "スマートフォンの位置情報を使用",
-  "settings_siteMatch_usePhone_subtitle": "ダイブコンピューターが位置を記録しておらず、直近3時間以内に終了したダイブに使用します",
+  "settings_siteMatch_usePhone_subtitle": "ダウンロード内の最新のダイブで、直近3時間以内に終了し、ダイブコンピューターが位置を記録していない場合に使用します",
   "siteMatchReview_sourcePhone": "スマートフォンの位置情報から",
   "importSummary_autoSites_title": "{count, plural, =1{1件のダイブをサイトに自動で関連付けました} other{{count}件のダイブをサイトに自動で関連付けました}}",
   "importSummary_autoSites_entry": "{site} ({distance})",

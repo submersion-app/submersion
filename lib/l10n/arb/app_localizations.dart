@@ -68133,7 +68133,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_siteMatch_usePhone_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'For dives that ended in the last 3 hours when the dive computer recorded no position'**
+  /// **'For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position'**
   String get settings_siteMatch_usePhone_subtitle;
 
   /// No description provided for @siteMatchReview_sourcePhone.

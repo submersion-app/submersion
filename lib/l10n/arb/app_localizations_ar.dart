@@ -44504,7 +44504,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'للغطسات التي انتهت خلال آخر 3 ساعات عندما لم يسجّل كمبيوتر الغوص أي موقع';
+      'لأحدث غطسة في التنزيل، إذا انتهت خلال آخر 3 ساعات ولم يسجّل كمبيوتر الغوص أي موقع';
 
   @override
   String get siteMatchReview_sourcePhone => 'من موقع الهاتف';

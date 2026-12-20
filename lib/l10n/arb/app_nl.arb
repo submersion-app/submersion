@@ -12009,7 +12009,7 @@
   "settings_siteMatch_autoAssign_title": "Duiklocatie automatisch toewijzen",
   "settings_siteMatch_autoAssign_subtitle": "Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand",
   "settings_siteMatch_usePhone_title": "Locatie van de telefoon gebruiken",
-  "settings_siteMatch_usePhone_subtitle": "Voor duiken die in de afgelopen 3 uur eindigden als de duikcomputer geen positie heeft vastgelegd",
+  "settings_siteMatch_usePhone_subtitle": "Voor de nieuwste duik van een download, als die in de afgelopen 3 uur eindigde en de duikcomputer geen positie heeft vastgelegd",
   "siteMatchReview_sourcePhone": "op basis van telefoonlocatie",
   "importSummary_autoSites_title": "{count, plural, =1{1 duik automatisch aan een locatie gekoppeld} other{{count} duiken automatisch aan locaties gekoppeld}}",
   "importSummary_autoSites_entry": "{site} ({distance})",

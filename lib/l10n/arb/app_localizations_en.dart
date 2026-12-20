@@ -43131,7 +43131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'For dives that ended in the last 3 hours when the dive computer recorded no position';
+      'For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position';
 
   @override
   String get siteMatchReview_sourcePhone => 'from phone location';

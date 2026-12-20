@@ -43548,7 +43548,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'Voor duiken die in de afgelopen 3 uur eindigden als de duikcomputer geen positie heeft vastgelegd';
+      'Voor de nieuwste duik van een download, als die in de afgelopen 3 uur eindigde en de duikcomputer geen positie heeft vastgelegd';
 
   @override
   String get siteMatchReview_sourcePhone => 'op basis van telefoonlocatie';

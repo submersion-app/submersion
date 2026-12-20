@@ -42787,7 +42787,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'לצלילות שהסתיימו ב-3 השעות האחרונות כשמחשב הצלילה לא תיעד מיקום';
+      'לצלילה האחרונה בהורדה, אם הסתיימה ב-3 השעות האחרונות ומחשב הצלילה לא תיעד מיקום';
 
   @override
   String get siteMatchReview_sourcePhone => 'לפי מיקום הטלפון';

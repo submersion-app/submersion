@@ -1,6 +1,9 @@
+import 'package:uuid/uuid.dart';
+
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/dive_computer/data/services/download_phone_fix_capture.dart';
 import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -17,17 +20,24 @@ typedef DownloadSiteLinkSettings = ({
   double radiusMeters,
 });
 
-/// Runs a body as one change-log operation under [label].
+/// Runs a body as the change-log operation [operationId] under [label].
 typedef ChangeLogRunner =
-    Future<T> Function<T>(String label, Future<T> Function() body);
-
-Future<T> _defaultChangeLog<T>(String label, Future<T> Function() body) =>
-    ChangeLogScope.run(
-      DatabaseService.instance.databaseOrNull,
-      source: ChangeLogSource.automatic,
-      label: label,
-      body: body,
+    Future<T> Function<T>(
+      String label,
+      String operationId,
+      Future<T> Function() body,
     );
+
+Future<T> _defaultChangeLog<T>(
+  String label,
+  String operationId,
+  Future<T> Function() body,
+) => ChangeLogScope.automatic(
+  DatabaseService.instance.databaseOrNull,
+  label: label,
+  operationId: operationId,
+  body: body,
+);
 
 /// One download wizard's automatic site link (issue #5967): starts the
 /// phone's position capture when the wizard opens, links the written dives
@@ -41,11 +51,13 @@ class DownloadSiteLinker {
     this.phoneAvailable = false,
     DownloadPhoneFixCapture Function()? captureFactory,
     ChangeLogRunner? changeLog,
+    Future<bool> Function(String operationId)? undoOperation,
   }) : _settings = settings,
        _assignerFor = assignerFor,
        _recordPhonePoints = recordPhonePoints,
        _captureFactory = captureFactory ?? DownloadPhoneFixCapture.new,
-       _changeLog = changeLog ?? _defaultChangeLog;
+       _changeLog = changeLog ?? _defaultChangeLog,
+       _undoOperation = undoOperation ?? undoChangeLogOperation;
 
   final DownloadSiteLinkSettings Function() _settings;
   final DownloadSiteAssigner Function(double radiusMeters, PhoneFix? fix)
@@ -53,12 +65,14 @@ class DownloadSiteLinker {
   final void Function(Map<String, GeoPoint> points) _recordPhonePoints;
   final DownloadPhoneFixCapture Function() _captureFactory;
   final ChangeLogRunner _changeLog;
+  final Future<bool> Function(String operationId) _undoOperation;
 
   /// Whether this device can give a phone position at all: Android and iOS.
   final bool phoneAvailable;
 
   DownloadPhoneFixCapture? _capture;
   DownloadSiteAssigner? _assigner;
+  String? _operationId;
 
   /// Starts the phone's position capture when both switches are on and the
   /// device has a receiver. Never throws.
@@ -90,8 +104,14 @@ class DownloadSiteLinker {
         settings.usePhone ? capture?.bestFix : null,
       );
       _assigner = assigner;
+      // One operation of its own, so Undo can revert everything a link
+      // wrote: the site and what it brought along (water type, entry and
+      // exit, dive types).
+      final operationId = const Uuid().v4();
+      _operationId = operationId;
       final assignment = await _changeLog(
         ChangeLogLabels.autoSiteLink,
+        operationId,
         () => assigner.assign(profiles),
       );
       if (assignment.phonePoints.isNotEmpty) {
@@ -109,15 +129,29 @@ class DownloadSiteLinker {
     }
   }
 
-  /// Unlinks what [link] linked. Returns how many dives it unlinked;
-  /// throws when a write fails.
-  Future<int> undo(List<AutoAssignedDive> linked) {
+  /// Undoes what [link] linked: reverts its change-log operation, and where
+  /// that could not bring everything back (no log to read, a dive changed
+  /// since), unlinks the dives still pointing at the chosen site. A dive
+  /// placed by the phone keeps that position for the site review. Throws
+  /// when a write fails.
+  Future<void> undo(List<AutoAssignedDive> linked) async {
     final assigner = _assigner;
-    if (assigner == null || linked.isEmpty) return Future.value(0);
-    return _changeLog(
-      ChangeLogLabels.undoAutoSiteLink,
-      () => assigner.undo(linked),
-    );
+    final operationId = _operationId;
+    if (assigner == null || operationId == null || linked.isEmpty) return;
+    final whole = await _undoOperation(operationId);
+    if (!whole) {
+      await _changeLog(
+        ChangeLogLabels.undoAutoSiteLink,
+        const Uuid().v4(),
+        () => assigner.undo(linked),
+      );
+    }
+    final phonePoints = {
+      for (final entry in linked)
+        if (entry.source == AutoSitePointSource.phone)
+          entry.diveId: entry.point,
+    };
+    if (phonePoints.isNotEmpty) _recordPhonePoints(phonePoints);
   }
 
   /// Stops the phone capture when the wizard goes away.

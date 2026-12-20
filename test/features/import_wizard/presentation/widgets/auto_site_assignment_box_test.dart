@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/matching/auto_site_assignment.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
@@ -43,6 +44,7 @@ AutoAssignedDive _linked(String dive, String site, String name, double m) =>
       siteName: name,
       distanceMeters: m,
       source: AutoSitePointSource.phone,
+      point: const GeoPoint(46.5, 7.5),
     );
 
 void main() {

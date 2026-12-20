@@ -43600,7 +43600,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'Az elmúlt 3 órában véget ért merülésekhez, ha a búvárkomputer nem rögzített helyzetet';
+      'Egy letöltés legutóbbi merüléséhez, ha az elmúlt 3 órában ért véget, és a búvárkomputer nem rögzített helyzetet';
 
   @override
   String get siteMatchReview_sourcePhone => 'a telefon helyzete alapján';

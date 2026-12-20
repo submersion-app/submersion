@@ -43747,7 +43747,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'Für Tauchgänge, die in den letzten 3 Stunden endeten, wenn der Tauchcomputer keine Position aufgezeichnet hat';
+      'Für den neuesten Tauchgang eines Downloads, wenn er in den letzten 3 Stunden endete und der Tauchcomputer keine Position aufgezeichnet hat';
 
   @override
   String get siteMatchReview_sourcePhone => 'vom Smartphone-Standort';

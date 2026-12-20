@@ -1,5 +1,6 @@
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_computer/data/services/download_phone_fix_capture.dart';
 import 'package:submersion/features/dive_computer/data/services/download_site_linker.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
@@ -13,6 +14,11 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 final phoneLocationAvailableProvider = Provider<bool>(
   (ref) => !HostPlatform.isWeb && HostPlatform.isMobile,
 );
+
+/// Set once a download asked for the location permission, on this device
+/// (a permission belongs to the device, not to a profile).
+const kDownloadLocationPermissionAskedKey =
+    'download_location_permission_asked';
 
 /// A [DownloadSiteLinker] for one dive computer download wizard, over the
 /// app's providers (issue #5967).
@@ -35,4 +41,13 @@ DownloadSiteLinker downloadSiteLinkerFor(Ref ref) => DownloadSiteLinker(
       .read(downloadPhonePointsProvider.notifier)
       .update((current) => {...current, ...points}),
   phoneAvailable: ref.read(phoneLocationAvailableProvider),
+  captureFactory: () {
+    final prefs = ref.read(sharedPreferencesProvider);
+    return DownloadPhoneFixCapture(
+      openStream: () => geolocatorPhoneFixes(
+        mayAsk: !(prefs.getBool(kDownloadLocationPermissionAskedKey) ?? false),
+        onAsked: () => prefs.setBool(kDownloadLocationPermissionAskedKey, true),
+      ),
+    );
+  },
 );

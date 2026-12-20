@@ -11723,7 +11723,7 @@
   "settings_siteMatch_autoAssign_title": "Assegna il sito automaticamente",
   "settings_siteMatch_autoAssign_subtitle": "Dopo uno scaricamento dal computer subacqueo, collega ogni nuova immersione al tuo sito più vicino entro la distanza di abbinamento",
   "settings_siteMatch_usePhone_title": "Usa la posizione del telefono",
-  "settings_siteMatch_usePhone_subtitle": "Per le immersioni terminate nelle ultime 3 ore quando il computer non ha registrato alcuna posizione",
+  "settings_siteMatch_usePhone_subtitle": "Per l'immersione più recente di uno scaricamento, se è terminata nelle ultime 3 ore e il computer non ha registrato alcuna posizione",
   "siteMatchReview_sourcePhone": "dalla posizione del telefono",
   "importSummary_autoSites_title": "{count, plural, =1{1 immersione collegata automaticamente a un sito} other{{count} immersioni collegate automaticamente ai siti}}",
   "importSummary_autoSites_entry": "{site} ({distance})",

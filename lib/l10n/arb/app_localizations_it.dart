@@ -43860,7 +43860,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'Per le immersioni terminate nelle ultime 3 ore quando il computer non ha registrato alcuna posizione';
+      'Per l\'immersione più recente di uno scaricamento, se è terminata nelle ultime 3 ore e il computer non ha registrato alcuna posizione';
 
   @override
   String get siteMatchReview_sourcePhone => 'dalla posizione del telefono';

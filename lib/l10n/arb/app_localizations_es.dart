@@ -43864,7 +43864,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'Para inmersiones que terminaron en las últimas 3 horas cuando el ordenador no registró ninguna posición';
+      'Para la inmersión más reciente de una descarga, si terminó en las últimas 3 horas y el ordenador no registró ninguna posición';
 
   @override
   String get siteMatchReview_sourcePhone => 'según la ubicación del teléfono';

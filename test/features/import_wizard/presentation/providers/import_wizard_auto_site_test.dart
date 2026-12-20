@@ -116,7 +116,9 @@ void main() {
           capturesStarted++;
           return DownloadPhoneFixCapture(openStream: () async => null);
         },
-        changeLog: <T>(_, body) => body(),
+        changeLog: <T>(_, _, body) => body(),
+        // No change log in a unit test: the linker unlinks on its own.
+        undoOperation: (_) async => false,
       );
 
   test('starts the phone capture as the wizard opens', () {

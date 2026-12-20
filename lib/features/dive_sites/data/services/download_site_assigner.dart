@@ -15,6 +15,7 @@ class AutoAssignedDive {
     required this.siteName,
     required this.distanceMeters,
     required this.source,
+    required this.point,
   });
 
   final String diveId;
@@ -24,6 +25,10 @@ class AutoAssignedDive {
   /// How far the site lies from the position the link was made from.
   final double distanceMeters;
   final AutoSitePointSource source;
+
+  /// The position the link was made from. For a phone position it is the
+  /// only one the dive has, so an undo hands it to the site review.
+  final GeoPoint point;
 }
 
 /// What [DownloadSiteAssigner.assign] did.
@@ -35,12 +40,12 @@ class AutoSiteAssignment {
 
   static const empty = AutoSiteAssignment();
 
-  /// The dives linked to a site, oldest first.
+  /// The dives linked to a site, in download order.
   final List<AutoAssignedDive> linked;
 
-  /// Dives the phone's position stood for but no own site lay close to, by
-  /// dive id. Kept for this session only, so the summary's site review can
-  /// suggest catalogue sites around them; never written to the dive.
+  /// Dives the phone's position stood for but no own site was linked to,
+  /// by dive id. Kept for this session only, so the summary's site review
+  /// can suggest sites around them; never written to the dive.
   final Map<String, GeoPoint> phonePoints;
 
   bool get isEmpty => linked.isEmpty && phonePoints.isEmpty;
@@ -52,9 +57,12 @@ typedef DownloadedDivesOfProfile = ({String? diverId, List<String> diveIds});
 /// Links each new dive of a dive computer download that has no site to the
 /// nearest own site within [radiusMeters] (issue #5967).
 ///
-/// The position is the dive computer's exit or entry fix, else [phoneFix]
-/// when it stands for the dive (see [autoSitePosition]). Catalogue sites are
-/// never linked; a dive already holding a site is left alone.
+/// The position is the dive computer's exit or entry fix, else [phoneFix].
+/// The phone stands where the diver is now, so its position is offered only
+/// to the download's newest dive, and only when it ended recently (see
+/// [autoSitePosition]): an earlier dive of the same day may have been at
+/// another site. Catalogue sites are never linked; a dive already holding a
+/// site is left alone.
 class DownloadSiteAssigner {
   DownloadSiteAssigner({
     required Future<Dive?> Function(String diveId) loadDive,
@@ -96,79 +104,121 @@ class DownloadSiteAssigner {
   Future<AutoSiteAssignment> assign(
     List<DownloadedDivesOfProfile> profiles,
   ) async {
-    final linked = <AutoAssignedDive>[];
-    final phonePoints = <String, GeoPoint>{};
+    final dives = <({String? diverId, Dive dive})>[];
     for (final profile in profiles) {
-      if (profile.diveIds.isEmpty) continue;
-      final List<DiveSite> sites;
-      try {
-        sites = [
-          for (final site in await _loadSites(profile.diverId))
-            if (site.location != null) site,
-        ];
-      } catch (e, stackTrace) {
-        _log.warning(
-          'Could not read the sites to link a download to',
-          error: e,
-          stackTrace: stackTrace,
-        );
-        continue;
-      }
       for (final diveId in profile.diveIds) {
         try {
           final dive = await _loadDive(diveId);
-          if (dive == null || dive.site != null) continue;
-          final position = autoSitePosition(
-            entry: dive.entryLocation,
-            exit: dive.exitLocation,
-            diveEndWallClock: _endOf(dive),
-            phoneFix: phoneFix,
-            maxAccuracyMeters: radiusMeters,
-          );
-          if (position == null) continue;
-          final nearest = nearestSiteWithin(
-            position.point,
-            sites,
-            radiusMeters: radiusMeters,
-          );
-          if (nearest == null) {
-            if (position.source == AutoSitePointSource.phone) {
-              phonePoints[diveId] = position.point;
-            }
-            continue;
-          }
-          await _setSite(diveId, nearest.site.id);
-          linked.add(
-            AutoAssignedDive(
-              diveId: diveId,
-              siteId: nearest.site.id,
-              siteName: nearest.site.name,
-              distanceMeters: nearest.distanceMeters,
-              source: position.source,
-            ),
-          );
+          if (dive != null) dives.add((diverId: profile.diverId, dive: dive));
         } catch (e, stackTrace) {
           _log.warning(
-            'Could not link dive $diveId to a site',
+            'Could not read dive $diveId to link a site',
             error: e,
             stackTrace: stackTrace,
           );
         }
       }
     }
+    if (dives.isEmpty) return AutoSiteAssignment.empty;
+
+    // The only dive the phone's position may stand for.
+    final newest = dives.reduce(
+      (a, b) => _endOf(b.dive).isAfter(_endOf(a.dive)) ? b : a,
+    );
+
+    final linked = <AutoAssignedDive>[];
+    final phonePoints = <String, GeoPoint>{};
+    final sitesByDiver = <String?, List<DiveSite>?>{};
+    for (final entry in dives) {
+      final dive = entry.dive;
+      try {
+        final position = autoSitePosition(
+          entry: dive.entryLocation,
+          exit: dive.exitLocation,
+          diveEndWallClock: _endOf(dive),
+          phoneFix: identical(entry, newest) ? phoneFix : null,
+          maxAccuracyMeters: radiusMeters,
+        );
+        if (position == null) continue;
+        final isPhone = position.source == AutoSitePointSource.phone;
+
+        // Never overwrite a site. One without coordinates still wants a
+        // position, which the review can give it from the phone's.
+        final current = dive.site;
+        if (current != null) {
+          if (current.location == null && isPhone) {
+            phonePoints[dive.id] = position.point;
+          }
+          continue;
+        }
+
+        final sites = await _sitesOf(entry.diverId, sitesByDiver);
+        final nearest = sites == null
+            ? null
+            : nearestSiteWithin(
+                position.point,
+                sites,
+                radiusMeters: radiusMeters,
+              );
+        if (nearest == null) {
+          if (isPhone) phonePoints[dive.id] = position.point;
+          continue;
+        }
+        await _setSite(dive.id, nearest.site.id);
+        linked.add(
+          AutoAssignedDive(
+            diveId: dive.id,
+            siteId: nearest.site.id,
+            siteName: nearest.site.name,
+            distanceMeters: nearest.distanceMeters,
+            source: position.source,
+            point: position.point,
+          ),
+        );
+      } catch (e, stackTrace) {
+        _log.warning(
+          'Could not link dive ${dive.id} to a site',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
+    }
     return AutoSiteAssignment(linked: linked, phonePoints: phonePoints);
+  }
+
+  /// The located sites of [diverId], read once per profile; null when they
+  /// cannot be read, which leaves that profile's dives for the review.
+  Future<List<DiveSite>?> _sitesOf(
+    String? diverId,
+    Map<String?, List<DiveSite>?> cache,
+  ) async {
+    if (cache.containsKey(diverId)) return cache[diverId];
+    List<DiveSite>? sites;
+    try {
+      sites = [
+        for (final site in await _loadSites(diverId))
+          if (site.location != null) site,
+      ];
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not read the sites to link a download to',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+    return cache[diverId] = sites;
   }
 
   /// Unlinks the dives in [linked] that still point at the site the
   /// assignment chose; a dive the diver relinked or deleted since is left
-  /// alone. Returns how many it unlinked. Throws when a write fails.
-  Future<int> undo(List<AutoAssignedDive> linked) async {
-    var unlinked = 0;
+  /// alone. Returns the entries it unlinked. Throws when a write fails.
+  Future<List<AutoAssignedDive>> undo(List<AutoAssignedDive> linked) async {
+    final unlinked = <AutoAssignedDive>[];
     for (final entry in linked) {
       final dive = await _loadDive(entry.diveId);
       if (dive == null || dive.site?.id != entry.siteId) continue;
       await _setSite(entry.diveId, null);
-      unlinked++;
+      unlinked.add(entry);
     }
     return unlinked;
   }

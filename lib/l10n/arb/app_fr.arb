@@ -11727,7 +11727,7 @@
   "settings_siteMatch_autoAssign_title": "Attribuer le site automatiquement",
   "settings_siteMatch_autoAssign_subtitle": "Après un téléchargement depuis l'ordinateur de plongée, relier chaque nouvelle plongée à votre site le plus proche dans la distance de correspondance",
   "settings_siteMatch_usePhone_title": "Utiliser la position du téléphone",
-  "settings_siteMatch_usePhone_subtitle": "Pour les plongées terminées dans les 3 dernières heures lorsque l'ordinateur n'a enregistré aucune position",
+  "settings_siteMatch_usePhone_subtitle": "Pour la plongée la plus récente d'un téléchargement, si elle s'est terminée dans les 3 dernières heures et que l'ordinateur n'a enregistré aucune position",
   "siteMatchReview_sourcePhone": "d'après la position du téléphone",
   "importSummary_autoSites_title": "{count, plural, =1{1 plongée reliée automatiquement à un site} other{{count} plongées reliées automatiquement à des sites}}",
   "importSummary_autoSites_entry": "{site} ({distance})",

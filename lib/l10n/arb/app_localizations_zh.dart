@@ -41173,7 +41173,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      '用于过去 3 小时内结束且潜水电脑未记录位置的潜水';
+      '用于下载中最新的一次潜水：在过去 3 小时内结束且潜水电脑未记录位置';
 
   @override
   String get siteMatchReview_sourcePhone => '来自手机位置';

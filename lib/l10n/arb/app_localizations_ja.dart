@@ -41890,7 +41890,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'ダイブコンピューターが位置を記録しておらず、直近3時間以内に終了したダイブに使用します';
+      'ダウンロード内の最新のダイブで、直近3時間以内に終了し、ダイブコンピューターが位置を記録していない場合に使用します';
 
   @override
   String get siteMatchReview_sourcePhone => 'スマートフォンの位置情報から';

@@ -43950,7 +43950,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_usePhone_subtitle =>
-      'Pour les plongées terminées dans les 3 dernières heures lorsque l\'ordinateur n\'a enregistré aucune position';
+      'Pour la plongée la plus récente d\'un téléchargement, si elle s\'est terminée dans les 3 dernières heures et que l\'ordinateur n\'a enregistré aucune position';
 
   @override
   String get siteMatchReview_sourcePhone => 'd\'après la position du téléphone';

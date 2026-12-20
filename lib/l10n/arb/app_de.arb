@@ -12172,7 +12172,7 @@
   "settings_siteMatch_autoAssign_title": "Tauchplatz automatisch zuordnen",
   "settings_siteMatch_autoAssign_subtitle": "Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen",
   "settings_siteMatch_usePhone_title": "Standort des Smartphones verwenden",
-  "settings_siteMatch_usePhone_subtitle": "Für Tauchgänge, die in den letzten 3 Stunden endeten, wenn der Tauchcomputer keine Position aufgezeichnet hat",
+  "settings_siteMatch_usePhone_subtitle": "Für den neuesten Tauchgang eines Downloads, wenn er in den letzten 3 Stunden endete und der Tauchcomputer keine Position aufgezeichnet hat",
   "siteMatchReview_sourcePhone": "vom Smartphone-Standort",
   "importSummary_autoSites_title": "{count, plural, =1{1 Tauchgang automatisch einem Tauchplatz zugeordnet} other{{count} Tauchgänge automatisch Tauchplätzen zugeordnet}}",
   "importSummary_autoSites_entry": "{site} ({distance})",

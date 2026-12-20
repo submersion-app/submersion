@@ -310,7 +310,7 @@ For each dive with a recorded GPS position, the matcher:
 
 A dive computer download goes one step further on its own: each new dive without a site is linked straight away to the nearest of **your own** sites within the preset's **inner radius**, however close the next site is. No review is needed; the import summary lists what it linked and offers **Undo**.
 
-- **Position.** The dive computer's exit fix, else its entry fix. A computer without GPS leaves the phone's location while you download: it counts only for dives that ended at most 3 hours before, and only when the phone's accuracy is within the inner radius. Older dives in the same download keep no position from the phone.
+- **Position.** The dive computer's exit fix, else its entry fix. A computer without GPS leaves the phone's location while you download: it counts only for the newest dive of the download, only when that dive ended at most 3 hours before, and only when the phone's accuracy is within the inner radius. Older dives in the same download, such as an earlier dive of the day at another site, keep no position from the phone.
 - **Own sites only.** A site from the built-in database is never linked on its own. When none of your sites lies close enough, the dive goes to the review screen, where the built-in sites around the dive's position (the phone's included) are suggested; confirming one adds it to your sites.
 - **Nothing is overwritten.** A dive that already has a site, from a planned dive or a logbook rule, is left as it is.
 - **Downloads only.** File and cloud imports keep the review screen.

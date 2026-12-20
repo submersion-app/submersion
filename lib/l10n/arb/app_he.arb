@@ -12009,7 +12009,7 @@
   "settings_siteMatch_autoAssign_title": "שיוך אתר צלילה אוטומטי",
   "settings_siteMatch_autoAssign_subtitle": "לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה",
   "settings_siteMatch_usePhone_title": "שימוש במיקום הטלפון",
-  "settings_siteMatch_usePhone_subtitle": "לצלילות שהסתיימו ב-3 השעות האחרונות כשמחשב הצלילה לא תיעד מיקום",
+  "settings_siteMatch_usePhone_subtitle": "לצלילה האחרונה בהורדה, אם הסתיימה ב-3 השעות האחרונות ומחשב הצלילה לא תיעד מיקום",
   "siteMatchReview_sourcePhone": "לפי מיקום הטלפון",
   "importSummary_autoSites_title": "{count, plural, =1{צלילה אחת שויכה לאתר אוטומטית} other{{count} צלילות שויכו לאתרים אוטומטית}}",
   "importSummary_autoSites_entry": "{site} ({distance})",

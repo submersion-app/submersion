@@ -18,10 +18,11 @@ as a second position source for divers whose computer has no GPS.
 1. **Position, by priority**
    1. The dive computer's GPS: the exit fix, else the entry fix. A fix of
       0/0 or outside the valid range is ignored.
-   2. The phone's location while downloading, only for a dive that ended at
-      most 3 hours before the fix was taken (and not more than 30 minutes
-      after it, which allows for a computer clock running ahead), and only
-      when the fix is at least as accurate as the matching distance.
+   2. The phone's location while downloading, only for the download's
+      newest dive, only when it ended at most 3 hours before the fix was
+      taken (and not more than 30 minutes after it, which allows for a
+      computer clock running ahead), and only when the fix is at least as
+      accurate as the matching distance.
 2. **Nearest wins.** Every own site with coordinates within the matching
    distance is a candidate; the nearest is linked. The runner-up separation
    rule of the review page does not apply.
@@ -50,16 +51,19 @@ as a second position source for divers whose computer has no GPS.
    that position for this session only, so the summary's **Match sites**
    review can suggest catalogue sites around it.
 4. The summary shows how many dives were linked, to which sites and how far,
-   with **Undo**. Undo unlinks only dives that still point at the site the
-   assignment chose.
+   with **Undo**. Undo reverts the link's change-log operation, which also
+   takes back what the site brought along (water type, entry and exit
+   methods, dive types). Where the log cannot bring everything back, it
+   unlinks the dives that still point at the chosen site. A dive placed by
+   the phone keeps that position for the summary's review.
 
 ## Settings (Settings > Data > Advanced > Import options)
 
 - **Assign dive site automatically**, on by default
   (`diver_settings.auto_assign_site_on_download`).
 - **Use phone location**, on by default, shown on Android and iOS only
-  (`diver_settings.use_phone_location_for_site`). The operating system asks
-  for the location permission the first time a download needs it.
+  (`diver_settings.use_phone_location_for_site`). The first download on a
+  device asks for the location permission; later downloads only check it.
 - **Auto site matching** keeps Strict/Balanced/Relaxed and now shows each
   level's matching distance in the diver's distance unit. The default for a
   new diver becomes **Strict**.
@@ -89,13 +93,19 @@ Each records the question, the choice, the rejected alternative and why.
    Rejected: a migration rewriting `balanced` to `strict`.
 4. **Marking the dive as auto-assigned.** No new dive column. The summary's
    Undo covers the moment of the import, and the change history records the
-   writes under their own label. Rejected: a per-dive flag with source and
-   distance, which would need a schema change on `dives`, sync and a place to
-   show it, for little use once the diver has seen the summary.
-5. **Explaining the permission before asking.** The operating system's own
-   prompt is used; the setting's description says what the location is for.
-   Rejected: an extra dialog before the first download, one more step in a
-   flow that runs at the water's edge.
+   writes as one operation under their own label, which the history page
+   can revert later. Rejected: a per-dive flag with source and distance,
+   which would need a schema change on `dives`, sync and a place to show it,
+   for little use once the diver has seen the summary.
+5. **Asking for the permission.** The first download on a device asks
+   through the operating system's own prompt, and records that it asked in
+   the device's preferences; later downloads only check the permission.
+   Android reports a declined permission as askable again, so asking at
+   every download would meet a diver who said no with the prompt each time.
+   A diver who changes their mind grants it in the system settings.
+   Rejected: an extra explanation dialog before the first download, one
+   more step in a flow that runs at the water's edge; asking from the
+   settings switch, which is on by default and so would never be touched.
 6. **Which dives take part.** New dives only (imported as new, kept
    standalone after a refused merge, or a filled planned dive without a
    site). Dives merged into an existing dive are left alone: that dive was
@@ -114,3 +124,18 @@ Each records the question, the choice, the rejected alternative and why.
    seconds, which would make every download slower for divers at home.
 10. **Desktop and web.** No phone capture: a desktop position comes from
     Wi-Fi at best, and the web has no download.
+11. **Which dive the phone stands for.** Only the newest dive of the
+    download, by its end. A day with two dives at two sites, downloaded at
+    the second, would otherwise link both to the second site. Older dives
+    without computer GPS go to the review. Rejected: every dive inside the
+    3-hour window.
+12. **Undo.** Reverting the link's change-log operation, because linking
+    through `DiveRepository.setSite` also snaps water type, entry and exit
+    methods and dive types from the site, which a plain unlink leaves on
+    the dive. The plain unlink stays as the fallback for a revert that
+    cannot bring everything back. Rejected: a site-only write for the
+    automatic link, which would make it behave differently from choosing
+    the same site by hand.
+13. **A new dive whose site has no coordinates** (a placeholder from a
+    logbook rule) is not relinked, but a phone position is kept for it, so
+    the review can locate its site.
