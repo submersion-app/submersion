@@ -4,6 +4,8 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/document_import_service.dart';
+import 'package:submersion/features/media/data/services/media_file_types.dart';
 import 'package:submersion/features/media/data/services/local_file_handle_factory.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -188,14 +190,33 @@ class LocalFileLinkService {
   Future<Set<String>> linkedPathsForEquipment(String equipmentId) =>
       _mediaRepository.getLinkedLocalPathsForEquipment(equipmentId);
 
-  /// Extensions linked as a document rather than a photo: the formats the
-  /// app opens as an attachment (see `DocumentImportService`).
-  static const _documentExtensions = {'.pdf', '.doc', '.docx', '.txt'};
+  /// Whether [path] is one of the formats the app attaches as a document,
+  /// the list the document picker offers, so the two cannot drift.
+  static bool _isDocumentPath(String path) => DocumentImportService
+      .allowedExtensions
+      .contains(p.extension(path).toLowerCase().replaceFirst('.', ''));
+
+  /// A site or gear file's type: a photo or video only when its mime type
+  /// or a known photo or video extension says so, otherwise a document,
+  /// which the app opens externally rather than trying to draw it.
+  static MediaType _ownerMediaTypeFor(
+    String path,
+    MediaSourceMetadata? metadata,
+  ) {
+    final mimeType = metadata?.mimeType ?? '';
+    if (mimeType.startsWith('video/')) return MediaType.video;
+    if (mimeType.startsWith('image/')) return MediaType.photo;
+    final extension = p.extension(path).toLowerCase();
+    if (_videoExtensions.contains(extension)) return MediaType.video;
+    if (linkableMediaExtensions.contains(extension)) return MediaType.photo;
+    return MediaType.document;
+  }
 
   /// Links [path] in place to a site or a piece of gear, exactly one of
   /// [siteId] and [equipmentId] (#5944). A logbook's site and gear pictures
-  /// are photos, and its gear files are often manuals: a document extension
-  /// is linked as a document, which the app opens rather than shows.
+  /// are photos, and its gear files are often manuals, receipts or tracks:
+  /// anything that is not a photo or a video is linked as a document, which
+  /// the app opens rather than shows.
   ///
   /// Returns null when [linkedPaths] already holds the path, and throws a
   /// [FileSystemException] when nothing exists at [path], as
@@ -222,9 +243,7 @@ class LocalFileLinkService {
       throw FileSystemException('File not found', path);
     }
 
-    final isDocument = _documentExtensions.contains(
-      p.extension(path).toLowerCase(),
-    );
+    final isDocument = _isDocumentPath(path);
     MediaSourceMetadata? metadata;
     if (!isDocument) {
       try {
@@ -243,7 +262,7 @@ class LocalFileLinkService {
       equipmentId: equipmentId,
       mediaType: isDocument
           ? MediaType.document
-          : _mediaTypeFor(path, metadata),
+          : _ownerMediaTypeFor(path, metadata),
       sourceType: MediaSourceType.localFile,
       originalFilename: p.basename(path),
       localPath: handle.localPath,

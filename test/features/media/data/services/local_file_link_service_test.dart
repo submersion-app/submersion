@@ -334,6 +334,48 @@ void main() {
       expect(saved.mediaType, MediaType.document);
     });
 
+    Future<MediaType> ownerTypeOf(
+      String name, {
+      MediaSourceMetadata? metadata,
+    }) async {
+      await service(metadata: metadata).linkFileForOwner(
+        path: photo(name),
+        siteId: 'site-1',
+        linkedPaths: <String>{},
+      );
+      final saved =
+          verify(repo.createMedia(captureAny)).captured.single as MediaItem;
+      return saved.mediaType;
+    }
+
+    test('links a GPX track, a document the app attaches, as a '
+        'document', () async {
+      expect(await ownerTypeOf('route.gpx'), MediaType.document);
+    });
+
+    test('links a file that is neither an image nor a video as a '
+        'document', () async {
+      // A receipt kept as a spreadsheet would otherwise be a photo that
+      // never renders.
+      expect(await ownerTypeOf('receipt.xlsx'), MediaType.document);
+      expect(await ownerTypeOf('notes.rtf'), MediaType.document);
+    });
+
+    test('links what the metadata calls an image as a photo', () async {
+      expect(
+        await ownerTypeOf(
+          'scan',
+          metadata: const MediaSourceMetadata(mimeType: 'image/jpeg'),
+        ),
+        MediaType.photo,
+      );
+    });
+
+    test('links a known photo or video extension by it', () async {
+      expect(await ownerTypeOf('reef.heic'), MediaType.photo);
+      expect(await ownerTypeOf('wreck.mov'), MediaType.video);
+    });
+
     test('skips a path already linked to the owner', () async {
       final path = photo('site.jpg');
       final item = await service().linkFileForOwner(

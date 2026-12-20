@@ -71,8 +71,11 @@ logbook with the imported data showed these gaps:
 4. **Site and gear pictures are linked in place, like dive photos.** Question:
    copy into app storage like `DocumentImportService`, or link? Chosen: link
    in place through the Photos step's folder, so one folder choice covers dive,
-   site and gear files and nothing is duplicated on disk. A document extension
-   (`.pdf`, `.doc`, `.docx`, `.txt`) is linked as `MediaType.document`.
+   site and gear files and nothing is duplicated on disk. A file is a photo or
+   video only when its mime type or a known photo or video extension says so;
+   anything else, the document picker's formats (`DocumentImportService
+   .allowedExtensions`) included, is linked as `MediaType.document`, which the
+   app opens externally rather than drawing a broken thumbnail.
    Rejected: a separate document step.
 5. **A picture whose owner is not imported is left out.** It would have
    nothing to attach to, and a site-less picture row would only clutter the
