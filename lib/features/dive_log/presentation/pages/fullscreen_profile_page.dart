@@ -152,7 +152,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     // the chart owns the display (#811). Mirrors photo_viewer_page. The
     // call is a no-op on desktop platforms, where the window itself goes
     // fullscreen instead when the setting asks for it (#3178).
-    enterImmersiveSystemUi();
+    enterImmersiveSystemUi(this);
     _windowFullscreen = ref.read(viewerWindowFullscreenProvider);
     _windowFullscreen.enter(this);
     _lifecycleListener = AppLifecycleListener(
@@ -162,6 +162,8 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     final session = widget.session;
     if (session != null && !session.isDisposed) {
       session.removeListener(_onSession);
@@ -172,7 +174,6 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     // launch, and the folded iPhone Duo's portrait lock lives in UIKit, so
     // it still applies, and lifts again if the phone unfolds later.
     SystemChrome.setPreferredOrientations(const []);
-    leaveImmersiveSystemUi();
     _windowFullscreen.exit(this);
     // Riverpod forbids mutating provider state synchronously from a widget
     // lifecycle callback (dispose included), so the cleanup itself is

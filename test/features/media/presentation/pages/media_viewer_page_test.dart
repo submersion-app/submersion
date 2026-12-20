@@ -354,6 +354,42 @@ void main() {
     expect(calls.skip(opened), restoreSystemUiCalls);
   });
 
+  testWidgets('a viewer reopened while the last one closes keeps the bars '
+      'hidden', (tester) async {
+    final calls = recordSystemUiCalls(tester);
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaViewerPage(
+                  mediaList: [item('a'), item('b')],
+                  initialMediaId: 'a',
+                ),
+              ),
+            ),
+            child: const Text('Open viewer'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open viewer'));
+    await tester.pumpAndSettle();
+
+    // Close the viewer and open the next one while the first is still
+    // animating out: the first viewer's dispose then runs after the second
+    // viewer has entered immersive mode.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Open viewer'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MediaViewerPage), findsOneWidget);
+    expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+  });
+
   testWidgets('empty list shows the localized empty message', (tester) async {
     await pump(tester, mediaList: const [], initialMediaId: 'x');
     expect(find.text('No photos available'), findsOneWidget);

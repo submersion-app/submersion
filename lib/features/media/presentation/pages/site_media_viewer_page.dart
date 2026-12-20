@@ -124,14 +124,15 @@ class _SiteMediaViewerPageState extends ConsumerState<SiteMediaViewerPage>
     _pageController = PageController();
 
     // Set immersive mode for full-screen experience
-    enterImmersiveSystemUi();
+    enterImmersiveSystemUi(this);
   }
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     disposePhotoEditing();
     _pageController.dispose();
-    leaveImmersiveSystemUi();
     super.dispose();
   }
 
