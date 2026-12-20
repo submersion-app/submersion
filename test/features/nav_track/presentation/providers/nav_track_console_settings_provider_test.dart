@@ -45,13 +45,17 @@ void main() {
     return (await repo.getById(id))!;
   }
 
-  Uint8List bundle({bool withSettings = true}) => SeacraftEncBundle(
+  Uint8List bundle({
+    bool withSettings = true,
+    String settingsText = _settingsText,
+    int? offset = 60,
+  }) => SeacraftEncBundle(
     routeNumber: '013',
     dat: encDat(const []),
     settings: withSettings
-        ? Uint8List.fromList(latin1.encode(_settingsText))
+        ? Uint8List.fromList(latin1.encode(settingsText))
         : null,
-    utcOffsetMinutes: 60,
+    utcOffsetMinutes: offset,
   ).encode();
 
   test('reads the settings and plan from the stored bundle', () async {
@@ -99,5 +103,25 @@ void main() {
         isUtc: true,
       ).add(const Duration(minutes: 60)),
     );
+  });
+
+  test('keeps a .T without an upload time as it was read', () async {
+    final route = await store(
+      file: bundle(settingsText: 'MODE:D-P\nSEL 0\nPLAN:\n'),
+    );
+    final settings = (await loadNavTrackConsoleSettings(repo, route))!;
+    expect(settings.planLoadedAt, isNull);
+    expect(settings.values['MODE'], 'D-P');
+  });
+
+  test('puts the upload time on the device\'s zone without a stored '
+      'offset', () async {
+    final route = await store(file: bundle(offset: null));
+    final settings = (await loadNavTrackConsoleSettings(repo, route))!;
+    final utc = DateTime.fromMillisecondsSinceEpoch(
+      1790000000 * 1000,
+      isUtc: true,
+    );
+    expect(settings.planLoadedAt, utc.add(utc.toLocal().timeZoneOffset));
   });
 }
