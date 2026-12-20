@@ -19,11 +19,13 @@ import '../../../../helpers/test_database.dart';
 /// - c: Kai and Mo, both as Solo; no own role.
 /// - d: Kai as Solo and Ana as Buddy; no own role.
 /// - e: nobody; no own role.
-/// - f: Kai as Solo; free-text buddy naming someone; no own role.
+/// - f: Kai as Solo; free-text buddy "Kai", as an import writes it beside
+///   the link; no own role.
 /// - g: Kai as Solo and Sam as Other Diver; no own role.
 /// - h: Ana as Buddy; no own role.
 /// - i: Sam as Other Diver; no own role.
 /// - j: Kai as Solo; own role Instructor.
+/// - k: nobody linked; free-text buddy naming someone; no own role.
 void main() {
   late AppDatabase db;
   late InsightsRepository repository;
@@ -43,7 +45,7 @@ void main() {
           ),
         );
     const ownRoles = {'b': DiveRole.soloId, 'j': DiveRole.instructorId};
-    for (final (i, id) in 'abcdefghij'.split('').indexed) {
+    for (final (i, id) in 'abcdefghijk'.split('').indexed) {
       await db
           .into(db.dives)
           .insert(
@@ -51,7 +53,11 @@ void main() {
               id: Value(id),
               diverId: const Value('A'),
               diverRole: Value(ownRoles[id]),
-              buddy: Value(id == 'f' ? 'Lou' : null),
+              buddy: Value(switch (id) {
+                'f' => 'Kai',
+                'k' => 'Lou',
+                _ => null,
+              }),
               diveDateTime: Value(now + i * 86400000),
               createdAt: Value(now),
               updatedAt: Value(now),
@@ -101,15 +107,15 @@ void main() {
     'Solo vs buddy counts a dive whose companions are all Solo as solo',
     () async {
       final counts = await repository.getSoloVsBuddyCount(diverId: 'A');
-      expect(counts, (solo: 5, buddy: 3, notRecorded: 2));
+      expect(counts, (solo: 5, buddy: 3, notRecorded: 3));
     },
   );
 
   test('Solo vs buddy drill-in opens the same dives it counts', () async {
     final ids = await repository.getSoloVsBuddyDiveIds(diverId: 'A');
-    expect(ids.solo.toSet(), {'a', 'b', 'c', 'g', 'j'});
-    expect(ids.buddy.toSet(), {'d', 'f', 'h'});
-    expect(ids.notRecorded.toSet(), {'e', 'i'});
+    expect(ids.solo.toSet(), {'a', 'b', 'c', 'f', 'g'});
+    expect(ids.buddy.toSet(), {'d', 'h', 'k'});
+    expect(ids.notRecorded.toSet(), {'e', 'i', 'j'});
   });
 
   test('focus factor rows read a Solo companion as a solo dive', () async {
@@ -127,11 +133,12 @@ void main() {
         'c': 'solo',
         'd': 'buddy',
         'e': null,
-        'f': 'buddy',
+        'f': 'solo',
         'g': 'solo',
         'h': 'buddy',
         'i': null,
-        'j': 'solo',
+        'j': null,
+        'k': 'buddy',
       },
     );
   });

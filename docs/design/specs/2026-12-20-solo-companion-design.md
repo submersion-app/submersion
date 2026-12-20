@@ -10,9 +10,9 @@ all landed under Buddy, so the card showed no solo dives at all.
 
 ## Rule
 
-A dive counts as solo when nobody on it is a real buddy and at least one
-person on it is recorded as Solo: the diver's own role, or a companion whose
-role is Solo.
+A dive counts as solo when nobody on it is a real buddy and someone on it
+is recorded as Solo: the diver's own role, or, when the diver holds no role
+of their own, a companion whose role is Solo.
 
 | Case | Result |
 |---|---|
@@ -21,8 +21,10 @@ role is Solo.
 | Own role Solo and a companion with the Solo role | Solo (was Buddy) |
 | Several companions, all with the Solo role | Solo (was Buddy) |
 | A Solo companion and an Other Diver | Solo (was Buddy) |
+| A Solo companion, own role other than Solo (Instructor, ...) | Not recorded (was Buddy) |
+| A Solo companion and a free-text buddy (an import writes both) | Solo (was Buddy) |
 | At least one companion with another role | Buddy (unchanged) |
-| A free-text buddy naming someone | Buddy (unchanged) |
+| A free-text buddy naming someone, nobody linked | Buddy (unchanged) |
 | No companion, no own role | Not recorded (unchanged, #1998) |
 
 ## Implementation
@@ -49,16 +51,23 @@ drift apart. `_focusBuddyKey` is unchanged; only its inputs moved.
 3. **My role card.** Chosen: unchanged. It shows the diver's own role, and a
    companion's role is not the diver's.
 4. **Own role other than Solo beside a Solo companion** (for example
-   Instructor). Chosen: Solo, as the rule says "at least one person recorded
-   as Solo". Rejected: requiring the own role to be empty or Solo. The own
-   role describes the diver's job, not whether anyone dived with them, and a
-   second rule would make the table harder to explain.
+   Instructor). Chosen: the companion's Solo does not count, so the dive is
+   not recorded, as it would be without the companion. Rejected: Solo, as a
+   literal reading of the issue's "at least one person recorded as Solo"
+   suggests. The requester's rule is "with no role of my own I am solo, with
+   a role I hold that role": an own role is the diver's answer, and a
+   companion's role does not override it. This is narrower than the issue
+   text and is called out in the PR.
 5. **No companion and no own role.** Chosen: still Not recorded. Rejected:
    reading it as Solo. That was the old behaviour #1998 removed, because a
    log without buddy data showed most dives as solo.
-6. **Free-text buddy naming someone beside a Solo companion.** Chosen: Buddy.
-   The text names a person the diver dived with; the Solo marker on another
-   entry does not cancel that.
+6. **Free-text buddy beside linked people.** Chosen: the legacy text counts
+   only on a dive with nobody linked, the rule the dive page already uses
+   (`dive_detail_buddies_section.dart` shows the text only when no buddy is
+   linked). Rejected: reading the text whenever no linked buddy counts.
+   Importers write the text beside the link they make, so the name of the
+   Solo companion itself would turn the dive back into a buddy dive. This
+   also applies beside an Other Diver, which now follows the dive page too.
 7. **Parameter binding.** Chosen: the Solo id is written into the SQL as a
    constant, like `buddyLinkCountsSql` writes Other Diver. Rejected: keeping
    it as a bound parameter, which made every caller put it first in its

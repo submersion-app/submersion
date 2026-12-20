@@ -62,7 +62,7 @@ Selected buddies appear as chips on the **Buddies** card, each showing the perso
 > [!TIP]
 > Set your role to **Solo** when you dive without a buddy. This keeps the field accurate for your statistics rather than leaving it blank.
 
-**Solo vs Buddy Dives** in Insights counts a dive as solo when nobody on it was your buddy and someone on it is recorded as **Solo**: you, or a person you added with the Solo role. So if you log your solo dives with a placeholder companion, give that companion the **Solo** role and the dive counts as solo, while the companion still shows up in your buddy rankings. A person with any other role makes it a buddy dive, and an **Other Diver** is no buddy. A dive with nobody on it and no role of your own counts as **Not recorded**, since nothing says whether you dived alone or just never filled the buddy in.
+**Solo vs Buddy Dives** in Insights counts a dive as solo when nobody on it was your buddy and someone on it is recorded as **Solo**: you, or, when you have no role of your own, a person you added with the Solo role. So if you log your solo dives with a placeholder companion, give that companion the **Solo** role and the dive counts as solo, while the companion still shows up in your buddy rankings. A person with any other role makes it a buddy dive, and an **Other Diver** is no buddy. A dive with nobody on it and no role of your own counts as **Not recorded**, since nothing says whether you dived alone or just never filled the buddy in.
 
 ### Buddy statistics
 
