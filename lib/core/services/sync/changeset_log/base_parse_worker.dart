@@ -123,23 +123,26 @@ void baseParseWorkerMain(List<Object> args) {
   Future<void> runDataRows(Set<String> tables) async {
     try {
       final batch = BaseRowBatcher<Map<String, Object?>>(maxBytes: batchBytes);
+      Future<void> deliver() async {
+        mainSendPort.send(<String, Object>{
+          'type': 'batch',
+          'rows': batch.take(),
+          'done': false,
+        });
+        await awaitNext(); // pauses await-for -> pauses the file read
+      }
+
       await BaseJsonStreamReader().parse(
         openWithProgress(),
         wantRows: (section, table) =>
             section == 'data' && tables.contains(table),
         onRow: (section, table, rowBytes) async {
+          if (batch.wouldOverflow(rowBytes.length)) await deliver();
           final full = batch.add(<String, Object?>{
             'table': table,
             'row': jsonDecode(utf8.decode(rowBytes)),
           }, rowBytes.length);
-          if (full) {
-            mainSendPort.send(<String, Object>{
-              'type': 'batch',
-              'rows': batch.take(),
-              'done': false,
-            });
-            await awaitNext(); // pauses await-for -> pauses the file read
-          }
+          if (full) await deliver();
         },
       );
       mainSendPort.send(<String, Object>{

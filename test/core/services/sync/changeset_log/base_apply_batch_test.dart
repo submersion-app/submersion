@@ -25,8 +25,22 @@ void main() {
 
   test('a row larger than the byte bound is a batch of its own', () {
     final batcher = BaseRowBatcher<int>(maxRows: 500, maxBytes: 100);
+    expect(batcher.wouldOverflow(5000), isFalse, reason: 'empty batch');
     expect(batcher.add(1, 5000), isTrue);
     expect(batcher.take(), [1]);
+  });
+
+  test('a row that would overflow a non-empty batch is flagged before it '
+      'joins, so the pending rows go out on their own', () {
+    final batcher = BaseRowBatcher<int>(maxRows: 500, maxBytes: 100);
+    batcher.add(1, 60);
+    expect(batcher.wouldOverflow(40), isFalse, reason: 'exactly at the bound');
+    expect(batcher.wouldOverflow(41), isTrue);
+    // An oversized row never rides along with pending rows.
+    expect(batcher.wouldOverflow(5000), isTrue);
+    expect(batcher.take(), [1]);
+    expect(batcher.add(2, 5000), isTrue);
+    expect(batcher.take(), [2]);
   });
 
   test('take resets the byte count as well as the rows', () {

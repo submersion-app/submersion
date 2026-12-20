@@ -34,9 +34,17 @@ class BaseApplyProgress {
     _emit(_pass / _passes);
   }
 
+  /// Pass 3 starts on [table]. Logged before its first merge, so a debug log
+  /// cut short by a stall, or by the app being killed in one, still names the
+  /// table it stalled in (issue #5971). Debug level: a base has well over a
+  /// hundred tables.
+  void tableStarted(String table) {
+    _tableStarted = _stopwatch.elapsed;
+    _log.debug('Peer base merging $table');
+  }
+
   /// Pass 3 has merged its [rows] rows of [table] and moves on. A table that
-  /// took [slowTable] or longer is logged, so a debug log of an import that
-  /// stalls names the table it stalled in (issue #5971).
+  /// took [slowTable] or longer is logged with its time (issue #5971).
   void tableMerged(String table, int rows) {
     final now = _stopwatch.elapsed;
     final took = now - _tableStarted;

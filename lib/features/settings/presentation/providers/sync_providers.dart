@@ -1801,6 +1801,24 @@ class SyncNotifier extends StateNotifier<SyncState> {
       // changing.
       for (var rerun = 0; result.superseded && rerun < 3; rerun++) {
         if (!mounted) return false;
+        // Consent to a first, library-combining sync covered the backend
+        // that run started on, and the change may have put another in its
+        // place: never re-run into one that still needs that confirmation.
+        if (await firstSyncMergeInfo() != null) {
+          if (!mounted) return false;
+          _log.info(
+            'Not re-running a superseded sync: first contact with the '
+            'current backend needs confirmation',
+          );
+          state = state.copyWith(
+            status: SyncStatus.idle,
+            firstSyncAwaitingConfirmation: true,
+            message: _l10n.settings_cloudSync_message_firstSyncNeedsConfirm,
+            progress: null,
+          );
+          return false;
+        }
+        if (!mounted) return false;
         _setupProgressCallback();
         result = await _syncService.performSync();
       }

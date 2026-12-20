@@ -1,16 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+import '../../../../helpers/changeset_test_helpers.dart';
 import '../../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../../helpers/global_test_defaults.dart';
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
 /// Issue #5971: a sync runs on the service it started with, and the provider
@@ -95,5 +99,52 @@ void main() {
     // Counted only for a run that succeeded: the superseded first attempt
     // alone would leave it at zero.
     expect(container.read(syncRunsProvider), (started: 1, completed: 1));
+  });
+
+  test('a superseded sync is not re-run into another backend that still '
+      'needs first-contact confirmation', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'd1', diveNumber: 1),
+    );
+    // The run starts on an empty backend, so it needs no confirmation.
+    final empty = FakeCloudStorageProvider(providerId: 's3');
+    // The backend switched to mid-run already holds another library.
+    final occupied = FakeCloudStorageProvider(providerId: 'icloud');
+    await seedPeerManifest(occupied, 'peer-b');
+    final uploadsBefore = occupied.uploadAttempts;
+    CloudStorageProvider active = empty;
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        cloudStorageProviderProvider.overrideWith((ref) => active),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(syncStateProvider.notifier);
+    await notifier.refreshState();
+    final preparing = l10nForLocaleTag(
+      container.read(localeProvider),
+    ).settings_cloudSync_progress_preparing;
+    var switched = false;
+    container.listen<SyncState>(syncStateProvider, (_, next) {
+      if (!switched && next.message == preparing) {
+        switched = true;
+        active = occupied;
+        container.invalidate(cloudStorageProviderProvider);
+      }
+    });
+
+    await notifier.performSync();
+
+    expect(switched, isTrue);
+    final state = container.read(syncStateProvider);
+    expect(state.firstSyncAwaitingConfirmation, isTrue);
+    expect(state.status, SyncStatus.idle);
+    expect(
+      occupied.uploadAttempts,
+      uploadsBefore,
+      reason: 'nothing may be merged into the other library unconfirmed',
+    );
   });
 }

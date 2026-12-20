@@ -69,7 +69,7 @@ void main() {
               BaseParseClient.spawn(
                 path,
                 gzipped: gzipped,
-                // Five ~2 KB rows cross this bound.
+                // Four ~2 KB rows fit in this bound; a fifth would not.
                 batchBytes: 10000,
               );
 
@@ -77,6 +77,6 @@ void main() {
 
     expect(serializer.seriesBatches, isNotEmpty);
     expect(serializer.seriesBatches.fold<int>(0, (a, b) => a + b), 40);
-    expect(serializer.seriesBatches.every((n) => n <= 5), isTrue);
+    expect(serializer.seriesBatches.every((n) => n <= 4), isTrue);
   });
 }

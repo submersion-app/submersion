@@ -347,8 +347,8 @@ void main() {
           if (reply['done'] == true) break;
         }
         await bounded.handle(ComputeJob.baseParseDispose, {'session': session});
-        // Each row is ~2 KB, so three of them cross the 5,000-byte bound.
-        expect(sizes, [3, 3, 3, 3, 0]);
+        // Each row is ~2 KB: two fit in 5,000 bytes and a third would not.
+        expect(sizes, [2, 2, 2, 2, 2, 2]);
       },
     );
 

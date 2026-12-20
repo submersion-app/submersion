@@ -374,16 +374,19 @@ class _ParseSession {
           // A dispose that landed mid-batch left no caller to deliver to
           // or to resume the parse: stop at this row.
           if (_disposed) throw StateError('parse session is disposed');
-          final full = _batch.add(<String, Object?>{
-            'table': table,
-            'row': jsonDecode(utf8.decode(rowBytes)),
-          }, rowBytes.length);
-          if (full) {
+          Future<void> deliverAndWait() async {
             _deliver(done: false);
             final resume = _resume = Completer<void>();
             await resume.future;
             if (_disposed) throw StateError('parse session is disposed');
           }
+
+          if (_batch.wouldOverflow(rowBytes.length)) await deliverAndWait();
+          final full = _batch.add(<String, Object?>{
+            'table': table,
+            'row': jsonDecode(utf8.decode(rowBytes)),
+          }, rowBytes.length);
+          if (full) await deliverAndWait();
         },
       );
       _done = true;

@@ -252,8 +252,8 @@ void main() {
     }
     await client.dispose();
 
-    // Each row is ~2 KB, so five of them cross the 10,000-byte bound.
-    expect(sizes, [5, 5, 5, 5, 5, 5, 5, 5, 0]);
+    // Each row is ~2 KB: four fit in 10,000 bytes and a fifth would not.
+    expect(sizes, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
     expect(got, [for (var i = 0; i < 40; i++) 's$i']);
   });
 

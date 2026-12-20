@@ -18,9 +18,10 @@ const int kBaseApplyBatchBytes = 4 << 20;
 /// Collects the rows of a base apply into batches of at most [maxRows] rows
 /// or [maxBytes] bytes of row JSON, whichever fills first.
 ///
-/// A batch is full once it reaches either bound, so it can run past
-/// [maxBytes] by its last row, and a row larger than [maxBytes] on its own is
-/// a batch of one: it still has to move or the apply never gets past it.
+/// A caller asks [wouldOverflow] before it adds a row and delivers the batch
+/// first when it says so, so no batch runs past [maxBytes]. The one
+/// exception is a row larger than [maxBytes] on its own: it is a batch of
+/// one, since it still has to move or the apply never gets past it.
 class BaseRowBatcher<T> {
   BaseRowBatcher({
     this.maxRows = kBaseApplyBatchRows,
@@ -36,6 +37,11 @@ class BaseRowBatcher<T> {
   bool get isEmpty => _rows.isEmpty;
 
   bool get isFull => _rows.length >= maxRows || _bytes >= maxBytes;
+
+  /// Whether a row [bytes] long would take this non-empty batch past
+  /// [maxBytes]: deliver the batch before adding it.
+  bool wouldOverflow(int bytes) =>
+      _rows.isNotEmpty && _bytes + bytes > maxBytes;
 
   /// Adds [row], whose JSON is [bytes] long; true once the batch is full.
   bool add(T row, int bytes) {

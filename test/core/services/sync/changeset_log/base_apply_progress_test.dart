@@ -35,7 +35,9 @@ void main() {
     final seen = drive((p) {
       p.beginPass(2);
       p.bytes(500, 1000);
+      p.tableStarted('diveProfileSeries');
       p.tableMerged('diveProfileSeries', 40);
+      p.tableStarted('tankPressureSeries');
       p.tableMerged('tankPressureSeries', 12);
       p.rowsMerged();
       p.done();

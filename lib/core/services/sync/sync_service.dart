@@ -1042,6 +1042,10 @@ class SyncService {
         // adopted watermark, never a redundant full base (#358).
         _log.info('Skipping publish after adopt (no local changes yet)');
       } else {
+        // The last stop before the upload: the steps since the pull await
+        // the backend and the database, and a settings change can land in
+        // any of them.
+        if (_retired) return _superseded('before the publish');
         publishAttempted = true;
         final write = await _changesetWriter.publish(
           provider: provider,
@@ -1072,11 +1076,19 @@ class SyncService {
           // fifth of the bar so the user sees it advancing, instead of
           // reading a motionless 80% as a hang and killing the app, which
           // restarts the whole upload from part 0 (issue #1032).
-          onBasePartUploaded: (uploaded, total) => _reportProgress(
-            SyncPhase.uploading,
-            0.8 + 0.2 * (uploaded / total),
-            _l10n.settings_cloudSync_progress_uploadingLibrary(uploaded, total),
-          ),
+          onBasePartUploaded: (uploaded, total) {
+            _reportProgress(
+              SyncPhase.uploading,
+              0.8 + 0.2 * (uploaded / total),
+              _l10n.settings_cloudSync_progress_uploadingLibrary(
+                uploaded,
+                total,
+              ),
+            );
+            // Between parts, before the next one or the manifest: the base
+            // export is kept, so the run on the current service resumes it.
+            if (_retired) throw const _RunSuperseded();
+          },
         );
         publishSnapshotAt = write.snapshotAt;
       }
@@ -1214,6 +1226,8 @@ class SyncService {
         status: SyncResultStatus.networkError,
         message: _l10n.settings_cloudSync_result_timedOut,
       );
+    } on _RunSuperseded {
+      return _superseded('during the publish');
     } on SyncEncryptionRequired catch (e) {
       _log.info('Sync halted: encrypted library requires a passphrase');
       return SyncResult(
@@ -3015,6 +3029,7 @@ class SyncService {
             if (finished != null) progress.tableMerged(finished, tableRows);
             currentTable = r.table;
             tableRows = 0;
+            progress.tableStarted(r.table);
           }
           if (inboundOnlyLegacyEntities.containsKey(r.table)) {
             sawLegacySamples = true;
@@ -3220,6 +3235,7 @@ class SyncService {
             if (finished != null) progress.tableMerged(finished, tableRows);
             currentTable = table;
             tableRows = 0;
+            progress.tableStarted(table);
           }
           if (inboundOnlyLegacyEntities.containsKey(table)) {
             sawLegacySamples = true;
@@ -3228,6 +3244,7 @@ class SyncService {
             sawParents = true;
           }
           tableRows++;
+          if (batch.wouldOverflow(rowBytes.length)) await flush();
           final full = batch.add(
             jsonDecode(utf8.decode(rowBytes)) as Map<String, dynamic>,
             rowBytes.length,
@@ -6678,6 +6695,7 @@ class SyncService {
           if (table == 'dives' || table == 'diveTanks') {
             sawParents = true;
           }
+          if (batch.wouldOverflow(rowBytes.length)) await flush();
           final full = batch.add(
             jsonDecode(utf8.decode(rowBytes)) as Map<String, dynamic>,
             rowBytes.length,
@@ -7083,3 +7101,10 @@ class _MergeResult {
 /// A peer copy's stamps for the revived-parent check: its updatedAt and its
 /// own clock.
 typedef _ParentStamp = ({int? updatedAt, Hlc? clock});
+
+/// Thrown from inside a publish to stop a run [SyncService.retire] marked
+/// superseded; [SyncService._performSyncRun] turns it into a superseded
+/// result.
+class _RunSuperseded implements Exception {
+  const _RunSuperseded();
+}

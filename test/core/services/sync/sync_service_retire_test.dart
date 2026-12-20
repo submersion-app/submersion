@@ -64,4 +64,39 @@ void main() {
     expect(result.superseded, isTrue);
     expect(cloud.uploadAttempts, 0);
   });
+
+  test('a service retired after the pull, before the publish, uploads '
+      'nothing', () async {
+    final stale = service();
+    stale.setProgressCallback((progress) {
+      // The publish phase is announced; the upload has not started.
+      if (progress.phase == SyncPhase.uploading && progress.progress == 0.8) {
+        stale.retire();
+      }
+    });
+
+    final result = await stale.performSync();
+
+    expect(result.superseded, isTrue);
+    expect(cloud.uploadAttempts, 0);
+  });
+
+  test('a service retired while its base uploads stops after that part, '
+      'before the manifest', () async {
+    final stale = service();
+    var parts = 0;
+    stale.setProgressCallback((progress) {
+      if (progress.phase == SyncPhase.uploading && progress.progress > 0.8) {
+        parts++;
+        stale.retire();
+      }
+    });
+
+    final result = await stale.performSync();
+
+    expect(parts, 1, reason: 'the run must stop after the first part');
+    expect(result.superseded, isTrue);
+    // The part landed; the manifest that would publish it did not.
+    expect(cloud.uploadAttempts, 1);
+  });
 }
