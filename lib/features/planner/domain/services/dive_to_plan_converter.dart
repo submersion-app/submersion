@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 import 'package:uuid/uuid.dart';
 import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
 
@@ -96,13 +98,14 @@ class DiveToPlanConverter {
     // A plan holds breathing gas only (issue #4243): a switch to a suit
     // inflation bottle counts against the breathing cylinder on its mix.
     gasSwitches = breathingRawGasSwitches(gasSwitches, dive.tanks);
-    // Nor a surface supply hose (issue #5753): it has no volume to plan
-    // on, so a switch to it is not a switch the plan can make.
-    final plannableIds = {for (final t in dive.plannableTanks) t.id};
-    gasSwitches = [
-      for (final s in gasSwitches)
-        if (plannableIds.contains(s.tankId)) s,
-    ];
+    // Nor a surface supply hose (issue #5753), which has no volume to plan
+    // on: its gas is planned on a stand-in cylinder under its id, so its
+    // segments and switches keep their gas and a carried bailout comes in
+    // only at a switch to it.
+    dive = withHoseStandIns(
+      dive,
+      defaults.tanks.firstOrNull ?? defaultPlanTank(id: ''),
+    );
 
     final tanks = _mapTanks(dive, defaults, gasSwitches);
     final points = breakpoints(
@@ -161,8 +164,12 @@ class DiveToPlanConverter {
   ///
   /// A suit inflation bottle is never one of them (issue #4243).
   static Set<String> usedTankIds(Dive dive, List<GasSwitch> gasSwitches) {
-    // Nor a surface supply hose (issue #5753), which a plan never holds.
-    final breathing = dive.plannableTanks;
+    // A surface supply hose counts as its stand-in (issue #5753): breathed
+    // from the start, so a carried bailout is not taken for the start.
+    final breathing = withHoseStandIns(
+      dive,
+      defaultPlanTank(id: ''),
+    ).plannableTanks;
     if (breathing.isEmpty) return const {};
     final breathingIds = {for (final t in breathing) t.id};
     final ordered = [...breathing]..sort((a, b) => a.order.compareTo(b.order));
@@ -402,6 +409,28 @@ class DiveToPlanConverter {
   static const _uuid = Uuid();
 
   static String _defaultId() => _uuid.v4();
+
+  /// [dive] with each surface supply hose (issue #5753) replaced by a
+  /// cylinder the planner can size: [template]'s size and fill under the
+  /// hose's id, gas, name and order, as back gas. Returns [dive] itself
+  /// when it has no hose.
+  static Dive withHoseStandIns(Dive dive, DiveTank template) {
+    if (dive.tanks.every((t) => t.role.isCylinder)) return dive;
+    return dive.copyWith(
+      tanks: [
+        for (final t in dive.tanks)
+          t.role.isCylinder
+              ? t
+              : template.copyWith(
+                  id: t.id,
+                  name: t.name,
+                  gasMix: t.gasMix,
+                  role: TankRole.backGas,
+                  order: t.order,
+                ),
+      ],
+    );
+  }
 
   /// The dive's cylinders, limited to the ones actually breathed (see
   /// [usedTankIds]): the engine plans deco on every tank it is given, so a

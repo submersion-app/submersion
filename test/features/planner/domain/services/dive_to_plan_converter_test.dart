@@ -568,25 +568,27 @@ void main() {
     });
   });
 
-  // A plan never holds a surface supply hose (issue #5753).
+  // A plan never holds a surface supply hose (issue #5753): it plans the
+  // hose's gas on a stand-in cylinder, the size a new plan starts with.
   group('a surface supply hose', () {
     const hose = DiveTank(
       id: 'hose',
-      gasMix: GasMix(o2: 21),
+      gasMix: GasMix(o2: 32),
       role: TankRole.surfaceSupply,
       order: 0,
     );
+    // Carried and not breathed: no pressure drop, no switch.
     const bailout = DiveTank(
       id: 'bail',
       volume: 5.7,
       startPressure: 200,
-      endPressure: 195,
-      gasMix: GasMix(o2: 21),
+      endPressure: 200,
+      gasMix: GasMix(o2: 50),
       role: TankRole.bailout,
       order: 1,
     );
 
-    test('What-if on a hose-only dive plans a new plan\'s cylinder', () {
+    test('plans the hose\'s gas on a stand-in of the default size', () {
       final result = converter.convert(
         dive: _dive(profile: _squareProfile(), tanks: const [hose]),
         profile: _squareProfile(),
@@ -596,10 +598,30 @@ void main() {
         defaults: _defaults(),
       );
 
-      expect(result.tanks.map((t) => t.id), ['default-tank']);
+      final standIn = result.tanks.single;
+      expect(standIn.role, TankRole.backGas);
+      expect(standIn.volume, 11.1);
+      expect(standIn.gasMix, const GasMix(o2: 32));
+      expect(result.segments.map((s) => s.tankId).toSet(), {standIn.id});
     });
 
-    test('a hose with a bailout plans no segment on the hose', () {
+    test('an unused bailout stays out: the hose\'s gas starts the plan', () {
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose, bailout]),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      expect(result.tanks.map((t) => t.role), [TankRole.backGas]);
+      expect(result.segments.map((s) => s.gasMix).toSet(), {
+        const GasMix(o2: 32),
+      });
+    });
+
+    test('a recorded switch to the bailout still moves to it', () {
       final result = converter.convert(
         dive: _dive(profile: _squareProfile(), tanks: const [hose, bailout]),
         profile: _squareProfile(),
@@ -608,7 +630,7 @@ void main() {
             id: 'g1',
             diveId: 'dive-1',
             timestamp: 600,
-            tankId: 'hose',
+            tankId: 'bail',
             createdAt: DateTime(2026),
           ),
         ],
@@ -617,8 +639,9 @@ void main() {
         defaults: _defaults(),
       );
 
-      expect(result.tanks.map((t) => t.id), isNot(contains('hose')));
-      expect(result.segments.map((s) => s.tankId), isNot(contains('hose')));
+      expect(result.tanks.map((t) => t.id), containsAll(['bail']));
+      expect(result.segments.first.gasMix, const GasMix(o2: 32));
+      expect(result.segments.last.gasMix, const GasMix(o2: 50));
     });
   });
 

@@ -53,14 +53,16 @@ final activeSourceTankPressuresProvider = FutureProvider.autoDispose
           sourceId: active.sourceId,
         );
       }
-      // The chart's fallback when the estimates fail (chartTankSeries), so
-      // a dive that cannot load leaves the series as recorded rather than
-      // taking the measured lines down with it.
-      final hoses = await hosesFuture.then(
+      // Both futures have their handlers before either is awaited, so a
+      // query that fails while the hose ids load is this provider's error,
+      // not an unhandled one. The hose ids are the chart's fallback when
+      // the estimates fail (chartTankSeries): a dive that cannot load
+      // leaves the series as recorded rather than taking the lines down.
+      final hoses = hosesFuture.then(
         (key) => key.isEmpty ? const <String>{} : key.split('\n').toSet(),
         onError: (Object _) => const <String>{},
       );
-      return withoutHoseSeries(await series, hoses);
+      return withoutHoseSeries(await series, await hoses);
     });
 
 /// [dive]'s surface supply tank ids, sorted and joined, so two reads of
