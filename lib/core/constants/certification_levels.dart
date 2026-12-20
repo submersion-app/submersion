@@ -323,6 +323,86 @@ abstract final class CertificationLevelCatalog {
     CertificationLevel.iartDiveGuide,
   ];
 
+  /// VDST's own ladder (issue #5735), from its DTSA-Ordnung and
+  /// Prüferordnung (status 01.01.2026): the DTSA diver grades, then the
+  /// teaching track. Before this, VDST borrowed [_cmasLadder]; the CMAS
+  /// brevet each grade includes is now an additional credential instead
+  /// (vdst_cmas_equivalents.dart).
+  static const List<CertificationLevel> _vdstLadder = [
+    CertificationLevel.vdstGrundtauchschein,
+    CertificationLevel.vdstBasic,
+    CertificationLevel.vdstDtsa1,
+    CertificationLevel.vdstDtsa2,
+    CertificationLevel.vdstDtsa3,
+    CertificationLevel.vdstDtsa4,
+    CertificationLevel.vdstAssistantInstructor,
+    CertificationLevel.vdstTl1,
+    CertificationLevel.vdstTl2,
+    CertificationLevel.vdstTl3,
+    CertificationLevel.vdstTl4,
+  ];
+
+  /// VDST's own specialties (issue #5735): the gas and tec courses, the
+  /// rebreather courses, the specialty courses (AK/SK) and the instructor
+  /// ratings of the Prüferordnung. The ratings are not rungs: a TL teaches
+  /// them beside the TL track, not in place of a TL grade. Replaces the
+  /// shared [specialties] pool for VDST the same way TDI and IART replace
+  /// it with their own. Other VDST courses stay out; a diver adds them as a
+  /// custom level.
+  static const List<CertificationLevel> _vdstSpecialties = [
+    CertificationLevel.vdstNitrox1,
+    CertificationLevel.vdstNitrox2,
+    CertificationLevel.vdstNitrox3,
+    CertificationLevel.vdstTecBasic,
+    CertificationLevel.vdstTrimix1,
+    CertificationLevel.vdstTrimix2,
+    CertificationLevel.vdstGasBlender1,
+    CertificationLevel.vdstGasBlender2,
+    CertificationLevel.vdstSidemount,
+    CertificationLevel.vdstScrRec,
+    CertificationLevel.vdstCcrBasic,
+    CertificationLevel.vdstCcrRec,
+    CertificationLevel.vdstCcrNormoxicTrimix,
+    CertificationLevel.vdstCcrAdvancedTrimix,
+    CertificationLevel.vdstOrientation,
+    CertificationLevel.vdstDiveSafetyRescue,
+    CertificationLevel.vdstNightDiving,
+    CertificationLevel.vdstDrysuit,
+    CertificationLevel.vdstCurrentDiving,
+    CertificationLevel.vdstWreck,
+    CertificationLevel.vdstCavern,
+    CertificationLevel.vdstIceDiving,
+    CertificationLevel.vdstScooter,
+    CertificationLevel.vdstGroupLeading,
+    CertificationLevel.vdstDeepDiving,
+    CertificationLevel.vdstChildrenDivingInstructor,
+    CertificationLevel.vdstSndInstructor,
+    CertificationLevel.vdstSidemountInstructor,
+    CertificationLevel.vdstBasicNitroxInstructor,
+    CertificationLevel.vdstAdvancedNitroxInstructor,
+    CertificationLevel.vdstNitroxInstructorTrainer,
+    CertificationLevel.vdstNormoxicTrimixInstructor,
+    CertificationLevel.vdstTrimixInstructor,
+    CertificationLevel.vdstTrimixInstructorTrainer,
+    CertificationLevel.vdstScrRecInstructor,
+    CertificationLevel.vdstCcrRecInstructor,
+    CertificationLevel.vdstCcrNormoxicTrimixInstructor,
+    CertificationLevel.vdstCcrAdvancedTrimixInstructor,
+    CertificationLevel.vdstScrRecInstructorTrainer,
+    CertificationLevel.vdstCcrRecInstructorTrainer,
+    CertificationLevel.vdstCcrNormoxicTrimixInstructorTrainer,
+    CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer,
+    CertificationLevel.vdstMedicalInstructor,
+    CertificationLevel.vdstPhotoInstructor1,
+    CertificationLevel.vdstPhotoInstructor2,
+    CertificationLevel.vdstPhotoInstructor3,
+    CertificationLevel.vdstVideoInstructor1,
+    CertificationLevel.vdstVideoInstructor2,
+    CertificationLevel.vdstVideoInstructor3,
+    CertificationLevel.vdstEnvironmentalInstructor1,
+    CertificationLevel.vdstEnvironmentalInstructor2,
+  ];
+
   /// Core progression ladder for an agency, in rank order. A null agency
   /// (possible on buddies) behaves like [CertificationAgency.other].
   static List<CertificationLevel> ladderFor(CertificationAgency? agency) =>
@@ -341,9 +421,43 @@ abstract final class CertificationLevelCatalog {
         CertificationAgency.acuc => _acucLadder,
         CertificationAgency.dan => _danLadder,
         CertificationAgency.iart => _iartLadder,
+        CertificationAgency.vdst => _vdstLadder,
         CertificationAgency.other || null => _genericLadder,
         final a => _borrowedLadder(a),
       };
+
+  /// [level]'s rank on [agency]'s ladder: its index there, or -1 when it is
+  /// not a rung.
+  ///
+  /// VDST borrowed [_cmasLadder] until it had its own (issue #5735), so a
+  /// VDST card saved before holds a CMAS star level. Such a level ranks as
+  /// the VDST rung it stood for ([_vdstRungOfLegacyCmasLevel]), so the old
+  /// card keeps its place among the diver's and a buddy's cards.
+  static int ladderRank(CertificationAgency? agency, CertificationLevel level) {
+    final ladder = ladderFor(agency);
+    final at = ladder.indexOf(level);
+    if (at >= 0 || agency != CertificationAgency.vdst) return at;
+    final rung = _vdstRungOfLegacyCmasLevel[level];
+    return rung == null ? -1 : ladder.indexOf(rung);
+  }
+
+  /// The VDST rung each CMAS star level stood for on a VDST card saved
+  /// while VDST borrowed [_cmasLadder] (issue #5735). Used for ranking only:
+  /// the stored level is never rewritten.
+  static const Map<CertificationLevel, CertificationLevel>
+  _vdstRungOfLegacyCmasLevel = {
+    CertificationLevel.cmas1StarDiver: CertificationLevel.vdstDtsa1,
+    CertificationLevel.cmas2StarDiver: CertificationLevel.vdstDtsa2,
+    CertificationLevel.cmas3StarDiver: CertificationLevel.vdstDtsa3,
+    CertificationLevel.cmas4StarDiver: CertificationLevel.vdstDtsa4,
+    CertificationLevel.cmas3StarDiverAssistantInstructor:
+        CertificationLevel.vdstAssistantInstructor,
+    CertificationLevel.cmas4StarDiverAssistantInstructor:
+        CertificationLevel.vdstAssistantInstructor,
+    CertificationLevel.cmas1StarInstructor: CertificationLevel.vdstTl1,
+    CertificationLevel.cmas2StarInstructor: CertificationLevel.vdstTl2,
+    CertificationLevel.cmas3StarInstructor: CertificationLevel.vdstTl3,
+  };
 
   /// The ladder an agency without its own borrows from its groups (issue
   /// #1648): a CMAS federation takes the CMAS stars, a technical-only agency
@@ -368,6 +482,7 @@ abstract final class CertificationLevelCatalog {
       CertificationAgency.dan => _danSpecialties,
       CertificationAgency.tdi => _tdiSpecialties,
       CertificationAgency.iart => _iartSpecialties,
+      CertificationAgency.vdst => _vdstSpecialties,
       _ => specialties,
     };
     return pool.where((s) => !ladder.contains(s)).toList();

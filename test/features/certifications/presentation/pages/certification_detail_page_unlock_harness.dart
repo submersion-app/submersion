@@ -99,6 +99,7 @@ Future<CertificationPageHarness> pumpCertificationPage(
   Size size = const Size(600, 1400),
   VoidCallback? onSittingEnded,
   List<Object> extraOverrides = const [],
+  Locale? locale,
 }) async {
   final shown = certification ?? openWater;
   tester.view.physicalSize = size;
@@ -114,6 +115,7 @@ Future<CertificationPageHarness> pumpCertificationPage(
   );
   await tester.pumpWidget(
     testApp(
+      locale: locale,
       overrides: [
         ...overrides,
         _storedProvider.overrideWith((ref) => shown),

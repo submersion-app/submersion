@@ -6,8 +6,7 @@ part of 'parsed_tank_resolver.dart';
 /// Many parsers report a CCR dive but never set `DC_USAGE_DILUENT` on a gas
 /// mix (Atomics Cobalt, Deep Six Excursion, Dive Rite NiTek Q, DiveSystem
 /// iDive, Halcyon Symbios, Oceanic DSX and the Suunto D9 family). Without a
-/// known diluent the bailout ranking would take the diluent, usually the
-/// leanest gas, for the bottom bailout. A rebreather dive starts on the loop,
+/// known diluent the bailout rule would take the diluent for a bailout. A rebreather dive starts on the loop,
 /// so the gas logged on the dive's first sample is the diluent; a dive with
 /// one gas has only its diluent. With several gases and no gas on the first
 /// sample there is nothing to go on, and none is inferred.

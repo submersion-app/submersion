@@ -2253,6 +2253,49 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_story_dayMap_expand => 'Térkép teljes képernyőn';
 
   @override
+  String get trips_worldMap_semantics => 'Utazásaid térképe';
+
+  @override
+  String get trips_worldMap_title => 'Utazások térképe';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count utazás itt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az utazás $count helyének térképe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'A merülőhelyek, ahol merülni szeretnél, itt jelennek meg egy térképen.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Merülőhelyek hozzáadása';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hely itt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return '$number. merülés';
   }
@@ -4368,6 +4411,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART felfrissítés';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST felfrissítés';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Felfrissítés (további szervezetek)';
 
@@ -4510,6 +4556,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Kártyaszám';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency kártyaszám';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Képesítés';
@@ -4730,6 +4781,44 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inaktív';
+
+  @override
+  String get certifications_status_superseded => 'Lecserélve';
+
+  @override
+  String get certifications_status_archived => 'Archivált';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Nyilvántartásként megőrizve. Már nem figyelmeztet és nem számít bele.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Felváltotta a(z) $date napon kiadott kártya.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Felváltotta egy újabb kártya.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archiválás';
+
+  @override
+  String get certifications_detail_action_restore => 'Visszaállítás';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'Képesítés archiválva';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Képesítés visszaállítva';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inaktív';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'További lehetőségek';
 
   @override
@@ -4747,6 +4836,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get certifications_ecard_label_cardNumber => 'KÁRTYASZÁM';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency KÁRTYASZÁM';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -4821,6 +4915,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Szakmai';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gázok és technikai búvárkodás';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Speciális tanfolyamok';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Oktatói minősítések';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6105,6 +6214,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get common_placeholder_noValue => '--';
+
+  @override
+  String get common_placeholder_notSet => 'Nincs megadva';
 
   @override
   String get notesEditor_action_heading => 'Címsor';
@@ -8228,6 +8340,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Merülés típusa';
 
   @override
+  String get diveLog_detail_label_rebreatherMount =>
+      'Visszalélegeztető rögzítése';
+
+  @override
   String get diveLog_detail_label_elevation => 'Magasság';
 
   @override
@@ -8933,9 +9049,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Kiszállás';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Nincs megadva';
 
   @override
   String get diveLog_edit_row_site => 'Merülőhely';
@@ -10087,6 +10200,27 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Támogató búvár';
 
   @override
+  String get diveRoles_builtIn => 'Beépített';
+
+  @override
+  String get diveRoles_custom => 'Egyedi';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$name áthelyezése';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Alapértelmezett sorrend visszaállítása';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'A merülési szerepek visszaálltak az alapértelmezett sorrendre';
+
+  @override
+  String get diveRoles_order_undo => 'Visszavonás';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Hozzáadás';
 
   @override
@@ -10106,12 +10240,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Merülési szerepek';
-
-  @override
-  String get diveRoles_builtInHeader => 'Beépített merülési szerepek';
-
-  @override
-  String get diveRoles_customHeader => 'Egyedi merülési szerepek';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -11653,6 +11781,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Hurokfogyasztás $rate';
+  }
+
+  @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $share / $total';
   }
 
   @override
@@ -13318,6 +13451,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max mélység tartomány';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Magasságtartomány';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Nehézség';
 
   @override
@@ -13481,6 +13617,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Magasság $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Magasság legfeljebb $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Magasság $min+';
   }
 
   @override
@@ -18518,6 +18669,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'Hely';
 
   @override
@@ -18806,6 +18960,23 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get equipment_serviceDialog_serviceDateSemanticLabel =>
       'Szerviz dátum kiválasztása';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Időpont törlése';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Az ettől az időponttól kezdődő merülések az új intervallumba számítanak. Időpont nélkül a nap összes merülése beszámít.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Időpont';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Nincs megadva';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Szerviz időpontjának kiválasztása';
 
   @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Szerviz típus';
@@ -21183,9 +21354,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Nincs csoportosítás';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Kategória';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'Az első észlelés éve';
 
   @override
@@ -21195,13 +21363,32 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Merülőhely';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Nincs';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Rendezés: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Csoportosítás: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year: $count új';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Nincs út';
 
   @override
   String get marineLife_speciesPage_noSite => 'Nincs merülőhely';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Összes';
 
   @override
   String get marineLife_speciesPage_showList => 'Megjelenítés listaként';
@@ -21488,6 +21675,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Kevesebb mutatása';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore =>
+      'Továbbiak megjelenítése';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess =>
+      'Kevesebb megjelenítése';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Ismeretlen merülőhely';
@@ -22848,6 +23043,307 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get nav_courses => 'Tanfolyamok';
+
+  @override
+  String get nav_reference => 'Referencia';
+
+  @override
+  String get training_reference_handSignals_title => 'Kézjelek';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Víz alatt, a felszínen és lámpával';
+
+  @override
+  String get training_reference_pickTopic => 'Válassz egy témát az olvasáshoz.';
+
+  @override
+  String get training_signals_briefingNote =>
+      'A jelek ügynökségenként és régiónként eltérnek. Egyeztesd őket a búvártársaddal az eligazításon.';
+
+  @override
+  String get training_signals_credit =>
+      'Illusztrációk: Peter Southwood és Thomei08 (Wikimedia Commons), valamint a Submersion közreműködői. CC BY-SA 3.0.';
+
+  @override
+  String get training_signals_group_basics => 'Alapok';
+
+  @override
+  String get training_signals_group_air => 'Levegő';
+
+  @override
+  String get training_signals_group_buddy => 'Társ és irány';
+
+  @override
+  String get training_signals_group_problems => 'Problémák';
+
+  @override
+  String get training_signals_group_surface => 'A felszínen';
+
+  @override
+  String get training_signals_group_light => 'Lámpajelek';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how =>
+      'A hüvelyk- és mutatóujjal formálj kört, a többi ujjad legyen nyújtva.';
+
+  @override
+  String get training_signals_ok_means =>
+      'Minden rendben? Vagy válaszként: minden rendben.';
+
+  @override
+  String get training_signals_problem_name => 'Probléma';
+
+  @override
+  String get training_signals_problem_how =>
+      'Lefelé fordított tenyerű, széttárt ujjú lapos kezedet billegtesd oldalra.';
+
+  @override
+  String get training_signals_problem_means =>
+      'Valami nincs rendben. Ha tudsz, mutass a problémára.';
+
+  @override
+  String get training_signals_up_name => 'Fel';
+
+  @override
+  String get training_signals_up_how =>
+      'Ökölbe szorított kéz, felfelé mutató hüvelykujjal.';
+
+  @override
+  String get training_signals_up_means =>
+      'Feljövünk, vagy befejezzük a merülést.';
+
+  @override
+  String get training_signals_down_name => 'Le';
+
+  @override
+  String get training_signals_down_how =>
+      'Ökölbe szorított kéz, lefelé mutató hüvelykujjal.';
+
+  @override
+  String get training_signals_down_means => 'Lemegyünk.';
+
+  @override
+  String get training_signals_stop_name => 'Állj';
+
+  @override
+  String get training_signals_stop_how =>
+      'Tartsd fel a lapos kezed, zárt ujjakkal, tenyérrel a társad felé.';
+
+  @override
+  String get training_signals_stop_means =>
+      'Állj meg, vagy maradj ott, ahol vagy.';
+
+  @override
+  String get training_signals_slowDown_name => 'Lassíts';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'Lefelé fordított tenyerű lapos kezedet mozgasd lassan fel és le.';
+
+  @override
+  String get training_signals_slowDown_means => 'Lassíts, nyugodtan, lazíts.';
+
+  @override
+  String get training_signals_levelOff_name => 'Mélység tartása';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'Lefelé fordított tenyerű, széttárt ujjú lapos kezedet mozgasd lassan oldalra.';
+
+  @override
+  String get training_signals_levelOff_means => 'Maradj ezen a mélységen.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'Kevés levegő';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'Tartsd fel mozdulatlanul az ökölbe szorított kezed, tenyérrel előre.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'Kevés a gázom, vagy a tartalékon vagyok.';
+
+  @override
+  String get training_signals_outOfAir_name => 'Nincs levegő';
+
+  @override
+  String get training_signals_outOfAir_how =>
+      'Húzd végig lapos kezedet a torkod előtt.';
+
+  @override
+  String get training_signals_outOfAir_means =>
+      'Elfogyott a levegőm. Vészhelyzet.';
+
+  @override
+  String get training_signals_shareAir_name => 'Levegőmegosztás';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'Összezárt ujjakkal és hüvelykujjal mutass a szádra, és mozgasd a kezed előre-hátra.';
+
+  @override
+  String get training_signals_shareAir_means => 'Adj levegőt most.';
+
+  @override
+  String get training_signals_checkGas_name => 'Gáz ellenőrzése';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'Tartsd az egyik kezed laposan, tenyérrel felfelé, és fektesd rá a másik kezed két ujját.';
+
+  @override
+  String get training_signals_checkGas_means => 'Mennyi gázod maradt?';
+
+  @override
+  String get training_signals_stayTogether_name => 'Maradjunk együtt';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'Tartsd a két mutatóujjadat egymás mellett, összeérve.';
+
+  @override
+  String get training_signals_stayTogether_means => 'Maradj a társad mellett.';
+
+  @override
+  String get training_signals_followMe_name => 'Kövess';
+
+  @override
+  String get training_signals_followMe_how =>
+      'Mutatóujjaddal mutasd az irányt.';
+
+  @override
+  String get training_signals_followMe_means => 'Kövess ebbe az irányba.';
+
+  @override
+  String get training_signals_look_name => 'Nézd';
+
+  @override
+  String get training_signals_look_how =>
+      'Két ujjal mutass a szemedre, majd arra, amit látni kell.';
+
+  @override
+  String get training_signals_look_means => 'Nézd meg azt.';
+
+  @override
+  String get training_signals_turnAround_name => 'Fordulj meg';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'Emeld fel a mutatóujjad, és körözz vele.';
+
+  @override
+  String get training_signals_turnAround_means =>
+      'Fordulj meg, vagy indulj vissza.';
+
+  @override
+  String get training_signals_earProblem_name => 'Fülprobléma';
+
+  @override
+  String get training_signals_earProblem_how => 'Mutass a füledre.';
+
+  @override
+  String get training_signals_earProblem_means =>
+      'Ezen a fülemen nem tudok kiegyenlíteni.';
+
+  @override
+  String get training_signals_cramp_name => 'Görcs';
+
+  @override
+  String get training_signals_cramp_how =>
+      'Szorítsd ökölbe és nyisd ki a kezed, majd mutass a görcsre.';
+
+  @override
+  String get training_signals_cramp_means => 'Görcsöm van.';
+
+  @override
+  String get training_signals_cold_name => 'Fázom';
+
+  @override
+  String get training_signals_cold_how =>
+      'Tedd keresztbe a karod, és dörzsöld a felkarodat.';
+
+  @override
+  String get training_signals_cold_means => 'Fázom.';
+
+  @override
+  String get training_signals_dizzy_name => 'Szédülés';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'Körözz a mutatóujjaddal a fejed mellett.';
+
+  @override
+  String get training_signals_dizzy_means => 'Szédülök.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK, kéz a fejen';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'Egyik kezeddel érintsd meg a fejed tetejét, könyököd oldalra.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'Jól vagyok. Messzebbről látszik, mint a kézjel.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK, két karral';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'Fogd össze a két kezed a fejed fölött egy nagy körben.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'Jól vagyok. Messziről is látszik, például a hajóról.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'Segítség';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'Integess egyik vagy mindkét karoddal széles ívben.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'Vészhelyzet. Azonnal gyertek értem.';
+
+  @override
+  String get training_signals_lightOk_name => 'OK lámpával';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'A fénycsóvával rajzolj lassan kört a fenékre.';
+
+  @override
+  String get training_signals_lightOk_means =>
+      'Minden rendben? Vagy válaszként: minden rendben.';
+
+  @override
+  String get training_signals_lightAttention_name => 'Figyelem';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'Mozgasd a fénycsóvát lassan oldalra.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'Nézz rám, vagy nézz ide.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'Vészhelyzet';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'Gyorsan mozgasd a fénycsóvát oldalra, amíg a társad oda nem néz, aztán fordítsd el a szemétől.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'Azonnal segítség kell.';
 
   @override
   String get nav_diveCenters => 'Merülőcentrumok';
@@ -26470,6 +26966,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get navShortcut_short_surfaceInterval => 'Felszíni idő';
 
   @override
+  String get navShortcut_short_unitConverter => 'Egységek';
+
+  @override
   String get navShortcut_short_blender => 'Keverő';
 
   @override
@@ -27870,6 +28369,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'További minősítések';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'További minősítések kártyaszámai';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Beépített tanács';
 
   @override
@@ -28036,6 +28539,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_listArrangementHlc =>
       'Listaelrendezési napló';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Fajjavaslatok órája';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Javaslati szint korábbi beállításból átvéve';
 
   @override
   String settings_conflict_sortValue(String field, String direction) {
@@ -28590,6 +29101,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Merülésrészletek elrendezése';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Merülésrészletek kártyáinak egyéni sorrendje';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -29789,6 +30304,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_serviceDate => 'Szerviz dátuma';
+
+  @override
+  String get settings_conflict_field_serviceTime => 'Szerviz időpontja';
 
   @override
   String get settings_conflict_field_serviceReminderDays =>
@@ -34433,6 +34951,344 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_category_geographic_title => 'Földrajzi';
 
   @override
+  String get insights_category_map_title => 'Térkép';
+
+  @override
+  String get insights_category_map_subtitle => 'Merülések rétegenként';
+
+  @override
+  String get insights_map_layers_title => 'Rétegek';
+
+  @override
+  String get insights_map_layers_show => 'Rétegek megjelenítése';
+
+  @override
+  String get insights_map_layers_hide => 'Rétegek elrejtése';
+
+  @override
+  String get insights_map_legend_show => 'Jelmagyarázat megjelenítése';
+
+  @override
+  String get insights_map_legend_hide => 'Jelmagyarázat elrejtése';
+
+  @override
+  String get insights_map_group_yourDives => 'Saját merülések';
+
+  @override
+  String get insights_map_layer_sites => 'Merülőhelyek';
+
+  @override
+  String get insights_map_layer_density => 'Merülési sűrűség';
+
+  @override
+  String get insights_map_layer_journey => 'Útvonalak';
+
+  @override
+  String get insights_map_sizeBy => 'Méret alapja';
+
+  @override
+  String get insights_map_colorBy => 'Színezés alapja';
+
+  @override
+  String get insights_map_size_dives => 'Merülések';
+
+  @override
+  String get insights_map_size_time => 'Víz alatti idő';
+
+  @override
+  String get insights_map_size_same => 'Egyforma méret';
+
+  @override
+  String get insights_map_color_none => 'Egy szín';
+
+  @override
+  String get insights_map_color_measures => 'Mérőszámok';
+
+  @override
+  String get insights_map_color_categories => 'Kategóriák';
+
+  @override
+  String get insights_map_measure_deepest => 'Legnagyobb mélység';
+
+  @override
+  String get insights_map_measure_rating => 'Értékelés';
+
+  @override
+  String get insights_map_category_circuit => 'Légzőkör';
+
+  @override
+  String get insights_map_legend_noData => 'Nincs adat';
+
+  @override
+  String get insights_map_legend_other => 'Egyéb';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Méret: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Kevesebb merülés';
+
+  @override
+  String get insights_map_legend_densityHigh => 'Több merülés';
+
+  @override
+  String get insights_map_legend_journey =>
+      'A vastagabb vonalak gyakoribb utakat jelölnek. A halványabbak régebbiek.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés nincs a térképen',
+      one: '$count merülés nincs a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+      one: '$count merülés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülőhely',
+      one: '$count merülőhely',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'Még nincs merülés a térképen';
+
+  @override
+  String get insights_map_empty_body =>
+      'A merülések itt jelennek meg, amint a merülőhelyeiknek koordinátái lesznek.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'Látott fajok';
+
+  @override
+  String get insights_map_size_money => 'Elköltött pénz';
+
+  @override
+  String get insights_map_measure_species => 'Látott fajok';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Költés merülésenként';
+
+  @override
+  String get insights_map_measure_firstVisit => 'Első látogatás';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Utolsó látogatás';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Utolsó 12 hónap az előző 12-höz képest';
+
+  @override
+  String get insights_map_measure_gearShare => 'Használt felszerelés';
+
+  @override
+  String get insights_map_category_tide => 'Árapály';
+
+  @override
+  String get insights_map_category_tag => 'Címke';
+
+  @override
+  String get insights_map_category_customField => 'Egyéni mező';
+
+  @override
+  String get insights_map_category_course => 'Tanfolyam';
+
+  @override
+  String get insights_map_noValue_species => 'Nincs rögzített faj';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'Nincs költés ebben: $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange =>
+      'Egyik időszakban sincs merülés';
+
+  @override
+  String get insights_map_noValue_tide => 'Nincs rögzített árapály';
+
+  @override
+  String get insights_map_noValue_tag => 'Nincs címke';
+
+  @override
+  String get insights_map_noValue_customField => 'A mező üres';
+
+  @override
+  String get insights_map_noValue_course => 'Nincs tanfolyami merülés';
+
+  @override
+  String get insights_map_option_field => 'Mező';
+
+  @override
+  String get insights_map_option_item => 'Felszerelés';
+
+  @override
+  String get insights_map_option_currency => 'Pénznem';
+
+  @override
+  String get insights_map_reason_noFields => 'Nincs rögzített egyéni mező';
+
+  @override
+  String get insights_map_reason_noGear => 'Nincs rögzített felszerelés';
+
+  @override
+  String get insights_map_reason_noCosts => 'Nincs rögzített költség';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'A dátumtartomány nélkül';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => '1 hónapon belül';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'Az elmúlt hónapban';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónapja',
+      one: '$count hónapja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éve',
+      one: '$count éve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count hónap',
+      one: '$from–$count hónap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count év',
+      one: '$from–$count év',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Kevesebb merülés';
+
+  @override
+  String get insights_map_change_same => 'Ugyanannyi merülés';
+
+  @override
+  String get insights_map_change_more => 'Több merülés';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faj',
+      one: '$count faj',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónap',
+      one: '$count hónap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count év',
+      one: '$count év',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legalább $count merüléssel kevesebb',
+      one: 'Legalább $count merüléssel kevesebb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legalább $count merüléssel több',
+      one: 'Legalább $count merüléssel több',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override
@@ -35045,6 +35901,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount visszalélegeztető';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Ikerpalack';
@@ -36573,6 +37433,43 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'Merülőtárssal';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+      one: '1 merülés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Ezeken a merüléseken senki más nem vett részt';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Nem sikerült betölteni a szerepadatokat';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count személy',
+      one: '$count személy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Merülések, amelyeken valaki a társaid közül az adott szerepet töltötte be';
+
+  @override
+  String get insights_social_othersRoles_title => 'Mások szerepei';
+
+  @override
   String get insights_social_myRole_title => 'Saját szerep';
 
   @override
@@ -37365,7 +38262,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Válasszon legalább egyet: merülések, merülőhelyek, felszerelés, média, dokumentumok vagy búvárközpontok';
+      'Válasszon legalább egyet: merülések, merülőhelyek, felszerelés, média, dokumentumok, búvárközpontok vagy búvártársak';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -43691,6 +44588,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String handSetReview_cylinderRole(int number) {
+    return '$number. palack: szerep';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'A merülés frissítve az eredeti fájlból';
 
@@ -45128,6 +46030,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn nem az a fiók, amelyet a Submersion használ, még ha az e-mail-címe ugyanaz is.';
+  }
+
+  @override
   String settings_accounts_differentAccount_nothingSynced(String signedIn) {
     return 'Semmi sem lett szinkronizálva, és a(z) $signedIn fiók nem lett csatlakoztatva.';
   }
@@ -45441,6 +46348,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrLabel_connection => 'Csatlakozás';
+
+  @override
+  String get attrLabel_din_thread => 'DIN-menet';
 
   @override
   String get attrLabel_cold_water_rated => 'Hidegvízre minősített';
@@ -45925,6 +46835,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrChoice_connection_yoke => 'Kengyel (INT)';
+
+  @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
 
   @override
   String get attrChoice_hose_type_lp => 'Középnyomású (LP)';
@@ -47285,6 +48204,93 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get planning_card_cnsOtu_subtitle =>
       'Élő csökkenés az utolsó merülés óta';
+
+  @override
+  String get planning_card_unitConverter_title => 'Mértékegység-átváltó';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Mélység, nyomás, palackok és gázfogyasztás';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Gáztérfogat';
+
+  @override
+  String get unitConverter_category_cylinder => 'Palack';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'A te egységed';
+
+  @override
+  String get unitConverter_error_number => 'Adj meg egy számot';
+
+  @override
+  String get unitConverter_error_notNegative => 'Adj meg nullát vagy többet';
+
+  @override
+  String get unitConverter_error_positive => 'Nullánál nagyobbnak kell lennie';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Víztérfogat';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Névleges kapacitás';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Üzemi nyomás';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Megfelel: $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return '$name palackként értelmezve, névleges kapacitás $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Egyéni';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (térfogat percenként)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (nyomás percenként)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Mérve ezen';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Liter percenként';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Köbláb percenként';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar percenként';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI percenként';
+
+  @override
+  String get unitConverter_commonValues => 'Gyakori értékek';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Mérve: $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Módosítás';
 
   @override
   String get settings_section_safety_title => 'Biztonság';
@@ -55820,6 +56826,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ezüstös tengeri keszeg két széles fekete sávval, egyikkel a tarkóján, másikkal a farka előtt, amely rajokban úszik a Földközi-tenger és a Kelet-Atlanti-óceán sziklás zátonyai fölött.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Cápafarkú gitárrája';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Cápaszerű rája széles, lekerekített fejjel, tüskés tarajokkal a szeme fölött és a hátán, szürke alapon fehér pettyekkel, amely a nyugati Indo-csendes-óceáni térség zátonyai közelében pihen a homokon.';
+
+  @override
   String get common_action_done => 'Kész';
 
   @override
@@ -56502,6 +57515,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Magasságtartomány ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Búvárcomputer';
 
   @override
@@ -56560,6 +57578,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Víz $value$unit alatt';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Magasság $min és $max$unit között';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Magasság $value$unit felett';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Magasság $value$unit alatt';
   }
 
   @override
@@ -62553,16 +63586,57 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveComputer_merge_title => 'Búvárszámítógépek összevonása';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count bejegyzésből egy lesz. A merülések, profilok és a letöltési előzmények a megtartott bejegyzéshez kerülnek. A többi bejegyzés törlődik.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count elem eggyé válik. A merülések, a karbantartási előzmények, a dokumentumok és a fotók a megtartott elemhez kerülnek, a többi elem törlődik.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'A többi rekord felszerelési eleme ebbe olvad bele: a szervizelési előzmények, a dokumentumok és a fotók ide kerülnek, a kiürült elem pedig törlődik.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'Ennek a búvárkomputernek $count bejegyzése van ugyanarról az eszközről. Ezek eggyé válnak, a merülései, profiljai és letöltési előzményei megmaradnak.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Ezt a bejegyzést megtartom';
+  String get diveComputer_merge_keepItemLabel => 'Ezt az elemet megtartom';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Kézzel hozzáadva';
+
+  @override
+  String get diveComputer_merge_noItem => 'Nincs felszereléselem';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bejegyzés',
+      one: '1 bejegyzés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés kerül a megtartott elemhez.',
+      one: '1 merülés kerül a megtartott elemhez.',
+      zero: 'Egy merülés sincs a többi elemhez kapcsolva.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elem összevonva ide: $name',
+      one: '1 elem összevonva ide: $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -62571,18 +63645,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'Nincs sorozatszám';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count merülés kerül át a megtartott bejegyzéshez.',
-      one: '1 merülés kerül át a megtartott bejegyzéshez.',
-      zero: 'A többi bejegyzéshez nem tartozik merülés.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>
@@ -64410,6 +65472,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_depth => 'Maximális mélység';
 
   @override
+  String get query_dives_altitude => 'Magasság';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -64844,6 +65909,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Maximális mélység';
+
+  @override
+  String get query_sites_altitude => 'Magasság';
 
   @override
   String get query_sites_name => 'Név';
@@ -66319,6 +67387,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Kedvenc merülés típusok';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Merülési szerepek sorrendje';
 
   @override
   String get settings_conflict_field_diveTypeOrder =>
@@ -69817,6 +70889,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Azokat a merüléseket számolja, amelyeken két különböző nyílt körű keveréket lélegeztek. Egy palack belélegzettnek számít, ha a merülés vele kezdődik, egy gázváltás megnevezi, csökken a nyomása, vagy kézzel adták hozzá egy letöltött merüléshez (kivéve, ha pony vagy bailout palack, vagy ha a kezdő és a záró nyomása azonos), és egy profil, gázváltás és nyomáscsökkenés nélküli merülésnél minden palack számít.';
 
   @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Azokat a visszalélegeztetős merüléseket számolja, amelyeknél a merülés felszerelésében szereplő visszalélegeztető rögzítése „Oldalra szerelt”. A többi visszalélegeztetős merülés a Visszalélegeztető sorban számít.';
+
+  @override
   String get info_insights_sacRecords_summary =>
       'A tartomány legkisebb és legnagyobb gázfogyasztású merülései.';
 
@@ -73140,4 +74216,371 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'Mi segítene legközelebb';
+
+  @override
+  String get buddies_list_groupBy_none => 'Nincs';
+
+  @override
+  String get buddies_list_groupBy_group => 'Búvártárs-csoport';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Címke';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy =>
+      'Búvártársak: csoportosítás';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies =>
+      'Búvártársaknál elérhető';
+
+  @override
+  String get settings_conflict_field_groupId => 'Búvártárs-csoport';
+
+  @override
+  String get tags_manage_scope_buddies => 'Búvártársak';
+
+  @override
+  String get tags_manage_useForBuddies => 'Búvártársakhoz';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvártárs',
+      one: '$count búvártárs',
+      zero: '0 búvártárs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ez a címke $count búvártárson van. A „Búvártársakhoz” kikapcsolása eltávolítja róluk.',
+      one:
+          'Ez a címke $count búvártárson van. A „Búvártársakhoz” kikapcsolása eltávolítja róla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvártársról',
+      one: '$count búvártársról',
+    );
+    return 'A(z) \"$tagName\" címke lekerül $_temp0. Ez nem vonható vissza.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvártársról',
+      one: '$count búvártársról',
+    );
+    return 'Ezek a címkék összesen $_temp0 kerülnek le. Ez nem vonható vissza.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvártársat',
+      one: '$count búvártársat',
+    );
+    return 'Ez összesen $_temp0 érint.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Csoportosítás';
+
+  @override
+  String get buddies_group_noGroup => 'Nincs csoport';
+
+  @override
+  String get buddies_group_noTags => 'Nincs címke';
+
+  @override
+  String get buddies_groups_manage => 'Csoportok kezelése';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Hozzon létre csoportokat a búvárbázisoknak, kluboknak és csapatoknak, akikkel merül.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Címkézze fel búvártársait, hogy itt csoportosítsa őket.';
+
+  @override
+  String get buddies_groups_title => 'Búvártárs-csoportok';
+
+  @override
+  String get buddies_groups_new => 'Új csoport';
+
+  @override
+  String get buddies_groups_edit => 'Csoport szerkesztése';
+
+  @override
+  String get buddies_groups_name => 'Név';
+
+  @override
+  String get buddies_groups_nameRequired => 'Adjon meg egy nevet';
+
+  @override
+  String get buddies_groups_duplicateName =>
+      'Egy másik csoportnak is ez a neve';
+
+  @override
+  String get buddies_groups_noCenter => 'Nincs búvárközpont';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'Az ennél a központnál tett merüléseknél a búvártárs-választó ezt a csoportot mutatja elsőként.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Búvárközpont törlése';
+
+  @override
+  String get buddies_groups_notes => 'Jegyzetek';
+
+  @override
+  String get buddies_groups_members => 'Tagok';
+
+  @override
+  String get buddies_groups_addMembers => 'Tagok hozzáadása';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Búvártársak keresése';
+
+  @override
+  String get buddies_groups_delete => 'Csoport törlése';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Törli: \"$name\"? A búvártársak megmaradnak, csak a csoport törlődik.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Csoportosítsa búvártársait';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return '$name eltávolítása';
+  }
+
+  @override
+  String get buddies_section_groups => 'Csoportok';
+
+  @override
+  String get buddies_groups_addToGroup => 'Hozzáadás csoporthoz';
+
+  @override
+  String get buddies_groups_newEllipsis => 'Új csoport…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Eltávolítás innen: $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'A(z) $tag címkéjű búvártársak';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'Minden búvártárs';
+
+  @override
+  String get diveCenters_detail_people => 'Emberek';
+
+  @override
+  String get query_buddies_groups => 'Csoportok';
+
+  @override
+  String get query_buddies_tags => 'Címkék';
+
+  @override
+  String get query_buddyGroups_name => 'Név';
+
+  @override
+  String get query_buddyGroups_notes => 'Jegyzetek';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Tagok száma';
+
+  @override
+  String get query_buddyGroups_members => 'Tagok';
+
+  @override
+  String get query_entity_buddyGroups => 'Búvártárs-csoportok';
+
+  @override
+  String get buddies_groups_notFound => 'Ez a csoport már nem létezik';
+
+  @override
+  String get buddies_groups_saveFailed => 'Nem sikerült menteni a csoportot';
+
+  @override
+  String get buddies_groups_loadFailed => 'Nem sikerült betölteni a csoportot';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Nem sikerült törölni a csoportot';
+
+  @override
+  String get training_reference_flags_title => 'Zászlók és jelzőalakzatok';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Merülő-, hajó- és strandzászlók, valamint merülőhajók jelzései';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Itt megtanulhatja felismerni őket, de a helyszínen kövesse a helyi szabályokat és a vízimentők utasításait. A strandzászlók országonként eltérnek.';
+
+  @override
+  String get training_flags_sources =>
+      'Források: Nemzetközi Jelzőkönyv, COLREG 27. szabály, az amerikai államok hajózási törvényei (például Florida Statutes 327.331), RNLI és United States Lifesaving Association. Képek: Wikimedia Commons (közkincs) és a Submersion közreműködői (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'Merülőzászlók';
+
+  @override
+  String get training_flags_group_boatSignals => 'Merülőhajók jelzései';
+
+  @override
+  String get training_flags_group_codeFlags => 'Kódzászlók';
+
+  @override
+  String get training_flags_group_beachFlags => 'Strandzászlók';
+
+  @override
+  String get training_flags_alpha_name => 'A kódzászló (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'Búvárom van a víz alatt; tartson nagy távolságot, és haladjon lassan. Egy kis merülőhajó merev másolatot tűz ki.';
+
+  @override
+  String get training_flags_diverDown_name => 'Búvárzászló';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Búvárok vannak a közelben a vízben; tartson távolságot és lassítson.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'Észak-Amerika és néhány más ország, gyakran bóján';
+
+  @override
+  String get training_flags_dayShape_name => 'Gömb, rombusz, gömb';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'Nappal: korlátozottan manőverezőképes hajó, például búvárokkal a vízben. Tartson távolságot.';
+
+  @override
+  String get training_flags_nightLights_name => 'Piros, fehér, piros fények';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'Éjjel: ugyanaz, mint a gömb, rombusz, gömb. Tartson távolságot.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Ember a vízben';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means =>
+      'Segítségre van szükségem (nem vészhelyzet)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'Orvosi segítségre van szükségem';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N a C fölött (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'Vészhelyzetben vagyok, azonnali segítségre van szükségem';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Piros-sárga';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Vízimentők által felügyelt terület: itt a legbiztonságosabb úszni. Párban tűzik ki a szélein.';
+
+  @override
+  String get training_flags_beachRedYellow_where =>
+      'Egyesült Királyság, Ausztrália és USA';
+
+  @override
+  String get training_flags_beachRed_name => 'Piros';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Veszély: ne menjen a vízbe (Egyesült Királyság). Nagy veszély a hullámzás vagy az áramlás miatt (USA).';
+
+  @override
+  String get training_flags_beachRed_where => 'A jelentés országonként eltér';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Dupla piros';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'A víz le van zárva a nyilvánosság elől';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'USA';
+
+  @override
+  String get training_flags_beachYellow_name => 'Sárga';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Közepes veszély: legyen óvatos a vízben';
+
+  @override
+  String get training_flags_beachYellow_where => 'USA és más országok';
+
+  @override
+  String get training_flags_beachChequered_name => 'Fekete-fehér kockás';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Szörfdeszkák és más vízi járművek zónája: úszóknak tilos';
+
+  @override
+  String get training_flags_beachChequered_where =>
+      'Egyesült Királyság és más országok';
+
+  @override
+  String get training_flags_beachPurple_name => 'Lila';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál';
+
+  @override
+  String get training_flags_beachPurple_where => 'USA';
 }

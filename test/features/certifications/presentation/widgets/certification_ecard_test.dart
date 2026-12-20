@@ -183,6 +183,23 @@ void main() {
       expect(find.text('EXPIRED'), findsOneWidget);
     });
 
+    testWidgets('an archived card shows its icon and word, not Expired', (
+      tester,
+    ) async {
+      final archived = _makeCert(
+        expiryDate: DateTime(2020, 1, 1),
+      ).copyWith(isArchived: true);
+      for (final front in [null, _onePixelPng]) {
+        await _pumpCard(
+          tester,
+          certification: archived.copyWith(photoFront: front),
+        );
+        expect(find.text('EXPIRED'), findsNothing);
+        expect(find.text('Archived'), findsOneWidget);
+        expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
+      }
+    });
+
     testWidgets('renders the generated front when photoFront is null', (
       tester,
     ) async {
@@ -403,6 +420,125 @@ void main() {
 
       expect(find.text('Cenote Guide Course'), findsOneWidget);
       expect(find.text('Open Water'), findsOneWidget);
+    });
+
+    group('extra credential numbers (issue #5734)', () {
+      Certification dual({Uint8List? photoFront}) =>
+          _makeCert(
+            agency: 'ffessm',
+            level: CertificationLevel.ffessmN1.name,
+            cardNumber: 'FF-1',
+            photoFront: photoFront,
+          ).copyWith(
+            additionalCredentials: const [
+              CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+            ],
+            credentialCardNumbers: const {'cmas': 'GER-1'},
+          );
+
+      Certification many({Uint8List? photoFront}) =>
+          dual(photoFront: photoFront).copyWith(
+            instructorName: 'Claire Martin',
+            additionalCredentials: const [
+              CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+              CertificationCredential(agency: 'ssi'),
+              CertificationCredential(agency: 'padi'),
+              CertificationCredential(agency: 'naui'),
+            ],
+            credentialCardNumbers: const {
+              'cmas': 'GER/F00-123456',
+              'ssi': 'SSI-123456789',
+              'padi': 'PADI-1802G4921',
+              'naui': 'NAUI-55120934',
+            },
+          );
+
+      testWidgets('the front keeps the numbers off the Also line', (
+        tester,
+      ) async {
+        await _pumpCard(tester, certification: dual());
+
+        expect(find.text('Also: CMAS 1★ Diver'), findsOneWidget);
+        expect(find.textContaining('GER-1'), findsNothing);
+        expect(find.text('FF-1'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('the back lists each extra credential number', (
+        tester,
+      ) async {
+        await _pumpCard(tester, certification: dual(), showBack: true);
+
+        expect(find.text('CMAS NO.'), findsOneWidget);
+        expect(find.text('GER-1'), findsOneWidget);
+      });
+
+      testWidgets('four numbers and an instructor fit a narrow back', (
+        tester,
+      ) async {
+        await _pumpCard(
+          tester,
+          width: 280,
+          certification: many(),
+          showBack: true,
+        );
+
+        expect(tester.takeException(), isNull);
+        for (final number in ['GER/F00-123456', 'NAUI-55120934']) {
+          expect(find.text(number), findsOneWidget);
+        }
+      });
+
+      testWidgets('a photographed back lists the numbers a generated front '
+          'leaves off', (tester) async {
+        await _pumpCard(
+          tester,
+          certification: many().copyWith(photoBack: _onePixelPng),
+          showBack: true,
+        );
+
+        expect(find.text('CMAS NO. GER/F00-123456'), findsOneWidget);
+        expect(find.text('NAUI NO. NAUI-55120934'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a photographed back adds no numbers the front photo shows', (
+        tester,
+      ) async {
+        await _pumpCard(
+          tester,
+          certification: many(
+            photoFront: _onePixelPng,
+          ).copyWith(photoBack: _onePixelPng),
+          showBack: true,
+        );
+
+        expect(find.textContaining('GER/F00-123456'), findsNothing);
+      });
+
+      testWidgets('the photo strip gives each extra number its own line', (
+        tester,
+      ) async {
+        await _pumpCard(tester, certification: many(photoFront: _onePixelPng));
+
+        // One line each: joined, the second number was cut off at the end
+        // of a single strip line.
+        expect(find.text('CMAS NO. GER/F00-123456'), findsOneWidget);
+        expect(find.text('SSI NO. SSI-123456789'), findsOneWidget);
+      });
+
+      testWidgets('a number for an agency the card no longer lists is not '
+          'shown', (tester) async {
+        await _pumpCard(
+          tester,
+          certification: dual().copyWith(
+            credentialCardNumbers: const {'ssi': 'SSI-1'},
+          ),
+        );
+
+        expect(find.textContaining('SSI-1'), findsNothing);
+        expect(find.text('Also: CMAS 1★ Diver'), findsOneWidget);
+      });
     });
 
     testWidgets('does not overflow on a narrow card with every field filled', (

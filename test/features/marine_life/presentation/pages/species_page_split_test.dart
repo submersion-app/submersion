@@ -19,6 +19,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_g
 import 'package:submersion/features/marine_life/presentation/providers/species_map_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_line.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/seen_species_tile.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
@@ -249,6 +250,9 @@ void main() {
       ),
       findsOneWidget,
     );
+    // The list pane's row reads as the phone's line does.
+    final year = DateTime.now().year;
+    expect(_inMaster(find.text('2 species · 0 new in $year')), findsOneWidget);
   });
 
   testWidgets('tapping a plate selects it and shows it in the pane', (
@@ -278,12 +282,41 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
-      _inMaster(find.text(l.marineLife_speciesPage_lifeListTitle)),
+      _inMaster(find.byKey(const ValueKey('species_life_list_line'))),
     );
     await tester.pumpAndSettle();
 
     expect(_location(), '/species');
     expect(find.byType(LifeListSummaryPane), findsOneWidget);
+  });
+
+  testWidgets('the life list line says it goes back to the summary', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+
+    final line = _inMaster(
+      find.byKey(const ValueKey('species_life_list_line')),
+    );
+    expect(
+      tester.getSemantics(line),
+      matchesSemantics(
+        hint: l.common_hint_backToSummary,
+        isButton: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+        label: '2 species · 0 new in ${DateTime.now().year}',
+      ),
+    );
+    expect(
+      find.ancestor(of: line, matching: find.byType(Tooltip)),
+      findsOneWidget,
+    );
+    handle.dispose();
   });
 
   testWidgets('tapping a newest addition selects it', (tester) async {
@@ -303,7 +336,7 @@ void main() {
 
   testWidgets('the sort survives a selection', (tester) async {
     await _pump(tester);
-    await tester.tap(find.byIcon(Icons.sort));
+    await tester.tap(find.byKey(const ValueKey('species_sort_menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l.marineLife_speciesPage_sort_name).last);
     await tester.pumpAndSettle();
@@ -392,7 +425,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(MasterDetailScaffold), findsNothing);
-    expect(find.byType(LifeListHeader), findsOneWidget);
+    expect(find.byType(LifeListLine), findsOneWidget);
 
     tester.view.physicalSize = const Size(1400, 900);
     await tester.pumpAndSettle();
@@ -555,7 +588,7 @@ void main() {
     expect(find.byType(MasterDetailScaffold), findsNothing);
     expect(find.byType(SpeciesDetailPage), findsOneWidget);
     expect(typedName(), findsWidgets);
-    expect(find.byType(LifeListHeader), findsNothing);
+    expect(find.byType(LifeListLine), findsNothing);
 
     // Wide again, it goes back into the pane, still being edited.
     tester.view.physicalSize = const Size(1400, 900);
@@ -605,6 +638,6 @@ void main() {
 
     expect(_location(), '/species');
     expect(find.byType(SpeciesDetailPage), findsNothing);
-    expect(find.byType(LifeListHeader), findsOneWidget);
+    expect(find.byType(LifeListLine), findsOneWidget);
   });
 }

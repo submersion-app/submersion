@@ -1235,6 +1235,13 @@ class UddfExportBuilders {
                           'servicedate',
                           nest: record.serviceDate.toIso8601String(),
                         );
+                        // Wall-clock minutes after midnight (#5851).
+                        if (record.serviceTimeMinutes case final minutes?) {
+                          builder.element(
+                            'servicetimeminutes',
+                            nest: '$minutes',
+                          );
+                        }
                         if (record.provider != null) {
                           builder.element('provider', nest: record.provider);
                         }
@@ -1319,6 +1326,10 @@ class UddfExportBuilders {
                         builder.element(
                           'appliestocenters',
                           nest: tag.appliesTo(TagScope.centers).toString(),
+                        );
+                        builder.element(
+                          'appliestobuddies',
+                          nest: tag.appliesTo(TagScope.buddies).toString(),
                         );
                       },
                     );

@@ -19,6 +19,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_conditi
 import 'package:submersion/features/insights/presentation/pages/insights_equipment_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_gas_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_geographic_page.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_marine_life_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_observations_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_overview_page.dart';
@@ -39,6 +40,7 @@ import 'package:submersion/features/settings/presentation/pages/diver_profile_hu
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_computers_page.dart';
 import 'package:submersion/features/trim_calculator/presentation/pages/trim_calculator_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/leave_running_import_dialog.dart';
@@ -59,6 +61,7 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   'gas-calculators': (_) => const GasCalculatorsPage(),
   'weight-calculator': (_) => const WeightPlannerPage(),
   'trim-calculator': (_) => const TrimCalculatorPage(),
+  'unit-converter': (_) => const UnitConverterPage(),
   'surface-interval': (_) => const SurfaceIntervalToolPage(),
   'no-fly': (_) => const NoFlyPage(),
   'cns-otu': (_) => const CnsOtuPage(),
@@ -72,6 +75,7 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   'insights-conditions': (_) => const InsightsConditionsPage(),
   'insights-social': (_) => const InsightsSocialPage(),
   'insights-geographic': (_) => const InsightsGeographicPage(),
+  'insights-map': (_) => const InsightsMapPage(),
   'insights-marine-life': (_) => const InsightsMarineLifePage(),
   'insights-time-patterns': (_) => const InsightsTimePatternsPage(),
   'insights-equipment': (_) => const InsightsEquipmentPage(),

@@ -469,4 +469,55 @@ void main() {
       );
     });
   });
+
+  group('altitude (#5783)', () {
+    ExploreCompilation compileIn(
+      UnitPrefs prefs,
+      List<Map<String, Object?>> clauses,
+    ) => ExploreCompiler.compile(
+      ParsedQuery.fromJson({
+        'schemaVersion': kQuerySchemaVersion,
+        'subject': 'dives',
+        'clauses': clauses,
+      }),
+      ExploreCompilerContext(
+        units: prefs,
+        names: NameIndex.empty,
+        now: DateTime(2026, 12, 19),
+      ),
+    );
+    const feetAltitude = UnitPrefs(
+      depth: DepthUnit.meters,
+      temperature: TemperatureUnit.celsius,
+      pressure: PressureUnit.bar,
+      weight: WeightUnit.kilograms,
+      volume: VolumeUnit.liters,
+      altitude: AltitudeUnit.feet,
+    );
+
+    test('"above 800 m" is a lower bound on the altitude field', () {
+      final q = compile([clause('altitude', 'gte', 800)]);
+      expect(q.unplaced, isEmpty);
+      expect(boundOf(q, 'altitude', QueryOp.gte), 800);
+    });
+
+    test('a bare number reads in the altitude unit', () {
+      final q = compileIn(feetAltitude, [clause('altitude', 'gte', 2625)]);
+      expect(boundOf(q, 'altitude', QueryOp.gte), closeTo(800.1, 0.01));
+      final metres = compileIn(feetAltitude, [
+        {...clause('altitude', 'gte', 800), 'unit': 'm'},
+      ]);
+      expect(boundOf(metres, 'altitude', QueryOp.gte), 800);
+    });
+
+    test('below sea level is a place, a temperature is not', () {
+      expect(compile([clause('altitude', 'lt', -100)]).unplaced, isEmpty);
+      expect(
+        compile([
+          {...clause('altitude', 'gt', 20), 'unit': 'c'},
+        ]).unplaced.single.reason,
+        'invalid',
+      );
+    });
+  });
 }

@@ -33,6 +33,7 @@ import 'package:submersion/features/media_store/data/media_deletion_coordinator.
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/services/attribute_service_baselines.dart';
@@ -2229,6 +2230,10 @@ class EquipmentRepository {
   /// before a synced id arrived, and neither is a reason to drop the tag's
   /// identity. The passport repository passes false to release a tag.
   ///
+  /// A curated attribute whose dependency the list does not meet, such as a
+  /// DIN thread without a DIN connection (issue #5808), is not written, and
+  /// a stored row of it is deleted like any attribute left out.
+  ///
   /// Returns the attributes as they were before the write.
   Future<List<EquipmentAttribute>> saveAttributes(
     String equipmentId,
@@ -2237,22 +2242,29 @@ class EquipmentRepository {
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    final normalized = desired.where((a) => a.hasContent).map((a) {
-      if (a.isCustom) {
-        return a.copyWith(
-          equipmentId: equipmentId,
-          id: a.id.isNotEmpty ? a.id : _uuid.v4(),
-        );
-      }
-      return a.copyWith(
-        equipmentId: equipmentId,
-        id: EquipmentAttribute.curatedId(equipmentId, a.key),
-        // A cylinder this large was entered on purpose, never typed as water
-        // cubic feet: the stamp keeps the v368 repair, which repeats after
-        // every sync apply, away from it (issue #4534).
-        valueUnit: stampedCylinderVolumeUnit(a.key, a.valueNum, a.valueUnit),
-      );
-    }).toList();
+    final normalized =
+        dropUnmetDependents(desired.where((a) => a.hasContent).toList()).map((
+          a,
+        ) {
+          if (a.isCustom) {
+            return a.copyWith(
+              equipmentId: equipmentId,
+              id: a.id.isNotEmpty ? a.id : _uuid.v4(),
+            );
+          }
+          return a.copyWith(
+            equipmentId: equipmentId,
+            id: EquipmentAttribute.curatedId(equipmentId, a.key),
+            // A cylinder this large was entered on purpose, never typed as water
+            // cubic feet: the stamp keeps the v368 repair, which repeats after
+            // every sync apply, away from it (issue #4534).
+            valueUnit: stampedCylinderVolumeUnit(
+              a.key,
+              a.valueNum,
+              a.valueUnit,
+            ),
+          );
+        }).toList();
 
     final existingRows = await (_db.select(
       _db.equipmentAttributes,

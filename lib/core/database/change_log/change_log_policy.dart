@@ -49,6 +49,9 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'dive_center_gear_notes': ChangeLogClass.tracked,
   'dive_center_prices': ChangeLogClass.tracked,
   'dive_center_tags': ChangeLogClass.tracked,
+  'buddy_groups': ChangeLogClass.tracked,
+  'buddy_group_members': ChangeLogClass.tracked,
+  'buddy_tags': ChangeLogClass.tracked,
   'dive_centers': ChangeLogClass.tracked,
   'dive_computer_connections': ChangeLogClass.tracked,
   'dive_computers': ChangeLogClass.tracked,
@@ -277,6 +280,11 @@ const Map<String, ChangeLogParent> changeLogParents = {
     rootTable: 'dive_centers',
     column: 'dive_center_id',
   ),
+  'buddy_group_members': ChangeLogParent(
+    rootTable: 'buddy_groups',
+    column: 'group_id',
+  ),
+  'buddy_tags': ChangeLogParent(rootTable: 'buddies', column: 'buddy_id'),
   'dive_computer_connections': ChangeLogParent(
     rootTable: 'dive_computers',
     column: 'computer_id',
@@ -666,6 +674,25 @@ const Map<String, Set<String>> changeLogShownMachineColumns = {
 /// cylinders in pairs, so reverting one series alone would leave both on
 /// one cylinder and none on the other.
 const Set<String> changeLogRevertsWithEntryOnly = {'tank_pressure_series'};
+
+/// Columns of one table that one save writes together and that only make
+/// sense together, so undoing either field of an entry undoes both. The
+/// Dive Details order and its customised mark (issue #5940): taking back a
+/// drag must also hand the order back to the default.
+const Map<String, List<Set<String>>> _revertedTogether = {
+  'diver_settings': [
+    {'dive_detail_sections', 'dive_detail_order_customised'},
+  ],
+};
+
+/// The columns undoing [column] of a [table] record takes back: [column]
+/// itself, with any column it pairs with.
+Set<String> changeLogColumnsRevertedWith(String table, String column) {
+  for (final group in _revertedTogether[table] ?? const <Set<String>>[]) {
+    if (group.contains(column)) return group;
+  }
+  return {column};
+}
 
 /// The start of an editing sitting's label, `RecordEditLabel.prefix` and its
 /// separator.

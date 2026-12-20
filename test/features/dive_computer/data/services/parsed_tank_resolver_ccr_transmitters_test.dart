@@ -124,14 +124,14 @@ void main() {
       expect(diluent.he, 55.0);
     });
 
-    test('gases without a transmitter keep their CCR roles: the open circuit '
-        'bottom gas is bailout, 99% is deco', () {
+    test('gases without a transmitter keep their CCR roles: every open '
+        'circuit gas is bailout, 99% included (#5801)', () {
       final resolved = resolveParsedTanks(oxygenAlwaysLast());
       expect(resolved, hasLength(4));
       final withoutTransmitter = resolved.where((t) => t.index > 1).toList();
       expect(
         withoutTransmitter.firstWhere((t) => t.o2Percent == 99.0).role,
-        'deco',
+        'bailout',
       );
       expect(
         withoutTransmitter.firstWhere((t) => t.o2Percent == 15.0).role,
@@ -281,7 +281,7 @@ void main() {
   });
 
   group('CCR dive with a bailout cylinder on its own transmitter', () {
-    test('a leaner deco gas without a transmitter stays deco, not bailout', () {
+    test('a deco gas without a transmitter is a bailout as well (#5801)', () {
       final parsed = pigeon.ParsedDive(
         fingerprint: 'test',
         dateTimeYear: 2026,
@@ -324,7 +324,8 @@ void main() {
         events: const [],
       );
       final resolved = resolveParsedTanks(parsed);
-      expect(resolved.firstWhere((t) => t.o2Percent == 50.0).role, 'deco');
+      expect(resolved.firstWhere((t) => t.o2Percent == 50.0).role, 'bailout');
+      expect(tankAt(resolved, 2).role, 'bailout');
     });
   });
 

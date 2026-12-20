@@ -172,6 +172,35 @@ void main() {
     },
   );
 
+  // A cover held by the page's sitting is written inside the save's
+  // transaction, and queued only once that commits (issue #5916).
+  test('adopt with queueUpload false queues nothing until asked', () async {
+    final id = await adopter.adopt(
+      diverId: 'd1',
+      speciesId: 's1',
+      asset: galleryAsset('stock-1'),
+      queueUpload: false,
+    );
+
+    expect((await covers.coversFor('d1'))['s1']!.mediaId, id);
+    expect(enqueued, isEmpty);
+
+    await adopter.queueIfNewlyEligible(id);
+    expect(enqueued, [id]);
+  });
+
+  test('previewOf gives an unsaved item of the picture', () async {
+    final preview = adopter.previewOf(galleryAsset('stock-1'));
+    final file = adopter.previewOf(fileAsset('/photos/manta.jpg'));
+
+    expect(preview.id, isNotEmpty);
+    expect(preview.platformAssetId, 'stock-1');
+    expect(file.localPath, '/photos/manta.jpg');
+    expect(file.platformAssetId, isNull);
+    expect(preview.id, isNot(file.id));
+    expect(await mediaCount(), 0);
+  });
+
   test("a picture already on the diver's dive is reused", () async {
     await insertTestDive(id: 'dive1', at: DateTime(2020, 5, 1), diverId: 'd1');
     final existing = await media.createMedia(
@@ -310,6 +339,23 @@ void main() {
 
       expect((await covers.coversFor('d1'))['s1']!.mediaId, kept.id);
       expect(enqueued, [kept.id]);
+    });
+
+    test('with queueUpload false nothing is queued', () async {
+      final kept = await media.createMedia(
+        row(platformAssetId: 'k1', retain: true),
+      );
+      await MediaSpeciesRepository().addTag(mediaId: kept.id, speciesId: 's1');
+
+      await adopter.useTile(
+        diverId: 'd1',
+        speciesId: 's1',
+        mediaId: kept.id,
+        queueUpload: false,
+      );
+
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, kept.id);
+      expect(enqueued, isEmpty);
     });
 
     test(

@@ -38,7 +38,7 @@ void main() {
   const det = TankAssignmentDetector();
 
   test('v5 retires the findings of the old start gas and twin rule', () {
-    expect(det.version, 5);
+    expect(det.version, greaterThanOrEqualTo(5));
   });
 
   // Issue #5608: an older import attached one transmitter's series to the

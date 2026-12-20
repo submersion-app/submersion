@@ -128,6 +128,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => CourseField.completionDate.localizedDisplayName(l),
     FieldKind.date,
   ),
+  'credentialCardNumbers': ConflictField(
+    (l) => l.settings_conflict_field_credentialCardNumbers,
+    FieldKind.opaque,
+  ),
   'currentSetsTowardDeg': ConflictField(
     (l) => l.settings_conflict_field_currentSetsTowardDeg,
     FieldKind.number,
@@ -319,6 +323,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'intermediateAscentRate': ConflictField(
     (l) => l.settings_conflict_field_intermediateAscentRate,
     FieldKind.ascentRate,
+  ),
+  // A certification kept as a record (issue #5601).
+  'isArchived': ConflictField(
+    (l) => l.settings_conflict_field_isArchived,
+    FieldKind.boolean,
   ),
   // A custom certification level's group (issue #690): a ranked
   // progression rung rather than a specialty.

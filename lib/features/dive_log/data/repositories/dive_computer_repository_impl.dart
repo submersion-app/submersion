@@ -59,6 +59,8 @@ import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_altitude_enricher.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_download_save.dart';
+import 'package:submersion/features/equipment/data/services/computer_item_relabel.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_linker.dart';
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_resolver.dart';
@@ -492,45 +494,54 @@ class DiveComputerRepository {
     }
   }
 
-  /// Update an existing dive computer
-  Future<void> updateComputer(domain.DiveComputer computer) async {
+  /// Update an existing dive computer. For a download, [downloadStart] is
+  /// the computer as the download loaded it, so a column written while it
+  /// ran is kept (see [diveComputerSaveColumns]).
+  Future<void> updateComputer(
+    domain.DiveComputer computer, {
+    domain.DiveComputer? downloadStart,
+  }) async {
     try {
       _log.info('Updating dive computer: ${computer.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
-      final stored = await (_db.select(
-        _db.diveComputers,
-      )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
-
-      await (_db.update(
-        _db.diveComputers,
-      )..where((t) => t.id.equals(computer.id))).write(
-        DiveComputersCompanion(
-          name: Value(computer.name),
-          manufacturer: Value(computer.manufacturer),
-          model: Value(computer.model),
-          serialNumber: Value(computer.serialNumber),
-          firmwareVersion: Value(computer.firmwareVersion),
-          connectionType: Value(computer.connectionType),
-          bluetoothAddress: Value(computer.bluetoothAddress),
-          lastDownloadTimestamp: Value(
-            computer.lastDownload?.millisecondsSinceEpoch,
-          ),
-          diveCount: Value(computer.diveCount),
-          isFavorite: Value(computer.isFavorite),
-          autoDownloadDisabled: Value(computer.autoDownloadDisabled),
-          sidemountStandIn: Value(computer.sidemountStandIn),
-          standInRealSlot: Value(computer.standInRealSlot),
-          standInLeftSlot: Value(computer.standInLeftSlot),
-          notes: Value(computer.notes),
-          updatedAt: Value(now),
-        ),
-      );
-
-      await _syncRepository.markRecordPending(
-        entityType: 'diveComputers',
-        recordId: computer.id,
-        localUpdatedAt: now,
-      );
+      // One transaction (issue #5877): a relabel that reached the computer
+      // but not its gear item would never be carried later, since every
+      // later save already reads the new model as the stored one.
+      final stored = await _db.transaction(() async {
+        final row = await (_db.select(
+          _db.diveComputers,
+        )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
+        final columns = diveComputerSaveColumns(
+          computer: computer,
+          stored: row,
+          downloadStart: downloadStart,
+          now: now,
+        );
+        await (_db.update(
+          _db.diveComputers,
+        )..where((t) => t.id.equals(computer.id))).write(columns);
+        await _syncRepository.markRecordPending(
+          entityType: 'diveComputers',
+          recordId: computer.id,
+          localUpdatedAt: now,
+        );
+        // A download that relabeled the computer to the model it reports
+        // relabels the gear item the app seeded with it.
+        if (row != null) {
+          await carryRelabelToItemAndDevices(
+            _db,
+            stored: row,
+            saved: columns,
+            now: now,
+            stage: (entityType, id) => _syncRepository.markRecordPending(
+              entityType: entityType,
+              recordId: id,
+              localUpdatedAt: now,
+            ),
+          );
+        }
+        return row;
+      });
       SyncEventBus.notifyLocalChange();
       await _healSnapshotSerials(computer.id);
       // A serial given now, by hand or by a download that learned it, can
