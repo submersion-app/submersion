@@ -34,8 +34,9 @@ when both of these hold:
 2. **`s`'s extra length is accounted for by other sources of the dive.** For
    each part where `s` runs past `p` by more than the slack, take the other
    sources lying in that part (before: they end no later than `p`'s start
-   plus the slack; after: they start no earlier than `p`'s end minus the
-   slack). Then:
+   plus the overlap; after: they start no earlier than `p`'s end minus the
+   overlap, where the overlap is the slack, or half of `p` when `p` is
+   shorter than twice the slack). Then:
    - one of them meets `s`'s outer end within the slack (before: starts with
      `s`; after: ends with `s`), and
    - no pause between them, or between them and `p`, is longer than
@@ -94,10 +95,12 @@ re-evaluated on the next scan.
    starts. Two kinds are left out, because they record the whole dive rather
    than a segment beside the primary: a copy of `s` (same entry and length;
    the comparison keeps one of two identical imports, but the other is still
-   among the dive's sources) and a source that covers the whole primary.
-   With a primary shorter than the slack, either would otherwise pass for a
-   source lying in the extra part and anchor `s`'s outer end (code review
-   finding).
+   among the dive's sources) and a source that reaches over more than half
+   of the primary. A segment may reach into the primary by the slack, since
+   logbook times are rounded, but with a primary shorter than twice the
+   slack that allowance would take in a source over most or all of it, such
+   as a buddy computer that stopped a few seconds before the primary did,
+   and let it anchor `s`'s outer end (code review findings).
 5. **Times, not placed traces.** The check compares sources with each other
    by their recorded times. A trace placed on the primary's timeline exists
    only for some sources, and mixing the two time bases would make the
@@ -129,8 +132,8 @@ re-evaluated on the next scan.
 - *A second computer worn for the whole session that starts with the
   logbook*: it does not lie in the part before the primary, so it does not
   explain the logbook's extra length; it is compared against the primary on
-  its own merits as before. A primary shorter than the slack does not change
-  this: a source that covers the whole primary never explains.
+  its own merits as before. A short primary does not change this: a source
+  over more than half of the primary never explains.
 - *Primary is only the longest source (no source marked primary)*: a source
   that spans it would be longer, so it would itself be the reference; the case
   does not arise.

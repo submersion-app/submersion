@@ -289,6 +289,53 @@ void main() {
     expect(durationOf(out, 'log'), hasLength(1));
   });
 
+  test('a recording of nearly all of a short primary does not account for '
+      'the logbook start', () {
+    // A buddy computer that stops ten seconds before the primary ends
+    // records the dive, not a segment before it.
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 1090, maxDepth: 40),
+          src(id: 'buddy', startOffset: 0, duration: 1080, maxDepth: 40.5),
+          shortMain,
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), hasLength(1));
+  });
+
+  test('a recording of nearly all of a short primary does not account for '
+      'the logbook end', () {
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 1000, duration: 1090, maxDepth: 40),
+          src(id: 'buddy', startOffset: 1010, duration: 1080, maxDepth: 40.5),
+          shortMain,
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), hasLength(1));
+  });
+
+  test('a pre-dip still accounts for the logbook start before a short '
+      'primary', () {
+    final out = det.detect(
+      makeContext(
+        dive: makeTestDive(),
+        sources: [
+          src(id: 'log', startOffset: 0, duration: 1090, maxDepth: 40),
+          preDip,
+          shortMain,
+        ],
+      ),
+    );
+    expect(durationOf(out, 'log'), isEmpty);
+  });
+
   test('a logbook that takes in an earlier dive after a surface interval '
       'is still compared on duration', () {
     // A first dive 0..3000, then two hours at the surface, then the

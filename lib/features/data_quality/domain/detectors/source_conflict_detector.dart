@@ -254,22 +254,26 @@ class SourceConflictDetector extends QualityDetector {
     final after = sp.to - p.to > slack;
     // A source that does not run past the primary is not longer than it.
     if (!before && !after) return false;
-    // A copy of [s] (one left out of the comparison is still among the
-    // dive's sources) and a record of the whole primary are not segments
-    // beside it: with a primary shorter than the slack, either would pass
-    // for a source lying in the part outside it.
+    // A segment beside the primary may reach into it by the slack, but by
+    // no more than half of it: a source over most of a primary shorter than
+    // the slack records the dive, not a part outside it. A copy of [s] (one
+    // left out of the comparison is still among the dive's sources) is no
+    // segment either, however it lies.
+    final overlap = math.min(slack, (p.to - p.from) ~/ 2);
     final others = all
         .where((o) => o.id != s.id && o.id != primary.id)
         .map(_span)
         .nonNulls
-        .where((o) => o != sp && !(o.from <= p.from && o.to >= p.to))
+        .where((o) => o != sp)
         .toList();
     if (before &&
         !_partAccountedFor(
           from: sp.from,
           to: p.from,
           parts: others
-              .where((o) => o.from >= sp.from - slack && o.to <= p.from + slack)
+              .where(
+                (o) => o.from >= sp.from - slack && o.to <= p.from + overlap,
+              )
               .toList(),
           anchoredAtStart: true,
         )) {
@@ -280,7 +284,7 @@ class SourceConflictDetector extends QualityDetector {
           from: p.to,
           to: sp.to,
           parts: others
-              .where((o) => o.from >= p.to - slack && o.to <= sp.to + slack)
+              .where((o) => o.from >= p.to - overlap && o.to <= sp.to + slack)
               .toList(),
           anchoredAtStart: false,
         )) {
