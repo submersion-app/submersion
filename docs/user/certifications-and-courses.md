@@ -134,6 +134,7 @@ Tap **Add Course** on the Courses list. The new course opens on its own page, un
 | **Completed** / **Completion Date** | Switch on and set the date when you finish |
 | **Instructor** | Pick a buddy, or type the **Instructor Name** and **Instructor Number** |
 | **Location** | The dive center or shop |
+| **Cost** / **Currency** | What you paid for the course. With no currency picked, it is in your default currency. It is not counted in Dive spending |
 | **Notes** | Anything else |
 | **Earned Certification** | The certification you received for this course |
 
