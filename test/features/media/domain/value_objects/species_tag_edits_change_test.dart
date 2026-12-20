@@ -219,6 +219,58 @@ void main() {
       expect(edits.changed.keys, ['a']);
     });
   });
+
+  test('a confirm given after a change survives the change taken back', () {
+    final app = chip('a', unconfirmed: true);
+    final edits = SpeciesTagEdits.none
+        .changing(app, b, stored: [app])
+        .confirming('b');
+    final shownB = edits.applyTo([app]).single;
+    expect(shownB.unconfirmed, isFalse);
+
+    final back = edits.changing(shownB, a, stored: [app]);
+    expect(back.changed, isEmpty);
+    expect(back.applyTo([app]).single.unconfirmed, isFalse);
+    // Tagging the stored species again takes the change back the same way.
+    final retagged = edits.toggled(a, tagged: true, stored: [app]);
+    expect(retagged.applyTo([app]).single.unconfirmed, isFalse);
+  });
+
+  test('a stored app tag changed onto a species tagged by hand shows it '
+      'confirmed', () {
+    final app = chip('a', unconfirmed: true);
+    final edits = SpeciesTagEdits.none
+        .toggled(c, tagged: true, stored: [app])
+        .changing(app, c, stored: [app]);
+
+    final shown = edits.applyTo([app]).single;
+    expect(shown.speciesId, 'c');
+    expect(shown.changedFrom, 'a');
+    expect(shown.unconfirmed, isFalse);
+  });
+
+  group('a tag added of a species whose stored tag changed away', () {
+    // A changed to B, then a tag the sitting added changed to A.
+    final edits = SpeciesTagEdits.none
+        .changing(a, b, stored: [a])
+        .toggled(c, tagged: true, stored: [a])
+        .changing(c, a, stored: [a]);
+
+    test('shows next to the changed tag', () {
+      expect(edits.applyTo([a]).map((s) => s.speciesId), ['b', 'a']);
+    });
+
+    test('survives a prune against the stored tags', () {
+      expect(edits.prunedTo([a]), edits);
+    });
+
+    test('can be untagged', () {
+      final shownA = edits.applyTo([a]).last;
+      final untagged = edits.toggled(shownA, tagged: false, stored: [a]);
+      expect(untagged.applyTo([a]).map((s) => s.speciesId), ['b']);
+      expect(untagged.changed.keys, ['a']);
+    });
+  });
 }
 
 class _D {

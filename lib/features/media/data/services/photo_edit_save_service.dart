@@ -289,13 +289,20 @@ class PhotoEditSaveService {
       }
     }
     for (final MapEntry(key: speciesId, value: chip) in has.entries) {
+      // A species whose stored tag was renamed away is a new tag here.
+      if (renamed.containsKey(speciesId)) continue;
       if (!chip.unconfirmed && (had[speciesId]?.unconfirmed ?? false)) {
         await _tagging.confirmTag(mediaId: id, speciesId: speciesId);
       }
     }
-    // A tag on a dive photo adds the dive's sighting when none exists.
+    // A tag on a dive photo adds the dive's sighting when none exists. A
+    // species the photo had counts as new when its tag changed away, as
+    // when another tag the sitting added was changed to it.
     final tagged = {for (final chip in renamed.values) chip.speciesId};
-    for (final speciesId in has.keys.toSet().difference(had.keys.toSet())) {
+    for (final speciesId in has.keys) {
+      if (had.containsKey(speciesId) && !renamed.containsKey(speciesId)) {
+        continue;
+      }
       if (tagged.contains(speciesId)) continue;
       await _tagging.tagPhoto(mediaId: id, speciesId: speciesId);
     }

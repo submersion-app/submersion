@@ -120,11 +120,14 @@ class SightingSpeciesChanger {
   /// The store ends as a species change merging the two would leave it: the
   /// absorbed row is deleted, its photo tags move to the survivor and no
   /// longer count as having created a sighting, and a photo's two tags of
-  /// the species become one. A pair whose rows are not both stored on one
-  /// dive is skipped. All of it is one transaction.
+  /// the species become one. A pair already of one species in the store (two
+  /// rows of it the diver logged apart) is merged the same way, with no
+  /// species to change. A pair whose rows are not both stored on one dive is
+  /// skipped. All of it is one transaction.
   Future<void> mergeInto(Map<String, Sighting> into) =>
       _tags.inTransaction(() async {
         final plan = <String, String>{};
+        final alike = <String, String>{};
         final survivors = <String, Sighting>{};
         for (final MapEntry(key: absorbedId, value: survivor) in into.entries) {
           final absorbed = await _species.getSightingById(absorbedId);
@@ -135,15 +138,41 @@ class SightingSpeciesChanger {
               absorbed.diveId != kept.diveId) {
             continue;
           }
-          plan[absorbedId] = kept.speciesId;
+          // A species change merges a pair of two species; a pair of one
+          // species has nothing to change, so it is merged here.
+          if (absorbed.speciesId == kept.speciesId) {
+            alike[absorbedId] = kept.id;
+          } else {
+            plan[absorbedId] = kept.speciesId;
+          }
           survivors[kept.id] = survivor;
         }
-        if (plan.isEmpty) return;
-        await _changeAll(plan, keep: survivors.keys.toSet());
+        if (survivors.isEmpty) return;
+        if (plan.isNotEmpty) {
+          await _changeAll(plan, keep: survivors.keys.toSet());
+        }
+        for (final MapEntry(key: absorbedId, value: keptId) in alike.entries) {
+          await _absorb(absorbedId, keptId);
+        }
         for (final survivor in survivors.values) {
           await _species.updateSighting(survivor);
         }
       });
+
+  /// Folds the sighting [absorbedId] into [keptId], both of one species: its
+  /// photo tags link [keptId] and no longer count as having created a
+  /// sighting, keeping their species and its marks, and the row is deleted.
+  /// The kept row's amount, notes and time are left to the caller.
+  Future<void> _absorb(String absorbedId, String keptId) async {
+    for (final tag in await _tags.tagsForSighting(absorbedId)) {
+      await _tags.setTagSighting(
+        mediaId: tag.mediaId,
+        speciesId: tag.speciesId,
+        sightingId: keptId,
+      );
+    }
+    await _species.deleteSighting(absorbedId);
+  }
 
   Future<Map<String, String>> _changeAll(
     Map<String, String> finalSpecies, {

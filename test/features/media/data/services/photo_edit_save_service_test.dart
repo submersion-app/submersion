@@ -488,6 +488,30 @@ void main() {
       final sightings = await species.getSightingsForDive('d1');
       expect(sightings.single.speciesId, 'sp_ray');
     });
+
+    test('a tag added of a species whose stored tag changed away is written '
+        'next to the changed tag', () async {
+      final turtleTag = await tagging.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_turtle',
+      );
+      final session = await sitting('p1');
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits(
+          added: const {'sp_turtle': turtle},
+          changed: {'sp_turtle': ray.copyWith(changedFrom: 'sp_turtle')},
+        ),
+      );
+
+      await save(session);
+
+      final repo = MediaSpeciesRepository();
+      final tags = await repo.getTagsForMedia('p1');
+      expect({for (final t in tags) t.speciesId}, {'sp_ray', 'sp_turtle'});
+      expect((await repo.findTag('p1', 'sp_ray'))!.id, turtleTag.id);
+      expect((await repo.findTag('p1', 'sp_turtle'))!.unconfirmed, isFalse);
+    });
   });
 
   test('only what changed is written: a colour stored meanwhile survives a '
@@ -1336,6 +1360,31 @@ void main() {
 
       final tag = await MediaSpeciesRepository().findTag('p1', 'sp_turtle');
       expect(tag!.unconfirmed, isFalse);
+    });
+
+    test('changed onto a species tagged by hand in the sitting, the tag is '
+        'saved confirmed', () async {
+      await appTag('p1', 'sp_turtle');
+      final session = await sitting('p1');
+      final app = (await stored('p1')).species.single;
+      const ray = SpeciesTagChip(
+        speciesId: 'sp_ray',
+        storedName: 'Ray',
+        category: SpeciesCategory.fish,
+        isBuiltIn: false,
+      );
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits.none
+            .toggled(ray, tagged: true, stored: [app])
+            .changing(app, ray, stored: [app]),
+      );
+
+      await save(session);
+
+      final tags = await MediaSpeciesRepository().getTagsForMedia('p1');
+      expect(tags.single.speciesId, 'sp_ray');
+      expect(tags.single.unconfirmed, isFalse);
     });
 
     test('untagging an unconfirmed tag in a sitting rejects it, '

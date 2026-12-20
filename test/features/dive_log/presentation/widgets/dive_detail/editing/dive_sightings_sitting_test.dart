@@ -491,6 +491,90 @@ void main() {
       expect(moved.every((t) => t.speciesId == 'manta'), isTrue);
     });
 
+    /// [current] with the row [id] edited to [speciesId], as the editor's
+    /// Save applies it to a stored row the dive does not yet have [speciesId]
+    /// for in the store.
+    List<Sighting> edited(
+      List<Sighting> current,
+      String id,
+      String speciesId,
+    ) => applyEditedSighting(
+      current,
+      current.firstWhere((s) => s.id == id).copyWith(speciesId: speciesId),
+      editedStored: true,
+    );
+
+    test('two stored rows already of one species merge in the store too, '
+        'without counting the absorbed row twice', () async {
+      final second = await repo.addSighting(
+        diveId: 'd1',
+        speciesId: 'turtle',
+        abundance: SightingAbundance.exact,
+        count: 4,
+      );
+      final session = await started();
+      // The second turtle changed to Manta, then back: the editor folds the
+      // first turtle row into it.
+      var current = edited(
+        diveSightingsList.current(session)!,
+        second.id,
+        'manta',
+      );
+      current = edited(current, second.id, 'turtle');
+      expect(current.firstWhere((s) => s.id == second.id).mergedSightingIds, {
+        turtle.id,
+      });
+      diveSightingsList.set(session, current);
+
+      await session.runHeldWrites();
+
+      final turtles = [
+        for (final s in await stored())
+          if (s.speciesId == 'turtle') s,
+      ];
+      expect(turtles.map((s) => s.id), [second.id]);
+      expect(turtles.single.count, 6);
+      expect(await repo.getSightingById(turtle.id), isNull);
+      final moved = await tags.tagsForSighting(second.id);
+      expect({for (final t in moved) t.mediaId}, {'p1', 'p2'});
+      expect(moved.any((t) => t.createdSighting), isFalse);
+      expect(await tags.tagsForSighting(turtle.id), isEmpty);
+    });
+
+    test('a species the app created that the merge frees stays for a later '
+        'step of the same Save', () async {
+      await insertTestSpecies(id: 'made', name: 'Made by the app');
+      await insertTestMedia(id: 'p3', diveId: 'd1');
+      final made = await repo.addSighting(diveId: 'd1', speciesId: 'made');
+      await tags.addTag(
+        mediaId: 'p3',
+        speciesId: 'made',
+        sightingId: made.id,
+        unconfirmed: true,
+        createdSighting: true,
+        createdSpecies: true,
+      );
+      final session = await started();
+      // The app's row changed to Manta, the turtle changed to Manta too
+      // (it absorbs the app's row), then the ray changed to the species
+      // the app made.
+      var current = edited(
+        diveSightingsList.current(session)!,
+        made.id,
+        'manta',
+      );
+      current = edited(current, turtle.id, 'manta');
+      current = edited(current, ray.id, 'made');
+      expect(current.map((s) => s.id), unorderedEquals([turtle.id, ray.id]));
+      diveSightingsList.set(session, current);
+
+      await session.runHeldWrites();
+
+      final after = {for (final s in await stored()) s.id: s.speciesId};
+      expect(after, {turtle.id: 'manta', ray.id: 'made'});
+      expect(await repo.getSpeciesById('made'), isNotNull);
+    });
+
     test('a sitting discarded writes nothing', () async {
       final session = await mergedTurtleIntoRay();
       session.dispose();
