@@ -936,6 +936,11 @@ class UddfImportParsers {
       'instructornumber',
     );
     course['location'] = getElementText(courseElement, 'location');
+    final cost = getElementText(courseElement, 'cost');
+    if (cost != null) {
+      course['cost'] = double.tryParse(cost);
+      course['costCurrency'] = getElementText(courseElement, 'currency');
+    }
     course['notes'] = getElementText(courseElement, 'notes') ?? '';
 
     // Parse link refs for the earned certifications (one link each since
