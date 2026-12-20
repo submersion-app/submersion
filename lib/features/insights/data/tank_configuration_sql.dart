@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/insights/domain/counted_cylinders.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration_classifier.dart';
@@ -32,6 +33,10 @@ const List<String> kTankConfigurationTables = [
   'gas_switches',
   'dive_data_sources',
   'dive_profile_series',
+  // A rebreather item's mount moves a dive to Sidemount rebreather (#5785).
+  'dive_equipment',
+  'equipment',
+  'equipment_attributes',
 ];
 
 /// A dive's [TankBaseConfiguration] name, for the dive row aliased [dive].
@@ -51,11 +56,12 @@ String tankConfigSummarySql(String dive) =>
 String tankConfigHasExtraSql(String dive, TankConfigurationExtra extra) =>
     "instr(${tankConfigSummarySql(dive)}, ',${extra.name},') > 0";
 
-/// The six arguments both functions take: dive mode, whether a primary
-/// profile exists, the primary source's id and computer, and the dive's
-/// cylinders and gas switches as JSON. A cylinder carries its computer and
-/// parsed tank index so the classifier can tell a cylinder the diver added
-/// by hand from one the computer recorded (issue #5730).
+/// The seven arguments both functions take: dive mode, whether a primary
+/// profile exists, the primary source's id and computer, the dive's
+/// cylinders and gas switches as JSON, and whether it carries a sidemount
+/// rebreather. A cylinder carries its computer and parsed tank index so the
+/// classifier can tell a cylinder the diver added by hand from one the
+/// computer recorded (issue #5730).
 String _argumentsSql(String dive) =>
     '$dive.dive_mode, '
     'EXISTS (SELECT 1 FROM dive_profile_series s '
@@ -71,20 +77,48 @@ String _argumentsSql(String dive) =>
     't.transmitter_serial)) '
     'FROM dive_tanks t WHERE t.dive_id = $dive.id), '
     '(SELECT json_group_array(json_array(g.tank_id, g.timestamp)) '
-    'FROM gas_switches g WHERE g.dive_id = $dive.id)';
+    'FROM gas_switches g WHERE g.dive_id = $dive.id), '
+    '${_sidemountRebreatherSql(dive)}';
+
+/// 1 when the dive row aliased [dive] carries a rebreather worn in sidemount,
+/// else 0: a SQL copy of `isSidemountRebreather` (issue #5785), built from
+/// its constants. Like the dive's figure (the roots of `GearTree.build`), it
+/// reads an item linked at the top level, or as a part whose assembly is not
+/// on the dive (promoted), never a part drawn as its assembly; the catalog's
+/// attribute counts, a custom one does not.
+///
+/// One case is left out on purpose: links that name each other in a loop,
+/// which only corrupt data holds. GearTree promotes the first loop member in
+/// the order the figure lists the gear, and that order follows the diver's
+/// gear arrangement setting, which SQL cannot see; here no loop member
+/// counts.
+String _sidemountRebreatherSql(String dive) =>
+    'EXISTS (SELECT 1 FROM dive_equipment de '
+    'JOIN equipment e ON e.id = de.equipment_id '
+    'JOIN equipment_attributes a ON a.equipment_id = e.id '
+    'WHERE de.dive_id = $dive.id '
+    'AND (de.via_equipment_id IS NULL '
+    'OR de.via_equipment_id = de.equipment_id '
+    'OR NOT EXISTS (SELECT 1 FROM dive_equipment p '
+    'WHERE p.dive_id = de.dive_id '
+    'AND p.equipment_id = de.via_equipment_id)) '
+    "AND e.type = '${EquipmentType.rebreather.name}' "
+    "AND a.attr_key = '${EquipmentAttrKeys.mountConfiguration}' "
+    'AND a.is_custom = 0 '
+    "AND a.value_text = '$kSidemountMountChoice')";
 
 /// Registers the classifier's functions on [db].
 void registerTankConfigurationFunctions(CommonDatabase db) {
   db.createFunction(
     functionName: kTankConfigBaseFunction,
     function: (arguments) => _classify(arguments).base.name,
-    argumentCount: const AllowedArgumentCount(6),
+    argumentCount: const AllowedArgumentCount(7),
     deterministic: true,
   );
   db.createFunction(
     functionName: kTankConfigSummaryFunction,
     function: (arguments) => _encodeSummary(_classify(arguments)),
-    argumentCount: const AllowedArgumentCount(6),
+    argumentCount: const AllowedArgumentCount(7),
     deterministic: true,
   );
   db.createFunction(
@@ -141,6 +175,7 @@ TankConfigurationResult _classify(SqliteArguments arguments) {
       ],
       gasSwitches: _decodeSwitches(arguments[5] as String),
       hasProfile: arguments[1] == 1,
+      hasSidemountRebreather: arguments[6] == 1,
     ),
   );
 }

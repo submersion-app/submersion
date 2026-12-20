@@ -106,6 +106,14 @@ class TrainingSeeder implements DemoSeeder {
           agency: agency,
           level: _level[cert.level],
           cardNumber: number,
+          // The trimix course was also registered with CMAS, so the card
+          // lists a second credential with its own number.
+          additionalCredentials: cert.level == CertLevel.trimix
+              ? const [CertificationCredential(agency: 'cmas', level: 'trimix')]
+              : const [],
+          credentialCardNumbers: cert.level == CertLevel.trimix
+              ? {'cmas': 'CMAS-USA-${(70412 + n * 17).toString()}'}
+              : const {},
           issueDate: cert.issueDate,
           instructorName: course == null
               ? null

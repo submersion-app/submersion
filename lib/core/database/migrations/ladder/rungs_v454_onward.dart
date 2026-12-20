@@ -14,6 +14,13 @@ extension RungsFromV454 on AppDatabase {
     int from,
     Future<void> Function() reportProgress,
   ) async {
+    // v454 (issue #5734): certifications.credential_card_numbers, nullable,
+    // re-asserted in beforeOpen. The floor does not move. A database a build
+    // already took to 456 or 457 never runs it and gets the column from the
+    // backstop.
+    if (from < 454) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 454) await reportProgress();
+
     // v456 (issue #5844): diver_settings.marine_life_naming_level, its own
     // sync clock and the mark of a level carried over from an old
     // preference. Nullable, no backfill (each device adopts its own pref on
@@ -35,5 +42,23 @@ extension RungsFromV454 on AppDatabase {
     // 454 and #5738 455.
     if (from < 457) await _assertConnectedAccountsSchema();
     if (from < 457) await reportProgress();
+
+    // v458 (issue #5940): diver_settings.dive_detail_order_customised,
+    // whether the diver arranged the Dive Details cards. Not null, default
+    // false, no backfill: a diver from before it is judged by whether the
+    // saved order is a shipped default (dive_detail_section_defaults.dart).
+    // Re-asserted in beforeOpen; the floor does not move. Numbered 458: main
+    // holds 457, and open #5737 claims 454 and #5738 455.
+    if (from < 458) await _assertDiveDetailOrderCustomisedColumn();
+    if (from < 458) await reportProgress();
+
+    // v459 (issue #5735): VDST's own course list. more_agencies_refresher
+    // loses 'vdst', now covered by vdst_refresher, and the built-in
+    // specialty currency rules gain VDST's rebreather, cavern and
+    // decompression courses. Built-in rules' scopes; the floor does not
+    // move. Renumbered from 455 and then 458 as main passed them (#5844,
+    // #5850, #5940): a database past a rung never runs it.
+    if (from < 459) await _applyVdstCourseListToCurrencyRules();
+    if (from < 459) await reportProgress();
   }
 }

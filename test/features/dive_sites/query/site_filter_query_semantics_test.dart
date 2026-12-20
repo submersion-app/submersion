@@ -182,6 +182,23 @@ void main() {
     'drc',
   };
 
+  test('an altitude range selects its sites (#5783)', () async {
+    await db.customStatement(
+      "UPDATE dive_sites SET altitude = 1200 WHERE id = 'bon'",
+    );
+    await db.customStatement(
+      "UPDATE dive_sites SET altitude = -20 WHERE id = 'cur'",
+    );
+    expect(await selected(const SiteFilterState(minAltitude: 800)), {'bon'});
+    expect(await selected(const SiteFilterState(maxAltitude: 0)), {'cur'});
+    expect(
+      await selected(
+        const SiteFilterState(minAltitude: -100, maxAltitude: 2000),
+      ),
+      {'bon', 'cur'},
+    );
+  });
+
   test('each axis selects its sites', () async {
     expect(await selected(const SiteFilterState()), everyVisible);
     expect(await selected(const SiteFilterState(country: 'Bonaire')), {
