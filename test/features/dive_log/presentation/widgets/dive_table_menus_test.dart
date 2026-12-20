@@ -166,10 +166,9 @@ void main() {
   ) async {
     await pumpDiveTable(
       tester,
-      // Altitude took a filter in #5954; surface pressure has none.
-      columns: const [DiveField.diveNumber, DiveField.surfacePressure],
+      columns: const [DiveField.diveNumber, DiveField.humidity],
     );
-    await rightClick(tester, find.text('Surface Pressure'));
+    await rightClick(tester, find.text('Humidity'));
     expect(find.text('Add filter'), findsNothing);
     expect(find.text('Hide column'), findsOneWidget);
   });

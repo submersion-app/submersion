@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
@@ -150,6 +151,46 @@ void main() {
         s.id == DiveDetailSectionId.media ? s.copyWith(visible: true) : s,
     ]);
     expect(read().diveDetailOrderCustomised, isTrue);
+  });
+
+  test('a list in an order no default had is stored as the diver\'s own, '
+      'as a read of it says', () async {
+    final reversed = read().diveDetailSections.reversed.toList();
+    await notifier.setDiveDetailSections(reversed);
+
+    final resolved = resolveDiveDetailOrder(reversed, flag: false);
+    expect(resolved.customised, isTrue);
+    expect(read().diveDetailOrderCustomised, isTrue);
+    expect(
+      read().diveDetailSections.map((s) => s.id),
+      reversed.map((s) => s.id),
+    );
+  });
+
+  test('a list in an older default order follows the current one, '
+      'as a read of it does', () async {
+    final oldDefault = kShippedDiveDetailOrders.first;
+    final byId = {
+      for (final s in DiveDetailSectionConfig.defaultSections) s.id: s,
+    };
+    await notifier.setDiveDetailSections([
+      for (final id in oldDefault)
+        id == DiveDetailSectionId.media
+            ? byId[id]!.copyWith(visible: false)
+            : byId[id]!,
+    ]);
+
+    expect(read().diveDetailOrderCustomised, isFalse);
+    expect(
+      read().diveDetailSections.map((s) => s.id),
+      DiveDetailSectionId.values,
+    );
+    expect(
+      read().diveDetailSections
+          .firstWhere((s) => s.id == DiveDetailSectionId.media)
+          .visible,
+      isFalse,
+    );
   });
 
   test('folding leaves the flag alone', () async {
