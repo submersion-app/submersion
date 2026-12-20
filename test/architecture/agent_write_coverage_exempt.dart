@@ -446,6 +446,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteByIds',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForDive',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTank',
+    'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTanksFromSource',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteOwnedByComputer',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:insertSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:reassignTank',

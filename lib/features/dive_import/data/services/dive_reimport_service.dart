@@ -1013,6 +1013,7 @@ class DiveReimportService {
               storedRole: row.tankRole,
               storedRoleSource: row.roleSource,
               parsedRole: fileRole,
+              parsedRoleSource: fileRoleSource,
             );
         final guarded = keepCylinderHandSetFields(
           _fileCylinderValues(t),
@@ -1292,7 +1293,10 @@ class DiveReimportService {
   /// parse reports: [_carryOverTanks] keeps a tank the parse no longer
   /// mentions, and a parsed tank can have no pressure sample of its own (only
   /// one cylinder carried a transmitter), so a wider delete scope takes a
-  /// history nothing replaces.
+  /// history nothing replaces. The one exception is this source's own older
+  /// readings on a cylinder the file still lists but no longer gives any: a
+  /// parser fix moved them to the cylinder that logged them (issue #5931),
+  /// so they go, and every other source's series stays.
   Future<void> _replaceTankPressures({
     required String diveId,
     required Map<String, dynamic> diveData,
@@ -1309,15 +1313,22 @@ class DiveReimportService {
     if (fresh.isEmpty) return;
 
     // The dive row is stamped only when a value on it changed (#5529).
-    await _tankPressureRepository.replaceTankSeriesForTanks(diveId, [
-      for (final (tankId, samples) in fresh)
-        (
-          tankId: tankId,
-          sourceId: sourceId,
-          computerId: null,
-          samples: samples,
-        ),
-    ], touchDive: false);
+    await _tankPressureRepository.replaceTankSeriesForTanks(
+      diveId,
+      [
+        for (final (tankId, samples) in fresh)
+          (
+            tankId: tankId,
+            sourceId: sourceId,
+            computerId: null,
+            samples: samples,
+          ),
+      ],
+      touchDive: false,
+      retired: sourceId == null
+          ? null
+          : (sourceId: sourceId, tankIds: tanks.idsByIndex.nonNulls.toSet()),
+    );
   }
 
   /// The per-tank readings in `diveData['profile']`'s `allTankPressures`

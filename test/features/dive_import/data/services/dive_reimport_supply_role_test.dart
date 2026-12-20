@@ -109,6 +109,28 @@ void main() {
     expect(tank.roleSource, TankRoleSource.transmitterName.name);
   });
 
+  test(
+    'a role the file states outright leaves the stored back gas alone',
+    () async {
+      // Subsurface and Diving Log state the role, so they stored it from the
+      // first import: a back gas now is the diver's choice.
+      await seedOxygen();
+
+      await resync([
+        {
+          for (final e in fileOxygen().entries)
+            if (e.key != 'roleSource') e.key: e.value,
+          'gasMix': const GasMix(o2: 10.0, he: 70.0),
+          'role': TankRole.diluent.name,
+        },
+      ]);
+
+      final tank = await stored();
+      expect(tank.tankRole, 'backGas');
+      expect(tank.roleSource, isNull);
+    },
+  );
+
   test('another stored role stays', () async {
     await seedOxygen(role: 'bailout');
 
