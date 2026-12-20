@@ -21,6 +21,22 @@ Uint8List ramp(int n, {int x0 = 0}) {
   return out;
 }
 
+/// Terrarium RGBA, [n] x [n], elevation from [at] (x east, y south).
+Uint8List field(int n, double Function(int x, int y) at) {
+  final out = Uint8List(n * n * 4);
+  for (var y = 0; y < n; y++) {
+    for (var x = 0; x < n; x++) {
+      final v = at(x, y) + 32768.0;
+      final o = (y * n + x) * 4;
+      out[o] = v ~/ 256;
+      out[o + 1] = v.floor() % 256;
+      out[o + 2] = ((v - v.floor()) * 256).round();
+      out[o + 3] = 255;
+    }
+  }
+  return out;
+}
+
 /// Terrarium RGBA of one constant elevation (NaN = no data).
 Uint8List flat(int n, double elevation) {
   final out = Uint8List(n * n * 4);
@@ -123,6 +139,66 @@ void main() {
     expect(at(-0.25, 3).waterIndices, isEmpty);
     expect(at(-0.5, 3).waterIndices, isNotEmpty);
     expect(at(-0.5, 0.5).waterIndices, isNotEmpty);
+  });
+
+  test('a border vertex is lit like the interior: no seam at the edge', () {
+    // A padded ramp rising evenly to the east: every vertex has the same
+    // slope, the ones on the tile border included.
+    final tile = build(ramp(34, x0: -1), 34, pad: 1);
+    final g = tile.gridSize;
+    double tiltAt(int ix) => tile.normals[((g ~/ 2) * g + ix) * 3];
+    final inner = tiltAt(g ~/ 2);
+    expect(inner, lessThan(-0.1)); // tilted away from the rising east
+    expect(tiltAt(0), closeTo(inner, 1e-6));
+    expect(tiltAt(g - 1), closeTo(inner, 1e-6));
+  });
+
+  group('baked texture', () {
+    // Land far above the water has one colour, so only the shading varies.
+    int shadeAt(Uint8List rgba, int n, int x, int y) {
+      final tile = buildTileMesh(job(rgba, n, resolution: 8));
+      return tile.texture[(y * tile.textureSize + x) * 4];
+    }
+
+    test('a border texel is shaded like the interior', () {
+      final rgba = field(64, (x, y) => 2000.0 + x);
+      expect(shadeAt(rgba, 64, 0, 32), shadeAt(rgba, 64, 32, 32));
+      expect(shadeAt(rgba, 64, 63, 32), shadeAt(rgba, 64, 32, 32));
+      expect(shadeAt(rgba, 64, 32, 0), shadeAt(rgba, 64, 32, 32));
+    });
+
+    test('the light comes from the north-west', () {
+      int shade(double Function(int x, int y) at) =>
+          shadeAt(field(32, at), 32, 16, 16);
+      final facingWest = shade((x, y) => 2000.0 + x); // rises to the east
+      final facingEast = shade((x, y) => 2100.0 - x);
+      final facingNorth = shade((x, y) => 2000.0 + y); // rises to the south
+      final facingSouth = shade((x, y) => 2100.0 - y);
+      expect(facingWest, greaterThan(facingEast));
+      expect(facingNorth, greaterThan(facingSouth));
+    });
+  });
+
+  test('skirts deepen with the vertical exaggeration', () {
+    double skirtDepth(double exaggeration) {
+      final tile = buildTileMesh(
+        TileMeshJob(
+          rgba: flat(8, 10),
+          size: 8,
+          groundSize: 100,
+          resolution: 4,
+          waterLevel: 0,
+          exaggeration: exaggeration,
+          zoom: 19,
+        ),
+      );
+      // The first skirt vertex hangs below grid vertex 0.
+      const gridVertices = 5 * 5;
+      return tile.positions[1] - tile.positions[gridVertices * 3 + 1];
+    }
+
+    expect(skirtDepth(1), closeTo(25, 1e-6)); // one cell of 100 m / 4
+    expect(skirtDepth(3), closeTo(75, 1e-6));
   });
 
   test('every index points at an existing vertex, skirts included', () {

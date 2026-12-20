@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 
 final _log = LoggerService.forClass(LakePackClient);
 
@@ -18,11 +19,15 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
 /// The published lake pack manifest; null when none is published, its
 /// schema is too new or broken, or on the web (release assets send no CORS
 /// headers, issue #1511). Network failures stay errors, so Riverpod retries
-/// them instead of keeping the pack off until the app restarts.
+/// them instead of keeping the pack off until the app restarts. Reading it
+/// takes the captions of the pack's sources, so a cached lake grid names
+/// its survey without waiting for a resolve.
 final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
   if (kIsWeb) return null;
   try {
-    return await ref.watch(lakePackClientProvider).fetchManifest();
+    final manifest = await ref.watch(lakePackClientProvider).fetchManifest();
+    if (manifest != null) registerLakePackCaptions(manifest);
+    return manifest;
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
     _log.warning('Lake pack manifest unusable: $e');

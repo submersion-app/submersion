@@ -109,8 +109,17 @@ class LakeOfflineStore {
       if (have < water.asset.size) {
         await _fetch(water, part, have, onProgress, cancelled);
       }
+      final got = await part.length();
+      if (got < water.asset.size) {
+        // The answer ended early without an error (a connection closed
+        // cleanly): keep what arrived, so the next try resumes from there.
+        throw LakeDownloadException(
+          LakeDownloadFailure.network,
+          'ended at $got of ${water.asset.size} bytes',
+        );
+      }
       final ok =
-          await part.length() == water.asset.size &&
+          got == water.asset.size &&
           (await sha256.bind(part.openRead()).first).toString() ==
               water.asset.sha256;
       if (!ok) {

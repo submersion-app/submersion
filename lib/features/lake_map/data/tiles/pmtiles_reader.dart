@@ -131,7 +131,7 @@ class PmTilesReader {
       final entry = _find(dir, id);
       if (entry == null) return null;
       if (entry.runLength > 0) {
-        final data = await _source.read(
+        final data = await _readWhole(
           header.tileDataOffset + entry.offset,
           entry.length,
         );
@@ -144,10 +144,22 @@ class PmTilesReader {
 
   Future<void> close() => _source.close();
 
+  /// Exactly [length] bytes: a range source may return fewer at the end of
+  /// a file, and inside the archive that means the read was cut short. It
+  /// is refused as a transient failure, so a truncated tile is never taken
+  /// (and cached) as a whole one.
+  Future<Uint8List> _readWhole(int offset, int length) async {
+    final bytes = await _source.read(offset, length);
+    if (bytes.length != length) {
+      throw RangeReadException('read ${bytes.length} of $length bytes');
+    }
+    return bytes;
+  }
+
   Future<List<_Entry>> _leaf(int offset, int length) async {
     final cached = _leaves.remove(offset);
     if (cached != null) return _leaves[offset] = cached;
-    final bytes = await _source.read(header.leafOffset + offset, length);
+    final bytes = await _readWhole(header.leafOffset + offset, length);
     final dir = _directory(_inflate(bytes, header.internalCompression));
     _leaves[offset] = dir;
     if (_leaves.length > _maxLeaves) _leaves.remove(_leaves.keys.first);

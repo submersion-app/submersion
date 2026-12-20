@@ -45,6 +45,11 @@ class _Server {
   int requests = 0;
   int? failAfterBytes;
 
+  /// Ends the next answer cleanly after this many bytes, with no error.
+  int? endAfterBytes;
+
+  final ranges = <String>[];
+
   Future<http.StreamedResponse> handle(http.BaseRequest req) async {
     requests++;
     if (req.url.host == 'example.org') {
@@ -55,10 +60,16 @@ class _Server {
       );
     }
     final range = req.headers['Range']!;
+    ranges.add(range);
     final m = RegExp(r'bytes=(\d+)-(\d*)').firstMatch(range)!;
     final start = int.parse(m[1]!);
     final end = m[2]!.isEmpty ? data.length : int.parse(m[2]!) + 1;
     var body = data.sublist(start, end.clamp(0, data.length));
+    final cut = endAfterBytes;
+    if (cut != null) {
+      endAfterBytes = null;
+      return http.StreamedResponse(Stream.value(body.sublist(0, cut)), 206);
+    }
     final fail = failAfterBytes;
     if (fail != null) {
       failAfterBytes = null;
@@ -135,6 +146,33 @@ void main() {
       await cache.clear();
       expect(await cache.sizeBytes(), 0);
     });
+
+    test('a clear that fails leaves the cache usable', () async {
+      final root = Directory(p.join(temp.path, 'cache'));
+      final cache = LakeTileCache(root);
+      final water = _water();
+      await cache.put(water, 0, 0, 0, Uint8List(10));
+      // A folder whose files cannot be removed: clear fails half way.
+      final locked = p.join(
+        root.path,
+        water.id,
+        water.asset.sha256.substring(0, 12),
+        '0',
+        '0',
+      );
+      Process.runSync('chmod', ['500', locked]);
+      addTearDown(() => Process.runSync('chmod', ['700', locked]));
+      final failed = await cache.clear().then(
+        (_) => false,
+        onError: (Object _) => true,
+      );
+      Process.runSync('chmod', ['700', locked]);
+      // Running as root ignores the permission: nothing failed to show.
+      if (!failed) return;
+      await cache.put(water, 1, 0, 0, Uint8List.fromList([7]));
+      expect(await cache.get(water, 1, 0, 0), [7]);
+      expect(await cache.sizeBytes(), greaterThan(0));
+    }, skip: Platform.isWindows ? 'needs POSIX file permissions' : false);
   });
 
   group('LakeOfflineStore', () {
@@ -168,6 +206,28 @@ void main() {
       );
       final file = await store.download(water);
       expect(await file.readAsBytes(), _archive);
+    });
+
+    test('an answer that ends early keeps its part and resumes', () async {
+      final server = _Server(_archive)..endAfterBytes = 100;
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      final water = _water();
+      await expectLater(
+        store.download(water),
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.network,
+          ),
+        ),
+      );
+      final file = await store.download(water);
+      expect(await file.readAsBytes(), _archive);
+      expect(server.ranges.last, 'bytes=100-'); // resumed, not restarted
     });
 
     test('a second download of the same lake joins the first', () async {

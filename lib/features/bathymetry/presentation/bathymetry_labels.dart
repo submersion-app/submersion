@@ -16,10 +16,14 @@ String bathymetrySourceDisplayName(String id) => switch (id) {
   _ => id,
 };
 
+/// The manifest's caption once one was read in this session; before that
+/// (a cached grid after a restart, offline) the one listed here, so every
+/// source of the published pack needs an entry.
 String _lakePackCaption(String origin) =>
     lakePackSourceCaptions[origin] ??
     switch (origin) {
       'swissbathy3d' => 'swissBATHY3D (© swisstopo)',
       'ktn-woerthersee' => 'Land Kärnten, data.gv.at (CC BY)',
+      'viadonau-sga' => 'viadonau, data.gv.at (CC BY 4.0)',
       _ => origin,
     };

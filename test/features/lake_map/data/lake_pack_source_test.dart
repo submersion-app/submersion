@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -38,9 +39,13 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail}) : super(cache: LakeTileCache(Directory.systemTemp));
+  _Repo({this.fail, this.damaged = false})
+    : super(cache: LakeTileCache(Directory.systemTemp));
 
   final Exception? fail;
+
+  /// Every other tile is damaged: bytes the decoder throws on.
+  final bool damaged;
   int reads = 0;
   final Uint8List _bytes = _tile();
 
@@ -48,6 +53,9 @@ class _Repo extends LakeTileRepository {
   Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
     reads++;
     if (fail != null) throw fail!;
+    if (damaged && (x + y).isOdd) {
+      return Uint8List.fromList(_bytes)..fillRange(60, 200, 0xff);
+    }
     return _bytes;
   }
 }
@@ -129,6 +137,103 @@ void main() {
       source(locatorError: Exception('offline')).probe(inLake),
       throwsA(isA<BathymetryFetchException>()),
     );
+  });
+
+  test('an unreachable pack declines away from its waters', () async {
+    // At sea: "could not ask" must not keep this site from caching its grid
+    // for as long as the pack cannot be reached.
+    expect(
+      await source(
+        locatorError: Exception('offline'),
+      ).probe(const GeoPoint(12.16, -68.29)),
+      isNull,
+    );
+  });
+
+  test('once a manifest was read, its waters decide what is near', () async {
+    var offline = false;
+    final s = LakePackSource(
+      locator: () async {
+        if (offline) throw Exception('offline');
+        return _locator();
+      },
+      tiles: () async => _Repo(),
+    );
+    await s.probe(inLake);
+    offline = true;
+    // Inside the coverage hint, but far from this manifest's one water.
+    expect(await s.probe(outside), isNull);
+    await expectLater(
+      s.probe(inLake),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+  });
+
+  test('a damaged tile leaves its cells unknown, not the whole grid', () async {
+    final grid = await source(
+      repo: _Repo(damaged: true),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(grid.depthsMeters.whereType<double>(), isNotEmpty);
+    expect(grid.knownFraction, lessThan(0.5));
+  });
+
+  test('a cached grid of every published source names its survey', () {
+    // Before any manifest is read (after a restart, offline).
+    expect(
+      bathymetrySourceDisplayName('lakepack:viadonau-sga:at-donau-wachau:1'),
+      'viadonau, data.gv.at (CC BY 4.0)',
+    );
+  });
+
+  group('isCurrentGrid', () {
+    final manifest = _locator().manifest;
+
+    test('a published revision and every other source are current', () async {
+      expect(
+        await LakePackSource.isCurrentGrid(
+          LakePackSource.gridSourceId(_water()),
+          () async => manifest,
+        ),
+        isTrue,
+      );
+      expect(
+        await LakePackSource.isCurrentGrid(
+          'gmrt',
+          () async => throw StateError('not asked'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a revision no longer published is not', () async {
+      expect(
+        await LakePackSource.isCurrentGrid(
+          'lakepack:swissbathy3d:ch-test:000000000000',
+          () async => manifest,
+        ),
+        isFalse,
+      );
+    });
+
+    test('without an answer the cached grid stands', () async {
+      const id = 'lakepack:swissbathy3d:ch-test:000000000000';
+      expect(
+        await LakePackSource.isCurrentGrid(
+          id,
+          () async => throw Exception('offline'),
+        ),
+        isTrue,
+      );
+      expect(
+        await LakePackSource.isCurrentGrid(
+          id,
+          () => Completer<LakePackManifest?>().future,
+          wait: const Duration(milliseconds: 10),
+        ),
+        isTrue,
+      );
+      expect(await LakePackSource.isCurrentGrid(id, () async => null), isTrue);
+    });
   });
 
   test('reports each manifest once and takes its captions', () async {

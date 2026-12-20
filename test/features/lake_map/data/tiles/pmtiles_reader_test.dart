@@ -16,10 +16,13 @@ class _MemorySource implements RangeSource {
   final Uint8List bytes;
   int reads = 0;
 
+  /// Cuts every read one byte short, as a dropped connection might.
+  bool short = false;
+
   @override
   Future<Uint8List> read(int offset, int length) async {
     reads++;
-    final end = (offset + length).clamp(0, bytes.length);
+    final end = (offset + length - (short ? 1 : 0)).clamp(0, bytes.length);
     return Uint8List.sublistView(bytes, offset.clamp(0, bytes.length), end);
   }
 
@@ -92,6 +95,25 @@ void main() {
       // A tile in a cached leaf costs one read, the tile's own.
       expect(_text(await reader.tile(2, 0, 0)), 'tile ${tileId(2, 0, 0)}');
       expect(source.reads, reads + 1);
+    });
+
+    test('a tile or leaf read cut short is refused, not returned', () async {
+      // Taken as whole, a truncated tile would be cached and served broken
+      // after the network recovers.
+      final tiny = _MemorySource(_fixture('tiny.pmtiles'));
+      final reader = await PmTilesReader.open(tiny);
+      tiny.short = true;
+      await expectLater(
+        reader.tile(1, 0, 0),
+        throwsA(isA<RangeReadException>()),
+      );
+      final leaves = _MemorySource(_withLeaves());
+      final leafReader = await PmTilesReader.open(leaves);
+      leaves.short = true;
+      await expectLater(
+        leafReader.tile(2, 1, 1),
+        throwsA(isA<RangeReadException>()),
+      );
     });
 
     test('something else is rejected', () async {

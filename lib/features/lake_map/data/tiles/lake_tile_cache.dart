@@ -53,7 +53,7 @@ class LakeTileCache {
   Future<void> put(LakeWater water, int z, int x, int y, Uint8List bytes) {
     // Writes and evictions run one at a time, so the running total stays
     // right without locking the reads.
-    final done = _work.then((_) async {
+    return _enqueue(() async {
       final file = _file(water, z, x, y);
       final tmp = File('${file.path}.tmp');
       try {
@@ -75,17 +75,29 @@ class LakeTileCache {
         }
       }
     });
-    _work = done;
-    return done;
   }
 
-  /// Removes every cached tile.
+  /// Removes every cached tile. Throws [FileSystemException] when a file
+  /// cannot be removed (in use); the cache stays usable then.
   Future<void> clear() {
-    final done = _work.then((_) async {
-      if (await root.exists()) await root.delete(recursive: true);
-      _total = 0;
+    return _enqueue(() async {
+      try {
+        if (await root.exists()) await root.delete(recursive: true);
+        _total = 0;
+      } on FileSystemException {
+        // Part of it may be gone: count the disk again on the next write.
+        _total = null;
+        rethrow;
+      }
     });
-    _work = done;
+  }
+
+  /// Runs [step] after every earlier write or clear. Its failure reaches
+  /// its own caller only: kept in [_work], it would fail every later step
+  /// unrun.
+  Future<void> _enqueue(Future<void> Function() step) {
+    final done = _work.then((_) => step());
+    _work = done.then<void>((_) {}, onError: (Object _) {});
     return done;
   }
 

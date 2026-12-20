@@ -34,9 +34,16 @@ class FileRangeSource implements RangeSource {
   final File file;
   RandomAccessFile? _raf;
   Future<void> _queue = Future.value();
+  bool _closed = false;
 
   @override
   Future<Uint8List> read(int offset, int length) {
+    // A read after close would open the file again, and nothing would close
+    // that handle (an offline lake removed then stays on disk). Refused as
+    // transient: a new reader reads it.
+    if (_closed) {
+      return Future.error(const RangeReadException('file source closed'));
+    }
     // RandomAccessFile allows one operation at a time: serialize.
     final result = _queue.then((_) async {
       final raf = _raf ??= await file.open();
@@ -47,11 +54,16 @@ class FileRangeSource implements RangeSource {
     return result;
   }
 
+  /// Closes the file once the reads already asked for are done.
   @override
-  Future<void> close() async {
-    await _queue;
-    await _raf?.close();
-    _raf = null;
+  Future<void> close() {
+    _closed = true;
+    final done = _queue.then((_) async {
+      await _raf?.close();
+      _raf = null;
+    });
+    _queue = done.then((_) {}, onError: (_) {});
+    return done;
   }
 }
 
