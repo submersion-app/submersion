@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -249,8 +251,8 @@ class PdfSharedComponents {
 
   /// The Official Stamp box: empty for a hand stamp, or holding [stampSvg],
   /// a dive center's stamp already checked with `StampSvg.parse` (issue
-  /// #6013), fitted inside it and shifted by [placement] the way a hand
-  /// stamp lands a little off centre.
+  /// #6013), fitted inside it and shifted and tilted by [placement] the way
+  /// a hand stamp lands a little off centre and askew.
   static pw.Widget buildStampArea({
     required String label,
     double size = 100,
@@ -291,9 +293,17 @@ class PdfSharedComponents {
                   )
                 : pw.Transform.translate(
                     offset: PdfPoint(placement.dx, -placement.dy),
-                    child: pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.SvgImage(svg: stampSvg, fit: pw.BoxFit.contain),
+                    // PDF space has y pointing up, so a positive angle turns
+                    // counter-clockwise: negate it for a clockwise tilt.
+                    child: pw.Transform.rotate(
+                      angle: -placement.tilt * math.pi / 180,
+                      child: pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.SvgImage(
+                          svg: stampSvg,
+                          fit: pw.BoxFit.contain,
+                        ),
+                      ),
                     ),
                   ),
           ),

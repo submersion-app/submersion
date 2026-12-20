@@ -1,27 +1,37 @@
-/// Where a dive center's stamp lands in a dive's Official Stamp box, as a
-/// shift in PDF points from the centre (issue #6013).
+/// Where a dive center's stamp lands in a dive's Official Stamp box: a
+/// shift in PDF points from the centre and a slight tilt (issue #6013).
 ///
-/// A stamp pressed by hand never lands dead centre, so a printed stamp that
-/// sits perfectly in the middle of every box looks machine-made. Each dive
-/// gets a small shift of its own. It is derived from the dive's id rather
+/// A stamp pressed by hand never lands dead centre or perfectly straight, so
+/// a printed stamp that sits square in the middle of every box looks
+/// machine-made. Each dive gets a small shift and tilt of its own. It is derived from the dive's id rather
 /// than drawn at random, so exporting the same logbook twice gives the same
 /// pages.
 class StampPlacement {
-  const StampPlacement(this.dx, this.dy);
+  const StampPlacement(this.dx, this.dy, [this.tilt = 0]);
 
   /// The furthest a stamp moves from the centre, in each direction, in PDF
   /// points (about 2 mm). Enough to read as hand-pressed in a 100 pt box,
   /// small enough that the stamp at most just touches the border.
   static const double maxShift = 6;
 
-  /// No shift at all.
+  /// The furthest a stamp turns either way, in degrees.
+  static const double maxTilt = 4;
+
+  /// No shift and no tilt.
   static const centred = StampPlacement(0, 0);
 
   /// The shift for the dive with [diveId]: the same for that dive on every
   /// export, and spread evenly over the range across dives.
   factory StampPlacement.forDive(String diveId) {
     final hash = _fnv1a(diveId);
-    return StampPlacement(_spread(hash & 0xFFFF), _spread(hash >>> 16));
+    // A second, salted hash for the tilt, so how far a stamp turns does not
+    // follow where it moved.
+    final tiltBits = _fnv1a('tilt:$diveId') & 0xFFFF;
+    return StampPlacement(
+      _spread(hash & 0xFFFF, maxShift),
+      _spread(hash >>> 16, maxShift),
+      _spread(tiltBits, maxTilt),
+    );
   }
 
   /// Horizontal shift in PDF points; positive moves right.
@@ -30,8 +40,11 @@ class StampPlacement {
   /// Vertical shift in PDF points; positive moves down.
   final double dy;
 
-  /// Maps 16 bits evenly onto -[maxShift]..[maxShift].
-  static double _spread(int bits) => (bits / 0xFFFF * 2 - 1) * maxShift;
+  /// Rotation in degrees; positive turns clockwise.
+  final double tilt;
+
+  /// Maps 16 bits evenly onto -[max]..[max].
+  static double _spread(int bits, double max) => (bits / 0xFFFF * 2 - 1) * max;
 
   /// 32-bit FNV-1a over the UTF-16 code units of [text]. A fixed hash, unlike
   /// `String.hashCode`, which Dart does not promise to keep across runs.

@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
+
+import '../../../helpers/pdf_text.dart';
 
 /// A stamp pressed by hand never lands dead centre in its box, so each dive's
 /// printed stamp is shifted a little (issue #6013).
@@ -12,6 +16,7 @@ void main() {
 
     expect(a.dx, b.dx);
     expect(a.dy, b.dy);
+    expect(a.tilt, b.tilt);
   });
 
   test('the shift stays within the maximum in both directions', () {
@@ -37,12 +42,80 @@ void main() {
     );
   });
 
+  test('the tilt stays within a few degrees either way', () {
+    for (final id in ids) {
+      expect(
+        StampPlacement.forDive(id).tilt.abs(),
+        lessThanOrEqualTo(StampPlacement.maxTilt),
+      );
+    }
+    expect(StampPlacement.maxTilt, inInclusiveRange(2, 6));
+  });
+
+  test('dives are tilted both ways, using most of the range', () {
+    final tilts = ids.map((id) => StampPlacement.forDive(id).tilt).toList();
+
+    expect(tilts.toSet().length, greaterThan(ids.length * 0.9));
+    expect(tilts.any((t) => t < 0), isTrue);
+    expect(tilts.any((t) => t > 0), isTrue);
+    expect(
+      tilts.map((t) => t.abs()).reduce((a, b) => a > b ? a : b),
+      greaterThan(StampPlacement.maxTilt / 2),
+    );
+  });
+
+  test('the tilt does not follow the shift', () {
+    // Drawn from separate bits, so a stamp pushed right is not always
+    // turned the same way.
+    final placements = ids.map(StampPlacement.forDive).toList();
+    final rightTurnedClockwise = placements
+        .where((p) => p.dx > 0)
+        .map((p) => p.tilt > 0)
+        .toSet();
+    expect(rightTurnedClockwise, {true, false});
+  });
+
   test('the shift is small next to the 100 pt box', () {
     expect(StampPlacement.maxShift, inInclusiveRange(3, 8));
+  });
+
+  group('the Official Stamp box', () {
+    const stamp =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+        '<path d="M0 0L20 0L20 20L0 20Z" fill="#2a3f9c"/></svg>';
+
+    Future<List<String>> draw(StampPlacement placement) async {
+      final doc = pw.Document()
+        ..addPage(
+          pw.Page(
+            build: (_) => PdfSharedComponents.buildStampArea(
+              label: 'Official Stamp',
+              stampSvg: stamp,
+              placement: placement,
+            ),
+          ),
+        );
+      return pdfContentStreams(await doc.save()).toList();
+    }
+
+    test('draws a tilt on its own, without any shift', () async {
+      final straight = await draw(StampPlacement.centred);
+      final tilted = await draw(const StampPlacement(0, 0, 3));
+
+      expect(tilted, isNot(straight));
+    });
+
+    test('a negative tilt draws differently from a positive one', () async {
+      final clockwise = await draw(const StampPlacement(0, 0, 3));
+      final counter = await draw(const StampPlacement(0, 0, -3));
+
+      expect(clockwise, isNot(counter));
+    });
   });
 
   test('centred is no shift at all', () {
     expect(StampPlacement.centred.dx, 0);
     expect(StampPlacement.centred.dy, 0);
+    expect(StampPlacement.centred.tilt, 0);
   });
 }
