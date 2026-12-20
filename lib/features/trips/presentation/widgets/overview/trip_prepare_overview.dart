@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trips/presentation/widgets/maps/trip_plan_map_banner.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
@@ -101,7 +102,12 @@ class TripPrepareOverview extends StatelessWidget {
         // (issue #4527).
         if (slots != null && trip.isLiveaboard)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s12,
+              0,
+            ),
             child: framed(
               TripCardId.vessel,
               TripVesselSection(tripId: trip.id, session: slots.session),
@@ -109,9 +115,17 @@ class TripPrepareOverview extends StatelessWidget {
           ),
         if (trip.notes.isNotEmpty ||
             (slots?.showsWhileEmpty(TripCardId.notes) ?? false))
+          // Cards keep their own margin of 4, as the frame's open card does, so
+          // 12 at the sides puts them on the Overview's 16 edge and opening one
+          // does not move it (issue #5909).
           Padding(
             key: notesKey,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s12,
+              0,
+            ),
             child: framed(
               TripCardId.notes,
               Card(
@@ -145,8 +159,16 @@ class TripPrepareOverview extends StatelessWidget {
               ),
             ),
           ),
+        // The Documents card keeps its own margin of 4 (other pages share
+        // it), so 12 at the sides puts it on the Overview's 16 edge (issue
+        // #5909).
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.s12,
+            Spacing.s16,
+            Spacing.s12,
+            0,
+          ),
           child: framed(
             TripCardId.documents,
             DocumentsSection(

@@ -57,6 +57,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v456 backstop: diver_settings.marine_life_naming_level (issue #5844).
     await _assertMarineLifeNamingLevelColumn();
 
+    // v458 backstop: diver_settings.dive_detail_order_customised (issue
+    // #5940).
+    await _assertDiveDetailOrderCustomisedColumn();
+
     // v360 backstop: diver_settings.show_country_flags (issue #4426).
     await _assertShowCountryFlagsColumn();
 

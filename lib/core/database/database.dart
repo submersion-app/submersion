@@ -376,7 +376,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 457;
+  static const int currentSchemaVersion = 459;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2159,6 +2159,12 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Renumbered from 452 when main took
     // it (#5581): a database past a rung never runs it.
     453,
+    // v454: certifications.credential_card_numbers (issue #5734). A nullable
+    // column an older peer omits, so the floor does not move. Renumbered
+    // from 444, 447, 448 and 452 as main passed them; 454 was held for it
+    // while main took 456 and 457, so a database already at 456 or 457 gets
+    // the column from the beforeOpen backstop.
+    454,
     // v456: diver_settings.marine_life_naming_level, its own sync clock and
     // the mark of a level carried over from an old preference (issue #5844).
     // Nullable, no backfill; the floor does not move. Numbered 456: main
@@ -2170,6 +2176,19 @@ class AppDatabase extends _$AppDatabase {
     // then 455 as main passed them (#5836, #5853, #5844) while this was
     // open; numbered 457: open #5737 claims 454 and #5738 455.
     457,
+    // v458: diver_settings.dive_detail_order_customised, whether the diver
+    // arranged the Dive Details cards (issue #5940). Not null, default
+    // false, no backfill; the floor does not move. Numbered 458: main holds
+    // 457, and open #5737 claims 454 and #5738 455.
+    458,
+    // v459: VDST's own course list (issue #5735). more_agencies_refresher
+    // loses 'vdst', which has its own vdst_refresher now, and the specialty
+    // currency rules gain VDST's rebreather, cavern and decompression
+    // courses. Built-in rules' scopes, rewritten alike by every device, so
+    // the floor does not move. Renumbered from 455 and then 458 as main
+    // passed them (#5844, #5850, #5940): a database past a rung never runs
+    // it.
+    459,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

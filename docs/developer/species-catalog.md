@@ -1,7 +1,7 @@
 # Species Catalog
 
-The bundled species catalog is `assets/data/species.json` (684 species at
-version 4). Its `version` gates a one-time upgrade pass on each device that
+The bundled species catalog is `assets/data/species.json` (685 species at
+version 5). Its `version` gates a one-time upgrade pass on each device that
 rewrites the catalog rows a diver never edited, so a release can add or correct
 species without touching a diver's own changes. Its `retired` map names the
 built-in ids a release dropped and the row that replaces each one. The same
@@ -25,8 +25,9 @@ Species arrive in batches. Each batch is a set of files in
 | `<batch>_name_overrides.json` | hand, optional | names iNaturalist lacks or gets wrong, by id and locale |
 | `<batch>_localized.json` | the generator | the names and descriptions the ARB tool inserts |
 
-`freshwater_*` is the first batch (catalog version 2) and
-`mediterranean_2026_12_*` the second (version 4).
+`freshwater_*` is the first batch (catalog version 2),
+`mediterranean_2026_12_*` the second (version 4) and `bowmouth_2026_12_*`
+the third (version 5).
 
 1. Write `tool/data/species_batches/<batch>_seed.json`, with descriptions in
    all 12 locales, and an overrides file if a name needs one.

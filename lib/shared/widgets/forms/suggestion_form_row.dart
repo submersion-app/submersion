@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/forms/autocomplete_options_list.dart';
+import 'package:submersion/shared/widgets/forms/blank_row_placeholder.dart';
 import 'package:submersion/shared/widgets/forms/form_field_semantics.dart';
 import 'package:submersion/shared/widgets/forms/form_style.dart';
 import 'package:submersion/shared/widgets/forms/suggestion_matching.dart';
@@ -71,10 +72,30 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
   final _focusNode = FocusNode();
 
   @override
+  void initState() {
+    super.initState();
+    // The default cue gives way to the caret while the field is focused
+    // ([blankRowPlaceholder]).
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
-    _focusNode.dispose();
+    _focusNode
+      ..removeListener(_onFocusChange)
+      ..dispose();
     super.dispose();
   }
+
+  String? get _hint => blankRowPlaceholder(
+    context,
+    widget.placeholder,
+    focused: _focusNode.hasFocus,
+  );
 
   Iterable<String> _optionsFor(String text) {
     final query = text.trim();
@@ -137,7 +158,7 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
               errorBorder: InputBorder.none,
               focusedErrorBorder: InputBorder.none,
               contentPadding: EdgeInsets.zero,
-              hintText: widget.placeholder,
+              hintText: _hint,
             ),
           ),
           if (widget.caption != null) _caption(theme),
@@ -192,7 +213,7 @@ class _SuggestionFormRowState extends State<SuggestionFormRow> {
                               errorBorder: InputBorder.none,
                               focusedErrorBorder: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
-                              hintText: widget.placeholder,
+                              hintText: _hint,
                             ),
                             onFieldSubmitted: (_) => onFieldSubmitted(),
                           ),

@@ -8,7 +8,7 @@ import 'package:submersion/features/dive_computer/domain/entities/downloaded_div
 /// Halcyon Symbios, Oceanic DSX, Suunto D9 family). The #1752 bailout ranking
 /// then took the diluent for the leanest bailout gas. The resolver now infers
 /// the diluent from the gas the dive started on, and with nothing to go on
-/// keeps the open-circuit threshold instead of the ranking.
+/// keeps the open-circuit threshold instead of the bailout rule (#5801).
 void main() {
   const unknownGasMixIndex = 4294967295; // DC_GASMIX_UNKNOWN
 
@@ -61,7 +61,7 @@ void main() {
       tanks.firstWhere((t) => t.o2Percent == o2).role;
 
   test('untagged CCR: the first breathed gas is the diluent, the rest are '
-      'ranked', () {
+      'bailouts', () {
     final tanks = resolveParsedTanks(
       makeParsedDive(
         gasMixes: threeGases(),
@@ -70,7 +70,7 @@ void main() {
     );
     expect(roleOf(tanks, 10.0), 'diluent');
     expect(roleOf(tanks, 18.0), 'bailout');
-    expect(roleOf(tanks, 50.0), 'deco');
+    expect(roleOf(tanks, 50.0), 'bailout');
     expect(resolveDiluentGas(tanks), (o2: 10.0, he: 50.0));
   });
 
@@ -84,7 +84,7 @@ void main() {
     );
     expect(roleOf(tanks, 18.0), 'diluent');
     expect(roleOf(tanks, 10.0), 'bailout');
-    expect(roleOf(tanks, 50.0), 'deco');
+    expect(roleOf(tanks, 50.0), 'bailout');
   });
 
   test('untagged CCR: an out-of-range sample gas index is skipped', () {
@@ -228,7 +228,7 @@ void main() {
     );
     expect(roleOf(tanks, 21.0), 'diluent');
     expect(roleOf(tanks, 10.0), 'bailout');
-    expect(roleOf(tanks, 18.0), 'stage');
+    expect(roleOf(tanks, 18.0), 'bailout');
   });
 
   test('an untagged transmitter holding the inferred diluent is Diluent', () {

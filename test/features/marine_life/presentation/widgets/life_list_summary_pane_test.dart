@@ -9,7 +9,6 @@ import 'package:submersion/features/marine_life/presentation/providers/species_g
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/species_grouped_view.dart';
 
 import '../../domain/species_test_entries.dart';
 import 'species_picture_test_support.dart';

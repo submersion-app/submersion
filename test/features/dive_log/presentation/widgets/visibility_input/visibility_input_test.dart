@@ -88,4 +88,61 @@ void main() {
     await pump(tester, mode: VisibilityInputMode.range, caption: '6-12 m');
     expect(find.text('6-12 m'), findsOneWidget);
   });
+
+  group('tapping Precise shows where to type (issue #5936)', () {
+    Future<void> pumpOwned(
+      WidgetTester tester, {
+      required VisibilityInputMode mode,
+    }) async {
+      var current = mode;
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListView(
+              children: [
+                StatefulBuilder(
+                  builder: (context, setState) => VisibilityInput(
+                    mode: current,
+                    onModeChanged: (m) => setState(() => current = m),
+                    controller: controller,
+                    depthSymbol: 'm',
+                    inputValidator: null,
+                    onPreciseChanged: (_) {},
+                    band: null,
+                    onBandChanged: (_) {},
+                    caption: null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the distance field opens with the cursor in it', (
+      tester,
+    ) async {
+      await pumpOwned(tester, mode: VisibilityInputMode.range);
+      await tester.tap(find.text('Precise'));
+      await tester.pumpAndSettle();
+
+      final editable = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editable.focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('a form that opens in Precise rests, reading Not set', (
+      tester,
+    ) async {
+      await pumpOwned(tester, mode: VisibilityInputMode.precise);
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.text('Not set'), findsOneWidget);
+    });
+  });
 }

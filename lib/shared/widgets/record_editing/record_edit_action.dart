@@ -74,7 +74,13 @@ class RecordEditAction extends StatelessWidget {
               ),
             ),
           )
-        : Text(label);
+        // One line, scaled down only when the action is given less room
+        // than its word needs (a narrow bar at a large text size, issue
+        // #5916); at full size wherever it fits.
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, softWrap: false),
+          );
 
     if (filled) {
       return FilledButton(
@@ -103,6 +109,12 @@ class RecordEditAction extends StatelessWidget {
     );
   }
 }
+
+/// The most of its row's width Cancel or Save may take, on the unlocked
+/// bar and the unlocked pane header alike. Past it a label scales down
+/// instead of running the row off its edge, as at phone or pane width and a
+/// large text size (issue #5916).
+const double kRecordEditActionMaxShare = 0.35;
 
 /// Horizontal padding of Cancel and Save on the unlocked record's bar:
 /// tighter than a button's default 24, so the pair stays compact beside the

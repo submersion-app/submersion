@@ -247,7 +247,7 @@ class _DiveTripRowState extends ConsumerState<DiveTripRow> {
               value:
                   trip?.name ??
                   (unloaded ? l10n.diveLog_edit_row_tripNotFound : null),
-              placeholder: l10n.diveLog_edit_row_notSet,
+              placeholder: l10n.common_placeholder_notSet,
               onTap: _pick,
               onClear: trip != null
                   ? () => _set(session, null)
@@ -410,7 +410,7 @@ class _DiveCenterRowState extends ConsumerState<DiveCenterRow> {
             FormRow.picker(
               label: l10n.diveLog_edit_row_diveCenter,
               value: center?.name,
-              placeholder: l10n.diveLog_edit_row_notSet,
+              placeholder: l10n.common_placeholder_notSet,
               onTap: _pick,
               onClear: center == null ? null : () => _set(session, null),
               clearTooltip: l10n.common_action_remove,

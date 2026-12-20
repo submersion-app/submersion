@@ -9,9 +9,10 @@ import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/shared/widgets/forms/form_style.dart';
 
 /// The swell input (issue #5197): a band pick or a precise height, with a
-/// Range | Precise switch under it. Stateless; its owner holds the values.
+/// Range | Precise switch under it. Its owner holds the values; the state
+/// here only notes a tap on Precise, to open the height field for typing.
 /// Built like the visibility input, with the fixed swell bands as chips.
-class SwellInput extends StatelessWidget {
+class SwellInput extends StatefulWidget {
   const SwellInput({
     super.key,
     required this.mode,
@@ -40,6 +41,28 @@ class SwellInput extends StatelessWidget {
   final bool alwaysEditing;
 
   @override
+  State<SwellInput> createState() => _SwellInputState();
+}
+
+class _SwellInputState extends State<SwellInput> {
+  /// The mode the diver last tapped, until the frame that shows it is
+  /// drawn. A blank Precise row mounted in that frame opens with the cursor
+  /// in its field, so the diver sees where to type (issue #5936). One with
+  /// a height already shows where it is and rests, as it did before
+  /// (issue #4527), and so does a form that merely opens in Precise.
+  SwellInputMode? _tapped;
+
+  void _pick(SwellInputMode mode) {
+    _tapped = mode;
+    // A frame is asked for too: an owner that refuses the tap rebuilds
+    // nothing, and the tap must not wait to open a later Precise row.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _tapped = null)
+      ..ensureVisualUpdate();
+    widget.onModeChanged(mode);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final label = l10n.diveLog_edit_label_swellHeight;
@@ -48,16 +71,19 @@ class SwellInput extends StatelessWidget {
       children: [
         // Each input keyed as its own row, so Precise does not come back
         // open after a look at Range (as visibility's, issue #4527).
-        switch (mode) {
+        switch (widget.mode) {
           SwellInputMode.precise => FormRow.text(
             key: const ValueKey('swellInput_precise'),
+            openOnMount:
+                _tapped == SwellInputMode.precise &&
+                widget.controller.text.isEmpty,
             label: label,
-            controller: controller,
-            suffixText: depthSymbol,
+            controller: widget.controller,
+            suffixText: widget.depthSymbol,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            alwaysEditing: alwaysEditing,
-            inputValidator: inputValidator,
-            onChanged: onPreciseChanged,
+            alwaysEditing: widget.alwaysEditing,
+            inputValidator: widget.inputValidator,
+            onChanged: widget.onPreciseChanged,
           ),
           SwellInputMode.range => FormRow.custom(
             key: const ValueKey('swellInput_range'),
@@ -70,9 +96,9 @@ class SwellInput extends StatelessWidget {
                 for (final b in SwellBand.values)
                   ChoiceChip(
                     label: Text(swellBandName(b, l10n)),
-                    selected: band == b,
+                    selected: widget.band == b,
                     onSelected: (selected) =>
-                        onBandChanged(selected ? b : null),
+                        widget.onBandChanged(selected ? b : null),
                   ),
               ],
             ),
@@ -89,7 +115,7 @@ class SwellInput extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  caption ?? '',
+                  widget.caption ?? '',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -106,8 +132,8 @@ class SwellInput extends StatelessWidget {
                     label: Text(l10n.diveLog_edit_visibility_modePrecise),
                   ),
                 ],
-                selected: {mode},
-                onSelectionChanged: (s) => onModeChanged(s.first),
+                selected: {widget.mode},
+                onSelectionChanged: (s) => _pick(s.first),
               ),
             ],
           ),
