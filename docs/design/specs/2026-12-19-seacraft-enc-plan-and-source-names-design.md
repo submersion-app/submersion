@@ -150,7 +150,13 @@ fallback anchor and the anchor logic must not change.
 - *A plan with `#3` but fewer or more waypoint lines:* the lines win; the
   count is ignored.
 - *Hundreds of waypoints:* the card lists them in a scrollable list inside the
-  card, capped in height; the map draws them all.
+  card, capped in height; the map draws them all. A number that outgrows its
+  map mark or the card's number column is scaled down, never wrapped.
+- *A waypoint more than 100 km north or east of the start:* dropped as
+  damage. A scooter dive covers a few kilometres, and an offset large enough
+  would overflow the distance and the map's projection into NaN.
+- *A `.T` with none of the known settings and no plan, or a plan of its start
+  point alone:* no empty heading; the card shows only what there is.
 - *Long names:* the card's rows wrap; map labels are ellipsized.
 - *A bundle that cannot be read:* the provider returns null; the page shows no
   card, never an error (the route itself was readable when imported).

@@ -74,6 +74,12 @@ class SeacraftEncWaypoint {
 /// The latest second DateTime can hold (8.64e15 ms).
 const _maxUnixSeconds = 8640000000000;
 
+/// The farthest a waypoint may lie north or east of the plan's start point,
+/// in metres. A scooter dive covers a few kilometres; an offset past this is
+/// damage, and one large enough overflows the distance and the map's
+/// projection into NaN, which would reach the route map (#5921).
+const _maxWaypointOffsetMetres = 100000.0;
+
 const _keys = {'MODE', 'CALIB', 'DECL', 'DEV', 'LOG', 'INST.ANGLE', 'SEL'};
 
 final _keyValue = RegExp(r'^([A-Z.]+)\s*[:=\s]\s*(.*)$');
@@ -125,11 +131,18 @@ SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
       if (line.startsWith('#')) continue;
       final match = _waypoint.firstMatch(line);
       if (match == null) continue;
+      final north = double.parse(match.group(1)!);
+      final east = double.parse(match.group(2)!);
+      // Written as `!(x <= max)` so an infinite value is dropped too.
+      if (!(north.abs() <= _maxWaypointOffsetMetres) ||
+          !(east.abs() <= _maxWaypointOffsetMetres)) {
+        continue;
+      }
       final name = match.group(4)?.trim();
       waypoints.add(
         SeacraftEncWaypoint(
-          north: double.parse(match.group(1)!),
-          east: double.parse(match.group(2)!),
+          north: north,
+          east: east,
           z: double.tryParse(match.group(3) ?? '') ?? 0,
           name: name == null || name.isEmpty ? null : name,
         ),

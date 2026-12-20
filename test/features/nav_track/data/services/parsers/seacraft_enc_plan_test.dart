@@ -73,6 +73,20 @@ void main() {
       );
     });
 
+    test('drops a waypoint too far from the start to be projected', () {
+      // 160 digits square past what a double holds, so the distance and
+      // the map's projection would turn into NaN; 150 km is no scooter dive.
+      final plan = readSeacraftEncSettings(
+        _t(
+          _full.replaceFirst(
+            '##END',
+            '${'9' * 160} 0 0 Damaged\r\n0 150000 0 Far\r\n##END',
+          ),
+        ),
+      ).plan!;
+      expect(plan.waypoints.map((w) => w.name), ['Buoy', 'Old Wreck', null]);
+    });
+
     test('trusts the waypoint lines over the count', () {
       final plan = readSeacraftEncSettings(
         _t(_full.replaceFirst('#3', '#5')),
