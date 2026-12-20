@@ -80,6 +80,43 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
     );
   }
 
+  ({Object key, double height})? _reserved;
+
+  /// The height of the tallest verdict the figure can give, in the
+  /// language, style and [width] at hand. The verdict keeps it whichever
+  /// line the cursor brings, so the tile never changes height and moves the
+  /// buoyancy chart below out from under the pointer (issue #5976).
+  double _verdictHeight(BuildContext context, TextStyle? style, double width) {
+    final inherited = DefaultTextStyle.of(context);
+    var effective = inherited.style.merge(style);
+    if (MediaQuery.boldTextOf(context)) {
+      effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    final heightBehavior =
+        inherited.textHeightBehavior ??
+        DefaultTextHeightBehavior.maybeOf(context);
+    final key = (width, effective, scaler, direction, locale, heightBehavior);
+    final cached = _reserved;
+    if (cached != null && cached.key == key) return cached.height;
+    var tallest = 0.0;
+    for (final line in trimVerdictLines(context.l10n)) {
+      final painter = TextPainter(
+        text: TextSpan(text: line, style: effective),
+        textDirection: direction,
+        textScaler: scaler,
+        locale: locale,
+        textHeightBehavior: heightBehavior,
+      )..layout(maxWidth: width);
+      if (painter.height > tallest) tallest = painter.height;
+      painter.dispose();
+    }
+    _reserved = (key: key, height: tallest);
+    return tallest;
+  }
+
   @override
   Widget build(BuildContext context) {
     final height = ref.watch(latestDiverHeightProvider).value;
@@ -143,13 +180,31 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
                       ),
                     ),
                   );
+                  final room =
+                      constraints.maxWidth -
+                      TrimPreviewTile.figureWidth -
+                      Spacing.s12;
+                  final needed = MediaQuery.textScalerOf(
+                    context,
+                  ).scale(TrimPreviewTile._minTextWidth);
+                  final stacked = room < needed;
+                  final verdictStyle = theme.textTheme.titleSmall;
                   final text = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        trimVerdictLine(result, l10n),
-                        style: theme.textTheme.titleSmall,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: _verdictHeight(
+                            context,
+                            verdictStyle,
+                            stacked ? constraints.maxWidth : room,
+                          ),
+                        ),
+                        child: Text(
+                          trimVerdictLine(result, l10n),
+                          style: verdictStyle,
+                        ),
                       ),
                       const SizedBox(height: Spacing.s2),
                       Row(
@@ -170,14 +225,7 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
                       ),
                     ],
                   );
-                  final room =
-                      constraints.maxWidth -
-                      TrimPreviewTile.figureWidth -
-                      Spacing.s12;
-                  final needed = MediaQuery.textScalerOf(
-                    context,
-                  ).scale(TrimPreviewTile._minTextWidth);
-                  if (room < needed) {
+                  if (stacked) {
                     // Full width, as the Row is: a column would shrink to
                     // a one-line verdict, and the outline change width as
                     // the cursor changes the verdict.

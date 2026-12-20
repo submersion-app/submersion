@@ -56,6 +56,7 @@ void main() {
     double width = 400,
     Locale locale = const Locale('en'),
     DiverWeightEntry? body,
+    Dive? shown,
   }) async {
     await tester.binding.setSurfaceSize(Size(width, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -80,7 +81,7 @@ void main() {
                 body: Align(
                   alignment: Alignment.topLeft,
                   child: TrimPreviewTile(
-                    dive: dive,
+                    dive: shown ?? dive,
                     outcome: buoyancyOutcome(),
                     units: units,
                     onPressed: onPressed ?? () {},
@@ -255,6 +256,41 @@ void main() {
     expect(verdict.top, greaterThanOrEqualTo(figure.bottom));
     expect(verdict.width, lessThan(width - 2 * Spacing.s12));
     expect(tester.getSize(find.byType(TrimPreviewTile)).width, width);
+  });
+
+  testWidgets('keeps one height whichever verdict the cursor brings, so '
+      'the chart below stays put (#5976)', (tester) async {
+    Dive rig(WeightSide? side) => Dive(
+      id: 'd1',
+      dateTime: DateTime.utc(2026, 3, 15, 10),
+      weights: [
+        DiveWeight(
+          id: 'w1',
+          diveId: 'd1',
+          weightType: WeightType.integrated,
+          amountKg: 4,
+          side: side,
+        ),
+      ],
+    );
+    // Stacked, where the pitch alone fits on one line and pitch and roll
+    // wrap.
+    const width = 300.0;
+    await pump(tester, width: width, shown: rig(null));
+    final pitchOnly = verdictOf(tester);
+    final short = tester.getSize(find.byType(TrimPreviewTile)).height;
+
+    await pump(tester, width: width, shown: rig(WeightSide.right));
+    final twoAxis = verdictOf(tester);
+    final long = tester.getSize(find.byType(TrimPreviewTile)).height;
+
+    expect(twoAxis, isNot(pitchOnly));
+    expect(
+      tester.getSize(find.text(twoAxis)).height,
+      greaterThan(tester.getSize(find.text('Check trim')).height),
+      reason: 'the two-axis verdict wraps',
+    );
+    expect(long, short);
   });
 
   for (final width in [320.0, 1100.0]) {
