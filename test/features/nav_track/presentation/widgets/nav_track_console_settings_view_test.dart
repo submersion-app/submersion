@@ -132,6 +132,82 @@ void main() {
       await _pump(tester, _settings(plan: null));
       expect(find.text('Plan'), findsNothing);
     });
+
+    testWidgets('lists no plan that holds only its start point', (
+      tester,
+    ) async {
+      // A `$` line with no name and no waypoint: kept for the route's
+      // fallback anchor, with nothing to list.
+      await _pump(
+        tester,
+        _settings(plan: const SeacraftEncPlan(origin: GeoPoint(47, 8))),
+      );
+      expect(find.text('M-P'), findsOneWidget);
+      expect(find.text('Plan'), findsNothing);
+      expect(find.text('Unnamed plan'), findsNothing);
+    });
+
+    testWidgets('scales a long waypoint number down instead of wrapping it', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _settings(
+          plan: SeacraftEncPlan(
+            origin: const GeoPoint(47, 8),
+            waypoints: [
+              for (var i = 0; i < 100; i++)
+                SeacraftEncWaypoint(north: i.toDouble(), east: 0),
+            ],
+          ),
+        ),
+      );
+      final list = find.descendant(
+        of: find.byKey(const ValueKey('nav-track-console-settings')),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(find.text('100'), 300, scrollable: list);
+      await tester.pumpAndSettle();
+
+      // One line no wider than the number column (Spacing.s24), where a
+      // wrapped number would stand two or three lines tall.
+      final number = tester.getRect(find.text('100'));
+      final name = tester.getRect(find.text('Waypoint 100'));
+      expect(number.width, lessThanOrEqualTo(24.5));
+      expect(number.height, lessThanOrEqualTo(name.height + 0.5));
+    });
+
+    test('shows something only with a setting row or a plan to list', () {
+      bool shows(SeacraftEncSettings settings) =>
+          NavTrackConsoleSettingsView.showsAnything(settings);
+
+      expect(shows(const SeacraftEncSettings(values: {})), isFalse);
+      // SEL names no waypoint here, so it has no row of its own.
+      expect(shows(const SeacraftEncSettings(values: {'SEL': '0'})), isFalse);
+      expect(
+        shows(
+          const SeacraftEncSettings(
+            values: {},
+            plan: SeacraftEncPlan(origin: GeoPoint(47, 8)),
+          ),
+        ),
+        isFalse,
+      );
+      expect(shows(const SeacraftEncSettings(values: {'MODE': 'M-P'})), isTrue);
+      expect(
+        shows(SeacraftEncSettings(values: const {}, planLoadedAt: DateTime(1))),
+        isTrue,
+      );
+      expect(
+        shows(
+          const SeacraftEncSettings(
+            values: {},
+            plan: SeacraftEncPlan(name: 'Reef_Tour'),
+          ),
+        ),
+        isTrue,
+      );
+    });
   });
 
   group('navTrackPlanPlacements', () {

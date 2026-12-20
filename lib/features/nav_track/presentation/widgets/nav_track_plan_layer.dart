@@ -148,13 +148,19 @@ class NavTrackPlanMarkerLayer extends StatelessWidget {
                   ),
                   child: placement.number == 0
                       ? Icon(Icons.flag, size: size * 0.6, color: onFill)
-                      : Text(
-                          '${placement.number}',
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: onFill,
-                                fontWeight: FontWeight.w700,
-                              ),
+                      // Scaled down rather than wrapped once the number
+                      // outgrows the mark (waypoint 100 on, or a large
+                      // text size), so it never spills past its edges.
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${placement.number}',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: onFill,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
                         ),
                 ),
               ),

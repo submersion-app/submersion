@@ -126,5 +126,31 @@ void main() {
       await pump(tester, const Locale('en'));
       expect(find.text('Console settings'), findsNothing);
     });
+
+    testWidgets('adds no empty console section for a .T that shows nothing', (
+      tester,
+    ) async {
+      // An empty or unknown .T still parses, into no rows and no plan.
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: NavTrackRecorderCard(
+                route: route,
+                consoleSettings: const SeacraftEncSettings(
+                  values: {'SEL': '0'},
+                ),
+                units: const UnitFormatter(AppSettings()),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Console settings'), findsNothing);
+      expect(find.byType(Divider), findsNothing);
+    });
   });
 }

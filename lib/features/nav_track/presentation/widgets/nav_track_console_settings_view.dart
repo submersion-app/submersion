@@ -27,6 +27,26 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
   /// page's other cards in reach.
   static const double _maxWaypointListHeight = 320;
 
+  /// The `.T` keys shown as rows of their own; `SEL` is shown through the
+  /// waypoint it selects, so it adds a row only when it selects one.
+  static const _rowKeys = ['MODE', 'CALIB', 'DECL', 'DEV', 'LOG', 'INST.ANGLE'];
+
+  /// Whether [settings] give this view anything to show: a settings row or
+  /// a plan to list. The recorder card adds the view only then, so a `.T`
+  /// that names none of the known settings and no plan leaves no bare
+  /// heading behind.
+  static bool showsAnything(SeacraftEncSettings settings) =>
+      settings.planLoadedAt != null ||
+      _rowKeys.any(settings.values.containsKey) ||
+      settings.selectedWaypoint != null ||
+      _listsPlan(settings.plan);
+
+  /// Whether [plan] has anything to list: a name or a waypoint. A plan of
+  /// its start point alone (the `$` line, kept for the route's fallback
+  /// anchor) would read as an empty "Unnamed plan".
+  static bool _listsPlan(SeacraftEncPlan? plan) =>
+      plan != null && (plan.name != null || plan.waypoints.isNotEmpty);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -41,7 +61,7 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
       children: [
         Text(l10n.navTrack_console_title, style: theme.textTheme.titleSmall),
         for (final (label, value) in rows) _row(theme, label, value),
-        if (plan != null) ...[
+        if (plan != null && _listsPlan(plan)) ...[
           const SizedBox(height: Spacing.s16),
           Text(l10n.navTrack_console_plan, style: theme.textTheme.titleSmall),
           const SizedBox(height: Spacing.s4),
@@ -212,8 +232,16 @@ class NavTrackConsoleSettingsView extends StatelessWidget {
         children: [
           SizedBox(
             width: Spacing.s24,
-            child: Text('$number', style: theme.textTheme.labelLarge),
+            // Scaled down rather than wrapped once the number outgrows the
+            // column (waypoint 100 on, or a large text size), so the
+            // numbers stay one aligned column.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text('$number', style: theme.textTheme.labelLarge),
+            ),
           ),
+          const SizedBox(width: Spacing.s4),
           Expanded(
             child: Text(
               waypoint.name ?? l10n.navTrack_console_waypoint('$number'),

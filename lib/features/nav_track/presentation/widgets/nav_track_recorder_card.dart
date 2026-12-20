@@ -60,7 +60,10 @@ class NavTrackRecorderCard extends StatelessWidget {
                     ),
                   ),
           ),
-          if (consoleSettings case final settings?) ...[
+          // Only with a row or a plan to show: an empty or unknown .T still
+          // parses, and would leave a bare heading.
+          if (consoleSettings case final settings?
+              when NavTrackConsoleSettingsView.showsAnything(settings)) ...[
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.all(Spacing.s16),
