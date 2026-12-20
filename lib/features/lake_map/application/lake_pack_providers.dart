@@ -30,6 +30,9 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
 /// ([lakePackRetry]); it and an unusable file (a proxy's block page, a wrong
 /// file at the URL) are dropped with the last listener, so the next screen
 /// fetches again instead of finding the pack off until the app restarts.
+///
+/// A fetch that is running is kept until it ends, so a screen closed during
+/// a slow download does not throw the download away.
 final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
   ref,
 ) async {
@@ -37,38 +40,48 @@ final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
     ref.keepAlive();
     return null;
   }
+  final link = ref.keepAlive();
+  var keep = false;
   try {
     final manifest = await ref.watch(lakePackClientProvider).fetchManifest();
-    ref.keepAlive();
+    keep = true;
     return manifest;
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
-    if (e.reason == LakePackFailure.unsupportedFormat) ref.keepAlive();
+    keep = e.reason == LakePackFailure.unsupportedFormat;
     _log.warning('Lake pack manifest unusable: $e');
     return null;
+  } finally {
+    if (!keep) link.close();
   }
 }, retry: lakePackRetry);
 
 /// Finds the lake of a point; null without a manifest or usable outlines.
-/// Kept only once the outlines have loaded. Without a manifest it is not
-/// kept: a kept locator would keep the manifest provider it watches alive,
-/// and with it a null that came from an unusable file. The manifest
-/// provider keeps the results that will not change itself, so building the
-/// locator again costs nothing.
+/// Kept only once the outlines have loaded. Without a manifest it is not:
+/// watching the manifest, a kept locator would keep an unusable one too,
+/// and building it again from a kept manifest costs nothing.
+///
+/// Like the manifest, a download of the outlines that is running is kept
+/// until it ends. The wait for the manifest is not: the manifest keeps its
+/// own fetch.
 final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
   ref,
 ) async {
   final client = ref.watch(lakePackClientProvider);
   final manifest = await ref.watch(lakePackManifestProvider.future);
-  if (manifest == null) return null;
+  if (manifest == null || !ref.mounted) return null;
+  final link = ref.keepAlive();
+  var keep = false;
   try {
     final outlines = await client.fetchOutlines(manifest);
-    ref.keepAlive();
+    keep = true;
     return LakeLocator(manifest: manifest, outlines: outlines);
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
     _log.warning('Lake outlines unusable: $e');
     return null;
+  } finally {
+    if (!keep) link.close();
   }
 }, retry: lakePackRetry);
 

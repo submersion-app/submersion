@@ -169,21 +169,6 @@ void main() {
     expect(requests, 2);
   });
 
-  test('after a broken manifest the next locator fetches again', () async {
-    // The locator must not keep the manifest provider, and the null it gave
-    // for the block page, alive past the screen that asked.
-    var manifestRequests = 0;
-    final c = _container((req) async {
-      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
-      manifestRequests++;
-      if (manifestRequests == 1) return http.Response('<html>', 200);
-      return http.Response(_manifest, 200);
-    });
-    expect(await _readOnce(c, lakeLocatorProvider.future), isNull);
-    expect(await _readOnce(c, lakeLocatorProvider.future), isNotNull);
-    expect(manifestRequests, 2);
-  });
-
   test('a manifest once read is kept', () async {
     var requests = 0;
     final c = _container((req) async {
@@ -207,6 +192,9 @@ void main() {
     expect(await _readOnce(c, lakeLocatorProvider.future), isNull);
     // Not retried as if it were a network failure.
     expect(outlineRequests, 1);
+    // Nor kept: the next screen asks again, in case it has been published.
+    expect(await _readOnce(c, lakeLocatorProvider.future), isNull);
+    expect(outlineRequests, 2);
   });
 
   test('outlines that load give a locator', () async {
@@ -216,6 +204,98 @@ void main() {
     });
     final locator = await _readOnce(c, lakeLocatorProvider.future);
     expect(locator!.outlines.single.waterId, 'ch-a');
+  });
+
+  test('after a broken manifest the locator fetches again', () async {
+    // The locator watches the manifest: kept itself, it would keep the
+    // unusable manifest too, and the pack would stay off for the session.
+    var manifestRequests = 0;
+    final c = _container((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      manifestRequests++;
+      if (manifestRequests == 1) return http.Response('<html>', 200);
+      return http.Response(_manifest, 200);
+    });
+    expect(await _readOnce(c, lakeLocatorProvider.future), isNull);
+    expect(await _readOnce(c, lakeLocatorProvider.future), isNotNull);
+    expect(manifestRequests, 2);
+  });
+
+  group('a screen closed during a download', () {
+    test('keeps the manifest that arrives after it', () async {
+      var requests = 0;
+      final asked = Completer<void>();
+      final sent = Completer<http.Response>();
+      final c = _container((req) {
+        requests++;
+        if (!asked.isCompleted) asked.complete();
+        return sent.future;
+      });
+      final sub = c.listen(lakePackManifestProvider, (_, _) {});
+      await asked.future;
+      sub.close();
+      await c.pump();
+      sent.complete(http.Response(_manifest, 200));
+      expect(await _readOnce(c, lakePackManifestProvider.future), isNotNull);
+      expect(requests, 1);
+    });
+
+    test('keeps the outlines that arrive after it', () async {
+      var outlineRequests = 0;
+      final asked = Completer<void>();
+      final sent = Completer<http.Response>();
+      final c = _container((req) {
+        if (req.url != _outlinesUrl) {
+          return Future.value(http.Response(_manifest, 200));
+        }
+        outlineRequests++;
+        if (!asked.isCompleted) asked.complete();
+        return sent.future;
+      });
+      final sub = c.listen(lakeLocatorProvider, (_, _) {});
+      await asked.future;
+      sub.close();
+      await c.pump();
+      sent.complete(http.Response.bytes(_outlines, 200));
+      expect(await _readOnce(c, lakeLocatorProvider.future), isNotNull);
+      expect(outlineRequests, 1);
+    });
+
+    test('makes no request after the download fails', () {
+      fakeAsync((async) {
+        var calls = 0;
+        final sent = Completer<http.Response>();
+        final c = _container((req) {
+          calls++;
+          return sent.future;
+        });
+        final sub = c.listen(lakePackManifestProvider, (_, _) {});
+        async.flushMicrotasks();
+        expect(calls, 1);
+        sub.close();
+        async.flushMicrotasks();
+        sent.completeError(http.ClientException('offline'));
+        async.elapse(const Duration(minutes: 10));
+        expect(calls, 1);
+      });
+    });
+
+    test('makes no request while the network stays down', () {
+      fakeAsync((async) {
+        var calls = 0;
+        final c = _container((req) async {
+          calls++;
+          throw http.ClientException('offline');
+        });
+        final sub = c.listen(lakeLocatorProvider, (_, _) {});
+        async.elapse(const Duration(seconds: 1));
+        sub.close();
+        async.flushMicrotasks();
+        final before = calls;
+        async.elapse(const Duration(minutes: 10));
+        expect(calls, before);
+      });
+    });
   });
 
   test('a network failure is retried for as long as it lasts', () {
