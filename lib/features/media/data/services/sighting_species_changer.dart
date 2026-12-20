@@ -65,6 +65,10 @@ class SightingSpeciesChanger {
     );
   }
 
+  /// Whether [sightingId] is stored.
+  Future<bool> isStored(String sightingId) async =>
+      await _species.getSightingById(sightingId) != null;
+
   /// How many photo and video tags are linked to [sightingIds] together.
   Future<int> photoTagCount(Iterable<String> sightingIds) async {
     var count = 0;
@@ -97,8 +101,10 @@ class SightingSpeciesChanger {
   /// (A to B while B to C) merges nothing, and a swap swaps.
   ///
   /// The rows get their species first, two rows of one species on a dive
-  /// being allowed for the moment; then each dive's rows of one species
-  /// become one, and each photo's tags of one species become one. A row
+  /// being allowed for the moment; then each row that moved becomes one with
+  /// the dive's rows of its new species, and each tag that moved with the
+  /// photo's tag of its new species. Two rows or tags of one species that
+  /// the change did not move stay apart. A row
   /// that already had the species survives a merge; among rows that all
   /// changed, the first. Returns, per sighting, the id that holds its
   /// animals afterwards; a sighting that is not stored is absent. All of it
@@ -186,7 +192,9 @@ class SightingSpeciesChanger {
       }
     }
 
-    // One sighting per species and dive.
+    // One sighting per species and dive, for the rows this change moved: a
+    // pair of one species the diver logged apart, which the change did not
+    // touch, stays as it is.
     final movingIds = {for (final row in moving) row.id};
     final diveIds = {for (final row in moving) row.diveId};
     for (final diveId in diveIds) {
@@ -195,7 +203,9 @@ class SightingSpeciesChanger {
         groups.putIfAbsent(s.speciesId, () => []).add(s);
       }
       for (final group in groups.values) {
-        if (group.length < 2) continue;
+        if (group.length < 2 || !group.any((s) => movingIds.contains(s.id))) {
+          continue;
+        }
         final survivor = group.firstWhere(
           (s) => keep.contains(s.id),
           orElse: () => group.firstWhere(
@@ -205,7 +215,9 @@ class SightingSpeciesChanger {
         );
         var merged = survivor;
         for (final other in group) {
-          if (other.id == survivor.id) continue;
+          if (other.id == survivor.id || !movingIds.contains(other.id)) {
+            continue;
+          }
           merged = mergeSightings(merged, other);
           // The tags that move over no longer created a sighting: whether
           // the surviving one was created for a tag is decided by its own.
@@ -230,7 +242,8 @@ class SightingSpeciesChanger {
     }
 
     // One tag per species and photo: a tag that changed species merges into
-    // the photo's own tag of it, which keeps its row.
+    // the photo's own tag of it, which keeps its row. Tags the change did
+    // not move are left as they are.
     final movedTagIds = {for (final tag in oldTags) tag.id};
     for (final mediaId in mediaIds) {
       final groups = <String, List<MediaSpeciesTag>>{};
@@ -238,13 +251,15 @@ class SightingSpeciesChanger {
         groups.putIfAbsent(tag.speciesId, () => []).add(tag);
       }
       for (final group in groups.values) {
-        if (group.length < 2) continue;
+        if (group.length < 2 || !group.any((t) => movedTagIds.contains(t.id))) {
+          continue;
+        }
         final keep = group.firstWhere(
           (t) => !movedTagIds.contains(t.id),
           orElse: () => group.first,
         );
         for (final tag in group) {
-          if (tag.id == keep.id) continue;
+          if (tag.id == keep.id || !movedTagIds.contains(tag.id)) continue;
           await _tags.changeTagSpecies(tagId: tag.id, speciesId: tag.speciesId);
         }
       }

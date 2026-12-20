@@ -83,6 +83,79 @@ void main() {
     expect(shown.single.changedFrom, 'a');
   });
 
+  test('a confirm of the stored tag survives a change taken back', () {
+    final app = chip('a', unconfirmed: true);
+    final edits = SpeciesTagEdits.none
+        .confirming('a')
+        .changing(app.copyWith(unconfirmed: false), b, stored: [app]);
+    final shownB = edits.applyTo([app]).single;
+
+    final back = edits.changing(shownB, a, stored: [app]);
+
+    expect(back.changed, isEmpty);
+    expect(back.confirmed, {'a'});
+    expect(back.applyTo([app]).single.unconfirmed, isFalse);
+    // Tagging the stored species again takes the change back the same way.
+    final retagged = edits.toggled(a, tagged: true, stored: [app]);
+    expect(retagged.applyTo([app]).single.unconfirmed, isFalse);
+  });
+
+  group('a change merged onto a tag the photo keeps', () {
+    test('untagging the chip removes the kept tag too', () {
+      final edits = SpeciesTagEdits.none.changing(a, b, stored: [a, b]);
+      final shown = edits.applyTo([a, b]).single;
+      expect(shown.mergesStored, isTrue);
+
+      final untagged = edits.toggled(shown, tagged: false, stored: [a, b]);
+
+      expect(untagged.removed, {'a', 'b'});
+      expect(untagged.changed, isEmpty);
+      expect(untagged.applyTo([a, b]), isEmpty);
+    });
+
+    test('changing the chip moves the kept tag with it', () {
+      final edits = SpeciesTagEdits.none.changing(a, b, stored: [a, b]);
+      final shown = edits.applyTo([a, b]).single;
+
+      final moved = edits.changing(shown, c, stored: [a, b]);
+
+      final after = moved.applyTo([a, b]);
+      expect(after.map((s) => s.speciesId), ['c']);
+      expect(after.single.changedFromAll, unorderedEquals(['a', 'b']));
+    });
+
+    test('a tag of the species the sitting added goes with the chip', () {
+      final edits = SpeciesTagEdits.none
+          .toggled(b, tagged: true, stored: [a])
+          .changing(a, b, stored: [a]);
+      final shown = edits.applyTo([a]).single;
+      expect(shown.speciesId, 'b');
+
+      final untagged = edits.toggled(shown, tagged: false, stored: [a]);
+      expect(untagged.applyTo([a]), isEmpty);
+
+      final moved = edits.changing(shown, c, stored: [a]);
+      expect(moved.added, isEmpty);
+      expect(moved.applyTo([a]).map((s) => s.speciesId), ['c']);
+    });
+
+    test('the chip shows the state Save gives the merged tag', () {
+      final appA = chip('a', unconfirmed: true);
+      final appB = chip('b', unconfirmed: true);
+
+      final ontoOwn = SpeciesTagEdits.none.changing(appA, b);
+      expect(ontoOwn.applyTo([appA, b]).single.unconfirmed, isFalse);
+
+      final ontoApps = SpeciesTagEdits.none.changing(appA, b);
+      expect(ontoApps.applyTo([appA, appB]).single.unconfirmed, isTrue);
+
+      final ontoConfirmed = SpeciesTagEdits.none
+          .confirming('b')
+          .changing(appA, b);
+      expect(ontoConfirmed.applyTo([appA, appB]).single.unconfirmed, isFalse);
+    });
+  });
+
   test('a change whose stored tag is gone is pruned', () {
     final edits = SpeciesTagEdits.none.changing(a, b);
 

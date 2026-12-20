@@ -257,6 +257,9 @@ class _SightingsEditorState extends State<SightingsEditor> {
   void _editSighting(BuildContext context, int index) {
     final opened = sightings[index];
     final editedId = opened.id;
+    // A Save already under way (its preview loading, or its question open)
+    // takes no second one: two would each ask, and each pop the top route.
+    var saving = false;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -265,38 +268,51 @@ class _SightingsEditorState extends State<SightingsEditor> {
         sighting: opened,
         time: time,
         onSave: (updated) async {
-          final before = sightings.firstWhere(
-            (s) => s.id == editedId,
-            orElse: () => opened,
-          );
-          SightingSpeciesChangePreview? stored;
-          if (updated.speciesId != before.speciesId) {
-            stored = await loadSpeciesChangePreview(before, updated.speciesId);
-            if (!sheetContext.mounted) return;
-            // A new species may merge two sightings or move photo tags with
-            // it: ask first (issue #5884). Cancel stays in the sheet.
-            if (!await confirmSightingSpeciesChange(
-              sheetContext,
-              before,
-              updated,
-              siblings: sightings,
-              stored: stored,
-              storedLoaded: true,
-            )) {
-              return;
+          if (saving) return;
+          saving = true;
+          try {
+            final before = sightings.firstWhere(
+              (s) => s.id == editedId,
+              orElse: () => opened,
+            );
+            SightingSpeciesChangePreview? stored;
+            var editedStored = false;
+            if (updated.speciesId != before.speciesId) {
+              stored = await loadSpeciesChangePreview(
+                before,
+                updated.speciesId,
+              );
+              // No preview also for a stored row that already has the new
+              // species (a change taken back): it is still stored.
+              editedStored = stored != null || await isSightingStored(before);
+              if (!sheetContext.mounted) return;
+              // A new species may merge two sightings or move photo tags
+              // with it: ask first (issue #5884). Cancel stays in the sheet.
+              if (!await confirmSightingSpeciesChange(
+                sheetContext,
+                before,
+                updated,
+                siblings: sightings,
+                stored: stored,
+                storedLoaded: true,
+              )) {
+                return;
+              }
             }
+            if (!sheetContext.mounted) return;
+            // The list as it is now, not as it was when the sheet opened.
+            onChanged(
+              applyEditedSighting(
+                sightings,
+                updated,
+                editedStored: editedStored,
+                storedTwinId: stored?.mergesInto?.id,
+              ),
+            );
+            Navigator.of(sheetContext).pop();
+          } finally {
+            saving = false;
           }
-          if (!sheetContext.mounted) return;
-          // The list as it is now, not as it was when the sheet opened.
-          onChanged(
-            applyEditedSighting(
-              sightings,
-              updated,
-              editedStored: stored != null,
-              storedTwinId: stored?.mergesInto?.id,
-            ),
-          );
-          Navigator.of(sheetContext).pop();
         },
         onDelete: () {
           onChanged([

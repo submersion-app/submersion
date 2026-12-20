@@ -354,6 +354,49 @@ void main() {
     expect(changes.single.map((s) => s.id), ['s2']);
     expect(changes.single.single.count, 5);
   });
+
+  testWidgets('a second Save while the first is asking asks nothing, and '
+      'confirming closes the sheet', (tester) async {
+    final turtleRow = _ray.copyWith(
+      id: 's2',
+      speciesId: 'turtle',
+      speciesName: 'Green Turtle',
+      count: 3,
+    );
+    final changes = <List<Sighting>>[];
+    await tester.pumpWidget(
+      _app(
+        SightingsEditor(
+          diveId: 'd1',
+          sightings: [_ray, turtleRow],
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Eagle Ray'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<EditSightingSheet>(
+      find.byType(EditSightingSheet),
+    );
+    final updated = _ray.copyWith(
+      speciesId: 'turtle',
+      speciesName: 'Green Turtle',
+    );
+
+    // Two Saves before the first has asked: a double tap.
+    sheet.onSave(updated);
+    sheet.onSave(updated);
+    await tester.pumpAndSettle();
+
+    final confirm = find.byKey(
+      const ValueKey('sighting_species_change_confirm'),
+    );
+    expect(confirm, findsOneWidget);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(changes, hasLength(1));
+    expect(find.byType(EditSightingSheet), findsNothing);
+  });
 }
 
 List<Sighting> _rows = const [];

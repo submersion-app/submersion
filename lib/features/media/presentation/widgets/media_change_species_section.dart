@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -10,6 +12,8 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
+import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -58,7 +62,7 @@ class MediaChangeSpeciesSection extends ConsumerWidget {
                 tooltip: l10n.media_species_changeSpeciesOf(
                   localizedSpeciesName(l10n, chip.speciesId, chip.storedName),
                 ),
-                onPressed: ended ? null : () => _change(context, chip),
+                onPressed: ended ? null : () => _change(context, ref, chip),
               ),
             ),
         ],
@@ -66,34 +70,58 @@ class MediaChangeSpeciesSection extends ConsumerWidget {
     );
   }
 
-  Future<void> _change(BuildContext context, SpeciesTagChip chip) async {
+  Future<void> _change(
+    BuildContext context,
+    WidgetRef ref,
+    SpeciesTagChip chip,
+  ) async {
+    // Read before the picker: this section may be gone once it closes.
+    final identification = ref.read(mediaIdentificationServiceProvider);
     final species = await pickOneSpecies(context);
     if (species == null) return;
-    holdSpeciesChanged(sitting, chip, species);
+    changeHeldSpecies(identification, item.id, sitting, chip, species);
   }
 }
 
-/// Holds the tag shown as [chip] as changed to [species] in [session] (issue
-/// #5884). Does nothing once the sitting has ended or while it is being
-/// saved.
-void holdSpeciesChanged(
+/// [holdSpeciesChanged], then, when the change replaced a tag the sitting
+/// added, the animals claimed for that tag's species follow it, as the
+/// claim was written at once (issue #5884).
+void changeHeldSpecies(
+  MediaIdentificationService identification,
+  String mediaId,
   EditSession<PhotoRecord> session,
   SpeciesTagChip chip,
   Species species,
 ) {
-  if (session.isDisposed || session.isFrozen) return;
-  session.set(
-    photoSpeciesField,
-    session
-        .valueOf(photoSpeciesField)
-        .changing(
-          chip,
-          SpeciesTagChip(
-            speciesId: species.id,
-            storedName: species.commonName,
-            category: species.category,
-            isBuiltIn: species.isBuiltIn,
-          ),
-        ),
+  final replaced = holdSpeciesChanged(session, chip, species);
+  if (replaced == null) return;
+  unawaited(identification.moveClaims(mediaId, replaced, species.id));
+}
+
+/// Holds the tag shown as [chip] as changed to [species] in [session] (issue
+/// #5884). Does nothing once the sitting has ended or while it is being
+/// saved. Returns the species of a tag the sitting added that the change
+/// replaced, else null.
+String? holdSpeciesChanged(
+  EditSession<PhotoRecord> session,
+  SpeciesTagChip chip,
+  Species species,
+) {
+  if (session.isDisposed || session.isFrozen) return null;
+  final edits = session.valueOf(photoSpeciesField);
+  final next = edits.changing(
+    chip,
+    SpeciesTagChip(
+      speciesId: species.id,
+      storedName: species.commonName,
+      category: species.category,
+      isBuiltIn: species.isBuiltIn,
+    ),
+    stored: session.stored.species,
   );
+  session.set(photoSpeciesField, next);
+  final from = chip.speciesId;
+  return edits.added.containsKey(from) && !next.added.containsKey(from)
+      ? from
+      : null;
 }

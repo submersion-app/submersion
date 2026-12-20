@@ -3,6 +3,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/data/services/species_tag_removal.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -289,6 +290,70 @@ void main() {
         expect((await tags.findTag('p2', 'made'))!.createdSpecies, isTrue);
       },
     );
+
+    test('stays when a later change of the plan gives it to another tag, '
+        'which keeps the save from failing its foreign key', () async {
+      await insertTestSpecies(id: 'made', name: 'Made by the app');
+      await tags.addTag(
+        mediaId: 'site-photo',
+        speciesId: 'made',
+        unconfirmed: true,
+        createdSpecies: true,
+      );
+      final hand = await tags.addTag(mediaId: 'site-photo', speciesId: 'a');
+
+      // A chain: made to B first, then A to made.
+      await service.changeTagSpeciesAll(
+        mediaId: 'site-photo',
+        renames: {'made': 'b', 'a': 'made'},
+      );
+
+      expect(await species.getSpeciesById('made'), isNotNull);
+      expect((await tags.findTag('site-photo', 'made'))!.id, hand.id);
+      expect(await tags.findTag('site-photo', 'b'), isNotNull);
+    });
+
+    test('still goes once the plan is written when nothing took it', () async {
+      await insertTestSpecies(id: 'made', name: 'Made by the app');
+      await tags.addTag(
+        mediaId: 'site-photo',
+        speciesId: 'made',
+        unconfirmed: true,
+        createdSpecies: true,
+      );
+
+      await service.changeTagSpeciesAll(
+        mediaId: 'site-photo',
+        renames: {'made': 'b'},
+      );
+
+      expect(await species.getSpeciesById('made'), isNull);
+    });
+
+    test('stays when its tag is removed and another tag changes to it in '
+        'one deferral', () async {
+      await insertTestSpecies(id: 'made', name: 'Made by the app');
+      await tags.addTag(
+        mediaId: 'site-photo',
+        speciesId: 'made',
+        unconfirmed: true,
+        createdSpecies: true,
+      );
+      await tags.addTag(mediaId: 'site-photo', speciesId: 'a');
+
+      await service.inTransaction(
+        () => SpeciesTagRemoval.deferringSpeciesRemovals(() async {
+          await service.untagPhoto(mediaId: 'site-photo', speciesId: 'made');
+          await service.changeTagSpeciesAll(
+            mediaId: 'site-photo',
+            renames: {'a': 'made'},
+          );
+        }),
+      );
+
+      expect(await species.getSpeciesById('made'), isNotNull);
+      expect(await tags.findTag('site-photo', 'made'), isNotNull);
+    });
   });
 
   test('a swap leaves every confirmed tag on a dive photo with a sighting of '

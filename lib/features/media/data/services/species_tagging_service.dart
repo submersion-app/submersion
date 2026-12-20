@@ -179,11 +179,17 @@ class SpeciesTaggingService {
   /// tag, so a chain (B to C, A to B) keeps every tag; a ring of tags (a
   /// swap) exchanges their species, which merges nothing. Otherwise each
   /// goes through [changeTagSpecies]. Tags the plan names that the photo no
-  /// longer has are skipped.
+  /// longer has are skipped. A species the app created that a change frees
+  /// goes only once every change is written, so a later change can still
+  /// give it to another tag.
   Future<void> changeTagSpeciesAll({
     required String mediaId,
     required Map<String, String> renames,
-  }) => inTransaction(() => _changeTagSpeciesAll(mediaId, renames));
+  }) => inTransaction(
+    () => SpeciesTagRemoval.deferringSpeciesRemovals(
+      () => _changeTagSpeciesAll(mediaId, renames),
+    ),
+  );
 
   /// Runs [body] as one transaction (or inside the one already open), for a
   /// caller whose several species writes must happen whole or not at all.

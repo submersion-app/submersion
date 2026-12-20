@@ -25,15 +25,17 @@ final diveSightingsList = SittingList<Dive, Sighting>(
   key: 'sightings',
   cardId: DiveDetailSectionId.sightings.name,
   read: (dive) => SpeciesRepository().getSightingsForDive(dive.id),
-  write: (dive, loaded, current) async {
+  write: (dive, loaded, held) async {
     final repository = SpeciesRepository();
     final loadedById = {for (final s in loaded) s.id: s};
-    final currentIds = {for (final s in current) s.id};
     // Only rows still on this dive: one a sync moved to another dive since
     // the sitting read it is that dive's now (issue #4527).
-    final onDive = {
-      for (final s in await repository.getSightingsForDive(dive.id)) s.id,
+    final storedNow = {
+      for (final s in await repository.getSightingsForDive(dive.id)) s.id: s,
     };
+    final onDive = storedNow.keys.toSet();
+    final current = adoptStoredAbsorbed(held, loadedById.keys.toSet(), onDive);
+    final currentIds = {for (final s in current) s.id};
     // Stored rows the editor already merged into another stored row
     // (issue #5884): merged in the store, with their photo tags, rather
     // than deleted. One whose survivor is gone too is deleted with it.
@@ -111,13 +113,14 @@ final diveSightingsList = SittingList<Dive, Sighting>(
                 !stale.contains(sighting.id) &&
                 before.speciesId != sighting.speciesId)
           sighting.id: sighting.speciesId,
-      // A stale survivor's absorbed rows still on the dive take its stored
-      // species, which merges them into it with the store's own values.
+      // A stale survivor's absorbed rows still on the dive take its species
+      // as stored now (a sync may have changed it since the sitting read
+      // it), which merges them into it with the store's own values.
       for (final survivor in current)
         if (stale.contains(survivor.id))
           for (final id in survivor.mergedSightingIds)
             if (onDive.contains(id) && !currentIds.contains(id))
-              id: loadedById[survivor.id]!.speciesId,
+              id: storedNow[survivor.id]!.speciesId,
     };
     if (changes.isNotEmpty) {
       await changer.changeAll(changes);
@@ -127,3 +130,47 @@ final diveSightingsList = SittingList<Dive, Sighting>(
   },
   same: (a, b) => setEquals(a.toSet(), b.toSet()),
 );
+
+/// [held] with each row the sitting added that absorbed stored rows written
+/// over the first of them still on the dive (issue #5884): the editor could
+/// take a stored row for an unsaved one and fold it into a new row, and a
+/// stored row deleted there would leave its photo tags without a sighting.
+/// The stored row keeps its id and photo tags and takes the new row's
+/// species and values; the other rows it absorbed stay listed, so Save
+/// merges them into it.
+@visibleForTesting
+List<Sighting> adoptStoredAbsorbed(
+  List<Sighting> held,
+  Set<String> loadedIds,
+  Set<String> onDive,
+) {
+  final heldIds = {for (final s in held) s.id};
+  final taken = <String>{};
+  final result = <Sighting>[];
+  for (final s in held) {
+    String? storedId;
+    if (!loadedIds.contains(s.id)) {
+      for (final id in s.mergedSightingIds) {
+        if (loadedIds.contains(id) &&
+            onDive.contains(id) &&
+            !heldIds.contains(id) &&
+            !taken.contains(id)) {
+          storedId = id;
+          break;
+        }
+      }
+    }
+    if (storedId == null) {
+      result.add(s);
+      continue;
+    }
+    taken.add(storedId);
+    result.add(
+      s.copyWith(
+        id: storedId,
+        mergedSightingIds: {...s.mergedSightingIds}..remove(storedId),
+      ),
+    );
+  }
+  return result;
+}

@@ -122,7 +122,7 @@ class TaggedIdentificationSheet extends ConsumerWidget {
                 label: Text(l10n.media_species_changeSpecies),
                 onPressed: sitting.isDisposed
                     ? null
-                    : () => _change(context, tag),
+                    : () => _change(context, ref, tag),
               ),
             TextButton.icon(
               key: const ValueKey('tagged_label_not_this_one'),
@@ -150,10 +150,16 @@ class TaggedIdentificationSheet extends ConsumerWidget {
 
   /// Opens the species picker and holds the species picked as the tag's new
   /// one in the sitting, written with the viewer's Save (issue #5884).
-  Future<void> _change(BuildContext context, SpeciesTagChip tag) async {
+  Future<void> _change(
+    BuildContext context,
+    WidgetRef ref,
+    SpeciesTagChip tag,
+  ) async {
+    // Read before the picker: this sheet may be gone once it closes.
+    final identification = ref.read(mediaIdentificationServiceProvider);
     final species = await pickOneSpecies(context);
     if (species == null) return;
-    holdSpeciesChanged(sitting, tag, species);
+    changeHeldSpecies(identification, item.id, sitting, tag, species);
     if (context.mounted) Navigator.of(context).pop();
   }
 }

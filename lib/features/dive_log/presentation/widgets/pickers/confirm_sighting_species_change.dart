@@ -38,6 +38,24 @@ Future<SightingSpeciesChangePreview?> loadSpeciesChangePreview(
   }
 }
 
+/// Whether [sighting] is stored, whatever species it has there (issue
+/// #5884): a preview is null for a stored row that already has the species
+/// picked, as when a change is taken back. False when the store cannot be
+/// read.
+Future<bool> isSightingStored(
+  Sighting sighting, [
+  SightingSpeciesChanger? changer,
+]) async {
+  try {
+    return await (changer ?? SightingSpeciesChanger()).isStored(sighting.id);
+  } catch (e, stack) {
+    LoggerService.forClass(
+      SightingSpeciesChanger,
+    ).warning('Could not read the sighting', error: e, stackTrace: stack);
+    return false;
+  }
+}
+
 /// Asks before a stored sighting [before] becomes the species of [after]
 /// (issue #5884), when that does more than rename it: the dive already has
 /// the new species, so the two sightings merge, or photo tags linked to the

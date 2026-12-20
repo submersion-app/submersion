@@ -431,6 +431,44 @@ class MediaIdentificationRepository {
     return written;
   }
 
+  /// The diver changed the species of a tag added in the open sitting from
+  /// [fromSpeciesId] to [toSpeciesId] before saving it (issue #5884): the
+  /// animals on [mediaId] still undecided and claimed for the old species
+  /// are claimed for the new one, so reconcile accepts them once that tag is
+  /// written. Returns the ids written.
+  Future<List<String>> moveClaims(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) async {
+    if (fromSpeciesId == toSpeciesId) return const [];
+    final written = await _transaction((db) async {
+      final table = db.mediaIdentifications;
+      final ids =
+          await (db.selectOnly(table)
+                ..addColumns([table.id])
+                ..where(
+                  table.mediaId.equals(mediaId) &
+                      table.decision.equals(
+                        IdentificationDecision.undecided.name,
+                      ) &
+                      table.claimedSpeciesId.equals(fromSpeciesId),
+                ))
+              .map((r) => r.read(table.id)!)
+              .get();
+      for (final id in ids) {
+        await _writeOver(
+          db,
+          id,
+          MediaIdentificationsCompanion(claimedSpeciesId: Value(toSpeciesId)),
+        );
+      }
+      return ids;
+    });
+    await _marks?.decisionsWritten(written);
+    return written;
+  }
+
   /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
   /// are [toSpeciesId] (issue #5854): each is undecided again and claimed
   /// for it, so reconcile accepts it as that species once its tag is

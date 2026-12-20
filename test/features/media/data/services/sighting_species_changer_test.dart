@@ -51,6 +51,46 @@ void main() {
     await tearDownTestDatabase();
   });
 
+  test('a pair of one species the change did not touch stays apart, with '
+      'its photo tags', () async {
+    await insertTestSpecies(id: 'c', name: 'Cuttlefish');
+    final b1 = await species.addSighting(
+      diveId: 'd1',
+      speciesId: 'b',
+      notes: 'on the reef',
+    );
+    final b2 = await species.addSighting(
+      diveId: 'd1',
+      speciesId: 'b',
+      notes: 'on the wreck',
+    );
+    final a = await species.addSighting(diveId: 'd1', speciesId: 'a');
+    await tags.addTag(mediaId: 'p1', speciesId: 'a', sightingId: a.id);
+    await tags.addTag(mediaId: 'p1', speciesId: 'b', sightingId: b1.id);
+    // A second tag of B on the photo, as a sync can leave one.
+    await DatabaseService.instance.database.customStatement(
+      'INSERT INTO media_species (id, media_id, species_id, sighting_id, '
+      "created_at) VALUES ('second-b', 'p1', 'b', '${b2.id}', 0)",
+    );
+
+    await changer.change(a.id, 'c');
+
+    final rows = await species.getSightingsForDive('d1');
+    expect(
+      {
+        for (final s in rows)
+          if (s.speciesId == 'b') s.id: s.notes,
+      },
+      {b1.id: 'on the reef', b2.id: 'on the wreck'},
+    );
+    expect((await species.getSightingById(a.id))!.speciesId, 'c');
+    final bTags = [
+      for (final t in await tags.getTagsForMedia('p1'))
+        if (t.speciesId == 'b') t.id,
+    ];
+    expect(bTags, hasLength(2));
+  });
+
   group('without a sighting of the new species', () {
     test('only the species changes; amount, time and notes stay', () async {
       final s = await species.addSighting(

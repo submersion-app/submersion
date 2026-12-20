@@ -7,8 +7,10 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -29,6 +31,32 @@ const _turtle = Species(
 );
 
 void main() {
+  test('changing a tag the sitting added names its species, so the claims '
+      'made for it can follow; a stored tag names none', () {
+    final item = testMediaItem(id: 'p1', diveId: 'd1');
+    final sitting = EditSession<PhotoRecord>(
+      PhotoRecord(item: item, species: const [_whale], people: const []),
+    );
+    addTearDown(sitting.dispose);
+    const added = SpeciesTagChip(
+      speciesId: 'sp_blue_tang',
+      storedName: 'Blue Tang',
+      category: SpeciesCategory.fish,
+      isBuiltIn: true,
+    );
+    sitting.set(
+      photoSpeciesField,
+      SpeciesTagEdits.none.toggled(added, tagged: true, stored: const [_whale]),
+    );
+
+    expect(holdSpeciesChanged(sitting, added, _turtle), 'sp_blue_tang');
+    expect(
+      sitting.valueOf(photoSpeciesField).added.keys,
+      unorderedEquals(['turtle']),
+    );
+    expect(holdSpeciesChanged(sitting, _whale, _turtle), isNull);
+  });
+
   testWidgets('every tag has Change species; the pick is held in the sitting '
       'and shown at once', (tester) async {
     tester.view.physicalSize = const Size(900, 2000);

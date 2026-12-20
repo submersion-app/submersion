@@ -386,6 +386,83 @@ void main() {
       expect(moved.speciesId, 'turtle');
     });
 
+    test('a stale survivor takes its absorbed rows into the species it has '
+        'in the store now, not the one the sitting read', () async {
+      final manta = await repo.addSighting(
+        diveId: 'd1',
+        speciesId: 'manta',
+        count: 4,
+      );
+      final session = await started();
+      var current = diveSightingsList.current(session)!;
+      for (final id in [turtle.id, manta.id]) {
+        final edited = current
+            .firstWhere((s) => s.id == id)
+            .copyWith(speciesId: 'ray', speciesName: 'Eagle ray');
+        current = applyEditedSighting(
+          current,
+          edited,
+          editedStored: true,
+          storedTwinId: ray.id,
+        );
+      }
+      diveSightingsList.set(session, current);
+      // Another device moves the turtle row away and renames the ray row.
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d2', 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE sightings SET dive_id = 'd2' WHERE id = ?",
+        [turtle.id],
+      );
+      await db.customStatement(
+        "UPDATE sightings SET species_id = 'turtle' WHERE id = ?",
+        [ray.id],
+      );
+
+      await session.runHeldWrites();
+
+      final after = await stored();
+      expect(after.map((s) => s.id), [ray.id]);
+      expect(after.single.speciesId, 'turtle');
+      expect(await repo.getSightingById(manta.id), isNull);
+    });
+
+    test('a stored row folded into a row the sitting added keeps its id and '
+        'photo tags, taking the new row\'s place', () async {
+      final session = await started();
+      const added = Sighting(
+        id: 'added-in-sitting',
+        diveId: 'd1',
+        speciesId: 'manta',
+        speciesName: 'Manta',
+        speciesCategory: SpeciesCategory.other,
+        notes: 'new',
+      );
+      var current = [...diveSightingsList.current(session)!, added];
+      // The editor taking the stored turtle row for an unsaved one.
+      current = applyEditedSighting(
+        current,
+        current
+            .firstWhere((s) => s.id == turtle.id)
+            .copyWith(speciesId: 'manta', speciesName: 'Manta'),
+        editedStored: false,
+      );
+      expect(current.map((s) => s.id), isNot(contains(turtle.id)));
+      diveSightingsList.set(session, current);
+
+      await session.runHeldWrites();
+
+      final after = await stored();
+      expect(after.map((s) => s.id), unorderedEquals([turtle.id, ray.id]));
+      expect((await repo.getSightingById(turtle.id))!.speciesId, 'manta');
+      final linked = await tags.tagsForSighting(turtle.id);
+      expect(linked, hasLength(2));
+      expect(linked.every((t) => t.speciesId == 'manta'), isTrue);
+      expect(await deleted(), isNot(contains('sightings:${turtle.id}')));
+    });
+
     test('the survivor removed afterwards removes both', () async {
       final session = await mergedTurtleIntoRay();
       diveSightingsList.set(session, const []);

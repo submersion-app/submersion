@@ -13,6 +13,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/data/repositories/site_attachment_repository.dart';
 import 'package:submersion/features/media/data/services/photo_record_reader.dart';
+import 'package:submersion/features/media/data/services/species_tag_removal.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/attachment_details_edit.dart';
@@ -225,12 +226,18 @@ class PhotoEditSaveService {
   }
 
   /// The tag edits as one transaction: a failure part way leaves the
-  /// photo's tags and sightings as they were.
+  /// photo's tags and sightings as they were. A species the app created
+  /// that a removal or change frees goes only once every step is written:
+  /// a later change may give it to another tag (issue #5884).
   Future<void> _writeSpecies(
     String id,
     PhotoRecord before,
     PhotoRecord after,
-  ) => _tagging.inTransaction(() => _writeSpeciesSteps(id, before, after));
+  ) => _tagging.inTransaction(
+    () => SpeciesTagRemoval.deferringSpeciesRemovals(
+      () => _writeSpeciesSteps(id, before, after),
+    ),
+  );
 
   Future<void> _writeSpeciesSteps(
     String id,
