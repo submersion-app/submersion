@@ -246,6 +246,66 @@ void main() {
       expect(server.requests, 2); // one redirect, one range: not twice
     });
 
+    test('a joined download reports progress to every caller', () async {
+      final server = _Server(_archive);
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      final water = _water();
+      final first = <int>[];
+      final second = <int>[];
+      await Future.wait([
+        store.download(water, onProgress: (r, _) => first.add(r)),
+        store.download(water, onProgress: (r, _) => second.add(r)),
+      ]);
+      expect(first.last, _archive.length);
+      expect(second.last, _archive.length);
+    });
+
+    test('one caller cancelling leaves a joined caller running', () async {
+      final server = _Server(_archive);
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      final water = _water();
+      final quitter = store.download(water, cancelled: () => true);
+      final stayer = store.download(water);
+      await expectLater(
+        quitter,
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.cancelled,
+          ),
+        ),
+      );
+      expect(await (await stayer).readAsBytes(), _archive);
+    });
+
+    test('the download stops once every joined caller cancels', () async {
+      final server = _Server(_archive);
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      final water = _water();
+      final cancelled = throwsA(
+        isA<LakeDownloadException>().having(
+          (e) => e.reason,
+          'reason',
+          LakeDownloadFailure.cancelled,
+        ),
+      );
+      final a = store.download(water, cancelled: () => true);
+      final b = store.download(water, cancelled: () => true);
+      await expectLater(a, cancelled);
+      await expectLater(b, cancelled);
+      expect(await store.fileFor(water), isNull);
+    });
+
     test('a file that does not match the manifest is rejected', () async {
       final server = _Server(
         Uint8List.fromList(List.filled(_archive.length, 1)),

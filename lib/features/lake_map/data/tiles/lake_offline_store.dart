@@ -74,21 +74,59 @@ class LakeOfflineStore {
   /// Downloads [water] and returns the verified file. [onProgress] gets the
   /// bytes on disk; [cancelled] is polled between chunks. A second call for
   /// the same lake while one runs joins it instead of writing the same
-  /// partial file twice.
+  /// partial file twice: every joined caller gets its own progress, a caller
+  /// that cancels leaves alone, and the download stops only when every
+  /// joined caller has cancelled.
   Future<File> download(
     LakeWater water, {
     void Function(int received, int total)? onProgress,
     bool Function()? cancelled,
   }) {
     final key = _file(water).path;
+    final seat = _Seat(onProgress, cancelled);
     final running = _inFlight[key];
-    if (running != null) return running;
-    final started = _download(water, onProgress, cancelled);
-    _inFlight[key] = started;
-    return started.whenComplete(() => _inFlight.remove(key));
+    if (running != null) {
+      running.add(seat);
+      return seat.result.future;
+    }
+    final seats = [seat];
+    _inFlight[key] = seats;
+    _download(
+      water,
+      (received, total) {
+        for (final s in List.of(seats)) {
+          s.onProgress?.call(received, total);
+        }
+      },
+      () {
+        for (final s in List.of(seats)) {
+          if (s.cancelled?.call() ?? false) {
+            seats.remove(s);
+            s.result.completeError(
+              const LakeDownloadException(LakeDownloadFailure.cancelled),
+            );
+          }
+        }
+        return seats.isEmpty;
+      },
+    ).then(
+      (file) {
+        _inFlight.remove(key);
+        for (final s in seats) {
+          s.result.complete(file);
+        }
+      },
+      onError: (Object e, StackTrace st) {
+        _inFlight.remove(key);
+        for (final s in seats) {
+          s.result.completeError(e, st);
+        }
+      },
+    );
+    return seat.result.future;
   }
 
-  final Map<String, Future<File>> _inFlight = {};
+  final Map<String, List<_Seat>> _inFlight = {};
 
   Future<File> _download(
     LakeWater water,
@@ -241,4 +279,13 @@ class LakeOfflineStore {
   }
 
   void close() => _client.close();
+}
+
+/// One caller of a (possibly shared) download.
+class _Seat {
+  _Seat(this.onProgress, this.cancelled);
+
+  final void Function(int received, int total)? onProgress;
+  final bool Function()? cancelled;
+  final Completer<File> result = Completer<File>();
 }

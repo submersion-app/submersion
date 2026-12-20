@@ -16,6 +16,7 @@ import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 
 const _level = 400.0;
 
@@ -39,9 +40,13 @@ Uint8List _tile() {
   return img.encodePng(image);
 }
 
+/// A per-test cache folder, so nothing the fake's cache does can reach the
+/// system temp folder itself.
+late Directory _cacheRoot;
+
 class _Repo extends LakeTileRepository {
   _Repo({this.fail, this.damaged = false})
-    : super(cache: LakeTileCache(Directory.systemTemp));
+    : super(cache: LakeTileCache(_cacheRoot));
 
   final Exception? fail;
 
@@ -115,6 +120,22 @@ LakeLocator _locator() => LakeLocator(
 void main() {
   const inLake = GeoPoint(47.05, 9.05);
   const outside = GeoPoint(46.5, 8.0);
+
+  late Map<String, String> captionsBefore;
+
+  setUp(() async {
+    _cacheRoot = await Directory.systemTemp.createTemp('lake_pack_source_');
+    // Probes register the pack's captions in a process-wide map; put it
+    // back so later files in the same isolate see what they started with.
+    captionsBefore = Map.of(lakePackSourceCaptions);
+  });
+
+  tearDown(() async {
+    lakePackSourceCaptions
+      ..clear()
+      ..addAll(captionsBefore);
+    if (await _cacheRoot.exists()) await _cacheRoot.delete(recursive: true);
+  });
 
   LakePackSource source({_Repo? repo, Object? locatorError}) => LakePackSource(
     locator: () async {
