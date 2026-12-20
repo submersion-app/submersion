@@ -139,12 +139,11 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   /// Triggered by the Fetch button. Validates the URL, transitions to
   /// `Fetching`, then either `ShowingPreview` (success) or `Error`
   /// (any failure mode).
-  /// Whether a preview starts with Subscribe on. The Synology Photos page
-  /// sets it (issue #5984): an album is added to be kept up to date, while
-  /// the photo picker's URL tab keeps a one-off import as its default.
-  bool subscribeByDefault = false;
-
-  Future<void> fetch(String urlText) async {
+  /// [subscribe] is what the preview starts with. The Synology Photos page
+  /// passes true (issue #5984): an album is added to be kept up to date,
+  /// while the photo picker's URL tab keeps a one-off import as its default.
+  /// Passed per fetch, not kept here: the notifier is shared by both.
+  Future<void> fetch(String urlText, {bool subscribe = false}) async {
     final trimmed = urlText.trim();
     final url = Uri.tryParse(trimmed);
     if (url == null || !url.hasScheme || !url.hasAuthority) {
@@ -159,7 +158,7 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
         state = ManifestTabShowingPreview(
           url: trimmed,
           result: outcome.parsed,
-          subscribe: subscribeByDefault,
+          subscribe: subscribe,
         );
       case ManifestFetchNotModified():
         // TODO(media): l10n

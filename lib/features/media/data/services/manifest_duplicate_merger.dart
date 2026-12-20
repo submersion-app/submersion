@@ -207,7 +207,11 @@ class ManifestDuplicateMerger {
                 : await db.transaction(work);
             if (promote == null) continue;
             count++;
-            if (promote.isNotEmpty) named[pair.twin.id] = promote;
+            // One keeper can take several copies (three albums on one
+            // dive): every pair's crops are moved, not only the last's.
+            if (promote.isNotEmpty) {
+              (named[pair.twin.id] ??= []).addAll(promote);
+            }
           } on Object catch (e, stack) {
             _log.warning(
               'Could not merge ${pair.missing.id} into ${pair.twin.id}',

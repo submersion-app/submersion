@@ -6,8 +6,11 @@ import 'package:submersion/features/media/data/services/manifest_duplicate_merge
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../../../species_id/data/identification_fixtures.dart';
 import '../repositories/species_photo_fixtures.dart';
 
 SynologyShareLink _album(String code) => SynologyShareLink.tryParseShareUrl(
@@ -138,5 +141,59 @@ void main() {
     ]);
 
     expect(merged, 0);
+  });
+
+  test('a keeper that takes two copies moves the crops both name', () async {
+    final promoted = <String, List<String>>{};
+    final withCrops = ManifestDuplicateMerger(
+      unlink: (ids) => MediaRepository().deleteMultipleMedia(ids),
+      promoteCrops: (mediaId, ids) async => promoted[mediaId] = ids,
+    );
+    final identifications = MediaIdentificationRepository();
+    await media.createMedia(row('keep', code: 'codeA', subscriptionId: 'subA'));
+    await media.createMedia(row('c1', code: 'codeB', subscriptionId: 'subB'));
+    await media.createMedia(row('c2', code: 'codeC', subscriptionId: 'subC'));
+    // Two animals on the keeper; each copy decided one of them.
+    const left = IdentificationBox(x: 0.05, y: 0.1, width: 0.3, height: 0.3);
+    const right = IdentificationBox(x: 0.6, y: 0.5, width: 0.3, height: 0.3);
+    await identifications.storeRun(
+      run(mediaId: 'keep', count: 2),
+      insert: [
+        identification('k-left', mediaId: 'keep').copyWith(box: left),
+        identification('k-right', mediaId: 'keep').copyWith(box: right),
+      ],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'c1'),
+      insert: [
+        identification(
+          'c1-left',
+          mediaId: 'c1',
+          decision: IdentificationDecision.rejected,
+        ).copyWith(box: left),
+      ],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'c2'),
+      insert: [
+        identification(
+          'c2-right',
+          mediaId: 'c2',
+          decision: IdentificationDecision.rejected,
+        ).copyWith(box: right),
+      ],
+      deleteIds: const [],
+    );
+    final keep = (await media.getMediaById('keep'))!;
+
+    final merged = await withCrops.mergeAcrossAlbums([
+      (missing: (await media.getMediaById('c1'))!, twin: keep),
+      (missing: (await media.getMediaById('c2'))!, twin: keep),
+    ]);
+
+    expect(merged, 2);
+    expect(promoted['keep'], unorderedEquals(['k-left', 'k-right']));
   });
 }

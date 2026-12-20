@@ -98,18 +98,6 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   final TextEditingController _urlController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    // Each panel says what its previews start with: the notifier outlives
-    // it and is shared with the photo picker's URL tab.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ref.read(manifestTabProvider.notifier).subscribeByDefault =
-          widget.alwaysSubscribe;
-    });
-  }
-
-  @override
   void dispose() {
     _urlController.dispose();
     super.dispose();
@@ -123,7 +111,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
       notifier.refuse(text, refusal);
       return;
     }
-    await notifier.fetch(text);
+    await notifier.fetch(text, subscribe: widget.alwaysSubscribe);
   }
 
   /// Triggered by the Import button on the preview pane. Resolves the
@@ -152,7 +140,12 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     await ref
         .read(manifestTabProvider.notifier)
         .commit(
-          onCommit: (preview) async {
+          onCommit: (shown) async {
+            // A page that always subscribes does so whatever the preview
+            // was read with (a password retry reads it again).
+            final preview = widget.alwaysSubscribe
+                ? shown.copyWith(subscribe: true)
+                : shown;
             final pipeline = ref.read(networkFetchPipelineProvider);
             final prepared = await _prepareCommit(preview);
             final resolved = await pipeline.resolveManifestEntries(
@@ -170,11 +163,15 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
                 prepared.plan,
                 sub.id,
               );
-              adopted += await takeOverSynologyRows(
-                ref.read(mediaRepositoryProvider),
-                prepared.cross.takeOver,
-                sub.id,
-              );
+              // Only a subscription takes rows of other albums over, as in
+              // [_commitShare]; a feed has none to take anyway.
+              if (subscriptionPersisted) {
+                adopted += await takeOverSynologyRows(
+                  ref.read(mediaRepositoryProvider),
+                  prepared.cross.takeOver,
+                  sub.id,
+                );
+              }
               final requests = requestsFromReview(resolved, targets);
               final ids = await pipeline.insertResolved(
                 requests,
@@ -351,7 +348,12 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     await ref
         .read(manifestTabProvider.notifier)
         .commit(
-          onCommit: (preview) async {
+          onCommit: (shown) async {
+            // A page that always subscribes does so whatever the preview
+            // was read with (a password retry reads it again).
+            final preview = widget.alwaysSubscribe
+                ? shown.copyWith(subscribe: true)
+                : shown;
             final pipeline = ref.read(networkFetchPipelineProvider);
             final prepared = await _prepareCommit(preview);
             final resolved = await pipeline.resolveManifestEntries(
@@ -642,7 +644,7 @@ class _SubscribeRow extends StatelessWidget {
               const Expanded(child: Text('Subscribe to updates')),
             ],
           ),
-        if (subscribe) ...[
+        if (subscribe || locked) ...[
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.only(left: 12),
