@@ -49,10 +49,14 @@ marks the stretch the rates apply to, and nothing else.
 5. **Colours.** The phase colours stay the fixed data hues from #5646
    (`AppColors.trimix`, `error`, `warning`, `success`), in a palette method
    `rmvColor(kind)` shared by painter and legend. As a 2.6 px line they must
-   reach the 3:1 graphics contrast against the chart backdrop. Amber and green
-   do not on a light backdrop, so each hue goes through `legibleHueOn`, which
-   keeps hue and saturation and changes lightness only as far as needed; on a
-   dark backdrop the hues already pass and stay as they are.
+   reach the 3:1 graphics contrast against the chart backdrop and against the
+   profile fill they border, taken where its gradient is densest (the foot of
+   the plot, which a phase starting at depth runs over). Amber and green do
+   not on a light theme, so each hue goes through `legibleHueOn` against the
+   backdrop and then the deepest fill; it keeps hue and saturation and changes
+   lightness only as far as needed. The fill is a primary tint of the
+   backdrop, so both walks pull the same way and the second keeps what the
+   first won.
 6. **Docs.** `docs/user/planning.md` describes the coloured line and the
    legend instead of the band.
 
@@ -66,7 +70,7 @@ marks the stretch the rates apply to, and nothing else.
 | Rate per entry or unit once? | Each entry `Phase rate unit` via `formatRmv` | One unit at the end | Reuses the existing `plannerCanvas_scrub_rmv` text and the formatter, no new strings; reads the same as the scrub readout. |
 | Same phase twice? | One entry per phase and rate | One entry per phase | A problem-solving hold that outlasts the hypercapnia phase changes rate part-way (`bailoutRmvSpans`), so one phase can carry two rates; listing only the first would misstate the second. |
 | Phase with no duration | Left out of line and legend | Shown with 0 width | Nothing to colour, and a legend entry for it would point at nothing. |
-| Contrast of amber and green on light | `legibleHueOn` against the backdrop | Keep the hues; a fixed darker shade | A thin line needs 3:1 (`ui-conventions.md`); the 8 px band got away with less. The helper adapts to every preset's backdrop instead of one tuned shade. |
+| Contrast of amber and green on light | `legibleHueOn` against the backdrop and the deepest profile fill | Keep the hues; a fixed darker shade; the backdrop alone | A thin line needs 3:1 (`ui-conventions.md`); the 8 px band got away with less. The helper adapts to every preset instead of one tuned shade. Against the backdrop alone, Console light's amber read about 2.3:1 on the fill near maximum depth. |
 | Precision of the rate | `formatRmv` default (one decimal for litres) | Whole numbers | The scrub readout and the settings print the same figure, so the legend matches what the diver reads elsewhere. |
 | Colour-blind divers | Names in the legend, scrub readout and order | Patterns or dashes per phase | The phases always run in the same order and the readout names each one; dashes would read as a ghost or source-dive line, which the chart already draws dashed. |
 
@@ -75,8 +79,8 @@ marks the stretch the rates apply to, and nothing else.
 - `rmvProfileRuns`: runs cover the ascent from the worst-case point to the
   surface, boundaries interpolated, nothing before the failure, zero-length
   phases dropped, empty bands give no runs.
-- Palette: four phases read apart and each reaches 3:1 against the backdrop,
-  light and dark.
+- Palette: four phases read apart and each reaches 3:1 against the backdrop
+  and the deepest profile fill, in every theme preset, light and dark.
 - `PlanRmvLegend`: shows each phase with its rate in Bailout view, hidden in
   the CCR view, follows the unit settings.
 - The band layer (`planChartRmvBand`) is gone from the chart.

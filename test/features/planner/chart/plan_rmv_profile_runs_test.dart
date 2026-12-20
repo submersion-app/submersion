@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -251,6 +252,37 @@ void main() {
             greaterThanOrEqualTo(3),
             reason: '$kind on ${theme.brightness}',
           );
+        }
+      }
+    });
+
+    // The phase line also runs over the profile fill, whose gradient is at
+    // its densest at the foot of the plot, where a deep phase starts.
+    test('each phase line reaches 3:1 against the deepest profile fill in '
+        'every theme preset', () {
+      for (final preset in AppThemeRegistry.presets) {
+        for (final brightness in Brightness.values) {
+          final palette = PlanChartPalette.of(
+            AppThemeRegistry.resolveTheme(preset, brightness),
+          );
+          final deepFill = Color.alphaBlend(
+            palette.profileFillBottom,
+            palette.backdrop,
+          );
+          for (final kind in BailoutRmvPhaseKind.values) {
+            final color = palette.rmvColor(kind);
+            final where = '$kind in ${preset.id} $brightness';
+            expect(
+              contrastRatio(color, palette.backdrop),
+              greaterThanOrEqualTo(3),
+              reason: '$where on the backdrop',
+            );
+            expect(
+              contrastRatio(color, deepFill),
+              greaterThanOrEqualTo(3),
+              reason: '$where on the deepest fill',
+            );
+          }
         }
       }
     });

@@ -91,10 +91,22 @@ class PlanChartPalette {
     final backdrop = dark
         ? tint(scheme.surfaceContainerLowest, scheme.primary, 0.04)
         : tint(scheme.surfaceContainerLow, scheme.primary, 0.03);
+    final profileFillBottom = scheme.primary.withValues(
+      alpha: dark ? 0.30 : 0.18,
+    );
+    // Where the profile gradient is densest: the foot of the plot, which a
+    // phase starting at depth runs over.
+    final deepFill = Color.alphaBlend(profileFillBottom, backdrop);
     // A phase is a 2.6 px line, so it needs the 3:1 of a graphic against
-    // the backdrop; amber and green fall short of that on a light one.
-    Color phase(Color hue) =>
-        legibleHueOn(hue, backdrop, minContrast: _phaseContrast);
+    // both the bare backdrop and the profile fill it borders; amber and green
+    // fall short of that on a light theme. The fill is a primary tint of the
+    // backdrop, so both pull a phase the same way (darker on a light theme,
+    // lighter on a dark one) and the second walk keeps what the first won.
+    Color phase(Color hue) => legibleHueOn(
+      legibleHueOn(hue, backdrop, minContrast: _phaseContrast),
+      deepFill,
+      minContrast: _phaseContrast,
+    );
     return PlanChartPalette(
       backdrop: backdrop,
       gridLine: scheme.outline.withValues(alpha: dark ? 0.14 : 0.18),
@@ -105,7 +117,7 @@ class PlanChartPalette {
           ? Color.lerp(scheme.primary, scheme.onSurface, 0.25)!
           : scheme.primary,
       profileFillTop: scheme.primary.withValues(alpha: 0.02),
-      profileFillBottom: scheme.primary.withValues(alpha: dark ? 0.30 : 0.18),
+      profileFillBottom: profileFillBottom,
       ceilingLine: scheme.error.withValues(alpha: 0.75),
       ceilingFill: scheme.error.withValues(alpha: 0.07),
       decoZoneLine: decoZone,
@@ -133,8 +145,8 @@ class PlanChartPalette {
     );
   }
 
-  /// The contrast a phase line keeps against the backdrop: the graphics
-  /// minimum in docs/developer/ui-conventions.md.
+  /// The contrast a phase line keeps against the backdrop and the deepest
+  /// profile fill: the graphics minimum in docs/developer/ui-conventions.md.
   static const double _phaseContrast = 3;
 
   /// The colour of [kind]'s stretch of the bailout profile and legend.
