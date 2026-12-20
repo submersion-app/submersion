@@ -161,9 +161,16 @@ class _Service extends RecordingIdentificationService {
   /// Holds each change, as an analysis under way does, until completed.
   Completer<void>? gate;
 
+  /// Completed by the next change asked for once set: a take's download,
+  /// if any, is over by then. Set after the pack check, which adopts a
+  /// republish through a change of its own.
+  Completer<void>? changeBegun;
+
   @override
   Future<T> changePack<T>(Future<T> Function() change) async {
     packChanges++;
+    final begun = changeBegun;
+    if (begun != null && !begun.isCompleted) begun.complete();
     await gate?.future;
     return change();
   }
@@ -421,10 +428,13 @@ void main() {
   test('Cancel while the take waits for analysis takes nothing', () async {
     await offer();
     service.gate = Completer<void>();
+    final begun = service.changeBegun = Completer<void>();
     final notifier = container.read(diverModelControllerProvider.notifier);
 
     final done = notifier.download();
-    await pumpEventQueue();
+    // Waited on, not pumped for: the fake download writes a real file,
+    // which a fixed number of event loop turns may not outlast.
+    await begun.future;
     // The transfer is over; the take waits for the photo being analysed.
     expect(downloader.downloaded, ['detector-people.coreml.zip']);
     notifier.cancel();
