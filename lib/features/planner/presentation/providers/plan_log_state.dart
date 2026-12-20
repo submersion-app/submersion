@@ -153,6 +153,14 @@ final _loggedEntriesProvider = FutureProvider<_LoggedEntries>((ref) async {
   );
 });
 
+/// Whether a dive removed from the series still has an entry only planned
+/// in the log, owed the offer to delete it; null until the log has been
+/// read. One dived or deleted since is never offered, so it owes nothing,
+/// though its id stays among the removed ones (issue #5872).
+final removedEntriesPendingProvider = Provider<bool?>(
+  (ref) => ref.watch(_loggedEntriesProvider).valueOrNull?.removedPending,
+);
+
 /// The plan's dives against their entries in the log. Watched by the
 /// planner page. The log is read again only when a link, site, removed dive
 /// or the plan and dive tables change; an edit to the plan only compares
