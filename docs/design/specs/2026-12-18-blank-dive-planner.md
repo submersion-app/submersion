@@ -74,6 +74,15 @@ quick action, and the "no saved plans yet" row of the saved plans list.
    blank. Accepted: the plan is saved and one tap away in the recent plans,
    and returning to the Planning tab lands on the hub, where the row does the
    same. Raised in review; kept, since it is the behaviour asked for.
+
+   A tap can also return to the shortcut's page still mounted under a page
+   pushed above it (a saved plan opened from the planner). `go` keeps that
+   page's State, so `initState` and its `startFresh` do not run again. The
+   shell therefore runs the fresh start on the tap itself, through
+   `kNavShortcutTapActions` and `goGuarded`'s `beforeGo`, once the leave
+   guard has let the diver go (found in review). Rejected: resetting
+   whenever the page becomes current again, which would also fire on Back
+   from any page the planner pushes.
 5. **Dashboard quick action and the empty-list row.** Included. Both carry the
    **Dive Planner** label or mean "start planning", so they behave like the hub
    row. Rejected: leaving them on the old behaviour, which would give the same
@@ -91,3 +100,6 @@ quick action, and the "no saved plans yet" row of the saved plans list.
   the hub row for both cases.
 - `test/core/router/nav_shortcut_pages_test.dart`: the shortcut builds the
   planner with `startFresh`.
+- `test/shared/widgets/main_scaffold_shortcuts_test.dart`: tapping the
+  shortcut back to its page under a pushed page starts a new plan, and keeps
+  one with unsaved changes.

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/back_navigation.dart';
+import 'package:submersion/core/router/nav_shortcut_pages.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -166,7 +167,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       return;
     }
     if (destination.route.isEmpty) return;
-    await context.goGuarded(destination.route);
+    await context.goGuarded(
+      destination.route,
+      beforeGo: () => runNavShortcutTapAction(destination.route, ref.read),
+    );
   }
 
   /// [overflow] is captured by the caller in the same build that rendered the
@@ -242,7 +246,13 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                           : null,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        context.goGuarded(destination.route);
+                        context.goGuarded(
+                          destination.route,
+                          beforeGo: () => runNavShortcutTapAction(
+                            destination.route,
+                            ref.read,
+                          ),
+                        );
                       },
                     ),
                   const SizedBox(height: Spacing.s8),
