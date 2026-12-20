@@ -120,8 +120,9 @@ review's update and the dive edit page's staged update pass the preview's
 and the repository's `_bundleRefFor` (D25 of the earlier spec) goes. A CSV
 route updated with a ZIP is named after the ZIP, a ZIP route updated over
 Bluetooth after the download (`NNN.DAT`). Routes already stored keep their
-name until their next update. Route matching is unaffected: it uses
-`navTrackSourceKey` (`enc:NNN`), which every one of these names yields.
+name until their next update. Route matching keeps working: it compares
+`enc:NNN` keys, taken from the name or, for a bundle kept under a name
+without its route number, from the bundle (D15).
 
 D11. **A bundle without a `.T` shows no card.** CSV routes and bundles without
 settings have neither card nor plan layer. A `.T` with settings but no plan
@@ -140,6 +141,23 @@ route's main view and comes before the dive, site and device cards.
 D14. **The plan's start point is read as before.** The first plausible `$`
 line anywhere after `PLAN:`, also past `##END`, since it is the route's
 fallback anchor and the anchor logic must not change.
+
+D15. **A bundle keeps the name it was picked under; matching reads the
+route from the bundle.** A ZIP saved as `reef-trip.zip` is kept under that
+name, on import and on every update path, instead of the `NNN.zip` the
+earlier spec's D6 gave it. Name and matching key come apart: a file read
+for import keys by the route its console files hold (`navTrackFileKey`), and
+a stored Seacraft ENC route whose name carries no route number keys by the
+route in its stored bundle (`navTrackStoredSourceKey`), read from the ZIP's
+directory without inflating anything. Every other route keys by its name as
+before, so only routes kept under such a name cost a read of their file.
+The duplicate check, the console's list of routes already stored and
+"Update from file"'s name check all compare these keys. A name that names
+another route (`014.zip` holding `013.DAT`) still becomes `013.zip`: a stored
+name with a number is matched by that number, and would match the wrong
+route. *Alternative:* a synced `source_key` column filled by a migration.
+Rejected: a schema change for a case that needs the diver to rename the ZIP
+(this app exports `NNN.zip`).
 
 ## Stress test
 

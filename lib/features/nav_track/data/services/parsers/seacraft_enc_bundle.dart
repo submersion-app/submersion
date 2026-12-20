@@ -151,6 +151,31 @@ List<ArchiveFile> seacraftEncZipMembers(InputStream input) => [
     if (member.isFile) member,
 ];
 
+/// The route number of the one recording in bundle [bytes] (`013` for a
+/// ZIP holding `013.DAT`, in any folder), read from the ZIP's directory
+/// alone, so nothing is inflated. Null when [bytes] are not a readable ZIP
+/// holding exactly one recording.
+///
+/// Route matching reads it for a route whose name carries no route number,
+/// such as a bundle kept under the name it was picked under (design spec
+/// 2026-12-19-seacraft-enc-plan-and-source-names-design.md, D15).
+String? seacraftEncBundleRouteNumber(Uint8List bytes) {
+  final List<ArchiveFile> members;
+  try {
+    members = seacraftEncZipMembers(InputMemoryStream(bytes));
+  } catch (_) {
+    // Not a readable ZIP: no route to name.
+    return null;
+  }
+  final numbers = {
+    for (final member in members)
+      if (_memberName.firstMatch(member.name.split(RegExp(r'[/\\]')).last)
+          case final match? when match.group(2)!.toUpperCase() == 'DAT')
+        match.group(1)!,
+  };
+  return numbers.length == 1 ? numbers.single : null;
+}
+
 /// Reads a bundle: one written by [SeacraftEncBundle.encode], or a ZIP of the
 /// console's files put together by hand.
 ///

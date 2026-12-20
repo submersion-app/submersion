@@ -217,7 +217,10 @@ or `<nnn>.zip` (any case, any prefix such as the PC software's
 therefore offered for update when the same recording arrives over Bluetooth.
 A bundle saved under a name without its route number (`logs.zip`) is kept as
 `<nnn>.zip`, after the recording it holds, so it keys the same way; a dialog
-that names the file still shows the name the diver picked.
+that names the file still shows the name the diver picked. *(That renaming is
+superseded by D15 of
+[2026-12-19-seacraft-enc-plan-and-source-names-design.md](2026-12-19-seacraft-enc-plan-and-source-names-design.md):
+the bundle keeps its name, and matching reads the route from the bundle.)*
 
 D7. **Update keeps the anchor.** Updating a stored route from a bundle keeps
 every setting, as for a CSV (issue #4231). The only addition: a route with no

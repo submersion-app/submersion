@@ -61,7 +61,7 @@ Submersion keeps the console's files exactly as they came, with the route. On th
 
 The time on the console is world time (UTC). Submersion converts it to the time of your dives, using your logged dives where it can and the device's time zone otherwise.
 
-The route keeps the name of the file it last came from: `013.zip` for a ZIP, `013.DAT` for a download or a `.dat` file, the CSV's name for a CSV. Updating a route from another file, from the import or from **Update from file**, gives it that file's name.
+The route keeps the name of the file it last came from: the ZIP's name for a ZIP, `013.DAT` for a download or a `.dat` file, the CSV's name for a CSV. Updating a route from another file, from the import or from **Update from file**, gives it that file's name. Submersion still recognises a renamed ZIP of the console's files as the same route: it reads the route number from the files inside. Only a ZIP whose name carries another route's number, such as `014.zip` holding route 013, is renamed after the route it holds (`013.zip`).
 
 ## The console's settings and plan
 
