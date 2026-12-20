@@ -285,6 +285,44 @@ file-mapped, as the animal models' do. The phone and the ONNX platforms
 are measured with the app's own readout before diver finding is turned on
 by default (slice 3's design, section 7).
 
+### On an iPhone
+
+Measured the same day on the iPhone 17 Pro Max (12 GB, iOS 27.2.1) with a
+Memtest profile build made as in November (its own bundle id, no
+entitlements), the pack served from the Mac with the diver model added to
+the published manifest. One dive with 4 photos and several videos was
+scanned twice: by Find species with diver finding on, then by Check again
+from a build with it off, installed over the first so the same media were
+read. A fresh install of a manifest with the diver model takes the model
+with the rest, so the first run had it loaded.
+
+| Stage | Diver model loaded | Not loaded |
+| --- | --- | --- |
+| Neural Engine, counted, models loaded | 800 | 697 |
+| Neural Engine, counted, photos and video | 924 to 929 | 863 to 869 |
+| Footprint, each photo analysed | 1,466 to 2,200 | 1,757 to 1,892 |
+| Footprint, video chunks | 1,822 to 2,147 | 1,017 to 1,838 |
+| Peak footprint of the run | 2,354 | 2,036 |
+| **Left at the peak** | **1,022** | **1,340** |
+
+MiB throughout; the limit was 3,376 MiB on every line, as in November.
+
+- **The diver model costs about 100 MiB of the limit while loaded** and
+  about 60 MiB more in use, both on the Neural Engine and counted, as the
+  animal models are.
+- **The run with it kept 1,022 MiB free at its peak**, twice the 512 MiB
+  the design asks for. The rest of the gap between the two peaks is the
+  app's media, since the first run followed straight after the media were
+  added.
+- **Divers were found and drawn.** The 4 photos were checked during the
+  scan and gave 14 marks, and their person dots showed in the viewer.
+  Opening the scanned photos afterwards made only the diver call and
+  stayed under the same peak (2,183 MiB, 1,193 left).
+- **Nothing was stopped.** The phone filed no JetsamEvent and no crash
+  report for the app during either run.
+- **Core ML passes; the ONNX engine is measured separately.** This run says
+  nothing about Android, Windows or Linux, which run the ONNX engine.
+
 ## Still open
 
 - **A 6 GB iPhone.** Its limit is unmeasured. If it is about 3 GB, as
