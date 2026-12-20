@@ -6,6 +6,7 @@ import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/system_bars.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -133,11 +134,8 @@ class _SiteMediaViewerPageState extends ConsumerState<SiteMediaViewerPage>
   void dispose() {
     disposePhotoEditing();
     _pageController.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
+    // Both bars first, so Android 8 and 9 get them back too (#5987).
+    restoreSystemBars();
     super.dispose();
   }
 

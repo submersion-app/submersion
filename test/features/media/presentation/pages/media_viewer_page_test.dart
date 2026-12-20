@@ -18,6 +18,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/marine_life_id_off.dart';
+import '../../../../helpers/system_ui_calls.dart';
 
 class _UnavailableResolver implements MediaSourceResolver {
   _UnavailableResolver(this.sourceType);
@@ -317,6 +318,37 @@ void main() {
 
     expect(find.byType(MediaViewerPage), findsNothing);
     expect(find.text('Open viewer'), findsOneWidget);
+  });
+
+  testWidgets('closing shows both system bars before going edge to edge', (
+    tester,
+  ) async {
+    // edgeToEdge alone does nothing below Android 10, which left Android 8
+    // and 9 without status and navigation bars after the viewer (#5987).
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        calls.add(call);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(
+      host(MediaViewerPage(mediaList: [item('a')], initialMediaId: 'a')),
+    );
+    await tester.pumpAndSettle();
+    final opened = calls.length;
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+
+    expect(systemUiCalls(calls.skip(opened)), restoreSystemBarsCalls);
   });
 
   testWidgets('empty list shows the localized empty message', (tester) async {

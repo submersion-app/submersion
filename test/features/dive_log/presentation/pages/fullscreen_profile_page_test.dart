@@ -31,6 +31,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/deco_zone_analysis.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/disposing_provider_scope.dart';
+import '../../../../helpers/system_ui_calls.dart';
 
 class _FakeSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
@@ -623,14 +624,14 @@ void main() {
     );
     expect(uiModeCalls.last.arguments, 'SystemUiMode.immersiveSticky');
 
+    final opened = calls.length;
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
+    // Both bars first, so Android 8 and 9 get them back too (#5987).
     expect(
-      calls
-          .lastWhere((c) => c.method == 'SystemChrome.setEnabledSystemUIMode')
-          .arguments,
-      'SystemUiMode.edgeToEdge',
+      systemUiCalls(calls.skip(opened)),
+      restoreSystemBarsCalls,
       reason: 'leaving the page must hand the system bars back',
     );
   });

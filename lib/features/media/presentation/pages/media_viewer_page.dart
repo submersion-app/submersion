@@ -12,6 +12,7 @@ import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/system_bars.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -317,11 +318,8 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
     disposePhotoEditing();
     _pageController.dispose();
     _audio.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
+    // Both bars first, so Android 8 and 9 get them back too (#5987).
+    restoreSystemBars();
     super.dispose();
   }
 

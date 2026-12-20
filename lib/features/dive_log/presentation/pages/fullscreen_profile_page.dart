@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/system_bars.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
@@ -174,10 +175,8 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     // launch, and the folded iPhone Duo's portrait lock lives in UIKit, so
     // it still applies, and lifts again if the phone unfolds later.
     SystemChrome.setPreferredOrientations(const []);
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
+    // Both bars first, so Android 8 and 9 get them back too (#5987).
+    restoreSystemBars();
     _windowFullscreen.exit(this);
     // Riverpod forbids mutating provider state synchronously from a widget
     // lifecycle callback (dispose included), so the cleanup itself is
