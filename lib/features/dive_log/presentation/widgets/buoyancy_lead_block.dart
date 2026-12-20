@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/buoyancy/twin_balance.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/buoyancy_twin_assembler.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_history_strip.dart';
@@ -38,20 +39,15 @@ class BuoyancyLeadBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
+        // The chip goes under the title when the row is too narrow for both,
+        // as on a phone with large text (issue #5976).
+        Wrap(
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Flexible(
-              child: Text(
-                l10n.buoyancy_leadTitle,
-                style: theme.textTheme.labelLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (recorded) ...[
-              const SizedBox(width: 8),
-              _chip(context, outcome.outputs.verdict.netKg),
-            ],
+            Text(l10n.buoyancy_leadTitle, style: theme.textTheme.labelLarge),
+            if (recorded) _chip(context, outcome.outputs.verdict.netKg),
           ],
         ),
         const SizedBox(height: 8),
