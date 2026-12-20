@@ -159,6 +159,7 @@ part 'helpers/held_media_migrations.dart';
 part 'helpers/media_migrations.dart';
 part 'helpers/media_equipment_migrations.dart';
 part 'helpers/owner_link_migrations.dart';
+part 'helpers/media_diver_dismissal_migrations.dart';
 part 'helpers/media_people_migrations.dart';
 part 'helpers/planner_defaults_migrations.dart';
 part 'helpers/air_breaks_turn_pressure_migrations.dart';

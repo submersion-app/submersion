@@ -15,6 +15,7 @@ import 'package:submersion/features/import_wizard/data/adapters/dive_computer_ad
 import 'package:submersion/features/import_wizard/data/adapters/divelogs_import_adapter.dart';
 import 'package:submersion/features/import_wizard/data/adapters/universal_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/localized_import_title.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_step_failure.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
@@ -153,7 +154,7 @@ class _UnifiedImportWizardBodyState
     final l10n = context.l10n;
     final steps = _acquisitionSteps;
     return stepIndicatorView(
-      acquisitionLabels: [for (final s in steps) s.label],
+      acquisitionLabels: [for (final s in steps) s.labelFor(l10n)],
       hidden: [
         for (final s in steps)
           if (s.hiddenWhen case final hidden?) ref.watch(hidden) else false,
@@ -474,7 +475,7 @@ class _UnifiedImportWizardBodyState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.adapter.displayName),
+        title: Text(importWizardTitle(widget.adapter, context.l10n)),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: _onClosePressed,

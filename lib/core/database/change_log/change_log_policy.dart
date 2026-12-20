@@ -115,6 +115,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'media_equipment': ChangeLogClass.tracked,
   'media_owner_links': ChangeLogClass.tracked,
   'media_people': ChangeLogClass.tracked,
+  'media_diver_dismissals': ChangeLogClass.tracked,
   'media_smart_albums': ChangeLogClass.tracked,
   'media_species': ChangeLogClass.tracked,
   'media_stores': ChangeLogClass.tracked,
@@ -411,6 +412,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'media_equipment': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_owner_links': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_people': ChangeLogParent(rootTable: 'media', column: 'media_id'),
+  'media_diver_dismissals': ChangeLogParent(
+    rootTable: 'media',
+    column: 'media_id',
+  ),
   'media_species': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_tags': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'pre_dive_checklist_template_items': ChangeLogParent(

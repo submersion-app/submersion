@@ -32425,6 +32425,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_speciesId_model => 'Modelo';
 
   @override
+  String get settings_speciesId_diverModel =>
+      'Encontrar mergulhadores nas fotos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marca os mergulhadores nas suas fotos para que você diga quem é cada um.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Não baixado';
 
   @override
@@ -39202,7 +39210,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Use \"Importar Dados\" para a melhor experiência -- ele detecta automaticamente o formato do arquivo e o aplicativo de origem. As opções de formato individual abaixo também estão disponíveis para acesso direto.';
+      '\"Importar Dados\" detecta automaticamente o formato do arquivo e o aplicativo de origem. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT, além dos bancos de dados de registro do MacDive, Diving Log, DiveMate e Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"Importar Dados\" detecta automaticamente o formato do arquivo e o aplicativo de origem. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Sobre Importação';
@@ -39213,7 +39225,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Detecta automaticamente CSV, UDDF, FIT e mais';
+      'CSV, UDDF, Subsurface XML, Garmin FIT e registros do MacDive, Diving Log, DiveMate e Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Importar Dados';
@@ -39301,7 +39317,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transfer_section_exportTitle => 'Exportar arquivo';
 
   @override
-  String get transfer_section_importSubtitle => 'Arquivos CSV, UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF e registros de outros apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'Arquivos CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'Importar arquivo';
@@ -41445,6 +41465,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
+      'Selecione um arquivo de registro de mergulho para importar. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT, além dos bancos de dados de registro do MacDive, Diving Log, DiveMate e Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
       'Selecione um arquivo de registro de mergulho para importar. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
@@ -41815,6 +41839,63 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Revisar';
+
+  @override
+  String get universalImport_step_selectFile => 'Selecionar arquivo';
+
+  @override
+  String get universalImport_step_confirmSource => 'Confirmar origem';
+
+  @override
+  String get universalImport_step_mapFields => 'Mapear campos';
+
+  @override
+  String get universalImport_step_divers => 'Mergulhadores';
+
+  @override
+  String get universalImport_step_photos => 'Fotos';
+
+  @override
+  String get importWizard_step_scan => 'Procurar';
+
+  @override
+  String get importWizard_step_confirm => 'Confirmar';
+
+  @override
+  String get importWizard_step_download => 'Baixar';
+
+  @override
+  String get importWizard_step_signIn => 'Entrar';
+
+  @override
+  String get importWizard_step_fetch => 'Buscar';
+
+  @override
+  String get importWizard_step_permissions => 'Permissões';
+
+  @override
+  String get importWizard_step_dateRange => 'Período';
+
+  @override
+  String get importWizard_step_files => 'Arquivos';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Arquivo $format detectado';
+  }
+
+  @override
+  String get universalImport_detected_unknown =>
+      'Formato de arquivo não reconhecido';
+
+  @override
+  String get universalImport_detected_sqlite =>
+      'Banco de dados SQLite detectado';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Arquivo $format do $app detectado';
+  }
 
   @override
   String get universalImport_title => 'Importar Dados';
@@ -61230,6 +61311,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Peixe sem nome';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Mergulhador sem nome, toque para nomear';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Mergulhador sem nome';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61945,6 +62033,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Quem é?';
+
+  @override
+  String get media_people_dismissMark => 'Não perguntar sobre esta pessoa';
 
   @override
   String get media_people_searchHint => 'Buscar companheiros';

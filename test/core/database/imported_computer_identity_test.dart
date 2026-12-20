@@ -94,6 +94,28 @@ void main() {
       expect(match?.id, 'serial');
     });
 
+    test('leaves a row whose model ends in a number that is no serial', () {
+      // Only DiveMate's split, six or more hex digits with a digit, ever
+      // wrote a serial into a model, so a short trailing number is part of
+      // the model and names another device.
+      final match = matchImportedComputer(
+        model: 'Suunto Zoop',
+        serialNumber: '2020',
+        candidates: const [
+          ImportedComputerCandidate(id: 'zoop2020', model: 'Suunto Zoop 2020'),
+        ],
+      );
+      expect(match, isNull);
+    });
+
+    test('recognises a trailing serial by its shape', () {
+      expect(isTrailingComputerSerial('1A2B3C4D'), isTrue);
+      expect(isTrailingComputerSerial('1234567890'), isTrue);
+      expect(isTrailingComputerSerial('2020'), isFalse);
+      expect(isTrailingComputerSerial('Perdix2'), isFalse);
+      expect(isTrailingComputerSerial('ABCDEF'), isFalse);
+    });
+
     test('leaves a serial-less row with another serial alone', () {
       final match = matchImportedComputer(
         model: 'Shearwater Perdix AI',

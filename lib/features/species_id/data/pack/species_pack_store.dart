@@ -129,10 +129,36 @@ class SpeciesPackStore {
     candidates.sort((a, b) => modified[b.path]!.compareTo(modified[a.path]!));
     for (final dir in candidates) {
       final pack = await _read(dir);
-      if (pack != null) return _withPeopleRepaired(pack, dir);
+      if (pack == null) continue;
+      await _dropLeftAside(dir);
+      return _withPeopleRepaired(pack, dir);
     }
     return null;
   }
+
+  /// Removes a people model a diver model take set aside and never put
+  /// back or deleted, because the app stopped mid-take (issue #5887): the
+  /// pack runs the model its manifest lists or none, never the one set
+  /// aside, and the folder would count toward its size until the next
+  /// version. Left alone while a take runs in [dir], whose failure would
+  /// put it back. Never throws.
+  Future<void> _dropLeftAside(Directory dir) async {
+    try {
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is! Directory || !entity.path.endsWith(_keptSuffix)) {
+          continue;
+        }
+        // Asked at each one: a take may begin while the folder is listed.
+        if (_taking.contains(dir.path)) return;
+        await entity.delete(recursive: true);
+      }
+    } on FileSystemException catch (e) {
+      _log.warning('Could not remove a people model set aside', error: e);
+    }
+  }
+
+  /// Pack folders with a diver model take under way ([adoptPeopleModel]).
+  final Set<String> _taking = {};
 
   /// [pack] with its people model unpacked when an older app installed it
   /// and left the model zipped beside it, since it unpacks only the models
@@ -295,6 +321,16 @@ class SpeciesPackStore {
     SpeciesPackManifest manifest, {
     File? names,
   }) async {
+    // A people model other than the one the new manifest lists is never run
+    // with its numbers (issue #5887): it goes before the manifest is
+    // written, so a stop between leaves no stale model under a new block.
+    final peopleChanged =
+        _peopleEntry(pack.manifest)?.sha256 != _peopleEntry(manifest)?.sha256;
+    final oldPeople = pack.manifest.peopleDetectorFor(engine);
+    if (peopleChanged && oldPeople != null) {
+      final folder = Directory(p.join(pack.directory, oldPeople.detector.file));
+      if (await folder.exists()) await folder.delete(recursive: true);
+    }
     final namesFile = File(_namesPath(pack));
     if (names != null) await names.rename(namesFile.path);
     final target = File(p.join(pack.directory, _manifestName));
@@ -316,10 +352,157 @@ class SpeciesPackStore {
       directory: pack.directory,
       detectorPaths: pack.detectorPaths,
       classifierPath: pack.classifierPath,
-      peopleDetectorPath: manifest.peopleDetectorFor(engine) == null
+      peopleDetectorPath:
+          manifest.peopleDetectorFor(engine) == null || peopleChanged
           ? null
           : pack.peopleDetectorPath,
     );
+  }
+
+  /// This engine's people model file in [manifest], when it lists a people
+  /// detector this engine runs.
+  PackFile? _peopleEntry(SpeciesPackManifest manifest) {
+    final people = manifest.peopleDetectorFor(engine);
+    if (people == null) return null;
+    return manifest.fileNamed(
+      SpeciesPackManifest.modelFile(people.detector.file, engine),
+      engine,
+    );
+  }
+
+  /// Where the diver model [manifest] lists is downloaded beside [pack]
+  /// before [adoptPeopleModel] takes it (issue #5887). Not the name the
+  /// model's zip has once placed, so a partial download is never taken for
+  /// it.
+  String peopleModelDownloadPath(
+    InstalledPack pack,
+    SpeciesPackManifest manifest,
+  ) {
+    final people = manifest.peopleDetectorFor(engine);
+    if (people == null) {
+      throw ArgumentError('the manifest lists no people detector for $engine');
+    }
+    return p.join(
+      pack.directory,
+      '${SpeciesPackManifest.modelFile(people.detector.file, engine)}.download',
+    );
+  }
+
+  /// Takes the diver model the diver asked for into [pack] (issue #5887):
+  /// [zip], downloaded for [manifest], is checked against the size and
+  /// SHA-256 it lists, [manifest] is adopted, and the model is unpacked
+  /// beside the others. A zip that is not the one listed is removed and
+  /// refused, and the pack keeps its manifest. A model that does not unpack
+  /// throws a [FileSystemException]: the pack keeps the manifest and the
+  /// model it had, and the zip waits for the next try
+  /// ([peopleModelInPack]).
+  Future<InstalledPack> adoptPeopleModel(
+    InstalledPack pack,
+    SpeciesPackManifest manifest,
+    File zip,
+  ) async {
+    final entry = _peopleEntry(manifest);
+    if (entry == null) {
+      throw ArgumentError('the manifest lists no people model for $engine');
+    }
+    if (await zip.length() != entry.size ||
+        (await sha256.bind(zip.openRead()).first).toString() != entry.sha256) {
+      await zip.delete();
+      throw const PackManifestException(
+        PackManifestFailure.malformed,
+        'the downloaded people model is not the one listed',
+      );
+    }
+    // Marked first: a read beside the take leaves what it sets aside.
+    _taking.add(pack.directory);
+    try {
+      return await _takePeopleModel(pack, manifest, entry, zip);
+    } finally {
+      _taking.remove(pack.directory);
+    }
+  }
+
+  /// [adoptPeopleModel] once [zip] has checked out as [entry].
+  Future<InstalledPack> _takePeopleModel(
+    InstalledPack pack,
+    SpeciesPackManifest manifest,
+    PackFile entry,
+    File zip,
+  ) async {
+    // The model the pack runs now is set aside rather than deleted until
+    // the new one is in, so a take that fails puts it back.
+    final kept = await _setPeopleAside(pack);
+    final placed = p.join(pack.directory, entry.name);
+    InstalledPack? adopted;
+    final InstalledPack taken;
+    try {
+      adopted = await adoptManifest(pack, manifest);
+      await zip.rename(placed);
+      // Placed as an older app leaves it: the repair unpacks it, once more.
+      _peopleRepairs.remove(pack.directory);
+      final dir = Directory(pack.directory);
+      taken = await _withPeopleRepaired(await _read(dir) ?? adopted, dir);
+      // A repair that could not unpack it (a full disk) leaves the pack
+      // without the model.
+      if (taken.peopleDetectorPath == null) {
+        throw FileSystemException('the people model would not unpack', placed);
+      }
+    } on Object {
+      // The pack goes back to the manifest it had, so it never lists a
+      // model it cannot load and no other change of the republish is
+      // taken; adopting it drops whatever of the new model was unpacked.
+      if (adopted != null) await adoptManifest(adopted, pack.manifest);
+      // The zip waits where a download leaves it: under the model's own
+      // name it would shadow the model put back ([_withPeopleRepaired]).
+      final left = File(placed);
+      if (await left.exists()) {
+        await left.rename(peopleModelDownloadPath(pack, manifest));
+      }
+      if (kept != null) await kept.aside.rename(kept.home);
+      rethrow;
+    }
+    // The new model is in: the old one goes, and a failure to delete it
+    // only leaves it for the next take ([_setPeopleAside]).
+    if (kept != null) {
+      try {
+        await kept.aside.delete(recursive: true);
+      } on FileSystemException catch (e) {
+        _log.warning('Could not remove the replaced people model', error: e);
+      }
+    }
+    return taken;
+  }
+
+  /// Moves [pack]'s people model folder aside while a new model is taken,
+  /// replacing one a take cut short left there; null when the pack runs no
+  /// people model.
+  Future<({Directory aside, String home})?> _setPeopleAside(
+    InstalledPack pack,
+  ) async {
+    final people = pack.manifest.peopleDetectorFor(engine);
+    if (people == null) return null;
+    final home = p.join(pack.directory, people.detector.file);
+    // One a take cut short left goes first, whether or not a model is home:
+    // a take stopped just after setting its model aside left none there.
+    final aside = Directory('$home$_keptSuffix');
+    if (await aside.exists()) await aside.delete(recursive: true);
+    final folder = Directory(home);
+    if (pack.peopleDetectorPath == null || !await folder.exists()) return null;
+    return (aside: await folder.rename(aside.path), home: home);
+  }
+
+  static const _keptSuffix = '.kept';
+
+  /// The people model's zip a take whose unpack failed left in [pack]'s
+  /// folder, where a download of it ends, so a retry need not download it
+  /// again; null when there is none, or only part of one (a download cut
+  /// short, which the next download carries on). [adoptPeopleModel] checks
+  /// it as it would a download.
+  File? peopleModelInPack(InstalledPack pack, SpeciesPackManifest manifest) {
+    final entry = _peopleEntry(manifest);
+    if (entry == null) return null;
+    final zip = File(peopleModelDownloadPath(pack, manifest));
+    return zip.existsSync() && zip.lengthSync() == entry.size ? zip : null;
   }
 
   /// Where a names file for [pack] is downloaded before

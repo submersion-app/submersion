@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/database/imported_computer_identity.dart';
 import 'package:submersion/features/universal_import/data/services/macdive_value_mapper.dart';
 
 /// What DiveMate's free-text visibility column said: a level, a distance,
@@ -215,10 +216,6 @@ abstract final class DiveMateValues {
     return null;
   }
 
-  /// A last word that can only be a serial: six or more hex digits with at
-  /// least one digit, so a model name such as `Perdix2` or `D5` stays one.
-  static final _serialWord = RegExp(r'^(?=.*\d)[0-9A-Fa-f]{6,}$');
-
   /// The model and serial in `Logbook.Computer`, which DiveMate writes as
   /// one text, model then serial (#5943).
   ///
@@ -228,7 +225,9 @@ abstract final class DiveMateValues {
   /// serial alone, so the caller keeps the text as the model.
   static ({String model, String serial})? computerIdentity(String? raw) {
     final words = raw?.trim().split(RegExp(r'\s+')) ?? const <String>[];
-    if (words.length < 2 || !_serialWord.hasMatch(words.last)) return null;
+    if (words.length < 2 || !isTrailingComputerSerial(words.last)) {
+      return null;
+    }
     return (
       model: words.sublist(0, words.length - 1).join(' '),
       serial: words.last,
