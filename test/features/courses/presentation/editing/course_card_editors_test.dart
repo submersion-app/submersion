@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_agency_dropdown.dart';
@@ -41,8 +42,9 @@ void main() {
     WidgetTester tester,
     Widget editor, {
     DateTime? today,
+    Size size = const Size(600, 1200),
   }) async {
-    tester.view.physicalSize = const Size(600, 1200);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final overrides = await getBaseOverrides();
@@ -268,12 +270,17 @@ void main() {
       WidgetTester tester, {
       double? cost,
       String? costCurrency,
+      Size size = const Size(600, 1200),
     }) async {
       final session = EditSession(
         course(cost: cost, costCurrency: costCurrency),
       );
       addTearDown(session.dispose);
-      await pumpEditor(tester, CourseDetailsCardEditor(session: session));
+      await pumpEditor(
+        tester,
+        CourseDetailsCardEditor(session: session),
+        size: size,
+      );
       return session;
     }
 
@@ -314,6 +321,16 @@ void main() {
       await tester.pump();
       expect(find.text(l.numberInput_invalidNumber('.')), findsOneWidget);
       expect(session.valueOf(courseCostField), 10);
+    });
+
+    testWidgets('the error is read whole at phone width', (tester) async {
+      await pumpDetails(tester, size: const Size(400, 1200));
+      await tester.enterText(costField, '1.2.3');
+      await tester.pump();
+      final error = tester.renderObject<RenderParagraph>(
+        find.text(l.numberInput_invalidNumber('.')),
+      );
+      expect(error.didExceedMaxLines, isFalse);
     });
 
     testWidgets('no currency shows the default one', (tester) async {

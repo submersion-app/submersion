@@ -79,6 +79,9 @@ class _CourseCostRowState extends ConsumerState<CourseCostRow>
                 decoration: InputDecoration(
                   labelText: l10n.courses_field_cost,
                   prefixIcon: const Icon(Icons.payments_outlined),
+                  // The field is two thirds of a phone's row: the message
+                  // wraps rather than losing the separator it names.
+                  errorMaxLines: 3,
                   errorText: invalidNumberText(
                     context,
                     _cost.controller.text,

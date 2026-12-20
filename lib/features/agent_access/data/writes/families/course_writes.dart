@@ -76,7 +76,9 @@ class CourseWrites extends WritableEntry {
       nullable: true,
       trim: true,
     ),
-    'cost': const FieldCodec.number(min: 0, max: 1000000, nullable: true),
+    // A course in rupiah or dong runs to tens of millions, so the bound is a
+    // sanity check rather than a per-dive price's.
+    'cost': const FieldCodec.number(min: 0, max: 1000000000, nullable: true),
     'cost_currency': currencyCodec,
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
     _from: const FieldCodec.text(maxLength: 100),

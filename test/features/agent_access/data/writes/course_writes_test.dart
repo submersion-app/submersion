@@ -248,6 +248,18 @@ void main() {
       expect((await h.one('courses', id))!['cost'], isNull);
     });
 
+    test('a large cost in a small-unit currency is taken', () async {
+      // An instructor course in Bali runs to tens of millions of rupiah.
+      final id = await make('courses', {
+        'name': 'IDC',
+        'start_date': '2024-03-01',
+        'cost': 35000000,
+        'cost_currency': 'IDR',
+      });
+      final row = (await h.one('courses', id))!;
+      expect([row['cost'], row['cost_currency']], [35000000.0, 'IDR']);
+    });
+
     test('a negative cost is refused', () async {
       final id = await course();
       final plan = await h.preview([
