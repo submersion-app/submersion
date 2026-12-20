@@ -63,7 +63,11 @@ and their stop tags pile up.
   back only after the pop had finished, and on a landscape phone with a rail
   the canvas flipped into its wide layout and back, losing the phone deck's
   state. Settled, the chart covers the canvas and the canvas is not laid out
-  at all, so it never sees the wider size.
+  at all, so it never sees the wider size. The request also waits while a
+  page pushed above the planner on an outer navigator covers the chart (the
+  import wizard a shared file opens): the chart's own route stays settled
+  then, so the page reads `TickerMode`, which an overlay turns off for a
+  covered route, and that page gets the shell's navigation and insets.
 - **Landscape test.** `MediaQuery.orientationOf`. The page is only reached
   from the phone layout (canvas narrower than 760 px), and a tablet in
   landscape gains from the same layout.
@@ -85,10 +89,11 @@ and their stop tags pile up.
   scroll view where the last one stopped. A `PageStorageKey` was tried and
   dropped: every unkeyed scrollable and expansion tile in the deck would share
   its storage slot (a `TextField` read back an expansion tile's `bool`).
-  The page provides that controller as its `PrimaryScrollController` and the
-  deck claims it, as the deck used to claim the route's: keyboard scrolling
-  from the planner's page-level focus (Page Up, Page Down) still reaches the
-  deck, and lists nested in the deck do not attach to it. The wide layout
+  The page provides that controller as its `PrimaryScrollController`, above
+  its `Scaffold`, and the deck claims it, as the deck used to claim the
+  route's: the Scaffold's iOS status-bar tap still scrolls the deck to the
+  top, keyboard scrolling from the planner's page-level focus (Page Up, Page
+  Down) still reaches it, and lists nested in the deck do not attach to it. The wide layout
   opts out with `PrimaryScrollController.none`, so its nested lists cannot
   write their offsets into the deck's.
 - **The series strip scrolls only itself.** `PlanSeriesNavigator` revealed its
@@ -99,7 +104,7 @@ and their stop tags pile up.
 ## Tests
 
 - The page asks the shell to hide its chrome once the push has landed and
-  releases it as soon as the pop starts.
+  releases it as soon as the pop starts, and while a page covers it.
 - Immersive mode on open; on close both overlays in `manual` mode, then
   `edgeToEdge`.
 - Landscape: no `AppBar`, a back button that pops the page; the chart is
@@ -107,4 +112,4 @@ and their stop tags pile up.
   inset from the screen edge.
 - Portrait: the `AppBar` stays.
 - The phone deck keeps its offset across the wide layout, and Page Down from
-  the planner scrolls it.
+  the planner and an iOS status-bar tap both scroll it.

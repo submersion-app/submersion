@@ -9,7 +9,7 @@ import 'package:submersion/shared/widgets/shell_chrome_scope.dart';
 /// pushed from the chart's expand button.
 ///
 /// Full screen means the chart owns the display (#5966): while the page is
-/// settled on top the shell hides its navigation (the hide request the media
+/// settled on top, and no page covers it, the shell hides its navigation (the hide request the media
 /// viewer uses, #1087), and while it is open the system bars go immersive, as
 /// on the dive log's full-screen profile (#811). In landscape, where height
 /// is what a deco schedule runs short of, the app bar goes too and a back
@@ -31,6 +31,11 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
   /// The route's transition, followed so that the shell's chrome is hidden
   /// only while the push has landed and no pop is under way.
   Animation<double>? _routeAnimation;
+
+  /// False while a page pushed above the planner on an outer navigator (the
+  /// import wizard a shared file opens, say) covers the chart: its route
+  /// stays settled, but that page needs the shell's navigation and insets.
+  bool _onstage = true;
 
   @override
   void initState() {
@@ -56,6 +61,9 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
       _routeAnimation?.removeStatusListener(_syncShellChrome);
       _routeAnimation = animation?..addStatusListener(_syncShellChrome);
     }
+    // An overlay builds a covered route with tickers off, through every
+    // navigator above this one.
+    _onstage = TickerMode.valuesOf(context).enabled;
     _syncShellChrome(_routeAnimation?.status ?? AnimationStatus.completed);
   }
 
@@ -67,7 +75,7 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
   /// flipped into its wide layout and back. Settled, the chart covers the
   /// canvas, which is then not laid out at all.
   void _syncShellChrome(AnimationStatus status) {
-    if (status == AnimationStatus.completed) {
+    if (status == AnimationStatus.completed && _onstage) {
       _shellChrome?.requestHidden(this);
     } else {
       _shellChrome?.releaseHidden(this);

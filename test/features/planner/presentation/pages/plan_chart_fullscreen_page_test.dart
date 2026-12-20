@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -164,6 +166,35 @@ void main() {
             '[SystemUiOverlay.top, SystemUiOverlay.bottom]',
         'SystemChrome.setEnabledSystemUIMode SystemUiMode.edgeToEdge',
       ]);
+    });
+
+    testWidgets('gives the shell chrome back while a page covers the chart', (
+      tester,
+    ) async {
+      // A page pushed above the planner on the shell navigator, such as the
+      // import wizard a shared file opens, leaves the chart's own route
+      // settled; it must still get the shell's navigation and insets.
+      await openChart(tester, landscape);
+      expect(chrome.isHidden, isTrue);
+
+      final navigator = Navigator.of(
+        tester.element(find.byType(PlanChartFullscreenPage)),
+        rootNavigator: true,
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('Covering page')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(chrome.isHidden, isFalse);
+
+      navigator.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(PlanChartFullscreenPage), findsOneWidget);
+      expect(chrome.isHidden, isTrue);
     });
 
     testWidgets('hides the system bars while open, and gives them back', (

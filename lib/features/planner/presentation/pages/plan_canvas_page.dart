@@ -252,182 +252,185 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
                       const <domain.DivePlanSummary>[],
                 )));
 
-    return Scaffold(
-      appBar: AppBar(
-        // Opened as a nav shortcut (#2936) the planner is the only page, so
-        // no arrow; pushed from a dive, it is alone in the planning shell's
-        // Navigator, and Back still returns to the dive.
-        leading: pushedBackButton(context),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: InkWell(
-                // A dived dive's plan keeps the name it was planned under.
-                onTap: locked ? null : () => _showRenameDialog(context),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // The inner Flexible is what keeps a long plan name
-                    // ellipsizing once the pencil takes fixed width.
-                    Flexible(
-                      child: Text(
-                        planState.name,
-                        overflow: TextOverflow.ellipsis,
+    // The phone deck claims this as the route's primary controller used to
+    // be claimed (#5966). Above the Scaffold, so that the Scaffold's own iOS
+    // status-bar tap scrolls the deck to the top, and Page Up and Page Down
+    // from the planner's focus below still reach it.
+    return PrimaryScrollController(
+      controller: _phoneDeckController,
+      child: Scaffold(
+        appBar: AppBar(
+          // Opened as a nav shortcut (#2936) the planner is the only page, so
+          // no arrow; pushed from a dive, it is alone in the planning shell's
+          // Navigator, and Back still returns to the dive.
+          leading: pushedBackButton(context),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: InkWell(
+                  // A dived dive's plan keeps the name it was planned under.
+                  onTap: locked ? null : () => _showRenameDialog(context),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // The inner Flexible is what keeps a long plan name
+                      // ellipsizing once the pencil takes fixed width.
+                      Flexible(
+                        child: Text(
+                          planState.name,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    if (!locked) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.edit_outlined,
-                        size: 14,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      if (!locked) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 14,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            // State-derived mode toggle: tap cycles OC -> CCR -> SCR.
-            InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: locked
-                  ? null
-                  : () => ref
-                        .read(divePlanNotifierProvider.notifier)
-                        .updateMode(_nextMode(planState.mode)),
-              child: PlanChip(
-                label: planState.mode.name.toUpperCase(),
-                emphasized: planState.mode != domain.PlanMode.oc,
+              const SizedBox(width: 8),
+              // State-derived mode toggle: tap cycles OC -> CCR -> SCR.
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: locked
+                    ? null
+                    : () => ref
+                          .read(divePlanNotifierProvider.notifier)
+                          .updateMode(_nextMode(planState.mode)),
+                child: PlanChip(
+                  label: planState.mode.name.toUpperCase(),
+                  emphasized: planState.mode != domain.PlanMode.oc,
+                ),
               ),
-            ),
-            if (MediaQuery.sizeOf(context).width >= 560) ...[
-              const SizedBox(width: 6),
-              PlanChip(
-                label: 'GF',
-                // The plan's own factors, else the diver's Settings (#3552).
-                value: () {
-                  final resolved = ref.watch(resolvedPlanEngineConfigProvider);
-                  return '${resolved.gfLow}/${resolved.gfHigh}';
-                }(),
-                onTap: () => _focusSetup('deco'),
-              ),
-              const SizedBox(width: 6),
-              PlanChip(
-                label:
-                    '${units.convertAltitude(planState.altitude ?? 0).toStringAsFixed(0)} ${units.altitudeSymbol}',
-                onTap: () => _focusSetup('environment'),
-              ),
+              if (MediaQuery.sizeOf(context).width >= 560) ...[
+                const SizedBox(width: 6),
+                PlanChip(
+                  label: 'GF',
+                  // The plan's own factors, else the diver's Settings (#3552).
+                  value: () {
+                    final resolved = ref.watch(
+                      resolvedPlanEngineConfigProvider,
+                    );
+                    return '${resolved.gfLow}/${resolved.gfHigh}';
+                  }(),
+                  onTap: () => _focusSetup('deco'),
+                ),
+                const SizedBox(width: 6),
+                PlanChip(
+                  label:
+                      '${units.convertAltitude(planState.altitude ?? 0).toStringAsFixed(0)} ${units.altitudeSymbol}',
+                  onTap: () => _focusSetup('environment'),
+                ),
+              ],
             ],
+          ),
+          actions: [
+            IconButton(
+              icon: Icon(isDirty ? Icons.save : Icons.save_outlined),
+              tooltip: context.l10n.divePlanner_action_savePlan,
+              onPressed: isDirty ? _savePlan : null,
+            ),
+            // A Builder so the share anchor resolves to the overflow button
+            // rather than the whole app bar: it contributes no render object, so
+            // findRenderObject descends to the PopupMenuButton below it. The
+            // button is still mounted when the share sheet opens; the menu item
+            // the user actually tapped is not.
+            Builder(
+              builder: (menuContext) => PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert),
+                tooltip: context.l10n.divePlanner_action_moreOptions,
+                onSelected: (value) =>
+                    _onMenu(value, shareAnchorFrom(menuContext)),
+                itemBuilder: (context) => [
+                  _menuItem(
+                    'quickPlan',
+                    Icons.auto_awesome,
+                    context.l10n.divePlanner_action_quickPlan,
+                    enabled: !locked,
+                  ),
+                  _menuItem(
+                    'saved',
+                    Icons.folder_open,
+                    context.l10n.plannerCanvas_saved_title,
+                  ),
+                  _menuItem(
+                    'follow',
+                    Icons.history,
+                    context.l10n.plannerCanvas_follow_title,
+                    enabled: followAllowed,
+                    tooltip: followAllowed
+                        ? null
+                        : context.l10n.plannerSeries_followUnavailableInReplan,
+                  ),
+                  _menuItem(
+                    'settings',
+                    Icons.tune,
+                    context.l10n.divePlanner_label_planSettings,
+                  ),
+                  // A single plan whose dive has been dived has nothing to
+                  // write: its plan is locked, and Duplicate in Saved plans
+                  // gives an editable copy. A series still writes its other
+                  // dives.
+                  if (isSeries || !locked)
+                    _menuItem(
+                      'convert',
+                      Icons.scuba_diving,
+                      _PlanCanvasLogFlows._plannedDivesLabel(
+                        context.l10n,
+                        exist: logState.entriesExist,
+                        isSeries: isSeries,
+                      ),
+                      // Nothing to write while the log matches the plan.
+                      enabled: logState.outOfDate,
+                    ),
+                  ..._linkMenuItems(context),
+                  _menuItem(
+                    'slate',
+                    Icons.picture_as_pdf,
+                    context.l10n.plannerCanvas_slate_menu,
+                    // The slate prints the computed schedule, and a plan with
+                    // no segments has none: it would be a header over empty
+                    // tables (#3795).
+                    enabled: planState.segments.isNotEmpty,
+                  ),
+                  _menuItem(
+                    'share',
+                    Icons.upload_file,
+                    context.l10n.plannerCanvas_share_menu,
+                  ),
+                  _menuItem(
+                    'reset',
+                    Icons.refresh,
+                    context.l10n.divePlanner_action_resetPlan,
+                  ),
+                  if (canDelete) _deleteMenuItem(context),
+                ],
+              ),
+            ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: Icon(isDirty ? Icons.save : Icons.save_outlined),
-            tooltip: context.l10n.divePlanner_action_savePlan,
-            onPressed: isDirty ? _savePlan : null,
-          ),
-          // A Builder so the share anchor resolves to the overflow button
-          // rather than the whole app bar: it contributes no render object, so
-          // findRenderObject descends to the PopupMenuButton below it. The
-          // button is still mounted when the share sheet opens; the menu item
-          // the user actually tapped is not.
-          Builder(
-            builder: (menuContext) => PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
-              tooltip: context.l10n.divePlanner_action_moreOptions,
-              onSelected: (value) =>
-                  _onMenu(value, shareAnchorFrom(menuContext)),
-              itemBuilder: (context) => [
-                _menuItem(
-                  'quickPlan',
-                  Icons.auto_awesome,
-                  context.l10n.divePlanner_action_quickPlan,
-                  enabled: !locked,
-                ),
-                _menuItem(
-                  'saved',
-                  Icons.folder_open,
-                  context.l10n.plannerCanvas_saved_title,
-                ),
-                _menuItem(
-                  'follow',
-                  Icons.history,
-                  context.l10n.plannerCanvas_follow_title,
-                  enabled: followAllowed,
-                  tooltip: followAllowed
-                      ? null
-                      : context.l10n.plannerSeries_followUnavailableInReplan,
-                ),
-                _menuItem(
-                  'settings',
-                  Icons.tune,
-                  context.l10n.divePlanner_label_planSettings,
-                ),
-                // A single plan whose dive has been dived has nothing to
-                // write: its plan is locked, and Duplicate in Saved plans
-                // gives an editable copy. A series still writes its other
-                // dives.
-                if (isSeries || !locked)
-                  _menuItem(
-                    'convert',
-                    Icons.scuba_diving,
-                    _PlanCanvasLogFlows._plannedDivesLabel(
-                      context.l10n,
-                      exist: logState.entriesExist,
-                      isSeries: isSeries,
-                    ),
-                    // Nothing to write while the log matches the plan.
-                    enabled: logState.outOfDate,
-                  ),
-                ..._linkMenuItems(context),
-                _menuItem(
-                  'slate',
-                  Icons.picture_as_pdf,
-                  context.l10n.plannerCanvas_slate_menu,
-                  // The slate prints the computed schedule, and a plan with
-                  // no segments has none: it would be a header over empty
-                  // tables (#3795).
-                  enabled: planState.segments.isNotEmpty,
-                ),
-                _menuItem(
-                  'share',
-                  Icons.upload_file,
-                  context.l10n.plannerCanvas_share_menu,
-                ),
-                _menuItem(
-                  'reset',
-                  Icons.refresh,
-                  context.l10n.divePlanner_action_resetPlan,
-                ),
-                if (canDelete) _deleteMenuItem(context),
-              ],
-            ),
-          ),
-        ],
-      ),
-      // Leaving a series with unsaved changes asks first (issue #3565).
-      body: PopScope(
-        // Not over another planner page, which still shows the series.
-        canPop:
-            !(isDirty &&
-                ref.watch(planSeriesSavesAsSeriesProvider) &&
-                !_plannerBelow),
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) {
-            logFailure(
-              _confirmLeavingSeries(),
-              _PlanCanvasPageState,
-              'leave an unsaved series',
-            );
-          }
-        },
-        // The phone deck claims this as the route's primary controller used to
-        // be claimed (#5966): Page Up and Page Down from the planner's own
-        // focus below reach the deck through it.
-        child: PrimaryScrollController(
-          controller: _phoneDeckController,
+        // Leaving a series with unsaved changes asks first (issue #3565).
+        body: PopScope(
+          // Not over another planner page, which still shows the series.
+          canPop:
+              !(isDirty &&
+                  ref.watch(planSeriesSavesAsSeriesProvider) &&
+                  !_plannerBelow),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) {
+              logFailure(
+                _confirmLeavingSeries(),
+                _PlanCanvasPageState,
+                'leave an unsaved series',
+              );
+            }
+          },
           child: PlanSeriesShortcuts(
             child: LayoutBuilder(
               builder: (context, constraints) {
