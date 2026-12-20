@@ -163,6 +163,25 @@ void main() {
       expect(readingsOf(profile.single), {1: 190.0, 2: 150.0});
     });
 
+    test('keeps a sample with no transmitter readings as it is once tanks '
+        'moved', () {
+      final bare = {'timestamp': 20, 'depth': 12.0};
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 190.0}),
+          bare,
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 190.0, 111)],
+      );
+
+      expect(readingsOf(profile.first), {1: 190.0});
+      expect(profile.last, same(bare));
+    });
+
     test('drops a reading no listed tank can take once tanks moved', () {
       final profile = readingsOnListedTanks(
         [
