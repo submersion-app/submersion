@@ -20,6 +20,9 @@ class MediaRowsSnapshot {
   final List<MediaTag> tags;
   final List<MediaPeopleData> people;
 
+  /// Found divers not to be asked about (issue #5887).
+  final List<MediaDiverDismissal> diverDismissals;
+
   /// Gear linked to the photos (issue #5046).
   final List<MediaEquipmentData> gearLinks;
 
@@ -32,6 +35,7 @@ class MediaRowsSnapshot {
     this.enrichment = const [],
     this.tags = const [],
     this.people = const [],
+    this.diverDismissals = const [],
     this.gearLinks = const [],
     this.ownerLinks = const [],
   });
@@ -49,6 +53,7 @@ Future<MediaRowsSnapshot> readMediaRows(
   final enrichment = <MediaEnrichmentData>[];
   final tags = <MediaTag>[];
   final people = <MediaPeopleData>[];
+  final diverDismissals = <MediaDiverDismissal>[];
   final gearLinks = <MediaEquipmentData>[];
   final ownerLinks = <MediaOwnerLink>[];
   for (final chunk in seriesIdChunks(ids)) {
@@ -81,6 +86,11 @@ Future<MediaRowsSnapshot> readMediaRows(
         db.mediaPeople,
       )..where((t) => t.mediaId.isIn(chunk))).get(),
     );
+    diverDismissals.addAll(
+      await (db.select(
+        db.mediaDiverDismissals,
+      )..where((t) => t.mediaId.isIn(chunk))).get(),
+    );
     gearLinks.addAll(
       await (db.select(
         db.mediaEquipment,
@@ -93,6 +103,7 @@ Future<MediaRowsSnapshot> readMediaRows(
     enrichment: enrichment,
     tags: tags,
     people: people,
+    diverDismissals: diverDismissals,
     gearLinks: gearLinks,
     ownerLinks: ownerLinks,
   );
@@ -299,6 +310,28 @@ Future<List<MediaData>> restoreMediaRows(
     );
     await syncRepository.markRecordPending(
       entityType: 'mediaPeople',
+      recordId: r.id,
+      localUpdatedAt: now,
+    );
+  }
+  for (final r in snapshot.diverDismissals) {
+    if (!back.contains(r.mediaId)) continue;
+    final inserted = await db
+        .into(db.mediaDiverDismissals)
+        .insertReturningOrNull(
+          r.copyWith(updatedAt: now),
+          onConflict:
+              DoNothing<$MediaDiverDismissalsTable, MediaDiverDismissal>(
+                target: const [],
+              ),
+        );
+    if (inserted == null) continue;
+    await syncRepository.removeDeletion(
+      entityType: 'mediaDiverDismissals',
+      recordId: r.id,
+    );
+    await syncRepository.markRecordPending(
+      entityType: 'mediaDiverDismissals',
       recordId: r.id,
       localUpdatedAt: now,
     );

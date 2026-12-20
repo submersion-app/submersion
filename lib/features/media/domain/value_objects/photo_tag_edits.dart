@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
@@ -607,3 +608,41 @@ bool samePersonTag(MediaPersonTag a, MediaPersonTag b) =>
     a.diverId == b.diverId &&
     a.box == b.box &&
     a.videoPosition == b.videoPosition;
+
+/// The found divers a photo's sitting asked not to be asked about (issue
+/// #5887). A dismissal is only ever added; Save writes the new ones.
+@immutable
+class DiverDismissalEdits extends Equatable {
+  const DiverDismissalEdits({this.added = const []});
+
+  static const none = DiverDismissalEdits();
+
+  final List<DiverDismissal> added;
+
+  bool get isEmpty => added.isEmpty;
+
+  /// These edits with [dismissal] held.
+  DiverDismissalEdits add(DiverDismissal dismissal) =>
+      DiverDismissalEdits(added: [...added, dismissal]);
+
+  /// [stored] with the held dismissals after it.
+  List<DiverDismissal> applyTo(List<DiverDismissal> stored) => [
+    ...stored,
+    for (final d in added)
+      if (!stored.any((s) => s.id == d.id)) d,
+  ];
+
+  /// These edits less any the store now holds, as `PersonTagEdits.prunedTo`
+  /// does.
+  DiverDismissalEdits prunedTo(List<DiverDismissal> stored) {
+    final kept = [
+      for (final d in added)
+        if (!stored.any((s) => s.id == d.id)) d,
+    ];
+    if (kept.length == added.length) return this;
+    return kept.isEmpty ? none : DiverDismissalEdits(added: kept);
+  }
+
+  @override
+  List<Object?> get props => [added];
+}

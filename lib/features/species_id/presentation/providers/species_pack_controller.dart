@@ -105,6 +105,10 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   var _fetched = false;
   final _log = LoggerService.forClass(SpeciesPackController);
 
+  /// The published manifest the last check read, if it read one: what the
+  /// diver model offer is worked out against (issue #5887).
+  SpeciesPackManifest? get published => _published;
+
   /// A download or install is under way: the page coming back must not
   /// replace its state, nor start a second one beside it.
   bool get _busy => state is PackDownloading || state is PackInstalling;
@@ -129,6 +133,24 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   /// asked only whether a newer one is published, and offline that answer
   /// can take the whole timeout (issue #5477).
   Future<void> refresh() => _check();
+
+  /// After a file was taken into the installed pack (the diver model,
+  /// issue #5887): its size on disk is read again.
+  Future<void> packSizeChanged() async {
+    final shown = state;
+    if (shown is! PackInstalled) return;
+    final bytes = await ref.read(speciesPackStoreProvider).sizeBytes();
+    final now = state;
+    if (now is! PackInstalled || now.version != shown.version) return;
+    _settle(
+      PackInstalled(
+        version: now.version,
+        bytes: bytes,
+        updateBytes: now.updateBytes,
+        credits: now.credits,
+      ),
+    );
+  }
 
   /// [refresh], completing with whether that check read the published
   /// manifest. A caller that joins a check under way gets its answer.
@@ -241,11 +263,21 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
             await _namesMissing(installed, published))) {
       try {
         final names = await _downloadNewNames(installed, published);
-        installed = await store.adoptManifest(
-          installed,
-          published,
-          names: names,
-        );
+        final from = installed;
+        final to = published;
+        // With identification paused: a changed diver model listed is
+        // deleted first, and an analysis may be using it (issue #5887).
+        // The pack is read again inside the change: the diver model's take
+        // may have changed it while the names downloaded, and adopting from
+        // the copy read before would drop a model just taken. A pack
+        // replaced or removed meanwhile is not adopted into.
+        installed = await ref
+            .read(mediaIdentificationServiceProvider)
+            .changePack<InstalledPack?>(() async {
+              final now = await store.installed();
+              if (now == null || now.directory != from.directory) return now;
+              return store.adoptManifest(now, to, names: names);
+            });
         ref.invalidate(installedSpeciesPackProvider);
         adopted = true;
         // New names: the species still named in English take them now.

@@ -12,6 +12,7 @@ import 'package:submersion/features/import_wizard/data/adapters/suunto_file_adap
 import 'package:submersion/features/import_wizard/data/adapters/suunto_route_writer.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/suunto_file_step.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/fake_dive_computer_connections.dart';
 import 'suunto_cloud_adapter_test.mocks.dart';
@@ -98,6 +99,8 @@ void main() {
 
     expect(steps, hasLength(1));
     expect(steps.single.canAdvance, same(suuntoFileDivesReadyProvider));
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect(steps.single.labelFor(de), de.importWizard_step_files);
   });
 
   test('bundles the read dives under its own source type', () async {

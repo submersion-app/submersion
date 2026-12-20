@@ -31022,6 +31022,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_speciesId_model => 'モデル';
 
   @override
+  String get settings_speciesId_diverModel => '写真のダイバーを見つける';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      '写真のダイバーに印を付け、それぞれが誰かを指定できるようにします。';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => '未ダウンロード';
 
   @override
@@ -37455,7 +37462,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。対応形式はCSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloudデータベースなどです。';
+      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get transfer_import_aboutTitle => 'インポートについて';
@@ -37465,7 +37476,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'CSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloud';
+      'CSV、UDDF、Subsurface XML、Garmin FIT、および MacDive・Diving Log・DiveMate・Shearwater Cloud のログブック';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ファイルインポート';
@@ -37549,7 +37564,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transfer_section_exportTitle => 'ファイルエクスポート';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV、UDDFファイル';
+  String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV、UDDFファイル';
 
   @override
   String get transfer_section_importTitle => 'ファイルインポート';
@@ -39632,7 +39650,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloudのデータベースなどに対応しています。';
+      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -39986,6 +40008,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_step_review => '確認';
+
+  @override
+  String get universalImport_step_selectFile => 'ファイル選択';
+
+  @override
+  String get universalImport_step_confirmSource => 'ソース確認';
+
+  @override
+  String get universalImport_step_mapFields => 'フィールド対応付け';
+
+  @override
+  String get universalImport_step_divers => 'ダイバー';
+
+  @override
+  String get universalImport_step_photos => '写真';
+
+  @override
+  String get importWizard_step_scan => '検索';
+
+  @override
+  String get importWizard_step_confirm => '確認';
+
+  @override
+  String get importWizard_step_download => 'ダウンロード';
+
+  @override
+  String get importWizard_step_signIn => 'サインイン';
+
+  @override
+  String get importWizard_step_fetch => '取得';
+
+  @override
+  String get importWizard_step_permissions => '権限';
+
+  @override
+  String get importWizard_step_dateRange => '期間';
+
+  @override
+  String get importWizard_step_files => 'ファイル';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format ファイルを検出しました';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'ファイル形式を認識できませんでした';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite データベースを検出しました';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app の $format ファイルを検出しました';
+  }
 
   @override
   String get universalImport_title => 'ファイルのインポート';
@@ -58707,6 +58784,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_unnamedFishLocked => '名前のない魚';
 
   @override
+  String get media_species_unnamedDiver => '名前のないダイバー、タップして名前を付ける';
+
+  @override
+  String get media_species_unnamedDiverLocked => '名前のないダイバー';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59396,6 +59479,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'この人は誰ですか？';
+
+  @override
+  String get media_people_dismissMark => 'この人については尋ねない';
 
   @override
   String get media_people_searchHint => 'バディを検索';

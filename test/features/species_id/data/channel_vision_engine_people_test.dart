@@ -157,6 +157,48 @@ void main() {
       },
     );
 
+    test('detectPeople decodes the people and the photo size', () async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'detectPeople');
+        expect((call.arguments as Map)['path'], '/p.jpg');
+        return {
+          'imageWidth': 4000,
+          'imageHeight': 3000,
+          'people': [_diver],
+        };
+      });
+
+      final result = await ChannelVisionEngine(
+        platform: TargetPlatform.macOS,
+      ).detectPeople(path: '/p.jpg');
+
+      expect(result.imageWidth, 4000);
+      expect(result.imageHeight, 3000);
+      expect(
+        result.people!.single.box,
+        const IdentificationBox(x: 0.5, y: 0.1, width: 0.2, height: 0.6),
+      );
+      expect(result.peopleFailure, isNull);
+    });
+
+    test('detectPeople reads a failure as null people', () async {
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => {
+          'imageWidth': 10,
+          'imageHeight': 10,
+          'peopleFailure': 'the model broke',
+        },
+      );
+
+      final result = await ChannelVisionEngine(
+        platform: TargetPlatform.macOS,
+      ).detectPeople(path: '/p.jpg');
+
+      expect(result.people, isNull);
+      expect(result.peopleFailure, 'the model broke');
+    });
+
     test('a video frame\'s people are decoded', () async {
       answer(
         video: {
