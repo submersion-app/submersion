@@ -203,11 +203,33 @@ class BathymetryRepository {
       // so two real sites a few hundred metres apart -- well within one
       // quantized cell -- must not collide on the same cache row.
       return '${c.latitude.toStringAsFixed(6)},'
-          '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration';
+          '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration'
+          '${_nearSuffix(c, span)}';
     }
     final q = quantize(c);
-    return '${q.lat.toStringAsFixed(2)},${q.lon.toStringAsFixed(2)}'
-        '@$span$selectionGeneration';
+    return _cellKey(q.lat, q.lon, span);
+  }
+
+  /// Marks the key part that names the lake pack water crossing a request's
+  /// square (issue #1511).
+  static const String nearKeyTag = 'near:';
+
+  /// The key of the quantized cell with corner [lat], [lon]. A cell whose
+  /// square a pack lake crosses names that water and its revision, so the
+  /// fallback cached for it before the pack could serve it, or under an
+  /// older release, is missed and resolved again (issue #1511). Built from
+  /// the cell alone, so [isCurrentKey] can rebuild it from the key.
+  static String _cellKey(double lat, double lon, int span) =>
+      '${lat.toStringAsFixed(2)},${lon.toStringAsFixed(2)}'
+      '@$span$selectionGeneration'
+      '${_nearSuffix(GeoPoint(lat + quantumDeg / 2, lon + quantumDeg / 2), span)}';
+
+  /// `@near:<water>:<revision>` when a pack lake crosses the [span] square
+  /// around [center], else empty.
+  static String _nearSuffix(GeoPoint center, int span) {
+    final water = LakePackCoverage.waterNear(center, span / 2);
+    if (water == null) return '';
+    return '@$nearKeyTag${water.id}:${LakePackCoverage.revisionOf(water)}';
   }
 
   /// Whether [key] is one [keyFor] could still build, so a lookup can still
@@ -244,15 +266,17 @@ class BathymetryRepository {
     if (lat == null || !lat.isFinite || lat.abs() > 90) return false;
     if (lon == null || !lon.isFinite || lon.abs() > 180) return false;
 
-    if (parts.length == 2 && coordinate.every(_hasTwoDecimals)) {
-      return !_isPatchSpan(span);
-    }
     // A lake pack key can only be judged against the coverage that built it.
     // The sweep may run before any coverage is read; such a key stays.
-    if (parts.length == 3 &&
-        parts[2].startsWith(lakeKeyTag) &&
-        LakePackCoverage.locator == null) {
-      return true;
+    final names =
+        parts.length == 3 &&
+        (parts[2].startsWith(lakeKeyTag) || parts[2].startsWith(nearKeyTag));
+    if (names && LakePackCoverage.locator == null) return true;
+    if (coordinate.every(_hasTwoDecimals) &&
+        (parts.length == 2 || (names && parts[2].startsWith(nearKeyTag)))) {
+      // A cell key, rebuilt from its cell: current while no pack lake
+      // crosses its square, or under the water and revision now crossing it.
+      return !_isPatchSpan(span) && _cellKey(lat, lon, span.round()) == key;
     }
     return keyFor(GeoPoint(lat, lon), spanMeters: span) == key;
   }

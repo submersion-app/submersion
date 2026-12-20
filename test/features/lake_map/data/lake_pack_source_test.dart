@@ -213,6 +213,20 @@ void main() {
     );
   });
 
+  test('serves a square a lake crosses away from its centre', () async {
+    // 2.3 km east of the east shore (9.1): the 8 km square reaches the lake,
+    // a 500 m patch does not.
+    const offShore = GeoPoint(47.05, 9.13);
+    expect(await source().probe(offShore), isNotNull);
+    final grid = await source().fetch(offShore, spanMeters: 8000);
+    expect(grid.sourceId, startsWith('lakepack:swissbathy3d:ch-test:'));
+    expect(grid.depthsMeters.whereType<double>(), isNotEmpty);
+    await expectLater(
+      source().fetch(offShore, spanMeters: 500),
+      throwsA(isA<BathymetryNoDataException>()),
+    );
+  });
+
   test('outside its lakes a fetch is "no data"', () async {
     await expectLater(
       source().fetch(outside, spanMeters: 2000),

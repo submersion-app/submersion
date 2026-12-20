@@ -803,10 +803,11 @@ void main() {
       final lakeKey = BathymetryRepository.keyFor(shoreSite);
       final inlandKey = BathymetryRepository.keyFor(inland);
       expect(lakeKey, contains('@lake:at-test:'));
-      expect(inlandKey, '46.60,14.06@8000v6');
+      // The inland cell's square reaches the lake, so it names it too.
+      expect(inlandKey, startsWith('46.60,14.06@8000v6@near:at-test:'));
       expect(lakeKey, isNot(inlandKey));
-      // A cell row cached before the coverage was known does not answer
-      // for the lake site.
+      // A cell row cached before the coverage was known answers for
+      // neither: both now key by the lake.
       LakePackCoverage.locator = null;
       final before = repo(
         ScriptedSource(() => const BathymetryResolution.empty()),
@@ -814,7 +815,32 @@ void main() {
       await before.getGrid(shoreSite);
       LakePackCoverage.locator = _narrowLake();
       expect(await before.hasCachedAnswer(shoreSite), isFalse);
-      expect(await before.hasCachedAnswer(inland), isTrue);
+      expect(await before.hasCachedAnswer(inland), isFalse);
+    });
+
+    test('a map square the lake crosses off its centre keys by the lake, '
+        'and the sweep follows', () {
+      // Cell 46.64/14.10, centre 46.65/14.11: 2.5 km north of the shore,
+      // its 8 km square reaches over the lake.
+      const north = GeoPoint(46.645, 14.105);
+      final key = BathymetryRepository.keyFor(north);
+      expect(key, startsWith('46.64,14.10@8000v6@near:at-test:'));
+      expect(BathymetryRepository.isCurrentKey(key), isTrue);
+      // The plain cell row cached before the pack could serve it is stale.
+      expect(BathymetryRepository.isCurrentKey('46.64,14.10@8000v6'), isFalse);
+      // So is the square under an older revision.
+      LakePackCoverage.locator = _narrowLake(level: 439.3);
+      expect(BathymetryRepository.isCurrentKey(key), isFalse);
+      // Without coverage nothing can be judged, and nothing is lost.
+      LakePackCoverage.locator = null;
+      expect(BathymetryRepository.isCurrentKey(key), isTrue);
+      expect(BathymetryRepository.keyFor(north), '46.64,14.10@8000v6');
+      // A cell far from every lake keeps its plain key.
+      LakePackCoverage.locator = _narrowLake();
+      expect(
+        BathymetryRepository.keyFor(const GeoPoint(47.5, 14.1)),
+        '47.50,14.10@8000v6',
+      );
     });
 
     test('a corrected reference level misses the old rows', () async {

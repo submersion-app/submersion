@@ -90,6 +90,20 @@ void main() {
     expect(noOutline.waterAt(const GeoPoint(47.05, 9.05)), isNull);
   });
 
+  test('a square a lake crosses away from its centre finds that lake', () {
+    // 4 km east of ch-b's east shore (9.3), its 8 km square reaches back
+    // over the lake; a 500 m square does not.
+    const offShore = GeoPoint(47.05, 9.35);
+    expect(locator.waterAt(offShore), isNull);
+    expect(locator.waterNear(offShore, 4000)?.id, 'ch-b');
+    expect(locator.waterNear(offShore, 250), isNull);
+  });
+
+  test('of two lakes in one square the larger overlap wins', () {
+    // Between ch-a (9.0-9.1) and ch-b (9.2-9.3), nearer ch-b.
+    expect(locator.waterNear(const GeoPoint(47.05, 9.17), 4000)?.id, 'ch-b');
+  });
+
   test('a shore site east of a lake far north still matches', () {
     // At 63 N a degree of longitude is about 50 km; 140 m east of the shore
     // is 0.0028 degree, more than the latitude-based margin alone.

@@ -18,6 +18,11 @@ abstract final class LakePackCoverage {
   /// The pack water [point] lies in or next to; null without coverage.
   static LakeWater? waterAt(GeoPoint point) => locator?.waterAt(point);
 
+  /// The pack water that crosses most of the square [halfSpanMeters] around
+  /// [center]; null without coverage (see [LakeLocator.waterNear]).
+  static LakeWater? waterNear(GeoPoint center, double halfSpanMeters) =>
+      locator?.waterNear(center, halfSpanMeters);
+
   /// What a grid of [water] depends on besides the place: the archive (the
   /// start of its SHA-256) and the reference level depths are measured from.
   /// A new value means the cached grids of the water are out of date, so it

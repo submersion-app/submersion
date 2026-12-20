@@ -40,11 +40,17 @@ class LakePackSource implements BathymetrySource {
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
+    this.reachMeters = 4000,
   }) : _locator = locator,
        _tiles = tiles;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
+
+  /// Half the widest span requested (the 8 km base square): the probe claims
+  /// a point whose square a pack lake may cross, and the fetch then decides
+  /// with its own span.
+  final double reachMeters;
 
   /// The grid source id of [water]: origin source (for the caption), water
   /// and revision (archive and reference level, so grids of an old revision
@@ -80,9 +86,9 @@ class LakePackSource implements BathymetrySource {
   @override
   bool get global => false;
 
-  /// 0 for the same reason as swissBATHY3D: a point reaches this source
-  /// only inside a pack lake's outline, and a cell left unknown in the span
-  /// is land around it, not a survey gap.
+  /// 0 for the same reason as swissBATHY3D: a request reaches this source
+  /// only where a pack lake lies in its span, and a cell left unknown there
+  /// is land around the lake, not a survey gap.
   @override
   double get minKnownFraction => 0.0;
 
@@ -102,7 +108,10 @@ class LakePackSource implements BathymetrySource {
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
     final locator = await _knownLocator();
-    final water = locator?.waterAt(center);
+    // On the water, or with a lake crossing the square around it (a map
+    // square centred off a narrow lake, issue #1511).
+    final water =
+        locator?.waterAt(center) ?? locator?.waterNear(center, reachMeters);
     if (water == null) return null;
     final source = locator!.manifest.sourceById(water.sourceId);
     return SourceCapability(
@@ -117,9 +126,10 @@ class LakePackSource implements BathymetrySource {
     required double spanMeters,
   }) async {
     final locator = await _knownLocator();
-    final water = locator?.waterAt(center);
+    final water =
+        locator?.waterAt(center) ?? locator?.waterNear(center, spanMeters / 2);
     if (water == null) {
-      throw const BathymetryNoDataException('not in a lake pack lake');
+      throw const BathymetryNoDataException('no lake pack lake in the span');
     }
     final LakeTileRepository? repo;
     try {

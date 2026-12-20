@@ -60,4 +60,31 @@ class LakeLocator {
     }
     return nearest;
   }
+
+  /// The water whose outline crosses most of the square [halfSpanMeters]
+  /// around [center] (by the outlines' extents), or null when none does.
+  /// For a request whose centre lies off the water: an 8 km map square
+  /// that a narrow lake crosses away from its middle (issue #1511).
+  LakeWater? waterNear(GeoPoint center, double halfSpanMeters) {
+    final dLat = halfSpanMeters / 111195;
+    final cosLat = math.cos(center.latitude * math.pi / 180).abs();
+    final dLon = cosLat < 0.01 ? 180.0 : dLat / cosLat;
+    final south = center.latitude - dLat, north = center.latitude + dLat;
+    final west = center.longitude - dLon, east = center.longitude + dLon;
+    LakeWater? best;
+    var bestArea = 0.0;
+    for (final water in manifest.waters) {
+      final b = _outlines[water.id]?.bounds;
+      if (b == null) continue;
+      final width = math.min(east, b.east) - math.max(west, b.west);
+      final height = math.min(north, b.north) - math.max(south, b.south);
+      if (width <= 0 || height <= 0) continue;
+      final area = width * height;
+      if (area > bestArea) {
+        best = water;
+        bestArea = area;
+      }
+    }
+    return best;
+  }
 }
