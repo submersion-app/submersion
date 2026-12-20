@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -155,5 +156,133 @@ void main() {
     });
     final m = await client.fetchManifest();
     expect(client.fetchOutlines(m!), _fails(LakePackFailure.checksumMismatch));
+  });
+
+  group('size limits', () {
+    LakePackClient streaming(
+      Stream<List<int>> Function() outlines, {
+      int? outlinesSize,
+      int? contentLength,
+      Duration timeout = const Duration(seconds: 30),
+    }) => LakePackClient(
+      client: MockClient.streaming((req, _) async {
+        if (req.url == _outlinesUrl) {
+          return http.StreamedResponse(
+            outlines(),
+            200,
+            contentLength: contentLength,
+          );
+        }
+        return http.StreamedResponse(
+          Stream.value(utf8.encode(_manifest(outlinesSize: outlinesSize))),
+          200,
+        );
+      }),
+      url: _manifestUrl,
+      timeout: timeout,
+    );
+
+    test('an outlines body longer than declared stops streaming', () async {
+      // A wrong file at the outlines URL, such as a lake's PMTiles archive
+      // of hundreds of MB: an unbounded read would never end here.
+      var chunks = 0;
+      Stream<List<int>> endless() async* {
+        while (true) {
+          await Future<void>.value();
+          chunks++;
+          yield List<int>.filled(1024, 0x20);
+        }
+      }
+
+      final client = streaming(endless, outlinesSize: 4096);
+      final m = await client.fetchManifest();
+      await expectLater(
+        client.fetchOutlines(m!),
+        _fails(LakePackFailure.tooLarge),
+      );
+      // Five chunks of 1 KiB pass the 4096 bytes declared.
+      expect(chunks, lessThan(8));
+    });
+
+    test('a Content-Length over the limit is rejected unread', () async {
+      // The body itself would pass: only the header can have refused it.
+      final client = streaming(
+        () => Stream.value(_outlines),
+        contentLength: _outlines.length + 1,
+      );
+      final m = await client.fetchManifest();
+      await expectLater(
+        client.fetchOutlines(m!),
+        _fails(LakePackFailure.tooLarge),
+      );
+    });
+
+    test('a manifest over the limit is rejected', () async {
+      final client = _client(
+        (req) async => http.Response.bytes(
+          List<int>.filled(kLakePackManifestMaxBytes + 1, 0x20),
+          200,
+        ),
+      );
+      await expectLater(
+        client.fetchManifest(),
+        _fails(LakePackFailure.tooLarge),
+      );
+    });
+
+    test('outlines declared over the limit are never requested', () async {
+      var requested = false;
+      final client = _client((req) async {
+        if (req.url == _outlinesUrl) {
+          requested = true;
+          return http.Response.bytes(_outlines, 200);
+        }
+        return http.Response.bytes(
+          utf8.encode(_manifest(outlinesSize: kLakePackOutlinesMaxBytes + 1)),
+          200,
+        );
+      });
+      final m = await client.fetchManifest();
+      await expectLater(
+        client.fetchOutlines(m!),
+        _fails(LakePackFailure.tooLarge),
+      );
+      expect(requested, isFalse);
+    });
+
+    test('a slow download that keeps arriving is not cut off', () async {
+      // A chunk every 100 ms: the whole file takes more than twice the
+      // 300 ms timeout, which bounds only the wait for each chunk.
+      Stream<List<int>> slow() async* {
+        for (var i = 0; i < _outlines.length; i += 32) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          yield _outlines.sublist(i, math.min(i + 32, _outlines.length));
+        }
+      }
+
+      expect(_outlines.length, greaterThan(32 * 4));
+      final client = streaming(
+        slow,
+        timeout: const Duration(milliseconds: 300),
+      );
+      final m = await client.fetchManifest();
+      expect(await client.fetchOutlines(m!), hasLength(1));
+    });
+
+    test('a download that stalls times out', () async {
+      final body = StreamController<List<int>>()..add(_outlines.sublist(0, 10));
+      // Not awaited: the subscription is gone by then, and close only has
+      // to free the controller.
+      addTearDown(() => unawaited(body.close()));
+      final client = streaming(
+        () => body.stream,
+        timeout: const Duration(milliseconds: 50),
+      );
+      final m = await client.fetchManifest();
+      await expectLater(
+        client.fetchOutlines(m!),
+        _fails(LakePackFailure.network),
+      );
+    });
   });
 }

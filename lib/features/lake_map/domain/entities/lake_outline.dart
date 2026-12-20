@@ -225,5 +225,32 @@ List<GeoPoint> _ring(Object? value, String id) {
   // GeoJSON rings repeat their first point; close one that does not, so the
   // shore distance includes the closing edge.
   if (ring.first != ring.last) ring.add(ring.first);
+  if (!_enclosesArea(ring)) {
+    throw LakeOutlineException('$id: ring encloses no area');
+  }
   return ring;
+}
+
+/// Whether [ring] has three distinct vertices that are not on one line. A
+/// ring of one repeated point, or of points along a line, has no water
+/// inside, yet its edges would still count as a shore within reach of the
+/// dive sites around it.
+bool _enclosesArea(List<GeoPoint> ring) {
+  final a = ring.first;
+  GeoPoint? b;
+  for (final p in ring) {
+    if (p == a) continue;
+    if (b == null) {
+      b = p;
+      continue;
+    }
+    final abx = b.longitude - a.longitude, aby = b.latitude - a.latitude;
+    final apx = p.longitude - a.longitude, apy = p.latitude - a.latitude;
+    final cross = abx * apy - aby * apx;
+    // Compared with the edge lengths, so the rounding of coordinates that
+    // lie on one line does not count as a turn.
+    final scale = math.sqrt((abx * abx + aby * aby) * (apx * apx + apy * apy));
+    if (cross.abs() > 1e-9 * scale) return true;
+  }
+  return false;
 }
