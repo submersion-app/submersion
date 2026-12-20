@@ -75,10 +75,8 @@ class TankEditor extends ConsumerStatefulWidget {
   /// where a single template role would read as if it still applied.
   final bool showRole;
 
-  /// Whether a Surface Supply role makes this a hose row that hides and
-  /// stops reporting a cylinder's fields (issue #5753). Off for a bulk
-  /// template, whose role applies only when ticked: its size still goes to
-  /// every selected tank, and a hose it does make is cleared on save.
+  /// Whether a Surface Supply role makes this a hose row (issue #5753);
+  /// off for a bulk template, whose size goes to every tank it reaches.
   final bool hoseAware;
 
   /// Replaces the numbered "Tank N" header with this title and a stacked
@@ -661,9 +659,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           _buildPresetAndRoleRow(units),
           const SizedBox(height: 16),
 
-          // Volume, material, working pressure, and a save of them as a
-          // custom preset: a cylinder's alone, never a surface supply
-          // hose's (issue #5753).
+          // Size and its preset save: a cylinder's, never a hose's (#5753).
           if (!_isHose) ...[
             _buildTankSpecsRow(units),
             const SizedBox(height: 4),
@@ -759,12 +755,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
                 ),
               ),
       ),
-      // A hose is headed by its role, not as a numbered cylinder (#5753).
-      title:
-          headerTitle ??
-          (_isHose
-              ? _role.localizedName(context.l10n)
-              : context.l10n.diveLog_tank_title(widget.tankNumber)),
+      title: headerTitle ?? _numberOrRoleTitle,
       subtitle: gasMix.localizedName(context.l10n),
       actions: [
         // The bridge from the diver's gear to this tank (issue #2599): only

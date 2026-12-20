@@ -10,6 +10,12 @@ extension _HoseRow on _TankEditorState {
   /// still goes to every selected tank.
   bool get _isHose => widget.hoseAware && widget.showRole && !_role.isCylinder;
 
+  /// The header title with no host title: a hose by its role, not as a
+  /// numbered cylinder.
+  String get _numberOrRoleTitle => _isHose
+      ? _role.localizedName(context.l10n)
+      : context.l10n.diveLog_tank_title(widget.tankNumber);
+
   /// The tank a hose row reports: the hose's gas, role, name and
   /// regulators, and the computer identity it came with; none of a
   /// cylinder's data. The fields keep what was typed, so switching the role
