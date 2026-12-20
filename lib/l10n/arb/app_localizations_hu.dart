@@ -6566,6 +6566,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get courses_field_costCurrency => 'Pénznem';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (alapértelmezett)';
+  }
+
+  @override
   String get courses_field_location => 'Helyszín';
 
   @override

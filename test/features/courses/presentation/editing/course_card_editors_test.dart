@@ -333,15 +333,26 @@ void main() {
       expect(error.didExceedMaxLines, isFalse);
     });
 
-    testWidgets('no currency shows the default one', (tester) async {
+    testWidgets('no currency shows the default one, as the default', (
+      tester,
+    ) async {
       await pumpDetails(tester);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('course-edit-cost-currency')),
-          matching: find.text('USD'),
+          matching: find.text(l.courses_field_costCurrencyDefault('USD')),
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('picking the default clears a chosen currency', (tester) async {
+      final session = await pumpDetails(tester, costCurrency: 'GBP');
+      await tester.tap(find.byKey(const ValueKey('course-edit-cost-currency')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('currency-picker-inherit')));
+      await tester.pumpAndSettle();
+      expect(session.valueOf(courseCostCurrencyField), isNull);
     });
 
     testWidgets('a stored currency shows, and picking one sets it', (

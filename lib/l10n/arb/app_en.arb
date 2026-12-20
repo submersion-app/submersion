@@ -3981,6 +3981,15 @@
   },
   "courses_field_cost": "Cost",
   "courses_field_costCurrency": "Currency",
+  "courses_field_costCurrencyDefault": "{currency} (default)",
+  "@courses_field_costCurrencyDefault": {
+    "description": "The course cost's currency field when none is chosen: the diver's default currency code, marked as the default",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "courses_field_location": "Location",
   "courses_field_notes": "Notes",
   "courses_filter_all": "All",

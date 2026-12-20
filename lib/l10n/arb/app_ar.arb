@@ -2094,6 +2094,7 @@
   "courses_field_linkCertificationsHint": "ربط الاعتمادات المكتسبة من هذه الدورة",
   "courses_field_cost": "التكلفة",
   "courses_field_costCurrency": "العملة",
+  "courses_field_costCurrencyDefault": "{currency} (الافتراضية)",
   "courses_field_location": "الموقع",
   "courses_field_notes": "ملاحظات",
   "courses_filter_all": "الكل",

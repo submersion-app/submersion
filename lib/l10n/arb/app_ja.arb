@@ -2021,6 +2021,7 @@
   "courses_field_linkCertificationsHint": "このコースで取得した認定をリンク",
   "courses_field_cost": "費用",
   "courses_field_costCurrency": "通貨",
+  "courses_field_costCurrencyDefault": "{currency}（デフォルト）",
   "courses_field_location": "場所",
   "courses_field_notes": "メモ",
   "courses_filter_all": "すべて",

@@ -2174,6 +2174,7 @@
   "courses_field_linkCertificationsHint": "关联此课程获得的证书",
   "courses_field_cost": "费用",
   "courses_field_costCurrency": "币种",
+  "courses_field_costCurrencyDefault": "{currency}（默认）",
   "courses_field_location": "位置",
   "courses_field_notes": "备注",
   "courses_filter_all": "全部",

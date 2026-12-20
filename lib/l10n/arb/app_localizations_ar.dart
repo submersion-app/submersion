@@ -6702,6 +6702,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courses_field_costCurrency => 'العملة';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (الافتراضية)';
+  }
+
+  @override
   String get courses_field_location => 'الموقع';
 
   @override

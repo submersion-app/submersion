@@ -2094,6 +2094,7 @@
   "courses_field_linkCertificationsHint": "Koppel de certificeringen verdiend bij deze cursus",
   "courses_field_cost": "Kosten",
   "courses_field_costCurrency": "Valuta",
+  "courses_field_costCurrencyDefault": "{currency} (standaard)",
   "courses_field_location": "Locatie",
   "courses_field_notes": "Notities",
   "courses_filter_all": "Alle",

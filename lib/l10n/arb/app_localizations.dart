@@ -10225,6 +10225,12 @@ abstract class AppLocalizations {
   /// **'Currency'**
   String get courses_field_costCurrency;
 
+  /// The course cost's currency field when none is chosen: the diver's default currency code, marked as the default
+  ///
+  /// In en, this message translates to:
+  /// **'{currency} (default)'**
+  String courses_field_costCurrencyDefault(String currency);
+
   /// No description provided for @courses_field_location.
   ///
   /// In en, this message translates to:

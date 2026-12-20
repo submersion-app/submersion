@@ -6594,6 +6594,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get courses_field_costCurrency => 'Devise';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (par défaut)';
+  }
+
+  @override
   String get courses_field_location => 'Lieu';
 
   @override

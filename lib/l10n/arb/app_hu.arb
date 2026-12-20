@@ -2094,6 +2094,7 @@
   "courses_field_linkCertificationsHint": "Csatold a tanfolyamból szerzett képesítéseket",
   "courses_field_cost": "Költség",
   "courses_field_costCurrency": "Pénznem",
+  "courses_field_costCurrencyDefault": "{currency} (alapértelmezett)",
   "courses_field_location": "Helyszín",
   "courses_field_notes": "Jegyzetek",
   "courses_filter_all": "Összes",

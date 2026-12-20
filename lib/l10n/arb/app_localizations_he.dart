@@ -6431,6 +6431,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get courses_field_costCurrency => 'מטבע';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (ברירת מחדל)';
+  }
+
+  @override
   String get courses_field_location => 'מיקום';
 
   @override

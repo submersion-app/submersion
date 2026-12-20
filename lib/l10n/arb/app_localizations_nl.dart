@@ -6545,6 +6545,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get courses_field_costCurrency => 'Valuta';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (standaard)';
+  }
+
+  @override
   String get courses_field_location => 'Locatie';
 
   @override

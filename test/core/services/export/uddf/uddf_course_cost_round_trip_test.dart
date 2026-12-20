@@ -87,4 +87,20 @@ void main() {
       expect(UddfImportParsers.parseCourse(course)['cost'], isNull);
     });
   }
+
+  // The editor and the agent refuse a cost below zero, so a file holding
+  // one imports no cost rather than one the Details card would reject.
+  test('a negative cost imports as none', () {
+    final course = XmlDocument.parse(
+      '<course><name>Rescue</name><cost>-20</cost></course>',
+    ).rootElement;
+    expect(UddfImportParsers.parseCourse(course)['cost'], isNull);
+  });
+
+  test('a cost of zero imports as zero', () {
+    final course = XmlDocument.parse(
+      '<course><name>Rescue</name><cost>0</cost></course>',
+    ).rootElement;
+    expect(UddfImportParsers.parseCourse(course)['cost'], 0);
+  });
 }

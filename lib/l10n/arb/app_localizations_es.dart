@@ -6581,6 +6581,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get courses_field_costCurrency => 'Moneda';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (predeterminada)';
+  }
+
+  @override
   String get courses_field_location => 'Ubicación';
 
   @override

@@ -6316,6 +6316,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_field_costCurrency => '通貨';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（デフォルト）';
+  }
+
+  @override
   String get courses_field_location => '場所';
 
   @override

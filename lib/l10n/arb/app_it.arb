@@ -2094,6 +2094,7 @@
   "courses_field_linkCertificationsHint": "Collega le certificazioni ottenute da questo corso",
   "courses_field_cost": "Costo",
   "courses_field_costCurrency": "Valuta",
+  "courses_field_costCurrencyDefault": "{currency} (predefinita)",
   "courses_field_location": "Località",
   "courses_field_notes": "Note",
   "courses_filter_all": "Tutti",

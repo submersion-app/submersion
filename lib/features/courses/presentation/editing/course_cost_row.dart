@@ -92,9 +92,12 @@ class _CourseCostRowState extends ConsumerState<CourseCostRow>
             ),
             const SizedBox(width: 16),
             Expanded(
+              // None is the diver's default, shown as such; the picker's
+              // default entry takes a chosen currency back to it.
               child: CurrencyPickerField(
                 key: const ValueKey('course-edit-cost-currency'),
-                value: currency ?? fallback,
+                value: currency,
+                inheritLabel: l10n.courses_field_costCurrencyDefault(fallback),
                 label: l10n.courses_field_costCurrency,
                 onChanged: (code) =>
                     widget.session.set(courseCostCurrencyField, code),

@@ -2120,6 +2120,7 @@
   "courses_field_linkCertificationsHint": "Verknüpfe die Zertifizierungen, die aus diesem Kurs erworben wurden",
   "courses_field_cost": "Kosten",
   "courses_field_costCurrency": "Währung",
+  "courses_field_costCurrencyDefault": "{currency} (Standard)",
   "courses_field_location": "Ort",
   "courses_field_notes": "Notizen",
   "courses_filter_all": "Alle",

@@ -2094,6 +2094,7 @@
   "courses_field_linkCertificationsHint": "קשר את ההסמכות שהושגו מקורס זה",
   "courses_field_cost": "עלות",
   "courses_field_costCurrency": "מטבע",
+  "courses_field_costCurrencyDefault": "{currency} (ברירת מחדל)",
   "courses_field_location": "מיקום",
   "courses_field_notes": "הערות",
   "courses_filter_all": "הכל",

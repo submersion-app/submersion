@@ -6213,6 +6213,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_field_costCurrency => '币种';
 
   @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（默认）';
+  }
+
+  @override
   String get courses_field_location => '位置';
 
   @override
