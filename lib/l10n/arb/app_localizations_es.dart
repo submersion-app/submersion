@@ -32451,6 +32451,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_speciesId_model => 'Modelo';
 
   @override
+  String get settings_speciesId_diverModel =>
+      'Encontrar buceadores en las fotos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marca a los buceadores en tus fotos para que puedas decir quién es cada uno.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Sin descargar';
 
   @override
@@ -61369,6 +61377,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Pez sin nombre';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Buceador sin nombre, toca para nombrarlo';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Buceador sin nombre';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62085,6 +62100,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => '¿Quién es?';
+
+  @override
+  String get media_people_dismissMark => 'No preguntar por esta persona';
 
   @override
   String get media_people_searchHint => 'Buscar compañeros';

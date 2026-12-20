@@ -11,11 +11,16 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
+import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
+import 'package:submersion/features/media/presentation/providers/media_diver_dismissal_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_labels.dart';
@@ -120,6 +125,8 @@ void main() {
     double bottomInset = 0,
     Offset pan = Offset.zero,
     bool centred = false,
+    List<DetectedBox> diverMarks = const [],
+    List<MediaPersonChip> people = const [],
   }) async {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
@@ -138,6 +145,9 @@ void main() {
           labelModeNotifierProvider.overrideWith(
             (ref) => LabelModeNotifier.unstored(mode),
           ),
+          diverMarksProvider('m1').overrideWith((ref) async => diverMarks),
+          diverDismissalsProvider('m1').overrideWith((ref) async => const []),
+          mediaPeopleChipsProvider('m1').overrideWith((ref) async => people),
         ],
         child: Align(
           alignment: Alignment.topLeft,
@@ -175,6 +185,49 @@ void main() {
     expect(find.text('Queen Parrotfish'), findsNWidgets(2));
     expect(dot('u'), findsOneWidget);
     expect(dot('v'), findsNothing);
+  });
+
+  testWidgets('a diver mark hides the unnamed fish dot on the same diver, '
+      'never a named pill (issue #5887)', (tester) async {
+    diverDetectionEnabled = true;
+    addTearDown(resetDiverDetectionEnabled);
+    await pump(
+      tester,
+      diverMarks: [
+        DetectedBox(box: unnamed.box, score: 0.9),
+        DetectedBox(box: tagged.box, score: 0.8),
+      ],
+    );
+
+    expect(dot('u'), findsNothing);
+    expect(pill('t'), findsOneWidget);
+    expect(pill('s'), findsOneWidget);
+  });
+
+  testWidgets('a named diver keeps the unnamed fish dot hidden '
+      '(issue #5887)', (tester) async {
+    diverDetectionEnabled = true;
+    addTearDown(resetDiverDetectionEnabled);
+    final b = unnamed.box;
+    await pump(
+      tester,
+      diverMarks: [DetectedBox(box: b, score: 0.9)],
+      people: [
+        MediaPersonChip(
+          tag: MediaPersonTag(
+            id: 'tag1',
+            mediaId: 'm1',
+            buddyId: 'alex',
+            box: FaceBox(x: b.x, y: b.y, width: b.width, height: b.height),
+            createdAt: DateTime.utc(2026, 12, 19),
+            updatedAt: DateTime.utc(2026, 12, 19),
+          ),
+          buddyName: 'Alex',
+        ),
+      ],
+    );
+
+    expect(dot('u'), findsNothing);
   });
 
   testWidgets('all life dots a vague animal too', (tester) async {

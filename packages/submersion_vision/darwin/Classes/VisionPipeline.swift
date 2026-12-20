@@ -314,6 +314,18 @@ final class VisionPipeline {
     return reply
   }
 
+  /// Only the people detector over one photo (issue #5887): the diver
+  /// check of a photo already scanned for animals. `people` is absent when
+  /// the people detector does not run, as in [analyze].
+  func detectPeopleOnly(_ args: [String: Any]) throws -> [String: Any] {
+    guard settings != nil else { throw VisionError.notLoaded }
+    let image = try Self.decode(args)
+    var reply: [String: Any] = ["imageWidth": image.width, "imageHeight": image.height]
+    if let people = detectPeople(in: image) { reply["people"] = Self.channelBoxes(people) }
+    if let failure = peopleFailure { reply["peopleFailure"] = failure }
+    return reply
+  }
+
   /// The detectors over an already decoded frame (a video's, issue #4675),
   /// merged when there are two.
   func detectBoxes(in image: CGImage) throws -> [Box] {

@@ -218,6 +218,12 @@ mixin PhotoViewerEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       session.valueOf(photoPeopleField).prunedTo(stored.people),
     );
     prune(
+      photoDiverDismissalsField,
+      session
+          .valueOf(photoDiverDismissalsField)
+          .prunedTo(stored.diverDismissals),
+    );
+    prune(
       photoTagsField,
       session.valueOf(photoTagsField).prunedTo(stored.tags),
     );

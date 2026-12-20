@@ -1,5 +1,6 @@
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -16,8 +17,10 @@ class PhotoRecordReader {
     required MediaPeopleRepository people,
     required TagLinkRepository tags,
     MediaGearRepository? gear,
+    MediaDiverDismissalRepository? dismissals,
   }) : _media = media,
        _gear = gear ?? MediaGearRepository(),
+       _dismissals = dismissals ?? MediaDiverDismissalRepository(),
        _species = species,
        _people = people,
        _tags = tags;
@@ -27,6 +30,7 @@ class PhotoRecordReader {
   final MediaPeopleRepository _people;
   final TagLinkRepository _tags;
   final MediaGearRepository _gear;
+  final MediaDiverDismissalRepository _dismissals;
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -39,10 +43,12 @@ class PhotoRecordReader {
     final people = await _people.getChipsForMedia(mediaId, diverId: diverId);
     final tags = await _tags.getTagsFor(mediaId);
     final gearIds = await _gear.gearIdsFor(mediaId);
+    final dismissals = await _dismissals.forMedia(mediaId);
     final diveId = item.diveId;
     return PhotoRecord(
       tags: tags,
       gearIds: gearIds,
+      diverDismissals: dismissals,
       item: item,
       species: species,
       people: people,

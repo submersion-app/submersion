@@ -31919,6 +31919,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_speciesId_model => 'Model';
 
   @override
+  String get settings_speciesId_diverModel => 'Find divers in photos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marks the divers on your photos, so you can say who each one is.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Not downloaded';
 
   @override
@@ -60387,6 +60394,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unnamed fish';
 
   @override
+  String get media_species_unnamedDiver => 'Unnamed diver, tap to name';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unnamed diver';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61093,6 +61106,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Who is this?';
+
+  @override
+  String get media_people_dismissMark => 'Don\'t ask about this one';
 
   @override
   String get media_people_searchHint => 'Search buddies';

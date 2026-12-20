@@ -30992,6 +30992,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_speciesId_model => 'モデル';
 
   @override
+  String get settings_speciesId_diverModel => '写真のダイバーを見つける';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      '写真のダイバーに印を付け、それぞれが誰かを指定できるようにします。';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => '未ダウンロード';
 
   @override
@@ -58739,6 +58746,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_unnamedFishLocked => '名前のない魚';
 
   @override
+  String get media_species_unnamedDiver => '名前のないダイバー、タップして名前を付ける';
+
+  @override
+  String get media_species_unnamedDiverLocked => '名前のないダイバー';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59428,6 +59441,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'この人は誰ですか？';
+
+  @override
+  String get media_people_dismissMark => 'この人については尋ねない';
 
   @override
   String get media_people_searchHint => 'バディを検索';

@@ -85,6 +85,10 @@ class FakeFrames implements FrameReader {
 }
 
 class FakeWorker implements OnnxWorkerHandle {
+  @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) =>
+      throw UnimplementedError();
+
   int detected = 0;
   int loads = 0;
   int unloads = 0;

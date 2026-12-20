@@ -32830,6 +32830,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_speciesId_model => 'النموذج';
 
   @override
+  String get settings_speciesId_diverModel => 'العثور على الغواصين في الصور';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'يضع علامة على الغواصين في صورك لتحدد من يكون كل منهم.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'لم يُنزَّل';
 
   @override
@@ -62275,6 +62282,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'سمكة بلا اسم';
 
   @override
+  String get media_species_unnamedDiver => 'غواص بلا اسم، اضغط لتسميته';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'غواص بلا اسم';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -63058,6 +63071,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'من هذا؟';
+
+  @override
+  String get media_people_dismissMark => 'لا تسأل عن هذا الشخص';
 
   @override
   String get media_people_searchHint => 'البحث عن رفاق';

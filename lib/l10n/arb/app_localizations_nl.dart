@@ -32241,6 +32241,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_speciesId_model => 'Model';
 
   @override
+  String get settings_speciesId_diverModel => 'Duikers in foto\'s vinden';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Markeert de duikers op je foto\'s, zodat je kunt zeggen wie wie is.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Niet gedownload';
 
   @override
@@ -60938,6 +60945,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Naamloze vis';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Naamloze duiker, tik om een naam te geven';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Naamloze duiker';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61649,6 +61663,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Wie is dit?';
+
+  @override
+  String get media_people_dismissMark => 'Niet meer naar vragen';
 
   @override
   String get media_people_searchHint => 'Buddies zoeken';

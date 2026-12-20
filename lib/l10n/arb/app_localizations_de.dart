@@ -32375,6 +32375,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_speciesId_model => 'Modell';
 
   @override
+  String get settings_speciesId_diverModel => 'Taucher in Fotos finden';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Markiert die Taucher auf deinen Fotos, damit du sagen kannst, wer wer ist.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Nicht heruntergeladen';
 
   @override
@@ -61180,6 +61187,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unbenannter Fisch';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Unbenannter Taucher, zum Benennen tippen';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unbenannter Taucher';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61893,6 +61907,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Wer ist das?';
+
+  @override
+  String get media_people_dismissMark => 'Nicht mehr fragen';
 
   @override
   String get media_people_searchHint => 'Tauchpartner suchen';

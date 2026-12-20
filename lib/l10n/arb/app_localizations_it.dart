@@ -32463,6 +32463,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_speciesId_model => 'Modello';
 
   @override
+  String get settings_speciesId_diverModel => 'Trova i subacquei nelle foto';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Segna i subacquei nelle tue foto, così puoi dire chi è ciascuno.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Non scaricato';
 
   @override
@@ -61325,6 +61332,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Pesce senza nome';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Subacqueo senza nome, tocca per dargli un nome';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Subacqueo senza nome';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62042,6 +62056,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Chi è?';
+
+  @override
+  String get media_people_dismissMark => 'Non chiedere di questa persona';
 
   @override
   String get media_people_searchHint => 'Cerca compagni';

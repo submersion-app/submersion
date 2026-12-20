@@ -31649,6 +31649,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_speciesId_model => 'מודל';
 
   @override
+  String get settings_speciesId_diverModel => 'מציאת צוללים בתמונות';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'מסמן את הצוללים בתמונות שלך כדי שתוכל לומר מי כל אחד מהם.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'לא הורד';
 
   @override
@@ -60042,6 +60049,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'דג ללא שם';
 
   @override
+  String get media_species_unnamedDiver => 'צולל ללא שם, הקש כדי לתת שם';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'צולל ללא שם';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60741,6 +60754,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'מי זה?';
+
+  @override
+  String get media_people_dismissMark => 'אל תשאל על האדם הזה';
 
   @override
   String get media_people_searchHint => 'חיפוש חברי צוללים';

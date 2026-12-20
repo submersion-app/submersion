@@ -48,6 +48,9 @@ const demoCoverageExclusions = <String, String>{
       'made by the marine life model on a device that analysed the media',
   'media_identification_crops':
       'crops the marine life model cut from the media it analysed',
+  'media_diver_dismissals':
+      'divers the people model found on a device that analysed the media; '
+      'the demo photos show marine life, not divers',
   'dive_safety_reviews': 'computed by the app when a dive is opened',
   'dive_safety_findings': 'computed by the app when a dive is opened',
   'species_covers': 'a diver choosing a cover crop on a species page',
