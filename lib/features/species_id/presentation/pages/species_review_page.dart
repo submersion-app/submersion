@@ -156,7 +156,11 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
           ],
           bottom: rows.isEmpty
               ? null
-              : SpeciesReviewProgress(done: done, total: rows.length),
+              : SpeciesReviewProgress(
+                  done: done,
+                  total: rows.length,
+                  height: SpeciesReviewProgress.heightFor(context),
+                ),
         ),
         body: groupsAsync.isLoading && groupsAsync.value == null
             ? const Center(child: CircularProgressIndicator())

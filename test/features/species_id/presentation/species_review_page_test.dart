@@ -564,6 +564,20 @@ void main() {
     expect(find.text('Rock Beauty'), findsOneWidget);
   });
 
+  testWidgets('with large text the progress line takes the room it needs, '
+      'not the title\'s (issue #5996)', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(tester, taggedRows: [tagRow]);
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(NavigationToolbar)).height,
+      kToolbarHeight,
+    );
+    expect(find.text('Answered 0 of 1'), findsOneWidget);
+  });
+
   testWidgets('nothing to review', (tester) async {
     await pump(tester, taggedRows: const []);
     expect(find.text('Nothing to review'), findsOneWidget);
