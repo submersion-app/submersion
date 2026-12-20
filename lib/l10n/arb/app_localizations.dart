@@ -116388,6 +116388,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// Media Sources row and page title for shared Synology Photos albums; Synology Photos is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Synology Photos'**
+  String get settings_synology_title;
+
+  /// Media Sources row subtitle for shared Synology Photos albums
+  ///
+  /// In en, this message translates to:
+  /// **'Link shared albums from your Synology NAS to dives'**
+  String get settings_synology_subtitle;
+
+  /// Explanation at the top of the Synology Photos page
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion links the photos and videos of shared Synology Photos albums that were taken during your dives. The photos stay on your NAS. A photo that several of your albums share appears only once.'**
+  String get settings_synology_description;
+
+  /// Synology Photos page: heading of the short guide on sharing an album
+  ///
+  /// In en, this message translates to:
+  /// **'How to share an album'**
+  String get settings_synology_howToTitle;
+
+  /// Synology Photos page: the guide on sharing an album as a link; Share and Share link are the names Synology Photos uses
+  ///
+  /// In en, this message translates to:
+  /// **'In Synology Photos, open the album, choose Share, turn on the share link and copy it. A password is optional. An album with a tag filter, such as \"Diving\", picks up new photos by itself.'**
+  String get settings_synology_howToSteps;
+
+  /// Synology Photos page: heading of the list of subscribed shared albums
+  ///
+  /// In en, this message translates to:
+  /// **'Shared albums'**
+  String get settings_synology_albumsTitle;
+
+  /// Synology Photos page: list title when no shared album is subscribed
+  ///
+  /// In en, this message translates to:
+  /// **'No shared album yet'**
+  String get settings_synology_emptyTitle;
+
+  /// Synology Photos page: list subtitle when no shared album is subscribed
+  ///
+  /// In en, this message translates to:
+  /// **'Add an album with its share link.'**
+  String get settings_synology_emptySubtitle;
+
+  /// Synology Photos page: button that opens the page to add a shared album
+  ///
+  /// In en, this message translates to:
+  /// **'Add album'**
+  String get settings_synology_addAlbum;
+
+  /// Title of the page that adds a shared Synology Photos album
+  ///
+  /// In en, this message translates to:
+  /// **'Add shared album'**
+  String get media_synologyAdd_title;
+
+  /// Add shared album page: label of the field for the album's share link
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get media_synologyAdd_linkLabel;
+
+  /// Add shared album page: hint shown before a link was read
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the album\'s share link and read it.'**
+  String get media_synologyAdd_idle;
 }
 
 class _AppLocalizationsDelegate

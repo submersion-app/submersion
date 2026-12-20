@@ -75178,4 +75178,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'États-Unis';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Associer les albums partagés de votre NAS Synology aux plongées';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion associe les photos et vidéos des albums Synology Photos partagés prises pendant vos plongées. Les photos restent sur votre NAS. Une photo présente dans plusieurs de vos albums n\'apparaît qu\'une fois.';
+
+  @override
+  String get settings_synology_howToTitle => 'Comment partager un album';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'Dans Synology Photos, ouvrez l\'album, choisissez Partager, activez le lien de partage et copiez-le. Le mot de passe est facultatif. Un album avec un filtre de tag, comme \"Plongée\", ajoute les nouvelles photos de lui-même.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Albums partagés';
+
+  @override
+  String get settings_synology_emptyTitle => 'Aucun album partagé';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Ajoutez un album avec son lien de partage.';
+
+  @override
+  String get settings_synology_addAlbum => 'Ajouter un album';
+
+  @override
+  String get media_synologyAdd_title => 'Ajouter un album partagé';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Lien de partage';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Collez le lien de partage de l\'album et lisez-le.';
 }

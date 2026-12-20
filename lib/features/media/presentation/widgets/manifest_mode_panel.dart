@@ -26,11 +26,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/repositories/synology_nas_rows.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
 import 'package:submersion/features/media/data/services/network_import_targets.dart';
+import 'package:submersion/features/media/data/services/synology_cross_album.dart';
 import 'package:submersion/features/media/data/synology/synology_album_source.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/import_candidate.dart';
@@ -52,7 +55,19 @@ import 'package:submersion/l10n/l10n_extension.dart';
 const List<PollIntervalOption> _kPollIntervals = kPollIntervalOptions;
 
 class ManifestModePanel extends ConsumerStatefulWidget {
-  const ManifestModePanel({super.key});
+  const ManifestModePanel({
+    super.key,
+    this.urlLabel,
+    this.urlHint,
+    this.idleHint,
+  });
+
+  /// The URL field's label, its hint and the text shown before anything
+  /// was read; null keeps the manifest wording. The Synology Photos page
+  /// asks for a share link instead (issue #5984).
+  final String? urlLabel;
+  final String? urlHint;
+  final String? idleHint;
 
   @override
   ConsumerState<ManifestModePanel> createState() => _ManifestModePanelState();
@@ -102,7 +117,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             final pipeline = ref.read(networkFetchPipelineProvider);
             final prepared = await _prepareCommit(preview);
             final resolved = await pipeline.resolveManifestEntries(
-              prepared.plan.fresh,
+              prepared.fresh,
             );
             Future<ImportReviewResult> confirm(
               Map<String, MediaAttachTarget> targets,
@@ -114,6 +129,11 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
               adopted = await applyManifestAdoption(
                 ref.read(mediaRepositoryProvider),
                 prepared.plan,
+                sub.id,
+              );
+              adopted += await takeOverSynologyRows(
+                ref.read(mediaRepositoryProvider),
+                prepared.cross.takeOver,
                 sub.id,
               );
               final requests = requestsFromReview(resolved, targets);
@@ -190,7 +210,19 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   /// Pasting a feed that is already subscribed must not open a second
   /// subscription: each one keys its rows on its own id, so both would
   /// import every entry and every photo would appear twice.
-  Future<({ManifestSubscription? existing, ManifestAdoptionPlan plan})>
+  ///
+  /// A shared album's entries are also checked against the other albums of
+  /// its NAS (issue #5983): a photo one of them holds is not imported again,
+  /// and a row one of them dropped is taken over. [fresh] is what is left to
+  /// import.
+  Future<
+    ({
+      ManifestSubscription? existing,
+      ManifestAdoptionPlan plan,
+      CrossAlbumPlan cross,
+      List<ManifestEntry> fresh,
+    })
+  >
   _prepareCommit(ManifestTabShowingPreview preview) async {
     final mediaRepo = ref.read(mediaRepositoryProvider);
     final existing = await ref
@@ -200,7 +232,22 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
         ? preview.result.entries
         : await entriesNotYetIn(mediaRepo, existing.id, preview.result.entries);
     final plan = await planManifestAdoption(mediaRepo, pending);
-    return (existing: existing, plan: plan);
+    final share = SynologyShareLink.tryParseShareUrl(preview.url);
+    final cross = share == null
+        ? CrossAlbumPlan.empty
+        : planSynologyCrossAlbum(
+            plan.fresh,
+            await SynologyNasRows().otherAlbumsOf(
+              share,
+              excludeSubscriptionId: existing?.id ?? '',
+            ),
+          );
+    return (
+      existing: existing,
+      plan: plan,
+      cross: cross,
+      fresh: share == null ? plan.fresh : cross.fresh,
+    );
   }
 
   /// The subscription an import writes under: the one that already reads
@@ -258,7 +305,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             final pipeline = ref.read(networkFetchPipelineProvider);
             final prepared = await _prepareCommit(preview);
             final resolved = await pipeline.resolveManifestEntries(
-              prepared.plan.fresh,
+              prepared.fresh,
             );
             final decided = await requestsForConfidentMatches(
               resolved,
@@ -274,6 +321,11 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             adopted = await applyManifestAdoption(
               ref.read(mediaRepositoryProvider),
               prepared.plan,
+              sub.id,
+            );
+            adopted += await takeOverSynologyRows(
+              ref.read(mediaRepositoryProvider),
+              prepared.cross.takeOver,
               sub.id,
             );
             committedMediaIds = await pipeline.insertResolved(
@@ -346,12 +398,12 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => isFetching ? null : _fetch(),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             // TODO(media): l10n
-            labelText: 'Manifest URL',
+            labelText: widget.urlLabel ?? 'Manifest URL',
             // TODO(media): l10n
-            hintText: 'https://example.com/manifest.json',
-            border: OutlineInputBorder(),
+            hintText: widget.urlHint ?? 'https://example.com/manifest.json',
+            border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 12),
@@ -366,7 +418,11 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
         ),
         const SizedBox(height: 16),
         Expanded(
-          child: _Body(state: state, onImport: _commit),
+          child: _Body(
+            state: state,
+            onImport: _commit,
+            idleHint: widget.idleHint,
+          ),
         ),
       ],
     );
@@ -376,20 +432,21 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
 /// State-driven body of the panel — separated out so the `switch` over the
 /// sealed [ManifestTabState] reads top-to-bottom in one place.
 class _Body extends ConsumerWidget {
-  const _Body({required this.state, required this.onImport});
+  const _Body({required this.state, required this.onImport, this.idleHint});
 
   final ManifestTabState state;
   final Future<void> Function() onImport;
+  final String? idleHint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     switch (state) {
       case ManifestTabIdle():
-        // TODO(media): l10n
-        return const Align(
+        return Align(
           alignment: Alignment.topLeft,
-          child: Text('Paste a manifest URL to begin.'),
+          // TODO(media): l10n
+          child: Text(idleHint ?? 'Paste a manifest URL to begin.'),
         );
       case ManifestTabFetching():
         return const Center(child: CircularProgressIndicator());

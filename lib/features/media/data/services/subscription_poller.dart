@@ -126,7 +126,19 @@ class SubscriptionPoller {
   }) async {
     final link = SynologyShareLink.tryParseShareUrl(manifestUrl);
     if (link == null) return;
-    for (final other in await subscriptions.listAllActive()) {
+    final List<ManifestSubscription> active;
+    try {
+      active = await subscriptions.listAllActive();
+    } on Object catch (e, st) {
+      // The hand-over waits for the albums' next poll.
+      _log.warning(
+        'Could not list the albums to poll',
+        error: e,
+        stackTrace: st,
+      );
+      return;
+    }
+    for (final other in active) {
       if (other.id == exceptSubscriptionId) continue;
       final otherLink = SynologyShareLink.tryParseShareUrl(other.manifestUrl);
       if (otherLink == null || otherLink.nasKey != link.nasKey) continue;

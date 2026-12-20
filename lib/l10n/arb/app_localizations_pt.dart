@@ -74998,4 +74998,45 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EUA';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Associar álbuns partilhados do seu NAS Synology aos mergulhos';
+
+  @override
+  String get settings_synology_description =>
+      'O Submersion associa as fotos e vídeos dos álbuns partilhados do Synology Photos tirados durante os seus mergulhos. As fotos ficam no seu NAS. Uma foto presente em vários álbuns aparece apenas uma vez.';
+
+  @override
+  String get settings_synology_howToTitle => 'Como partilhar um álbum';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'No Synology Photos, abra o álbum, escolha Partilhar, ative a ligação de partilha e copie-a. A palavra-passe é opcional. Um álbum com filtro de etiqueta, como \"Mergulho\", recebe as fotos novas sozinho.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Álbuns partilhados';
+
+  @override
+  String get settings_synology_emptyTitle => 'Ainda sem álbuns partilhados';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Adicione um álbum com a sua ligação de partilha.';
+
+  @override
+  String get settings_synology_addAlbum => 'Adicionar álbum';
+
+  @override
+  String get media_synologyAdd_title => 'Adicionar álbum partilhado';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Ligação de partilha';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Cole a ligação de partilha do álbum e leia-a.';
 }

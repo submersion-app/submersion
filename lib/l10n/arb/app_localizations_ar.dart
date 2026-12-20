@@ -76280,4 +76280,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'ربط الألبومات المشتركة من جهاز Synology NAS الخاص بك بالغطسات';
+
+  @override
+  String get settings_synology_description =>
+      'يربط Submersion صور ومقاطع فيديو ألبومات Synology Photos المشتركة التي التُقطت أثناء غطساتك. تبقى الصور على جهاز NAS الخاص بك. تظهر الصورة الموجودة في عدة ألبومات مرة واحدة فقط.';
+
+  @override
+  String get settings_synology_howToTitle => 'كيفية مشاركة ألبوم';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'في Synology Photos، افتح الألبوم واختر مشاركة، ثم فعّل رابط المشاركة وانسخه. كلمة المرور اختيارية. الألبوم الذي يستخدم عامل تصفية بالوسوم، مثل \"غوص\"، يضيف الصور الجديدة تلقائيًا.';
+
+  @override
+  String get settings_synology_albumsTitle => 'الألبومات المشتركة';
+
+  @override
+  String get settings_synology_emptyTitle => 'لا توجد ألبومات مشتركة بعد';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'أضف ألبومًا باستخدام رابط المشاركة الخاص به.';
+
+  @override
+  String get settings_synology_addAlbum => 'إضافة ألبوم';
+
+  @override
+  String get media_synologyAdd_title => 'إضافة ألبوم مشترك';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'رابط المشاركة';
+
+  @override
+  String get media_synologyAdd_idle => 'الصق رابط مشاركة الألبوم ثم اقرأه.';
 }

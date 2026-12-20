@@ -11,6 +11,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
+import 'package:submersion/features/media/data/services/synology_cross_album.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
@@ -175,7 +176,20 @@ class ManifestDuplicateMerger {
   /// Merges [pairs]; how many missing rows were removed. A pair that fails
   /// to carry over keeps both rows as they were, so nothing the diver gave
   /// it is lost; the next poll tries again.
-  Future<int> merge(List<ManifestDuplicate> pairs) async {
+  Future<int> merge(List<ManifestDuplicate> pairs) =>
+      _mergeAll(pairs, crossAlbum: false);
+
+  /// Merges copies of one photo that two albums of a Synology NAS hold
+  /// (issue #5983): each pair's `missing` is the copy, active or not, and
+  /// `twin` the row that keeps the photo. Carried over as [merge] carries
+  /// it; how many copies were removed.
+  Future<int> mergeAcrossAlbums(List<ManifestDuplicate> pairs) =>
+      _mergeAll(pairs, crossAlbum: true);
+
+  Future<int> _mergeAll(
+    List<ManifestDuplicate> pairs, {
+    required bool crossAlbum,
+  }) async {
     if (pairs.isEmpty) return 0;
     final db = _database();
     final named = <String, List<String>>{};
@@ -186,7 +200,8 @@ class ManifestDuplicateMerger {
         var count = 0;
         for (final pair in pairs) {
           try {
-            Future<List<String>?> work() => _mergePair(db, pair);
+            Future<List<String>?> work() =>
+                _mergePair(db, pair, crossAlbum: crossAlbum);
             final promote = db == null
                 ? await work()
                 : await db.transaction(work);
@@ -230,20 +245,29 @@ class ManifestDuplicateMerger {
   /// crops are to move, or null when the pair is no longer one (the missing
   /// row went or came back, the twin went missing too, or either row moved
   /// to another subscription or item).
+  ///
+  /// A cross-album pair ([crossAlbum]) is still one while both rows name the
+  /// same NAS item from different albums and the keeper is active; the copy
+  /// may be active too.
   Future<List<String>?> _mergePair(
     AppDatabase? db,
-    ManifestDuplicate pair,
-  ) async {
+    ManifestDuplicate pair, {
+    required bool crossAlbum,
+  }) async {
     final missing = await _media.getMediaById(pair.missing.id);
     final twin = await _media.getMediaById(pair.twin.id);
-    if (missing == null || !missing.isOrphaned) return null;
-    if (twin == null || twin.isOrphaned) return null;
-    if (!stillManifestDuplicate(
-      missing,
-      twin,
-      subscriptionId: pair.missing.subscriptionId,
-    )) {
-      return null;
+    if (missing == null || twin == null) return null;
+    if (crossAlbum) {
+      if (!stillSynologyCrossAlbumCopy(missing, twin)) return null;
+    } else {
+      if (!missing.isOrphaned || twin.isOrphaned) return null;
+      if (!stillManifestDuplicate(
+        missing,
+        twin,
+        subscriptionId: pair.missing.subscriptionId,
+      )) {
+        return null;
+      }
     }
     final sameDive = missing.diveId != null && missing.diveId == twin.diveId;
 

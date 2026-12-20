@@ -38,6 +38,7 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/manifest_subscription_card.dart';
+import 'package:submersion/features/media/presentation/widgets/synology_photos_logo.dart';
 
 import '../../../../helpers/l10n_test_helpers.dart';
 
@@ -115,6 +116,18 @@ class _FakeRepo implements ManifestSubscriptionRepository {
 
 class _FakePoller implements SubscriptionPoller {
   final List<String> calls = <String>[];
+
+  /// The albums whose NAS was polled for a hand-over (issue #5983).
+  final List<({String url, String? except})> handOvers = [];
+
+  @override
+  Future<void> pollOtherAlbumsOnNas(
+    String manifestUrl,
+    DateTime now, {
+    String? exceptSubscriptionId,
+  }) async {
+    handOvers.add((url: manifestUrl, except: exceptSubscriptionId));
+  }
 
   @override
   Future<bool> pollNow(String subscriptionId, DateTime now) async {
@@ -331,7 +344,9 @@ void main() {
       final creds = _FakeCredentials();
       await tester.pumpWidget(
         _wrap(
-          const ManifestSubscriptionCard(),
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
           repo: repo,
           poller: poller,
           credentials: creds,
@@ -364,7 +379,9 @@ void main() {
       final creds = _FakeCredentials(saveError: StateError('keychain locked'));
       await tester.pumpWidget(
         _wrap(
-          const ManifestSubscriptionCard(),
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
           repo: repo,
           poller: poller,
           credentials: creds,
@@ -393,7 +410,11 @@ void main() {
         _wrap(
           Column(
             children: [
-              const Expanded(child: ManifestSubscriptionCard()),
+              const Expanded(
+                child: ManifestSubscriptionCard(
+                  kind: SubscriptionListKind.synologyAlbums,
+                ),
+              ),
               // Stands in for the Saved hosts card on the same page.
               Consumer(
                 builder: (context, ref, _) {
@@ -430,7 +451,9 @@ void main() {
       final creds = _FakeCredentials();
       await tester.pumpWidget(
         _wrap(
-          const ManifestSubscriptionCard(),
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
           repo: repo,
           poller: poller,
           credentials: creds,
@@ -461,7 +484,9 @@ void main() {
       final creds = _FakeCredentials();
       await tester.pumpWidget(
         _wrap(
-          const ManifestSubscriptionCard(),
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
           repo: repo,
           poller: poller,
           credentials: creds,
@@ -625,5 +650,110 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('manifestSubscriptionFailing')), findsNothing);
+  });
+
+  group('Synology albums and feeds are listed apart (issue #5984)', () {
+    const shareUrl = 'https://nas.example.com:5001/mo/sharing/code1';
+
+    testWidgets('Network sources lists no shared album', (tester) async {
+      final repo = _FakeRepo([
+        _sub('1', displayName: 'Feed'),
+        _sub('2', displayName: 'Album', manifestUrl: shareUrl),
+      ]);
+      await tester.pumpWidget(
+        _wrap(
+          const ManifestSubscriptionCard(),
+          repo: repo,
+          poller: _FakePoller(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Feed'), findsOneWidget);
+      expect(find.text('Album'), findsNothing);
+    });
+
+    testWidgets('the Synology page lists only shared albums, with Synology\'s '
+        'icon and no format', (tester) async {
+      final repo = _FakeRepo([
+        _sub('1', displayName: 'Feed'),
+        _sub('2', displayName: 'Album', manifestUrl: shareUrl),
+      ]);
+      await tester.pumpWidget(
+        _wrap(
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
+          repo: repo,
+          poller: _FakePoller(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Shared albums'), findsOneWidget);
+      expect(find.text('Album'), findsOneWidget);
+      expect(find.text('Feed'), findsNothing);
+      expect(find.byType(SynologyPhotosLogo), findsOneWidget);
+      expect(find.byType(Chip), findsNothing);
+    });
+
+    testWidgets('an empty Synology page says how to add one', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
+          repo: _FakeRepo([_sub('1')]),
+          poller: _FakePoller(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No shared album yet'), findsOneWidget);
+    });
+
+    testWidgets('deleting a shared album lets the other albums of its NAS '
+        'take its photos over', (tester) async {
+      final repo = _FakeRepo([_sub('2', manifestUrl: shareUrl)]);
+      final poller = _FakePoller();
+      await tester.pumpWidget(
+        _wrap(
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
+          repo: repo,
+          poller: poller,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repo.deletedIds, ['2']);
+      expect(poller.handOvers, [(url: shareUrl, except: '2')]);
+    });
+
+    testWidgets('deleting a feed polls no other album', (tester) async {
+      final repo = _FakeRepo([_sub('1')]);
+      final poller = _FakePoller();
+      await tester.pumpWidget(
+        _wrap(const ManifestSubscriptionCard(), repo: repo, poller: poller),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(poller.handOvers, isEmpty);
+    });
   });
 }

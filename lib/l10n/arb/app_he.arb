@@ -21437,5 +21437,17 @@
   "training_flags_beachChequered_where": "בריטניה ומדינות נוספות",
   "training_flags_beachPurple_name": "סגול",
   "training_flags_beachPurple_means": "בעלי חיים ימיים מסוכנים כמו מדוזות או טריגונים; לא נועד להתריע על כרישים",
-  "training_flags_beachPurple_where": "ארה״ב"
+  "training_flags_beachPurple_where": "ארה״ב",
+  "settings_synology_title": "Synology Photos",
+  "settings_synology_subtitle": "קישור אלבומים משותפים מה-NAS של Synology שלך לצלילות",
+  "settings_synology_description": "Submersion מקשר את התמונות והסרטונים מאלבומי Synology Photos משותפים שצולמו במהלך הצלילות שלך. התמונות נשארות ב-NAS שלך. תמונה שמופיעה בכמה אלבומים מוצגת פעם אחת בלבד.",
+  "settings_synology_howToTitle": "איך לשתף אלבום",
+  "settings_synology_howToSteps": "ב-Synology Photos פתח את האלבום, בחר שיתוף, הפעל את קישור השיתוף והעתק אותו. סיסמה היא אופציונלית. אלבום עם מסנן תגיות, כמו \"צלילה\", מוסיף תמונות חדשות בעצמו.",
+  "settings_synology_albumsTitle": "אלבומים משותפים",
+  "settings_synology_emptyTitle": "עדיין אין אלבום משותף",
+  "settings_synology_emptySubtitle": "הוסף אלבום באמצעות קישור השיתוף שלו.",
+  "settings_synology_addAlbum": "הוספת אלבום",
+  "media_synologyAdd_title": "הוספת אלבום משותף",
+  "media_synologyAdd_linkLabel": "קישור שיתוף",
+  "media_synologyAdd_idle": "הדבק את קישור השיתוף של האלבום וקרא אותו."
 }

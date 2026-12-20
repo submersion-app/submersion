@@ -188,6 +188,7 @@ import 'package:submersion/features/settings/presentation/pages/prior_experience
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
+import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/set_up_device_page.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_page.dart';
@@ -2092,6 +2093,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'network-sources',
                     name: 'networkSources',
                     builder: (context, state) => const NetworkSourcesPage(),
+                  ),
+                  GoRoute(
+                    path: 'synology',
+                    name: 'synologyAlbums',
+                    builder: (context, state) => const SynologyAlbumsPage(),
                   ),
                 ],
               ),

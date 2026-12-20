@@ -21437,5 +21437,17 @@
   "training_flags_beachChequered_where": "Regno Unito e altri paesi",
   "training_flags_beachPurple_name": "Viola",
   "training_flags_beachPurple_means": "Fauna marina pericolosa come meduse o razze; non pensata per segnalare squali",
-  "training_flags_beachPurple_where": "Stati Uniti"
+  "training_flags_beachPurple_where": "Stati Uniti",
+  "settings_synology_title": "Synology Photos",
+  "settings_synology_subtitle": "Collega gli album condivisi del tuo NAS Synology alle immersioni",
+  "settings_synology_description": "Submersion collega le foto e i video degli album condivisi di Synology Photos scattati durante le tue immersioni. Le foto restano sul tuo NAS. Una foto presente in più album compare una sola volta.",
+  "settings_synology_howToTitle": "Come condividere un album",
+  "settings_synology_howToSteps": "In Synology Photos apri l'album, scegli Condividi, attiva il link di condivisione e copialo. La password è facoltativa. Un album con filtro per tag, come \"Immersioni\", aggiunge da solo le nuove foto.",
+  "settings_synology_albumsTitle": "Album condivisi",
+  "settings_synology_emptyTitle": "Nessun album condiviso",
+  "settings_synology_emptySubtitle": "Aggiungi un album con il suo link di condivisione.",
+  "settings_synology_addAlbum": "Aggiungi album",
+  "media_synologyAdd_title": "Aggiungi album condiviso",
+  "media_synologyAdd_linkLabel": "Link di condivisione",
+  "media_synologyAdd_idle": "Incolla il link di condivisione dell'album e leggilo."
 }

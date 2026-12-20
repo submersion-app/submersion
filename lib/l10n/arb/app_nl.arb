@@ -21437,5 +21437,17 @@
   "training_flags_beachChequered_where": "VK en andere landen",
   "training_flags_beachPurple_name": "Paars",
   "training_flags_beachPurple_means": "Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing",
-  "training_flags_beachPurple_where": "VS"
+  "training_flags_beachPurple_where": "VS",
+  "settings_synology_title": "Synology Photos",
+  "settings_synology_subtitle": "Koppel gedeelde albums van je Synology-NAS aan duiken",
+  "settings_synology_description": "Submersion koppelt de foto's en video's van gedeelde Synology Photos-albums die tijdens je duiken zijn gemaakt. De foto's blijven op je NAS. Een foto die in meerdere albums staat, verschijnt maar één keer.",
+  "settings_synology_howToTitle": "Zo deel je een album",
+  "settings_synology_howToSteps": "Open in Synology Photos het album, kies Delen, zet de deellink aan en kopieer hem. Een wachtwoord is optioneel. Een album met een tagfilter, zoals \"Duiken\", neemt nieuwe foto's vanzelf op.",
+  "settings_synology_albumsTitle": "Gedeelde albums",
+  "settings_synology_emptyTitle": "Nog geen gedeeld album",
+  "settings_synology_emptySubtitle": "Voeg een album toe met zijn deellink.",
+  "settings_synology_addAlbum": "Album toevoegen",
+  "media_synologyAdd_title": "Gedeeld album toevoegen",
+  "media_synologyAdd_linkLabel": "Deellink",
+  "media_synologyAdd_idle": "Plak de deellink van het album en lees hem in."
 }

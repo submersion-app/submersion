@@ -21437,5 +21437,17 @@
   "training_flags_beachChequered_where": "英国及其他国家",
   "training_flags_beachPurple_name": "紫旗",
   "training_flags_beachPurple_means": "有水母或魟鱼等危险海洋生物（并非用于警示鲨鱼）",
-  "training_flags_beachPurple_where": "美国"
+  "training_flags_beachPurple_where": "美国",
+  "settings_synology_title": "Synology Photos",
+  "settings_synology_subtitle": "将 Synology NAS 上的共享相册关联到潜水",
+  "settings_synology_description": "Submersion 会关联在潜水期间拍摄的 Synology Photos 共享相册中的照片和视频。照片保留在你的 NAS 上。同时出现在多个相册中的照片只显示一次。",
+  "settings_synology_howToTitle": "如何共享相册",
+  "settings_synology_howToSteps": "在 Synology Photos 中打开相册，选择“共享”，开启共享链接并复制。密码为可选项。带标签筛选的相册（例如“潜水”）会自动收录新照片。",
+  "settings_synology_albumsTitle": "共享相册",
+  "settings_synology_emptyTitle": "尚无共享相册",
+  "settings_synology_emptySubtitle": "使用共享链接添加相册。",
+  "settings_synology_addAlbum": "添加相册",
+  "media_synologyAdd_title": "添加共享相册",
+  "media_synologyAdd_linkLabel": "共享链接",
+  "media_synologyAdd_idle": "粘贴相册的共享链接并读取。"
 }
