@@ -85,26 +85,25 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
     final foldKey = row.foldKey;
     return KeyboardListItem(
       navigationKey: row.navKey,
-      child: _holdToEdit(
-        item,
-        AssemblyPartRow(
-          item: item,
-          depth: row.depth,
-          isSelected: isSelected(item.id),
-          onTap: () {
-            _cursorNavKey = row.navKey;
-            _handleRowTap(item);
-          },
-          isSelectionMode: _isSelectionMode,
-          isChecked: _selectedIds.contains(item.id),
-          onCheckChanged: (_) => _selection.toggle(item.id),
-          isExpanded: foldKey == null ? null : row.isExpanded,
-          onToggle: foldKey == null
-              ? null
-              : () => _toggleFold(foldKey, collapsed),
-          detail: detail,
-          showHoseLength: showHoseLength,
-        ),
+      child: AssemblyPartRow(
+        item: item,
+        depth: row.depth,
+        isSelected: isSelected(item.id),
+        onTap: () {
+          _cursorNavKey = row.navKey;
+          _handleRowTap(item);
+        },
+        isSelectionMode: _isSelectionMode,
+        isChecked: _selectedIds.contains(item.id),
+        onCheckChanged: (_) => _selection.toggle(item.id),
+        isExpanded: foldKey == null ? null : row.isExpanded,
+        onToggle: foldKey == null
+            ? null
+            : () => _toggleFold(foldKey, collapsed),
+        detail: detail,
+        showHoseLength: showHoseLength,
+        // The hold covers the row, not the part's own fold chevron.
+        wrapRow: (row) => _holdToEdit(item, row),
       ),
     );
   }
