@@ -69,6 +69,47 @@ void main() {
     expect(c.position.z, closeTo(0, 1e-3));
   });
 
+  test('going home also turns the view back to its start direction', () {
+    final c = camera()
+      ..home = vm.Vector3(0, 100, 0)
+      ..homeYaw = math.pi
+      ..homePitch = 0;
+    c.update(1);
+    final start = c.forward;
+    // More than a full turn to the side, and a look up.
+    c.look(const Offset(2000, -200));
+    c.update(1);
+    expect((c.forward - start).length, greaterThan(0.1));
+
+    c.goHome();
+    c.update(1);
+    expect((c.forward - start).length, lessThan(1e-6));
+    expect(c.position.y, closeTo(100, 1e-3));
+  });
+
+  test('the Home key restores the view direction as well', () {
+    final c = camera()
+      ..home = vm.Vector3(0, 100, 0)
+      ..homeYaw = math.pi
+      ..homePitch = -0.45;
+    c.look(const Offset(300, 100));
+    c.update(1);
+    c.handleKeyEvent(
+      const KeyDownEvent(
+        physicalKey: PhysicalKeyboardKey.home,
+        logicalKey: LogicalKeyboardKey.home,
+        timeStamp: Duration.zero,
+      ),
+    );
+    c.update(1);
+    // forward is a float32 vector.
+    expect(c.forward.y, closeTo(math.sin(-0.45), 1e-6));
+    expect(
+      math.atan2(-c.forward.x, -c.forward.z).abs(),
+      closeTo(math.pi, 1e-6),
+    );
+  });
+
   group('project', () {
     test('a point straight ahead lands in the middle of the view', () {
       final c = camera()..update(1 / 60);

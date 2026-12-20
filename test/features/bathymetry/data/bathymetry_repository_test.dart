@@ -669,13 +669,54 @@ void main() {
         );
         await old.getGrid(betlis);
         await other.getGrid(bonaire);
-        await old.clearStaleLakePackRows({
+        final dropped = await old.clearStaleLakePackRows({
           'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
         });
+        expect(dropped, 1);
         expect(await current.hasCachedAnswer(betlis), isFalse);
         expect(await other.hasCachedAnswer(bonaire), isTrue);
+        // Nothing stale left: nothing dropped, so nothing to refresh.
+        expect(
+          await old.clearStaleLakePackRows({
+            'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
+          }),
+          0,
+        );
       },
     );
+
+    test('a cache hit reports the grid source it served', () async {
+      final hits = <String?>[];
+      final pack = BathymetryRepository(
+        db: db,
+        resolver: BathymetryResolver(
+          sources: [
+            ScriptedSource(() {
+              final g = wetGrid();
+              return BathymetryResolution.ok(
+                BathymetryGrid(
+                  originLat: g.originLat,
+                  originLon: g.originLon,
+                  cellSizeLatDeg: g.cellSizeLatDeg,
+                  cellSizeLonDeg: g.cellSizeLonDeg,
+                  rows: g.rows,
+                  cols: g.cols,
+                  depthsMeters: g.depthsMeters,
+                  sourceId: 'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa',
+                  resolutionMeters: g.resolutionMeters,
+                  fetchedAt: g.fetchedAt,
+                ),
+              );
+            }),
+          ],
+        ),
+        onCacheHit: hits.add,
+      );
+      await pack.getGrid(betlis); // resolved: no hit
+      expect(hits, isEmpty);
+      await pack.getGrid(betlis); // served from the cache
+      expect(hits, ['lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa']);
+    });
 
     test('the Swiss reset clears every lake pack row', () async {
       final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');

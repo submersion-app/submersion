@@ -85,16 +85,22 @@ class BathymetryRepository {
 
   /// [byteBudget] caps the stored grid bytes (see
   /// [evictBathymetryCacheOverBudget]); [now] is the clock rows are stamped
-  /// with. Both are overridable for tests.
+  /// with. Both are overridable for tests. [onCacheHit] hears the source id
+  /// of every grid served from the cache, which never reaches the resolver:
+  /// the lake pack uses it to check for a newer archive revision (#1511).
   BathymetryRepository({
     required LocalCacheDatabase db,
     required BathymetryResolver resolver,
     int byteBudget = kBathymetryCacheByteBudget,
     DateTime Function()? now,
+    void Function(String? sourceId)? onCacheHit,
   }) : _db = db,
        _resolver = resolver,
        _byteBudget = byteBudget,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _onCacheHit = onCacheHit;
+
+  final void Function(String? sourceId)? _onCacheHit;
 
   /// The cache granularity that applies to [c]: 0 (no quantization, use the
   /// raw coordinate) inside a swissBATHY3D lake, [quantumDeg] everywhere
@@ -397,6 +403,7 @@ class BathymetryRepository {
       );
       if (cached != null) {
         await _recordHit(row, cached);
+        _onCacheHit?.call(row.sourceId);
         return cached;
       }
       // An 'ok' row without a decodable grid is corruption: left in place
@@ -632,8 +639,9 @@ class BathymetryRepository {
   /// Deletes lake pack rows of archive revisions no longer published:
   /// cached rows never expire, so a corrected lake would otherwise keep
   /// serving its old grids. [current] holds the grid source ids of the
-  /// manifest now published (see LakePackSource.gridSourceId).
-  Future<void> clearStaleLakePackRows(Set<String> current) async {
+  /// manifest now published (see LakePackSource.gridSourceId). Returns how
+  /// many rows went, so a caller can refresh grids already on screen.
+  Future<int> clearStaleLakePackRows(Set<String> current) async {
     final t = _db.bathymetryCache;
     final ids =
         await (_db.selectOnly(t, distinct: true)
@@ -642,8 +650,8 @@ class BathymetryRepository {
             .map((row) => row.read(t.sourceId))
             .get();
     final stale = {for (final id in ids) ?id}.difference(current);
-    if (stale.isEmpty) return;
-    await (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
+    if (stale.isEmpty) return 0;
+    return (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,

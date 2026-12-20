@@ -10,6 +10,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
@@ -36,8 +37,11 @@ class LakeMarker {
   final double latitude;
 }
 
-/// Where the view stands: still starting, drawing, or unable to draw.
-enum LakeViewStatus { starting, ready, unsupported }
+/// Where the view stands: still starting (until the first terrain shows),
+/// drawing, stuck because its first tiles keep failing (the archive out of
+/// reach; the view keeps retrying and moves on to [ready] if they arrive),
+/// or unable to draw at all.
+enum LakeViewStatus { starting, ready, failed, unsupported }
 
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
@@ -133,6 +137,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final halfX = (eastX - westX).abs() / 2;
     final halfZ = (northZ - southZ).abs() / 2;
     final reach = math.max(halfX, halfZ);
+    const startYaw = math.pi; // north (+Z)
+    const startPitch = -0.45;
     final start = vm.Vector3(
       0,
       math.max(2000.0, reach * 0.6),
@@ -141,14 +147,16 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     const margin = 1500.0;
     return LakeCameraController(
         position: start,
-        yaw: math.pi, // north (+Z)
-        pitch: -0.45,
+        yaw: startYaw,
+        pitch: startPitch,
         speed: 400,
         boostMultiplier: 8,
         lookSensitivity: 0.004,
         movementSmoothing: 0.1,
       )
       ..home = start.clone()
+      ..homeYaw = startYaw
+      ..homePitch = startPitch
       ..bounds = (
         minX: -halfX - margin,
         maxX: halfX + margin,
@@ -175,10 +183,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     ];
   }
 
-  void _goHome() {
-    final home = _camera.home;
-    if (home != null) _camera.position = home.clone();
-  }
+  void _goHome() => _camera.goHome();
 
   Future<void> _start() async {
     final Scene scene;
@@ -224,11 +229,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
     );
+    // Ready only once terrain shows (see _onTick): before that the page
+    // keeps its spinner, and tiles that keep failing are reported.
     setState(() {
       _scene = scene;
       _terrain = terrain;
     });
-    _setStatus(LakeViewStatus.ready);
   }
 
   void _setStatus(LakeViewStatus status) {
@@ -272,6 +278,16 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       fovY: _projection.fovRadiansY,
     );
     t.applyReady();
+    if (_status != LakeViewStatus.ready) {
+      switch (t.firstView) {
+        case FirstViewState.drawn:
+          _setStatus(LakeViewStatus.ready);
+        case FirstViewState.stalled:
+          _setStatus(LakeViewStatus.failed);
+        case FirstViewState.loading:
+          break;
+      }
+    }
     if (_budget.frame(
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,

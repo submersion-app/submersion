@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -129,6 +130,78 @@ void main() {
       source(locatorError: Exception('offline')).probe(inLake),
       throwsA(isA<BathymetryFetchException>()),
     );
+  });
+
+  group('outside the waters known without the network', () {
+    // The locator never answers, as when GitHub does not respond: a point
+    // outside every known water must not wait for it.
+    LakePackSource offline({required void Function() onRead}) => LakePackSource(
+      locator: () {
+        onRead();
+        return Completer<LakeLocator?>().future;
+      },
+      tiles: () async => _Repo(),
+      mayCover: (point) => point == inLake,
+    );
+
+    test('the probe declines at once and checks for a pack once', () async {
+      var reads = 0;
+      final s = offline(onRead: () => reads++);
+      expect(await s.probe(outside), isNull);
+      expect(await s.probe(outside), isNull);
+      // One background read, so a new release still becomes known.
+      expect(reads, 1);
+    });
+
+    test('a fetch there is "no data", not a failure', () async {
+      final s = offline(onRead: () {});
+      await expectLater(
+        s.fetch(outside, spanMeters: 2000),
+        throwsA(isA<BathymetryNoDataException>()),
+      );
+    });
+
+    test('inside them an unreachable pack is still a failure', () async {
+      final s = LakePackSource(
+        locator: () async => throw Exception('offline'),
+        tiles: () async => _Repo(),
+        mayCover: (point) => point == inLake,
+      );
+      await expectLater(
+        s.probe(inLake),
+        throwsA(isA<BathymetryFetchException>()),
+      );
+    });
+  });
+
+  test('checkForUpdates reads the manifest in the background, once', () async {
+    final seen = <LakePackManifest>[];
+    final s = LakePackSource(
+      locator: () async => _locator(),
+      tiles: () async => _Repo(),
+      onManifest: (m) async => seen.add(m),
+    );
+    s.checkForUpdates();
+    s.checkForUpdates();
+    await pumpEventQueue();
+    expect(seen, hasLength(1));
+  });
+
+  test('a failed background check is tried again on the next call', () async {
+    var reads = 0;
+    final s = LakePackSource(
+      locator: () async {
+        reads++;
+        if (reads == 1) throw Exception('offline');
+        return _locator();
+      },
+      tiles: () async => _Repo(),
+    );
+    s.checkForUpdates();
+    await pumpEventQueue();
+    s.checkForUpdates();
+    await pumpEventQueue();
+    expect(reads, 2);
   });
 
   test('reports each manifest once and takes its captions', () async {

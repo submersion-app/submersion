@@ -105,14 +105,35 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     final lakePack = LakePackSource(
       locator: () => ref.read(lakeLocatorProvider.future),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
-      // Grids of lake revisions no longer published go when a manifest is
-      // first seen; cached rows never expire on their own.
-      onManifest: (manifest) => repository.clearStaleLakePackRows(
-        LakePackSource.gridSourceIds(manifest),
-      ),
+      // Outside the waters known from the last manifest (or release v0) a
+      // request never waits on the pack (issue #1511, PR review).
+      mayCover: (point) => ref.read(lakePackExtentsProvider).mayCover(point),
+      onManifest: (manifest) async {
+        ref.read(lakePackExtentsProvider.notifier).remember(manifest);
+        // Grids of lake revisions no longer published go when a manifest is
+        // first seen; cached rows never expire on their own. Views already
+        // showing one re-resolve and pick up the new revision.
+        final dropped = await repository.clearStaleLakePackRows(
+          LakePackSource.gridSourceIds(manifest),
+        );
+        if (dropped > 0) {
+          ref
+            ..invalidate(bathymetryGridProvider)
+            ..invalidate(mapBathymetryGridProvider);
+        }
+      },
     );
     return repository = BathymetryRepository(
       db: db,
+      // A cached lake grid never reaches the resolver, so it starts the
+      // revision check itself: a diver who only revisits cached sites
+      // still gets a corrected lake (PR review).
+      onCacheHit: (sourceId) {
+        if (sourceId != null &&
+            sourceId.startsWith(LakePackSource.gridSourcePrefix)) {
+          lakePack.checkForUpdates();
+        }
+      },
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
         // swissBATHY3D and more, read as tiles that are cached and can be

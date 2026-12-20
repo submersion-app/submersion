@@ -274,8 +274,45 @@ class LakeCameraController extends FlyCameraController {
     look(Offset(d / lookSensitivity, 0));
   }
 
-  /// Where the Home key puts the camera back.
+  /// Where the Home key and the start view button put the camera back:
+  /// this position, facing [homeYaw] and [homePitch].
   vm.Vector3? home;
+  double homeYaw = 0;
+  double homePitch = 0;
+
+  /// The view direction [look] steers towards. The base class keeps it to
+  /// itself, so it is mirrored here; every turn goes through [look], which
+  /// keeps the mirror exact. Read from [forward] on first use, before any
+  /// turn, when it still shows the start direction.
+  late double _turnYaw = math.atan2(-forward.x, -forward.z);
+  late double _turnPitch = math.asin(forward.y.clamp(-1.0, 1.0));
+
+  @override
+  void look(Offset delta) {
+    _turnYaw += delta.dx * lookSensitivity;
+    _turnPitch = (_turnPitch - delta.dy * lookSensitivity).clamp(
+      -pitchLimit,
+      pitchLimit,
+    );
+    super.look(delta);
+  }
+
+  /// Puts the camera back on its start pose, view direction included: a
+  /// diver who turned away from the lake faces it again (PR review).
+  void goHome() {
+    final h = home;
+    if (h == null) return;
+    position = h.clone();
+    // The short way round: the yaw goal keeps every full turn made.
+    var turn = (homeYaw - _turnYaw) % (2 * math.pi);
+    if (turn > math.pi) turn -= 2 * math.pi;
+    look(
+      Offset(
+        turn / lookSensitivity,
+        (_turnPitch - homePitch) / lookSensitivity,
+      ),
+    );
+  }
 
   /// Allowed camera area (local x/z, metres) and ceiling; null = unbounded.
   ({double minX, double maxX, double minZ, double maxZ, double maxY})? bounds;
@@ -302,7 +339,7 @@ class LakeCameraController extends FlyCameraController {
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.home &&
         home != null) {
-      position = home!;
+      goHome();
       return true;
     }
     return super.handleKeyEvent(event);

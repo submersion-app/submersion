@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -32,11 +33,24 @@ class LakePackSource implements BathymetrySource {
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
     this.onManifest,
+    bool Function(GeoPoint point)? mayCover,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
   }) : _locator = locator,
-       _tiles = tiles;
+       _tiles = tiles,
+       _mayCover = mayCover ?? _anywhere;
+
+  static bool _anywhere(GeoPoint _) => true;
+
+  /// Whether a point may lie in a pack water, answered without the network
+  /// (see LakePackExtents). A point outside is declined at once, so an
+  /// ocean site's request never waits on the pack's manifest, and a pack
+  /// that cannot be reached does not keep its grid from being cached.
+  final bool Function(GeoPoint point) _mayCover;
+
+  /// A background read of the manifest is under way or has succeeded.
+  bool _checking = false;
 
   /// Called once for every manifest this source reads, e.g. to drop cached
   /// grids of revisions no longer published.
@@ -113,8 +127,30 @@ class LakePackSource implements BathymetrySource {
     return locator;
   }
 
+  /// Reads the manifest in the background, at most once per source while
+  /// it succeeds: a newly published revision then drops its stale grids
+  /// and new waters widen the known extents (through [onManifest]) without
+  /// any request waiting on it. Called for points outside the known waters
+  /// and on a cache hit of a lake grid, which never reaches [probe].
+  void checkForUpdates() {
+    if (_checking) return;
+    _checking = true;
+    unawaited(
+      _safeLocator().then<void>(
+        (_) {},
+        onError: (Object _) {
+          _checking = false; // tried again on the next call
+        },
+      ),
+    );
+  }
+
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
+    if (!_mayCover(center)) {
+      checkForUpdates();
+      return null;
+    }
     final locator = await _safeLocator();
     final water = locator?.waterAt(center);
     if (water == null) return null;
@@ -130,6 +166,9 @@ class LakePackSource implements BathymetrySource {
     GeoPoint center, {
     required double spanMeters,
   }) async {
+    if (!_mayCover(center)) {
+      throw const BathymetryNoDataException('outside the lake pack waters');
+    }
     final locator = await _safeLocator();
     final water = locator?.waterAt(center);
     if (water == null) {

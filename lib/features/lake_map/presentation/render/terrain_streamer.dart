@@ -7,6 +7,7 @@ import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
@@ -134,6 +135,15 @@ class TerrainStreamer {
 
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
+
+  /// Whether the first view is still loading, on screen, or stuck because
+  /// its root tiles keep failing (the archive out of reach).
+  FirstViewState get firstView => firstViewState(
+    anyDrawn: _render.isNotEmpty,
+    roots: selector.roots,
+    answered: _live.containsKey,
+    failures: (id) => _failed[id]?.failures ?? 0,
+  );
 
   /// Updates the wanted tile set for the camera at [eye] and starts the
   /// fetches it needs. Call once per frame, before [applyReady].

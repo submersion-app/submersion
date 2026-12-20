@@ -32,6 +32,10 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   final _HomeRequests _home = _HomeRequests();
   LakeViewStatus _status = LakeViewStatus.starting;
 
+  /// Bumped by the retry after the first tiles failed: a new view starts
+  /// over with fresh readers and no backoff.
+  int _attempt = 0;
+
   @override
   void dispose() {
     _home.dispose();
@@ -130,7 +134,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       fit: StackFit.expand,
       children: [
         LakeTerrainView(
-          key: ValueKey('lakeTerrain_${water.id}_${water.asset.sha256}'),
+          key: ValueKey(
+            'lakeTerrain_${water.id}_${water.asset.sha256}_$_attempt',
+          ),
           water: water,
           readTile: (z, x, y) => repository.tile(water, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
@@ -147,6 +153,15 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           const Center(child: CircularProgressIndicator()),
         if (_status == LakeViewStatus.unsupported)
           LakeMapMessage(text: context.l10n.lakeMap_error_unsupported),
+        // The archive did not answer: say so instead of an empty sky.
+        if (_status == LakeViewStatus.failed)
+          LakeMapMessage(
+            text: context.l10n.lakeMap_error_load,
+            onRetry: () => setState(() {
+              _attempt++;
+              _status = LakeViewStatus.starting;
+            }),
+          ),
         if (_status == LakeViewStatus.ready) ...[
           const Positioned(
             right: Spacing.s8,
