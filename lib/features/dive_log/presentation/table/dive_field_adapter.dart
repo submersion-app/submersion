@@ -16,6 +16,7 @@ class DiveFieldAdapter extends EntityFieldAdapter<Dive, DiveField> {
     this.diveTypeLabel,
     this.surfaceIntervals = const {},
     this.l10n,
+    this.roleRanks = const {},
   });
 
   final GasModel gasModel;
@@ -23,6 +24,10 @@ class DiveFieldAdapter extends EntityFieldAdapter<Dive, DiveField> {
 
   /// Names the gas columns in the app language (issue #5744).
   final AppLocalizations? l10n;
+
+  /// `diveRoleRanksProvider`'s map: the Buddy and Dive Master columns list
+  /// people in the diver's role order (issue #5938).
+  final Map<String, int> roleRanks;
 
   /// `diveSurfaceIntervalsProvider`'s map (stored, else computed). A dive
   /// missing from it (still loading, or the read failed) shows its stored
@@ -49,6 +54,7 @@ class DiveFieldAdapter extends EntityFieldAdapter<Dive, DiveField> {
       gasModel: gasModel,
       diveTypeLabel: diveTypeLabel,
       l10n: l10n,
+      roleRanks: roleRanks,
     );
   }
 

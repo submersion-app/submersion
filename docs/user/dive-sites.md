@@ -191,6 +191,7 @@ Use the filter icon to narrow the list by:
 - Country and region
 - Difficulty level
 - Maximum depth range
+- Altitude range, in your altitude unit (below sea level is a negative number)
 - Site type
 - Tags
 - Minimum rating

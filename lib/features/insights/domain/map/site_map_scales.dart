@@ -14,6 +14,10 @@ const double kSiteBubbleMaxRadius = 28;
 /// single-site maximum, up to this cap.
 const double kMergedBubbleMaxRadius = 36;
 
+/// The smallest a merged bubble gets, so it shows past its count badge even
+/// when its sites' value is nothing (no money in the currency, no runtime).
+const double kMergedBubbleMinRadius = 10;
+
 /// Ascending boundaries between up to [classes] quantile classes.
 ///
 /// Classes hold roughly equal numbers of sites, so colors stay spread
@@ -70,6 +74,33 @@ double bubbleRadius(
   }
   final r = max * math.sqrt(value / maxValue);
   return r.clamp(min, cap);
+}
+
+/// The size at which a two-sided value takes the strongest class: the
+/// median of the non-zero values' sizes, rounded up, and never below 2, so
+/// the classes either side of no change both hold something.
+int divergingSplit(Iterable<double> values) {
+  final sizes = [
+    for (final v in values)
+      if (v.isFinite && v != 0) v.abs(),
+  ]..sort();
+  if (sizes.isEmpty) return 2;
+  final mid = sizes.length ~/ 2;
+  final median = sizes.length.isOdd
+      ? sizes[mid]
+      : (sizes[mid - 1] + sizes[mid]) / 2;
+  return math.max(2, median.ceil());
+}
+
+/// The class of a two-sided [value] given [split]: 0 for [split] or more
+/// fewer, 1 for fewer, 2 for no change, 3 for more, 4 for [split] or more
+/// more.
+int divergingClass(double value, int split) {
+  if (value <= -split) return 0;
+  if (value < 0) return 1;
+  if (value == 0) return 2;
+  if (value < split) return 3;
+  return 4;
 }
 
 /// The recorded key with the most dives; a tie goes to the smaller key.

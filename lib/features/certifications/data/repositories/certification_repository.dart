@@ -22,7 +22,7 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 /// (issue #3848).
 const _metadataColumns =
     'id, diver_id, buddy_id, name, agency, level, additional_credentials, '
-    'card_number, issue_date, expiry_date, instructor_name, '
+    'credential_card_numbers, card_number, issue_date, expiry_date, instructor_name, '
     'instructor_number, instructor_id, course_id, card_id, notes, '
     'is_archived, created_at, updated_at';
 
@@ -127,7 +127,8 @@ class CertificationRepository {
     }
   }
 
-  /// Search certifications by name or agency. Without their card images:
+  /// Search certifications by name, agency or card number, the extra
+  /// credentials' numbers included (issue #5734). Without their card images:
   /// the results are rows, and opening one reads it in full.
   Future<List<domain.Certification>> searchCertifications(
     String query, {
@@ -140,13 +141,20 @@ class CertificationRepository {
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
+      Variable.withString(searchTerm),
       if (diverId != null) Variable.withString(diverId),
     ];
 
     return _selectMetadata('''
       WHERE (search_fold(name) LIKE ?
          OR search_fold(agency) LIKE ?
-         OR search_fold(card_number) LIKE ?)
+         OR search_fold(card_number) LIKE ?
+         OR EXISTS (
+           SELECT 1 FROM json_each(
+             CASE WHEN json_valid(credential_card_numbers)
+               THEN credential_card_numbers END
+           ) WHERE search_fold(value) LIKE ?
+         ))
       $diverFilter
       ORDER BY issue_date DESC, name ASC
     ''', variables);
@@ -225,6 +233,7 @@ class CertificationRepository {
               additionalCredentials: Value(
                 _encodeCredentials(cert.additionalCredentials),
               ),
+              credentialCardNumbers: Value(_encodeCredentialCardNumbers(cert)),
               cardNumber: Value(cert.cardNumber),
               issueDate: Value(cert.issueDate?.millisecondsSinceEpoch),
               expiryDate: Value(cert.expiryDate?.millisecondsSinceEpoch),
@@ -331,6 +340,7 @@ class CertificationRepository {
           additionalCredentials: Value(
             _encodeCredentials(cert.additionalCredentials),
           ),
+          credentialCardNumbers: Value(_encodeCredentialCardNumbers(cert)),
           cardNumber: Value(cert.cardNumber),
           issueDate: Value(cert.issueDate?.millisecondsSinceEpoch),
           expiryDate: Value(cert.expiryDate?.millisecondsSinceEpoch),
@@ -563,6 +573,9 @@ class CertificationRepository {
       additionalCredentials: _decodeCredentials(
         row.data['additional_credentials'] as String?,
       ),
+      credentialCardNumbers: _decodeCredentialCardNumbers(
+        row.data['credential_card_numbers'] as String?,
+      ),
       cardNumber: row.data['card_number'] as String?,
       issueDate: _parseDateTime(row.data['issue_date'] as int?),
       expiryDate: _parseDateTime(row.data['expiry_date'] as int?),
@@ -661,6 +674,9 @@ class CertificationRepository {
       agency: row.agency,
       level: row.level,
       additionalCredentials: _decodeCredentials(row.additionalCredentials),
+      credentialCardNumbers: _decodeCredentialCardNumbers(
+        row.credentialCardNumbers,
+      ),
       cardNumber: row.cardNumber,
       issueDate: _parseDateTime(row.issueDate),
       expiryDate: _parseDateTime(row.expiryDate),
@@ -710,4 +726,39 @@ class CertificationRepository {
     if (creds.isEmpty) return null;
     return jsonEncode(creds.map((c) => c.toJson()).toList());
   }
+}
+
+/// Decode the `credential_card_numbers` JSON object (issue #5734). Tolerant
+/// of null, an empty string and malformed rows, which read as no numbers;
+/// an entry whose value is not a string is skipped.
+Map<String, String> _decodeCredentialCardNumbers(String? json) {
+  if (json == null || json.trim().isEmpty) return const {};
+  try {
+    final decoded = jsonDecode(json);
+    if (decoded is! Map<String, dynamic>) return const {};
+    return {
+      for (final e in decoded.entries)
+        if (e.value is String) e.key: e.value as String,
+    };
+  } catch (_) {
+    return const {};
+  }
+}
+
+/// Encode the extra credentials' card numbers of [cert]. Keeps only the
+/// agencies the card still lists beyond its primary one, and only numbers
+/// with text, so a save drops a number left behind by a removed credential.
+/// Null when nothing is left.
+String? _encodeCredentialCardNumbers(domain.Certification cert) {
+  final listed = {
+    for (final c in cert.additionalCredentials)
+      if (c.agency != cert.agency) c.agency,
+  };
+  final kept = {
+    for (final e in cert.credentialCardNumbers.entries)
+      if (listed.contains(e.key) && e.value.trim().isNotEmpty)
+        e.key: e.value.trim(),
+  };
+  if (kept.isEmpty) return null;
+  return jsonEncode(kept);
 }

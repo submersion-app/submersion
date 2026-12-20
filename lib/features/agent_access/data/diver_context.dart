@@ -99,6 +99,7 @@ class DiverContextLoader {
         pressure: settings.pressureUnit,
         weight: settings.weightUnit,
         volume: settings.volumeUnit,
+        altitude: settings.altitudeUnit,
       ),
       names: names,
     );

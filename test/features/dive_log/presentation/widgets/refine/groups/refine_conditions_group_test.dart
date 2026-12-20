@@ -186,6 +186,8 @@ void main() {
     expect(RefineConditionsGroup.fields, {
       'minDepth',
       'maxDepth',
+      'minAltitude',
+      'maxAltitude',
       'minBottomTimeMinutes',
       'maxBottomTimeMinutes',
       'decoOnly',
@@ -237,5 +239,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(depthText(), '98');
     expect(h.draft.minDepth, 30, reason: 're-seeding never writes');
+  });
+
+  group('altitude range (#5783)', () {
+    String fieldText(WidgetTester tester, String key) => tester
+        .widget<TextField>(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(TextField),
+          ),
+        )
+        .controller!
+        .text;
+
+    testWidgets('reads the altitude unit, not the depth unit', (tester) async {
+      final h = await pump(
+        tester,
+        settings: const AppSettings(depthUnit: DepthUnit.feet),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('refine-altitude-min')),
+        '800',
+      );
+      await tester.pump();
+      expect(h.draft.minAltitude, 800);
+      expect(h.draft.minDepth, isNull);
+    });
+
+    testWidgets('feet are stored in metres', (tester) async {
+      final h = await pump(
+        tester,
+        settings: const AppSettings(altitudeUnit: AltitudeUnit.feet),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('refine-altitude-min')),
+        '2625',
+      );
+      await tester.pump();
+      expect(h.draft.minAltitude, closeTo(800.1, 0.01));
+    });
+
+    testWidgets('a bound below sea level is accepted', (tester) async {
+      final h = await pump(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('refine-altitude-max')),
+        '-430',
+      );
+      await tester.pump();
+      expect(h.draft.maxAltitude, -430);
+    });
+
+    testWidgets('a stored bound shows in the altitude unit', (tester) async {
+      await pump(
+        tester,
+        initial: const DiveFilterState(minAltitude: 800),
+        settings: const AppSettings(altitudeUnit: AltitudeUnit.feet),
+      );
+      expect(fieldText(tester, 'refine-altitude-min'), '2625');
+    });
+
+    testWidgets('clearing a field clears its bound', (tester) async {
+      final h = await pump(
+        tester,
+        initial: const DiveFilterState(minAltitude: 800, maxAltitude: 2000),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('refine-altitude-min')),
+        '',
+      );
+      await tester.pump();
+      expect((h.draft.minAltitude, h.draft.maxAltitude), (null, 2000.0));
+      expect(RefineConditionsGroup.activeCount(h.draft), 1);
+    });
   });
 }

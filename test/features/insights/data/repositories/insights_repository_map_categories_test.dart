@@ -27,11 +27,13 @@ void main() {
     SiteMapCategory category, {
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
+    String? customFieldKey,
   }) => repository.getSiteMapCategoryCounts(
     category: category,
     scales: _scales,
     diverId: diverId,
     filter: filter,
+    customFieldKey: customFieldKey,
   );
 
   test('circuit counts each dive mode', () async {
@@ -152,4 +154,105 @@ void main() {
       expect(result[a]!.values.fold<int>(0, (s, c) => s + c), 1);
     });
   }
+
+  group('step 2 categories', () {
+    test('tide counts each state, a dive with no record as no value', () async {
+      final a = await seed.site();
+      final d1 = await seed.dive(siteId: a);
+      final d2 = await seed.dive(siteId: a);
+      await seed.dive(siteId: a);
+      await seed.tide(d1, 'rising');
+      await seed.tide(d2, 'slackHigh');
+      expect((await counts(SiteMapCategory.tide))[a], {
+        'rising': 1,
+        'slackHigh': 1,
+        kSiteMapNoValueKey: 1,
+      });
+    });
+
+    test('tag counts by name, a dive with two tags under both', () async {
+      final a = await seed.site();
+      final night = await seed.tag('Night');
+      final wreck = await seed.tag('Wreck');
+      final d1 = await seed.dive(siteId: a);
+      final d2 = await seed.dive(siteId: a);
+      await seed.dive(siteId: a);
+      await seed.diveTag(d1, night);
+      await seed.diveTag(d1, wreck);
+      await seed.diveTag(d2, night);
+      expect((await counts(SiteMapCategory.tag))[a], {
+        'Night': 2,
+        'Wreck': 1,
+        kSiteMapNoValueKey: 1,
+      });
+    });
+
+    test('a dive whose only tag link is orphaned counts as untagged', () async {
+      final a = await seed.site();
+      final d = await seed.dive(siteId: a);
+      // A link can sync in before its tag; foreign keys are off for sync.
+      await seed.db.customStatement('PRAGMA foreign_keys = OFF');
+      addTearDown(() => seed.db.customStatement('PRAGMA foreign_keys = ON'));
+      await seed.db.customStatement(
+        "INSERT INTO dive_tags (id, dive_id, tag_id, created_at) "
+        "VALUES ('orphan', '$d', 'missing-tag', 0)",
+      );
+      expect((await counts(SiteMapCategory.tag))[a], {kSiteMapNoValueKey: 1});
+    });
+
+    test(
+      'custom field counts the picked key, blank or missing as no value',
+      () async {
+        final a = await seed.site();
+        final d1 = await seed.dive(siteId: a);
+        final d2 = await seed.dive(siteId: a);
+        final d3 = await seed.dive(siteId: a);
+        await seed.dive(siteId: a);
+        await seed.customField(d1, 'Boat', ' Nautilus ');
+        await seed.customField(d2, 'Boat', 'Nautilus');
+        await seed.customField(d3, 'Boat', '  ');
+        await seed.customField(d3, 'Guide', 'Ana');
+        expect(
+          (await counts(
+            SiteMapCategory.customField,
+            customFieldKey: 'Boat',
+          ))[a],
+          {'Nautilus': 2, kSiteMapNoValueKey: 2},
+        );
+        expect((await counts(SiteMapCategory.customField))[a], {
+          kSiteMapNoValueKey: 4,
+        });
+      },
+    );
+
+    test('course counts by course name, no course as no value', () async {
+      final diver = await seed.diver();
+      final aow = await seed.course(diver, 'Advanced Open Water');
+      final a = await seed.site();
+      await seed.dive(siteId: a, courseId: aow);
+      await seed.dive(siteId: a, courseId: aow);
+      await seed.dive(siteId: a);
+      expect((await counts(SiteMapCategory.course))[a], {
+        'Advanced Open Water': 2,
+        kSiteMapNoValueKey: 1,
+      });
+    });
+
+    test('the measure change stream fires on a tag, tide, custom field or '
+        'course change', () async {
+      final a = await seed.site();
+      final d = await seed.dive(siteId: a);
+      final diver = await seed.diver();
+      for (final write in <Future<void> Function()>[
+        () async => seed.diveTag(d, await seed.tag('Night')),
+        () => seed.tide(d, 'falling'),
+        () => seed.customField(d, 'Boat', 'Nautilus'),
+        () => seed.course(diver, 'Rescue'),
+      ]) {
+        final fired = repository.watchSiteMapMeasureChanges().first;
+        await write();
+        await expectLater(fired.timeout(const Duration(seconds: 5)), completes);
+      }
+    });
+  });
 }

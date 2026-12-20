@@ -33,6 +33,7 @@ void main() {
           'sequential $i': MapDataColors.sequential[i],
         for (var i = 0; i < 7; i++)
           'categorical $i': MapDataColors.categorical[i],
+        for (var i = 0; i < 5; i++) 'diverging $i': MapDataColors.diverging[i],
         'other': MapDataColors.other,
         'noData': MapDataColors.noData,
         'single': MapDataColors.single,
@@ -60,6 +61,20 @@ void main() {
     test('sequentialAt clamps an index past the last class', () {
       expect(MapDataColors.sequentialAt(9, 5), MapDataColors.sequential[4]);
       expect(MapDataColors.sequentialAt(-1, 5), MapDataColors.sequential[0]);
+    });
+
+    test('diverging has five colours, its ends darker than its middle', () {
+      const ramp = MapDataColors.diverging;
+      expect(ramp, hasLength(5));
+      final middle = ramp[2].computeLuminance();
+      expect(ramp[0].computeLuminance(), lessThan(middle));
+      expect(ramp[4].computeLuminance(), lessThan(middle));
+      expect(ramp[0].computeLuminance(), lessThan(ramp[1].computeLuminance()));
+      expect(ramp[4].computeLuminance(), lessThan(ramp[3].computeLuminance()));
+    });
+
+    test('diverging middle differs from noData', () {
+      expect(MapDataColors.diverging[2], isNot(MapDataColors.noData));
     });
   });
 }

@@ -31,6 +31,18 @@ abstract final class MapDataColors {
     Color(0xFF5D4037),
   ];
 
+  /// A two-sided measure, many fewer to many more: purple for fewer,
+  /// orange for more, khaki for no change. The ends are the darkest, so the
+  /// strength reads without telling the hues apart, and the khaki middle
+  /// stays apart from the [noData] grey.
+  static const List<Color> diverging = [
+    Color(0xFF3F2278),
+    Color(0xFF7B63B5),
+    Color(0xFF8F8550),
+    Color(0xFFC25A12),
+    Color(0xFF7A2E00),
+  ];
+
   /// Category values past the seventh.
   static const Color other = Color(0xFF455A64);
 

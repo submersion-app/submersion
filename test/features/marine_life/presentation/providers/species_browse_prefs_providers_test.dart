@@ -16,10 +16,10 @@ Future<ProviderContainer> _container(Map<String, Object> stored) async {
 }
 
 void main() {
-  test('default is category and grid', () async {
+  test('default is no grouping and grid', () async {
     final container = await _container({});
 
-    expect(container.read(speciesGroupByProvider), SpeciesGroupBy.category);
+    expect(container.read(speciesGroupByProvider), SpeciesGroupBy.none);
     expect(container.read(speciesBrowseGridProvider), isTrue);
   });
 
@@ -44,7 +44,15 @@ void main() {
   test('an unknown stored value reads as the default', () async {
     final container = await _container({kSpeciesGroupByKey: 'byMoonPhase'});
 
-    expect(container.read(speciesGroupByProvider), SpeciesGroupBy.category);
+    expect(container.read(speciesGroupByProvider), SpeciesGroupBy.none);
+  });
+
+  test('a stored category grouping reads as none', () async {
+    // The grouping the chips replaced (issue #5905): a device that had it
+    // selected must not be left with a value nothing draws.
+    final container = await _container({kSpeciesGroupByKey: 'category'});
+
+    expect(container.read(speciesGroupByProvider), SpeciesGroupBy.none);
   });
 
   test('rapid changes store the last one', () async {
@@ -53,10 +61,10 @@ void main() {
     final writes = [
       notifier.set(SpeciesGroupBy.trip),
       notifier.set(SpeciesGroupBy.site),
-      notifier.set(SpeciesGroupBy.category),
+      notifier.set(SpeciesGroupBy.firstSeen),
     ];
     await Future.wait(writes);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(kSpeciesGroupByKey), 'category');
+    expect(prefs.getString(kSpeciesGroupByKey), 'firstSeen');
   });
 }

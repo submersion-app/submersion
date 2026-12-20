@@ -20,6 +20,7 @@ import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/network_cache_config.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_attribution.dart';
+import 'package:submersion/features/training/presentation/flag_illustration_attribution.dart';
 import 'package:submersion/features/training/presentation/signal_illustration_attribution.dart';
 
 /// The proxy snapshot holder for the life of the process, made by the native
@@ -47,6 +48,7 @@ void registerBundledLicenses() {
   BrandTypography.registerLicense();
   AgencyLogoAttribution.registerLicense();
   SignalIllustrationAttribution.registerLicense();
+  FlagIllustrationAttribution.registerLicense();
 }
 
 /// Applies the preferences that must be in force before the first frame.

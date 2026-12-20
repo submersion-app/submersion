@@ -112,4 +112,27 @@ void main() {
     );
     expect(combineKeyCounts(const []), isEmpty);
   });
+
+  group('two-sided classes', () {
+    test('divergingSplit is the rounded-up median of the non-zero sizes', () {
+      expect(divergingSplit([1, -3, 4, 0, -6]), 4);
+    });
+
+    test('divergingSplit is at least 2, and 2 with nothing to measure', () {
+      expect(divergingSplit([]), 2);
+      expect(divergingSplit([1, -1]), 2);
+      expect(divergingSplit([0, 0]), 2);
+    });
+
+    test('divergingClass puts fewer, none and more either side of 2', () {
+      expect(
+        [
+          for (final v in [-5.0, -1.0, 0.0, 1.0, 5.0]) divergingClass(v, 4),
+        ],
+        [0, 1, 2, 3, 4],
+      );
+      expect(divergingClass(-4, 4), 0);
+      expect(divergingClass(4, 4), 4);
+    });
+  });
 }

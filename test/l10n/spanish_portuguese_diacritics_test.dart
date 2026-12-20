@@ -65,6 +65,12 @@ void main() {
         'the noun salto, a gap in the dive numbers, and the past tense saltó',
         keys: {'diveLog_numbering_moreGaps'},
       ),
+      'oscar': _Homograph(
+        'Oscar, the phonetic name of code flag O, which the International '
+        'Code of Signals spells the same in every language, and óscar, the '
+        'cichlid in species_oscar_name',
+        keys: {'training_flags_oscar_name'},
+      ),
       'fallo': _Homograph(
         'the noun fallo, and the past tense falló',
         keys: {

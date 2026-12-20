@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/training/presentation/pages/flags_page.dart';
 import 'package:submersion/features/training/presentation/pages/hand_signals_page.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
 import 'package:submersion/features/training/presentation/reference_topics.dart';
@@ -84,6 +85,16 @@ void main() {
     expect(ReferenceTopic.byId('nope'), isNull);
   });
 
+  testWidgets('Flags and shapes is listed after Hand signals', (tester) async {
+    await _pump(tester);
+
+    expect(ReferenceTopic.flags.id, 'flags-and-shapes');
+    expect(
+      tester.getRect(_tile(ReferenceTopic.flags)).top,
+      greaterThan(tester.getRect(_tile(ReferenceTopic.handSignals)).top),
+    );
+  });
+
   testWidgets('phone: lists every topic with its line', (tester) async {
     await _pump(tester);
     final l10n = await _en;
@@ -100,6 +111,29 @@ void main() {
         );
       }
     }
+    expect(find.byType(HandSignalsPage), findsNothing);
+  });
+
+  testWidgets('phone: Flags and shapes opens on its own page', (tester) async {
+    final router = await _pump(tester);
+
+    await tester.tap(_tile(ReferenceTopic.flags));
+    await tester.pumpAndSettle();
+
+    expect(_topLocation(router), '/reference/flags-and-shapes');
+    expect(tester.widget<FlagsPage>(find.byType(FlagsPage)).embedded, isFalse);
+  });
+
+  testWidgets('desktop: Flags and shapes selected shows in the pane', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      size: const Size(1400, 900),
+      initialLocation: '/reference?selected=flags-and-shapes',
+    );
+
+    expect(tester.widget<FlagsPage>(find.byType(FlagsPage)).embedded, isTrue);
     expect(find.byType(HandSignalsPage), findsNothing);
   });
 

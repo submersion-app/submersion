@@ -346,6 +346,7 @@ Object? _queriedValue(
   DiveField.tankCount => dive.tanks.length,
   DiveField.maxDepth => dive.maxDepth,
   DiveField.avgDepth => dive.avgDepth,
+  DiveField.altitude => dive.effectiveAltitude,
   DiveField.waterTemp => dive.waterTemp,
   DiveField.airTemp => dive.airTemp,
   DiveField.visibility => dive.visibilityMeters,

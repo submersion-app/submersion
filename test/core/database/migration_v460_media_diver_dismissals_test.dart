@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v458: media_diver_dismissals, the found divers the diver asked
+/// Schema v460: media_diver_dismissals, the found divers the diver asked
 /// not to be asked about (issue #5887). A new synced table, so the sync
 /// floor holds.
 void main() {
@@ -14,13 +14,13 @@ void main() {
           .map((c) => c.read<String>('name'))
           .toList();
 
-  test('v458 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(458));
-    expect(AppDatabase.migrationVersions, contains(458));
+  test('v460 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(460));
+    expect(AppDatabase.migrationVersions, contains(460));
   });
 
   test('this rung did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(458));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(460));
   });
 
   test('a fresh database has the table', () async {
@@ -48,8 +48,8 @@ void main() {
     },
   );
 
-  test('upgrading from v457 adds the table', () async {
-    final db = AppDatabase(dbAt(457));
+  test('upgrading from v459 adds the table', () async {
+    final db = AppDatabase(dbAt(459));
     addTearDown(db.close);
 
     expect(await columns(db), contains('media_id'));

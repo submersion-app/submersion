@@ -263,7 +263,7 @@ void main() {
     ) async {
       await pumpRows(tester, bare);
 
-      expect(find.text(l.diveLog_edit_row_notSet), findsNWidgets(2));
+      expect(find.text(l.common_placeholder_notSet), findsNWidgets(2));
     });
 
     testWidgets('clearing the trip sets none', (tester) async {
@@ -298,7 +298,7 @@ void main() {
       expect(controller.isDirty, isTrue);
       expect(find.byIcon(Icons.clear), findsNothing);
       expect(find.text(l.diveLog_edit_row_tripNotFound), findsNothing);
-      expect(find.text(l.diveLog_edit_row_notSet), findsNWidgets(2));
+      expect(find.text(l.common_placeholder_notSet), findsNWidgets(2));
     });
 
     testWidgets('a trip picked over one that did not load replaces it', (

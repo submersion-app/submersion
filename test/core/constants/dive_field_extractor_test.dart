@@ -492,6 +492,31 @@ void main() {
         ], buddy: 'Legacy Buddy');
         expect(DiveField.buddy.extractFromDive(dive), isNull);
       });
+
+      // Issue #5938: on screen the people follow the diver's own order of
+      // dive roles, as the dive detail's Buddies card lists them.
+      test('the columns follow the diver\'s role order when given one', () {
+        final dive = _diveWithBuddies([
+          _person('Heidi', DiveRole.otherDiverId),
+          _person('Jolene', DiveRole.buddyId),
+          _person('Gaia', DiveRole.diveGuideId),
+          _person('Guido', DiveRole.diveMasterId),
+        ]);
+        final ranks = {
+          DiveRole.buddyId: 0,
+          DiveRole.diveMasterId: 1,
+          DiveRole.diveGuideId: 2,
+          DiveRole.otherDiverId: 3,
+        };
+        expect(
+          DiveField.buddy.extractFromDive(dive, roleRanks: ranks),
+          'Jolene, Heidi',
+        );
+        expect(
+          DiveField.diveMaster.extractFromDive(dive, roleRanks: ranks),
+          'Guido, Gaia',
+        );
+      });
     });
 
     test('siteLocation returns site location string', () {

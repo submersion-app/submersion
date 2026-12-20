@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/certification_enums.dart';
 import 'package:submersion/core/constants/certification_levels.dart';
+import 'package:submersion/core/constants/vdst_cmas_equivalents.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/domain/entities/credential_currency.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_event.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/certifications/domain/entities/currency_pref
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
 import 'package:submersion/features/certifications/domain/entities/dive_activity_index.dart';
 import 'package:submersion/features/certifications/domain/services/calendar_days.dart';
+import 'package:submersion/features/certifications/domain/services/inherited_currency_scopes.dart';
 
 /// The synthesized rule that keeps the old expiring-certifications warning
 /// for a dated card no catalog rule covers. Not a database row; a pref keyed
@@ -51,12 +53,14 @@ List<CredentialCurrency> evaluateCurrency({
   // multi-diver library another diver's refresher must not reset this
   // diver's rule.
   final certIds = {for (final c in certifications) c.id};
+  // A built-in that took an agency over from another (issue #5735) reads
+  // that rule's prefs and events on the agency's cards as its own.
   final prefByKey = {
-    for (final p in prefs)
+    for (final p in withInheritedPrefs(prefs, certifications))
       if (certIds.contains(p.certificationId)) (p.certificationId, p.ruleId): p,
   };
   final scopedEvents = [
-    for (final e in events)
+    for (final e in withInheritedEvents(events, certifications))
       if (certIds.contains(e.certificationId)) e,
   ];
   // A custom rule that supersedes a built-in inherits the built-in's prefs
@@ -70,10 +74,11 @@ List<CredentialCurrency> evaluateCurrency({
 
   final out = <CredentialCurrency>[];
   for (final cert in certifications) {
-    final matched = [
+    final counted = _ownCredentials(cert);
+    final matched = withoutInheritedDoubles(cert, [
       for (final r in live)
-        if (cert.credentials.any((c) => _matches(r, c))) r,
-    ];
+        if (counted.any((c) => _matches(r, c))) r,
+    ], _matches);
     var dateCovered = false;
     for (final rule in matched) {
       final status = _evaluate(
@@ -101,6 +106,21 @@ List<CredentialCurrency> evaluateCurrency({
     }
   }
   return out;
+}
+
+/// [cert]'s credentials without one that another of them implies (issue
+/// #5735): the CMAS brevet a VDST grade includes is the same training, so
+/// it brings no rule the grade itself does not. Otherwise a VDST card with
+/// its CMAS recognition would show generic_refresher beside vdst_refresher,
+/// and a refresher logged against one would not reset the other.
+List<CertificationCredential> _ownCredentials(Certification cert) {
+  final credentials = cert.credentials;
+  final implied = {for (final c in credentials) ?impliedCredentialOf(c)};
+  if (implied.isEmpty) return credentials;
+  return [
+    for (final c in credentials)
+      if (!implied.contains(c)) c,
+  ];
 }
 
 bool _matches(CurrencyRule rule, CertificationCredential c) {
@@ -328,10 +348,10 @@ List<CurrencyGroup> collapseCurrency(List<CredentialCurrency> statuses) {
 int _rank(Certification c) {
   final level = CertificationLevel.fromId(c.level);
   if (level == null) return -1;
-  final ladder = CertificationLevelCatalog.ladderFor(
+  return CertificationLevelCatalog.ladderRank(
     CertificationAgency.fromId(c.agency),
+    level,
   );
-  return ladder.indexOf(level);
 }
 
 int _mostAdvancedFirst(CredentialCurrency a, CredentialCurrency b) {

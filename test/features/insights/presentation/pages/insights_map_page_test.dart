@@ -21,6 +21,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_map_pag
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_action.dart';
 import 'package:submersion/features/maps/presentation/widgets/basemap_radio_list.dart';
 import 'package:submersion/features/maps/presentation/widgets/chart_overlay_switches.dart';
@@ -530,6 +531,39 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('the card shows the selected site\'s species seen from the '
+      'enriched sites', (tester) async {
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(),
+          siteMapSpeciesProvider.overrideWith(
+            (ref) async => {
+              'a': {'x', 'y', 'z'},
+            },
+          ),
+          siteMapColorByProvider.overrideWith(
+            (ref) => const SiteMapColorMeasure(SiteMapMeasure.species),
+          ),
+          selectedMapSiteIdProvider.overrideWith((ref) => 'a'),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    expect(
+      find.descendant(
+        of: find.byType(SiteMapCard),
+        matching: find.text('3 species'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the panel lists the layers with Sites on, and a switch adds '

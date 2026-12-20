@@ -70,4 +70,92 @@ void main() {
     await tester.pump();
     expect(received, isNull);
   });
+  Future<void> pumpCounted(
+    WidgetTester tester, {
+    SpeciesCategory? selected,
+    Map<SpeciesCategory, int> counts = const {
+      SpeciesCategory.fish: 212,
+      SpeciesCategory.shark: 4,
+    },
+    int allCount = 216,
+    Widget? trailing,
+    double width = 390,
+    ValueChanged<SpeciesCategory?>? onSelected,
+  }) async {
+    tester.view.physicalSize = Size(width, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: SpeciesCategoryChips(
+          selected: selected,
+          onSelected: onSelected ?? (_) {},
+          counts: counts,
+          allCount: allCount,
+          trailing: trailing,
+        ),
+      ),
+    );
+  }
+
+  testWidgets('with counts, each chip carries its number', (tester) async {
+    await pumpCounted(tester);
+    expect(find.text('All 216'), findsOneWidget);
+    expect(find.text('Fish 212'), findsOneWidget);
+    expect(find.text('Shark 4'), findsOneWidget);
+  });
+
+  testWidgets('a category with none is not drawn', (tester) async {
+    await pumpCounted(
+      tester,
+      counts: const {SpeciesCategory.fish: 212, SpeciesCategory.shark: 0},
+    );
+    expect(find.byType(FilterChip), findsNWidgets(2));
+    expect(find.textContaining('Shark'), findsNothing);
+    expect(find.textContaining('Turtle'), findsNothing);
+  });
+
+  testWidgets('the selected category stays drawn at zero', (tester) async {
+    SpeciesCategory? received = SpeciesCategory.shark;
+    await pumpCounted(
+      tester,
+      selected: SpeciesCategory.shark,
+      counts: const {SpeciesCategory.fish: 3},
+      onSelected: (category) => received = category,
+    );
+    expect(find.text('Shark 0'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Shark 0'))
+          .selected,
+      isTrue,
+    );
+    // Tapping it again is the way out.
+    await tester.tap(find.text('Shark 0'));
+    expect(received, isNull);
+  });
+
+  testWidgets('the trailing chip comes last', (tester) async {
+    await pumpCounted(
+      tester,
+      trailing: const Chip(key: ValueKey('trailing'), label: Text('Extra')),
+    );
+    final last = tester.getTopLeft(find.byKey(const ValueKey('trailing'))).dx;
+    expect(last, greaterThan(tester.getTopLeft(find.text('Shark 4')).dx));
+  });
+
+  testWidgets('one species: All and one category, nothing overflows at 320', (
+    tester,
+  ) async {
+    await pumpCounted(
+      tester,
+      counts: const {SpeciesCategory.fish: 1},
+      allCount: 1,
+      width: 320,
+    );
+    expect(find.byType(FilterChip), findsNWidgets(2));
+    expect(find.text('All 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

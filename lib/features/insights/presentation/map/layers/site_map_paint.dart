@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 
 /// The radius every bubble takes under "Same size": the middle of the
 /// single-site range, so the bubbles neither crowd nor vanish.
@@ -28,6 +30,7 @@ class SiteMapPaint {
     required this.counts,
     required this.hasOther,
     required this.hasNoData,
+    this.split,
   });
 
   /// Paint for [sites] under the two choices. [counts] is the category's
@@ -46,6 +49,7 @@ class SiteMapPaint {
     var ranked = const <String>[];
     var hasOther = false;
     var hasNoData = false;
+    int? split;
 
     switch (colorBy) {
       case SiteMapColorNone():
@@ -60,7 +64,11 @@ class SiteMapPaint {
             values.add(v);
           }
         }
-        breaks = quantileBreaks(values);
+        if (measure == SiteMapMeasure.yearChange) {
+          split = divergingSplit(values);
+        } else {
+          breaks = quantileBreaks(values);
+        }
         if (values.isNotEmpty) {
           lo = values.reduce((a, b) => a < b ? a : b);
           hi = values.reduce((a, b) => a > b ? a : b);
@@ -107,6 +115,7 @@ class SiteMapPaint {
       counts: counts,
       hasOther: hasOther,
       hasNoData: hasNoData,
+      split: split,
     );
   }
 
@@ -136,11 +145,20 @@ class SiteMapPaint {
   final bool hasOther;
   final bool hasNoData;
 
+  /// For the two-sided 12-month change: the size at which a site takes the
+  /// strongest class either side. Null for every other choice.
+  final int? split;
+
   int get classCount => breaks.length + 1;
 
   double radiusOf(SiteMapValues values) => sizeBy == SiteMapSizeBy.same
       ? kSiteBubbleSameRadius
       : bubbleRadius(values.size(sizeBy), maxSize);
+
+  /// A merged bubble's radius: as [radiusOf], but never so small that its
+  /// count badge hides it.
+  double radiusOfMerged(SiteMapValues values) =>
+      math.max(radiusOf(values), kMergedBubbleMinRadius);
 
   /// The fill for [values]; [keyCounts] are the category counts behind them
   /// (one site's, or several sites' added together).
@@ -151,6 +169,10 @@ class SiteMapPaint {
       case SiteMapColorMeasure(:final measure):
         final v = values.measure(measure);
         if (v == null) return MapDataColors.noData;
+        final split = this.split;
+        if (split != null) {
+          return MapDataColors.diverging[divergingClass(v, split)];
+        }
         return MapDataColors.sequentialAt(quantileClass(v, breaks), classCount);
       case SiteMapColorCategory(:final category):
         final key = dominantKey(keyCounts ?? const {});
@@ -163,7 +185,7 @@ class SiteMapPaint {
 /// The Sites layer's paint for the data in scope. Keeps the last paint while
 /// a filter change reloads, so the map does not blank.
 final siteMapPaintProvider = Provider<AsyncValue<SiteMapPaint>>((ref) {
-  final sites = ref.watch(siteMapAggregatesProvider);
+  final sites = ref.watch(siteMapSitesProvider);
   final sizeBy = ref.watch(siteMapSizeByProvider);
   final colorBy = ref.watch(siteMapColorByProvider);
   final counts = switch (colorBy) {

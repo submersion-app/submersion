@@ -9,7 +9,7 @@ import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 
 /// Found divers the diver asked not to be asked about: the
-/// `media_diver_dismissals` table (v458, issue #5887). Rows are written
+/// `media_diver_dismissals` table (v460, issue #5887). Rows are written
 /// once and never edited; they go with their photo.
 class MediaDiverDismissalRepository {
   AppDatabase get _db => DatabaseService.instance.database;
