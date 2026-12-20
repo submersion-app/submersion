@@ -98,10 +98,14 @@ List<Map<String, dynamic>> withTransmitterSerials(
 /// `allTankPressures.tankIndex` names a position in [metaTanks], the tanks the
 /// export lists. The two agree unless the export lists a switched-on
 /// transmitter that never reported. Where [withTransmitterSerials] paired a
-/// listed tank with one of [parsedTanks], its readings move to that tank. A
-/// reading whose tank was not paired keeps its index only when that position
-/// is free (no other tank's readings moved there, and no serial says it is
-/// another transmitter); otherwise it is dropped, since it cannot be placed.
+/// listed tank with one of [parsedTanks], its readings move to that tank.
+///
+/// A reading whose tank was not paired goes to the one open listed tank (no
+/// serial, and no other tank's readings moved there) whose start pressure
+/// agrees with its transmitter's, and only when no other unpaired
+/// transmitter agrees with that tank too. Otherwise it is dropped, since
+/// nothing says which cylinder reported: a free position alone may be a
+/// switched-on transmitter that never read (review on #5934).
 ///
 /// Returns [profile] itself when every paired tank is already where it is
 /// listed, which includes a log without transmitter serials.
@@ -121,16 +125,8 @@ List<Map<String, dynamic>> readingsOnListedTanks(
   }
   if (positionOf.entries.every((e) => e.key == e.value)) return profile;
 
-  final claimed = positionOf.values.toSet();
-  int? placed(int index) {
-    if (positionOf[index] case final position?) return position;
-    final free =
-        index >= 0 &&
-        index < metaTanks.length &&
-        !claimed.contains(index) &&
-        metaTanks[index]['transmitterSerial'] == null;
-    return free ? index : null;
-  }
+  final byStart = _unpairedByStartPressure(metaTanks, parsedTanks, positionOf);
+  int? placed(int index) => positionOf[index] ?? byStart[index];
 
   Map<String, dynamic> moved(
     Map<String, dynamic> point,
@@ -155,4 +151,40 @@ List<Map<String, dynamic>> readingsOnListedTanks(
       else
         point,
   ];
+}
+
+/// The [metaTanks] position of each of [parsedTanks] no serial placed
+/// ([pairedPositions] holds those that one did), by parsed tank index: the
+/// one open listed tank whose start pressure agrees with the transmitter's,
+/// where no other unpaired transmitter agrees with it too.
+Map<int, int> _unpairedByStartPressure(
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+  Map<int, int> pairedPositions,
+) {
+  final claimed = pairedPositions.values.toSet();
+  final open = [
+    for (var i = 0; i < metaTanks.length; i++)
+      if (!claimed.contains(i) && metaTanks[i]['transmitterSerial'] == null) i,
+  ];
+  double? listedStart(int i) =>
+      (metaTanks[i]['startPressure'] as num?)?.toDouble();
+  final agreeing = {
+    for (final t in parsedTanks)
+      if (!pairedPositions.containsKey(t.index))
+        if (t.startPressureBar case final start?)
+          t.index: [
+            for (final i in open)
+              if (listedStart(i) case final listed?
+                  when sameCylinderStartPressure(listed, start))
+                i,
+          ],
+  };
+  return {
+    for (final MapEntry(key: index, value: positions) in agreeing.entries)
+      if (positions case [
+        final position,
+      ] when agreeing.values.where((p) => p.contains(position)).length == 1)
+        index: position,
+  };
 }

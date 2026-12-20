@@ -34,6 +34,7 @@ import 'package:submersion/features/dive_log/domain/services/hydrotank_role_upgr
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/source_ownership.dart';
+import 'package:submersion/features/dive_log/domain/services/supply_role_upgrade.dart';
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
@@ -993,10 +994,26 @@ class DiveReimportService {
       // The file's role, as a parser writes it (an enum or its name); a name
       // this build does not know is none.
       final fileRole = parsedTankRoleName(t['role']);
+      // Where the parser says that role came from, such as a transmitter's
+      // name (#2595); a source this build does not know is none.
+      final fileRoleSource = TankRoleSource.fromName(
+        t['roleSource'] as String?,
+      )?.name;
 
       final row = matched[i];
       if (row != null) {
         idsByIndex.add(row.id);
+        // A rebreather supply cylinder the file now reads by its name, stored
+        // as back gas before that role (issue #5933), under the same guards
+        // as the Hydrotank below.
+        final supplyRole =
+            !roleSetByHand(row) &&
+            identifiesStoredCylinder(row, serials[i], starts[i]) &&
+            upgradesToSupplyRole(
+              storedRole: row.tankRole,
+              storedRoleSource: row.roleSource,
+              parsedRole: fileRole,
+            );
         final guarded = keepCylinderHandSetFields(
           _fileCylinderValues(t),
           row,
@@ -1031,7 +1048,10 @@ class DiveReimportService {
                     parsedRole: fileRole,
                   )
               ? Value(TankRole.hydrotank.name)
+              : supplyRole
+              ? Value(fileRole!)
               : const Value.absent(),
+          roleSource: supplyRole ? Value(fileRoleSource) : const Value.absent(),
         );
         // A cylinder the file leaves as it is keeps its clock (issue #5529).
         if (changedColumns(write, row).isEmpty) continue;
@@ -1112,6 +1132,9 @@ class DiveReimportService {
                 transmitterSerial: Value(serial),
                 tankRole: fileRole != null
                     ? Value(fileRole)
+                    : const Value.absent(),
+                roleSource: fileRole != null
+                    ? Value(fileRoleSource)
                     : const Value.absent(),
               ),
             );

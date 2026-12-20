@@ -3378,6 +3378,46 @@ void main() {
       ]);
     });
 
+    test('carries a role read off a transmitter name as such '
+        '(#2595, #5933)', () async {
+      when(mockDiveRepo.createDive(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as Dive,
+      );
+
+      final data = UddfImportResult(
+        dives: [
+          {
+            'dateTime': now,
+            'maxDepth': 30.0,
+            'tanks': [
+              {
+                'name': 'O2',
+                'role': TankRole.oxygenSupply.name,
+                'roleSource': TankRoleSource.transmitterName.name,
+              },
+              {'name': 'T1', 'role': TankRole.bailout.name},
+              {'name': 'T2', 'roleSource': 'aSourceFromANewerBuild'},
+            ],
+          },
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: UddfImportSelections.selectAll(data),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final dive =
+          verify(mockDiveRepo.createDive(captureAny)).captured.first as Dive;
+      expect(dive.tanks.map((t) => t.roleSource), [
+        TankRoleSource.transmitterName,
+        null,
+        null,
+      ]);
+    });
+
     test('maps gas switches by tank index to created tank ids', () async {
       // FIT imports have no UDDF refs; switches address tanks positionally.
       when(mockDiveRepo.createDive(any)).thenAnswer(

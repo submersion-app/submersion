@@ -26,8 +26,16 @@ const int _diluentUsage = 2;
 ///   export's gas when the raw log tags no diluent.
 /// * A tank without a pairing, or every tank when there is no raw log, is
 ///   read by its transmitter name the way libdivecomputer tags it, and only
-///   on the loop: a name starting with `O` is the oxygen cylinder (100/0),
-///   one starting with `D` the diluent (gas kept).
+///   on the loop: a name starting with `O` is the oxygen cylinder, one
+///   starting with `D` the diluent. With the raw log its gas still comes
+///   from [taggedSupplyGasIndex] (the diluent breathed); without one the
+///   oxygen cylinder holds 100/0 and the diluent keeps the export's gas.
+///
+/// Either way the role comes from a name the diver typed, the same name
+/// libdivecomputer reads its usage tag from, so a bailout named "OC" comes
+/// out as the oxygen supply. Each such role carries
+/// [TankRoleSource.transmitterName], as on the download path (#2595), so the
+/// transmitter registry and the bailout check (#3307) can still correct it.
 ///
 /// Every other tank is returned as it is, and every tank when the dive is
 /// not [onTheLoop].
@@ -52,48 +60,56 @@ List<Map<String, dynamic>> withSupplyGases(
   return [
     for (final tank in tanks)
       switch (pairedTank(tank)) {
-        final paired? => _supplied(
+        final paired? => _supplied(tank, paired.usage, parsed, paired: paired),
+        null => _supplied(
           tank,
-          paired.usage,
-          gasIndex: taggedSupplyGasIndex(
-            paired,
-            parsed!.samples,
-            parsed.gasMixes,
-          ),
-          gasMixes: parsed.gasMixes,
+          _usageFromName(tank['name'] as String?),
+          parsed,
         ),
-        null => _supplied(tank, _usageFromName(tank['name'] as String?)),
       },
   ];
 }
 
-/// [tank] with the gas and role [usage] gives it. [gasIndex] points into
-/// [gasMixes] when the raw log settles the gas.
+/// [tank] with the gas and role [usage] gives it.
+///
+/// With [parsed], the raw log settles the gas through the tank it pairs
+/// with, [paired], or for a tank no serial pairs through a stand-in that
+/// carries only [usage], so an unpaired diluent cylinder still takes the
+/// diluent breathed rather than the export's first gas profile.
 Map<String, dynamic> _supplied(
   Map<String, dynamic> tank,
-  int? usage, {
-  int? gasIndex,
-  List<pigeon.GasMix> gasMixes = const [],
+  int? usage,
+  pigeon.ParsedDive? parsed, {
+  pigeon.TankInfo? paired,
 }) {
+  if (usage != _oxygenUsage && usage != _diluentUsage) return tank;
+  final gasIndex = parsed == null
+      ? null
+      : taggedSupplyGasIndex(
+          paired ?? pigeon.TankInfo(index: -1, gasMixIndex: -1, usage: usage),
+          parsed.samples,
+          parsed.gasMixes,
+        );
   final logged = gasIndex != null
       ? GasMix(
-          o2: gasMixes[gasIndex].o2Percent,
-          he: gasMixes[gasIndex].hePercent,
+          o2: parsed!.gasMixes[gasIndex].o2Percent,
+          he: parsed.gasMixes[gasIndex].hePercent,
         )
       : null;
-  return switch (usage) {
-    _oxygenUsage => {
-      ...tank,
-      'gasMix': logged ?? const GasMix(o2: 100.0, he: 0.0),
-      'role': TankRole.oxygenSupply.name,
-    },
-    _diluentUsage => {
-      ...tank,
-      'gasMix': ?logged,
-      'role': TankRole.diluent.name,
-    },
-    _ => tank,
-  };
+  final roleSource = TankRoleSource.transmitterName.name;
+  return usage == _oxygenUsage
+      ? {
+          ...tank,
+          'gasMix': logged ?? const GasMix(o2: 100.0, he: 0.0),
+          'role': TankRole.oxygenSupply.name,
+          'roleSource': roleSource,
+        }
+      : {
+          ...tank,
+          'gasMix': ?logged,
+          'role': TankRole.diluent.name,
+          'roleSource': roleSource,
+        };
 }
 
 /// The usage libdivecomputer gives a rebreather transmitter by its name

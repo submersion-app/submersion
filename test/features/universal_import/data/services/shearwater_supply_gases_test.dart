@@ -180,6 +180,36 @@ void main() {
       expect(_gasOf(tanks[0]), const GasMix(o2: 100, he: 0));
       expect(tanks[0]['role'], TankRole.oxygenSupply.name);
     });
+
+    test('an unpaired diluent cylinder takes the diluent breathed, not the '
+        'first gas profile', () {
+      // A raw log from before Shearwater logged serials pairs no tank.
+      final tanks = withSupplyGases(
+        [_meta('D1', gas: const GasMix(o2: 21, he: 35))],
+        parsed: _dive(tanks: const [], gasMixes: mixes, breathed: [0, 2, 2]),
+        onTheLoop: true,
+      );
+
+      expect(_gasOf(tanks[0]), const GasMix(o2: 10, he: 70));
+      expect(tanks[0]['role'], TankRole.diluent.name);
+    });
+
+    test('every supply role is marked as read off the transmitter name '
+        '(#2595)', () {
+      final tanks = withSupplyGases(
+        [_meta('D1', serial: '111'), _meta('OC', serial: '222'), _meta('O2')],
+        parsed: _dive(
+          tanks: [_tank(0, 111, _diluent), _tank(1, 222, _oxygen)],
+          gasMixes: mixes,
+          breathed: [2, 2],
+        ),
+        onTheLoop: true,
+      );
+
+      for (final tank in tanks) {
+        expect(tank['roleSource'], TankRoleSource.transmitterName.name);
+      }
+    });
   });
 
   group('withSupplyGases without a raw log', () {
@@ -194,6 +224,9 @@ void main() {
       expect(tanks[0]['role'], TankRole.diluent.name);
       expect(_gasOf(tanks[1]), const GasMix(o2: 100, he: 0));
       expect(tanks[1]['role'], TankRole.oxygenSupply.name);
+      // Both read off the name alone, so both can still be corrected.
+      expect(tanks[0]['roleSource'], TankRoleSource.transmitterName.name);
+      expect(tanks[1]['roleSource'], TankRoleSource.transmitterName.name);
     });
 
     test('off the loop, the name means nothing', () {

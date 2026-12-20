@@ -143,14 +143,15 @@ class ParsedDiveProfileMapper {
   /// libdivecomputer reports a gas change as a new `gasMixIndex` on the
   /// samples ([breathedGasSequence]), numbered against its own gas list, while
   /// the source keeps a tank list of its own. Each gas is matched to the first
-  /// listed tank carrying the same mix, a rebreather's oxygen supply aside. A dive that switches gas gets a
-  /// pressureless cylinder appended for every gas it breathed that the source
-  /// never listed, starting gas included: Shearwater Cloud lists only tanks
-  /// with a transmitter, so a deco bottle usually has no tank of its own, and
-  /// a switch needs a cylinder to point to. Each unlisted gas gets its own,
-  /// even when it shares a mix with another (a rebreather's diluent and its
-  /// bailout often do). A change between two gases that land on the same tank
-  /// is not a switch.
+  /// listed tank carrying the same mix, never a rebreather's oxygen supply,
+  /// and a diluent cylinder only to a diluent (see [_canHold]). A dive that
+  /// switches gas gets a pressureless cylinder appended for every gas it
+  /// breathed that the source never listed, starting gas included: Shearwater
+  /// Cloud lists only tanks with a transmitter, so a deco bottle usually has
+  /// no tank of its own, and a switch needs a cylinder to point to. Each
+  /// unlisted gas gets its own, even when it shares a mix with another (a
+  /// rebreather's diluent and its bailout often do). A change between two
+  /// gases that land on the same tank is not a switch.
   ///
   /// [profile] is the dive's profile from [samples]. Its pressure readings are
   /// stored by position in the tank list, and one whose tank index the source
@@ -177,15 +178,11 @@ class ParsedDiveProfileMapper {
 
     final resolvedTanks = [...tanks];
     final positionOfGas = <int, int>{};
+    final diluentsApart = _diluentsApart(parsed, tanks);
     int positionOf(int gasIndex) => positionOfGas.putIfAbsent(gasIndex, () {
       final gas = parsed.gasMixes[gasIndex];
-      // A loop's oxygen supply is never the open-circuit cylinder a switch
-      // goes to, as on the download path, where it holds no breathed gas
-      // (#5933): a bailout to oxygen gets a cylinder of its own.
       final listed = tanks.indexWhere(
-        (t) =>
-            t['role'] != TankRole.oxygenSupply.name &&
-            _sameGas(t['gasMix'] as GasMix?, gas),
+        (t) => _canHold(t, gas, diluentsApart: diluentsApart),
       );
       if (listed >= 0) return listed;
       resolvedTanks.add(<String, dynamic>{
@@ -239,6 +236,38 @@ class ParsedDiveProfileMapper {
           point,
     ];
   }
+
+  /// Whether listed tank [t] can be the cylinder [gas] was breathed from.
+  ///
+  /// It carries the same mix, and it is not a loop's oxygen supply: on the
+  /// download path that cylinder holds no breathed gas, so a bailout to
+  /// oxygen gets a cylinder of its own (#5933). With [diluentsApart], a
+  /// diluent cylinder holds only the diluent and the diluent only a diluent
+  /// cylinder, so a bailout to an open-circuit gas with the diluent's mix,
+  /// which rebreather divers often carry, keeps its switch (review on #5934).
+  static bool _canHold(
+    Map<String, dynamic> t,
+    pigeon.GasMix gas, {
+    required bool diluentsApart,
+  }) {
+    if (t['role'] == TankRole.oxygenSupply.name) return false;
+    if (!_sameGas(t['gasMix'] as GasMix?, gas)) return false;
+    if (!diluentsApart) return true;
+    return (t['role'] == TankRole.diluent.name) == (gas.usage == _diluentUsage);
+  }
+
+  /// Whether the source lists a diluent cylinder and [parsed] tags a gas as
+  /// the diluent: only then can a gas's usage tell the diluent cylinder from
+  /// an open-circuit one with the same mix. Without a tag the mix decides.
+  static bool _diluentsApart(
+    pigeon.ParsedDive parsed,
+    List<Map<String, dynamic>> tanks,
+  ) =>
+      tanks.any((t) => t['role'] == TankRole.diluent.name) &&
+      parsed.gasMixes.any((g) => g.usage == _diluentUsage);
+
+  /// libdivecomputer's `DC_USAGE_DILUENT`.
+  static const int _diluentUsage = 2;
 
   /// Whether [listed] is the same mix as [gas]. The native bridges compute
   /// percentages as `fraction * 100.0`, so a whole-percent mix can arrive a

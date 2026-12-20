@@ -178,6 +178,64 @@ void main() {
       expect(readingsOf(profile.single), {1: 190.0});
     });
 
+    test('an unpaired transmitter\'s readings go to the listed tank its start '
+        'pressure names, not to a free switched-on slot', () {
+      // T1 is switched on but never read, T2 has no serial to pair by, and
+      // T3 pairs: libdivecomputer numbers T2 as 0 and T3 as 1.
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 150.0, 1: 190.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'startPressure': 150.0},
+          {'name': 'T3', 'startPressure': 190.0, 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 150.0, null), _parsed(1, 190.0, 222)],
+      );
+
+      expect(readingsOf(profile.single), {1: 150.0, 2: 190.0});
+    });
+
+    test('drops an unpaired transmitter\'s readings when no open tank\'s '
+        'start pressure agrees', () {
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 150.0, 1: 190.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'startPressure': 120.0},
+          {'name': 'T3', 'startPressure': 190.0, 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 150.0, null), _parsed(1, 190.0, 222)],
+      );
+
+      expect(readingsOf(profile.single), {2: 190.0});
+    });
+
+    test('drops the readings of transmitters whose start pressures name the '
+        'same open tanks', () {
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 150.0, 1: 151.0, 2: 190.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'startPressure': 150.0},
+          {'name': 'T3', 'startPressure': 150.0},
+          {'name': 'T4', 'startPressure': 190.0, 'transmitterSerial': '222'},
+        ],
+        [
+          _parsed(0, 150.0, null),
+          _parsed(1, 151.0, null),
+          _parsed(2, 190.0, 222),
+        ],
+      );
+
+      expect(readingsOf(profile.single), {3: 190.0});
+    });
+
     test('leaves the profile alone when every tank is where it is listed', () {
       final points = [
         point(10, {0: 190.0, 1: 150.0}),
