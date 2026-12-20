@@ -170,6 +170,43 @@ void main() {
     });
   }
 
+  for (final name in ['certificate.jpg', 'manual.pdf']) {
+    test('a document ($name) keeps its original at every level', () async {
+      // Documents share the upload pipeline with photos, and a rendition
+      // stands in for the original: a 1280 px JPEG of a scanned certificate
+      // or of a PDF's first page would be all the store kept.
+      var resized = 0;
+      final recording = ImageCompressor(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: FakeLocalFileResolver(),
+        }),
+        cache: cache,
+        resize: (request) async {
+          resized++;
+          return const ImageResizeResult(ImageResizeOutcome.written);
+        },
+      );
+      final document = MediaItem(
+        id: 'd1',
+        mediaType: MediaType.document,
+        sourceType: MediaSourceType.localFile,
+        originalFilename: name,
+        takenAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      );
+
+      final result = await recording.compress(
+        document,
+        await stagedPng(4000, 3000),
+        MediaUploadQuality.small,
+      );
+
+      expect(result, isNull);
+      expect(resized, 0);
+    });
+  }
+
   test('a photo neither decoder can read still uploads untouched', () async {
     final recording = ImageCompressor(
       registry: MediaSourceResolverRegistry({

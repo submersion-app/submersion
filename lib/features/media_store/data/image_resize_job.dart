@@ -145,7 +145,7 @@ ImageResizeResult runImageResizeRequest(ImageResizeRequest request) {
       // to the generic probe, which can read a camera RAW or a HEIC as
       // garbage. A compressed upload would then store that garbage instead
       // of the original (issue #5985).
-      decoded = img.findDecoderForNamedImage(name)?.decode(bytes);
+      decoded = _decoderForName(name)?.decode(bytes);
     } else {
       decoded = img.decodeImage(bytes);
     }
@@ -182,4 +182,17 @@ ImageResizeResult runImageResizeRequest(ImageResizeRequest request) {
   final jpeg = img.encodeJpg(resized, quality: request.jpegQuality);
   File(request.destinationPath).writeAsBytesSync(jpeg, flush: true);
   return ImageResizeResult(ImageResizeOutcome.written, sizeBytes: jpeg.length);
+}
+
+/// Extensions that name a JPEG but that package:image, which knows only
+/// `.jpg` and `.jpeg`, does not recognise. The generic probe used to find
+/// the JPEG behind them; the named lookup needs telling.
+const _jpegAliases = ['.jfif', '.jpe', '.jif'];
+
+/// package:image's decoder for the format [name]'s extension declares, or
+/// null for one it does not know.
+img.Decoder? _decoderForName(String name) {
+  final lower = name.toLowerCase();
+  if (_jpegAliases.any(lower.endsWith)) return img.JpegDecoder();
+  return img.findDecoderForNamedImage(name);
 }

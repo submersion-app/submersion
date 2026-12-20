@@ -47,6 +47,10 @@ class ImageCompressor implements MediaCompressor {
   ) async {
     final preset = photoPresetFor(level);
     if (preset == null) return null; // original: no compression
+    // Documents share this pipeline, and a rendition stands in for the
+    // original: a scanned certificate or a PDF's first page as a 1280 px
+    // JPEG would be all the store kept. Only photos are compressed.
+    if (item.mediaType != MediaType.photo) return null;
     try {
       if (item.sourceType == MediaSourceType.platformGallery) {
         // Ceiling rule: a gallery photo already under the long-edge cap uploads

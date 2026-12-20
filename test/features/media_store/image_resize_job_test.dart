@@ -102,6 +102,29 @@ void main() {
     expect(File(out('rendition.jpg')).existsSync(), isFalse);
   });
 
+  for (final name in ['photo.jfif', 'photo.JPE', 'photo.jif']) {
+    test('$name is read as the JPEG it is (#5985)', () {
+      // package:image only knows .jpg and .jpeg by name. These aliases used
+      // to reach the JPEG through the generic probe, which this fallback no
+      // longer runs for a name it does not know.
+      final image = img.Image(width: 900, height: 600);
+      img.fill(image, color: img.ColorRgb8(20, 80, 140));
+      final source = File(out(name))..writeAsBytesSync(img.encodeJpg(image));
+
+      final result = runImageResizeRequest(
+        ImageResizeRequest.fromFile(
+          sourcePath: source.path,
+          destinationPath: out('thumb.jpg'),
+          declaredName: name,
+          maxDimension: 512,
+          jpegQuality: 80,
+        ),
+      );
+
+      expect(result.outcome, ImageResizeOutcome.written);
+    });
+  }
+
   test('skipWhenUnderCeiling declines a source already small enough', () async {
     final source = writePng('small.png', width: 100, height: 80);
 
