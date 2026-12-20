@@ -42,7 +42,6 @@ import 'package:submersion/features/dive_log/data/sql/analysis_inputs_stamp_sql.
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
-import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart'
     show dartWhitespaceSqlChars;
