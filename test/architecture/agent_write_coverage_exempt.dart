@@ -258,6 +258,7 @@ final exempt = <String, String>{
     'lib/features/marine_life/data/repositories/species_repository.dart:bulkAddSightings',
     'lib/features/marine_life/data/repositories/species_repository.dart:bulkReplaceSightings',
     'lib/features/marine_life/data/repositories/species_repository.dart:removeAllExpectedSpeciesForSite',
+    'lib/features/planner/data/repositories/dive_plan_series_repository.dart:deleteConfirmedRows',
   ])
     method: 'a bulk shortcut for a write an agent makes record by record',
   // Inner steps.

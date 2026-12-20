@@ -54,6 +54,21 @@ class _FailingRepository extends DivePlanRepository {
   }
 }
 
+/// A repository that runs [onDeleted] after each plan it deletes, inside
+/// the delete's transaction: a stand-in for a write landing between two
+/// rows of one bulk delete.
+class _HookedRepository extends DivePlanRepository {
+  _HookedRepository(this.onDeleted);
+
+  final Future<void> Function(String id) onDeleted;
+
+  @override
+  Future<void> deletePlan(String id) async {
+    await super.deletePlan(id);
+    await onDeleted(id);
+  }
+}
+
 /// A series repository that cannot open a series, as when one of its dives
 /// fails to decode; deleting it needs no decoding and still works.
 class _UnreadableSeriesRepository extends DivePlanSeriesRepository {
@@ -284,8 +299,8 @@ void main() {
     });
   });
 
-  testWidgets('a failed delete says so, keeps the selection and still lets '
-      'the planner go of what was deleted', (tester) async {
+  testWidgets('a failed delete says so, keeps the selection and deletes '
+      'nothing, not even the rows before the failure', (tester) async {
     await seedPlans(tester);
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -317,13 +332,14 @@ void main() {
     await confirm(tester);
 
     expect(find.text('Something went wrong. Please try again.'), findsOne);
-    expect(await savedNames(tester), unorderedEquals(['Bravo', 'Charlie']));
-    expect(find.text('1 selected'), findsOneWidget);
-    expect(c.read(divePlanNotifierProvider).id, isNot('alpha'));
+    // One transaction: Alpha, deleted before Bravo failed, is back.
+    expect(await savedNames(tester), hasLength(3));
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(c.read(divePlanNotifierProvider).id, 'alpha');
   });
 
-  testWidgets('a delete that fails after removing the held plan still '
-      'clears the planner', (tester) async {
+  testWidgets('a delete that fails after removing the held plan rolls it '
+      'back and keeps the planner', (tester) async {
     await seedPlans(tester);
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -354,8 +370,8 @@ void main() {
     await confirm(tester);
 
     expect(find.text('Something went wrong. Please try again.'), findsOne);
-    expect(await savedNames(tester), isNot(contains('Alpha')));
-    expect(c.read(divePlanNotifierProvider).id, isNot('alpha'));
+    expect(await savedNames(tester), contains('Alpha'));
+    expect(c.read(divePlanNotifierProvider).id, 'alpha');
   });
 
   testWidgets('a delete that fails before removing the held plan keeps the '
@@ -479,6 +495,64 @@ void main() {
       expect(find.text(changed), findsOne);
       final stored = await tester.runAsync(() => series.getSeries('s1'));
       expect(stored!.dives, hasLength(3));
+    });
+
+    testWidgets('a row that changes part way through the delete stops it, '
+        'and the rows before it come back', (tester) async {
+      await seedPlans(tester);
+      await seedSeries(tester);
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      // While the series' first dive is deleted, Alpha joins a series.
+      final hooked = _HookedRepository((id) async {
+        if (id != 'a') return;
+        await series.saveSeries(
+          StoredSeries(
+            id: 's2',
+            name: 'Alpha',
+            dives: [
+              StoredSeriesDive(
+                plan: divePlanFromState(seriesDiveState(id: 'alpha')),
+              ),
+              StoredSeriesDive(
+                plan: divePlanFromState(
+                  seriesDiveState(
+                    id: 'zulu',
+                    surfaceInterval: const Duration(hours: 1),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      });
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            ...overrides(),
+            divePlanRepositoryProvider.overrideWithValue(hooked),
+          ],
+          child: const PlannedDivesPage(),
+        ),
+      );
+      await settle(tester);
+
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reef day'));
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      await deleteFromBar(tester);
+      await confirm(tester);
+
+      expect(find.text(changed), findsOne);
+      // Checked in the delete's own transaction, so the series deleted
+      // before Alpha changed is rolled back with it.
+      final stored = await tester.runAsync(() => series.getSeries('s1'));
+      expect(stored!.dives, hasLength(2));
+      expect(await savedNames(tester), contains('Alpha'));
     });
 
     testWidgets('a series whose dives cannot be opened is still deleted', (
