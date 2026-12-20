@@ -115,7 +115,7 @@ void main() {
       ),
     );
     await tester.enterText(find.byKey(const ValueKey('rule_name')), 'Swell');
-    await addAction(tester, 'Set swell height');
+    await addAction(tester, 'Swell height');
     await tester.enterText(
       find.byKey(const ValueKey('rule_value_number')),
       '3',
@@ -234,8 +234,68 @@ void main() {
       'swell',
     );
     await tester.pumpAndSettle();
-    expect(find.text('Set swell height'), findsOneWidget);
-    expect(find.text('Set water type'), findsNothing);
+    expect(find.text('Swell height'), findsOneWidget);
+    expect(find.text('Water type'), findsNothing);
+    expect(find.text('Water and conditions'), findsOneWidget);
+    expect(find.text('Weather'), findsNothing);
+  });
+
+  testWidgets('the action picker shows its groups under headings', (
+    tester,
+  ) async {
+    // #5997: headings in display order, field entries without the verb.
+    await pumpEditor(tester);
+    await tester.tap(find.byKey(const ValueKey('rule_add_action')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lists'), findsOneWidget);
+    expect(find.text('Add dive types'), findsOneWidget);
+    expect(find.text('Set rating'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Lists')).dy,
+      lessThan(tester.getTopLeft(find.text('Add dive types')).dy),
+    );
+  });
+
+  testWidgets('a group name in the search shows the whole group', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.tap(find.byKey(const ValueKey('rule_add_action')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('rule_action_search')),
+      'rebreather',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dive mode and rebreather'), findsOneWidget);
+    for (final entry in ['Dive mode', 'Low setpoint', 'Scrubber duration']) {
+      expect(find.text(entry), findsOneWidget, reason: entry);
+    }
+    expect(find.text('Lists'), findsNothing);
+  });
+
+  testWidgets('a search without a match says so', (tester) async {
+    await pumpEditor(tester);
+    await tester.tap(find.byKey(const ValueKey('rule_add_action')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('rule_action_search')),
+      'zzzz',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No action matches'), findsOneWidget);
+  });
+
+  testWidgets('a picked field opens its editor under the full wording', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await addAction(tester, 'Dive mode');
+
+    expect(find.text('Set dive mode'), findsOneWidget);
   });
 
   testWidgets('a rule from a newer version opens read-only', (tester) async {

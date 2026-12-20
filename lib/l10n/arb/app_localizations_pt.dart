@@ -67136,6 +67136,49 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rules_picker_appendDescription => 'Acrescentar à descrição';
 
   @override
+  String get rules_pickerGroup_lists => 'Listas';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Mergulho e estatísticas';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organização';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Água e condições';
+
+  @override
+  String get rules_pickerGroup_weather => 'Tempo';
+
+  @override
+  String get rules_pickerGroup_decoComputer =>
+      'Descompressão e computador de mergulho';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Modo de mergulho e rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Equipamento';
+
+  @override
+  String get rules_pickerGroup_notes => 'Notas';
+
+  @override
+  String get rules_pickerGroup_location => 'Localização';
+
+  @override
+  String get rules_pickerGroup_site => 'Ponto de mergulho';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Acesso e segurança';
+
+  @override
+  String get rules_pickerGroup_description => 'Descrição';
+
+  @override
+  String get rules_picker_noMatch => 'Nenhuma ação corresponde';
+
+  @override
   String get rules_actionEditor_value => 'Valor';
 
   @override

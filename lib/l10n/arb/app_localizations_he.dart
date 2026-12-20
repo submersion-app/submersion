@@ -65766,6 +65766,48 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_picker_appendDescription => 'הוסף לתיאור';
 
   @override
+  String get rules_pickerGroup_lists => 'רשימות';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'צלילה וסטטיסטיקה';
+
+  @override
+  String get rules_pickerGroup_organization => 'ארגון';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'מים ותנאים';
+
+  @override
+  String get rules_pickerGroup_weather => 'מזג אוויר';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'דקו ומחשב צלילה';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'מצב צלילה ומחזר';
+
+  @override
+  String get rules_pickerGroup_equipment => 'ציוד';
+
+  @override
+  String get rules_pickerGroup_notes => 'הערות';
+
+  @override
+  String get rules_pickerGroup_location => 'מיקום';
+
+  @override
+  String get rules_pickerGroup_site => 'אתר צלילה';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'גישה ובטיחות';
+
+  @override
+  String get rules_pickerGroup_description => 'תיאור';
+
+  @override
+  String get rules_picker_noMatch => 'אין פעולה תואמת';
+
+  @override
   String get rules_actionEditor_value => 'ערך';
 
   @override

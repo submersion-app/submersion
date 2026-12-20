@@ -66744,6 +66744,48 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rules_picker_appendDescription => 'Toevoegen aan beschrijving';
 
   @override
+  String get rules_pickerGroup_lists => 'Lijsten';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Duik en statistieken';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organisatie';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Water en omstandigheden';
+
+  @override
+  String get rules_pickerGroup_weather => 'Weer';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Deco en duikcomputer';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Duikmodus en rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Uitrusting';
+
+  @override
+  String get rules_pickerGroup_notes => 'Notities';
+
+  @override
+  String get rules_pickerGroup_location => 'Locatie';
+
+  @override
+  String get rules_pickerGroup_site => 'Duikstek';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Toegang en veiligheid';
+
+  @override
+  String get rules_pickerGroup_description => 'Beschrijving';
+
+  @override
+  String get rules_picker_noMatch => 'Geen actie gevonden';
+
+  @override
   String get rules_actionEditor_value => 'Waarde';
 
   @override

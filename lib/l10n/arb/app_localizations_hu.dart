@@ -66787,6 +66787,48 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_picker_appendDescription => 'Hozzáfűzés a leíráshoz';
 
   @override
+  String get rules_pickerGroup_lists => 'Listák';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Merülés és statisztika';
+
+  @override
+  String get rules_pickerGroup_organization => 'Szervezés';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Víz és körülmények';
+
+  @override
+  String get rules_pickerGroup_weather => 'Időjárás';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Deko és búvárkomputer';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Merülési mód és rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Felszerelés';
+
+  @override
+  String get rules_pickerGroup_notes => 'Jegyzetek';
+
+  @override
+  String get rules_pickerGroup_location => 'Helyszín';
+
+  @override
+  String get rules_pickerGroup_site => 'Merülőhely';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Megközelítés és biztonság';
+
+  @override
+  String get rules_pickerGroup_description => 'Leírás';
+
+  @override
+  String get rules_picker_noMatch => 'Nincs egyező művelet';
+
+  @override
   String get rules_actionEditor_value => 'Érték';
 
   @override
