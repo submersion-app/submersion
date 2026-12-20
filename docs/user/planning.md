@@ -544,7 +544,12 @@ Your entries in the deco calculator, the gas calculators and the
 surface-interval tool are kept while the app is open and reset when you restart
 it, with two exceptions: the MOD calculator remembers its inputs, and the
 Trimix blender keeps its fill gases, conditions and billing defaults (also in
-**Settings > Manage > Trimix Mixer**). The
+**Settings > Manage > Trimix Mixer**). There, the order of the **Fill gases**
+is the order the blender fills them in: drag a gas by its handle (≡) on the
+right of its name to move it, together with its price and purge volume. With the
+keyboard, Tab to the handle and press Alt+Up or Alt+Down. Tapping or clicking
+the handle, or pressing Enter on it, opens a menu with **Move up** and **Move
+down**, which also works with a screen reader. The
 weight calculator starts fresh each time.
 To keep a dive, save the plan or log it.
 
