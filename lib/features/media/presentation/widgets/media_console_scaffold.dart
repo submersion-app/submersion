@@ -47,7 +47,8 @@ List<MediaConsoleAction> mediaConsoleActionsFor(DeviceCapabilities caps) =>
 /// starts under the switch's first name. The one exception is compact height
 /// (a phone in landscape, see [isCompactHeaderHeight]): there every header
 /// row is taken from the library, so the tabs and the buttons join the
-/// switch's row, after it, when they fit beside it (#5947).
+/// switch's row, after it, when both whole tabs fit beside it; buttons that
+/// do not fit after the tabs go into the "more" menu there too (#5947).
 ///
 /// Below the master-detail breakpoint, at normal height, the tab row is the
 /// app bar's bottom, and the [MediaConsoleAction] buttons close it, so a
@@ -83,6 +84,43 @@ class MediaConsoleScaffold extends ConsumerStatefulWidget {
   /// the two can never disagree.
   static bool hostsTabRowTrailing(BuildContext context) =>
       ResponsiveBreakpoints.isMasterDetail(context);
+
+  /// How wide the section tabs lay out as the phone app bar's inline row at
+  /// compact height (#5947): both labels whole in the tab style at the
+  /// window's text scale, which the bar keeps for them, with a tab's padding
+  /// either side. A count badge overhangs its tab rather than widening it,
+  /// so it is left out, and the host can measure the row without the counts.
+  static double inlineTabsWidth(BuildContext context) {
+    final l10n = context.l10n;
+    final style = Theme.of(context).textTheme.titleSmall ?? const TextStyle();
+    var width = 0.0;
+    for (final section in MediaConsoleSection.values) {
+      final painter = TextPainter(
+        text: TextSpan(text: _sectionLabel(l10n, section), style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      width += painter.width + kTabLabelPadding.horizontal;
+      painter.dispose();
+    }
+    return width;
+  }
+
+  /// The room the Media tab needs beside the switch for a one-row phone app
+  /// bar at compact height: both whole tabs and one button, the "more" menu
+  /// holding the others. Its host reserves this for each of its tabs, so
+  /// Documents keeps to one row only where the Media tab can too (#5947).
+  static double compactRowTrailingWidth(BuildContext context) =>
+      sectionHeaderTrailingWidth(1, inlineMinWidth: inlineTabsWidth(context));
+
+  static String _sectionLabel(
+    AppLocalizations l10n,
+    MediaConsoleSection section,
+  ) => switch (section) {
+    MediaConsoleSection.library => l10n.media_console_library,
+    MediaConsoleSection.gear => l10n.media_gearGallery_tab,
+  };
 
   final SectionHeaderTitle headerTitle;
   final MediaConsoleSection selected;
@@ -141,12 +179,8 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
     super.dispose();
   }
 
-  String _label(AppLocalizations l10n, MediaConsoleSection section) {
-    return switch (section) {
-      MediaConsoleSection.library => l10n.media_console_library,
-      MediaConsoleSection.gear => l10n.media_gearGallery_tab,
-    };
-  }
+  String _label(AppLocalizations l10n, MediaConsoleSection section) =>
+      MediaConsoleScaffold._sectionLabel(l10n, section);
 
   /// [action]'s icon and its name, for its button and its menu entry.
   (IconData, String) _actionLook(
@@ -265,17 +299,54 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
     required double tabsWidth,
   }) {
     final room = maxWidth - tabsWidth - _rowEndGap;
-    final fit = (room / kMinInteractiveDimension).floor();
-    if (fit >= _actions.length) return _actionButtons(l10n, colors);
+    return _actionsInSlots(
+      l10n,
+      colors,
+      (room / kMinInteractiveDimension).floor(),
+    );
+  }
+
+  /// [_actions] in [slots] touch targets: every button where all fit,
+  /// otherwise as many as fit beside a "more" menu holding the rest (#5947).
+  List<Widget> _actionsInSlots(
+    AppLocalizations l10n,
+    AppBarTabColors colors,
+    int slots,
+  ) {
+    if (slots >= _actions.length) return _actionButtons(l10n, colors);
     // One place goes to the menu button itself. Where not even that is left
     // (a very narrow phone at a large text size) the menu still shows, and
     // the tab strip scrolls to reach the last tab: no action is lost.
-    final shown = (fit - 1).clamp(0, _actions.length);
+    final shown = (slots - 1).clamp(0, _actions.length);
     return [
       for (final action in _actions.take(shown))
         _actionButton(l10n, colors, action),
       _overflowMenu(l10n, colors, _actions.skip(shown).toList()),
     ];
+  }
+
+  /// The buttons of the phone app bar's single row at compact height, where
+  /// [tabs] join the switch's row (#5947): every button where the bar has
+  /// room for them beside the switch and both whole tabs, otherwise as many
+  /// as fit with the "more" menu holding the rest. Null where not even the
+  /// menu fits, which leaves the tabs on a row of their own.
+  List<Widget>? _inlineActions(
+    BuildContext context,
+    AppBarTabColors colors, {
+    required double width,
+    required SectionHeaderInline tabs,
+  }) {
+    for (var slots = _actions.length; slots >= 1; slots--) {
+      final fits = sectionHeaderHoldsInline(
+        context,
+        header: widget.headerTitle,
+        actionCount: slots,
+        width: width,
+        inline: tabs,
+      );
+      if (fits) return _actionsInSlots(context.l10n, colors, slots);
+    }
+    return null;
   }
 
   /// The gap after the phone tab row's last button. An icon button pads its
@@ -469,23 +540,27 @@ class _MediaConsoleScaffoldState extends ConsumerState<MediaConsoleScaffold>
     final colors = AppBarTabColors.of(theme);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final actions = _actionButtons(context.l10n, colors);
+        final tabs = SectionHeaderInline(
+          child: _inlineTabs(context, colors),
+          minWidth: MediaConsoleScaffold.inlineTabsWidth(context),
+          height: kTextTabBarHeight,
+        );
         // At compact height the tabs join the switch's row and the buttons
         // close it, so the header is a single row (#5947).
-        final tabsInBar = sectionHeaderHoldsInline(
+        final inlineActions = _inlineActions(
           context,
-          header: headerTitle,
-          actionCount: actions.length,
+          colors,
           width: constraints.maxWidth,
+          tabs: tabs,
         );
-        final PreferredSizeWidget bar = tabsInBar
+        final PreferredSizeWidget bar = inlineActions != null
             ? sectionHeaderPhoneAppBar(
                 context,
                 header: headerTitle,
                 subtitle: null,
-                actions: actions,
+                actions: inlineActions,
                 width: constraints.maxWidth,
-                inline: _inlineTabs(context, colors),
+                inline: tabs,
               )
             : AppBar(
                 titleSpacing: SectionTitleToggle.appBarTitleSpacing,

@@ -713,6 +713,69 @@ void main() {
       expect(selected, MediaConsoleSection.gear);
     });
 
+    // The test font draws each glyph one em wide, so the two tabs take
+    // 7 * 14 + 9 * 14 + 4 * 16 = 288 px. Beside a 120 px switch, every button
+    // needs a 624 px bar; one button and the menu need 528 px.
+    testWidgets('at compact height a bar too narrow for every button keeps '
+        'both tabs whole and puts the rest in the menu (#5947)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(540, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final tapped = <MediaConsoleAction>[];
+      await tester.pumpWidget(
+        host(
+          selected: MediaConsoleSection.library,
+          onSelect: (_) {},
+          onAction: tapped.add,
+          appBarTitleWidth: 120,
+        ),
+      );
+
+      expect(appBar(tester).bottom, isNull);
+      expect(
+        find.byKey(const ValueKey('media_console_inline_tabs')),
+        findsOneWidget,
+      );
+      expect(find.byKey(overflow), findsOneWidget);
+      expect(find.text('Equipment').hitTestable(), findsOneWidget);
+      final tabsEnd = tester.getTopRight(find.text('Equipment')).dx;
+      final firstAction = tester.getTopLeft(
+        action(MediaConsoleAction.values.first),
+      );
+      expect(firstAction.dx, greaterThanOrEqualTo(tabsEnd));
+      for (final a in MediaConsoleAction.values) {
+        await tapAction(tester, a);
+      }
+      expect(tapped, MediaConsoleAction.values);
+    });
+
+    testWidgets('at compact height the inline tabs keep the full text scale '
+        '(#5947)', (tester) async {
+      // Over AppBar's 1.34 cap for its title: the tabs used to shrink to it
+      // when a large-text user turned the phone.
+      tester.view.physicalSize = const Size(760, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        host(
+          selected: MediaConsoleSection.library,
+          onSelect: (_) {},
+          appBarTitleWidth: 120,
+        ),
+      );
+
+      final label = find.descendant(
+        of: find.byKey(const ValueKey('media_console_inline_tabs')),
+        matching: find.text('Library'),
+      );
+      expect(label, findsOneWidget);
+      expect(MediaQuery.textScalerOf(tester.element(label)).scale(10), 15);
+    });
+
     for (final width in [_desktopWidth, 1600.0]) {
       testWidgets('at master-detail width $width the buttons close the '
           "switch's row, leaving its top right in use (#4777)", (tester) async {

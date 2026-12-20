@@ -56,6 +56,10 @@ import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Content widget for the certification list, used in master-detail layout.
 class CertificationListContent extends ConsumerStatefulWidget {
+  /// How many actions the phone app bar shows, for Training to reserve room
+  /// for the widest of its tabs' bars (#5947).
+  static const int phoneActionCount = 5;
+
   final void Function(String?)? onItemSelected;
   final String? selectedId;
   final bool showAppBar;
@@ -313,8 +317,15 @@ class _CertificationListContentState
     );
   }
 
-  /// The phone app bar's actions.
-  List<Widget> _phoneActions(BuildContext context) => [
+  /// The phone app bar's actions, [CertificationListContent.phoneActionCount]
+  /// of them.
+  List<Widget> _phoneActions(BuildContext context) {
+    final actions = _phoneActionList(context);
+    assert(actions.length == CertificationListContent.phoneActionCount);
+    return actions;
+  }
+
+  List<Widget> _phoneActionList(BuildContext context) => [
     IconButton(
       icon: const Icon(Icons.wallet),
       tooltip: context.l10n.certifications_list_tooltip_walletView,

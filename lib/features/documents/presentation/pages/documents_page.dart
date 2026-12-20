@@ -132,6 +132,10 @@ class DocumentsPage extends ConsumerWidget {
 /// The list itself: search, type filter, the Needs attention strip, and the
 /// documents grouped by owner kind.
 class DocumentsListContent extends ConsumerStatefulWidget {
+  /// How many actions the phone app bar shows (its menu), for the Media host
+  /// to reserve room for the widest of its tabs' bars (#5947).
+  static const int phoneActionCount = 1;
+
   final bool showAppBar;
   final DocumentType? initialType;
   final bool initialExpiringOnly;
@@ -410,8 +414,9 @@ class _DocumentsListContentState extends ConsumerState<DocumentsListContent> {
       );
     }
     final headerTitle = widget.headerTitle;
-    // The menu sits beside the switch where both fit, and on a row under it
-    // only where they do not, as Training's lists' icons do (#5947).
+    // At compact height the menu sits beside the switch where the Media tab's
+    // row fits too, and on a row under it otherwise, as Training's lists'
+    // icons do (#5947).
     return LayoutBuilder(
       builder: (context, constraints) => Scaffold(
         appBar: headerTitle.pinAppBar(

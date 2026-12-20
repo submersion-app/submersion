@@ -31,6 +31,7 @@ import 'package:submersion/features/courses/domain/constants/course_field.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_status_filter_chips.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
@@ -49,6 +50,10 @@ import 'package:submersion/features/settings/presentation/providers/list_arrange
 
 /// Content widget for the course list
 class CourseListContent extends ConsumerStatefulWidget {
+  /// How many actions the phone app bar shows, for Training to reserve room
+  /// for the widest of its tabs' bars (#5947).
+  static const int phoneActionCount = 4;
+
   final void Function(String?)? onItemSelected;
   final String? selectedId;
   final bool showAppBar;
@@ -263,15 +268,20 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
           builder: (context, constraints) {
             final actions = _phoneActions(context);
             final header = widget.headerTitle;
-            // At compact height the chips join the switch's row (#5947).
-            final chipsInBar =
+            final chips = _buildFilterChips(context, inBar: true);
+            final inlineChips = chips.asInline(context);
+            // At compact height the chips join the switch's row (#5947). They
+            // stay out of the body while selecting, when the selection bar
+            // has the row, so starting a selection does not push the list
+            // down under the finger.
+            final chipsLeaveBody =
                 header != null &&
-                !selection.isActive &&
                 sectionHeaderHoldsInline(
                   context,
                   header: header,
                   actionCount: actions.length,
                   width: constraints.maxWidth,
+                  inline: inlineChips,
                 );
             return Scaffold(
               appBar: _pinAppBar(
@@ -284,14 +294,12 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
                         context,
                         actions: actions,
                         width: constraints.maxWidth,
-                        inline: chipsInBar
-                            ? _buildFilterChips(context, inBar: true)
-                            : null,
+                        inline: chipsLeaveBody ? inlineChips : null,
                       ),
               ),
               body: Column(
                 children: [
-                  if (!chipsInBar) _buildFilterChips(context),
+                  if (!chipsLeaveBody) _buildFilterChips(context),
                   Expanded(child: buildContent()),
                 ],
               ),
@@ -305,8 +313,15 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
     );
   }
 
-  /// The phone app bar's actions.
-  List<Widget> _phoneActions(BuildContext context) => [
+  /// The phone app bar's actions, [CourseListContent.phoneActionCount] of
+  /// them.
+  List<Widget> _phoneActions(BuildContext context) {
+    final actions = _phoneActionList(context);
+    assert(actions.length == CourseListContent.phoneActionCount);
+    return actions;
+  }
+
+  List<Widget> _phoneActionList(BuildContext context) => [
     IconButton(
       icon: const Icon(Icons.sort),
       tooltip: context.l10n.courses_action_sort,
@@ -567,7 +582,7 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
     BuildContext context, {
     required List<Widget> actions,
     required double width,
-    Widget? inline,
+    SectionHeaderInline? inline,
   }) {
     final subtitle = courseListCountLabel(context, ref);
     final header = widget.headerTitle;
@@ -687,62 +702,16 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
     );
   }
 
-  /// The status chips: a row of their own over the list, or with [inBar]
-  /// the strip the phone app bar holds at compact height (#5947).
-  Widget _buildFilterChips(BuildContext context, {bool inBar = false}) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final status = ref.watch(courseFilterProvider).status;
-
-    return Padding(
-      padding: inBar
-          ? EdgeInsets.zero
-          : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            FilterChip(
-              label: Text(context.l10n.courses_filter_all),
-              selected: status == CourseStatusFilter.all,
-              onSelected: (selected) {
-                if (selected) _setStatus(CourseStatusFilter.all);
-              },
-            ),
-            const SizedBox(width: 8),
-            FilterChip(
-              avatar: Icon(
-                Icons.pending_outlined,
-                size: 18,
-                color: status == CourseStatusFilter.inProgress
-                    ? colorScheme.onPrimaryContainer
-                    : null,
-              ),
-              label: Text(context.l10n.courses_status_inProgress),
-              selected: status == CourseStatusFilter.inProgress,
-              onSelected: (selected) {
-                if (selected) _setStatus(CourseStatusFilter.inProgress);
-              },
-            ),
-            const SizedBox(width: 8),
-            FilterChip(
-              avatar: Icon(
-                Icons.check_circle_outline,
-                size: 18,
-                color: status == CourseStatusFilter.completed
-                    ? colorScheme.onPrimaryContainer
-                    : null,
-              ),
-              label: Text(context.l10n.courses_status_completed),
-              selected: status == CourseStatusFilter.completed,
-              onSelected: (selected) {
-                if (selected) _setStatus(CourseStatusFilter.completed);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  /// The status chips (#2365): a row of their own over the list, or with
+  /// [inBar] the strip the phone app bar holds at compact height (#5947).
+  CourseStatusFilterChips _buildFilterChips(
+    BuildContext context, {
+    bool inBar = false,
+  }) => CourseStatusFilterChips(
+    status: ref.watch(courseFilterProvider).status,
+    onSelected: _setStatus,
+    inBar: inBar,
+  );
 
   Widget _buildCourseList(BuildContext context, List<Course> courses) {
     return RefreshIndicator(

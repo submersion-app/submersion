@@ -21,16 +21,28 @@ the three lists stop building it each on their own.
 - At **compact height** the actions sit **beside** the section switch when
   the switch's natural width (measured with the toolbar style,
   `SectionHeaderTitle.appBarTitleWidth`) plus one touch target per action fits
-  the bar. Otherwise, and always at normal height, they stay on the row under
-  the switch, as before. Only the height decides, so the tabs of one host get
-  the same number of rows and the list does not jump across a switch.
-- At **compact height** (`isCompactHeight`, window height below 480 dp, i.e. a
+  the bar, less the back button a list pushed from Home or the dashboard
+  shows. Otherwise, and always at normal height, they stay on the row under
+  the switch, as before. In portrait only the height decides, so the tabs of
+  one host get the same number of rows and the list does not jump across a
+  switch. At compact height each host reserves the room its widest tab needs
+  (`SectionTabsHost.appBarTrailingWidth`: Certifications' five actions in
+  Training, the Media tab's whole tabs and "more" menu in Media), so its tabs
+  make the same call there too.
+- At **compact height** (`isCompactHeaderHeight`, window height below 480 dp, i.e. a
   phone in landscape), the entry count under the switch is left out, so the
   bar is one toolbar high.
-- At compact height a list can hand the bar an `inline` widget that takes the
-  room between the switch and the actions. Courses passes its status filter
-  chips, which then leave the body, so the course list gets the whole height
-  under one 56 dp bar.
+- At compact height a list can hand the bar an `inline` row
+  (`SectionHeaderInline`) that takes the room between the switch and the
+  actions. The row keeps the window's text scale, which `AppBar` would cap at
+  1.34 for its title, and says how wide and tall it must be at that scale;
+  where it does not fit, it stays on a row of its own. Courses passes its
+  status filter chips (room for the widest chip, the others scrolling), which
+  then leave the body, so the course list gets the whole height under one
+  56 dp bar. On the bar an unselected chip takes the page's surface as its
+  fill, so its label stays readable on a coloured bar (Tropical, Deep). While
+  a selection is open the chips stay out of the body, so starting one does
+  not push the list down.
 
 ### 2. Media header on phone
 
@@ -41,7 +53,10 @@ the three lists stop building it each on their own.
   (a very narrow phone at a large text size) does the tab strip scroll.
 - **Landscape (compact height):** the sub-tabs join the switch's row as the
   inline row of `sectionHeaderPhoneAppBar`, with the actions at its end, so the
-  header is one toolbar row over the Library's own toolbar.
+  header is one toolbar row over the Library's own toolbar. Both tabs stay
+  whole: the buttons that do not fit after them go into the same "more" menu
+  as in portrait, and only where not even the menu fits do the tabs keep their
+  own row.
 
 ### 3. Course card on narrow widths
 
@@ -59,7 +74,7 @@ took. Row height is unchanged (#3382).
 | Question | Chosen | Rejected | Why |
 | --- | --- | --- | --- |
 | Make the header scroll away with the list? | No | Floating `SliverAppBar` / `NestedScrollView` | The lists own their scroll controllers (keyboard navigation, scrubber, drag-select grid); a nested scroll view would touch every one. One-row headers already give the list about three times the room. |
-| When are actions beside the switch? | At compact height, when they fit by measured width | Whenever they fit by width | A width rule gave portrait Documents (one action) one row while Photos/Videos kept two, so the list jumped by a row on every switch between them; the same between Courses and Certifications at some widths. |
+| When are actions beside the switch? | At compact height, when the host's widest tab fits by measured width | Whenever they fit by width; each tab on its own | A width rule gave portrait Documents (one action) one row while Photos/Videos kept two, so the list jumped by a row on every switch between them; the same between Courses and Certifications at some widths. |
 | What is "compact height"? | Window height below 480 dp | Orientation | Orientation says nothing about the room; a tablet in landscape has plenty. 480 dp clears every phone in landscape and no tablet. |
 | Drop the course status chip outright? | Move the word into the subtitle | Icon only | The standing rule wants an icon and a word for every status. |
 | Media actions that do not fit in portrait | "More" menu | Second row / smaller icons | A row costs height; smaller icons break the 48 dp touch target. |

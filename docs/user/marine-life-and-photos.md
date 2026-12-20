@@ -225,7 +225,7 @@ Per-host **credentials** can be saved under **Network sources**: enter a hostnam
 
 ## The Media library
 
-The buttons for **Import**, **Identify**, **Transfers** and **Sources** close the row with the **Library** and **Equipment** tabs. On a narrow phone the ones that do not fit beside the tabs are under the **more** (three dots) button at the end of that row. On a phone held sideways the tabs and buttons share one row with the **Photos/Videos | Documents** switch, so the photos get as much of the screen as possible.
+The buttons for **Import**, **Identify**, **Transfers** and **Sources** close the row with the **Library** and **Equipment** tabs. On a narrow phone the ones that do not fit beside the tabs are under the **more** (three dots) button at the end of that row. On a phone held sideways the tabs and buttons share one row with the **Photos/Videos | Documents** switch, so the photos get as much of the screen as possible; the buttons that do not fit there are under **more** as well.
 
 **Media** in the navigation shows every photo and video you have linked, as a **Grid**, grouped **By dive**, on a **Timeline** or on a **Map**. Filter it (**Filter media**) by **Photos** or **Videos**, **Site**, **Trip**, **Species**, **Tags** (once a tag applies to media), **People**, **Source**, **Dates**, or **Missing files** (media whose file can no longer be found), and in **Grid** view sort it (**Sort media**). Within **Tags** or **People**, an item matches when it carries any of the ones you pick; the other filters all apply together. The filters in use show as chips above the library: tap a chip's **x** to remove that filter, or **Clear filters** to remove them all.
 

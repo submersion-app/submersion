@@ -21,12 +21,16 @@ final Map<TrainingTab, FocusNode> _stubFocus = {};
 
 /// A tab body with a long list, a text field and the header the host hands
 /// it, standing in for the real list pages.
+/// The header the host last handed each stub tab.
+final Map<TrainingTab, SectionHeaderTitle> _headers = {};
+
 Widget _stubBody(
   BuildContext context,
   TrainingTab tab,
   SectionHeaderTitle header,
   Map<String, String> _,
 ) {
+  _headers[tab] = header;
   final desktop = ResponsiveBreakpoints.isMasterDetail(context);
   return Scaffold(
     // The default hero tag, as both real list pages' add buttons have.
@@ -172,6 +176,19 @@ Future<void> _tapTab(
 }
 
 void main() {
+  // Every tab's bar reserves room for Certifications' five actions, the most
+  // of any tab, so at compact height Courses keeps the same number of header
+  // rows as Certifications and the list does not jump across a switch.
+  testWidgets('every tab reserves the widest tab\'s app bar room (#5947)', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    final context = tester.element(find.byType(TrainingPage));
+    final header = _headers[TrainingTab.certifications]!;
+    expect(header.appBarTrailingWidth!(context), 5 * kMinInteractiveDimension);
+  });
+
   testWidgets('opens on Certifications and builds Courses only when shown', (
     tester,
   ) async {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -30,6 +32,7 @@ class SectionHeaderTitle {
     required this.build,
     required this.appBarHeight,
     this.appBarTitleWidth,
+    this.appBarTrailingWidth,
     this.paneTitleWidth,
     this.titleTextInset,
     this.appBarPin,
@@ -52,6 +55,14 @@ class SectionHeaderTitle {
   /// actions beside it when both fit (#5947). Null always gives the actions
   /// a row of their own.
   final double Function(BuildContext context)? appBarTitleWidth;
+
+  /// The most room any tab of the header's host needs beside the switch for
+  /// a one-row phone app bar at compact height (see
+  /// [sectionHeaderTrailingWidth]). Every tab's bar keeps to one row only
+  /// where this fits too, so the tabs make the same call and the list under
+  /// them does not jump by a row across a switch (#5947). Null counts only
+  /// the tab's own actions.
+  final double Function(BuildContext context)? appBarTrailingWidth;
 
   /// The width the pane title needs, so the pane bar can keep it and the
   /// icons on one row when both fit. Null always gives the icons a row of
@@ -90,22 +101,61 @@ const double kCompactHeaderHeight = 480;
 bool isCompactHeaderHeight(BuildContext context) =>
     MediaQuery.sizeOf(context).height < kCompactHeaderHeight;
 
-/// The narrowest an inline row (see [sectionHeaderPhoneAppBar]) may get
-/// before it moves back under the bar: room for about one chip or tab.
-const double kSectionHeaderInlineMinWidth = 120;
+/// A row a list hands [sectionHeaderPhoneAppBar] to hold between the switch
+/// and the actions at compact height, such as its filter chips or section
+/// tabs, with the room it needs at the ambient text scale (#5947).
+class SectionHeaderInline {
+  const SectionHeaderInline({
+    required this.child,
+    required this.minWidth,
+    required this.height,
+  });
+
+  final Widget child;
+
+  /// The narrowest [child] may get and still show what it must, measured at
+  /// the window's text scale: a narrower bar moves it back under the switch.
+  final double minWidth;
+
+  /// [child]'s height at the window's text scale. Taller than the toolbar,
+  /// it moves back under the switch rather than being clipped.
+  final double height;
+}
 
 /// Room an app bar action takes: an icon button's touch target.
 const double _appBarActionWidth = kMinInteractiveDimension;
 
-/// Slack at the bar's trailing edge for the actions' own padding.
-const double _appBarTrailingSlack = 8;
+/// The gap between the switch and an inline row.
+const double _inlineGap = Spacing.s8;
+
+/// Room the bar's back or close button takes where its route shows one, as
+/// [AppBar] decides it: a list pushed from Home or the dashboard has one, so
+/// its title starts a button's width further in.
+double _appBarLeadingWidth(BuildContext context) =>
+    (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
+    ? kToolbarHeight
+    : 0;
+
+/// The room beside a phone app bar's switch that [actionCount] actions take,
+/// with an inline row of [inlineMinWidth] and the gap before it where the
+/// bar is to hold one too.
+double sectionHeaderTrailingWidth(
+  int actionCount, {
+  double inlineMinWidth = 0,
+}) =>
+    actionCount * _appBarActionWidth +
+    (inlineMinWidth > 0 ? _inlineGap + inlineMinWidth : 0);
 
 /// Whether [header]'s switch and [actionCount] actions fit side by side in a
-/// phone app bar [width] wide, with [inlineMinWidth] left between them when
-/// the bar is to hold an inline row as well.
+/// phone app bar [width] wide, with [inlineMinWidth] and the gap before it
+/// left between them when the bar is to hold an inline row as well, and
+/// with room for the widest of the host's tabs
+/// ([SectionHeaderTitle.appBarTrailingWidth]).
 ///
-/// Errs towards two rows: a bar that decides wrongly gets a second row it did
-/// not need, never a clipped name.
+/// [AppBar] keeps [SectionTitleToggle.appBarTitleSpacing] on both sides of
+/// its title, so the switch's room is the bar less its back button, the
+/// actions and twice that spacing. Errs towards two rows: a bar that decides
+/// wrongly gets a second row it did not need, never a clipped name.
 bool sectionHeaderActionsFit(
   BuildContext context, {
   required SectionHeaderTitle header,
@@ -115,30 +165,38 @@ bool sectionHeaderActionsFit(
 }) {
   final titleWidth = header.appBarTitleWidth?.call(context);
   if (titleWidth == null) return false;
-  return SectionTitleToggle.appBarTitleSpacing +
+  final own = sectionHeaderTrailingWidth(
+    actionCount,
+    inlineMinWidth: inlineMinWidth,
+  );
+  final hostWide = header.appBarTrailingWidth?.call(context) ?? 0;
+  return _appBarLeadingWidth(context) +
+          2 * SectionTitleToggle.appBarTitleSpacing +
           titleWidth +
-          inlineMinWidth +
-          actionCount * _appBarActionWidth +
-          _appBarTrailingSlack <=
+          math.max(own, hostWide) <=
       width;
 }
 
-/// Whether a phone app bar from [sectionHeaderPhoneAppBar] holds the inline
-/// row it is given. A list that hands one over leaves that row out of its
-/// body when this is true.
+/// Whether a phone app bar from [sectionHeaderPhoneAppBar] holds [inline]
+/// with [actionCount] actions: at compact height, where [inline] fits the
+/// toolbar's height and its [SectionHeaderInline.minWidth] fits beside the
+/// switch and the actions. A list that hands one over leaves that row out of
+/// its body when this is true.
 bool sectionHeaderHoldsInline(
   BuildContext context, {
   required SectionHeaderTitle header,
   required int actionCount,
   required double width,
+  required SectionHeaderInline inline,
 }) =>
     isCompactHeaderHeight(context) &&
+    inline.height <= header.appBarHeight(context, null) &&
     sectionHeaderActionsFit(
       context,
       header: header,
       actionCount: actionCount,
       width: width,
-      inlineMinWidth: kSectionHeaderInlineMinWidth,
+      inlineMinWidth: inline.minWidth,
     );
 
 /// The phone app bar of a list titled by [header], [width] wide (#5947).
@@ -147,20 +205,22 @@ bool sectionHeaderHoldsInline(
 /// toolbar row where it can: [actions] sit beside the switch when they fit,
 /// [subtitle], the list's entry count, is left out, and [inline], such as the
 /// list's filter chips or section tabs, takes the room between the switch and
-/// the actions when [sectionHeaderHoldsInline] says it fits.
+/// the actions when [sectionHeaderHoldsInline] says it fits. [inline] keeps
+/// the window's text scale, which [AppBar] would otherwise cap for its title,
+/// so its labels do not shrink for a large-text user who turns the phone.
 ///
 /// Otherwise [actions] sit on a row under the switch, as they always did.
-/// Only the height decides, not the width, so the tabs of one host give
-/// their bars the same number of rows and the list under them does not jump
-/// across a switch: a portrait Documents tab with one action would otherwise
-/// drop a row that the Photos/Videos tab keeps.
+/// In portrait only the height decides, not the width, so the tabs of one
+/// host give their bars the same number of rows and the list under them does
+/// not jump across a switch: a portrait Documents tab with one action would
+/// otherwise drop a row that the Photos/Videos tab keeps.
 AppBar sectionHeaderPhoneAppBar(
   BuildContext context, {
   required SectionHeaderTitle header,
   required SubtitleText? subtitle,
   required List<Widget> actions,
   required double width,
-  Widget? inline,
+  SectionHeaderInline? inline,
 }) {
   final compact = isCompactHeaderHeight(context);
   final shownSubtitle = compact ? null : subtitle;
@@ -180,6 +240,7 @@ AppBar sectionHeaderPhoneAppBar(
         header: header,
         actionCount: actions.length,
         width: width,
+        inline: inline,
       );
   return AppBar(
     titleSpacing: SectionTitleToggle.appBarTitleSpacing,
@@ -188,13 +249,34 @@ AppBar sectionHeaderPhoneAppBar(
         ? Row(
             children: [
               SizedBox(width: header.appBarTitleWidth!(context), child: title),
-              const SizedBox(width: Spacing.s8),
-              Expanded(child: inline),
+              const SizedBox(width: _inlineGap),
+              Expanded(
+                child: _AmbientTextScale(
+                  textScaler: MediaQuery.textScalerOf(context),
+                  child: inline.child,
+                ),
+              ),
             ],
           )
         : title,
     actions: besideTitle ? actions : null,
     bottom: besideTitle ? null : sectionHeaderActionsRow(actions),
+  );
+}
+
+/// [child] at [textScaler], the scale from outside the app bar, in place of
+/// the one [AppBar] caps its title at. The rest of the app bar's
+/// [MediaQueryData] is kept, so the insets its [SafeArea] took stay taken.
+class _AmbientTextScale extends StatelessWidget {
+  const _AmbientTextScale({required this.textScaler, required this.child});
+
+  final TextScaler textScaler;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+    child: child,
   );
 }
 
