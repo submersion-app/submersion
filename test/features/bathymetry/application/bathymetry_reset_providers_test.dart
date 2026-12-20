@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -10,7 +11,11 @@ import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swiss_bathy_tile_cache_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
+import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 BathymetryGrid _gridFor(String sourceId) => BathymetryGrid(
   originLat: 47.2,
@@ -24,6 +29,35 @@ BathymetryGrid _gridFor(String sourceId) => BathymetryGrid(
   resolutionMeters: 2,
   fetchedAt: DateTime.utc(2026, 1, 1),
 );
+
+/// A swissBATHY3D source that only counts how often its lakes are warmed.
+class _CountingSwiss extends SwissBathy3dSource {
+  _CountingSwiss(LocalCacheDatabase db)
+    : super(tileCache: SwissBathyTileCacheRepository(db));
+
+  int warms = 0;
+
+  @override
+  Future<void> warmKnownSites({
+    bool Function()? isCancelled,
+    void Function(String lakeName, int index, int total)? onLakeStart,
+  }) async => warms++;
+}
+
+/// Lake pack coverage that is known on the device from the start.
+class _KnownCoverage extends LakeCoverageNotifier {
+  @override
+  Future<LakeLocator?> build() async => LakeLocator(
+    manifest: LakePackManifest(
+      schemaVersion: 0,
+      release: 'v0',
+      prototype: true,
+      sources: const [],
+      waters: const [],
+    ),
+    outlines: const [],
+  );
+}
 
 /// A resolver double whose fetch() always returns a grid tagged [sourceId],
 /// and counts calls so a test can tell whether a reload actually re-fetched.
@@ -73,6 +107,8 @@ void main() {
           SwissBathyTileCacheRepository(db),
         ),
         knownDiveSiteLocationsProvider.overrideWith((ref) async => sites),
+        // No lake pack coverage kept on this device (issue #1511).
+        lakePackCoverageStoreProvider.overrideWith((ref) async => null),
       ],
     );
     addTearDown(container.dispose);
@@ -190,6 +226,40 @@ void main() {
     },
   );
 
+  group('swissBathyWarmKnownSitesProvider (#1511)', () {
+    Future<int> warmsWith(List<Override> coverage) async {
+      final swiss = _CountingSwiss(db);
+      final container = ProviderContainer(
+        overrides: [
+          swissBathy3dSourceProvider.overrideWithValue(swiss),
+          ...coverage,
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(swissBathyWarmKnownSitesProvider)(
+        isCancelled: () => false,
+      );
+      return swiss.warms;
+    }
+
+    test('skips the swisstopo lakes once the lake pack coverage is kept, '
+        'even before anything else read it', () async {
+      expect(
+        await warmsWith([lakeLocatorProvider.overrideWith(_KnownCoverage.new)]),
+        0,
+      );
+    });
+
+    test('warms them while no coverage is known', () async {
+      expect(
+        await warmsWith([
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+        ]),
+        1,
+      );
+    });
+  });
+
   group('MapReloadNotifier', () {
     test('reports an error rather than a silent success when the local cache '
         'database is not initialized (every clear/fetch step would otherwise '
@@ -201,6 +271,7 @@ void main() {
           knownDiveSiteLocationsProvider.overrideWith(
             (ref) async => const [betlis, bonaire],
           ),
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
         ],
       );
       addTearDown(container.dispose);
@@ -234,6 +305,7 @@ void main() {
           knownDiveSiteLocationsProvider.overrideWith(
             (ref) async => List<GeoPoint>.of(sites),
           ),
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
         ],
       );
       addTearDown(container.dispose);

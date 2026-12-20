@@ -3,11 +3,75 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
+
+/// A narrow lake pack lake, 46.615 to 46.625 N and 14.0 to 14.2 E, like the
+/// Wörthersee: about 1.1 km across, so the centre of a 0.02 degree cell can
+/// lie half a kilometre off its shore.
+LakeLocator _narrowLake({double level = 439.0}) => LakeLocator(
+  manifest: LakePackManifest(
+    schemaVersion: 0,
+    release: 'v0',
+    prototype: true,
+    sources: [
+      LakeSource(
+        id: 'ktn-test',
+        name: 'Test survey',
+        attribution: '© Test',
+        license: 'CC BY',
+        url: Uri.parse('https://example.org'),
+      ),
+    ],
+    waters: [
+      LakeWater(
+        id: 'at-test',
+        name: 'Testsee',
+        country: 'AT',
+        sourceId: 'ktn-test',
+        bbox: const LakeBbox(
+          west: 14.0,
+          south: 46.615,
+          east: 14.2,
+          north: 46.625,
+        ),
+        waterLevelM: level,
+        minZoom: 10,
+        maxZoom: 17,
+        asset: LakePackAsset(
+          url: Uri.parse('https://example.org/at-test.pmtiles'),
+          size: 1,
+          sha256: 'a' * 64,
+        ),
+      ),
+    ],
+  ),
+  outlines: [
+    LakeOutline(
+      waterId: 'at-test',
+      name: 'Testsee',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(46.615, 14.0),
+            GeoPoint(46.615, 14.2),
+            GeoPoint(46.625, 14.2),
+            GeoPoint(46.625, 14.0),
+            GeoPoint(46.615, 14.0),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
 
 BathymetryGrid wetGrid() => BathymetryGrid(
   originLat: 12.14,
@@ -160,11 +224,11 @@ void main() {
     // The key carries the request span and the selection generation, so a
     // change to either refetches instead of serving the old cached answer
     // forever.
-    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v7');
+    expect(BathymetryRepository.keyFor(bonaire), '12.16,-68.30@8000v6');
     // Nearby coordinates share the key.
     expect(
       BathymetryRepository.keyFor(const GeoPoint(12.171, -68.281)),
-      '12.16,-68.30@8000v7',
+      '12.16,-68.30@8000v6',
     );
   });
 
@@ -427,7 +491,7 @@ void main() {
       final baseKey = BathymetryRepository.keyFor(bonaire);
       final patchKey = BathymetryRepository.keyFor(bonaire, spanMeters: 500);
       expect(patchKey, isNot(baseKey));
-      expect(patchKey, endsWith('@500v7'));
+      expect(patchKey, endsWith('@500v6'));
       // Omitting spanMeters must reproduce the exact base-square key, so
       // every already-cached base row keeps matching untouched.
       expect(
@@ -569,7 +633,7 @@ void main() {
 
   test('the cache key carries the selection generation', () {
     final key = BathymetryRepository.keyFor(const GeoPoint(12.16, -68.29));
-    expect(key, endsWith('@8000v7'));
+    expect(key, endsWith('@8000v6'));
   });
 
   test('a row written under the previous generation is not reused', () {
@@ -682,6 +746,94 @@ void main() {
       await pack.getGrid(betlis);
       await pack.clearLakePackRows();
       expect(await pack.hasCachedAnswer(betlis), isFalse);
+    });
+
+    test('a stale revision a downloaded region holds stays', () async {
+      final old = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
+      await old.getGrid(betlis);
+      await BathymetryRegionPinStore(
+        db,
+      ).pin('region', [BathymetryRepository.keyFor(betlis)]);
+      await old.clearStaleLakePackRows({
+        'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
+      });
+      expect(await old.hasCachedAnswer(betlis), isTrue);
+    });
+
+    test('the other-providers reset keeps lake pack rows', () async {
+      final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
+      final other = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      await pack.getGrid(betlis);
+      await other.getGrid(bonaire);
+      await other.clearAllExceptSource(
+        'swissbathy3d',
+        keepSourcePrefix: 'lakepack:',
+      );
+      expect(await pack.hasCachedAnswer(betlis), isTrue);
+      expect(await other.hasCachedAnswer(bonaire), isFalse);
+    });
+  });
+
+  group('BathymetryRepository keys in lake pack lakes (#1511)', () {
+    // In the lake near its south shore; its cell (46.60, 14.06) has its
+    // centre at 46.61 N, over 500 m south of the shore.
+    const shoreSite = GeoPoint(46.6155, 14.071);
+    // Inland in the same cell.
+    const inland = GeoPoint(46.605, 14.065);
+
+    setUp(() {
+      final previous = LakePackCoverage.locator;
+      addTearDown(() => LakePackCoverage.locator = previous);
+      LakePackCoverage.locator = _narrowLake();
+    });
+
+    test('a pack lake site is resolved at its own coordinate', () async {
+      final source = CenterRecordingSource();
+      await repo(source).getGrid(shoreSite);
+      // Not the cell centre, where the pack's 150 m shore tolerance would
+      // decline and a fallback would be cached for the site.
+      expect(source.centers.single, shoreSite);
+      final cell = BathymetryRepository.quantize(shoreSite);
+      expect((cell.lat, cell.lon), (shoreSite.latitude, shoreSite.longitude));
+    });
+
+    test('a lake site and an inland site in one cell keep apart', () async {
+      final lakeKey = BathymetryRepository.keyFor(shoreSite);
+      final inlandKey = BathymetryRepository.keyFor(inland);
+      expect(lakeKey, contains('@lake:at-test:'));
+      expect(inlandKey, '46.60,14.06@8000v6');
+      expect(lakeKey, isNot(inlandKey));
+      // A cell row cached before the coverage was known does not answer
+      // for the lake site.
+      LakePackCoverage.locator = null;
+      final before = repo(
+        ScriptedSource(() => const BathymetryResolution.empty()),
+      );
+      await before.getGrid(shoreSite);
+      LakePackCoverage.locator = _narrowLake();
+      expect(await before.hasCachedAnswer(shoreSite), isFalse);
+      expect(await before.hasCachedAnswer(inland), isTrue);
+    });
+
+    test('a corrected reference level misses the old rows', () async {
+      final source = CenterRecordingSource();
+      final r = repo(source);
+      await r.getGrid(shoreSite);
+      LakePackCoverage.locator = _narrowLake(level: 439.3);
+      expect(await r.hasCachedAnswer(shoreSite), isFalse);
+      await r.getGrid(shoreSite);
+      expect(source.centers, hasLength(2));
+    });
+
+    test('the sweep judges a lake key only against known coverage', () {
+      final key = BathymetryRepository.keyFor(shoreSite);
+      expect(BathymetryRepository.isCurrentKey(key), isTrue);
+      LakePackCoverage.locator = null;
+      expect(BathymetryRepository.isCurrentKey(key), isTrue);
+      LakePackCoverage.locator = _narrowLake(level: 439.3);
+      expect(BathymetryRepository.isCurrentKey(key), isFalse);
     });
   });
 

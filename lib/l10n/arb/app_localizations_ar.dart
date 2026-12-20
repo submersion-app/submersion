@@ -75037,6 +75037,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'نسخ بلا اتصال';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'مربعات أعماق البحيرات';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'بحيرات بلا اتصال';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'الطقس في موقع الغوص الجديد؟';
 

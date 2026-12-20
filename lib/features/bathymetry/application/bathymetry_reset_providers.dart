@@ -4,6 +4,8 @@ import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 /// Deletes every cached swissBATHY3D row: the tile cache AND this source's
 /// rows in the outer, quantized [BathymetryCache] together. Deleting only
@@ -23,14 +25,19 @@ final swissBathyClearProvider = Provider<Future<void> Function()>((ref) {
 });
 
 /// Deletes every cached bathymetry row NOT attributed to swissBATHY3D
-/// (EMODnet, NOAA DEM, GMRT, ETOPO, and any row with no source at all). A
-/// no-op wherever the local cache database is not initialized.
+/// (EMODnet, NOAA DEM, GMRT, ETOPO, and any row with no source at all). The
+/// lake pack's rows stay (issue #1511): they hold the Swiss lakes, which
+/// the swissBATHY3D reset clears. A no-op wherever the local cache database
+/// is not initialized.
 final bathymetryOtherSourcesClearProvider = Provider<Future<void> Function()>((
   ref,
 ) {
   return () async {
     final repo = ref.read(bathymetryRepositoryProvider);
-    await repo?.clearAllExceptSource(SwissBathy3dSource.sourceId);
+    await repo?.clearAllExceptSource(
+      SwissBathy3dSource.sourceId,
+      keepSourcePrefix: LakePackSource.gridSourcePrefix,
+    );
     _invalidateAfterCacheChange(ref);
   };
 });
@@ -72,14 +79,17 @@ final swissBathyWarmKnownSitesProvider =
       })
     >((ref) {
       return ({required isCancelled, onLakeStart}) async {
-        // With the lake pack already read, the per-site loop takes Swiss
+        // With the lake pack's coverage known, the per-site loop takes Swiss
         // lake grids from it (issue #1511): warming the swisstopo zips would
-        // only download what is not used. Only a pack already loaded counts;
-        // this must not start a download of its own.
-        if (ref.exists(lakeLocatorProvider) &&
-            ref.read(lakeLocatorProvider).value != null) {
-          return;
+        // only download what is not used. Decided from the coverage kept on
+        // this device, which never waits on the pack host.
+        LakeLocator? coverage;
+        try {
+          coverage = await ref.read(lakeLocatorProvider.future);
+        } on Object {
+          coverage = null;
         }
+        if (coverage != null) return;
         final source = ref.read(swissBathy3dSourceProvider);
         await source?.warmKnownSites(
           isCancelled: isCancelled,

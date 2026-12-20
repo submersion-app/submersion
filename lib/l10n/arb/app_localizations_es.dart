@@ -73824,6 +73824,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Copias sin conexión';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Teselas de profundidad de lagos';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes =>
+      'Lagos sin conexión';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       '¿Tiempo del nuevo punto de buceo?';
 

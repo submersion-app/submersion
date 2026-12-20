@@ -5,10 +5,12 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_cache_budget.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_grid_codec.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swiss_lake_levels.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 
 const _log = LoggerService('BathymetryRepository');
 
@@ -71,10 +73,11 @@ class BathymetryRepository {
   /// resolver runs, so without this bump a site already downgraded by one
   /// network hiccup would stay downgraded forever.
   ///
-  /// v7 (#1511): the lake pack became the first tier. Without this, a site
-  /// at a pack lake that swissBATHY3D never covered (Wörthersee) would keep
-  /// its cached coarse GMRT grid forever.
-  static const String selectionGeneration = 'v7';
+  /// The lake pack (#1511) needs no bump: a point in a pack lake gets a key
+  /// of its own that names its water and revision (see [keyFor]), so the
+  /// fallback grids cached for it before are never served again, and every
+  /// other point resolves as before.
+  static const String selectionGeneration = 'v6';
   static const double quantumDeg = 0.02;
 
   final LocalCacheDatabase _db;
@@ -97,14 +100,22 @@ class BathymetryRepository {
        _now = now ?? DateTime.now;
 
   /// The cache granularity that applies to [c]: 0 (no quantization, use the
-  /// raw coordinate) inside a swissBATHY3D lake, [quantumDeg] everywhere
-  /// else. Mirrors [SwissBathy3dSource.covers] -- the same "is this lake
-  /// coverage" check the resolver itself uses to pick that source -- so
-  /// this stays in lockstep even though it runs ahead of the resolver, at
-  /// every call site that builds a cache/provider key from a raw
-  /// coordinate.
+  /// raw coordinate) inside a swissBATHY3D lake or a lake pack lake,
+  /// [quantumDeg] everywhere else. Mirrors [SwissBathy3dSource.covers] and
+  /// the lake pack's coverage check (LakePackSource.probe) -- the same "is
+  /// this lake coverage" checks the resolver itself uses to pick those
+  /// sources -- so this stays in lockstep even though it runs ahead of the
+  /// resolver, at every call site that builds a cache/provider key from a
+  /// raw coordinate. A pack lake point must keep its own coordinate: the
+  /// pack decides coverage there with a shore tolerance of 150 m, and a
+  /// 0.02 degree cell centre can lie over a kilometre away (issue #1511).
   static double quantumDegFor(GeoPoint c) =>
-      findSwissLake(c) != null ? 0 : quantumDeg;
+      findSwissLake(c) != null || LakePackCoverage.waterAt(c) != null
+      ? 0
+      : quantumDeg;
+
+  /// Marks the key part that names a lake pack water and revision.
+  static const String lakeKeyTag = 'lake:';
 
   /// A point inside [cell] that [quantize] maps back to [cell] itself.
   ///
@@ -148,6 +159,17 @@ class BathymetryRepository {
     // unchanged; only an explicit (smaller) LOD-patch span produces a
     // different, additional key.
     final span = (spanMeters ?? BathymetryResolver.defaultSpanMeters).round();
+    final water = LakePackCoverage.waterAt(c);
+    if (water != null) {
+      // A lake pack lake (issue #1511): the raw coordinate, like the Swiss
+      // branch below, so a shore site and an inland site in one cell never
+      // share a row; and the water and its revision (archive and reference
+      // level), so a corrected release misses the old rows instead of
+      // serving them, whether or not anything else is missing.
+      return '${c.latitude.toStringAsFixed(6)},'
+          '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration'
+          '@$lakeKeyTag${water.id}:${LakePackCoverage.revisionOf(water)}';
+    }
     final lake = findSwissLake(c);
     if (lake != null) {
       // The lake's OWN mean level rides along in the key, not just
@@ -219,6 +241,13 @@ class BathymetryRepository {
 
     if (parts.length == 2 && coordinate.every(_hasTwoDecimals)) {
       return !_isPatchSpan(span);
+    }
+    // A lake pack key can only be judged against the coverage that built it.
+    // The sweep may run before any coverage is read; such a key stays.
+    if (parts.length == 3 &&
+        parts[2].startsWith(lakeKeyTag) &&
+        LakePackCoverage.locator == null) {
+      return true;
     }
     return keyFor(GeoPoint(lat, lon), spanMeters: span) == key;
   }
@@ -629,10 +658,12 @@ class BathymetryRepository {
     )..where((t) => t.sourceId.like('lakepack:%'))).go();
   }
 
-  /// Deletes lake pack rows of archive revisions no longer published:
-  /// cached rows never expire, so a corrected lake would otherwise keep
-  /// serving its old grids. [current] holds the grid source ids of the
-  /// manifest now published (see LakePackSource.gridSourceId).
+  /// Deletes lake pack rows of revisions no longer published, to free their
+  /// space: [keyFor] already misses them, since a pack lake key names its
+  /// revision. [current] holds the grid source ids of the manifest now
+  /// published (see LakePackSource.gridSourceId). Rows a downloaded map
+  /// region holds stay, like the byte budget leaves them: the region keeps
+  /// its lakes offline until it is downloaded again (issue #5356).
   Future<void> clearStaleLakePackRows(Set<String> current) async {
     final t = _db.bathymetryCache;
     final ids =
@@ -643,7 +674,9 @@ class BathymetryRepository {
             .get();
     final stale = {for (final id in ids) ?id}.difference(current);
     if (stale.isEmpty) return;
-    await (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
+    await (_db.delete(
+      t,
+    )..where((r) => r.sourceId.isIn(stale) & notPinned(_db, r.cacheKey))).go();
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,
@@ -670,11 +703,19 @@ class BathymetryRepository {
   /// to any one source). Without including those, a negative cached before
   /// [sourceId] started covering that coordinate (e.g. a swissBATHY3D lake
   /// whitelist addition) would stay permanently unreachable by either this
-  /// or [clearBySource].
-  Future<void> clearAllExceptSource(String sourceId) async {
-    await (_db.delete(_db.bathymetryCache)..where(
-          (t) => t.sourceId.isNull() | t.sourceId.equals(sourceId).not(),
-        ))
+  /// or [clearBySource]. Rows whose source id starts with [keepSourcePrefix]
+  /// stay as well (the lake pack's, whose grid ids carry the survey).
+  Future<void> clearAllExceptSource(
+    String sourceId, {
+    String? keepSourcePrefix,
+  }) async {
+    await (_db.delete(_db.bathymetryCache)..where((t) {
+          final other = t.sourceId.isNull() | t.sourceId.equals(sourceId).not();
+          if (keepSourcePrefix == null) return other;
+          return other &
+              (t.sourceId.isNull() |
+                  t.sourceId.like('$keepSourcePrefix%').not());
+        }))
         .go();
   }
 }

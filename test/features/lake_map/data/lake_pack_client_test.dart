@@ -145,6 +145,23 @@ void main() {
     expect(outlines.single.name, 'Zürichsee');
   });
 
+  test('fetches a release with the bytes to keep', () async {
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    final release = await client.fetchRelease();
+    expect(release!.manifest.waters.single.id, 'ch-zuerichsee');
+    expect(release.outlines.single.waterId, 'ch-zuerichsee');
+    expect(release.manifestSource, _manifest());
+    expect(release.outlinesSource, _outlines);
+  });
+
+  test('nothing published is no release', () async {
+    final client = _client((req) async => http.Response('', 404));
+    expect(await client.fetchRelease(), isNull);
+  });
+
   test('outlines that do not match the manifest are rejected', () async {
     final client = _client((req) async {
       if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);

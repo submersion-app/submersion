@@ -14,6 +14,7 @@ import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 
 const _level = 400.0;
 
@@ -52,13 +53,13 @@ class _Repo extends LakeTileRepository {
   }
 }
 
-LakeWater _water() => LakeWater(
+LakeWater _water({double level = _level}) => LakeWater(
   id: 'ch-test',
   name: 'Testsee',
   country: 'CH',
   sourceId: 'swissbathy3d',
   bbox: const LakeBbox(west: 9.0, south: 47.0, east: 9.1, north: 47.1),
-  waterLevelM: _level,
+  waterLevelM: level,
   minZoom: 10,
   maxZoom: 17,
   asset: LakePackAsset(
@@ -122,29 +123,51 @@ void main() {
     expect(cap.cellSizeMeters, lessThan(1.0)); // z17 at 47 N is about 0.8 m
   });
 
-  test('a pack that cannot be reached now is a transient failure', () async {
-    // Not "does not cover": the resolver must not cache another source's
-    // grid as final for a lake the pack covers.
+  test('without known coverage it declines instead of throwing', () async {
+    // A throw would keep every resolve anywhere from being cached while the
+    // pack is unknown. Declining is safe: a pack lake point's cache key
+    // names its water, so a fallback cached now is never served for it
+    // once the coverage is known (BathymetryRepository.keyFor).
+    final s = source(locatorError: Exception('no coverage'));
+    expect(await s.probe(inLake), isNull);
+    expect(await s.probe(outside), isNull);
     await expectLater(
-      source(locatorError: Exception('offline')).probe(inLake),
-      throwsA(isA<BathymetryFetchException>()),
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryNoDataException>()),
     );
   });
 
-  test('reports each manifest once and takes its captions', () async {
-    var calls = 0;
+  test('captions come from the known coverage', () {
+    final previous = LakePackCoverage.locator;
+    addTearDown(() => LakePackCoverage.locator = previous);
     final locator = _locator();
-    final s = LakePackSource(
-      locator: () async => locator,
-      tiles: () async => _Repo(),
-      onManifest: (m) async => calls++,
+    LakePackCoverage.locator = LakeLocator(
+      manifest: locator.manifest.copyWith(
+        sources: [
+          locator.manifest.sources.single.copyWith(
+            id: 'newsurvey',
+            name: 'New survey',
+            attribution: '© Somebody',
+          ),
+        ],
+      ),
+      outlines: const [],
     );
-    await s.probe(inLake);
-    await s.probe(inLake);
-    expect(calls, 1);
     expect(
-      bathymetrySourceDisplayName('lakepack:swissbathy3d:ch-test:x'),
-      'swissBATHY3D (© swisstopo)',
+      bathymetrySourceDisplayName('lakepack:newsurvey:ch-test:x'),
+      'New survey (© Somebody)',
+    );
+  });
+
+  test('the grid id names the revision, reference level included', () {
+    // A corrected level changes every depth even with the same archive.
+    expect(
+      LakePackSource.gridSourceId(_water()),
+      isNot(LakePackSource.gridSourceId(_water(level: _level + 0.3))),
+    );
+    expect(
+      LakePackSource.gridSourceId(_water()),
+      startsWith('lakepack:swissbathy3d:ch-test:aaaaaaaaaaaa-'),
     );
   });
 

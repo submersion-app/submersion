@@ -72678,6 +72678,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Offline copies';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => 'Lake depth tiles';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Offline lakes';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weather for the new site?';
 

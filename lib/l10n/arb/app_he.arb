@@ -21124,6 +21124,8 @@
   "settings_offline_removeAction": "הסרה",
   "settings_offline_theCloud": "ענן",
   "settings_storageUsage_category_offlineCopies": "עותקים לא מקוונים",
+  "settings_storageUsage_category_lakeTiles": "אריחי עומק אגמים",
+  "settings_storageUsage_category_offlineLakes": "אגמים לא מקוונים",
   "diveLog_edit_siteWeatherReplace_title": "מזג האוויר באתר הצלילה החדש?",
   "diveLog_edit_siteWeatherReplace_body": "לצלילה זו כבר יש נתוני מזג אוויר. להחליף אותם במזג האוויר ב-{site}? טמפרטורת האוויר והלחץ על פני השטח יישמרו.",
   "diveLog_edit_siteWeatherReplace_keep": "השאר",

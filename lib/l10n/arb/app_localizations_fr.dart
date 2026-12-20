@@ -73937,6 +73937,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Copies hors ligne';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Tuiles de profondeur des lacs';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Lacs hors ligne';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Météo du nouveau site ?';
 
   @override

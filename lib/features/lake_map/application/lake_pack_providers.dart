@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_coverage_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 
 final _log = LoggerService.forClass(LakePackClient);
 
@@ -15,36 +20,144 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
   return client;
 });
 
-/// The published lake pack manifest; null when none is published, its
-/// schema is too new or broken, or on the web (release assets send no CORS
-/// headers, issue #1511). Network failures stay errors, so Riverpod retries
-/// them instead of keeping the pack off until the app restarts.
-final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
+/// Where the lake pack's coverage is kept between launches; null on the
+/// web, which reads no lake pack (release assets send no CORS headers).
+final lakePackCoverageStoreProvider = FutureProvider<LakePackCoverageStore?>((
+  ref,
+) async {
   if (kIsWeb) return null;
-  try {
-    return await ref.watch(lakePackClientProvider).fetchManifest();
-  } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
-    _log.warning('Lake pack manifest unusable: $e');
-    return null;
-  }
+  return LakePackCoverageStore((await cacheLocation()).lakePack);
 });
 
-/// Finds the lake of a point; null without a manifest or usable outlines.
-final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
-  final manifest = await ref.watch(lakePackManifestProvider.future);
-  if (manifest == null) return null;
-  try {
-    final outlines = await ref
-        .watch(lakePackClientProvider)
-        .fetchOutlines(manifest);
-    return LakeLocator(manifest: manifest, outlines: outlines);
-  } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
-    _log.warning('Lake outlines unusable: $e');
-    return null;
+/// How long after a failed fetch of the published release the next one may
+/// start. A fetch that answered (a release, or none published) is not
+/// repeated in the same session.
+final lakePackRetryIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(minutes: 10),
+);
+
+/// The lake pack coverage known on this device (issue #1511): the copy kept
+/// from an earlier fetch at once, then the published release once a
+/// background fetch brings it. Never an error, and never waits on the pack
+/// host: null while no coverage is known (none kept and none fetched yet,
+/// nothing published, a schema this build does not know, or the web).
+///
+/// Nothing here fetches on its own; [LakeCoverageNotifier.refreshIfDue] does,
+/// called where bathymetry is in use, so a diver who never opens terrain
+/// sends no request.
+final lakeLocatorProvider =
+    AsyncNotifierProvider<LakeCoverageNotifier, LakeLocator?>(
+      LakeCoverageNotifier.new,
+    );
+
+class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
+  /// The published release was answered this session.
+  bool _answered = false;
+  DateTime? _failedAt;
+  Future<void>? _running;
+
+  /// What this notifier last made the process-wide coverage.
+  LakeLocator? _published;
+
+  @override
+  Future<LakeLocator?> build() async {
+    if (kIsWeb) return null;
+    // A disposed container must not leave its coverage behind for the next
+    // one (tests bundle many in one isolate).
+    ref.onDispose(() {
+      if (identical(LakePackCoverage.locator, _published)) {
+        LakePackCoverage.locator = null;
+      }
+    });
+    LakePackRelease? kept;
+    try {
+      kept = await (await ref.read(
+        lakePackCoverageStoreProvider.future,
+      ))?.load();
+    } on Object catch (e) {
+      // No kept coverage on this device: the next fetch brings it.
+      _log.warning('Kept lake pack coverage unavailable', error: e);
+    }
+    final locator = kept == null ? null : _locatorOf(kept);
+    LakePackCoverage.locator = _published = locator;
+    return locator;
   }
-});
+
+  /// Fetches the published release in the background, unless it was already
+  /// answered this session or a failed fetch is more recent than
+  /// [lakePackRetryIntervalProvider]. Returns at once.
+  void refreshIfDue() {
+    if (kIsWeb || _answered || _running != null) return;
+    final failedAt = _failedAt;
+    if (failedAt != null &&
+        DateTime.now().difference(failedAt) <
+            ref.read(lakePackRetryIntervalProvider)) {
+      return;
+    }
+    _running = _refresh().whenComplete(() => _running = null);
+  }
+
+  /// [refreshIfDue], and the fetch it started (or the one running) to wait
+  /// on.
+  Future<void> refresh() {
+    refreshIfDue();
+    return _running ?? Future<void>.value();
+  }
+
+  Future<void> _refresh() async {
+    // The kept copy first, so it never replaces a fetched release.
+    await future;
+    try {
+      final release = await ref.read(lakePackClientProvider).fetchRelease();
+      _answered = true;
+      if (release == null) {
+        await _forget('nothing published');
+        return;
+      }
+      final locator = _locatorOf(release);
+      _publish(locator);
+      try {
+        await (await ref.read(
+          lakePackCoverageStoreProvider.future,
+        ))?.save(release);
+      } on Object catch (e) {
+        _log.warning('Could not keep the lake pack coverage', error: e);
+      }
+    } on LakePackException catch (e) {
+      if (_transient(e)) {
+        // The known coverage stays; a later use tries again.
+        _failedAt = DateTime.now();
+        _log.debug('Lake pack unreachable', error: e);
+        return;
+      }
+      _answered = true;
+      await _forget('unusable: $e');
+    } on Object catch (e) {
+      _failedAt = DateTime.now();
+      _log.warning('Lake pack fetch failed', error: e);
+    }
+  }
+
+  /// The pack is gone or unusable: no coverage, here or on the device.
+  Future<void> _forget(String why) async {
+    _log.warning('Lake pack $why');
+    _publish(null);
+    try {
+      await (await ref.read(lakePackCoverageStoreProvider.future))?.clear();
+    } on Object catch (e) {
+      _log.warning('Could not forget the lake pack coverage', error: e);
+    }
+  }
+
+  void _publish(LakeLocator? locator) {
+    if (!ref.mounted) return;
+    LakePackCoverage.locator = _published = locator;
+    state = AsyncData(locator);
+  }
+
+  static LakeLocator _locatorOf(LakePackRelease release) =>
+      LakeLocator(manifest: release.manifest, outlines: release.outlines);
+}
 
 /// The lake pack water a point (a dive site) lies in or next to.
 final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((

@@ -75,18 +75,26 @@ class LakeTileCache {
         }
       }
     });
-    _work = done;
+    _queue(done);
     return done;
   }
 
   /// Removes every cached tile.
   Future<void> clear() {
     final done = _work.then((_) async {
+      // Unknown until the delete finishes: one cut short is counted again.
+      _total = null;
       if (await root.exists()) await root.delete(recursive: true);
       _total = 0;
     });
-    _work = done;
+    _queue(done);
     return done;
+  }
+
+  /// Runs the next job after [job] whether it succeeds or fails: a failed
+  /// job reports to its own caller, and must not fail every later write.
+  void _queue(Future<void> job) {
+    _work = job.then((_) {}, onError: (Object _) {});
   }
 
   /// Bytes on disk now.

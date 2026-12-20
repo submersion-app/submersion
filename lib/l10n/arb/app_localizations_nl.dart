@@ -73349,6 +73349,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Offline kopieën';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => 'Meerdieptetegels';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Offline meren';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weer voor de nieuwe duikstek?';
 

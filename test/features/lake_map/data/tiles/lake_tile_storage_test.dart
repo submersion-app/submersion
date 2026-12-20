@@ -129,6 +129,30 @@ void main() {
       expect(await cache.sizeBytes(), 100);
     });
 
+    test('a clear that fails does not fail the writes after it', () async {
+      // A directory whose parent is read-only keeps its own entry, so a
+      // recursive delete of it fails half way (POSIX only; root ignores
+      // permissions, and then the delete simply succeeds).
+      if (Platform.isWindows) return;
+      final parent = Directory(p.join(temp.path, 'locked'))..createSync();
+      final cache = LakeTileCache(Directory(p.join(parent.path, 'cache')));
+      final water = _water();
+      await cache.put(water, 0, 0, 0, Uint8List(10));
+      await Process.run('chmod', ['555', parent.path]);
+      addTearDown(() => Process.run('chmod', ['755', parent.path]));
+      Object? failure;
+      try {
+        await cache.clear();
+      } on FileSystemException catch (e) {
+        failure = e;
+      }
+      if (failure == null) return; // running as root: nothing to show
+      await Process.run('chmod', ['755', parent.path]);
+      await cache.put(water, 1, 0, 0, Uint8List.fromList([7]));
+      expect(await cache.get(water, 1, 0, 0), [7]);
+      expect(await cache.sizeBytes(), 1);
+    });
+
     test('clear removes everything', () async {
       final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
       await cache.put(_water(), 0, 0, 0, Uint8List(10));

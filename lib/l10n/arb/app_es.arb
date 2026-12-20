@@ -21124,6 +21124,8 @@
   "settings_offline_removeAction": "Quitar",
   "settings_offline_theCloud": "la nube",
   "settings_storageUsage_category_offlineCopies": "Copias sin conexión",
+  "settings_storageUsage_category_lakeTiles": "Teselas de profundidad de lagos",
+  "settings_storageUsage_category_offlineLakes": "Lagos sin conexión",
   "diveLog_edit_siteWeatherReplace_title": "¿Tiempo del nuevo punto de buceo?",
   "diveLog_edit_siteWeatherReplace_body": "Esta inmersión ya tiene datos meteorológicos. ¿Sustituirlos por el tiempo en {site}? Se conservan la temperatura del aire y la presión en superficie.",
   "diveLog_edit_siteWeatherReplace_keep": "Conservar",
