@@ -94,6 +94,33 @@ class GasSharingDetector {
   static const int _offsetStepSeconds = 10;
   static const int _stepSeconds = 10;
 
+  /// The periods of [own]'s dive in which the diver shared a cylinder with
+  /// any of [buddies], in time order. [buddies] come nearest start first; a
+  /// period that overlaps one already found with a nearer buddy is the same
+  /// share seen twice, and is left out.
+  List<GasSharingPeriod> detectAll({
+    required GasSharingSeries own,
+    required List<({GasSharingSeries series, int startOffsetSeconds})> buddies,
+  }) {
+    final found = <GasSharingPeriod>[];
+    for (final buddy in buddies) {
+      for (final period in detect(
+        own: own,
+        buddy: buddy.series,
+        buddyStartOffsetSeconds: buddy.startOffsetSeconds,
+      )) {
+        final overlaps = found.any(
+          (p) =>
+              period.startTimestamp <= p.endTimestamp &&
+              p.startTimestamp <= period.endTimestamp,
+        );
+        if (!overlaps) found.add(period);
+      }
+    }
+    return [...found]
+      ..sort((a, b) => a.startTimestamp.compareTo(b.startTimestamp));
+  }
+
   /// The periods of [own]'s dive in which [own] and [buddy] shared a
   /// cylinder. [buddyStartOffsetSeconds] is how long after [own]'s dive the
   /// buddy's started, by the two computers' clocks.
@@ -223,11 +250,18 @@ class GasSharingDetector {
     const half = rateWindowSeconds ~/ 2;
     final rates = List<double?>.filled(times.length, null);
     var from = 0;
+    // The first depth sample of the window. Like [from] it only moves
+    // forward, so each step reads its own window and not the whole profile:
+    // a six-hour dive at one sample a second has tens of thousands of them.
+    var depthFrom = 0;
     for (var i = 0; i < times.length; i++) {
       final lo = times[i] - half;
       final hi = times[i] + half;
       while (from < pressures.length && pressures[from].t < lo) {
         from++;
+      }
+      while (depthFrom < depths.length && depths[depthFrom].t < lo) {
+        depthFrom++;
       }
       var to = from;
       while (to < pressures.length && pressures[to].t <= hi) {
@@ -241,7 +275,7 @@ class GasSharingDetector {
         if (window[k].t - window[k - 1].t > maxSampleGapSeconds) gapped = true;
       }
       if (gapped) continue;
-      final depth = _meanDepth(depths, lo, hi);
+      final depth = _meanDepth(depths, depthFrom, hi);
       if (depth == null || depth < minDepthMeters) continue;
       rates[i] = -_slope(window) / (1 + depth / 10);
     }
@@ -262,13 +296,13 @@ class GasSharingDetector {
     return den == 0 ? 0 : num / den;
   }
 
-  double? _meanDepth(List<GasSharingSample> depths, int lo, int hi) {
+  /// The mean of [depths] from index [from], the window's first sample, up
+  /// to and including time [hi].
+  double? _meanDepth(List<GasSharingSample> depths, int from, int hi) {
     var sum = 0.0;
     var count = 0;
-    for (final s in depths) {
-      if (s.t < lo) continue;
-      if (s.t > hi) break;
-      sum += s.value;
+    for (var k = from; k < depths.length && depths[k].t <= hi; k++) {
+      sum += depths[k].value;
       count++;
     }
     return count == 0 ? null : sum / count;

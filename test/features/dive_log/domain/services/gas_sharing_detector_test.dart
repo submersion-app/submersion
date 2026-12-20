@@ -184,6 +184,98 @@ void main() {
     expect(periods, hasLength(2));
   });
 
+  group('detectAll', () {
+    test('a buddy who shared nothing does not hide one who did', () {
+      // Issue #5709 review: in a team of three the nearest buddy may not be
+      // the one the diver shared with.
+      final periods = detector.detectAll(
+        own: series(pressures(inPeriod: 0)),
+        buddies: [
+          (series: series(pressures(rate: 4)), startOffsetSeconds: 0),
+          (series: series(pressures(inPeriod: 6)), startOffsetSeconds: 0),
+        ],
+      );
+
+      expect(periods, hasLength(1));
+      expect(periods.single.isDonor, isFalse);
+    });
+
+    test('one share seen with two buddies is one period', () {
+      final periods = detector.detectAll(
+        own: series(pressures(inPeriod: 6)),
+        buddies: [
+          (series: series(pressures(inPeriod: 0)), startOffsetSeconds: 0),
+          (series: series(pressures(inPeriod: 0)), startOffsetSeconds: 0),
+        ],
+      );
+
+      expect(periods, hasLength(1));
+    });
+
+    test('periods with two buddies come back in time order', () {
+      /// A cylinder at 3 bar a minute, and [inPeriod] bar a minute in
+      /// [ranges].
+      List<GasSharingSample> during(List<(int, int)> ranges, double inPeriod) {
+        final samples = <GasSharingSample>[];
+        var bar = 200.0;
+        for (var t = 0; t <= diveSeconds; t += 10) {
+          samples.add((t: t, value: bar));
+          final shared = ranges.any((r) => t >= r.$1 && t < r.$2);
+          bar -= (shared ? inPeriod : 3) * 10 / 60;
+        }
+        return samples;
+      }
+
+      final periods = detector.detectAll(
+        own: series(during([(600, 900), (1800, 2100)], 0)),
+        // The nearest buddy shared the later period, the other the earlier.
+        buddies: [
+          (series: series(during([(1800, 2100)], 6)), startOffsetSeconds: 0),
+          (series: series(during([(600, 900)], 6)), startOffsetSeconds: 0),
+        ],
+      );
+
+      expect(periods, hasLength(2));
+      expect(periods.first.startTimestamp, closeTo(600, 60));
+      expect(periods.last.startTimestamp, closeTo(1800, 60));
+    });
+
+    test('no buddies, no periods', () {
+      expect(
+        detector.detectAll(own: series(pressures()), buddies: const []),
+        isEmpty,
+      );
+    });
+  });
+
+  test('a long dive sampled every second is judged like a sparse one', () {
+    // The mean depth of each window is read from its own samples, not by
+    // scanning the profile from the start for every step.
+    const long = 6 * 3600;
+    List<GasSharingSample> dense({double depth = 20}) => [
+      for (var t = 0; t <= long; t++) (t: t, value: depth),
+    ];
+    List<GasSharingSample> drop(double? inPeriod) {
+      final samples = <GasSharingSample>[];
+      var bar = 200.0;
+      for (var t = 0; t <= long; t += 10) {
+        samples.add((t: t, value: bar));
+        final shared = inPeriod != null && t >= 9000 && t < 9480;
+        bar -= (shared ? inPeriod : 0.4) * 10 / 60;
+      }
+      return samples;
+    }
+
+    final periods = detector.detect(
+      own: GasSharingSeries(depths: dense(), pressures: drop(0)),
+      buddy: GasSharingSeries(depths: dense(), pressures: drop(0.8)),
+      buddyStartOffsetSeconds: 0,
+    );
+
+    expect(periods, hasLength(1));
+    expect(periods.single.startTimestamp, closeTo(9000, 60));
+  });
+
   test('a dive too short for a usual rate has no period', () {
     GasSharingSeries short(double inPeriod) => GasSharingSeries(
       depths: [for (var t = 0; t <= 200; t += 10) (t: t, value: 20)],

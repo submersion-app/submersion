@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/gas_sharing_inputs_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/gas_sharing_detector.dart';
 import 'package:submersion/features/dive_log/domain/services/safety_review_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -34,6 +36,29 @@ class _FakeRepo extends SafetyFindingsRepository {
   Future<SafetyReview> saveReview(SafetyReview review) async {
     saves++;
     return saved = review;
+  }
+}
+
+/// Gas sharing inputs with one companion, whose dives read as unreadable
+/// when [unreadable] is set and as not judgeable otherwise.
+class _CompanionInputs extends Fake implements GasSharingInputsRepository {
+  _CompanionInputs({required this.unreadable});
+
+  final bool unreadable;
+
+  @override
+  Future<GasSharingCompanions> findCompanions(String diveId) async =>
+      const GasSharingCompanions(
+        companions: [
+          GasSharingCompanion(diveId: 'buddy', startOffsetSeconds: 0),
+        ],
+        revision: 'buddy@1/1',
+      );
+
+  @override
+  Future<GasSharingSeries?> loadSeries(String diveId) async {
+    if (unreadable) throw GasSharingInputsUnreadable(diveId);
+    return null;
   }
 }
 
@@ -401,6 +426,53 @@ void main() {
     expect(repo.saved, isNull);
     expect(result, stored, reason: 'the stored review is shown instead');
   });
+
+  // Issue #5709 review: getDiveProfile reads a failure as an empty profile.
+  // Saving then would drop the stored gas sharing findings under inputs that
+  // read as current, so they would not come back.
+  for (final unreadable in [true, false]) {
+    test('a gas sharing input that cannot be read '
+        '${unreadable ? 'keeps' : 'is not'} the stored review', () async {
+      final stored = storedReview(
+        SafetyReviewService.engineVersion - 1,
+        inputsHash: defaultFingerprint(),
+      );
+      final repo = _FakeRepo(stored: stored);
+      final profile = rapidAscentProfile();
+      final analysis = analyzeFixture(
+        depths: profile.depths,
+        timestamps: profile.timestamps,
+      ).copyWith(inputsFingerprint: defaultFingerprint());
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          safetyFindingsRepositoryProvider.overrideWithValue(repo),
+          safetyReviewEnabledProvider.overrideWithValue(true),
+          profileAnalysisProvider('d1').overrideWith((ref) async => analysis),
+          gasSharingInputsRepositoryProvider.overrideWithValue(
+            _CompanionInputs(unreadable: unreadable),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container.read(safetyReviewProvider('d1').future);
+
+      if (unreadable) {
+        expect(repo.saved, isNull);
+        expect(result, stored);
+      } else {
+        expect(
+          repo.saved,
+          isNotNull,
+          reason:
+              'a dive with no series is '
+              'simply not judged, and the rest of the review is saved',
+        );
+        expect(repo.saved!.inputsHash, endsWith(';buddy=buddy@1/1'));
+      }
+    });
+  }
 
   // Copilot review on #2748: when the active diver's settings fail to load,
   // state still holds the placeholder or, after a switch, the previous

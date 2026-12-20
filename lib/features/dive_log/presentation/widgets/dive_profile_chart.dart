@@ -5093,6 +5093,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                   scheme: colorScheme,
                   visibleMinX: visibleMinX,
                   visibleMaxX: visibleMaxX,
+                  selectedFindingId: widget.selectedSafetyFindingId,
                 ),
                 if (_showCounterdiffusion)
                   ...icdSwitchMarkerLines(
@@ -8006,6 +8007,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         scheme: Theme.of(context).colorScheme,
         visibleMinX: visibleMinX,
         visibleMaxX: visibleMaxX,
+        selectedFindingId: widget.selectedSafetyFindingId,
       ),
     );
     if (_showO2Cells) {

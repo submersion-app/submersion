@@ -102,15 +102,16 @@ Future<SafetyReview?> _reviewDive(
   final currentInputs = ref.watch(diverAnalysisSettingsProvider).fingerprint;
 
   final stored = await repo.getReview(diveId);
-  // The dive a buddy logged in another profile, which the gas sharing rule
-  // reads (#5709). Its revision is part of the inputs, so an edit to the
-  // buddy's dive recomputes this review.
+  // The dives buddies logged in other profiles, which the gas sharing rule
+  // reads (#5709). Their revision, which also covers this dive's own series,
+  // is part of the inputs, so a changed recording on either side recomputes
+  // this review.
   final gasSharingInputs = ref.watch(gasSharingInputsRepositoryProvider);
-  final companion = await gasSharingInputs.findCompanion(diveId);
+  final companions = await gasSharingInputs.findCompanions(diveId);
   final reviewInputs = safetyReviewInputsHash(
     currentInputs,
     await ref.watch(diveRepositoryProvider).getResidualHistoryRevision(diveId),
-    companionRevision: companion?.revision,
+    companionRevision: companions.revision,
   );
   if (stored != null &&
       (recompute
@@ -141,11 +142,15 @@ Future<SafetyReview?> _reviewDive(
   // cancel the awaits, so this build has to stand down itself.
   if (superseded) return stored;
 
-  final gasSharing = await _gasSharingPeriods(
-    gasSharingInputs,
-    diveId,
-    companion,
-  );
+  final List<GasSharingPeriod> gasSharing;
+  try {
+    gasSharing = await _gasSharingPeriods(gasSharingInputs, diveId, companions);
+  } on GasSharingInputsUnreadable {
+    // Saving now would drop the stored gas sharing findings, dismissals and
+    // all, under inputs that then read as current. Keep the stored review
+    // until the dives can be read.
+    return stored;
+  }
   if (superseded) return stored;
 
   final now = DateTime.now();
@@ -167,24 +172,30 @@ Future<SafetyReview?> _reviewDive(
   );
 }
 
-/// The periods in which [diveId]'s diver and the diver of [companion] shared
-/// a cylinder; none when there is no companion or either dive cannot be
-/// judged.
+/// The periods in which [diveId]'s diver shared a cylinder with the diver of
+/// any of [companions]; none when there is no companion or no pair can be
+/// judged. A companion whose dive cannot be judged is passed over rather
+/// than ending the search, so in a team of three the next buddy is still
+/// read.
 Future<List<GasSharingPeriod>> _gasSharingPeriods(
   GasSharingInputsRepository inputs,
   String diveId,
-  GasSharingCompanion? companion,
+  GasSharingCompanions companions,
 ) async {
-  if (companion == null) return const [];
+  if (companions.companions.isEmpty) return const [];
   final own = await inputs.loadSeries(diveId);
   if (own == null) return const [];
-  final buddy = await inputs.loadSeries(companion.diveId);
-  if (buddy == null) return const [];
-  return const GasSharingDetector().detect(
-    own: own,
-    buddy: buddy,
-    buddyStartOffsetSeconds: companion.startOffsetSeconds,
-  );
+  final buddies = <({GasSharingSeries series, int startOffsetSeconds})>[];
+  for (final companion in companions.companions) {
+    final series = await inputs.loadSeries(companion.diveId);
+    if (series == null) continue;
+    buddies.add((
+      series: series,
+      startOffsetSeconds: companion.startOffsetSeconds,
+    ));
+  }
+  if (buddies.isEmpty) return const [];
+  return const GasSharingDetector().detectAll(own: own, buddies: buddies);
 }
 
 /// The inputs a review records: the settings [fingerprint], plus

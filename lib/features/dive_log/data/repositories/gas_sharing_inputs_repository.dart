@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
@@ -12,7 +13,6 @@ class GasSharingCompanion {
   const GasSharingCompanion({
     required this.diveId,
     required this.startOffsetSeconds,
-    required this.revision,
   });
 
   final String diveId;
@@ -20,10 +20,37 @@ class GasSharingCompanion {
   /// How long after the diver's own dive the companion started, by the two
   /// computers' clocks. Negative when it started first.
   final int startOffsetSeconds;
+}
 
-  /// Changes whenever the companion dive is written. Compare it only for
-  /// equality.
-  final String revision;
+/// The buddies' copies of one dive, nearest start first, and a version token
+/// of everything the gas sharing rule reads of them and of the dive itself.
+class GasSharingCompanions {
+  const GasSharingCompanions({
+    required this.companions,
+    required this.revision,
+  });
+
+  static const none = GasSharingCompanions(companions: [], revision: null);
+
+  final List<GasSharingCompanion> companions;
+
+  /// Null when there is no companion, so a dive without one keeps the
+  /// inputs it recorded before the rule existed. Otherwise it changes on any
+  /// write to the profile, pressure series, tanks or gas switches of the
+  /// dive or a companion, and when a companion comes or goes. Compare it
+  /// only for equality.
+  final String? revision;
+}
+
+/// A dive the gas sharing rule has to read could not be read. The review
+/// keeps what it stored rather than saving one without the rule's findings.
+class GasSharingInputsUnreadable implements Exception {
+  const GasSharingInputsUnreadable(this.diveId);
+
+  final String diveId;
+
+  @override
+  String toString() => 'GasSharingInputsUnreadable: profile of $diveId';
 }
 
 /// Reads what the gas sharing rule of the safety review needs of two dives
@@ -48,15 +75,36 @@ class GasSharingInputsRepository {
   /// who entered ten minutes later was on another dive.
   static const int maxStartDifferenceMs = 10 * 60 * 1000;
 
-  /// The open-circuit dive another profile logged at the time of [diveId],
-  /// or null. With several, the one that started nearest; the id breaks a
-  /// tie so two devices pick the same dive.
-  Future<GasSharingCompanion?> findCompanion(String diveId) async {
-    final row = await _db
+  /// The most companions read for one dive. A team is two to four divers; a
+  /// club that logs a whole boat on one device still reads its nearest
+  /// starts, which are the diver's own team.
+  static const int maxCompanions = 8;
+
+  /// What the rule reads of the dive at [alias], as one version token: the
+  /// profile and pressure series and the tanks ([diveSourceStampSql]), and
+  /// the gas switches, by their count, times and clocks. Those child rows
+  /// never re-stamp their dive (#1769), so `updated_at` alone would miss a
+  /// replaced recording. Only synced values: the token is stored in the
+  /// review, which syncs, so a device-local term such as a rowid would make
+  /// every peer read every other's review as stale.
+  static String _stampSql(String alias) =>
+      '(${diveSourceStampSql(alias)} + '
+      'COALESCE((SELECT COUNT(*) + SUM(stamp_gs.timestamp) + '
+      'SUM(COALESCE(CAST(substr(stamp_gs.hlc, 1, 15) AS INTEGER), 0)) '
+      'FROM gas_switches stamp_gs WHERE stamp_gs.dive_id = $alias.id), 0))';
+
+  /// The open-circuit dives other profiles logged at the time of [diveId],
+  /// nearest start first; the id breaks a tie so two devices read them in
+  /// the same order. Every one is returned, not only the nearest: in a team
+  /// of three the nearest may have no pressure data, or not be the buddy
+  /// the diver shared with.
+  Future<GasSharingCompanions> findCompanions(String diveId) async {
+    final rows = await _db
         .customSelect(
-          'SELECT o.id AS id, o.updated_at AS updated_at, '
+          'SELECT o.id AS id, '
           'COALESCE(o.entry_time, o.dive_date_time) '
-          '- COALESCE(d.entry_time, d.dive_date_time) AS offset_ms '
+          '- COALESCE(d.entry_time, d.dive_date_time) AS offset_ms, '
+          '${_stampSql('o')} AS stamp, ${_stampSql('d')} AS own_stamp '
           'FROM dives d JOIN dives o ON o.id != d.id '
           'AND o.diver_id IS NOT NULL AND o.diver_id != d.diver_id '
           "AND o.dive_mode = 'oc' AND o.is_planned = 0 AND o.is_draft = 0 "
@@ -64,32 +112,53 @@ class GasSharingInputsRepository {
           'COALESCE(d.entry_time, d.dive_date_time) - ?2 AND '
           'COALESCE(d.entry_time, d.dive_date_time) + ?2 '
           "WHERE d.id = ?1 AND d.diver_id IS NOT NULL AND d.dive_mode = 'oc' "
-          'ORDER BY ABS(offset_ms), o.id LIMIT 1',
+          'ORDER BY ABS(offset_ms), o.id LIMIT ?3',
           variables: [
             Variable.withString(diveId),
             Variable.withInt(maxStartDifferenceMs),
+            Variable.withInt(maxCompanions),
           ],
-          readsFrom: {_db.dives},
+          readsFrom: {...diveSourceStampTables(_db), _db.gasSwitches},
         )
-        .getSingleOrNull();
-    if (row == null) return null;
-    final id = row.read<String>('id');
-    return GasSharingCompanion(
-      diveId: id,
-      startOffsetSeconds: (row.read<int>('offset_ms') / 1000).round(),
-      revision: '$id@${row.read<int>('updated_at')}',
+        .get();
+    if (rows.isEmpty) return GasSharingCompanions.none;
+    final companions = [
+      for (final row in rows)
+        GasSharingCompanion(
+          diveId: row.read<String>('id'),
+          startOffsetSeconds: (row.read<int>('offset_ms') / 1000).round(),
+        ),
+    ];
+    final buddies = [
+      for (final row in rows)
+        '${row.read<String>('id')}@${row.read<int>('stamp')}',
+    ].join(',');
+    return GasSharingCompanions(
+      companions: companions,
+      revision: '$buddies/${rows.first.read<int>('own_stamp')}',
     );
   }
 
   /// The depth profile and the pressure series of [diveId], or null when the
-  /// dive cannot be judged: no profile, no pressure series, or more than one
-  /// cylinder with a series, where a flat cylinder is a gas switch and not a
-  /// share.
+  /// dive cannot be judged: no profile, no pressure series, more than one
+  /// cylinder with a series, or a recorded switch to another cylinder. A
+  /// flat cylinder is then a gas switch and not a share, whether or not the
+  /// cylinder switched to has a transmitter.
+  ///
+  /// Throws [GasSharingInputsUnreadable] when the dive has a profile that
+  /// could not be read, which is not the same as having none.
   Future<GasSharingSeries?> loadSeries(String diveId) async {
     final byTank = await _tankPressures.getTankPressuresForDive(diveId);
     if (byTank.length != 1) return null;
+    if (await _switchesAwayFrom(diveId, byTank.keys.single)) return null;
     final profile = await _dives.getDiveProfile(diveId);
-    if (profile.isEmpty) return null;
+    if (profile.isEmpty) {
+      // getDiveProfile reads a failure as an empty profile.
+      if (await _hasPrimaryProfile(diveId)) {
+        throw GasSharingInputsUnreadable(diveId);
+      }
+      return null;
+    }
     return GasSharingSeries(
       depths: [for (final p in profile) (t: p.timestamp, value: p.depth)],
       pressures: [
@@ -97,5 +166,32 @@ class GasSharingInputsRepository {
           (t: p.timestamp, value: p.pressure),
       ],
     );
+  }
+
+  /// Whether [diveId] has a gas switch to a cylinder other than [tankId].
+  Future<bool> _switchesAwayFrom(String diveId, String tankId) async {
+    final row =
+        await (_db.selectOnly(_db.gasSwitches)
+              ..addColumns([_db.gasSwitches.id])
+              ..where(
+                _db.gasSwitches.diveId.equals(diveId) &
+                    _db.gasSwitches.tankId.equals(tankId).not(),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
+  Future<bool> _hasPrimaryProfile(String diveId) async {
+    final row =
+        await (_db.selectOnly(_db.diveProfileSeries)
+              ..addColumns([_db.diveProfileSeries.id])
+              ..where(
+                _db.diveProfileSeries.diveId.equals(diveId) &
+                    _db.diveProfileSeries.isPrimary.equals(true),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
   }
 }

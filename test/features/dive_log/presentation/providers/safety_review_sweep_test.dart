@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/repositories/gas_sharing_inputs_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/domain/services/safety_review_service.dart';
@@ -371,15 +372,19 @@ void main() {
 
     test('without recompute a current review is served as stored', () async {
       final repo = _StoringRepo();
+      // d2 is another diver's dive with the same start, so the gas sharing
+      // rule reads it and its revision is part of d1's inputs (#5709).
+      final companions = await GasSharingInputsRepository(
+        db: db,
+      ).findCompanions('d1');
+      expect(companions.companions.map((c) => c.diveId), ['d2']);
       repo.stored['d1'] = _staleReview(
         'd1',
         engineVersion: SafetyReviewService.engineVersion,
-        // d2 is another diver's dive with the same start, so the gas sharing
-        // rule reads it and its revision is part of d1's inputs (#5709).
         inputsHash: safetyReviewInputsHash(
           _defaultFingerprint(),
           0,
-          companionRevision: 'd2@${now.millisecondsSinceEpoch}',
+          companionRevision: companions.revision,
         ),
       );
 

@@ -27,21 +27,33 @@ List<SafetyFinding> gasSharingFindings(List<SafetyFinding>? findings) => [
 bool gasSharingIsDonor(SafetyFinding finding) =>
     (finding.value ?? double.infinity) >= GasSharingDetector.roleSplitRatio;
 
+/// The gas sharing findings the chart draws its own band for: all but
+/// [selectedFindingId], which the selection highlight already marks. Drawn
+/// twice, the two tints and edge pairs stack into a dark block.
+List<SafetyFinding> _drawnFindings(
+  List<SafetyFinding>? findings,
+  String? selectedFindingId,
+) => [
+  for (final f in gasSharingFindings(findings))
+    if (f.id != selectedFindingId) f,
+];
+
 /// Bands for the periods of [findings] inside the visible window (issue
-/// #5709). The fill is stronger on a dark surface, where the same alpha
-/// reads weaker.
+/// #5709), except the selected one ([selectedFindingId]). The fill is
+/// stronger on a dark surface, where the same alpha reads weaker.
 List<VerticalRangeAnnotation> gasSharingBands(
   List<SafetyFinding>? findings, {
   required ColorScheme scheme,
   required double visibleMinX,
   required double visibleMaxX,
+  String? selectedFindingId,
 }) {
   final color = gasSharingColor(scheme);
   final fill = color.withValues(
     alpha: scheme.brightness == Brightness.dark ? 0.22 : 0.14,
   );
   final bands = <VerticalRangeAnnotation>[];
-  for (final finding in gasSharingFindings(findings)) {
+  for (final finding in _drawnFindings(findings, selectedFindingId)) {
     final span = visibleHighlightSpan(
       ProfileHighlightRange(
         startTimestamp: finding.startTimestamp!,
@@ -58,17 +70,19 @@ List<VerticalRangeAnnotation> gasSharingBands(
 }
 
 /// A line at the start and at the end of each period inside the visible
-/// window, so the band has an edge that does not depend on its tint.
-/// fl_chart asserts on lines outside the window, so those are left out.
+/// window, so the band has an edge that does not depend on its tint; none
+/// for the selected one ([selectedFindingId]), whose highlight draws its
+/// own. fl_chart asserts on lines outside the window, so those are left out.
 List<VerticalLine> gasSharingEdgeLines(
   List<SafetyFinding>? findings, {
   required ColorScheme scheme,
   required double visibleMinX,
   required double visibleMaxX,
+  String? selectedFindingId,
 }) {
   final color = gasSharingColor(scheme);
   return [
-    for (final finding in gasSharingFindings(findings))
+    for (final finding in _drawnFindings(findings, selectedFindingId))
       for (final t in [finding.startTimestamp!, finding.endTimestamp!])
         if (t >= visibleMinX && t <= visibleMaxX)
           VerticalLine(x: t.toDouble(), color: color, strokeWidth: 1),

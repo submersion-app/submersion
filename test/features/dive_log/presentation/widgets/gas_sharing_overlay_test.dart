@@ -90,6 +90,46 @@ void main() {
     expect(lines.map((l) => l.x), [1680]);
   });
 
+  test('the selected finding is drawn by its highlight alone', () {
+    // Its own band and edges under the selection's stacked into a dark,
+    // heavily outlined block that read as an inverted range selection.
+    final other = SafetyFinding(
+      id: 'f2',
+      diveId: 'd1',
+      ruleId: SafetyRuleId.gasSharing,
+      severity: SafetySeverity.info,
+      startTimestamp: 2000,
+      endTimestamp: 2300,
+      value: 0,
+      engineVersion: 14,
+      createdAt: DateTime.utc(2026, 12, 13),
+    );
+    final findings = [finding(), other];
+
+    final bands = gasSharingBands(
+      findings,
+      scheme: light,
+      visibleMinX: 0,
+      visibleMaxX: 3000,
+      selectedFindingId: 'f1',
+    );
+    final lines = gasSharingEdgeLines(
+      findings,
+      scheme: light,
+      visibleMinX: 0,
+      visibleMaxX: 3000,
+      selectedFindingId: 'f1',
+    );
+
+    expect(bands.map((b) => (b.x1, b.x2)), [(2000.0, 2300.0)]);
+    expect(lines.map((l) => l.x), [2000, 2300]);
+    expect(
+      gasSharingTooltip(findings, 1300, l10n: l10n, scheme: light),
+      hasLength(1),
+      reason: 'the tooltip still names the selected period',
+    );
+  });
+
   group('tooltip', () {
     test('the donor reads the rate ratio', () {
       final rows = gasSharingTooltip(
