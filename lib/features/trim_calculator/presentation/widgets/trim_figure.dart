@@ -16,7 +16,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The posable side-view diver for one trim scene (issue #5028): tilted by
 /// [result]'s pitch, with a chip naming each lead weight (every element
-/// with [showAllChips], as the trim calculator shows them).
+/// with [showAllChips], as the trim calculator shows them; none without
+/// [showChips], as the dive card's preview draws it, issue #5976).
 class TrimFigure extends StatelessWidget {
   const TrimFigure({
     super.key,
@@ -25,6 +26,7 @@ class TrimFigure extends StatelessWidget {
     required this.result,
     required this.units,
     this.showAllChips = false,
+    this.showChips = true,
     this.selectedElementId,
     this.maxFigureHeight = 260,
     this.onLayout,
@@ -37,6 +39,10 @@ class TrimFigure extends StatelessWidget {
   final TrimResult result;
   final UnitFormatter units;
   final bool showAllChips;
+
+  /// False draws the diver and its gear with no chips at all, and reserves
+  /// no room for them above or below the figure.
+  final bool showChips;
   final String? selectedElementId;
   final double maxFigureHeight;
 
@@ -54,7 +60,9 @@ class TrimFigure extends StatelessWidget {
   /// heavy or light enough to matter too. Gear under [kTrimNamedMinKg], and
   /// a suit spread over the body, would only crowd the figure; the trim
   /// calculator's Weights and gear list names them.
-  bool _chipped(TrimElement e) => switch (e.kind) {
+  bool _chipped(TrimElement e) => showChips && _named(e);
+
+  bool _named(TrimElement e) => switch (e.kind) {
     TrimElementKind.lead || TrimElementKind.test => true,
     TrimElementKind.tank => showAllChips,
     _ => showAllChips && e.spot != TrimSpot.floatPoint && trimIsNamed(e),

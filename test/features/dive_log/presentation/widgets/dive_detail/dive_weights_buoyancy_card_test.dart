@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/presentation/providers/buoyancy_twi
 import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_header_actions.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_weights_buoyancy_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
@@ -242,6 +243,20 @@ void main() {
         lessThan(tester.getTopLeft(find.text('Lead for next time')).dy),
       );
       expect(find.text('Check trim'), findsOneWidget);
+    });
+
+    testWidgets('shows a small trim figure in the link (#5976)', (
+      tester,
+    ) async {
+      await pump(tester, outcome: buoyancyOutcome());
+      expect(
+        find.descendant(of: link, matching: find.byType(TrimFigure)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: link, matching: find.text('Check trim')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no model, no link, and the list still shows', (tester) async {

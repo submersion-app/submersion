@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/data/services/buoyancy_twin_assembler.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
+import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The way into the Trim Calculator from a dive's Weights and buoyancy card
+/// (issue #5976): a small trim figure of the logged rig, with no labels, its
+/// verdict, and Check trim, the whole tile one button.
+///
+/// The figure follows the dive's profile cursor, as the rest of the card
+/// does, and shows the safety-stop check (the model's anchor) with no
+/// cursor, which is where the calculator opens. [dive] is the saved dive, as
+/// the model reads it, so nothing typed in a sitting reworks the figure
+/// before Save.
+class TrimPreviewTile extends ConsumerStatefulWidget {
+  const TrimPreviewTile({
+    super.key,
+    required this.dive,
+    required this.outcome,
+    required this.units,
+    required this.onPressed,
+  });
+
+  final Dive dive;
+  final BuoyancyTwinOutcome outcome;
+  final UnitFormatter units;
+  final VoidCallback onPressed;
+
+  /// The figure's width: small enough to keep the tile a single row on a
+  /// phone, large enough to read the tilt. Off the spacing scale, as it
+  /// sizes a drawing rather than a gap.
+  static const double figureWidth = 112;
+
+  /// The chevron after Check trim, a little under the label's line height.
+  static const double _chevronSize = 18;
+
+  @override
+  ConsumerState<TrimPreviewTile> createState() => _TrimPreviewTileState();
+}
+
+class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
+  TrimSceneBase? _base;
+
+  /// The base for this dive, outcome and body, rebuilt only when one of
+  /// them changes, so moving the cursor does not recompose the gear.
+  TrimSceneBase _baseFor(double? height, double? mass, DiverSex? sex) {
+    final b = _base;
+    if (b != null &&
+        identical(b.dive, widget.dive) &&
+        identical(b.outcome, widget.outcome) &&
+        b.heightCm == height &&
+        b.bodyMassKg == mass &&
+        b.sex == sex) {
+      return b;
+    }
+    return _base = TrimSceneBase(
+      dive: widget.dive,
+      outcome: widget.outcome,
+      heightCm: height,
+      bodyMassKg: mass,
+      sex: sex,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final height = ref.watch(latestDiverHeightProvider).value;
+    final mass = ref.watch(latestDiverWeightProvider).value?.weightKg;
+    final sex = ref.watch(diverBodyProfileProvider).value?.sex;
+    // The shared cursor indexes the series the profile chart draws (#543).
+    final profile = watchChartProfile(ref, widget.dive);
+    final cursor = ref.watch(profileTrackingIndexProvider(widget.dive.id));
+    final seconds = cursor != null && cursor >= 0 && cursor < profile.length
+        ? profile[cursor].timestamp
+        : null;
+    final scene = _baseFor(height, mass, sex).at(seconds);
+    const pose = TrimPose.standard;
+    final result = scene.trimIn(pose);
+
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final link = theme.textTheme.labelLarge?.copyWith(color: scheme.primary);
+
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(Radii.r12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: widget.onPressed,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.s12,
+                vertical: Spacing.s8,
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: TrimPreviewTile.figureWidth,
+                    // The verdict beside it says what the figure shows.
+                    child: ExcludeSemantics(
+                      child: TrimFigure(
+                        scene: scene,
+                        pose: pose,
+                        result: result,
+                        units: widget.units,
+                        showChips: false,
+                        maxFigureHeight:
+                            TrimPreviewTile.figureWidth /
+                            TrimFigureGeometry.aspect,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Spacing.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          trimVerdictLine(result, l10n),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: Spacing.s2),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                l10n.trim_card_openCalculator,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: link,
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right,
+                              size: TrimPreviewTile._chevronSize,
+                              color: scheme.primary,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

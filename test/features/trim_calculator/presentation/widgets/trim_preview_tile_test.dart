@@ -1,0 +1,221 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
+import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_painter.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_preview_tile.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../dive_log/presentation/widgets/buoyancy_outcome_fixture.dart';
+
+/// The small trim figure on a dive's Weights and buoyancy card, which opens
+/// the Trim Calculator (issue #5976).
+void main() {
+  const units = UnitFormatter(AppSettings());
+  final dive = Dive(
+    id: 'd1',
+    dateTime: DateTime.utc(2026, 3, 15, 10),
+    profile: const [
+      DiveProfilePoint(timestamp: 0, depth: 0),
+      DiveProfilePoint(timestamp: 30, depth: 5),
+      DiveProfilePoint(timestamp: 60, depth: 5),
+    ],
+    weights: const [
+      DiveWeight(
+        id: 'w1',
+        diveId: 'd1',
+        weightType: WeightType.integrated,
+        amountKg: 4,
+      ),
+      DiveWeight(
+        id: 'w2',
+        diveId: 'd1',
+        weightType: WeightType.trimWeights,
+        amountKg: 2,
+      ),
+    ],
+  );
+
+  late ProviderContainer container;
+
+  Future<void> pump(
+    WidgetTester tester, {
+    VoidCallback? onPressed,
+    double width = 400,
+    Locale locale = const Locale('en'),
+    DiverWeightEntry? body,
+  }) async {
+    await tester.binding.setSurfaceSize(Size(width, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          latestDiverWeightProvider.overrideWith((ref) async => body),
+          latestDiverHeightProvider.overrideWith((ref) async => body?.heightCm),
+          diverBodyProfileProvider.overrideWith(
+            (ref) async => (sex: null, ageYears: null),
+          ),
+        ],
+        child: Builder(
+          builder: (context) {
+            container = ProviderScope.containerOf(context);
+            return MaterialApp(
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: TrimPreviewTile(
+                    dive: dive,
+                    outcome: buoyancyOutcome(),
+                    units: units,
+                    onPressed: onPressed ?? () {},
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  TrimFigure figureOf(WidgetTester tester) =>
+      tester.widget<TrimFigure>(find.byType(TrimFigure));
+
+  String verdictOf(WidgetTester tester) =>
+      trimVerdictLine(figureOf(tester).result, AppLocalizationsEn());
+
+  testWidgets('shows the trim verdict and Check trim', (tester) async {
+    await pump(tester);
+
+    expect(find.text('Check trim'), findsOneWidget);
+    expect(find.text(verdictOf(tester)), findsOneWidget);
+  });
+
+  testWidgets('draws the figure without labels', (tester) async {
+    await pump(tester);
+
+    final painter =
+        tester
+                .widget<CustomPaint>(
+                  find.descendant(
+                    of: find.byType(TrimFigure),
+                    matching: find.byWidgetPredicate(
+                      (w) => w is CustomPaint && w.painter is TrimFigurePainter,
+                    ),
+                  ),
+                )
+                .painter!
+            as TrimFigurePainter;
+    expect(figureOf(tester).scene.elements, isNotEmpty);
+    expect(painter.chips, isEmpty);
+  });
+
+  testWidgets('with no profile cursor shows the safety-stop check', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    // The fixture's verdict is anchored at 60 s.
+    expect(figureOf(tester).scene.timestamp, 60);
+  });
+
+  testWidgets('follows the profile cursor, and back to the stop when it '
+      'clears', (tester) async {
+    await pump(tester);
+
+    container.read(profileTrackingIndexProvider('d1').notifier).state = 1;
+    await tester.pump();
+    expect(figureOf(tester).scene.timestamp, 30);
+
+    container.read(profileTrackingIndexProvider('d1').notifier).state = null;
+    await tester.pump();
+    expect(figureOf(tester).scene.timestamp, 60);
+  });
+
+  testWidgets('a cursor past the profile reads as no cursor', (tester) async {
+    await pump(tester);
+
+    container.read(profileTrackingIndexProvider('d1').notifier).state = 9;
+    await tester.pump();
+    expect(figureOf(tester).scene.timestamp, 60);
+  });
+
+  testWidgets("poses the diver's own body, as the calculator does", (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      body: DiverWeightEntry(
+        id: 'b1',
+        diverId: 'diver',
+        measuredAt: DateTime.utc(2026, 3, 1),
+        weightKg: 92,
+        heightCm: 186,
+        createdAt: DateTime.utc(2026, 3, 1),
+        updatedAt: DateTime.utc(2026, 3, 1),
+      ),
+    );
+
+    expect(figureOf(tester).scene.body.heightM, closeTo(1.86, 1e-9));
+    expect(figureOf(tester).scene.body.massKg, 92);
+  });
+
+  testWidgets('a tap anywhere on the tile opens the calculator', (
+    tester,
+  ) async {
+    var opened = 0;
+    await pump(tester, onPressed: () => opened++);
+
+    await tester.tap(find.byType(TrimFigure));
+    await tester.tap(find.text('Check trim'));
+    expect(opened, 2);
+  });
+
+  testWidgets('reads as one button naming the verdict and Check trim', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+
+    expect(
+      tester.getSemantics(find.byType(TrimPreviewTile)),
+      isSemantics(
+        label: '${verdictOf(tester)}\nCheck trim',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  for (final width in [320.0, 1100.0]) {
+    testWidgets('fits at ${width.round()} px in German', (tester) async {
+      await pump(tester, width: width, locale: const Locale('de'));
+
+      expect(tester.takeException(), isNull);
+      final figure = tester.getSize(find.byType(TrimFigure));
+      // The figure keeps its small size on a wide card.
+      expect(figure.width, lessThanOrEqualTo(TrimPreviewTile.figureWidth));
+      expect(
+        tester.getSize(find.byType(TrimPreviewTile)).height,
+        lessThan(100),
+      );
+    });
+  }
+}
