@@ -9,6 +9,8 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
+import 'package:submersion/features/universal_import/data/services/shearwater_transmitter_serials.dart'
+    show readingsMovedOffKey;
 
 import '../../../../core/services/export/uddf/uddf_raw_data_round_trip_test.dart'
     show buildRepositories, createTestDiver;
@@ -31,13 +33,22 @@ void main() {
   tearDown(() async => tearDownTestDatabase());
 
   /// A dive with a switched-on transmitter that never read (T1) and the one
-  /// that did (T2), every reading on the cylinder at [readingsOn].
-  Map<String, dynamic> dive({required int readingsOn}) => {
+  /// that did (T2), every reading on the cylinder at [readingsOn] (none for
+  /// null). [movedOffT1] is the mark the Shearwater mapper sets on T1 once it
+  /// puts the readings it used to leave there on T2.
+  Map<String, dynamic> dive({
+    required int? readingsOn,
+    bool movedOffT1 = false,
+  }) => {
     'dateTime': DateTime.utc(2025, 3, 10, 9),
     'maxDepth': 30.0,
     'runtime': const Duration(minutes: 40),
     'tanks': [
-      {'name': 'T1', 'gasMix': const GasMix(o2: 32.0)},
+      {
+        'name': 'T1',
+        'gasMix': const GasMix(o2: 32.0),
+        if (movedOffT1) readingsMovedOffKey: true,
+      },
       {
         'name': 'T2',
         'gasMix': const GasMix(o2: 32.0),
@@ -55,7 +66,9 @@ void main() {
           'timestamp': t,
           'depth': depth,
           'allTankPressures': [
-            {'tankIndex': readingsOn, 'pressure': bar},
+            if (readingsOn != null) {'tankIndex': readingsOn, 'pressure': bar},
+            // T2 reads on, so the resync rebuilds pressures at all.
+            if (readingsOn == null) {'tankIndex': 1, 'pressure': bar - 10},
           ],
         },
     ],
@@ -92,7 +105,7 @@ void main() {
 
     await DiveReimportService(db: db).applyReimport(
       diveId: diveId,
-      diveData: dive(readingsOn: 1),
+      diveData: dive(readingsOn: 1, movedOffT1: true),
       now: DateTime.utc(2026),
     );
 
@@ -117,11 +130,30 @@ void main() {
 
     await DiveReimportService(db: db).applyReimport(
       diveId: diveId,
-      diveData: dive(readingsOn: 1),
+      diveData: dive(readingsOn: 1, movedOffT1: true),
       now: DateTime.utc(2026),
     );
 
     final kept = await seriesOn(t1.id);
     expect(kept.map((s) => s.sourceId), [null]);
   });
+
+  test(
+    'readings the parser dropped as uncertain stay where they were',
+    () async {
+      // The file gives T1 no readings, but nothing says they moved: the
+      // parser could not tell which cylinder reported them.
+      final (diveId, tanks) = await importTheOldWay();
+      final [t1, _] = tanks;
+      final imported = await seriesOn(t1.id);
+
+      await DiveReimportService(db: db).applyReimport(
+        diveId: diveId,
+        diveData: dive(readingsOn: null),
+        now: DateTime.utc(2026),
+      );
+
+      expect((await seriesOn(t1.id)).map((s) => s.id), [imported.single.id]);
+    },
+  );
 }

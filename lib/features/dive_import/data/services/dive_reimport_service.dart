@@ -41,6 +41,8 @@ import 'package:submersion/features/tank_presets/domain/entities/tank_preset_ent
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/universal_import/data/services/import_tank_defaults.dart';
 import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
+import 'package:submersion/features/universal_import/data/services/shearwater_transmitter_serials.dart'
+    show readingsMovedOffKey;
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
 import 'package:submersion/features/dive_import/data/services/stored_source_dive_finder.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
@@ -1294,9 +1296,11 @@ class DiveReimportService {
   /// mentions, and a parsed tank can have no pressure sample of its own (only
   /// one cylinder carried a transmitter), so a wider delete scope takes a
   /// history nothing replaces. The one exception is this source's own older
-  /// readings on a cylinder the file still lists but no longer gives any: a
-  /// parser fix moved them to the cylinder that logged them (issue #5931),
-  /// so they go, and every other source's series stays.
+  /// readings on a cylinder the file marks as having had them moved off
+  /// ([readingsMovedOffKey]): a parser fix put them on the cylinder that
+  /// logged them (issue #5931), so the old copy goes, and every other
+  /// source's series stays. A reading the parser now drops as uncertain is
+  /// no such mark, so the cylinder it sat on keeps it.
   Future<void> _replaceTankPressures({
     required String diveId,
     required Map<String, dynamic> diveData,
@@ -1327,8 +1331,21 @@ class DiveReimportService {
       touchDive: false,
       retired: sourceId == null
           ? null
-          : (sourceId: sourceId, tankIds: tanks.idsByIndex.nonNulls.toSet()),
+          : (sourceId: sourceId, tankIds: _readingsMovedOff(diveData, tanks)),
     );
+  }
+
+  /// The stored cylinders the file's tanks marked with [readingsMovedOffKey]
+  /// stand for.
+  static Set<String> _readingsMovedOff(
+    Map<String, dynamic> diveData,
+    _ParsedTanks tanks,
+  ) {
+    final tanksData = _tanksDataOf(diveData);
+    return {
+      for (var i = 0; i < tanksData.length; i++)
+        if (tanksData[i][readingsMovedOffKey] == true) ?tanks.idAt(i),
+    };
   }
 
   /// The per-tank readings in `diveData['profile']`'s `allTankPressures`

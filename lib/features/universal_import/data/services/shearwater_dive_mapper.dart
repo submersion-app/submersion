@@ -560,6 +560,8 @@ class ShearwaterDiveMapper {
         listedTanks,
         parsed.tanks,
       );
+      // A resync takes the copy an older import left there (#5931).
+      merged['tanks'] = withReadingsMovedOff(listedTanks, parsed.tanks);
     }
 
     // Gas switches live only in the parsed samples, and a deco bottle without

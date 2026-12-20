@@ -114,19 +114,8 @@ List<Map<String, dynamic>> readingsOnListedTanks(
   List<Map<String, dynamic>> metaTanks,
   List<pigeon.TankInfo> parsedTanks,
 ) {
-  final positionOf = <int, int>{};
-  for (final t in parsedTanks) {
-    final serial = t.transmitterSerial;
-    if (serial == null || serial <= 0) continue;
-    final position = metaTanks.indexWhere(
-      (m) => m['transmitterSerial'] == '$serial',
-    );
-    if (position >= 0) positionOf[t.index] = position;
-  }
-  if (positionOf.entries.every((e) => e.key == e.value)) return profile;
-
-  final byStart = _unpairedByStartPressure(metaTanks, parsedTanks, positionOf);
-  int? placed(int index) => positionOf[index] ?? byStart[index];
+  final placed = _listedPlacement(metaTanks, parsedTanks);
+  if (placed == null) return profile;
 
   Map<String, dynamic> moved(
     Map<String, dynamic> point,
@@ -151,6 +140,61 @@ List<Map<String, dynamic>> readingsOnListedTanks(
       else
         point,
   ];
+}
+
+/// The key [withReadingsMovedOff] sets on a listed tank whose readings
+/// [readingsOnListedTanks] puts on another listed tank.
+const readingsMovedOffKey = 'readingsMovedOff';
+
+/// [metaTanks] with [readingsMovedOffKey] set on each tank whose position
+/// libdivecomputer gave to another transmitter, which
+/// [readingsOnListedTanks] now places on that transmitter's own listed tank.
+///
+/// An import from before that remap (issue #5931) stored those readings on
+/// the tank at their raw position, so a resync takes that copy off it. A
+/// reading the remap drops, where nothing says which cylinder reported, is
+/// no such evidence: the tank it sat on keeps it.
+///
+/// Returns [metaTanks] itself when no reading moves.
+List<Map<String, dynamic>> withReadingsMovedOff(
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  final placed = _listedPlacement(metaTanks, parsedTanks);
+  if (placed == null) return metaTanks;
+  final vacated = {
+    for (final t in parsedTanks)
+      if (placed(t.index) case final at? when at != t.index) t.index,
+  };
+  if (vacated.isEmpty) return metaTanks;
+  return [
+    for (var i = 0; i < metaTanks.length; i++)
+      vacated.contains(i)
+          ? {...metaTanks[i], readingsMovedOffKey: true}
+          : metaTanks[i],
+  ];
+}
+
+/// The [metaTanks] position each of [parsedTanks] reads onto, by parsed tank
+/// index (see [readingsOnListedTanks]), or null when every serial-paired
+/// tank is already where it is listed and nothing moves.
+int? Function(int index)? _listedPlacement(
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  final positionOf = <int, int>{};
+  for (final t in parsedTanks) {
+    final serial = t.transmitterSerial;
+    if (serial == null || serial <= 0) continue;
+    final position = metaTanks.indexWhere(
+      (m) => m['transmitterSerial'] == '$serial',
+    );
+    if (position >= 0) positionOf[t.index] = position;
+  }
+  if (positionOf.entries.every((e) => e.key == e.value)) return null;
+
+  final byStart = _unpairedByStartPressure(metaTanks, parsedTanks, positionOf);
+  return (index) => positionOf[index] ?? byStart[index];
 }
 
 /// The [metaTanks] position of each of [parsedTanks] no serial placed

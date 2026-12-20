@@ -286,4 +286,53 @@ void main() {
       expect(profile, same(points));
     });
   });
+
+  group('withReadingsMovedOff (issue #5931)', () {
+    bool marked(Map<String, dynamic> tank) => tank[readingsMovedOffKey] == true;
+
+    test('marks the tank whose position another transmitter\'s readings '
+        'leave', () {
+      // T1 is switched on but never read, so libdivecomputer numbered T2 as
+      // 0 and an older import stored T2's readings on T1.
+      final tanks = withReadingsMovedOff(
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 190.0, 111)],
+      );
+
+      expect(tanks.map(marked), [true, false]);
+    });
+
+    test('leaves unmarked a tank whose readings are dropped as uncertain', () {
+      // C has no serial and no start pressure to place its readings by; B's
+      // readings leave position 1 for B's own position.
+      final tanks = withReadingsMovedOff(
+        [
+          {'name': 'C'},
+          {'name': 'A'},
+          {'name': 'B', 'startPressure': 190.0, 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 150.0, null), _parsed(1, 190.0, 111)],
+      );
+
+      expect(tanks.map(marked), [false, true, false]);
+    });
+
+    test('returns the tanks themselves when no reading moves', () {
+      final meta = [
+        {'name': 'D1', 'transmitterSerial': '111'},
+        {'name': 'O2', 'transmitterSerial': '222'},
+      ];
+
+      expect(
+        withReadingsMovedOff(meta, [
+          _parsed(0, 190.0, 111),
+          _parsed(1, 150.0, 222),
+        ]),
+        same(meta),
+      );
+    });
+  });
 }
